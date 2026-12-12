@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { basename, dirname, join, resolve } from 'node:path';
 import { after, test } from 'node:test';
 
-import { BuildFailure, declaredDeltas, hashTree, manifestRel, repoRoot, runBuilder, sourceDir, untouchedLine } from './plugin-tree.ts';
+import { BuildFailure, declaredDeltas, hashTree, manifestRel, pluginName, repoRoot, runBuilder, sourceDir, untouchedLine } from './plugin-tree.ts';
 
 const realRepo = join(import.meta.dirname, '..', '..', '..', '..');
 const root = mkdtempSync(join(tmpdir(), 'plugin-tree-'));
@@ -19,6 +19,10 @@ function sha256(text: string): string {
 function put(file: string, text: string): void {
   mkdirSync(dirname(file), { recursive: true });
   writeFileSync(file, text);
+}
+
+function escaped(text: string): string {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
 // The returned text, or the failure message.
@@ -35,6 +39,17 @@ test('the paths climb four folders to the repo root', () => {
     [repoRoot, sourceDir, manifestRel],
     [resolve(realRepo), join(resolve(realRepo), 'plugins', 'tddux'), join('.claude-plugin', 'plugin.json')],
   );
+});
+
+test('pluginName says whether a generated manifest cannot be read or is not valid JSON', () => {
+  const unreadable = mkdtempSync(join(root, 'unreadable-'));
+  const garbled = mkdtempSync(join(root, 'garbled-'));
+
+  mkdirSync(join(unreadable, manifestRel), { recursive: true });
+  put(join(garbled, manifestRel), '{ not json\n');
+
+  assert.throws(() => pluginName('v', unreadable, 'x'), new RegExp(`^Error: v: generated ${escaped(manifestRel)} cannot be read: EISDIR`));
+  assert.throws(() => pluginName('v', garbled, 'x'), new RegExp(`^Error: v: generated ${escaped(manifestRel)} is not valid JSON: \\S`));
 });
 
 test('hashTree maps every file at any depth to its sha256, by path relative to the root, and skips links', () => {
