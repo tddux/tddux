@@ -4,18 +4,18 @@ milestone: tddux@0.1.1
 milestone_name: Debt paydown (Phases 24-28)
 current_phase: 28.1
 current_phase_name: Dependency and code scanning alerts
-status: executing
-stopped_at: Phase 28.1 plans 01-04 executed and pushed (84f2d4a1; nx forced to 24.1.1, npm audit 0 in all three trees) -- waiting on forced mutation runs 48990307810 and 48990310755, then CI done-check, verify, code review, secure, validate, learnings
-last_updated: "2026-12-12T09:00:00.000Z"
+status: milestone-close
+stopped_at: Phase 28.1 closed (verify passed 5/5 with the nx override Lars accepted; code review 1W/2I all fixed; security 23/24, 0 blocking; validation compliant; learnings) -- milestone review round 2 merged; next the scoped follow-up review, then milestone close
+last_updated: "2026-12-12T17:20:00.000Z"
 last_activity: 2026-12-12
-last_activity_desc: Phase 28.1 inserted (SEC-04..07) from Lars's alerts audit request; backlog 999.6 added
-state_head: bad25786
+last_activity_desc: Phase 28.1 closed; round-2 review fixes for G1, G2 and G3 merged
+state_head: fde16cd3
 progress:
   total_phases: 6
-  completed_phases: 5
-  total_plans: 44
-  completed_plans: 44
-  percent: 83
+  completed_phases: 6
+  total_plans: 48
+  completed_plans: 48
+  percent: 100
 ---
 
 # Project State
@@ -30,7 +30,9 @@ See: .planning/PROJECT.md (updated 2026-12-09 -- started milestone tddux@0.1.1)
 
 ## Current Position
 
-Phase: 28 closed -- 5 of 5 phases in tddux@0.1.1 (Phases 24-28) complete
+Phase: 28.1 closed -- 6 of 6 phases in tddux@0.1.1 (Phases 24-28.1) complete. Phase 28.1: 4/4 plans; verification
+passed 5/5 (nx 24.1.1 override accepted by Lars, "1: OK"); code review 1 warning + 2 info, all fixed; security 23/24
+closed, 0 blocking (T-28.1-21 open, medium); validation nyquist compliant; learnings extracted.
 Plan: milestone close; carried findings are listed in 28-INSTRUCTION-REVIEW.md (IR-11, IR-12/32, IR-13, IR-24, IR-29,
 IR-30, IR-44, IR-49, IR-52), 27-REVIEW.md (WR-02, Info), 26-REVIEW.md (IN-02, IN-06)
 Status: draft PR #5 open; every Evals and Workspace mutation row at 100 (forced runs on 4cdc1849)

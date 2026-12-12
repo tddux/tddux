@@ -105,7 +105,7 @@ ends with every mutation config at 100 in CI. No paid eval run without Lars's ye
 - [x] **Phase 26: Refactor workspace port** - Port the tddux-refactor workspace scripts with one arm table, one catalog walk and compiler-judged samples; mutation 100 in both workspaces
 - [x] **Phase 27: Eval harness and security debt** - The deferred `tools/evals` maintainability and bug fixes plus the three low security findings, mutation 100 kept
 - [x] **Phase 28: One source for the step-ownership paragraph** - One source or a drift guard for the paragraph repeated in five files, with any shipped `SKILL.md` change reviewed
-- [ ] **Phase 28.1: Dependency and code scanning alerts** - Resolve the open Dependabot and CodeQL alerts in the development tooling; record the eval-input alerts for dismissal
+- [x] **Phase 28.1: Dependency and code scanning alerts** - Resolve the open Dependabot and CodeQL alerts in the development tooling; record the eval-input alerts for dismissal
 
 ## Phase Details
 
@@ -330,7 +330,7 @@ Plans:
 | 26. Refactor workspace port | tddux@0.1.1 | 18/18 | Complete | 2026-12-11 |
 | 27. Eval harness and security debt | tddux@0.1.1 | 13/13 | Complete | 2026-12-11 |
 | 28. One source for the step-ownership paragraph | tddux@0.1.1 | 3/3 | Complete | 2026-12-12 |
-| 28.1. Dependency and code scanning alerts (INSERTED) | tddux@0.1.1 | 0/4 | Planned | - |
+| 28.1. Dependency and code scanning alerts (INSERTED) | tddux@0.1.1 | 4/4 | Complete | 2026-12-12 |
 
 ## Backlog
 
@@ -365,10 +365,10 @@ Core". The audit (77 Dependabot alerts, 2 CodeQL alerts, each with a verdict) is
      changes; no paid eval runs.
 
 Plans:
-- [ ] 28.1-01-PLAN.md -- SEC-04 in tools/evals (overrides, Stryker proof under minimatch 11) and SEC-06 (fixed-script spawn test) (wave 1)
-- [ ] 28.1-02-PLAN.md -- SEC-04 in both workspaces and the copies guard's overrides comparison (wave 2)
-- [ ] 28.1-03-PLAN.md -- SEC-05: scoped red workspace updates (nx, Angular compiler, vitest, vite), RUN-GATE line, files.ts comment (wave 3)
-- [ ] 28.1-04-PLAN.md -- SEC-07: the eval-input dismissal record for Lars (wave 4)
+- [x] 28.1-01-PLAN.md -- SEC-04 in tools/evals (overrides, Stryker proof under minimatch 11) and SEC-06 (fixed-script spawn test) (wave 1)
+- [x] 28.1-02-PLAN.md -- SEC-04 in both workspaces and the copies guard's overrides comparison (wave 2)
+- [x] 28.1-03-PLAN.md -- SEC-05: scoped red workspace updates (nx, Angular compiler, vitest, vite), RUN-GATE line, files.ts comment (wave 3)
+- [x] 28.1-04-PLAN.md -- SEC-07: the eval-input dismissal record for Lars (wave 4)
 
 ### Phase 999.1: tddux@0.1.1 -- tddux-audit, tddux-review and explain-on-demand; agent-loop cost and speed (BACKLOG)
 
