@@ -119,9 +119,10 @@ const scanLines = (
 ): { readonly line: number } | null => {
   const blocks = fences(text);
 
-  // A closing delimiter holds no table row and no link, so it is visited as an unfenced line.
+  // The opening delimiter (its info string may hold link text) and the body are fenced. A closing delimiter holds
+  // no table row and no link, so whichever way it is visited, nothing changes; it is visited as an unfenced line.
   text.split(/\r?\n/).forEach((line, index) => {
-    visit(line, index + 1, blocks.some(({ open, close }) => open <= index && index < close));
+    visit(line, index + 1, blocks.some(({ open, body }) => open <= index && index <= open + body.length));
   });
 
   const unterminated = blocks.find(({ terminated }) => !terminated);
