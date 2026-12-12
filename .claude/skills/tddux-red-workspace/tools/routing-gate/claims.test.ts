@@ -65,14 +65,14 @@ test('no self-claim: routers naming a destination or the residual pass', () => {
   ]);
 });
 
-test('no self-claim: a branch taking the request for itself in the house form fails with its phrases', () => {
+test('no self-claim: a branch taking the request for itself in the house form fails with its phrases, a residual one too', () => {
   const context = fixture(
     `   a. That is tddux-red.\n   b. ${residual} Continue here.`,
     `That is tddux-tpp. So answer it here as part of this skill's own work. Then handle it here.`,
   );
 
   assert.deepEqual(noSelfClaim(context).map(formatLine).slice(1, 3), [
-    '  [PASS] [cls-01] no self-claiming branch -- fixture-step1',
+    '  [FAIL] [cls-01] no self-claiming branch -- fixture-step1 -- branch(es) claim the request in the house self-reference form, naming no destination: #1b (continue here)',
     "  [FAIL] [cls-01] no self-claiming branch -- fixture-narrative -- branch(es) claim the request in the house self-reference form, naming no destination: #s2 (this skill's, answer it here, here as part of); #s3 (handle it here)",
   ]);
 });

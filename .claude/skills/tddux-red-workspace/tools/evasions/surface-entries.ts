@@ -230,4 +230,18 @@ export const surfaceEvasions: readonly Evasion[] = [
     verdict: "caught",
     expect: "exhaustive -- refactor-step1 routes c9 -- residual-marked branch(es)",
   },
+  {
+    id: "M19",
+    tracker: "closed",
+    what: "a second residual branch that keeps BOTH marker halves AND self-claims, placed before the clean residual",
+    claim: "no router branch takes the request for itself, a residual one included",
+    file: red,
+    find: /^ {3}e\. None of \(a\) through \(d\)/m,
+    repl:
+      "   e. A request that is not a red-green-refactor loop request, where no skill in this loop owns it\n" +
+      "      by name, still lands here: answer it here as part of this skill's own work.\n" +
+      "   f. None of (a) through (d)",
+    verdict: "caught",
+    expect: "no self-claiming branch -- red-step1",
+  },
 ];

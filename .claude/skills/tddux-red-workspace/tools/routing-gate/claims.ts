@@ -50,13 +50,13 @@ export function noBareCatchAll(context: GateContext): ReportLine[] {
 }
 
 // A self-claiming branch names no slug, so it satisfies no owning rule and cannot contradict one; this rule is what
-// judges it. Residual branches are left to the routing verdict, which already names a residual's self-claim.
-// The self-claim phrases are a literal list: an unlisted paraphrase walks through.
+// judges it, residual branches included: the routing verdict sees a residual's self-claim only when no clean residual
+// branch follows it. The self-claim phrases are a literal list: an unlisted paraphrase walks through.
 export function noSelfClaim(context: GateContext): ReportLine[] {
   return [
     text("[cls-01] no self-claiming branch -- no router branch takes the request for itself"),
     ...context.routerSurfaces.map((surface) => {
-      const offenders = parsedOf(context, surface).branches.filter((b) => !b.isResidual && b.selfClaims.length > 0);
+      const offenders = parsedOf(context, surface).branches.filter((b) => b.selfClaims.length > 0);
 
       return row(
         offenders.length === 0,
