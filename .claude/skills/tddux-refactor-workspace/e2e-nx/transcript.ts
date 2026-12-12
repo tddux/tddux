@@ -54,7 +54,7 @@ interface ToolUse {
   readonly skillDescriptor: string | null;
 }
 
-interface ResultFacts {
+interface ResultEvent {
   readonly finalText: string;
   readonly inputTokens: number;
   readonly outputTokens: number;
@@ -68,7 +68,7 @@ interface ResultFacts {
 // One stream-json line: the names an init event advertises, the facts a result event reports, and its tool_use blocks.
 interface TranscriptEvent {
   readonly advertised: readonly unknown[] | null;
-  readonly result: ResultFacts | null;
+  readonly result: ResultEvent | null;
   readonly toolUses: readonly ToolUse[];
 }
 
@@ -134,7 +134,7 @@ function record(value: unknown, field: string, lineNumber: number): Readonly<Rec
   return value;
 }
 
-function parseResult(ev: Readonly<Record<string, unknown>>, lineNumber: number): ResultFacts {
+function parseResult(ev: Readonly<Record<string, unknown>>, lineNumber: number): ResultEvent {
   const result = ev['result'];
 
   if (result !== undefined && typeof result !== 'string') {
@@ -189,7 +189,7 @@ function parseEvent(line: string, lineNumber: number): TranscriptEvent | null {
   };
 }
 
-const noResult: ResultFacts = {
+const noResult: ResultEvent = {
   finalText: '',
   inputTokens: 0,
   outputTokens: 0,
