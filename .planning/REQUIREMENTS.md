@@ -72,13 +72,13 @@ ruling (STATE.md, 2026-12-09).
   version, so runs already measured keep their recorded inputs [S1]
 - [x] **SEC-02**: Copying a kata template refuses a link that points outside the kata [S2]
 - [x] **SEC-03**: Workspace CI jobs install dependencies with `--ignore-scripts`, as `tools/evals` already does [S3]
-- [ ] **SEC-04**: `tools/evals` and both workspaces resolve minimatch and qs at patched versions through `overrides`,
+- [x] **SEC-04**: `tools/evals` and both workspaces resolve minimatch and qs at patched versions through `overrides`,
   kept equal across the three manifests by the copies guard (Lars, 2026-12-12, alerts audit; Phase 28.1)
-- [ ] **SEC-05**: The red workspace resolves nx and the packages it pins, vitest and vite, and @angular/compiler at
+- [x] **SEC-05**: The red workspace resolves nx and the packages it pins, vitest and vite, and @angular/compiler at
   patched versions within their parents' ranges
-- [ ] **SEC-06**: The spawn test builds its `node -e` scripts as fixed strings with the path as an argument, so CodeQL
+- [x] **SEC-06**: The spawn test builds its `node -e` scripts as fixed strings with the path as an argument, so CodeQL
   `js/bad-code-sanitization` no longer fires
-- [ ] **SEC-07**: The eval-input alerts (srvx lockfile, rules-ab-kata template) carry a recorded dismissal reason for
+- [x] **SEC-07**: The eval-input alerts (srvx lockfile, rules-ab-kata template) carry a recorded dismissal reason for
   Lars to apply, with recorded inputs unchanged; the srvx re-target is backlog 999.6
 
 ### One source for repeated text (SRC)
@@ -149,10 +149,10 @@ Which phases cover which requirements. Updated during roadmap creation.
 | SEC-01 | Phase 27 | Complete |
 | SEC-02 | Phase 27 | Complete |
 | SEC-03 | Phase 27 | Complete |
-| SEC-04 | Phase 28.1 | Pending |
-| SEC-05 | Phase 28.1 | Pending |
-| SEC-06 | Phase 28.1 | Pending |
-| SEC-07 | Phase 28.1 | Pending |
+| SEC-04 | Phase 28.1 | Complete |
+| SEC-05 | Phase 28.1 | Complete |
+| SEC-06 | Phase 28.1 | Complete |
+| SEC-07 | Phase 28.1 | Complete (dismissals recorded for Lars to apply in GitHub) |
 | SRC-01 | Phase 24 | Complete |
 | SRC-02 | Phase 28 | Complete |
 | SRC-03 | Phase 26 | Complete |
