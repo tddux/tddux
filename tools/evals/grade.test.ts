@@ -119,13 +119,14 @@ const late = String.fromCodePoint(0xff61);
 test('readGraders reads the .md files of a case in sorted order and skips any other file', () => {
   const caseDir = `${root}/sorted-case`;
 
-  for (const name of [late, astral]) {
+  for (const name of [late, astral, 'a', 'B']) {
     put(`${caseDir}/graders/${name}.md`, '---\ntype: tool_used\ntool: Skill\n---\n');
   }
 
   put(`${caseDir}/graders/notes.txt`, 'not a grader\n');
 
-  assert.deepEqual(readGraders(caseDir).map(({ name }) => name), [astral, late]);
+  // A Windows folder lists names case-blind (a before B); code-unit order puts B first.
+  assert.deepEqual(readGraders(caseDir).map(({ name }) => name), ['B', 'a', astral, late]);
   assert.deepEqual(readGraders(`${root}/no-such-case`), []);
 });
 
@@ -402,18 +403,20 @@ test('each template ran-tests grader grades a 160k-character command with no whi
   assert.deepEqual(slow, []);
 });
 
-test('sessionTranscripts lists the main transcript and every subagent transcript of the session', () => {
+test('sessionTranscripts lists the main transcript and every subagent transcript of the session, in code-unit order', () => {
   const projects = `${root}/projects-list`;
   const folder = `${projects}/${projectFolder('S:/run')}`;
   put(`${folder}/${sessionA}.jsonl`, '{}\n');
-  put(`${folder}/${sessionA}/subagents/agent-b.jsonl`, '{}\n');
+  put(`${folder}/${sessionA}/subagents/agent-c.jsonl`, '{}\n');
+  put(`${folder}/${sessionA}/subagents/agent-B.jsonl`, '{}\n');
   put(`${folder}/${sessionA}/subagents/agent-a.jsonl`, '{}\n');
   put(`${folder}/${sessionA}/subagents/agent-a.meta.json`, '{}\n');
 
   assert.deepEqual(sessionTranscripts(projects, 'S:/run', sessionA), [
     `${folder}/${sessionA}.jsonl`,
+    `${folder}/${sessionA}/subagents/agent-B.jsonl`,
     `${folder}/${sessionA}/subagents/agent-a.jsonl`,
-    `${folder}/${sessionA}/subagents/agent-b.jsonl`,
+    `${folder}/${sessionA}/subagents/agent-c.jsonl`,
   ]);
 });
 
