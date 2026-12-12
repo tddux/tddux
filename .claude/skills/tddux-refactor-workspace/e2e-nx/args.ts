@@ -106,6 +106,12 @@ export function parseArgs(argv: readonly string[]): Args | ArgsError {
     };
   }
 
+  if (syntheticBase && mode === 'apply') {
+    return {
+      error: '--synthetic-base runs in recommend mode only (apply mode resets to applyBase, which the synthetic root commit does not descend from)',
+    };
+  }
+
   if (runs.some((k) => !Number.isInteger(k) || k < 1)) {
     return { error: `--run/--runs indices must be positive integers, got ${runs.join(', ')}` };
   }

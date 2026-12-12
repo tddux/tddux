@@ -38,11 +38,10 @@ test('every flag lands in its field', () => {
       '--dry-run',
       '--report',
       '--force',
-      '--synthetic-base',
       '--mode',
       'apply',
       '--arm',
-      'code_review',
+      'no_skill',
       '--prompt',
       'p1',
       '--prompt',
@@ -56,16 +55,20 @@ test('every flag lands in its field', () => {
     ]),
     {
       mode: 'apply',
-      arm: 'code_review',
+      arm: 'no_skill',
       prompts: ['p1', 'p3'],
       runs: [2],
       dryRun: true,
       report: true,
       cwd: 'checkout',
       force: true,
-      syntheticBase: true,
+      syntheticBase: false,
     },
   );
+});
+
+test('--synthetic-base lands in its field and lets the code_review arm run in recommend mode', () => {
+  assert.deepEqual(parseArgs(['--synthetic-base', '--arm', 'code_review']), { ...defaults, arm: 'code_review', syntheticBase: true });
 });
 
 test('the last of a repeated value flag wins, and an unknown word is reported before a bad --runs count after it', () => {
@@ -113,6 +116,10 @@ test('each argument error returns its message instead of throwing', () => {
     [
       ['--arm', 'code_review'],
       '--arm code_review requires --synthetic-base (code-review needs a synthetic empty-root diff baseline as its fixed point)',
+    ],
+    [
+      ['--mode', 'apply', '--synthetic-base'],
+      '--synthetic-base runs in recommend mode only (apply mode resets to applyBase, which the synthetic root commit does not descend from)',
     ],
     [['--run', '0'], '--run/--runs indices must be positive integers, got 0'],
     [['--run', '1', '--run', '1.5'], '--run/--runs indices must be positive integers, got 1, 1.5'],

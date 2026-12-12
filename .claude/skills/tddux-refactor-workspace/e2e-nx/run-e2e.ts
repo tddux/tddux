@@ -144,7 +144,7 @@ export function main(argv: readonly string[]): number {
   const arms = expandArms(args.arm);
   const cwd = args.cwd || suite.repo;
 
-  if (args.mode === 'apply' && !args.cwd && !args.syntheticBase) {
+  if (args.mode === 'apply' && !args.cwd) {
     return usageError('apply mode requires --cwd pointing at a THROWAWAY branch checkout of nx (never the pristine tree)');
   }
 
