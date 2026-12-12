@@ -190,28 +190,28 @@ const lines = (count: number): string => 'export const a = 1;\n'.repeat(count);
 // this path leads back to the original files there; the sandbox copies are instrumented and longer.
 const sourceRoot = join(import.meta.dirname, '..', '..', '..', '..', '.claude', 'skills', 'tddux-red-workspace');
 
+function workspaceFiles(): SourceFile[] {
+  return [
+    ...walk(sourceRoot, '', false),
+    ...walk(sourceRoot, 'tools', true),
+    ...['variants', 'treatment'].flatMap((dir) => walk(sourceRoot, dir, false)),
+  ];
+}
+
 test('the walk reads the checked-out workspace, which holds this test file', () => {
   assert.ok(readFileSync(join(sourceRoot, 'tools', 'workspace-layout.test.ts'), 'utf8').includes('const sourceRoot = join('));
 });
 
 test('the red workspace has a test beside every source and no split-checker finding', () => {
-  const root = sourceRoot;
-  const files = [
-    ...walk(root, '', false),
-    ...walk(root, 'tools', true),
-    ...['variants', 'treatment'].flatMap((dir) => walk(root, dir, false)),
-  ];
+  const files = workspaceFiles();
 
   assert.ok(files.some(({ path }) => path === 'tools/workspace-layout.test.ts'), 'the walk did not reach tools/');
   assert.deepEqual(layoutFindings(files), []);
-  assert.deepEqual(mutateScopeFindings(files, readFileSync(join(root, 'stryker.config.ts'), 'utf8')), []);
+  assert.deepEqual(mutateScopeFindings(files, readFileSync(join(sourceRoot, 'stryker.config.ts'), 'utf8')), []);
 });
 
 test('the red workspace check script runs every test file and names no other', () => {
-  const root = sourceRoot;
-  const files = [...walk(root, '', false), ...walk(root, 'tools', true), ...['variants', 'treatment'].flatMap((dir) => walk(root, dir, false))];
-
-  assert.deepEqual(checkScriptFindings(files, testFiles), []);
+  assert.deepEqual(checkScriptFindings(workspaceFiles(), testFiles), []);
 });
 
 test('a check script token that is no test file, or a test file it does not run, is a finding', () => {
@@ -228,19 +228,13 @@ test('a check script token that is no test file, or a test file it does not run,
 });
 
 test('every red workspace source is mutated by exactly one src shard of the Workspace mutation workflow', () => {
-  const root = sourceRoot;
-  const files = [
-    ...walk(root, '', false),
-    ...walk(root, 'tools', true),
-    ...['variants', 'treatment'].flatMap((dir) => walk(root, dir, false)),
-  ];
   const shards = srcShards(
-    readFileSync(join(root, '..', '..', '..', '.github', 'workflows', 'workspace-mutation.yml'), 'utf8'),
+    readFileSync(join(sourceRoot, '..', '..', '..', '.github', 'workflows', 'workspace-mutation.yml'), 'utf8'),
     'tddux-red-workspace',
   );
 
   assert.deepEqual(
-    [shards.map((s) => s.name), shardFindings(files, shards)],
+    [shards.map((s) => s.name), shardFindings(workspaceFiles(), shards)],
     [['rest', 'shared', 'builders', 'references', 'routing', 'gate', 'evasions', 'grading'], []],
   );
 });
