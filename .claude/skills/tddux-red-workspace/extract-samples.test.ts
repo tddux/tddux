@@ -293,6 +293,17 @@ test('extractSamples reads the references in code-unit order of their paths, wha
   );
 });
 
+test('extractSamples reads a file before the folder of the same stem, by the code-unit order of the whole path', (t) => {
+  const root = mkdtempSync(join(tmpdir(), 'extract-samples-nested-order-'));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  skillRoot(root, { 'references/a.md': clean, 'references/a/b.md': clean });
+
+  assert.deepEqual(
+    extractSamples(root).samples.map(({ name }) => name),
+    ['a-1.ts', 'b-1.ts'],
+  );
+});
+
 test('every problem is named in the red summary, separated by semicolons', (t) => {
   const named = '```ts\n// sum-of.ts -- the module\nexport const one = 1;\n```\n';
   const result = runCopy(t, { 'references/a.md': `${named}\n${named}`, 'references/c.md': '```ts\nopen\n' });
