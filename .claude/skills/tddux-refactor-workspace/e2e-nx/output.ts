@@ -2,7 +2,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-import { skillFlag } from './command.ts';
+import { firedSkills, skillFlag } from './command.ts';
 import type { Meta } from './command.ts';
 import { isRecord, readJson } from './suite.ts';
 
@@ -90,10 +90,8 @@ export function report(resultsRoot: string): void {
   [...groups.entries()].sort().forEach(([key, runs]) => {
     const [mode, arm, pid] = key.split('|');
     const n = runs.length;
-    const c = runs.filter((m) => m['used_refactor'] || m['used_tpp']).length;
-    const skills =
-      [...new Set(runs.flatMap((m) => [m['used_refactor'] ? 'tddux-refactor' : null, m['used_tpp'] ? 'tddux-tpp' : null]).filter(Boolean))].join('+') ||
-      '-';
+    const c = runs.filter((m) => firedSkills(m).length > 0).length;
+    const skills = [...new Set(runs.flatMap(firedSkills))].join('+') || '-';
     console.log(
       `${`${String(mode)}/${String(arm)}/${String(pid)}`.padEnd(24)} ${n}  ${String(c).padStart(2)}/${n}   ${pct(passAtK(n, c, 1))}   ${pct(passAtK(n, c, 3))}   ${pct(passHatK(n, c, 3))}   ${skills}`,
     );

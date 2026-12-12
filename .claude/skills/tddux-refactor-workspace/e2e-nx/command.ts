@@ -153,6 +153,16 @@ function positiveEntries(value: unknown): string[] {
     .map(([name]) => name);
 }
 
+// The skills a run fired: the model-fired map of a current capture, or the legacy tddux-refactor pair of a pre-fix one
+// (no skills_available key).
+export function firedSkills(meta: Meta): string[] {
+  if (meta['skills_available']) {
+    return positiveEntries(meta['skills_model_fired']);
+  }
+
+  return [meta['used_refactor'] ? 'tddux-refactor' : null, meta['used_tpp'] ? 'tddux-tpp' : null].filter((name) => name !== null);
+}
+
 // One-line human signal of the run's trigger state. It distinguishes the three facts rather than
 // collapsing them: the old single line printed "NO tddux skill invoked" for a FORCED run in which the
 // skill demonstrably loaded, which is how the k=1 RED pilot's blind spot stayed invisible.
@@ -163,15 +173,11 @@ export function skillFlag(meta: Meta): string {
     return 'baseline';
   }
 
+  const fired = firedSkills(meta);
+
   if (!meta['skills_available']) {
-    const legacy = [meta['used_refactor'] ? 'tddux-refactor' : null, meta['used_tpp'] ? 'tddux-tpp' : null].filter(
-      (name) => name !== null,
-    );
-
-    return legacy.length ? `used: ${legacy.join('+')}` : 'NO tddux skill invoked';
+    return fired.length ? `used: ${fired.join('+')}` : 'NO tddux skill invoked';
   }
-
-  const fired = positiveEntries(meta['skills_model_fired']);
 
   if (fired.length) {
     return `model-fired: ${fired.join('+')}`;

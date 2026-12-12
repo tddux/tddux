@@ -206,3 +206,19 @@ test('a run without run_idx or elapsed time prints run-1 and 0s, and pooling add
   assert.equal(lines[6], 'recommend/no_skill/p2    1   1/1   1.00     -       -     tddux-refactor+tddux-tpp');
   assert.equal(lines[8], 'recommend/no_skill       2   1/2   pass@1 0.50');
 });
+
+test('the reliability table counts a run fired from the skills the model fired, whichever skills the suite tracks', (t) => {
+  const results = join(tempDir(), 'results');
+  const meta = { mode: 'recommend', arm: 'with_skill', prompt_id: 'c1', target: 'RGR', exit_code: 0, answer_chars: 5, skills_available: true };
+
+  writeMeta(results, 'r1', { ...meta, run_idx: 1, skills_model_fired: { 'tddux-red': 1, 'tddux-tpp': 0 } });
+  writeMeta(results, 'r2', { ...meta, run_idx: 2, skills_model_fired: { 'tddux-red': 0 }, used_refactor: true });
+
+  const log = t.mock.method(console, 'log', () => {});
+
+  report(results);
+
+  const lines = log.mock.calls.map((call) => String(call.arguments[0]));
+
+  assert.equal(lines[5], 'recommend/with_skill/c1  2   1/2   0.50     -       -     tddux-red');
+});
