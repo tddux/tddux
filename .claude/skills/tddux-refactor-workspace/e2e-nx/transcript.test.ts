@@ -132,7 +132,7 @@ test('events after the result event leave its text and counts alone, and a repor
 test('only tool_use blocks count toward the legacy hits, and only Read paths toward the routing table', () => {
   const result = extractResult(
     stream([
-      { type: 'assistant', message: { content: [{ type: 'text', text: 'use tddux-refactor', name: 'Read', input: { file_path: 'rgr-routing.md' } }] } },
+      { type: 'assistant', message: { content: [null, 'x', { type: 'text', text: 'use tddux-refactor', name: 'Read', input: { file_path: 'rgr-routing.md' } }] } },
       toolUse('Edit', { file_path: 'D:/edited/rgr-routing.md' }),
       toolUse('Read', { path: 'D:/x/rgr-routing.md' }),
     ]),
