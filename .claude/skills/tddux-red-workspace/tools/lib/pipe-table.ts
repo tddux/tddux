@@ -40,6 +40,8 @@
 // A third scanner, `findUnsupportedLinkForms`, reports the link forms `findLinkTargets` cannot extract, so the
 // package-link gate fails on them instead of passing them unchecked.
 
+import { fences } from "./fences.ts";
+
 export type LinkKind = "anchor" | "absolute" | "scheme" | "relative";
 
 export interface LinkTarget {
@@ -58,11 +60,6 @@ export interface TableScan {
   readonly offenders: readonly string[];
 }
 
-interface OpenFence {
-  readonly run: string;
-  readonly line: number;
-}
-
 // A separator cell: three or more dashes, optionally colon-aligned on either side.
 const separatorCellRe = /^:?-{3,}:?$/;
 
@@ -70,12 +67,6 @@ const separatorCellRe = /^:?-{3,}:?$/;
 // spaces on a table row; at four it is an indented code block and not a row at all, which is why the bound is exact
 // rather than `\s*`. Both consumers test THIS constant, so they cannot drift apart about what counts as a row.
 const tableRowRe = /^ {0,3}\|/;
-
-// A fence open or close: up to three leading SPACES (a tab is indented code), then three or more backticks or
-// tildes, then the rest of the line. A fence closes only on the opener's character, a run at least as long as the
-// opener's, and nothing but whitespace after it, so a shorter inner fence, a tilde fence inside a backtick fence,
-// or a line with an info string does not end it.
-const fenceRe = /^ {0,3}(`{3,}|~{3,})(.*)$/;
 
 // One inline link. The target excludes whitespace and `)`, and an optional quoted title is consumed so it never
 // lands in the captured target.
@@ -116,10 +107,9 @@ const splitCells = (line: string): string[] => {
   return parts.slice(1, -1).map((cell) => cell.trim());
 };
 
-// Walk every line once, tracking fence state, and hand each line to a visitor with its ONE-BASED number and
-// whether it is fenced -- true for an opening delimiter and the lines after it, false again from the closing
-// delimiter on, which holds nothing a visitor reads. An
-// unterminated fence leaves every following line fenced, and skipped content is the SILENT direction for a link
+// Hand each line to a visitor with its ONE-BASED number and whether it is fenced, by the workspace's one fence reader
+// (fences.ts) -- true for an opening delimiter and the lines after it, false again from the closing delimiter on,
+// which holds nothing a visitor reads. An unterminated fence leaves every following line fenced, and skipped content is the SILENT direction for a link
 // gate, so the open fence is returned for the caller to report. Fences inside list items and blockquotes are not
 // modelled: a list-item fence usually ends up unterminated (returned, loud), and a blockquote fence's content is
 // scanned (loud).
@@ -127,30 +117,16 @@ const scanLines = (
   text: string,
   visit: (line: string, lineNumber: number, fenced: boolean) => void,
 ): { readonly line: number } | null => {
-  // An object, so the open fence the callback sets is not narrowed away after the walk.
-  const state: { open: OpenFence | null } = { open: null };
+  const blocks = fences(text);
 
+  // A closing delimiter holds no table row and no link, so it is visited as an unfenced line.
   text.split(/\r?\n/).forEach((line, index) => {
-    const fence = fenceRe.exec(line);
-
-    if (fence !== null) {
-      // Stryker disable next-line StringLiteral: a match always sets both groups, so neither default is ever read
-      const [, run = "", rest = ""] = fence;
-
-      // A backtick opener's info string may not hold a backtick, so such a line is not a fence. A run is one character
-      // repeated, so it holds the opener's run exactly when it is of the same character and at least as long.
-      if (state.open === null && (!run.includes("`") || !rest.includes("`"))) {
-        state.open = { run, line: index + 1 };
-      } else if (state.open !== null && run.includes(state.open.run) && rest.trim() === "") {
-        // A closing delimiter holds no table row and no link, so it is visited as an unfenced line.
-        state.open = null;
-      }
-    }
-
-    visit(line, index + 1, state.open !== null);
+    visit(line, index + 1, blocks.some(({ open, close }) => open <= index && index < close));
   });
 
-  return state.open === null ? null : { line: state.open.line };
+  const unterminated = blocks.find(({ terminated }) => !terminated);
+
+  return unterminated === undefined ? null : { line: unterminated.open + 1 };
 };
 
 // Data rows of a GitHub pipe table, as arrays of trimmed cell strings, in document order. A row of any width other

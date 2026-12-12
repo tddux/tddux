@@ -30,7 +30,7 @@ function skillRoot(parent: string, docs: Readonly<Record<string, string>>): stri
 }
 
 // The script climbs three folders to the repository root, so the copy sits at the workspace depth of a temp tree,
-// beside the real tsconfig.json, is-main.ts and a junction to the workspace's node_modules (the compiler the script
+// beside the real tsconfig.json, is-main.ts, tools/lib/fences.ts and a junction to the workspace's node_modules (the compiler the script
 // starts), with a tddux-red skill folder holding the given Markdown files. setup runs on the workspace copy before the
 // script. The junction is unlinked before the temp tree is removed, so the removal never reaches the real node_modules.
 function runCopy(t: TestContext, docs: Readonly<Record<string, string>>, setup: (workspace: string) => void = () => {}): Run {
@@ -49,6 +49,7 @@ function runCopy(t: TestContext, docs: Readonly<Record<string, string>>, setup: 
   cpSync(join(import.meta.dirname, 'extract-samples.ts'), join(workspace, 'extract-samples.ts'));
   cpSync(join(import.meta.dirname, 'tsconfig.json'), join(workspace, 'tsconfig.json'));
   cpSync(join(repo, 'tools', 'evals', 'is-main.ts'), join(root, 'tools', 'evals', 'is-main.ts'));
+  cpSync(join(import.meta.dirname, 'tools', 'lib', 'fences.ts'), join(workspace, 'tools', 'lib', 'fences.ts'));
   skillRoot(root, docs);
   setup(workspace);
   const result = spawnSync(process.execPath, [join(workspace, 'extract-samples.ts')], { encoding: 'utf8', env: { ...process.env } });
@@ -205,6 +206,20 @@ test('an ignore fence is counted as skipped, not compiled', (t) => {
   assert.ok(result.out.endsWith(greenLine(1, 1)), result.out);
 });
 // shared tests: end
+
+test('a marker line indented with a tab is indented code, not a fence', (t) => {
+  const result = runCopy(t, { [`${docDir}/a.md`]: '\t```ts\n\texport const one: number = "one";\n\t```\n' });
+
+  assert.equal(result.code, 0, result.out);
+  assert.ok(result.out.endsWith(baselineLine), result.out);
+});
+
+test('a backtick marker line whose info string holds a backtick is not a fence', (t) => {
+  const result = runCopy(t, { [`${docDir}/a.md`]: '```ts `one`\nexport const one: number = "one";\n' });
+
+  assert.equal(result.code, 0, result.out);
+  assert.ok(result.out.endsWith(baselineLine), result.out);
+});
 
 test('Markdown outside the walked folders is not read', (t) => {
   const result = runCopy(t, { 'notes/b.md': broken });

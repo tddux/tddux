@@ -48,6 +48,8 @@ const testsBegin = '// shared tests: begin';
 const testsEnd = '// shared tests: end';
 const layoutBegin = '// shared layout rules: begin';
 const layoutEnd = '// shared layout rules: end';
+const fencesBegin = '// shared fence reader: begin';
+const fencesEnd = '// shared fence reader: end';
 
 interface CopyGroup {
   readonly name: string;
@@ -141,6 +143,13 @@ const groups: readonly CopyGroup[] = [
     paths: [`${red}/tools/workspace-layout.test.ts`, `${refactor}/tools/workspace-layout.test.ts`],
     shared: (text) => region(text, layoutBegin, layoutEnd),
     probes: ['export function shardFindings'],
+  },
+  // The refactor copy sits in catalog-walk.ts beside the catalog readers; the red copy is a file of its own.
+  {
+    name: 'fence reader',
+    paths: [`${red}/tools/lib/fences.ts`, `${refactor}/tools/lib/catalog-walk.ts`],
+    shared: (text) => region(text, fencesBegin, fencesEnd),
+    probes: ['export function fences(markdown: string)', 'const fenceRe'],
   },
   // Each tree mutates its own files, and tools/evals also keeps an incremental file.
   {

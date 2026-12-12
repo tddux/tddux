@@ -14,24 +14,7 @@ import path from "node:path";
 import { spawnSync } from "node:child_process";
 
 import { isMain } from "../../../tools/evals/is-main.ts";
-
-interface Fence {
-  readonly lang: string;
-  readonly rest: readonly string[];
-  readonly code: string;
-}
-
-interface OpenFence {
-  readonly lang: string;
-  readonly rest: readonly string[];
-  readonly marker: string;
-  readonly body: readonly string[];
-}
-
-interface FenceScan {
-  readonly fences: readonly Fence[];
-  readonly open: OpenFence | null;
-}
+import { fences } from "./tools/lib/fences.ts";
 
 export interface Sample {
   // The file name under samples/.
@@ -73,45 +56,6 @@ const walkMarkdown = (dir: string): readonly string[] =>
 // Sorted so the run reads files, and names a duplicate, in the same order on every platform.
 const markdownFiles = (dir: string): readonly string[] => (isDir(dir) ? [...walkMarkdown(dir)].sort() : []);
 
-// CommonMark allows a fence marker to be indented up to 3 spaces (open and close alike).
-const fenceLine = (line: string): { readonly marker: string; readonly info: string } | null => {
-  const m = line.match(/^\s{0,3}(`{3,}|~{3,})(.*)$/);
-
-  return m ? { marker: String(m[1]), info: String(m[2]).trim() } : null;
-};
-
-// A fence closes on a bare run of its own character at least as long as the one that opened it. A marker is a run of
-// one character, so it contains the opening run exactly when it is that character and at least as long.
-function scanLine(scan: FenceScan, line: string): FenceScan {
-  const fence = fenceLine(line);
-  const { open } = scan;
-
-  if (open === null) {
-    if (fence === null) {
-      return scan;
-    }
-
-    // Only the first info-string token (the language) and an "ignore" token matter; an empty info string gives the
-    // empty language, which is no sample.
-    const [lang = "", ...rest] = fence.info.split(/\s/);
-
-    return { fences: scan.fences, open: { lang: lang.toLowerCase(), rest: rest.map((token) => token.toLowerCase()), marker: fence.marker, body: [] } };
-  }
-
-  if (fence !== null && fence.info === "" && fence.marker.includes(open.marker)) {
-    return { fences: [...scan.fences, { lang: open.lang, rest: open.rest, code: open.body.join("\n") }], open: null };
-  }
-
-  return { fences: scan.fences, open: { ...open, body: [...open.body, line] } };
-}
-
-// The fenced code blocks of a Markdown source, and whether a fence opened but never closed.
-function extractFences(text: string): { readonly fences: readonly Fence[]; readonly unterminated: boolean } {
-  const scan = text.split(/\r?\n/).reduce<FenceScan>(scanLine, { fences: [], open: null });
-
-  return { fences: scan.fences, unterminated: scan.open !== null };
-}
-
 // Force module scope so top-level declarations do not leak into the global namespace and collide with a sibling
 // fence's identically named symbols. A fence that already imports or exports is a module and is left untouched.
 function moduleCode(code: string): string {
@@ -134,15 +78,21 @@ export function extractSamples(repoRoot: string): Extraction {
   const docs = [path.join(skillRoot, "SKILL.md"), ...markdownFiles(references)]
     .map((file) => ({ file, leaf: path.basename(file, ".md") }))
     .filter(({ leaf }) => leaf.toLowerCase() !== "readme")
-    .map((doc) => ({ ...doc, ...extractFences(fs.readFileSync(doc.file, "utf8")) }));
-  const unterminated = docs.filter((doc) => doc.unterminated).map((doc) => `unterminated code fence in ${path.relative(repoRoot, doc.file)}`);
+    .map((doc) => ({ ...doc, fences: fences(fs.readFileSync(doc.file, "utf8")) }));
+  const unterminated = docs
+    .filter((doc) => doc.fences.some((fence) => !fence.terminated))
+    .map((doc) => `unterminated code fence in ${path.relative(repoRoot, doc.file)}`);
   const typed = docs.map((doc) => ({
     ...doc,
-    typed: doc.fences.flatMap((fence) => {
-      const extension = sampleExtensions.get(fence.lang);
+    typed: doc.fences
+      .filter(({ terminated }) => terminated)
+      .flatMap((fence) => {
+        const extension = sampleExtensions.get(fence.language);
 
-      return extension === undefined ? [] : [{ extension, ignored: fence.rest.includes("ignore"), code: moduleCode(fence.code) }];
-    }),
+        return extension === undefined
+          ? []
+          : [{ extension, ignored: fence.info.toLowerCase().split(/\s/).includes("ignore"), code: moduleCode(fence.body.join("\n")) }];
+      }),
   }));
   const named = typed.flatMap(({ file, leaf, typed: docFences }) =>
     docFences.filter(({ ignored }) => !ignored).map(({ extension, code }, index) => ({ file, name: sampleName(leaf, index, extension, code), code })),

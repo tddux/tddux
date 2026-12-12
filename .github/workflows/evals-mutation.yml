@@ -27,6 +27,7 @@ on:
       - '.claude/skills/tddux-refactor-workspace/tools/workspace-layout.test.ts'
       - '.claude/skills/tddux-refactor-workspace/tools/lib/report.ts'
       - '.claude/skills/tddux-refactor-workspace/tools/lib/report.test.ts'
+      - '.claude/skills/tddux-refactor-workspace/tools/lib/catalog-walk.ts'
       - '.claude/skills/*-workspace/extract-samples.ts'
       - '.claude/skills/*-workspace/check-evals.ts'
       - '.claude/skills/*-workspace/check-evals.test.ts'
@@ -128,6 +129,7 @@ jobs:
             .claude/skills/tddux-refactor-workspace/tools/workspace-layout.test.ts \
             .claude/skills/tddux-refactor-workspace/tools/lib/report.ts \
             .claude/skills/tddux-refactor-workspace/tools/lib/report.test.ts \
+            .claude/skills/tddux-refactor-workspace/tools/lib/catalog-walk.ts \
             '.claude/skills/*-workspace/extract-samples.ts' '.claude/skills/*-workspace/check-evals.ts' \
             '.claude/skills/*-workspace/check-evals.test.ts' '.claude/skills/*-workspace/extract-samples.test.ts' \
             '.claude/skills/*-workspace/tsconfig.json' '.claude/skills/*-workspace/tsconfig.tools.json' \

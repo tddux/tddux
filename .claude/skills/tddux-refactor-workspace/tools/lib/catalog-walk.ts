@@ -3,6 +3,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
+// shared fence reader: begin
+// This block is kept identical in tddux-red-workspace/tools/lib/fences.ts and tddux-refactor-workspace/tools/lib/
+// catalog-walk.ts, and tools/evals/copies.test.ts fails when the two copies differ. Change both copies the same way.
 export interface Fence {
   // The info string, trimmed.
   readonly info: string;
@@ -70,6 +73,7 @@ export function fences(markdown: string): Fence[] {
 
   return scan.open === null ? [...scan.closed] : [...scan.closed, fenceOf(lines, scan.open, lines.length)];
 }
+// shared fence reader: end
 
 // The level-1 ATX heading lines (`# Heading`) outside fenced code blocks, so a `#` comment in a bash or yaml fence is
 // never read as a leaf's name. Every checker takes a leaf's single H1 from here.
