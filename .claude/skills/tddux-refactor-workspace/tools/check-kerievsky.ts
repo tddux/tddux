@@ -114,9 +114,9 @@ const patternProblem = (leafText: string): string | null => {
     return "Pattern: field";
   }
 
-  const [, linkText, linkTarget] = /\[([^\]]+)\]\(([^)]+)\)/.exec(value) ?? [];
-  const [leadingToken = ""] = value.split(" (");
-  const declaredName = (linkText ?? leadingToken).trim();
+  const link = /\[([^\]]+)\]\(([^)]+)\)/.exec(value);
+  const declaredName = (link?.[1] ?? value.replace(/ \(.*/, "")).trim();
+  const linkTarget = link?.[2];
   const linkUrl = linkTarget === undefined ? null : linkTarget.trim();
   const folder = gof23.has(declaredName) ? catalogFolders.patterns : extra5.has(declaredName) ? catalogFolders.extraPatterns : null;
 

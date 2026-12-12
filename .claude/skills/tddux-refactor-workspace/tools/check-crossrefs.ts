@@ -79,7 +79,8 @@ export function checkCrossrefs(repoRoot: string): CrossrefResult {
   const checkLink = (file: string, isInverseLine: boolean, target: string): LinkCheck => {
     const srcBase = path.basename(file, ".md");
     const srcResolved = path.resolve(file);
-    const [rel = "", anchor] = target.split("#");
+    const rel = target.replace(/#.*/, "");
+    const anchor = target.split("#")[1];
     const targetPath = path.resolve(path.dirname(file), rel);
 
     if (targetPath === srcResolved) {

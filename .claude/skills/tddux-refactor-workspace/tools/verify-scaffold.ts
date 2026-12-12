@@ -85,7 +85,7 @@ const frontmatterRows = (fm: Frontmatter, description: string): ReportRow[] => {
 // catalog adds one), so the count has a lower bound, and every pointer must resolve relative to the skill folder.
 const pointerRows = (skillText: string, skillDir: string): ReportRow[] => {
   const pointerFloor = 5;
-  const pointerList = [...new Set([...skillText.matchAll(/\]\((references\/[^)]+)\)/g)].flatMap(([, rel]) => (rel === undefined ? [] : [rel])))];
+  const pointerList = [...new Set([...skillText.matchAll(/\]\(references\/[^)]+\)/g)].map(([link]) => link.slice(2, -1)))];
   const unresolved = pointerList.filter((rel) => !fs.existsSync(path.join(skillDir, rel)));
 
   return [
