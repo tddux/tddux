@@ -174,6 +174,8 @@ test('a result field of another shape fails loud with its line number', () => {
   fails({ type: 'result', usage: 'none' }, /^Error: transcript line 2: usage is not an object$/);
   fails({ type: 'result', usage: { input_tokens: '9' } }, /^Error: transcript line 2: usage\.input_tokens is not a number$/);
   fails({ type: 'result', total_cost_usd: 'x' }, /^Error: transcript line 2: total_cost_usd is not a number$/);
+  fails({ type: 'result', num_turns: '4' }, /^Error: transcript line 2: num_turns is not a number$/);
+  fails({ type: 'result', modelUsage: { m: { costUSD: '0.2' } } }, /^Error: transcript line 2: modelUsage\.m\.costUSD is not a number$/);
   fails({ type: 'result', modelUsage: [] }, /^Error: transcript line 2: modelUsage is not an object$/);
   fails({ type: 'result', modelUsage: { m: null } }, /^Error: transcript line 2: modelUsage\.m is not an object$/);
 });

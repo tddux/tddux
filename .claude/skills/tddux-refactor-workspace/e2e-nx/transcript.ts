@@ -65,9 +65,10 @@ interface ResultEvent {
   readonly modelUsage: Readonly<Record<string, ModelUsage>>;
 }
 
-// One stream-json line: the names an init event advertises, the facts a result event reports, and its tool_use blocks.
+// One stream-json line: the names an init event advertises (none for any other event), the facts a result event
+// reports, and its tool_use blocks.
 interface TranscriptEvent {
-  readonly advertised: readonly unknown[] | null;
+  readonly advertised: readonly unknown[];
   readonly result: ResultEvent | null;
   readonly toolUses: readonly ToolUse[];
 }
@@ -173,19 +174,15 @@ function parseEvent(line: string, lineNumber: number): TranscriptEvent | null {
 
   const message = ev['message'];
   const content = isRecord(message) ? message['content'] : undefined;
-  const blocks: readonly unknown[] = Array.isArray(content) ? content : [];
-  const skills = ev['skills'];
-  const slashCommands = ev['slash_commands'];
+  const blocks = Array.isArray(content) ? content.filter(isRecord) : [];
+  const isInit = ev['type'] === 'system' && ev['subtype'] === 'init';
 
   return {
     // Both arrays count: a plugin skill is advertised under `skills` AND as a `slash_commands` entry, and either alone
     // proves --plugin-dir took effect.
-    advertised:
-      ev['type'] === 'system' && ev['subtype'] === 'init'
-        ? [...(Array.isArray(skills) ? skills : []), ...(Array.isArray(slashCommands) ? slashCommands : [])]
-        : null,
+    advertised: [ev['skills'], ev['slash_commands']].filter((list) => isInit && Array.isArray(list)).flat(),
     result: ev['type'] === 'result' ? parseResult(ev, lineNumber) : null,
-    toolUses: blocks.flatMap((block) => (isRecord(block) && block['type'] === 'tool_use' ? [parseToolUse(block, lineNumber)] : [])),
+    toolUses: blocks.flatMap((block) => (block['type'] === 'tool_use' ? [parseToolUse(block, lineNumber)] : [])),
   };
 }
 
@@ -233,7 +230,7 @@ export function extractResult(raw: string, trackSkills: readonly string[] = defa
   });
   const toolUses = events.flatMap(({ toolUses: blocks }) => blocks);
   const skillDescriptors = toolUses.flatMap(({ skillDescriptor }) => (skillDescriptor === null ? [] : [skillDescriptor]));
-  const advertised = events.flatMap((event) => event.advertised ?? []);
+  const advertised = events.flatMap((event) => event.advertised);
   const perSkill = <TValue>(value: (name: string) => TValue): Record<string, TValue> => Object.fromEntries(trackSkills.map((name) => [name, value(name)]));
   // Per-name legacy hit map; the refactor/tpp back-compat scalars derive from it.
   const skillHits = perSkill((name) => toolUses.filter(({ blob }) => blob.includes(name.toLowerCase())).length);
