@@ -4,6 +4,7 @@ import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, 
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { test, type TestContext } from 'node:test';
+import { pathToFileURL } from 'node:url';
 
 import { extractSamples } from './extract-samples.ts';
 
@@ -278,6 +279,43 @@ test('extractSamples does not follow a linked folder under references', (t) => {
     extractSamples(root).samples.map(({ name }) => name),
     ['a-1.ts'],
   );
+});
+
+test('extractSamples reads the references in code-unit order of their paths, whatever order the folder lists them in', (t) => {
+  const root = mkdtempSync(join(tmpdir(), 'extract-samples-order-'));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const names = ['e', 'B', 'a', 'F', 'c', 'D'];
+  skillRoot(root, Object.fromEntries(names.map((name) => [`references/${name}.md`, clean])));
+
+  assert.deepEqual(
+    extractSamples(root).samples.map(({ name }) => name),
+    ['B-1.ts', 'D-1.ts', 'F-1.ts', 'a-1.ts', 'c-1.ts', 'e-1.ts'],
+  );
+});
+
+test('every problem is named in the red summary, separated by semicolons', (t) => {
+  const named = '```ts\n// sum-of.ts -- the module\nexport const one = 1;\n```\n';
+  const result = runCopy(t, { 'references/a.md': `${named}\n${named}`, 'references/c.md': '```ts\nopen\n' });
+  const references = join(skillDir, 'references');
+
+  assert.equal(result.code, 1, result.out);
+  assert.ok(
+    result.out.endsWith(
+      `SUMMARY: RED-SAMPLES RED -- unterminated code fence in ${join(references, 'c.md')}; two fences in ${join(references, 'a.md')} declare a/sum-of.ts\n`,
+    ),
+    result.out,
+  );
+});
+
+test('importing extract-samples.ts runs no check', () => {
+  const href = JSON.stringify(pathToFileURL(join(import.meta.dirname, 'extract-samples.ts')).href);
+  const { status, stdout } = spawnSync(
+    process.execPath,
+    ['--input-type=module', '--eval', `await import(${href}); console.log(String(process.exitCode));`],
+    { encoding: 'utf8' },
+  );
+
+  assert.deepEqual([status, stdout], [0, 'undefined\n']);
 });
 
 test('two fences declaring the same file name fail and name it', (t) => {
