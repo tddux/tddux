@@ -30,8 +30,15 @@ const keysOf: Record<GraderDef['type'], ReadonlySet<string>> = {
   tool_used: new Set(['type', 'tool', 'input_match', 'min', 'max', 'arm']),
 };
 
+const graderTypes = ['regex', 'tool_used'] as const;
+const targets = ['last_message', 'trace'] as const;
+
 function isGraderType(value: unknown): value is GraderDef['type'] {
-  return value === 'regex' || value === 'tool_used';
+  return graderTypes.some((type) => type === value);
+}
+
+function notModelled(value: unknown, kinds: readonly string[]): string {
+  return `${String(value)} is not one the harness models (${kinds.join(', ')})`;
 }
 
 // file_exists and llm graders are not modelled, so a case that needs one fails here
@@ -48,7 +55,7 @@ const whole = z.int(wholeNumber).min(0, wholeNumber);
 // A grader definition without its name, as readGrader and the check-cases fixtures read it: field types, the defaults
 // of fields left out, and the rules without which no run could pass or fail it.
 export const graderFieldsSchema = exactObject({
-  type: z.enum(['regex', 'tool_used'], { error: (issue) => `${String(issue.input)} is not one the harness models (regex, tool_used)` }),
+  type: z.enum(graderTypes, { error: (issue) => notModelled(issue.input, graderTypes) }),
   pattern: text.default(null),
   flags: z.string(mustBeText).default(''),
   tool: text.default(null),
@@ -56,7 +63,7 @@ export const graderFieldsSchema = exactObject({
   min: whole.default(1),
   max: whole.nullable().default(null),
   arm: text.default(null),
-  target: z.enum(['last_message', 'trace'], { error: (issue) => `${String(issue.input)} is not one the harness models (last_message, trace)` }).default('last_message'),
+  target: z.enum(targets, { error: (issue) => notModelled(issue.input, targets) }).default('last_message'),
 }).superRefine((fields, ctx) => {
   if (fields.type === 'regex' && fields.pattern === null) {
     ctx.addIssue({ code: 'custom', path: ['pattern'], message: 'is required for a regex grader' });
@@ -77,7 +84,7 @@ function parseGrader(file: string, source: string): GraderDef {
   const { type } = data;
 
   if (!isGraderType(type)) {
-    throw fail(`grader type ${String(type)} is not one the harness models (regex, tool_used)`);
+    throw fail(`grader type ${notModelled(type, graderTypes)}`);
   }
 
   const unknown = Object.keys(data).filter((key) => !keysOf[type].has(key));
