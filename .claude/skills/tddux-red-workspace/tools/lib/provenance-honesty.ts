@@ -22,6 +22,7 @@ export function findBookCitedAsOwned(text: string): string[] {
     // Stryker disable next-line StringLiteral: the source and tier groups are not optional, so a match always sets them and no default is read
     const [, linkText, plainText, source = "", tier = ""] = match;
 
+    // Stryker disable next-line StringLiteral: one of the two alternatives always matches, so the last default is never read
     return bookRe.test(source) && ownedRe.test(tier) ? [linkText ?? plainText ?? ""] : [];
   });
 }
