@@ -299,6 +299,10 @@ test('each argument error exits 2 with its message and the usage line before any
     [['--arm', 'both', '--runs', '--dry-run'], '--runs needs a value'],
     [['--cwd'], '--cwd needs a value'],
     [['--mode', 'apply'], 'apply mode requires --cwd pointing at a THROWAWAY branch checkout of nx (never the pristine tree)'],
+    [
+      ['--mode', 'apply', '--synthetic-base'],
+      '--synthetic-base runs in recommend mode only (apply mode resets to applyBase, which the synthetic root commit does not descend from)',
+    ],
     [['--prompt', 'p9'], 'no prompts matched: p9'],
     [['--prompt', 'p8', '--prompt', 'p9'], 'no prompts matched: p8, p9'],
   ];
