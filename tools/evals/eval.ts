@@ -107,8 +107,6 @@ interface BackendEntry {
   readonly runsFromStage: boolean;
   // Whether the harness grades the backend's runs, so their graders and scaffold script are read before any starts.
   readonly gradedByHarness: boolean;
-  // Whether a fresh run starts in a copy of its suite's target template.
-  readonly startsInTemplate: boolean;
 }
 
 const backends = {
@@ -121,7 +119,6 @@ const backends = {
     heavySuites: false,
     runsFromStage: true,
     gradedByHarness: false,
-    startsInTemplate: false,
   },
   slim: {
     label: 'slim claude -p',
@@ -132,7 +129,6 @@ const backends = {
     heavySuites: true,
     runsFromStage: false,
     gradedByHarness: true,
-    startsInTemplate: true,
   },
 } satisfies Record<Backend, BackendEntry>;
 
@@ -435,9 +431,9 @@ if (isMain(import.meta.main, import.meta.filename)) {
     const graded = todo.filter((run) => backends[run.suite.backend].gradedByHarness);
     const cases = new Map([...new Set(graded.map((run) => run.caseInfo.dir))].map((dir) => [dir, readCaseInputs(dir)]));
     const trees = stageRuns(repo, todo, stageRoot);
-    // A resumed session goes on in the folder it has; only a fresh start copies a template.
-    const targets =
-      command === 'resume' ? [] : todo.flatMap((run) => (backends[run.suite.backend].startsInTemplate && run.suite.target !== null ? [run.suite.target] : []));
+    // A resumed session goes on in the folder it has; only a fresh start copies a template. suiteSchema gives a target to
+    // slim suites only.
+    const targets = command === 'resume' ? [] : todo.flatMap((run) => (run.suite.target !== null ? [run.suite.target] : []));
     const templates = new Map([...new Set(targets)].map((name) => [name, buildTemplate(repo, slimRoot, clonesRoot, name)]));
     const ctx: Context = {
       stageRoot,
