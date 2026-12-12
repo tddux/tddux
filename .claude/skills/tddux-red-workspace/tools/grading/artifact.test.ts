@@ -37,6 +37,13 @@ test('judge items remaining send the output to the preliminary sibling, none kee
   assert.equal(finalOutPath(join('x', 'y', 'custom.json'), 0), join('x', 'y', 'custom.json'));
 });
 
+test('two requested paths in one folder get two preliminary siblings, so neither run overwrites the other', () => {
+  assert.deepEqual(
+    [finalOutPath(join('x', 'run-a.json'), 1), finalOutPath(join('x', 'run-b.json'), 1), finalOutPath(join('x', 'run-c'), 1)],
+    [join('x', 'run-a.preliminary.json'), join('x', 'run-b.preliminary.json'), join('x', 'run-c.preliminary.json')],
+  );
+});
+
 test('a fully resolved batch is final with a boolean pass and its summary', () => {
   assert.deepEqual(assembleArtifact([correct, wrong]), {
     expectations: [correct.expectation, wrong.expectation],

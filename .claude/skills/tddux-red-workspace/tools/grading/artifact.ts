@@ -10,7 +10,9 @@ import path from 'node:path';
 import type { Expectation, GradeRecord, JudgeInput, Routing } from './grade.ts';
 
 export const gradeFile = 'routing-grade.json';
-export const preliminaryGradeFile = 'routing-grade.preliminary.json';
+const preliminaryOf = (fileName: string): string => `${path.basename(path.basename(fileName, '.json'), '.preliminary')}.preliminary.json`;
+
+export const preliminaryGradeFile = preliminaryOf(gradeFile);
 
 export interface Artifact {
   readonly expectations: readonly Expectation[];
@@ -22,9 +24,10 @@ export interface Artifact {
   readonly judge_inputs: readonly JudgeInput[];
 }
 
-// A run that still needs a judge never lands at a final-looking path: the caller gets the preliminary sibling.
+// A run that still needs a judge never lands at a final-looking path: the caller gets the preliminary sibling, named
+// after the requested file so two runs written to one folder keep apart.
 export function finalOutPath(outArg: string, judgeCount: number): string {
-  return judgeCount > 0 ? path.join(path.dirname(outArg), preliminaryGradeFile) : outArg;
+  return judgeCount > 0 ? path.join(path.dirname(outArg), preliminaryOf(outArg)) : outArg;
 }
 
 export function assembleArtifact(records: readonly GradeRecord[]): Artifact {
