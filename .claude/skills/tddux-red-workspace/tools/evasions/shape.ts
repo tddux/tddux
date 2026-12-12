@@ -40,27 +40,58 @@ export interface ParsedEvasions {
   readonly problems: readonly string[];
 }
 
+type TextFields = Omit<EvasionRecord, "find">;
+
+// The entry's text fields when each is a string, or the name of the first that is not.
+function textFields({ id, what, file, repl, tracker, claim }: Readonly<Record<string, unknown>>): TextFields | keyof TextFields {
+  if (typeof id !== "string") {
+    return "id";
+  }
+
+  if (typeof what !== "string") {
+    return "what";
+  }
+
+  if (typeof file !== "string") {
+    return "file";
+  }
+
+  if (typeof repl !== "string") {
+    return "repl";
+  }
+
+  if (typeof tracker !== "string") {
+    return "tracker";
+  }
+
+  if (typeof claim !== "string") {
+    return "claim";
+  }
+
+  return { id, what, file, repl, tracker, claim };
+}
+
 // One entry in its checked form, or the problem that rejects it.
 function parseEntry(entry: unknown): CheckedEvasion | string {
   const fields: Readonly<Record<string, unknown>> = isRecord(entry) ? entry : {};
-  const { id, what, file, find, repl, tracker, claim, verdict, expect, ceiling } = fields;
-  const name = String(id);
+  const { find, verdict, expect, ceiling } = fields;
+  const name = String(fields["id"]);
 
   if (verdict !== "caught" && verdict !== "open" && verdict !== "ceiling") {
     return `${name} -- verdict ${String(JSON.stringify(verdict))} is not one of ${verdicts.join(", ")}`;
   }
 
-  const notString = Object.entries({ id, what, file, repl, tracker, claim }).find(([, value]) => typeof value !== "string");
+  const texts = textFields(fields);
 
-  if (notString !== undefined) {
-    return `${name} -- \`${notString[0]}\` is not a string`;
+  if (typeof texts === "string") {
+    return `${name} -- \`${texts}\` is not a string`;
   }
 
   if (typeof find !== "string" && !(find instanceof RegExp)) {
     return `${name} -- \`find\` is neither a string nor a RegExp`;
   }
 
-  const record = { id: name, what: String(what), file: String(file), find, repl: String(repl), tracker: String(tracker), claim: String(claim) };
+  const record = { ...texts, find };
 
   if (verdict === "caught") {
     if (typeof expect !== "string") {
