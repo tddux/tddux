@@ -41,6 +41,12 @@ test("rows without spaces around their pipes are read; text outside the outer pi
   assert.deepEqual(findBookCitedAsOwned(text), ["r3", "r5"]);
 });
 
+test("a row whose recommendation cell is plain text, not a link, is read too", () => {
+  const plainRow = "| Evident test data | Kent Beck, Test-Driven Development by Example | Owned; oracle-verified. |";
+
+  assert.deepEqual(findBookCitedAsOwned(plainRow), ["Evident test data"]);
+});
+
 test("empty text -> no violations, no crash", () => {
   assert.deepEqual(findBookCitedAsOwned(""), []);
 });

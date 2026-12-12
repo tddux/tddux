@@ -4,7 +4,8 @@
 // Development by Example" is Access: book (summary-only, never gateable), so no row may cite that book while tagged
 // Owned. The check is generic over the whole table, so a future edit that flips a tier cell without checking the
 // Source cell trips it too. Node builtins only; no deps. check-red-references hands it the provenance file.
-const rowRe = /^\|\s*\[([^\]]+)\]\([^)]*\)\s*\|\s*(.+?)\s*\|\s*(.+?)\s*\|\s*$/;
+// The recommendation cell may be a link or plain text; a link reports its text.
+const rowRe = /^\|\s*(?:\[([^\]]+)\]\([^)]*\)|([^|]+?))\s*\|\s*(.+?)\s*\|\s*(.+?)\s*\|\s*$/;
 const bookRe = /test-driven development by example/i;
 const ownedRe = /^owned\b/i;
 
@@ -18,9 +19,9 @@ export function findBookCitedAsOwned(text: string): string[] {
       return [];
     }
 
-    // Stryker disable next-line StringLiteral: the three groups are not optional, so a match always sets them and no default is read
-    const [, recommendation = "", source = "", tier = ""] = match;
+    // Stryker disable next-line StringLiteral: the source and tier groups are not optional, so a match always sets them and no default is read
+    const [, linkText, plainText, source = "", tier = ""] = match;
 
-    return bookRe.test(source) && ownedRe.test(tier) ? [recommendation] : [];
+    return bookRe.test(source) && ownedRe.test(tier) ? [linkText ?? plainText ?? ""] : [];
   });
 }
