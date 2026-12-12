@@ -890,7 +890,10 @@ and the canary uses the target's toolchain rather than the workspace's.
   schematics import nx, and its CLI path loads no nx module (measured with a module-load probe on
   the empty-project config fault, which still reproduces `fixtures/atc/config-fault.json`). nx 24.1.1
   is built on minimatch 11 and no longer calls `minimatch.makeRe`, so the minimatch 11 override no
-  longer breaks nx. Installs here use `--ignore-scripts`, so nx's postinstall never runs. Radix
+  longer breaks nx. Installs here skip install scripts: the workspace's `.npmrc` sets
+  `ignore-scripts=true` for every `npm ci` or `npm install`, local or CI (tools/evals and the
+  refactor workspace carry the same `.npmrc`), and CI also passes `--ignore-scripts`, so nx's
+  postinstall never runs. Radix
   grades after this date run atc on compiler 22.3.3, so the OPEN fidelity residual above now
   compares 22.3.3 with radix's own compiler.
 
