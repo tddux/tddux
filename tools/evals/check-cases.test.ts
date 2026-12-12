@@ -201,6 +201,12 @@ test('a grader with no fixture, or a fixture whose pass fails or whose fail pass
   expectProblem(failPasses, /wrote-a-test\.json: .*fail evidence passes/);
 });
 
+test('a fixture whose grader type the harness does not model is a problem naming the type', () => {
+  const repo = cleanRepo();
+  fixture(`${repo}/evals/fixtures/graders/judged.json`, { type: 'llm' }, skillCall('tddux:tddux-red'), skillCall('x'));
+  expectProblem(repo, /judged\.json: .*llm is not one the harness models \(regex, tool_used\)/);
+});
+
 test('a fixture for a target: trace regex grader is graded on the trace text of its evidence', () => {
   const repo = cleanRepo();
   const traced = (path: string): unknown => ({

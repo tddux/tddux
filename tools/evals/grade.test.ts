@@ -191,7 +191,10 @@ test('readGrader refuses a type or key the model does not hold, naming the file'
   assert.throws(() => grader('judge', ['type: llm']), /judge\.md.*type llm/);
   assert.throws(() => grader('made', ['type: file_exists', 'path: x.ts']), /made\.md.*type file_exists/);
   assert.throws(() => grader('weighted', ['type: regex', 'pattern: x', 'weight: 2']), /weighted\.md.*weight/);
-  assert.throws(() => grader('target', ['type: regex', 'pattern: x', 'target: files']), /target\.md.*target/);
+  assert.throws(
+    () => grader('target', ['type: regex', 'pattern: x', 'target: files']),
+    /target\.md.*files is not one the harness models \(last_message, trace\)/,
+  );
   assert.throws(() => grader('used-trace', ['type: tool_used', 'tool: Edit', 'target: trace']), /used-trace\.md.*target/);
   assert.throws(() => grader('no-tool', ['type: tool_used']), /no-tool\.md.*tool/);
   assert.throws(() => grader('no-pattern', ['type: regex']), /no-pattern\.md.*pattern/);
