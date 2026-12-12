@@ -45,8 +45,8 @@ export interface TranscriptResult {
   readonly tool_calls: Readonly<Record<string, number>>;
 }
 
-// A tool_use block as the metrics read it: its name ('' when it has none), its whole JSON in lower case for the legacy
-// probe, the Read path, and the Skill descriptor.
+// A tool_use block as the metrics read it: its name, its whole JSON in lower case for the legacy probe, the Read path,
+// and the Skill descriptor.
 interface ToolUse {
   readonly name: string;
   readonly blob: string;
@@ -89,21 +89,23 @@ function firstText(values: readonly unknown[]): string | null {
   return values.find((value): value is string => typeof value === 'string' && value !== '') ?? null;
 }
 
+// The CLI writes the name, so a block without one is a changed event shape; the model writes the input, so a Read
+// without a path or a Skill without a descriptor is a call that read or fired nothing.
 function parseToolUse(block: Readonly<Record<string, unknown>>, lineNumber: number): ToolUse {
-  const name = typeof block['name'] === 'string' ? block['name'] : '';
+  const name = firstText([block['name']]);
+
+  if (name === null) {
+    throw shapeError(lineNumber, 'tool_use has no name');
+  }
+
   const input = isRecord(block['input']) ? block['input'] : {};
-  const readPath = name === 'Read' ? firstText([input['file_path'], input['path']]) : null;
-  const skillDescriptor = name === 'Skill' ? firstText([input['command'], input['skill'], input['name']]) : null;
 
-  if (name === 'Read' && readPath === null) {
-    throw shapeError(lineNumber, 'Read tool_use has no file_path or path');
-  }
-
-  if (name === 'Skill' && skillDescriptor === null) {
-    throw shapeError(lineNumber, 'Skill tool_use has no command, skill or name');
-  }
-
-  return { name, blob: JSON.stringify(block).toLowerCase(), readPath, skillDescriptor };
+  return {
+    name,
+    blob: JSON.stringify(block).toLowerCase(),
+    readPath: name === 'Read' ? firstText([input['file_path'], input['path']]) : null,
+    skillDescriptor: name === 'Skill' ? firstText([input['command'], input['skill'], input['name']]) : null,
+  };
 }
 
 // A count the CLI reported, or 0 when the field is absent.
@@ -281,7 +283,7 @@ export function extractResult(raw: string, trackSkills: readonly string[] = defa
     total_cost_usd: result.totalCostUsd,
     num_turns: result.numTurns,
     model_usage: result.modelUsage,
-    tool_calls: tally(toolUses.flatMap(({ name }) => (name === '' ? [] : [name]))),
+    tool_calls: tally(toolUses.map(({ name }) => name)),
   };
 }
 

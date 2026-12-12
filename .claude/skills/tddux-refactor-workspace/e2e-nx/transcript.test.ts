@@ -178,12 +178,21 @@ test('a result field of another shape fails loud with its line number', () => {
   fails({ type: 'result', modelUsage: { m: null } }, /^Error: transcript line 2: modelUsage\.m is not an object$/);
 });
 
-test('a Read without a path and a Skill without a descriptor fail loud', () => {
-  assert.throws(() => extractResult(stream([toolUse('Read', {})])), /^Error: transcript line 1: Read tool_use has no file_path or path$/);
-  assert.throws(() => extractResult(stream([toolUse('Read', { file_path: 5 })])), /^Error: transcript line 1: Read tool_use has no file_path or path$/);
-  ['bare', null, { other: 'tddux-refactor' }].forEach((input) => {
-    assert.throws(() => extractResult(stream([toolUse('Skill', input)])), /^Error: transcript line 1: Skill tool_use has no command, skill or name$/);
-  });
+// The model writes a tool call's input, so a malformed one is a call that read or fired nothing, not a broken run.
+test('a Read without a path reads nothing and a Skill without a descriptor fires nothing, yet both count as calls', () => {
+  const result = extractResult(
+    stream([
+      toolUse('Read', {}),
+      toolUse('Read', { file_path: 5, path: 'rgr-routing.md' }),
+      ...['bare', null, { other: 'tddux-refactor' }].map((input) => toolUse('Skill', input)),
+    ]),
+  );
+
+  assert.deepEqual(
+    [result.routing_table_read, result.routing_table_read_path, result.skillsInvoked, result.skills_model_fired, result.tool_calls],
+    [true, 'rgr-routing.md', [], { 'tddux-refactor': 0, 'tddux-tpp': 0 }, { Read: 2, Skill: 3 }],
+  );
+  assert.equal(extractResult(stream([toolUse('Read', { file_path: 5 })])).routing_table_read, false);
 });
 
 test('the Skill descriptor falls back from command to skill to name', () => {
@@ -213,10 +222,13 @@ test('availability needs the name in skills or slash_commands of the init event'
   assert.deepEqual(only({ type: 'user', subtype: 'init', skills: ['tddux-red'] }), { 'tddux-red': false });
 });
 
-test('a tool_use block without a name counts toward no tool', () => {
-  const raw = stream([{ type: 'assistant', message: { content: [{ type: 'tool_use', name: '', input: {} }, { type: 'tool_use' }, 'x'] } }]);
+// The CLI writes a tool_use block's name, so a block without one is a changed event shape.
+test('a tool_use block without a name fails loud with its line number', () => {
+  [{ type: 'tool_use', name: '', input: {} }, { type: 'tool_use' }, { type: 'tool_use', name: 7 }].forEach((block) => {
+    const raw = ['not json', stream([{ type: 'assistant', message: { content: ['x', block] } }])].join('\n');
 
-  assert.deepEqual(extractResult(raw).tool_calls, {});
+    assert.throws(() => extractResult(raw), /^Error: transcript line 2: tool_use has no name$/);
+  });
 });
 
 test('matchesSkillName anchors the bare name at both ends, ignoring case', () => {
