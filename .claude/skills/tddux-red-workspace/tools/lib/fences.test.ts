@@ -38,8 +38,11 @@ test('a run after other text, or before a lone carriage return or a line separat
   assert.deepEqual(spans(['x ```', '```\rx', `\`\`\`ts${String.fromCharCode(0x2028)}`]), []);
 });
 
-test('a fence indented by up to three spaces opens and closes', () => {
-  assert.deepEqual(spans(['   ```', 'a', '   ```']), [[0, 2]]);
+test('a fence indented by up to three spaces opens and closes, and its indent need not match its closer', () => {
+  assert.deepEqual(spans(['   ```', 'a', '   ```', '  ~~~', 'b', '~~~']), [
+    [0, 2],
+    [3, 5],
+  ]);
 });
 
 test('fences reads no fence from a four-space or tab indent, or from a backtick run whose info holds a backtick', () => {
