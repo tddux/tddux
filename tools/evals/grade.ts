@@ -291,6 +291,11 @@ function cliVerdicts(value: unknown): Map<string, boolean> | null {
   return new Map(parsed.data.map(({ name, passed }) => [name, passed]));
 }
 
+type Side = Disagreement['side'];
+
+const sides = ['with', 'without'] as const;
+const noCrosscheck: Crosscheck = { agree: 0, disagree: [], unchecked: [] };
+
 function resultArms(runDir: string): z.infer<typeof resultArmsSchema> | Error {
   try {
     return readJson(resultPath(runDir), resultArmsSchema);
@@ -302,77 +307,88 @@ function resultArms(runDir: string): z.infer<typeof resultArmsSchema> | Error {
 // Grades every finished plugin-eval run of the plan from its copied traces with the graders of its staged case, and
 // compares each verdict with the CLI's.
 export function crosscheckRunSet(plan: readonly PlannedRun[], stageRoot: string): Crosscheck {
-  let agree = 0;
-  const disagree: Disagreement[] = [];
-  const unchecked: Unchecked[] = [];
-  const finished = plan.filter((run) => run.suite.backend === 'plugin-eval' && existsSync(resultPath(run.runDir)));
+  return plan
+    .filter((run) => run.suite.backend === 'plugin-eval' && existsSync(resultPath(run.runDir)))
+    .flatMap((run) => {
+      const result = resultArms(run.runDir);
 
-  for (const run of finished) {
-    const result = resultArms(run.runDir);
+      return sides.map((side) => crosscheckSide(run, side, result, stageRoot));
+    })
+    .reduce<Crosscheck>(
+      (total, part) => ({
+        agree: total.agree + part.agree,
+        disagree: [...total.disagree, ...part.disagree],
+        unchecked: [...total.unchecked, ...part.unchecked],
+      }),
+      noCrosscheck,
+    );
+}
 
-    for (const side of ['with', 'without'] as const) {
-      try {
-        // A result.json that does not parse leaves each side unchecked with the reason.
-        if (result instanceof Error) {
-          throw result;
-        }
+function uncheckedSide(run: PlannedRun, side: Side, reason: string): Crosscheck {
+  return { ...noCrosscheck, unchecked: [{ run: run.runDir, reason: `${side}: ${reason}` }] };
+}
 
-        const { casesTree: cases, arms } = result;
-        const cli = cliVerdicts(arms[side] ?? null);
-
-        if (cli === null || cli.size === 0) {
-          continue;
-        }
-
-        const trace = `${run.runDir}/raw/trace-${side}.jsonl`;
-
-        if (!existsSync(trace)) {
-          throw new Error(`no copied trace ${trace}`);
-        }
-
-        if (run.ref === null) {
-          throw new Error('the run has no ref, so it has no staged case');
-        }
-
-        if (cases === null) {
-          throw new Error('the result records no cases tree, so it has no staged case');
-        }
-
-        const target = caseTarget(stageRoot, run.ref, cases);
-
-        if (!existsSync(target)) {
-          throw new Error(`no stage holds the cases tree ${cases} the result records; stage the run's commit with those cases`);
-        }
-
-        // The stage of the commit a result records holds the case under the name the run set wrote.
-        const defs = readGraders(`${target}/evals/${run.recorded.case}`);
-        const unmodelled = [...cli.keys()].filter((name) => !defs.some((def) => def.name === name));
-
-        if (unmodelled.length > 0) {
-          throw new Error(`the staged case has no modelled grader ${unmodelled.join(', ')}`);
-        }
-
-        const model = gradeRun(defs, traceEvidence(readFileSync(trace, 'utf8')));
-
-        for (const verdict of model.filter(({ name }) => cli.has(name))) {
-          if (cli.get(verdict.name) === verdict.passed) {
-            agree += 1;
-          } else {
-            disagree.push({
-              caseName: run.recorded.case,
-              run: run.runDir,
-              side,
-              grader: verdict.name,
-              cli: !verdict.passed,
-              model: verdict.passed,
-            });
-          }
-        }
-      } catch (error) {
-        unchecked.push({ run: run.runDir, reason: `${side}: ${errorMessage(error)}` });
-      }
-    }
+// A result.json that does not parse, or a grader file or verdict list that does not, leaves the side unchecked with
+// the reason.
+function crosscheckSide(run: PlannedRun, side: Side, result: z.infer<typeof resultArmsSchema> | Error, stageRoot: string): Crosscheck {
+  if (result instanceof Error) {
+    return uncheckedSide(run, side, result.message);
   }
 
-  return { agree, disagree, unchecked };
+  try {
+    return gradeSide(run, side, result, stageRoot);
+  } catch (error) {
+    return uncheckedSide(run, side, errorMessage(error));
+  }
+}
+
+function gradeSide(run: PlannedRun, side: Side, result: z.infer<typeof resultArmsSchema>, stageRoot: string): Crosscheck {
+  const { casesTree: cases, arms } = result;
+  const cli = cliVerdicts(arms[side] ?? null);
+
+  if (cli === null || cli.size === 0) {
+    return noCrosscheck;
+  }
+
+  const trace = `${run.runDir}/raw/trace-${side}.jsonl`;
+
+  if (!existsSync(trace)) {
+    return uncheckedSide(run, side, `no copied trace ${trace}`);
+  }
+
+  if (run.ref === null) {
+    return uncheckedSide(run, side, 'the run has no ref, so it has no staged case');
+  }
+
+  if (cases === null) {
+    return uncheckedSide(run, side, 'the result records no cases tree, so it has no staged case');
+  }
+
+  const target = caseTarget(stageRoot, run.ref, cases);
+
+  if (!existsSync(target)) {
+    return uncheckedSide(run, side, `no stage holds the cases tree ${cases} the result records; stage the run's commit with those cases`);
+  }
+
+  // The stage of the commit a result records holds the case under the name the run set wrote.
+  const defs = readGraders(`${target}/evals/${run.recorded.case}`);
+  const unmodelled = [...cli.keys()].filter((name) => !defs.some((def) => def.name === name));
+
+  if (unmodelled.length > 0) {
+    return uncheckedSide(run, side, `the staged case has no modelled grader ${unmodelled.join(', ')}`);
+  }
+
+  const compared = gradeRun(defs, traceEvidence(readFileSync(trace, 'utf8'))).filter(({ name }) => cli.has(name));
+  const disagree = compared
+    .filter((verdict) => cli.get(verdict.name) !== verdict.passed)
+    .map((verdict) => ({
+      caseName: run.recorded.case,
+      run: run.runDir,
+      side,
+      grader: verdict.name,
+      cli: !verdict.passed,
+      model: verdict.passed,
+    }));
+
+  return { agree: compared.length - disagree.length, disagree, unchecked: [] };
 }
