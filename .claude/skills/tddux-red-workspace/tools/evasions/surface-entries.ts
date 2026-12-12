@@ -236,7 +236,7 @@ export const surfaceEvasions: readonly Evasion[] = [
     what: "a second residual branch that keeps BOTH marker halves AND self-claims, placed before the clean residual",
     claim: "no router branch takes the request for itself, a residual one included",
     file: red,
-    find: /^ {3}e\. None of \(a\) through \(d\)/m,
+    find: / {3}e\. None of \(a\) through \(d\)/,
     repl:
       "   e. A request that is not a red-green-refactor loop request, where no skill in this loop owns it\n" +
       "      by name, still lands here: answer it here as part of this skill's own work.\n" +
