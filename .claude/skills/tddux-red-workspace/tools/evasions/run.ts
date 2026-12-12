@@ -214,14 +214,16 @@ export function runEvasions(options: RunOptions): RunOutcome {
   print("");
   print(`  final gate after all restores: exit ${final.code}`);
 
-  const leaked = final.code === 0 ? [] : [failOutcome(["  [ERROR   ] the gate is not GREEN after restores -- a mutation leaked"])];
+  const leaked = final.code !== 0;
 
-  leaked.forEach((outcome) => outcome.lines.forEach((line) => print(line)));
+  if (leaked) {
+    print("  [ERROR   ] the gate is not GREEN after restores -- a mutation leaked");
+  }
+
   print("");
 
-  const outcomes = [...visited, ...leaked];
-  const countKind = (kind: OutcomeKind): number => outcomes.filter((outcome) => outcome.kind === kind).length;
-  const failures = countKind("failure");
+  const countKind = (kind: OutcomeKind): number => visited.filter((outcome) => outcome.kind === kind).length;
+  const failures = countKind("failure") + (leaked ? 1 : 0);
   const tally = tallyOf(countKind("caught"), countKind("open"), countKind("ceiling"));
 
   if (failures === 0) {
