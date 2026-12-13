@@ -1,421 +1,539 @@
-# Architecture Research
+# Architecture Research: the green step in milestone v0.1.2
 
-**Domain:** Claude Code agent skill (RED-phase TDD coach) inside the `lz-tdd` plugin, mirroring
-its two shipped siblings lz-tpp (green) and lz-refactor (refactor).
-**Researched:** 2026-07-18
-**Confidence:** HIGH (both sibling skills read directly on disk; conventions are observed, not
-inferred; unowned-book source facts are high-confidence core, not verbatim).
+**Domain:** a Claude Code plugin (`tddux`) whose step skills route a request to the skill that owns its
+red-green-refactor step; this milestone adds greens that the Transformation Priority Premise (TPP) has no
+transformation for.
+**Researched:** 2026-12-13
+**Confidence:** HIGH for the map of what exists (read from the repository); HIGH for the direction the oracle
+answers give (five of six answers agree); MEDIUM for the recommendation, which is Claude's synthesis and is
+decided later in the milestone.
 
-## Standard Architecture
+Source labels used below:
 
-lz-red is a third dual-mode agent skill under the existing `lz-tdd` plugin. It reuses the exact
-progressive-disclosure shape both siblings ship: a lean `SKILL.md` router that auto-triggers as a
-coach and answers on demand as a reference, plus a lazy-loaded `references/` tree the router points
-into but never inlines. Nothing about the plugin/marketplace scaffold changes -- skills are
-auto-discovered from the plugin root, so adding lz-red needs no manifest edits beyond a version
-bump.
+- `[repo]` -- read from this repository at `gsd/v0.1.2` (HEAD e3b42b2b), measured.
+- `[oracle: <file>]` -- one of the six oracle answers in `.planning/research/ORACLE-*.md`. These outrank every
+  other source (Lars 2026-12-13: "the oracle is the most important researcher and the most authorative source").
+  Where an oracle file marks a point as the oracle's own inference, this file says so.
+- `[triage]` -- `.planning/research/lz-tdd-field-triage-2026-11-24.md` (theme D and the `lz-green` milestone
+  section; `lz-*` are the old names of the `tddux-*` skills).
+- `[docs]` -- Claude Code documentation, read 2026-12-13 through the docs search endpoint. HIGH.
+- `[inferred]` -- Claude's reasoning from the above, not measured.
 
-### System Overview
-
-```
-+---------------------------------------------------------------+
-|  Claude Code runtime (>= 2.1.x): auto-discovers skills/,      |
-|  namespaces as /lz-tdd:lz-red, triggers on `description`      |
-+---------------------------------------------------------------+
-|  plugins/lz-tdd/  (plugin.json: name + version, MIT)          |
-|   +--------------+   +--------------+   +------------------+   |
-|   | lz-tpp       |   | lz-refactor  |   | lz-red (NEW)     |   |
-|   | GREEN step   |   | REFACTOR step|   | RED step         |   |
-|   +------+-------+   +------+-------+   +--------+---------+   |
-|          ^                                       |             |
-|          | Three Laws 1/2 -> Law 3 handoff       |             |
-|          +---------------------------------------+             |
-+---------------------------------------------------------------+
-|  lz-red/SKILL.md  (lean router, target ~80-140 lines < 500)   |
-|   - frontmatter: name + description (dual-mode by omission)    |
-|   - Two modes (coach / reference)                             |
-|   - RED vs green seam (lz-tpp)                                |
-|   - numbered Coach decision procedure (incl. stance router)   |
-|   - "listen to the tests" meta-rule + heuristic caveat        |
-|   - Reference material pointers                              |
-+---------------------------------------------------------------+
-|  lz-red/references/  (lazy-loaded; loaded only when routed)   |
-|   flat docs  + one small navigation subdir (testing-stance/)  |
-+---------------------------------------------------------------+
-|  .claude/skills/lz-red-workspace/  (NOT shipped; gitignored   |
-|   run byproducts) -- vendored skill-creator eval harness      |
-+---------------------------------------------------------------+
-|  .oracle/  (git-ignored clean-room; oracle agents only)       |
-|   owned books: RCM Clean Code, Metz 99 Bottles JS Ed          |
-+---------------------------------------------------------------+
-```
-
-### Component Responsibilities
-
-| Component | Responsibility | Typical Implementation |
-|-----------|----------------|------------------------|
-| `SKILL.md` | Router + coach: triggering `description`, mode split, inline numbered decision procedure, stance-router detection, seam handoff, reference pointers | Frontmatter (name + description only) + Markdown body; near lz-tpp size (81 lines), well under 500 |
-| `references/*.md` (flat) | Deep, single-topic docs loaded on demand (test selection, structure/assertions, naming, anti-patterns, Vitest/TS mechanics, principle backing) | Standalone Markdown with own-words prose + tsc-clean TS/Vitest examples (lz-tpp `references/` pattern) |
-| `references/testing-stance/` (subdir) | The adaptive router destinations behind a navigation index | `README.md` index (recognize-by cues + links) + one leaf per stance (Bernhardt / Metz / Feathers) -- the lz-refactor catalog-subdir pattern at small grain |
-| `.claude/skills/lz-red-workspace/` | Eval record + vendored harness; never shipped | evals/*.json + tools/skill-creator-eval (Apache-2.0) + grading `.mjs`, copied from a sibling workspace |
-| `.oracle/` | Clean-room copyrighted source; own-words only crosses back | Markdown book excerpts read solely by oracle/oracle-reviewer agents (DST-04) |
-
-## Recommended Project Structure
-
-```
-plugins/lz-tdd/skills/lz-red/
-+-- SKILL.md                              # NEW lean router (target ~80-140 lines)
-+-- references/
-    +-- three-laws-and-test-selection.md  # RCM Three Laws spine + Beck test tactics + seam
-    +-- test-structure-and-assertions.md  # AAA/GWT, assert-first, evident data, one concept, F.I.R.S.T., Khorikov pillars
-    +-- testing-stance/                   # the ADAPTIVE router (navigation index + leaves)
-    |   +-- README.md                     # detection signals + route table (navigation only)
-    |   +-- functional-core.md            # Bernhardt FCIS: value-based tests, no doubles
-    |   +-- message-matrix.md             # Metz+Owen query/command matrix (design-agnostic)
-    |   +-- seams-and-legacy.md           # Feathers no-seam legacy: seam first + characterization
-    +-- naming.md                         # behavior-shaped naming (North, Osherove, Metz)
-    +-- anti-patterns.md                  # over-mock / test-per-class (Ian Cooper), impl-detail
-    |                                     #   assertions (Khorikov), GOOS mockist counterpoint
-    +-- vitest-typescript-mechanics.md    # it.todo test list, test.each triangulation,
-    |                                     #   expectTypeOf/assertType, vi.* restraint, watch loop,
-    |                                     #   fast-check property triangulation, "fail for the right reason"
-    +-- principle-backing.md              # source-to-recommendation map + owned/unowned tier notes
-```
-
-### Structure Rationale
-
-- **Flat docs, not a big catalog:** unlike lz-refactor (62 + 27 + 23 + 19 catalog leaves behind
-  index stubs), lz-red has no large enumerable catalog. Its knowledge is a small set of principles
-  and one router. So the right grain is lz-tpp's -- a handful of flat single-topic docs -- not a
-  many-leaf catalog. Do NOT over-decompose; a doc per source author would be catalog cosplay.
-- **One navigation subdir (`testing-stance/`):** the adaptive router is the skill's novel core and
-  the only part with a real branch. Splitting it into a navigation `README.md` (detection signals +
-  route table) plus three separately loadable leaves mirrors lz-refactor's proven index-is-navigation
-  -only, leaf-carries-content convention, and keeps the router logic in SKILL.md thin (route by
-  signal, open the matching leaf). Three destinations justify the subdir; a fourth would too.
-- **`test-selection` and `structure/assertions` split:** picking WHICH test (test list, one-step,
-  starter/degenerate, triangulation) and structuring THAT test (AAA/GWT, assert-first, evident data,
-  F.I.R.S.T.) are two decision-procedure steps with distinct source clusters; keeping them separate
-  lets the coach load only the one the current question needs.
-- **`principle-backing.md` single doc, not per-book files:** lz-refactor shipped separate
-  `beck-*.md` backing docs, but lz-red's unowned sources (Beck, Khorikov, Feathers, Cooper, North,
-  Osherove, GOOS, fast-check) are used as a cross-reference map, not full catalogs. One backing doc
-  that maps each recommendation to its source and marks the owned/unowned access tier is leaner and
-  matches the no-oracle high-confidence-core posture.
-
-## Architectural Patterns
-
-### Pattern 1: Dual-mode-by-omission frontmatter
-
-**What:** The skill declares only `name` (== directory name) and a `description`. Omitting
-`disable-model-invocation` and `user-invocable` leaves both defaults, so the skill BOTH
-auto-triggers as a coach and answers explicit `/lz-tdd:lz-red` invocations as a reference. Both
-siblings do exactly this.
-**When to use:** Always here -- lz-red must auto-fire mid-TDD (coach) and be directly askable
-(reference).
-**Trade-offs:** The `description` carries the entire triggering burden. It must be scoped tightly
-enough to fire on RED-phase / next-failing-test / testing-stance prompts and stay quiet on
-green-step and refactor near-misses. Budget: the load-bearing window is ~1000-1536 chars
-(truncation at 1536); lz-refactor's is 774. Reserve the tail for the two exclusion clauses.
-
-**Example:**
-```yaml
 ---
-name: lz-red
-description: >-
-  This skill should be used during red-green-refactor TDD to choose and write the next
-  FAILING (red) unit test well ... adaptively matching the codebase's testing stance ...
-  Do NOT use it to make a failing test pass (that is the green/transformation step -- use
-  lz-tpp) nor to restructure passing code (that is the refactor step -- use lz-refactor).
+
+## 1. What exists today
+
+### System overview
+
+```
+                         user request / parent agent
+                                     |
+              +----------------------+-----------------------+
+              |  skill descriptions (the listing decides     |
+              |  which SKILL.md loads first)                 |
+              +----------------------+-----------------------+
+                                     |
+   +----------------+   +------------+-----+   +------------------+   +--------------+
+   | tddux-red      |   | tddux-tpp        |   | tddux-refactor   |   | tddux-coach  |
+   | step 1 router  |   | step 1 router    |   | step 1 router    |   | explains,    |
+   | (a)-(e)        |   | (a)-(e)          |   | (a)-(e)          |   | never edits  |
+   | RED: / PIN:    |   | GREEN: n (name)  |   | REFACTOR:        |   | no line      |
+   +-------+--------+   +--------+---------+   +---------+--------+   +--------------+
+           |   loop: red -> tpp -> refactor -> red (tddux-red holds the goal)  |
+           +---------------------------+---------------------------------------+
+                                       |
+            plugins/tddux/references/red-green-refactor.md
+            ("The seam across the three steps" = the source restatement of the router)
+
+   repository-only guards (nothing ships):
+     .claude/skills/tddux-red-workspace/tools/   routing gate, evasion corpus, ask-class registry
+     tools/evals/                                skill contract, eval harness, report-line graders
+     evals/tddux/, evals/tddux-apply/            trigger, doing, routing and apply suites
+```
+
+### Component responsibilities
+
+| Component | File | Owns today | Evidence |
+|-----------|------|------------|----------|
+| tddux-red | `plugins/tddux/skills/tddux-red/SKILL.md` (307 lines) | The red step; holds the loop's goal; owns skips (impasse set-aside, "a test that has been skipped once is never skipped again"); edits earlier tests' expected results when a request changes behavior they assert (step 5); stops when "a seam is needed first" | [repo] |
+| tddux-tpp | `plugins/tddux/skills/tddux-tpp/SKILL.md` (234 lines) + `references/transformations.md`, `fibonacci-worked-example.md`, `typescript-and-tco.md` | The whole green step: branch (b) of every router names it; picks the highest-priority transformation, runs the module tests, writes `GREEN: <number> (<transformation>) -- ...`; step 7 impasse hands back to tddux-red or takes the low-priority transformation and names a refactoring for after the green | [repo] |
+| tddux-refactor | `plugins/tddux/skills/tddux-refactor/SKILL.md` (321 lines) + catalogs | The refactor step; refuses to start on a failing test; inside the loop, undoes tddux-tpp's change when the first run after a GREEN line fails | [repo] |
+| tddux-coach | `plugins/tddux/skills/tddux-coach/SKILL.md` (150 lines) | Explains; its "Green step" list points only at tddux-tpp's three references; its walk-through reads tddux-tpp's SKILL.md for the green pick | [repo] |
+| Shared seam | `plugins/tddux/references/red-green-refactor.md` (78 lines) | "Green-bar strategies" (Fake It, Triangulate, Obvious Implementation) "belong to the green step, and tddux-tpp is the skill that owns that step"; the five-step refactor-before-green variant is presented "as one position among these" | [repo] |
+| Routing gate | `.claude/skills/tddux-red-workspace/tools/check-rgr-routing.ts` + `routing-gate/*.ts` (about 4,100 lines with tests) + `lib/routing/*.ts` | Exhaustive, disjoint, single-axis classifier over 11 declared surfaces; ask-class drift between the seam and each copy (`drift.ts`); forward hand-off rule (`handoffs.ts`); coverage floors (`floors.ts`) | [repo] |
+| Corpus | `.claude/skills/tddux-red-workspace/tools/rgr-cases.json` (c1-c13) | One source for the gate's match tokens and the routing eval prompts; c6 is the make-pass case | [repo] |
+| Skill contract | `tools/evals/check-skills.ts` | `doingSkills` table: red -> tpp -> refactor, report-line prefixes, Doing sections, fenced report-line examples, description cap | [repo] |
+| Evals | `evals/tddux/{trigger,doing,doing-*-invoke}-tddux-tpp/`, `routing/`, `routing-forced/`; `evals/tddux-apply/apply-tddux-tpp*` | Trigger, doing and apply suites per skill; apply graders read the GREEN line with `GREEN: [^\n]+ -- [^\n]+ passes; \d+ tests green` | [repo] |
+
+### Where the green step is named (every place a design must reach)
+
+Measured with `rg -l tddux-tpp` outside `.planning/` [repo]:
+
+| Area | Files naming tddux-tpp | What they hold |
+|------|------------------------|----------------|
+| `plugins/tddux/` | 10 | The four SKILL.md files, the seam, `three-laws-and-test-selection.md` (the `laws-classify` surface), `vitest-typescript-mechanics.md`, `principles.md`, `typescript-and-tco.md`, the plugin README |
+| `.claude/skills/` (workspaces) | 111 | Routing gate, evasion corpus, variants builder, e2e fixtures, `tddux-tpp-workspace/` |
+| `tools/evals/` | 17 | Skill contract, names table (`renamedSkills`), apply and port tests |
+| `evals/` | 193 | Case folders and graders |
+| Root | README.md, CHANGELOG.md, CLAUDE.md, `.claude-plugin/marketplace.json` description, `plugin.json` description | Install docs and listing text |
+
+About 1,190 occurrences in all. Outside the repository, Lars's user-scope `~/.claude/skills/lars-mode/references/test-first.md`
+and the subagent routing text name `tddux:tddux-tpp` for every green step [repo: read of test-first.md lines 9-33].
+
 ---
+
+## 2. What the oracle answers say about the shape
+
+| Question | Answer across the oracle files | Source |
+|----------|--------------------------------|--------|
+| One green skill or several specialists? | One green activity that draws on several named move families; TPP-style generalization is one family inside it. Nothing ranks all code changes by simplicity, so the sources give "no basis for making TPP the umbrella". | [oracle: beck-written, sec. 6, oracle's inference]; [oracle: beck-blog, sec. 6, oracle's inference]; [oracle: clean-code, sec. 6, oracle's inference: "TPP becomes one strategy inside the green skill"] |
+| Separate green from refactor? | Yes: different phases with different rules; no refactoring while making the test pass ("two hats"). | [oracle: clean-code, sec. 5]; [oracle: refactoring-2e, sec. 1]; [oracle: beck-blog, sec. 2] |
+| A TPP skill beside a green skill? | Fits, and so would one green skill that replaces it, provided an "is the code open?" check runs first. | [oracle: 99-bottles, sec. 6, oracle's inference] |
+| Preparatory refactoring (opening the code before green) | Belongs to the structure/refactoring hat, done with every test passing, before the behavior change; "set the failing test aside, or prepare before writing it" is the oracle's reconciliation, not the book's words. Beck's kanban essay places "refactor, if necessary, to prepare" after the failing test and before the logic change; Tidy First and TDD order conflict and are left to judgment. Metz: is the code open? no -> refactor first, then make the red by editing an existing expected output. | [oracle: refactoring-2e, sec. 2 and 5]; [oracle: beck-written, sec. 5]; [oracle: 99-bottles, sec. 3 and 6]; [oracle: beck-blog, sec. 2] |
+| Who changes earlier tests' expectations? | Change expected values before the program, never after; an agent never edits or deletes a test that states an expected value; a changed requirement's red edits the expected output of an existing test. | [oracle: talks, sec. 4]; [oracle: 99-bottles, sec. 4]; [oracle: beck-blog, sec. 4] |
+| Checks a green needs in an agent | All tests pass (not a fraction), no test edited or deleted, no input-memorizing lookup table, small steps; Beck's augmented-coding prompt adds "every compiler and linter warning resolved" before commit. | [oracle: talks, sec. 4 and 6, the checks list is the oracle's inference]; [oracle: beck-blog, sec. 4 and 5] |
+| Non-TPP move families with a source | Error paths: try/catch scaffold first, then fill the handler (Clean Code Ch.7); wished-for interface with a fake, adapter later (Ch.8); Fake It / Obvious Implementation / Triangulate (99 Bottles Ch.2, as Beck's); make the hard change easy first (TCR); First One Then Many successions and parallels; ties judged by hidden concepts and metrics (99 Bottles Ch.2, Ch.6). | [oracle: clean-code, sec. 2]; [oracle: 99-bottles, sec. 1 and 3]; [oracle: beck-blog, sec. 1] |
+
+Reading for the architecture [inferred from the rows above]: the books want **one owner of the green step** whose
+procedure chooses among move families, with the TPP list as the family for data and control-flow generalization,
+and with **preparatory refactoring routed to the refactor step under a green bar**. They do not settle whether the
+TPP family lives in its own skill or in a reference of the green skill; 99 Bottles explicitly allows both.
+
+---
+
+## 3. Candidate architectures
+
+All three keep tddux-red, tddux-refactor and tddux-coach as they are in role. They differ in who owns branch (b)
+and where the TPP procedure lives.
+
+### Candidate A: new `tddux-green` owns the green step; `tddux-tpp` stays a separate TPP specialist
+
+**Shape.** `plugins/tddux/skills/tddux-green/SKILL.md` becomes the destination of branch (b) in every router. Its
+procedure: (1) classify the ask (the same (a)-(e) router as its siblings); (2) assume the phase is sound and make
+the pre-change runs (moved from tddux-tpp's step 2 and "Doing the step"); (3) the open check: does the green need
+the code opened first? if so, hand back for a preparatory refactoring (section 5); (4) name the green kind (data or
+control-flow generalization, error path, editing an existing condition, collaborator or seam, mechanism or timing,
+data or config, whole first component, bounded loop over I/O, tie-break; triage D1-D8); (5) for generalization,
+hand the test to tddux-tpp (load it through the Skill tool and follow it), which writes its numbered GREEN line as
+today; for every other kind, apply the named move from a `references/` leaf and write its own GREEN line;
+(6) the green-done checks (all module runs pass, no test edited or deleted, no input-memorizing special case,
+neighbouring specs and the project's lint and formatter where it has them).
+
+**tddux-tpp** keeps its command, its transformation list, its numbered GREEN line and its evals. Its step 1 gains
+the clause the repository already uses for loop hand-overs: "A failing test that tddux-red hands over inside its loop
+is branch (b)" [repo: tddux-tpp step 1] becomes "a failing test that tddux-green hands over is tddux-tpp's". Its
+description narrows to the TPP-named asks (TPP, transformation priority, the next transformation) and sends a
+generic make-this-test-pass ask to tddux-green.
+
+**Sub-decision A1 vs A2 (who owns a TPP-named ask).** A1: an ask that names TPP or "the next transformation"
+stays tddux-tpp's in every router (two green-side ask classes, two owners, disjoint by token). A2: every green ask
+goes to tddux-green and tddux-tpp is reached only from it or by its explicit `/tddux:tddux-tpp` command. A1 keeps the
+`trigger-tddux-tpp` suite meaningful; A2 keeps one green owner in the gate. Recommendation inside A: A1, because the
+command and its trigger words already have users and evals [inferred].
+
+**Routing changes.** Branch (b) owner `tddux-tpp` -> `tddux-green` in the seam, the three step-1 copies, the three
+narratives, `laws-classify`, and a fourth step-1 copy in tddux-green. Branch (c) ("then tddux-tpp applies the
+transformation") -> "then tddux-green makes it pass". tddux-red step 6 "Hand off forward to tddux-tpp" -> tddux-green.
+tddux-tpp's "load the tddux-refactor skill next" stays; tddux-green gains the same sentence for its own kinds.
+Under A1, one new ask class (`next-transformation`, owner tddux-tpp) joins the registry.
+
+**Files and guards touched** [repo]:
+
+- New: `plugins/tddux/skills/tddux-green/SKILL.md`, `tddux-green/references/` (green-kind leaves, green-done checks);
+  `.claude/skills/tddux-green-workspace/` if it gets its own evals workspace; `evals/tddux/{trigger,doing,doing-*-invoke}-tddux-green/`;
+  `evals/tddux-apply/apply-tddux-green*`.
+- Modified shipped text: tddux-red (step 1 (b)/(c), narrative, step 6, loop paragraph "load the tddux-tpp skill"),
+  tddux-refactor (step 1, narrative, the after-GREEN undo paragraph names "tddux-tpp's change"), tddux-tpp (step 1,
+  narrative, description, Two modes, "Where you stop"), tddux-coach (description, hand-off list, Green step
+  references, walk-through pointer), `red-green-refactor.md` (seam, "Green-bar strategies" owner, scope line),
+  `three-laws-and-test-selection.md`, `plugin.json` and `marketplace.json` descriptions, README, CHANGELOG.
+- Routing gate: `lib/routing/surfaces.ts` (`skillNames` gains `tddux-green`; three new surfaces green-step1,
+  green-modes, green-narrative; its pinned test of eleven surfaces), `routing-gate/handoffs.ts` (`nextSkill`: red ->
+  green, green -> refactor, tpp -> refactor; `handoffFloor`), `routing-gate/drift.ts` (`omits` rows for the new
+  surfaces; new ask classes), `routing-gate/floors.ts` (owner vocabulary is `skillNames` + NONE), `intro.ts`,
+  `single-axis.ts` (now scans four SKILL.md files), `rgr-cases.json` (c6 owner; new green cases), the evasion
+  entries in `tools/evasions/`, `variants/build-variants.ts` (variant C collapses narratives; a fourth narrative).
+- Eval contract: `tools/evals/check-skills.ts` `doingSkills` (a second `green` row), `names.ts` unchanged.
+
+**Migration cost for installed users.** None breaking: `/tddux:tddux-tpp` keeps working and keeps its meaning for
+TPP asks; `/tddux:tddux-green` is new. Under Lars's SemVer ruling (2026-12-09, verbatim in PROJECT.md: "pre-release
+SemVer calls for tddux@0.1.1 for features/patches/bugfixes. It would be tddux@0.2.0 only for breaking changes") this
+fits the `v0.1.2` label. Lars's user-scope test-first.md should name tddux-green for the green step; that edit is
+outside the project and waits for Lars to ask for it.
+
+**Costs.** A second Skill load per generalization green inside the loop (tddux-green, then tddux-tpp), against the
+field's top cost theme A3 (whole SKILL.md re-sent per call) [triage A3]. Two descriptions that both speak of making
+a failing test pass compete for triggering; the repository's Sonnet trigger history shows misses on short asks
+[repo: `sonnet-trigger-lift-2026-12-01.md`]. Four lettered router copies instead of three.
+
+**Oracle fit.** One green owner, TPP one family inside it reached by consultation: matches [oracle: beck-written],
+[oracle: beck-blog], [oracle: clean-code] directly and [oracle: 99-bottles]'s "a green skill beside a TPP skill
+that runs the open/closed check first fits".
+
+### Candidate B: widen `tddux-tpp` into the whole green step, keep its name
+
+**Shape.** tddux-tpp's procedure gains the open check and the green-kind step; non-TPP moves go into new
+`tddux-tpp/references/` leaves; the GREEN line gets a second form for non-numbered moves.
+
+**Routing changes.** None to ownership: branch (b) already names tddux-tpp. New green-side ask classes (open the
+code first, an earlier test contradicts) still enter the seam and the registry.
+
+**Files and guards touched.** tddux-tpp SKILL.md and references, `red-green-refactor.md`, tddux-coach's green list,
+new ask classes in `drift.ts` and `rgr-cases.json`, `check-skills.ts` fenced GREEN examples, new eval cases. No
+`skillNames`, surface or hand-off change.
+
+**Migration cost.** None.
+
+**Costs.** The skill named for the premise becomes the umbrella the oracle finds no basis for [oracle: beck-written,
+sec. 6]; the description must say "TPP" and "error paths, conditions, seams, config" at once, inside the 1,536-char
+listing cap [repo: check-skills.ts description cap; CLAUDE.md]. The body grows past its 234 lines on every green call
+(A3). The Core Value in PROJECT.md ("this transformation-priority choice must be correct and usable") then rides in
+the same body as nine new kinds, so a regression in either shows in the same evals [inferred].
+
+**Oracle fit.** Weak on naming, fine on behavior: the procedure would be the one green owner the books describe, under
+a name that says the opposite.
+
+### Candidate C: rename `tddux-tpp` to `tddux-green` and widen it (combined)
+
+**Shape.** `git mv plugins/tddux/skills/tddux-tpp plugins/tddux/skills/tddux-green`; the TPP list, Fibonacci walk and
+TCO notes stay as references of tddux-green; the procedure is Candidate A's tddux-green with the TPP steps inline or
+in a `references/tpp.md` leaf.
+
+**Routing changes.** Every `tddux-tpp` destination becomes `tddux-green`; ask classes as in B.
+
+**Files and guards touched.** Everything in A's list as a rename rather than an addition, plus
+`.claude/skills/tddux-tpp-workspace/` -> `tddux-green-workspace/`, eval suite and case folder names
+(`doing-tddux-tpp*`, `trigger-tddux-tpp`, `apply-tddux-tpp*`), `tools/evals/names.ts` `renamedSkills` (it maps
+`lz-tpp` to `tddux-tpp` today, so it needs a chain `lz-tpp` -> `tddux-tpp` -> `tddux-green` that `respell` does not
+follow in one pass), and the about 1,190 occurrences listed in section 1. Recorded run sets keep their old names and
+are read through that table [repo: names.ts header].
+
+**Migration cost.** `/tddux:tddux-tpp` disappears. The marketplace `renames` map migrates plugin names only, not
+skills [docs: "Migrate users with a renames map", plugins/host-marketplace]; no skill-level alias is documented
+[docs: one search, MEDIUM]. A user's typed command, a project's CLAUDE.md or a user-scope rule that names it breaks
+silently. Lars ruled the earlier skill rename "a pre-release breaking change according to SemVer" (2026-12-09,
+PROJECT.md Key Decisions), so C makes this release `0.2.0`, not `v0.1.2`, unless a forwarding stub keeps the old
+command: a `skills/tddux-tpp/SKILL.md` with `disable-model-invocation: true` (stays off the model's listing, still
+user-invocable) whose body says to load tddux-green [inferred from the frontmatter fields in CLAUDE.md's stack
+table; the stub's behavior is unmeasured].
+
+**Oracle fit.** Same as A on behavior (one owner, TPP one family); the books do not care about names.
+
+### Comparison
+
+| Criterion | A (green owns, tpp consulted) | B (widen tpp) | C (rename and widen) |
+|-----------|-------------------------------|---------------|----------------------|
+| Oracle fit | Direct match (5 of 6 files) | Name contradicts "TPP not the umbrella" | Direct match |
+| Core Value protection (tddux-tpp's choice correct) | tddux-tpp body and evals unchanged | Same body carries nine new kinds | TPP steps move into a larger body |
+| Installed-user break | None | None | Command removed; 0.2.0 unless a stub |
+| Fits `v0.1.2` label | Yes | Yes | Only with a stub |
+| Router copies | 4 lettered + 4 narratives | 3 + 3 | 3 + 3 |
+| Gate changes | `skillNames`, 3 surfaces, hand-offs, ask classes | Ask classes only | Renames throughout, ask classes |
+| Per-cycle cost (A3) | Two loads on a generalization green | One larger load | One larger load |
+| Trigger risk | Two green-side descriptions compete | One description over-long | One description over-long |
+| Repo churn | Additive | Smallest | Largest (rename of ~1,190 mentions, suite folders) |
+
+### Recommendation (a recommendation; the decision is made later in the milestone)
+
+**Candidate A, sub-decision A1:** a new `tddux-green` skill owns the green step and is the destination of branch (b);
+`tddux-tpp` stays a separate skill with its command, list and numbered GREEN line, reached from tddux-green for data
+and control-flow generalization greens and directly for TPP-named asks.
+
+Why, in three sentences. The oracle answers agree on one green owner with TPP as one family inside it, and A is the
+only shape that gets that without either naming the umbrella after TPP (B) or breaking an installed command (C).
+It keeps the Core Value's skill and its measured evals untouched while the new kinds land beside it, so a regression
+in one does not hide in the other. Its two real costs, a second load per generalization green and two competing
+green-side descriptions, are measurable early and reversible, which puts them first in the build order (section 8).
+
+What would flip it [inferred]: if the trigger spike shows tddux-green and tddux-tpp cannot be told apart on Sonnet
+5.5 at the recall the routing suites hold today, prefer C with a `disable-model-invocation` stub for the old
+command, which leaves one green description in the listing.
+
+---
+
+## 4. Data flow with tddux-green (Candidate A)
+
+### The loop, one cycle
+
 ```
-
-### Pattern 2: Inline numbered coach decision procedure
-
-**What:** The coach logic lives as a numbered list in SKILL.md (lz-tpp: 7 steps; lz-refactor: 6).
-It is concrete and self-contained -- it names the move, states the seam classification first, and
-routes to a `references/` doc only for depth. lz-red's procedure is the RED spine plus the stance
-router folded in as one step.
-**When to use:** Always -- the procedure IS the skill; it must not be buried in references.
-**Trade-offs:** Adds lines to SKILL.md; keep each step one to three sentences and push examples to
-references to hold the line count near lz-tpp.
-
-**Proposed lz-red coach procedure (7-8 steps, mirroring lz-tpp shape):**
-
-1. **Classify against the seams.** Are we adding a NEW failing test? That is RED (this skill). If a
-   red test already exists and the question is the minimal code to green it, that is the green step
-   -- hand off to lz-tpp and stop. If the tests are green and the code needs restructuring, that is
-   lz-refactor. RED = selecting and writing the next failing test.
-2. **Detect the house idiom** (router step A -- see Detection Signals below). Read existing test
-   files and framework config; adopt their structure, assertion style, naming, and doubles
-   convention. Never impose a foreign idiom on a codebase that has one.
-3. **Pick the next test.** Consult / build the test list (`it.todo`). Prefer a one-step test
-   passable by a high-priority transformation (this is the reciprocal of lz-tpp's amended
-   red-green-refactor). If nothing exists yet, start with a degenerate / starter test. Use
-   triangulation (`test.each`, or a fast-check property) to force generalization rather than a
-   fake-it constant surviving.
-4. **Choose the testing stance** (router step B). Classify the unit under test: a pure functional
-   core -> Bernhardt value-based tests, no doubles (`testing-stance/functional-core.md`); an object
-   with collaborators -> Metz query/command matrix -- assert the return of an incoming query, the
-   public side effect of an incoming command, ignore sent-to-self and outgoing queries, expect only
-   outgoing commands (`testing-stance/message-matrix.md`); a no-seam legacy unit (hidden I/O,
-   statics, constructor work, singletons) -> Feathers: introduce a seam and pin behavior with a
-   characterization test first (`testing-stance/seams-and-legacy.md`). Honor an optional override
-   phrase; there is no CLI flag.
-5. **Structure the test.** AAA or Given-When-Then matching the house idiom; assert-first; evident
-   test data; ONE concept per test; keep it F.I.R.S.T. (Fast, Isolated, Repeatable,
-   Self-validating, Timely).
-6. **Assert observable behavior, not implementation.** Assert return values, public state, or
-   observable outgoing messages -- never private fields, and never merely that a collaborator method
-   was called (except a genuine outgoing command). Name the test for the behavior it pins (North's
-   "should ...", Osherove's unit-of-work / scenario / expected).
-7. **Fail for the right reason.** The test must fail with an assertion mismatch, not a compile /
-   type / import error. A test that errors instead of failing is not a valid RED -- fix the harness
-   first.
-8. **Hand off to lz-tpp.** Once the test is red for the right reason, the next move -- the minimal
-   code that makes it pass -- is the transformation step. Point to lz-tpp. Show, don't drive: on a
-   question, present the test and the next step; on an explicit command, write the test but do not
-   run production changes or commit unless asked.
-
-### Pattern 3: Adaptive stance router driven by repo-readable detection signals
-
-**What:** Rather than pick one testing school, the coach reads the actual codebase and routes. This
-is the skill's differentiator and the LOCKED design decision. The router has two detection passes
-(house idiom, then unit shape / seam availability) feeding one route table.
-**When to use:** Every coach invocation with a real codebase in view.
-**Trade-offs:** Detection is heuristic -- if signals conflict or the repo is greenfield, fall back
-to the house idiom (if any) then to the functional-core default, and say so.
-
-**Detection signals (must be actionable -- a coach reading the repo applies these directly):**
-
-| Question | Signals to read | Route implication |
-|----------|-----------------|-------------------|
-| What is the house test idiom? | `*.test.ts` / `*.spec.ts` / `__tests__/`; `vitest.config.*` / `jest.config.*`; package.json `test` script + devDeps; assertion style (`expect().toBe` vs `assert`); `describe`/`it` vs `test`; naming pattern of existing test titles; doubles lib in use (`vi.mock`, `jest.mock`, sinon); AAA vs GWT comment style | Adopt it verbatim in step 2/5. No existing tests -> pick the Vitest + `expect` default and note the choice. |
-| Does the unit already exist and is it controllable? | Is the target function/class exported? Can it be constructed in a test without heavy setup (pure vs needs dependency injection)? | Exists + pure -> functional-core route. Exists + needs collaborators -> message-matrix route. Does not exist yet -> starter/degenerate test drives it into existence (step 3). |
-| Is a seam available, or is this no-seam legacy? | Scan the unit for hidden I/O (`fs`, `fetch`/network, `Date.now`, `Math.random`, env, DB), module-level singletons/statics, real work in the constructor, `new ConcreteCollaborator()` inline | Present -> Feathers route: introduce a seam (parameterize/inject/extract) + characterization test BEFORE the new failing test. Absent -> test directly. |
-
-**Example (route table the SKILL.md step 4 encodes, detail in the leaves):**
-```
-pure value-in/value-out .......... Bernhardt FCIS  -> functional-core.md   (assert the value; no doubles)
-object with collaborators ........ Metz matrix     -> message-matrix.md    (assert by message type)
-hidden I/O / statics / ctor work . Feathers        -> seams-and-legacy.md  (seam + characterization first)
-```
-
-## Data Flow
-
-### Invocation and progressive-disclosure load flow
-
-```
-Developer prompt (mid-TDD, or explicit /lz-tdd:lz-red)
-    |
+tddux-red  RED: <test> -- fails: <reason>
+    |  hand off forward to tddux-green ("the test belongs to tddux-red's loop")
     v
-description match -> Claude loads lz-red/SKILL.md (router only)
-    |
-    +-- coach mode: run numbered procedure
-    |       step 1 classify -> (green? -> lz-tpp) (refactor? -> lz-refactor)
-    |       step 2 detect house idiom (read repo)
-    |       step 3 pick next test (test list / triangulation)
-    |       step 4 stance route -> OPEN testing-stance/<leaf>.md on demand
-    |       step 5-7 structure / assert behavior / fail-right (open a ref doc if depth needed)
-    |       step 8 hand off to lz-tpp
-    |
-    +-- reference mode: route the question to the one references/ doc and answer from it
+tddux-green
+    1 classify (branch b, handed over)
+    2 pre-change runs: new test alone (red), its module's tests
+    3 open check -----------------------------+  not open: hand back (section 5)
+    4 green kind                              |
+        generalization --> tddux-tpp          |
+                            ranks, applies,   |
+                            GREEN: n (name)   |
+        other kind -----> apply named move,   |
+                            GREEN: <move> --  |
+    5 green-done checks (all module runs,     |
+      no test edited, no memorized input,     |
+      lint/format where the project has them) |
+    |                                         |
+    v                                         |
+tddux-refactor  REFACTOR: <names> | none      |
+    |                                         |
+    v                                         |
+tddux-red  next test  <-----------------------+
 ```
 
-### Seam data flow (the lz-tpp handoff)
+### Report-line contract
+
+- tddux-tpp keeps `GREEN: <number> (<transformation>) -- <test> passes; <n> tests green` [repo].
+- tddux-green's own kinds write `GREEN: <move> -- <test> passes; <n> tests green`, the same tail, so the apply grader
+  regex `GREEN: [^\n]+ -- [^\n]+ passes; \d+ tests green` and the loop's line list keep working unchanged [repo:
+  `evals/tddux-apply/apply-tddux-tpp/*/graders`; inferred for the new form]. The `<move>` vocabulary (one named move
+  per green kind) is a requirements item, not settled here.
+- `check-skills.ts` reads report lines from fenced `text` blocks; a second green skill needs its own fenced examples
+  and a second `kind: 'green'` row [repo].
+
+### Expectation changes (triage B7, green side)
+
+tddux-red step 5 already edits existing tests whose expected result the requested behavior replaces, "so the green
+step never meets an old test asserting the replaced behavior" [repo]. The green-side gap is a test that red did not
+edit and the correct green turns red. Today tddux-tpp undoes, tries one more candidate, and stops [repo]. With the
+oracle's rule (expected values change before the program, never after; the green step never edits a test)
+[oracle: talks, sec. 4; oracle: 99-bottles, sec. 4], tddux-green's route is: undo, then hand back to tddux-red naming
+the contradicted test, so the red step edits its expectation and the green runs again. Inside the loop that is a
+hand-back like the impasse one; outside it, a stop that names the test [inferred].
+
+---
+
+## 5. Preparatory refactoring (opening the code before green)
+
+### Where it is routed today [repo]
+
+| Place | What it does with a needed preparation |
+|-------|----------------------------------------|
+| tddux-red "Doing the step" | Stops "when a seam is needed first (making it is the refactor step's work, for the tddux-refactor skill)". No hand-off and no return: the loop ends. |
+| tddux-red `testing-stance/seams-and-legacy.md` | Same: the red step "stops and names the seam as what is needed, and a later red step starts at the characterization test once the seam is in". |
+| tddux-tpp step 7(b) | Takes the low-priority transformation and names "a structure-only refactoring [that] would have opened a higher-priority path ... for the refactor step that follows on the green bar". Preparation after the fact, never before; "You never edit the test or refactor on a red bar here." |
+| tddux-refactor "Doing the step" | Stops "when a test fails before the first refactoring". Inside the loop, a failing first run right after a GREEN line undoes tddux-tpp's change. So a preparatory refactoring requested while the new test is red cannot run there. |
+| tddux-refactor `principles.md`, `tidying.md` | Name "Preparatory" and "Before" as concepts; no procedure step reaches them from a red test. |
+| `red-green-refactor.md` | Presents the five-step refactor-before-green variant "as one position among these, never as the settled rule". |
+
+So no route exists from a red test to a preparatory refactoring and back. The field logged this as C6 (single
+project) and B12 (seam needed before the red, confirmed in two projects) [triage].
+
+### Where the oracle puts it
+
+Under the refactoring hat, with every test passing, before the behavior change; the failing test set aside or the
+preparation done before the test is written [oracle: refactoring-2e, sec. 5, the set-aside step is the oracle's
+inference]; "is the code open?" decided before the easy change [oracle: 99-bottles, sec. 3]; a structure step before
+the behavior step, never both in one commit [oracle: beck-blog, sec. 2].
+
+### Proposed route [inferred, built from mechanisms the repository already has]
+
+The repository already has the set-aside: tddux-red's impasse hand-back marks the hard test skipped with the runner's
+own skip, keeps it on the test list, and later removes the skip and runs it alone [repo: tddux-red loop paragraph].
+Reuse it:
 
 ```
-lz-red   : Three Laws 1 (write a failing test first) + 2 (only enough test to fail)
-              |  RED test that fails for the right reason
-              v
-lz-tpp   : Three Laws 3 (only enough production code to pass) -- the transformation step
-              |  GREEN
-              v
-lz-refactor : structure-only, behavior-preserving cleanup -- the refactor step
-              |  loops back to lz-red for the next test
+tddux-green  open check: not open, preparation <named refactoring> needed
+    |  hand back to tddux-red: "needs preparation: <refactoring>"
+    v
+tddux-red    skip the red test (runner's skip; counts as its one skip)
+    |  load tddux-refactor with the named preparatory target
+    v
+tddux-refactor  every test passing -> apply the preparatory refactoring
+               REFACTOR: <names> -- tests green
+    |  back to tddux-red
+    v
+tddux-red    remove the skip, run the test alone -> RED: ... (or PIN: when the preparation made it pass)
+    |  hand off forward to tddux-green, "already prepared once"
+    v
+tddux-green  the easy green; a second open-check failure takes the direct green and names the refactoring (today's 7(b))
 ```
 
-### Key Data Flows
+Outside tddux-red's loop (a bare "make this test pass"), tddux-green may not skip or edit the test (tddux-tpp's rule
+"leave the failing test as written", carried over), and undoing through git is forbidden [repo]. Two options for
+requirements: stop and name the preparatory refactoring as what is needed, or take the direct green and name the
+refactoring for after (today's 7(b)). Recommendation: the stop, because it matches "refactor on a green bar" and the
+stop form already exists [inferred].
 
-1. **House-idiom detection:** the coach reads existing test files + config, then mirrors that idiom
-   in every test it proposes -- the single always-on router pass.
-2. **Stance routing:** unit-shape/seam signals select exactly one `testing-stance/` leaf; only that
-   leaf is loaded (progressive disclosure keeps the base context lean).
-3. **Seam handoff:** classification in step 1 and the explicit step-8 pointer route behavior changes
-   to lz-tpp and structure changes to lz-refactor, so lz-red never leaves its lane.
+The red-side twin, B12 (a seam needed before the red can be written), is the same move one step earlier: tddux-red's
+stop could become the same hand-off to tddux-refactor and back, with no test to skip. Requirements may scope it into
+this milestone or leave it with the red-depth backlog; it shares the tddux-refactor entry point either way.
 
-## Scaling Considerations
+tddux-refactor needs one change for either route: an entry for "a preparatory refactoring named by the step that
+handed over", so its step 1 treats it as branch (d) and its first-run check does not mistake the skipped test's
+history for a broken green [inferred].
 
-Here "scale" is context budget and authoring surface, not users.
+---
 
-| Scale | Architecture adjustments |
-|-------|--------------------------|
-| v1 (this milestone) | ~6-7 flat refs + one 4-file stance subdir; SKILL.md near lz-tpp size. Fits the base context comfortably. |
-| If the stance router grows | Add leaves under `testing-stance/`; the navigation README absorbs new routes without touching SKILL.md logic. |
-| If outside-in / acceptance TDD lands (deferred) | New sibling skill or a new reference cluster; keep unit RED and outside-in separate so neither router bloats. Do NOT pre-build it -- it is explicitly out of scope for 0.0.3. |
+## 6. Routing guard impact, and IR-13
 
-### Scaling Priorities
+### IR-13, as recorded
 
-1. **First thing that breaks: SKILL.md line count.** Fold the stance router into ONE numbered step
-   with the route table; push per-stance depth to leaves. Watch the < 500 hard cap; target ~80-140.
-2. **Second: description triggering.** If evals show green-step or refactor prompts stealing the
-   trigger, tighten the two exclusion clauses before adding positive phrasing.
+"The ask-class registry is closed: an ask added to the seam but not to the registry is never reported; substring
+tokens can match an unrelated sentence. Why not now: loud, not silent, on today's tree; the IR-11 merge removes the
+closed list." [repo: `.planning/milestones/tddux@0.1.1-phases/28-*/28-INSTRUCTION-REVIEW.md`, row IR-13]
 
-## Anti-Patterns
+### Where it stands at HEAD [repo: `routing-gate/drift.ts`]
 
-### Anti-Pattern 1: Over-decomposing references into a per-source catalog
+The IR-11 merge happened: `askClasses` now carries each class's corpus cases, and the coverage floors derive from it
+("the registry is the one list of asks every rule reads"). The list is still closed. `registryRow` checks one
+direction only, that the seam carries every registered class; nothing checks that every ask the seam routes is a
+registered class. A sentence added to the seam with a new ask and a destination passes the drift check in every copy,
+because `driftOf` iterates `askClasses` only.
 
-**What people do:** One reference file per author (beck.md, metz.md, feathers.md, khorikov.md, ...).
-**Why it is wrong:** lz-red has no enumerable catalog; a file per book fragments a single decision
-procedure across a dozen thin docs and mismatches the lz-tpp grain the skill should follow.
-**Do this instead:** Cluster by decision-procedure step (selection, structure, stance, naming,
-anti-patterns, mechanics, backing). Sources are cited inside the doc, not promoted to their own file.
+### What this milestone does to it
 
-### Anti-Pattern 2: Restating reference content in SKILL.md
+Any of the three candidates adds green-side asks to the seam: at least "make a failing test pass" changes owner
+(A, C), and every candidate adds asks such as "open the code first" (preparation), "an earlier test contradicts the
+new behavior", and under A1 "the next transformation". On 0.1.1's tree IR-13 was dormant because no asks were being
+added; in this milestone it is active: forget one registry entry and the gate stays green while a copy drifts.
 
-**What people do:** Inline the transformation list / route detail / the whole matrix in the router.
-**Why it is wrong:** Breaks progressive disclosure and blows the line budget; both siblings
-explicitly say "do not restate the list/content here."
-**Do this instead:** SKILL.md names the move and links; the leaf carries the content. Index docs are
-navigation-only (recognize-by cue + link), exactly as `smells.md` is.
+The substring half bites too: green-side tokens sit near existing ones. "make a failing test pass" (class
+`make-pass`) and "just finished making a test pass" (class `just-finished`, owner tddux-refactor) share "test pass";
+IR-01 is the precedent ("structure this test" inside "restructure this test") [repo].
 
-### Anti-Pattern 3: Baking one testing school into the coach
+### The same closed-list problem in `skillNames`
 
-**What people do:** Always mock collaborators (London/mockist), or always demand a pure functional
-core.
-**Why it is wrong:** Brownfield code cannot assume a functional core; blanket mocking is the
-over-mock / test-per-class trap Ian Cooper warns against and couples tests to implementation.
-**Do this instead:** Detect and route (Pattern 3). Keep GOOS's mockist view as a cited counterpoint
-in `anti-patterns.md`, not the default. Let "listen to the tests" be the meta-rule: test pain
-signals design pain, not a mandate to mock.
+`lib/routing/surfaces.ts` pins `skillNames = ["tddux-red", "tddux-tpp", "tddux-refactor"]` and its test asserts that
+exact list [repo]. `destinationsIn` recognizes only those names, `floors.ts` builds its owner vocabulary from them,
+and `handoffs.ts` keys its tables on them. Nothing compares the list with `plugins/tddux/skills/`. Under A, a branch
+routing to `tddux-green` before `skillNames` learns the name affirms no destination: the gate would read a green ask
+as routing nowhere [inferred from destinations.ts].
 
-### Anti-Pattern 4: Committing verbatim book/talk prose
+### Recommended guard work, before any routing text changes
 
-**What people do:** Paste RCM / Metz / talk transcripts into a reference to be "faithful."
-**Why it is wrong:** Public-repo copyright hygiene (DST-04); recorded talks are all-rights-reserved.
-**Do this instead:** Owned books (RCM Clean Code, Metz 99 Bottles JS Ed) go in git-ignored
-`.oracle/`, read only by oracle/oracle-reviewer agents; own-words synthesis crosses back. Unowned
-sources are no-oracle high-confidence core. DHH is hard-banned as a source.
+1. Close IR-13: add the reverse check, every seam sentence that affirms a destination is covered by at least one
+   registered class, as a FAIL row; and a token-collision check, no class's token is a substring of another class's
+   token or of a sentence owned by a different class.
+2. Derive or check `skillNames` against the plugin's `skills/` folder (minus tddux-coach, which routes nowhere), so a
+   fourth step skill cannot be invisible to the gate.
+3. Then extend: new surfaces, ask classes, corpus cases, hand-off table, evasion entries.
 
-## Integration Points
+Under B, steps 1 and 3 still apply; under C, step 2 becomes a rename of one entry.
 
-### Internal Boundaries
+---
+
+## 7. New versus modified components (Candidate A)
+
+| Component | New / Modified | Change |
+|-----------|----------------|--------|
+| `plugins/tddux/skills/tddux-green/SKILL.md` | New | Router step 1, open check, green kind, consult tddux-tpp, green-done checks, GREEN line, loop and stop rules |
+| `plugins/tddux/skills/tddux-green/references/*.md` | New | One leaf per non-TPP green kind (D1-D8), green-done checks, move names; oracle-sourced in own words (DST-04) |
+| `plugins/tddux/skills/tddux-tpp/SKILL.md` | Modified | Description narrowed to TPP asks; step 1 (b) owner and the "handed over by tddux-green" clause; Two modes; Where you stop |
+| `plugins/tddux/skills/tddux-red/SKILL.md` | Modified | Branches (b)/(c), narrative, step 6 hand-off, loop paragraph, preparation hand-back handling, expectation hand-back |
+| `plugins/tddux/skills/tddux-refactor/SKILL.md` | Modified | Branches (b)/(c), narrative, the after-GREEN undo paragraph, preparatory entry |
+| `plugins/tddux/skills/tddux-coach/SKILL.md` | Modified | Description, hand-off list, "Green step" references, walk-through green pointer |
+| `plugins/tddux/references/red-green-refactor.md` | Modified | Seam (branch b owner, new asks), "Green-bar strategies" owner, scope line, preparation position |
+| `plugins/tddux/skills/tddux-red/references/three-laws-and-test-selection.md` | Modified | `laws-classify` surface |
+| `plugin.json`, `marketplace.json`, README.md, plugin README, CHANGELOG.md, ATTRIBUTION.md | Modified | Descriptions, skill list, install commands, sources |
+| `tools/lib/routing/surfaces.ts` (+ test) | Modified | `skillNames`, three surfaces |
+| `tools/routing-gate/drift.ts`, `floors.ts`, `handoffs.ts`, `intro.ts` (+ tests) | Modified | Registry (and the IR-13 reverse check), omits, hand-off table and floors |
+| `tools/rgr-cases.json`, `e2e-rgr-routing/prompts/` | Modified | c6 owner, new green cases (one source for gate and eval prompts) |
+| `tools/evasions/*` | Modified | Entries targeting the new surfaces |
+| `variants/build-variants.ts` | Modified | Fourth narrative in variant C |
+| `tools/evals/check-skills.ts` | Modified | `doingSkills` green row for tddux-green |
+| `evals/tddux/*-tddux-green/`, `evals/tddux-apply/apply-tddux-green*` | New | Trigger, doing, invoke and apply suites; a routing case set for green kinds and preparation |
+
+---
+
+## 8. Build order (riskiest unknown first)
+
+1. **Trigger split spike.** Draft the tddux-green and narrowed tddux-tpp descriptions only, package a variant, and
+   measure skill-fired on a green-ask set (generic make-pass, TPP-named, each D kind) on Opus 5.5 and Sonnet 5.5.
+   This settles A against C before any body is written. It is a metered `claude plugin eval` run, so it waits for
+   Lars's approval [repo memory: eval-run approval gate]. Unmetered prep (case set, variant build) can go first.
+2. **Guard first.** Close IR-13 (reverse registry check, token-collision check) and make `skillNames` follow the
+   skills folder, test-first, at mutation 100 in CI, before any routing text changes, so the routing edits land
+   behind a gate that can see them.
+3. **Routing skeleton.** tddux-green SKILL.md with step 1 and the hand-offs only (generalization -> tddux-tpp for
+   every green), plus all router copies, the seam, corpus cases and hand-off tables; the gate green. At this point
+   behavior equals today's, with one more load: a measurable baseline for the per-cycle cost.
+4. **Preparatory route.** Open check in tddux-green, the hand-back, tddux-red's skip reuse, tddux-refactor's
+   preparatory entry. It crosses three skills and the loop rules, so it goes before the per-kind leaves that depend on
+   the open check.
+5. **Green kinds.** One reference leaf per D kind, each sourced from the oracle in own words, with the GREEN move
+   name; expectation hand-back (B7 green side).
+6. **Green-done checks.** Neighbouring specs, lint and formatter where the project has them, no edited tests, no
+   memorized inputs (triage green-step entries; [oracle: talks]).
+7. **Evals and docs.** Doing, apply and routing suites per kind on both models; README, CHANGELOG, coach pointers.
+
+---
+
+## 9. Anti-patterns
+
+### Making tddux-tpp the umbrella by name
+**What people do:** put error paths, seams and config greens under a skill named for the premise.
+**Why it's wrong:** the oracle finds no basis for TPP as the umbrella, and the description cap forces trigger words
+for two different things into one listing entry [oracle: beck-written, sec. 6].
+**Do this instead:** one green owner named for the step; TPP as one family it consults.
+
+### Preparing the code on a red bar
+**What people do:** refactor to make room for the green while the new test fails, or mix the structure change into
+the green edit.
+**Why it's wrong:** every oracle file on the question puts refactoring under a green bar; tddux-refactor's own stop
+rule refuses it; a failed preparation cannot be told apart from a broken green [oracle: refactoring-2e; repo].
+**Do this instead:** set the test aside with tddux-red's skip, refactor on green, bring the test back.
+
+### Adding asks to the seam without registering them
+**What people do:** widen a router sentence and its copies, trusting the drift check.
+**Why it's wrong:** `driftOf` reads only registered classes (IR-13), so the new ask is never compared [repo].
+**Do this instead:** register the class in the same commit, behind the reverse check from section 6.
+
+### Classifying the green kind inside a router surface
+**What people do:** put "if the tests already pass ..." style kind rules in step 1.
+**Why it's wrong:** the single-axis rule scans every section of the step SKILL.md files for test-state phrases;
+ownership is decided by the ask, and the kind choice comes after it, like tddux-tpp's step 2 precondition [repo:
+single-axis.ts, vocabulary.ts].
+**Do this instead:** keep the kind table in a procedure step after step 1 or in a reference, worded on the code and
+the test, clear of the test-state blocklist.
+
+---
+
+## 10. Integration points
+
+### Internal boundaries
 
 | Boundary | Communication | Notes |
 |----------|---------------|-------|
-| lz-red <-> lz-tpp | Seam in `description` (exclusion clause) + body section + step-1 classify + step-8 handoff | NEW forward seam: Three Laws 1/2 -> Law 3. Add a REVERSE pointer in lz-tpp SKILL.md ("choosing/writing the next failing test is lz-red"). |
-| lz-red <-> lz-refactor | `description` exclusion clause ("restructure passing code -> lz-refactor") + step-1 classify | No code change to lz-refactor needed; the carried-forward lz-tpp -> lz-refactor reverse pointer can be added in the same lz-tpp edit (tech debt from 0.0.2). |
-| SKILL.md <-> references/ | Markdown relative links; loaded on demand | Router links, never inlines. Stance subdir README is navigation-only. |
-| skill <-> eval harness | `.claude/skills/lz-red-workspace/` (not under `plugins/`, so never shipped) | Vendored skill-creator-eval + eval sets + grading scripts, copied from a sibling workspace. |
-| authoring <-> `.oracle/` | oracle/oracle-reviewer agents only | Main context never reads book prose; own-words only. |
+| tddux-red -> tddux-green | Skill load, "the test belongs to tddux-red's loop" | Replaces red -> tpp; `handoffs.ts` floor for red stays 1 |
+| tddux-green -> tddux-tpp | Skill load, "handed over by tddux-green" | New; tddux-tpp writes its own numbered GREEN line |
+| tddux-green / tddux-tpp -> tddux-refactor | Skill load after the GREEN line | tddux-refactor's after-GREEN undo must name whichever skill made the change |
+| tddux-green -> tddux-red (hand-back) | Impasse, preparation needed, contradicted earlier test | Reuses the impasse hand-back and its one-skip rule |
+| tddux-red -> tddux-refactor (preparation) | Skill load with a named preparatory target, test skipped | New entry into branch (d) |
+| tddux-coach -> green references | `${CLAUDE_PLUGIN_ROOT}` paths | Coach explains both TPP and the new kinds; never edits |
+| Seam -> copies | `drift.ts` ask classes | The seam stays the source restatement; registry must cover it (IR-13) |
 
-### Eval-harness reuse (vendored skill-creator rig)
+### External
 
-Both siblings ship an identical, self-contained recipe -- copy it into a new
-`.claude/skills/lz-red-workspace/`:
+| Service | Integration | Notes |
+|---------|-------------|-------|
+| Claude Code skill listing | `description` per skill, 1,536-char listing cap | A fourth step-skill description competes with tddux-tpp's [repo; docs] |
+| Marketplace `renames` | Plugin names only | No help for a skill rename (Candidate C) [docs] |
+| `claude plugin eval` | Trigger and doing suites | Metered; Bash-running cases need WSL2 or slim `claude -p` [triage] |
 
-- `tools/skill-creator-eval/` -- copy verbatim from `lz-tpp-workspace` (Apache-2.0; upstream
-  `run_eval.py` with the native-Windows `run_single_query` fix for the three trigger-probe bugs;
-  runs `python -m scripts.run_eval` natively, no WSL). `LICENSE.upstream.txt` travels with it.
-- `evals/trigger-eval.json` -- NEW: array of `{query, should_trigger}`. Positives = RED-phase /
-  next-failing-test / testing-stance / triangulation prompts; negatives = green-step (lz-tpp),
-  refactor (lz-refactor), debug-my-failing-test, and generic write-a-test-for-me near-misses.
-  Measures recall + specificity (0.0.1/0.0.2 target: 100%/100%).
-- `evals/evals.json` (and/or `evl02-scenarios.json`) -- NEW behavior eval: `{prompt, expected_output,
-  expectations[]}` scoring RED-behavior accuracy vs baseline: names the right next test, routes to
-  the correct stance, asserts behavior not implementation, fails for the right reason, hands off to
-  lz-tpp, and coaches (does not drive).
-- Grading scripts (`grade-run.mjs`, `merge-judge.mjs`, `eval-status.mjs`) -- copy from
-  `lz-tpp-workspace`.
-- Optional hygiene checker -- mirror lz-refactor's `tools/check-hygiene.mjs` (no verbatim prose) and
-  run the email allowlist-inversion scan before commit.
-- `.gitignore` -- MODIFY: add `lz-red-workspace` per-run capture globs (`**/results*/`, `**/run-*/`,
-  `**/trigger-results-*.json`) alongside the lz-refactor-specific block; the generic
-  `*-workspace/**` rules already cover pycache/outputs/samples/stream. Eval SETS and RESULTS stay
-  tracked.
+---
 
-## New vs Modified Files
+## 11. Open questions for requirements
 
-**NEW (shipped under `plugins/`):**
-- `plugins/lz-tdd/skills/lz-red/SKILL.md`
-- `plugins/lz-tdd/skills/lz-red/references/three-laws-and-test-selection.md`
-- `.../references/test-structure-and-assertions.md`
-- `.../references/testing-stance/README.md`
-- `.../references/testing-stance/functional-core.md`
-- `.../references/testing-stance/message-matrix.md`
-- `.../references/testing-stance/seams-and-legacy.md`
-- `.../references/naming.md`
-- `.../references/anti-patterns.md`
-- `.../references/vitest-typescript-mechanics.md`
-- `.../references/principle-backing.md`
-
-**NEW (dev-only, not shipped):**
-- `.claude/skills/lz-red-workspace/**` -- eval sets + vendored harness + grading scripts (tracked
-  record; run byproducts gitignored)
-- `.oracle/` additions -- RCM Clean Code, Metz 99 Bottles JS Ed (git-ignored, build input only)
-
-**MODIFIED:**
-- `plugins/lz-tdd/skills/lz-tpp/SKILL.md` -- add reverse pointers to lz-red (and the deferred
-  lz-refactor reverse pointer)
-- `plugins/lz-tdd/.claude-plugin/plugin.json` -- version `0.0.2` -> `0.0.3`; extend `description`
-  and `keywords` to mention the red step
-- `README.md` -- document `/lz-tdd:lz-red`
-- `CHANGELOG.md` -- 0.0.3 entry
-- `.gitignore` -- lz-red-workspace per-run capture globs
-
-**UNCHANGED:** `.claude-plugin/marketplace.json` (version deliberately omitted from the marketplace
-entry; skills auto-discovered -- adding lz-red needs no marketplace edit).
-
-## Suggested Phase / Build Order (with dependencies)
-
-Mirrors the 0.0.2 rhythm (scaffold -> source -> content -> coach -> distribution -> evals) but
-leaner, since there is no large catalog.
-
-1. **Phase A -- Scaffold and progressive-disclosure skeleton.** Create `lz-red/`, SKILL.md router
-   with dual-mode-by-omission frontmatter, reference stubs each carrying a per-doc content contract,
-   plugin.json version bump. Gate: `claude plugin validate .` exits 0. *Depends on: nothing.*
-2. **Phase B -- Oracle setup and source distillation.** Add owned books to `.oracle/`; fix the
-   oracle-vs-no-oracle tiering per source; distill the RED-phase facts (Three Laws, F.I.R.S.T.,
-   Beck tactics, Metz matrix, Bernhardt FCIS, Feathers seams, Khorikov pillars, Cooper, North,
-   Osherove, GOOS counterpoint, fast-check) in own words. *Depends on: A (stubs to target); may
-   partly parallel A.*
-3. **Phase C -- Reference content authoring.** Fill the ~6-7 flat docs + the `testing-stance/`
-   subdir with own-words prose and tsc --strict-clean TS/Vitest examples. *Depends on: B.*
-4. **Phase D -- Coach procedure, stance router, and seam wiring.** Author the inline numbered
-   procedure and detection signals in SKILL.md; wire the lz-tpp forward seam + the reverse pointers
-   in lz-tpp SKILL.md. *Depends on: C (reference links must resolve).*
-5. **Phase E -- Distribution and hygiene.** README + CHANGELOG, verified version bump,
-   plugin-validator + skill-reviewer PASS, `validate --strict` exit 0, no-verbatim hygiene gate +
-   email allowlist-inversion scan. *Depends on: D.*
-6. **Phase F -- Skill-effectiveness evals.** Vendor the harness into `lz-red-workspace`; author
-   trigger + behavior eval sets; run trigger recall/specificity and RED-behavior accuracy vs
-   baseline; tune the `description` if needed. *Depends on: E (eval the shippable skill).*
-
-Reasonable merges if the roadmap wants fewer phases: A+B (scaffold with oracle setup) and D into C
-(author content and coach together). Keep E and F distinct -- distribution hygiene and empirical
-evals are separate gates.
+- A1 or A2: does a TPP-named ask go straight to tddux-tpp, or through tddux-green? (Recommendation A1.)
+- Outside the loop, does a green that finds the code closed stop, or take the direct green and name the refactoring?
+  (Recommendation: stop.)
+- Does B12 (seam before the red) join this milestone through the same tddux-refactor preparatory entry?
+- The GREEN move vocabulary for non-TPP kinds, and whether a tie-break (D8) and a test-after guard (D9) produce a
+  GREEN line at all (D9 is green by construction; the triage routes it to tddux-red's pin or guard red [triage B1]).
+- Whether tddux-green consults tddux-tpp by Skill load or by reading `tddux-tpp/references/transformations.md` the way
+  tddux-coach does (one load fewer per cycle, but tddux-tpp's procedure would then be duplicated or skipped).
 
 ## Sources
 
-- `plugins/lz-tdd/skills/lz-tpp/SKILL.md` (on disk, 81 lines) -- HIGH. Frontmatter convention, two-mode
-  split, 7-step coach procedure shape, heuristic caveat, reference-material pointers, seam framing.
-- `plugins/lz-tdd/skills/lz-refactor/SKILL.md` (on disk, 180 lines) -- HIGH. Router + references/
-  decomposition, index-is-navigation-only + leaf-carries-content convention, inline coach procedure,
-  description seam/near-miss pattern, whole-package sweep framing.
-- `plugins/lz-tdd/skills/lz-{tpp,refactor}/references/**` (on disk) -- HIGH. Flat-doc vs
-  index+subdir grain; `smells.md` navigation-only pattern; catalog-leaf structure.
-- `.claude/skills/lz-tpp-workspace/**` + `lz-refactor-workspace/**` (on disk) -- HIGH. Vendored
-  skill-creator-eval harness (Apache-2.0, native-Windows fix), eval-set JSON formats
-  (trigger-eval.json, evals.json), grading `.mjs`, gitignore posture.
-- `.planning/PROJECT.md` (Current Milestone lz-tdd@0.0.3 + Key Decisions) -- HIGH. Locked scope,
-  adaptive-stance decision, source access model, seam tech debt, DHH ban.
-- `plugins/lz-tdd/.claude-plugin/plugin.json` + root `.gitignore` -- HIGH. Version-bump surface;
-  workspace/oracle ignore rules.
-- Domain source facts (Beck, RCM Three Laws/F.I.R.S.T., Metz+Owen message matrix, Bernhardt FCIS,
-  Khorikov four pillars, Feathers seams/characterization, Ian Cooper, North GWT, Osherove naming,
-  GOOS mockist counterpoint, fast-check) -- HIGH as high-confidence core (own-words synthesis; no
-  verbatim). To be verified against `.oracle/` clean-room for the owned titles during Phase B.
-
----
-*Architecture research for: RED-phase TDD coach skill (lz-red) under the lz-tdd plugin*
-*Researched: 2026-07-18*
+- Repository at `gsd/v0.1.2` (e3b42b2b): the four SKILL.md files, `plugins/tddux/references/red-green-refactor.md`,
+  `tddux-refactor/references/principles.md` and `tidying.md`, `tddux-red/references/testing-stance/seams-and-legacy.md`,
+  `.claude/skills/tddux-red-workspace/tools/` (`lib/routing/surfaces.ts`, `destinations.ts`, `vocabulary.ts`;
+  `routing-gate/drift.ts`, `handoffs.ts`, `single-axis.ts`; `rgr-cases.json`), `variants/build-variants.ts`,
+  `tools/evals/check-skills.ts`, `tools/evals/names.ts`, `evals/`, README.md, `.claude-plugin/marketplace.json`,
+  `.planning/PROJECT.md`, `28-INSTRUCTION-REVIEW.md`. HIGH.
+- Oracle answers: `ORACLE-beck-written.md`, `ORACLE-beck-blog.md`, `ORACLE-talks.md`, `ORACLE-clean-code.md`,
+  `ORACLE-99-bottles.md`, `ORACLE-refactoring-2e.md` (2026-12-13). Highest authority; self-rated 55-85/100 per file.
+- Field triage: `lz-tdd-field-triage-2026-11-24.md`, theme D, A3, B1, B7, B12, C6 and the `lz-green` milestone section.
+- Claude Code docs, "Migrate users with a renames map" and "Rename or remove a plugin"
+  (code.claude.com/docs/en/plugins/host-marketplace, /plugins/publish), via the docs search endpoint, 2026-12-13. HIGH
+  for plugin-level renames; MEDIUM for the absence of a skill-level alias (one search).
