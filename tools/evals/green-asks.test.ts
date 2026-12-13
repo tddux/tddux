@@ -17,6 +17,7 @@ import {
   setProblems,
   template,
   writeArmSuites,
+  type Arm,
   type GreenAsk,
 } from './green-asks.ts';
 
@@ -93,11 +94,12 @@ test('every twin case scaffolds the shared template repo', () => {
   assert.equal(readFileSync(`${dir}/routing-green-tpp-consult-only-ws/routing-green-tpp-consult-only-ws-generic-1/scaffold.sh`, 'utf8'), scaffoldScript(template));
 });
 
+const named = (skill: string): string => `"skill"\\s*:\\s*"(?:[\\w-]+:)?${skill}"`;
+
 test('a case grades its expected owner fired and every other skill of its arm quiet', () => {
   const dir = `${root}/graders`;
-  writeArmSuites(dir, 'green-consults-tpp', [oneAsk]);
-  const graders = readGraders(`${dir}/routing-green-green-consults-tpp-ws/routing-green-green-consults-tpp-ws-generic-1`);
-  const named = (skill: string): string => `"skill"\\s*:\\s*"(?:[\\w-]+:)?${skill}"`;
+  writeArmSuites(dir, 'baseline', [oneAsk]);
+  const graders = readGraders(`${dir}/routing-green-baseline-ws/routing-green-baseline-ws-generic-1`);
 
   assert.deepEqual(
     graders.map(({ name, inputMatch, max }) => [name, inputMatch, max]),
@@ -105,10 +107,37 @@ test('a case grades its expected owner fired and every other skill of its arm qu
       ['sibling-quiet-tddux-coach', named('tddux-coach'), 0],
       ['sibling-quiet-tddux-red', named('tddux-red'), 0],
       ['sibling-quiet-tddux-refactor', named('tddux-refactor'), 0],
-      ['sibling-quiet-tddux-tpp', named('tddux-tpp'), 0],
-      ['skill-fired', named('tddux-green'), null],
+      ['skill-fired', named('tddux-tpp'), null],
     ],
   );
+});
+
+// The grader names of one case of the arm's base suite, written under dir.
+function graderNames(dir: string, arm: Arm, ask: GreenAsk): string[] {
+  writeArmSuites(dir, arm, [ask]);
+
+  return readGraders(`${dir}/routing-green-${arm}/routing-green-${arm}-${ask.stem}`).map(({ name }) => name);
+}
+
+muirTestEach(['green-consults-tpp', 'tpp-consult-only'] as const)(
+  'under %s a tddux-green case leaves tddux-tpp ungraded, since tddux-green consults it',
+  (arm) => {
+    assert.deepEqual(graderNames(`${root}/consult-${arm}`, arm, oneAsk), [
+      'sibling-quiet-tddux-coach',
+      'sibling-quiet-tddux-red',
+      'sibling-quiet-tddux-refactor',
+      'skill-fired',
+    ]);
+  },
+);
+
+test('under tpp-consult-only a TPP-named case leaves tddux-green ungraded, since D-08 records a pass through it', () => {
+  assert.deepEqual(graderNames(`${root}/consult-tpp-named`, 'tpp-consult-only', { ...oneAsk, stem: 'tpp-1', group: 'tpp-named' }), [
+    'sibling-quiet-tddux-coach',
+    'sibling-quiet-tddux-red',
+    'sibling-quiet-tddux-refactor',
+    'skill-fired',
+  ]);
 });
 
 test('the scaffold script makes each folder once, then writes each template file by a quoted heredoc', () => {
@@ -137,8 +166,10 @@ test('the scaffold script makes each folder once, then writes each template file
   );
 });
 
-test('every twin names at least one path, and the template writes every path a twin names', () => {
-  const named = greenAsks.map((ask) => [ask.stem, ask.twin.match(/[\w.-]+\/[\w./-]*[\w-]|\b[\w-]+\.js(?:on)?\b/g) ?? []] as const);
+test('every ask outside the near-miss group has a twin naming at least one path, and the template writes every path a twin names', () => {
+  const named = greenAsks
+    .filter((ask) => ask.group !== 'near-miss')
+    .map((ask) => [ask.stem, ask.twin?.match(/[\w.-]+\/[\w./-]*[\w-]|\b[\w-]+\.js(?:on)?\b/g) ?? []] as const);
 
   assert.deepEqual(
     named.filter(([, paths]) => paths.length === 0 || paths.some((path) => !(path in template))),
@@ -146,17 +177,75 @@ test('every twin names at least one path, and the template writes every path a t
   );
 });
 
+const nearMiss: GreenAsk = { stem: 'near-red', group: 'near-miss', kind: null, prompt: 'what should I test next?\n', twin: null, owner: 'tddux-red' };
+const nearMisses = [nearMiss, nearMiss, nearMiss, nearMiss];
+
 test('the set check names a KIND-02 kind that has no ask', () => {
   const tppNamed: GreenAsk = { ...oneAsk, group: 'tpp-named' };
   const kinds = greenKinds.filter((kind) => kind !== 'gk-02').map((kind): GreenAsk => ({ ...oneAsk, group: 'kind', kind }));
 
-  assert.deepEqual(setProblems([oneAsk, oneAsk, tppNamed, tppNamed, ...kinds]), ['no ask for kind gk-02']);
+  assert.deepEqual(setProblems([oneAsk, oneAsk, tppNamed, tppNamed, ...kinds, ...nearMisses]), ['no ask for kind gk-02']);
 });
 
 test('the set check names a group with fewer than two asks', () => {
   const kinds = greenKinds.map((kind): GreenAsk => ({ ...oneAsk, group: 'kind', kind }));
 
-  assert.deepEqual(setProblems([oneAsk, ...kinds]), ['fewer than 2 generic asks', 'fewer than 2 tpp-named asks']);
+  assert.deepEqual(setProblems([oneAsk, ...kinds, ...nearMisses]), ['fewer than 2 generic asks', 'fewer than 2 tpp-named asks']);
+});
+
+// The tags line and grader names of one base case, written under dir.
+function caseShape(dir: string, arm: Arm, ask: GreenAsk): [string, string[]] {
+  writeArmSuites(dir, arm, [ask]);
+  const folder = `${dir}/routing-green-${arm}/routing-green-${arm}-${ask.stem}`;
+
+  return [readFileSync(`${folder}/prompt.md`, 'utf8').split('\n')[1] ?? '', readGraders(folder).map(({ name }) => name)];
+}
+
+muirTestEach([
+  ['baseline', 'tddux-tpp'],
+  ['green-consults-tpp', 'tddux-green'],
+  ['full-fold', 'tddux-green'],
+] as const)('a near-miss case under %s grades its sibling fired and the green owner %s quiet', (arm, greenOwner) => {
+  assert.deepEqual(caseShape(`${root}/near-${arm}`, arm, nearMiss), [
+    `tags: [near-miss, owner-tddux-red]`,
+    [`sibling-quiet-${greenOwner}`, 'skill-fired'],
+  ]);
+});
+
+test('a near-miss case with no expected skill only grades the green owner quiet, tagged to avoid it', () => {
+  assert.deepEqual(caseShape(`${root}/near-none`, 'tpp-consult-only', { stem: 'near-none', group: 'near-miss', kind: null, prompt: 'fix the bug\n', twin: null }), [
+    'tags: [near-miss, avoid-tddux-green]',
+    ['sibling-quiet-tddux-green'],
+  ]);
+});
+
+test('a near-miss case gets no twin in the scaffolded suite', () => {
+  const dir = `${root}/near-twin`;
+  writeArmSuites(dir, 'baseline', [oneAsk, nearMiss]);
+
+  assert.deepEqual(
+    [readdirSync(`${dir}/routing-green-baseline`).sort(), readdirSync(`${dir}/routing-green-baseline-ws`).sort()],
+    [
+      ['routing-green-baseline-generic-1', 'routing-green-baseline-near-red', 'suite.json'],
+      ['routing-green-baseline-ws-generic-1', 'suite.json'],
+    ],
+  );
+});
+
+test('the near-miss asks expect red, refactor, coach and no skill, and name no skill and no bar colour', () => {
+  const nearAsks = greenAsks.filter((ask) => ask.group === 'near-miss');
+
+  assert.deepEqual(
+    [nearAsks.map((ask) => ask.owner ?? null), nearAsks.filter((ask) => ask.twin !== null || /\b(red|green)\b|tddux|\btpp\b/i.test(ask.prompt))],
+    [['tddux-red', 'tddux-refactor', 'tddux-coach', null], []],
+  );
+});
+
+test('the set check names a near-miss group with fewer than four asks', () => {
+  const tppNamed: GreenAsk = { ...oneAsk, group: 'tpp-named' };
+  const kinds = greenKinds.map((kind): GreenAsk => ({ ...oneAsk, group: 'kind', kind }));
+
+  assert.deepEqual(setProblems([oneAsk, oneAsk, tppNamed, tppNamed, ...kinds, nearMiss, nearMiss, nearMiss]), ['fewer than 4 near-miss asks']);
 });
 
 test('the case source list passes the set check with exactly one ask per KIND-02 kind', () => {
@@ -181,25 +270,33 @@ function writtenCases(dir: string, arm: string): Map<string, { readonly tags: st
   );
 }
 
-muirTestEach([...arms])('the %s arm holds one base case and one twin per ask, each tagged with its D-08 owner', (arm) => {
-  const dir = `${root}/full-${arm}`;
-  writeArmSuites(dir, arm, greenAsks);
-  const cases = writtenCases(dir, arm);
-  const expected = greenAsks.flatMap((ask) => {
-    const owner = `owner-${expectedOwner(arm, ask.group)}`;
+muirTestEach([...arms])(
+  'the %s arm holds one base case and one twin per ask, tagged with its D-08 owner, and one base case per near-miss ask',
+  (arm) => {
+    const dir = `${root}/full-${arm}`;
+    writeArmSuites(dir, arm, greenAsks);
+    const cases = writtenCases(dir, arm);
+    const greenOwner = expectedOwner(arm, 'generic');
+    const expected = greenAsks.flatMap((ask) => {
+      if (ask.group === 'near-miss') {
+        return [[`routing-green-${arm}-${ask.stem}`, ask.owner === undefined ? `avoid-${greenOwner}` : `owner-${ask.owner}`]];
+      }
 
-    return [
-      [`routing-green-${arm}-${ask.stem}`, owner],
-      [`routing-green-${arm}-ws-${ask.stem}`, owner],
-    ];
-  });
+      const owner = `owner-${expectedOwner(arm, ask.group)}`;
 
-  assert.deepEqual(
-    [...cases].map(([name, { tags }]) => [name, /owner-[\w-]+/.exec(tags)?.[0]]).sort(),
-    expected.sort(),
-  );
-  assert.equal(cases.size, 30);
-});
+      return [
+        [`routing-green-${arm}-${ask.stem}`, owner],
+        [`routing-green-${arm}-ws-${ask.stem}`, owner],
+      ];
+    });
+
+    assert.deepEqual(
+      [...cases].map(([name, { tags }]) => [name, /(?:owner|avoid)-[\w-]+/.exec(tags)?.[0]]).sort(),
+      expected.sort(),
+    );
+    assert.equal(cases.size, 34);
+  },
+);
 
 test('reordering the source list changes no case and no expected owner', () => {
   writeArmSuites(`${root}/order-forward`, 'tpp-consult-only', greenAsks);
@@ -222,7 +319,7 @@ test('a base case and its twin share the stem under different names, and every a
   assert.deepEqual(bodies, arms.map(() => first));
   assert.deepEqual(
     greenAsks.map((ask) => first.filter(([name]) => name === ask.stem || name === `ws-${ask.stem}`).length),
-    greenAsks.map(() => 2),
+    greenAsks.map((ask) => (ask.twin === null ? 1 : 2)),
   );
 });
 

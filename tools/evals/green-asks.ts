@@ -23,26 +23,32 @@ export const armSkills: Readonly<Record<Arm, readonly string[]>> = {
   'full-fold': ['tddux-coach', 'tddux-green', 'tddux-red', 'tddux-refactor'],
 };
 
-export type Group = 'generic' | 'tpp-named' | 'kind';
+export type Group = 'generic' | 'tpp-named' | 'kind' | 'near-miss';
 
 export interface GreenAsk {
   readonly stem: string;
   readonly group: Group;
   readonly kind: string | null;
   readonly prompt: string;
-  readonly twin: string;
+  // The same ask against a named file in the template repo; a near-miss ask has none.
+  readonly twin: string | null;
+  // A near-miss ask's expected first skill; without one, only the arm's green owner must not come first.
+  readonly owner?: string;
 }
 
 // The KIND-02 green kinds (GK-1, GK-2, ...), as the tag a kind case carries.
 export const greenKinds = ['gk-01', 'gk-02', 'gk-03', 'gk-06', 'gk-08', 'gk-09', 'gk-10', 'gk-12', 'gk-13', 'gk-14', 'gk-16'] as const;
 
-// D-07: at least two generic and two TPP-named asks, and one ask per KIND-02 kind.
+// D-07: at least two generic and two TPP-named asks, and one ask per KIND-02 kind; review R5: at least four near-miss
+// asks, so a green description that claims too much can lose.
 export function setProblems(asks: readonly GreenAsk[]): string[] {
   const groups = (['generic', 'tpp-named'] as const).filter((group) => asks.filter((ask) => ask.group === group).length < 2);
+  const nearMisses = asks.filter((ask) => ask.group === 'near-miss').length;
 
   return [
     ...groups.map((group) => `fewer than 2 ${group} asks`),
     ...greenKinds.filter((kind) => !asks.some((ask) => ask.kind === kind)).map((kind) => `no ask for kind ${kind}`),
+    ...(nearMisses < 4 ? ['fewer than 4 near-miss asks'] : []),
   ];
 }
 
@@ -153,6 +159,37 @@ export const greenAsks: readonly GreenAsk[] = [
     kind: 'gk-16',
     prompt: 'the review says to cap discounts at 50 percent, but my failing test expects 60 percent off. make the test pass\n',
     twin: 'docs/review.md says to cap discounts at 50 percent, but the red test in test/discount.test.js expects 60 percent off. make it pass\n',
+  },
+  {
+    stem: 'near-next-test',
+    group: 'near-miss',
+    kind: null,
+    prompt: 'write the next failing test for `cartTotal`: two items should add up their prices\n',
+    twin: null,
+    owner: 'tddux-red',
+  },
+  {
+    stem: 'near-clean-up',
+    group: 'near-miss',
+    kind: null,
+    prompt: 'all my tests pass. clean up the duplicated discount math in `applyDiscount` before I move on\n',
+    twin: null,
+    owner: 'tddux-refactor',
+  },
+  {
+    stem: 'near-explain',
+    group: 'near-miss',
+    kind: null,
+    prompt: 'what is the transformation priority premise, and why does the order matter?\n',
+    twin: null,
+    owner: 'tddux-coach',
+  },
+  {
+    stem: 'near-bug-fix',
+    group: 'near-miss',
+    kind: null,
+    prompt: 'users who type their age with a trailing space get NaN. fix `parseAge` so it trims the input\n',
+    twin: null,
   },
 ];
 
@@ -281,24 +318,64 @@ export function expectedOwner(arm: Arm, group: Group): string {
   return 'tddux-green';
 }
 
+// A skill the run may load beside the owner by design gets no quiet grader (D-10: siblings are recorded, never a pass
+// condition): under the consult arms tddux-green loads tddux-tpp for the transformation, and under tpp-consult-only a
+// TPP-named ask reaching tddux-tpp through tddux-green is recorded as such, not failed (D-08).
+function consulted(arm: Arm, owner: string, skill: string): boolean {
+  const consultArm = arm === 'green-consults-tpp' || arm === 'tpp-consult-only';
+
+  return (consultArm && owner === 'tddux-green' && skill === 'tddux-tpp') || (arm === 'tpp-consult-only' && owner === 'tddux-tpp' && skill === 'tddux-green');
+}
+
 function suiteName(arm: Arm, twin: boolean): string {
   return `routing-green-${arm}${twin ? '-ws' : ''}`;
 }
 
-function armCases(arm: Arm, asks: readonly GreenAsk[], twin: boolean): PortedCase[] {
-  return asks.map((ask) => {
-    const owner = expectedOwner(arm, ask.group);
-    const siblings = armSkills[arm].filter((skill) => skill !== owner);
+// The skill that owns a plain make-pass ask in the arm: the one a near-miss ask must not reach first.
+function greenOwner(arm: Arm): string {
+  return expectedOwner(arm, 'generic');
+}
 
-    return {
-      name: `${suiteName(arm, twin)}-${ask.stem}`,
-      tags: [ask.group, `owner-${owner}`, ...(ask.kind === null ? [] : [ask.kind]), ...(twin ? ['twin'] : [])],
-      body: twin ? ask.twin : ask.prompt,
-      graders: [
-        { name: 'skill-fired', skill: owner, quiet: false },
-        ...siblings.map((skill) => ({ name: `sibling-quiet-${skill}`, skill, quiet: true })),
-      ],
-    };
+function quiet(skill: string): { readonly name: string; readonly skill: string; readonly quiet: true } {
+  return { name: `sibling-quiet-${skill}`, skill, quiet: true };
+}
+
+// A near-miss ask grades its expected sibling fired, when it has one, and the arm's green owner quiet. The group is
+// plain asks only, so it never gets a twin case.
+function nearMissCase(arm: Arm, ask: GreenAsk): PortedCase {
+  const avoid = greenOwner(arm);
+
+  return {
+    name: `${suiteName(arm, false)}-${ask.stem}`,
+    tags: [ask.group, ask.owner === undefined ? `avoid-${avoid}` : `owner-${ask.owner}`],
+    body: ask.prompt,
+    graders: [...(ask.owner === undefined ? [] : [{ name: 'skill-fired', skill: ask.owner, quiet: false }]), quiet(avoid)],
+  };
+}
+
+function armCases(arm: Arm, asks: readonly GreenAsk[], twin: boolean): PortedCase[] {
+  return asks.flatMap((ask) => {
+    const body = twin ? ask.twin : ask.prompt;
+
+    if (body === null || (twin && ask.group === 'near-miss')) {
+      return [];
+    }
+
+    if (ask.group === 'near-miss') {
+      return [nearMissCase(arm, ask)];
+    }
+
+    const owner = expectedOwner(arm, ask.group);
+    const siblings = armSkills[arm].filter((skill) => skill !== owner && !consulted(arm, owner, skill));
+
+    return [
+      {
+        name: `${suiteName(arm, twin)}-${ask.stem}`,
+        tags: [ask.group, `owner-${owner}`, ...(ask.kind === null ? [] : [ask.kind]), ...(twin ? ['twin'] : [])],
+        body,
+        graders: [{ name: 'skill-fired', skill: owner, quiet: false }, ...siblings.map(quiet)],
+      },
+    ];
   });
 }
 
@@ -339,7 +416,7 @@ if (isMain(import.meta.main, import.meta.filename)) {
 
   for (const arm of arms) {
     writeArmSuites(root, arm, greenAsks);
-    console.log(`routing-green-${arm}: ${String(greenAsks.length)} cases`);
-    console.log(`routing-green-${arm}-ws: ${String(greenAsks.length)} cases`);
+    console.log(`routing-green-${arm}: ${String(armCases(arm, greenAsks, false).length)} cases`);
+    console.log(`routing-green-${arm}-ws: ${String(armCases(arm, greenAsks, true).length)} cases`);
   }
 }

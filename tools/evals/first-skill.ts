@@ -4,8 +4,9 @@
 //
 //   node tools/evals/first-skill.ts <run set dir> [--allow-stub]
 //       prints `planned runs: <n>`, then one line per planned run: arm, model, case, run, state, the model the session
-//       started on and the first skill loaded (`none` without a Skill call); a run not done shows `-` for both. A
-//       dry-run stub result fails the command unless --allow-stub is passed.
+//       started on, the first skill loaded (`none` without a Skill call) and its outcome against the case's owner- or
+//       avoid- tag (`pass`, `fail`, or `-` for a case with neither); a run not done shows `-` for all three. A dry-run
+//       stub result fails the command unless --allow-stub is passed.
 import { readFileSync } from 'node:fs';
 import { z } from 'zod';
 import { isStubBinary } from './aggregate.ts';
@@ -28,6 +29,23 @@ export function skillCalls(traceText: string): string[] {
     });
 }
 
+// The run's headline verdict from its case tags: an `owner-<skill>` case passes when that skill came first, an
+// `avoid-<skill>` case passes when anything else came first, no Skill call included; `-` when the case has neither.
+export function firstOutcome(tags: readonly string[], first: string): 'pass' | 'fail' | '-' {
+  const owner = tags.find((tag) => tag.startsWith('owner-'));
+  const avoid = tags.find((tag) => tag.startsWith('avoid-'));
+
+  if (owner !== undefined) {
+    return first === owner.slice('owner-'.length) ? 'pass' : 'fail';
+  }
+
+  if (avoid !== undefined) {
+    return first === avoid.slice('avoid-'.length) ? 'fail' : 'pass';
+  }
+
+  return '-';
+}
+
 export function runLines(runSetDir: string, roots: readonly string[], allowStub: boolean): string[] {
   const plan = planRuns(readRunSet(runSetDir), roots);
 
@@ -38,7 +56,7 @@ export function runLines(runSetDir: string, roots: readonly string[], allowStub:
       const where = `${run.arm} ${run.model} ${run.recorded.case} run-${String(run.k)} ${state}`;
 
       if (state !== 'done') {
-        return `${where} - -`;
+        return `${where} - - -`;
       }
 
       const result = readJson(resultPath(run.runDir), resultSchema);
@@ -49,7 +67,7 @@ export function runLines(runSetDir: string, roots: readonly string[], allowStub:
 
       const first = skillCalls(readFileSync(`${run.runDir}/raw/trace-with.jsonl`, 'utf8'))[0] ?? 'none';
 
-      return `${where} ${result.initModel ?? '-'} ${first}`;
+      return `${where} ${result.initModel ?? '-'} ${first} ${firstOutcome(run.caseInfo.tags, first)}`;
     }),
   ];
 }
