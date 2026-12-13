@@ -122,6 +122,31 @@ export function readGraders(caseDir: string): GraderDef[] {
     : [];
 }
 
+// The repository and the root tree of a case folder in a recorded cases tree (see readRecordedGraders).
+function recordedRoot(caseDir: string, casesTree: string, what: string): { readonly repo: string; readonly tree: string } {
+  // Unanchored at the start: the greedy repository group starts the leftmost match at the first character.
+  const found = /(.+)\/evals\/([^/]+?)(-apply)?\/[^/]+\/[^/]+$/.exec(caseDir);
+  const trees = casesTree.split('+');
+  const tree = trees[found?.[3] === undefined ? 0 : 1];
+
+  if (found === null || trees.length !== 2 || tree === undefined) {
+    throw new Error(`${caseDir}: cannot read ${what} from the cases tree ${casesTree}`);
+  }
+
+  return { repo: String(found[1]), tree };
+}
+
+// The object id of a case folder as a recorded cases tree holds it, so two trees can be compared one case at a time.
+export function recordedCaseTree(caseDir: string, recorded: string, casesTree: string): string {
+  const { repo, tree } = recordedRoot(caseDir, casesTree, 'the case');
+
+  if (tree === 'none') {
+    throw new Error(`${recorded} is not in the recorded cases tree ${casesTree}`);
+  }
+
+  return git(repo, ['rev-parse', '--verify', `${tree}:${recorded}`]);
+}
+
 // A case's graders as the cases tree a result records holds them: stage.ts's casesTree, `<plain root tree>+<-apply
 // root tree>`, read from the repository's objects. The case path is `<repo>/evals/<root>/<suite>/<case>`; the root may
 // have any name, and an `-apply` suffix selects the second tree. `recorded` is the `<suite>/<case>` the result's run
@@ -132,20 +157,11 @@ export function readRecordedGraders(caseDir: string, recorded: string, casesTree
     return readGraders(caseDir);
   }
 
-  // Unanchored at the start: the greedy repository group starts the leftmost match at the first character.
-  const found = /(.+)\/evals\/([^/]+?)(-apply)?\/[^/]+\/[^/]+$/.exec(caseDir);
-  const trees = casesTree.split('+');
-  const tree = trees[found?.[3] === undefined ? 0 : 1];
-
-  if (found === null || trees.length !== 2 || tree === undefined) {
-    throw new Error(`${caseDir}: cannot read its graders from the cases tree ${casesTree}`);
-  }
+  const { repo, tree } = recordedRoot(caseDir, casesTree, 'its graders');
 
   if (tree === 'none') {
     return [];
   }
-
-  const repo = String(found[1]);
 
   // git lists nothing for a missing path, which would read as a case with no graders.
   if (git(repo, ['ls-tree', '--name-only', tree, '--', recorded]) === '') {

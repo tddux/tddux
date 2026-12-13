@@ -2,7 +2,7 @@
 // graders and numbers only, never a path. Repository-only; nothing here ships with the plugin.
 import { existsSync, readdirSync } from 'node:fs';
 import { basename, relative, sep } from 'node:path';
-import { readRecordedGraders } from './grade.ts';
+import { readRecordedGraders, recordedCaseTree } from './grade.ts';
 import { readJson } from './guards.ts';
 import { recheckRuns, resultPath, resultSchema, runResultPattern, type GraderVerdict, type PlannedRun, type RecordedCell } from './run-set.ts';
 
@@ -422,12 +422,22 @@ export function aggregate(runSetDir: string, plan: readonly PlannedRun[], option
     );
   }
 
-  // One cell's numbers must all come from one set of cases, or they compare different tests.
+  // One cell's numbers must all come from one set of cases, or they compare different tests. A cases tree covers every
+  // suite, so when an arm's results record several, each case's own files decide.
   for (const arm of unique(rows.map(({ run }) => run.arm))) {
-    const trees = unique(rows.filter(({ run }) => run.arm === arm).map(({ facts }) => facts.casesTree));
+    const armRows = rows.filter(({ run }) => run.arm === arm);
 
-    if (trees.length > 1) {
-      throw new Error(`arm ${arm} has results from ${String(trees.length)} case trees; rerun the stale runs`);
+    if (unique(armRows.map(({ facts }) => facts.casesTree)).length > 1) {
+      const caseName = ({ run }: RunRow): string => `${run.recorded.suite}/${run.recorded.case}`;
+      const caseVersion = (row: RunRow): string =>
+        row.facts.casesTree === null ? 'working tree' : recordedCaseTree(row.run.caseInfo.dir, caseName(row), row.facts.casesTree);
+      const mixed = unique(armRows.map(caseName))
+        .map((name) => ({ name, versions: unique(armRows.filter((row) => caseName(row) === name).map(caseVersion)) }))
+        .find(({ versions }) => versions.length > 1);
+
+      if (mixed !== undefined) {
+        throw new Error(`arm ${arm} case ${mixed.name} has results from ${String(mixed.versions.length)} versions of the case; rerun the stale runs`);
+      }
     }
   }
 

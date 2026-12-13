@@ -26,6 +26,7 @@ interface RunSpec {
   readonly casesTree?: string | null;
   readonly binary?: string;
   readonly written?: boolean;
+  readonly repo?: string;
 }
 
 // Writes one result.json per spec (k counts up per model and case) and gives back the plan that names them.
@@ -57,7 +58,7 @@ function runSet(name: string, specs: readonly RunSpec[]): { setDir: string; plan
         target: null,
         skill: null,
       },
-      caseInfo: { name: spec.caseName, dir: `W:/repo/evals/tddux/trigger-x/${spec.caseName}`, tags: spec.tags ?? [], body: '' },
+      caseInfo: { name: spec.caseName, dir: `${spec.repo ?? 'W:/repo'}/evals/tddux/trigger-x/${spec.caseName}`, tags: spec.tags ?? [], body: '' },
       recorded: { suite: 'trigger-x', case: spec.caseName },
       k,
     };
@@ -560,16 +561,41 @@ test('a with-without suite in two plugin arms compares each arm with the without
   );
 });
 
-test('aggregate refuses stub results without allowStub and a cell whose results come from two case trees', () => {
+test('aggregate refuses stub results without allowStub', () => {
   const stubbed = runSet('stubbed', [{ model: sonnet, caseName: 'trigger-x-01', verdicts: [], binary: 'W:/tools/evals/stubs.ts' }]);
   assert.throws(() => aggregate(stubbed.setDir, stubbed.plan, { allowStub: false, record: [] }), /dry-run stub/);
   assert.equal(aggregate(stubbed.setDir, stubbed.plan, { allowStub: true, record: [] }).rows.length, 1);
+});
 
-  const mixed = runSet('mixed', [
-    { model: sonnet, caseName: 'trigger-x-01', verdicts: [], casesTree: 'a'.repeat(40) },
-    { model: sonnet, caseName: 'trigger-x-01', verdicts: [], casesTree: 'b'.repeat(40) },
-  ]);
-  assert.throws(() => aggregate(mixed.setDir, mixed.plan, { allowStub: false, record: [] }), /case trees/);
+// A cases tree covers every suite, so a reworded case gives every later run a new tree; only the case's own files decide.
+test('aggregate refuses a case whose runs saw two versions of it, and accepts runs of an unchanged case under two cases trees', () => {
+  const repo = `${root}/two-trees-repo`;
+  const suiteDir = `${repo}/evals/tddux/trigger-x`;
+  const writeCase = (caseName: string, prompt: string): void => {
+    mkdirSync(`${suiteDir}/${caseName}`, { recursive: true });
+    writeFileSync(`${suiteDir}/${caseName}/prompt.md`, prompt);
+  };
+  const treeNow = (): string => {
+    git(repo, ['add', '.']);
+
+    return `${git(repo, ['write-tree', '--prefix=evals/tddux/'])}+none`;
+  };
+  writeCase('trigger-x-01', 'unchanged\n');
+  writeCase('trigger-x-02', 'first wording\n');
+  git(repo, ['init', '-q']);
+  const before = treeNow();
+  writeCase('trigger-x-02', 'second wording\n');
+  const after = treeNow();
+  const spec = (caseName: string, casesTree: string): RunSpec => ({ model: sonnet, caseName, verdicts: [], casesTree, repo });
+
+  const unchanged = runSet('two-trees-unchanged', [spec('trigger-x-01', before), spec('trigger-x-01', after), spec('trigger-x-02', after)]);
+  assert.equal(aggregate(unchanged.setDir, unchanged.plan, { allowStub: false, record: [] }).rows.length, 3);
+
+  const reworded = runSet('two-trees-reworded', [spec('trigger-x-01', before), spec('trigger-x-02', before), spec('trigger-x-02', after)]);
+  assert.throws(
+    () => aggregate(reworded.setDir, reworded.plan, { allowStub: false, record: [] }),
+    /arm head case trigger-x\/trigger-x-02 has results from 2 versions of the case; rerun the stale runs/,
+  );
 });
 
 // Ten results, so directory order (hash order on ext4) all but never matches the sorted order by chance, and one run
