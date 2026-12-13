@@ -168,6 +168,18 @@ judgeCostUsd summed over result.json files.
 
 | S2 | full-fold | Sonnet 5.5 | 4 | 13 | 17:50 | 17:51 | 26 | 230 | 23 | 79 (3 limit-stopped, 76 not started) | 13.06 USD |
 | S2b | full-fold (resume) | Sonnet 5.5 | 4 | 10 | 19:10 | 19:15 | 76 | 306 | 76 | 3 (the limit-stopped runs) | 18.59 USD (full-fold 7.18 over 99 runs, mean 0.0725, max 0.0933) |
+| R12 | 3 limit-stopped + 9 reworded GK-03 | Sonnet 5.5 | 4 | none | 19:42 | 19:43 | 12 | 318 | 12 | 0 | 19.34 USD (18.69 counted + 0.65 in set-aside-1) |
+
+Part R12 notes: `eval.ts rerun` refuses a run with a result, so the 9 old-wording GK-03 runs and the 3 limit-stopped
+runs were moved to `set-aside-1/` with the harness's `setAside`, and one `run` started all 12. It ran without the heavy
+lock under Lars's exception (2026-12-13: "If you need less than 5 minutes, your runs are non-timing-sensitive, and
+Claude Thermos' current lock is non-timing-sensitive, I will grant you permission to run now without the lock as an
+exception"), through a no-op `--heavy-lock` script; it took 54 s. first-skill.ts counts only runs in place, so its
+spend line leaves out set-aside runs; the spend column here adds them.
+
+Expansion: `first-skill.ts --expand claude-sonnet-5-5` expanded 27 cases (baseline 18, green-consults-tpp 5,
+full-fold 4), 54 runs; planned 360 <= 816. Stop rule before it: 318 + 54 = 372 <= 1156 runs; 19.34 + 54 x 0.0984 =
+24.7 <= 177 USD.
 
 Part S2 notes: the 5-hour usage limit stopped S2 a minute after it started ("resets 10pm (Europe/Copenhagen)"); the 3
 runs in flight left raw/refused.txt and no result. S2b started the 76 runs never started; the 3 limit-stopped runs go
