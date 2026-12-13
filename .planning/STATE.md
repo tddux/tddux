@@ -4,11 +4,11 @@ milestone: tddux@0.1.1
 milestone_name: Debt paydown (Phases 24-28)
 current_phase: 28.1
 current_phase_name: Dependency and code scanning alerts
-status: milestone-close
-stopped_at: Phase 28.1 closed (verify passed 5/5 with the nx override Lars accepted; code review 1W/2I all fixed; security 23/24, 0 blocking; validation compliant; learnings) -- milestone review round 2 merged; next the scoped follow-up review, then milestone close
-last_updated: "2026-12-12T17:20:00.000Z"
-last_activity: 2026-12-12
-last_activity_desc: Phase 28.1 closed; round-2 review fixes for G1, G2 and G3 merged
+status: milestone-complete
+stopped_at: tddux@0.1.1 shipped and archived (PR #5 merged as d8d0def5, tag and Release tddux@0.1.1) -- next is /gsd-new-milestone for v0.1.2
+last_updated: "2026-12-13T00:45:00.000Z"
+last_activity: 2026-12-13
+last_activity_desc: tddux@0.1.1 milestone closed and archived
 state_head: fde16cd3
 progress:
   total_phases: 6
@@ -22,13 +22,17 @@ progress:
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-12-09 -- started milestone tddux@0.1.1)
+See: .planning/PROJECT.md (updated 2026-12-13 -- after the tddux@0.1.1 milestone)
 
 **Core value:** `tddux-tpp` makes the failing test pass during red-green-refactor TDD: it applies the next code transformation by TPP priority and runs the tests; explaining the premise lives in `tddux-coach`. tddux@0.1.0 shipped `tddux-red`, `tddux-tpp` and `tddux-refactor` as skills that do their step, plus `tddux-coach`.
-**Current focus:** milestone close -- /lars-review round, then the RED-01 eval and the `-v2` grants smoke run
-**Milestone:** tddux@0.1.1 (Debt paydown) -- all phases complete (started 2026-12-09)
+**Current focus:** planning the next milestone, `v0.1.2` (the `tddux-green` skill, backlog 999.5)
+**Milestone:** tddux@0.1.1 (Debt paydown) -- SHIPPED 2026-12-13 (started 2026-12-09)
 
 ## Current Position
+
+Milestone: tddux@0.1.1 shipped 2026-12-13. PR #5 merged to `main` (d8d0def5); tag and GitHub Release `tddux@0.1.1`;
+phases archived under `.planning/milestones/tddux@0.1.1-phases/`. Next: `/gsd-new-milestone` for `v0.1.2` (Lars,
+2026-12-13: future milestones use a `v` prefix). The lines below record the last phase as it closed.
 
 Phase: 28.1 closed -- 6 of 6 phases in tddux@0.1.1 (Phases 24-28.1) complete. Phase 28.1: 4/4 plans; verification
 passed 5/5 (nx 24.1.1 override accepted by Lars, "1: OK"); code review 1 warning + 2 info, all fixed; security 23/24
@@ -641,6 +645,9 @@ Items acknowledged and carried forward from previous milestone close:
 | deferred_items | 23.1.1/deferred-items.md: wilson(10, 10) upper bound below 1 | acknowledged | tddux@0.1.0 |
 | deferred_items | 23.1.1/deferred-items.md: MH-7 and MH-8 override re-measures | acknowledged | tddux@0.1.0 |
 | deferred_items | 23.1.1/deferred-items.md: code review items left open (23.1.1-REVIEW.md) | acknowledged | tddux@0.1.0 |
+| verification_gaps | 25/25-VERIFICATION.md (human_needed; settled by Phase 28's shipped red-step routing) | acknowledged | tddux@0.1.1 |
+| verification_gaps | 27/27-VERIFICATION.md (human_needed; settled by the v2 grants smoke run, 0715b828) | acknowledged | tddux@0.1.1 |
+| verification_gaps | 28/28-VERIFICATION.md (human_needed; settled by the RED-01 eval, de961f85) | acknowledged | tddux@0.1.1 |
 
 Close type: override_closeout. The milestone audit (`.planning/milestones/tddux@0.1.0-MILESTONE-AUDIT.md`, status
 tech_debt) places each item; phase paths now sit under `.planning/milestones/tddux@0.1.0-phases/`.
@@ -682,7 +689,11 @@ tech_debt) places each item; phase paths now sit under `.planning/milestones/tdd
 
 ## Session Continuity
 
-Last session: 2026-12-09 (PR #3 merged, repository transfer, tag and Release, milestone close on branch
+Last session: 2026-12-12 to 2026-12-13 (AFK milestone close round, RED-01 and smoke evals, PR #5 merged on Lars's
+"1-3: OK", tag and Release, milestone close on branch `gsd/tddux-0.1.1-complete-milestone`, which reaches `main`
+through a draft PR)
+Stopped at: tddux@0.1.1 archived -- next is `/gsd-new-milestone` for v0.1.2
+Earlier session: 2026-12-09 (PR #3 merged, repository transfer, tag and Release, milestone close on branch
 `gsd/tddux-0.1.0-complete-milestone`, which reaches `main` through a draft PR)
 Stopped at: tddux@0.1.0 archived -- next is `/gsd-new-milestone` for tddux@0.1.1
 Earlier session: 2026-11-29 (resumed on Lars's word, AFK; rulings in
@@ -742,6 +753,9 @@ Open next: Phase 20 - Skill-Effectiveness Evals (EVL-01/02) via /gsd-discuss-pha
 Superseded Open next (2026-07-16): /gsd-audit-milestone lz-tdd@0.0.2 (user-scoped; not yet run), then /gsd-complete-milestone lz-tdd@0.0.2. All milestone phases (6-12) are complete + reconciled on disk; Phase 12's last loose end (nx sweep auto-trigger re-confirmation on HEAD) is now CLOSED (quick 260714-vmy: p8 3/3, no regression). Milestone-audit note carried from 12-VERIFICATION audit_notes: the gaps closed while base Opus 4.8@high is ALSO catalog-grade (null skill output-delta); the skill's robust value is auto-trigger (proven) + a narrow reference edge. CLEANUP: nx throwaway branch lz-refactor-e2e-smoke left with run-3 edits (pristine 23.0.x intact) -- operator restores per quick/260714-vmy SUMMARY.
 
 ## Operator Next Steps
+
+- tddux@0.1.1 is closed (2026-12-13). Next: Lars merges the milestone-close draft PR, then `/gsd-new-milestone` for
+  `v0.1.2`, the `tddux-green` skill (Active list in PROJECT.md).
 
 - tddux@0.1.0 is closed (2026-12-09). Next: Lars merges the milestone-close draft PR, then `/gsd-new-milestone` for
   tddux@0.1.1 (Active list in PROJECT.md). The close order below is done.

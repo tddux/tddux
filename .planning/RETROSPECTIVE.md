@@ -131,6 +131,56 @@
 
 ---
 
+## Milestone: tddux@0.1.1 -- Debt paydown
+
+**Shipped:** 2026-12-13
+**Phases:** 6 | **Plans:** 48
+
+### What Was Built
+- Guards that fail when the evasion record, a copied file, an e2e prompt or the skill list goes stale (Phase 24).
+- Both skill workspaces' scripts ported from `.mjs` to erasable TypeScript with tests, mutation score 100 in CI
+  (Phases 25 and 26).
+- The deferred `tools/evals` fixes and the three low security findings (Phase 27).
+- One source for the step-ownership paragraph, which also routed three more red-step asks to `tddux-red` (Phase 28),
+  measured by the RED-01 eval on Opus 5.5 and Sonnet 5.5.
+- Every open Dependabot and code scanning alert fixed in the development tooling or dismissed with a recorded reason
+  (Phase 28.1, inserted).
+
+### What Worked
+- Guards first: the port and the evasion fixes ran against checks that failed when something went stale.
+- Running every phase's verify, code review, secure, validate and learnings chain kept the milestone close to one
+  review round, one security audit and two paid evals.
+- Reusing completed eval runs after a usage-limit stop: only the two stopped runs were rerun.
+- The overnight AFK run finished the close round, the evals and the release prep without a question to Lars.
+
+### What Was Inefficient
+- Phase 26 grew to 18 plans; one workspace port was larger than a phase should be.
+- A forced CI mutation run failed on an equivalent mutant (a `^` anchor in an evasion pattern), costing a fix and a
+  rerun at the end.
+- The paid smoke run failed twice before any session started: the gilded-rose kata clone and its pinned lockfile live
+  only outside the repository (backlog 999.7).
+- The `/lars-review` exclusion example `.planning/**/*.md` missed top-level planning files, found only when the rule
+  moved to user scope.
+- GSD tooling still rejects `@` in a milestone label, so this close was archived by hand again; Lars ruled `v` labels
+  from the next milestone.
+
+### Patterns Established
+- Inserted phases for findings that arrive mid-milestone (28.1 for the Dependabot and code scanning alerts).
+- The eval runner skips finished runs and reruns limit-stopped ones, so a stopped eval resumes instead of restarting.
+- Review-scope rules for `/lars-review` live in the user-scope skill, not in project AGENTS.md.
+
+### Key Lessons
+1. Test a pathspec against the files it must exclude before writing it into a rule; `**/` in git's default matching
+   needs a folder level.
+2. Keep every eval input in the repository; a pin to a file outside it breaks on a fresh machine.
+3. Size a port phase by file count before planning; split a workspace port that needs more than about ten plans.
+
+### Cost Observations
+- Paid evals: RED-01, 88 sessions for $10.07; the v2 grants smoke run, 10 sessions for $4.21.
+- Mutation testing ran in CI; local Stryker runs were targeted and taken under the shared-machine lock.
+
+---
+
 ## Cross-Milestone Trends
 
 ### Process Evolution
@@ -140,6 +190,7 @@
 | lz-tdd@0.0.1 | 5 | 11 | Baseline: content-dependency phasing + optional-final non-blocking eval phase |
 | lz-tdd@0.0.2 | 11 | 55 | Clean-room oracle loop for copyrighted sources; instrument-first catalog gates; per-plugin milestone id from the start; extended eval program (comparisons vs base Opus + a third-party skill) |
 | tddux@0.1.0 | 16 | 105 | Skills do their step and hand off; `claude plugin eval` + slim `claude -p` harness on two models; mutation 100 in CI; milestone PR plus review round |
+| tddux@0.1.1 | 6 | 48 | Debt milestone: guards before the port, workspace scripts in erasable TypeScript at mutation 100, alerts phase inserted mid-milestone, AFK close round |
 
 ### Cumulative Quality
 
@@ -148,6 +199,7 @@
 | lz-tdd@0.0.1 | 24/24 satisfied | passed (Nyquist COMPLIANT, security CLEAN) | trigger 100%/100%, coaching 29/30 |
 | lz-tdd@0.0.2 | 36/36 satisfied | passed (Nyquist 11/11 COMPLIANT) | EVL-01/02 PASS; parity vs base Opus (authenticity + correctness); loop-audit forcing-function recall 5/5 vs 0/3 control |
 | tddux@0.1.0 | 57/57 complete | tech_debt (13 items acknowledged at close) | EVL-01 recall 92% vs 100% target (closed on a held-out A/B); EVL-02 substance-only 0.97 vs 0.87 |
+| tddux@0.1.1 | 30/30 complete | no audit file; per-phase chains plus review round and security audit (3 items acknowledged at close) | RED-01: forced-sibling Sonnet 30/30, Opus 18/18; natural Sonnet 17/20, Opus 12/12 |
 
 ### Top Lessons (Verified Across Milestones)
 

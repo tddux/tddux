@@ -5,9 +5,9 @@
 
 **tddux**
 
-A public Claude Code plugin marketplace repository that hosts engineering-focused
-plugins for Claude Code. The first plugin is `tddux`, a test-driven-development
-plugin, shipped as tddux@0.1.0 from the `tddux/tddux` repository. Three skills cover the
+The public `tddux/tddux` repository, dedicated to one Claude Code plugin: `tddux`, a
+test-driven-development plugin, installed from the repository's own marketplace and shipped
+as tddux@0.1.1. Three skills cover the
 steps of the red-green-refactor loop: `tddux-red` (`/tddux:tddux-red`) writes and runs the
 next failing unit test, `tddux-tpp` (`/tddux:tddux-tpp`) operationalizes Robert C. Martin's
 Transformation Priority Premise for the green step, and `tddux-refactor`

@@ -5,7 +5,7 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [tddux@0.1.1] - Unreleased
+## [tddux@0.1.1] - 2026-12-13
 
 Pays down the debt tddux@0.1.0 left. The shipped change is in the step skills' text: three more kinds of
 question about a test now route to `tddux-red`, and its right-reason check has its own rules. The plugin manifest
@@ -168,6 +168,7 @@ plugin and its dual-mode `lz-tpp` skill (`/lz-tdd:lz-tpp`).
   TCO-safe recursion patterns (trampoline, generator-as-state-machine, CPS).
 - **Distribution**: root `README.md` (install and usage) and an MIT `LICENSE`.
 
+[tddux@0.1.1]: https://github.com/tddux/tddux/releases/tag/tddux%400.1.1
 [tddux@0.1.0]: https://github.com/tddux/tddux/releases/tag/tddux%400.1.0
 [lz-tdd@0.0.2]: https://github.com/tddux/tddux/releases/tag/lz-tdd%400.0.2
 [lz-tdd@0.0.1]: https://github.com/tddux/tddux/releases/tag/lz-tdd%400.0.1

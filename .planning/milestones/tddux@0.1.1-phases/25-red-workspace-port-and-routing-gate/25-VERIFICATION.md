@@ -18,6 +18,10 @@ human_verification:
   - test: "Lars decides whether reviewer-B finding 1 (tddux-red branch (a) does not route the stance, test-shape and right-reason asks its description promises) stays a recorded ceiling for 0.1.1, deferred as FUT-RED-ASKS, or is closed in this milestone by a later plan that changes shipped skill text"
     expected: "Lars confirms the D-11 default (ceiling plus FUT-RED-ASKS, no SKILL.md change) or asks for a closing plan"
     why_human: "D-11 applied a default to a product question that 25-CONTEXT.md puts to Lars in the AFK morning report; no ruling from Lars is recorded yet, and closing it changes shipped skill behaviour, which the milestone excludes"
+audit_acknowledged:
+  milestone: tddux@0.1.1
+  at: 2026-12-13
+  status: human_needed
 ---
 
 # Phase 25: Red workspace port and routing gate Verification Report
