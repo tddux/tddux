@@ -4,16 +4,16 @@ milestone: v0.1.2
 milestone_name: tddux-green skill (Phases 29-37)
 current_phase: 29
 current_phase_name: Split decision
-status: planning
-stopped_at: Phase 29 context gathered (29-SPEC.md, 29-CONTEXT.md) -- next is /gsd-plan-phase 29
-last_updated: "2026-12-13T02:20:38.039Z"
+status: ready_to_execute
+stopped_at: Phase 29 planned (7 plans, 7 waves, plan check passed) -- next is /gsd-execute-phase 29 (AFK run)
+last_updated: "2026-12-13T14:01:37.748Z"
 last_activity: 2026-12-13
-last_activity_desc: Core Value aligned with Martin (Lars "1-3: OK"); Phase 29 spec and context written (28 requirements)
-state_head: 0cc85528c01fbd4baf51df30d353043b18c6cf02
+last_activity_desc: "Phase 29 planned: 7 plans; paid run approved by Lars (resumable), Sonnet first, tpp-consult-only deferred to a judged stage 2"
+state_head: e69e281dac957d8f865f72eb5befac904e546092
 progress:
   total_phases: 9
   completed_phases: 0
-  total_plans: 0
+  total_plans: 7
   completed_plans: 0
   percent: 0
 ---
@@ -30,9 +30,9 @@ See: .planning/PROJECT.md (updated 2026-12-13 -- started milestone v0.1.2)
 
 ## Current Position
 
-Phase: 29 (Split decision) -- first of 9 phases in v0.1.2 (Phases 29-37)
-Plan: --
-Status: Ready to plan (roadmap approved by Lars 2026-12-13); Phase 29's metered spike run waits for Lars's yes
+Phase: 29 (Split decision) -- READY TO EXECUTE (first of 9 phases in v0.1.2, Phases 29-37)
+Plan: 0 of 7
+Status: Ready to execute; the paid spike run is approved by Lars (2026-12-13 11:18Z, resumable; see 29-AFK-LOG.md)
 Last activity: 2026-12-13 -- Roadmap approved (Phases 29-37, 27 requirements; backlog 999.5 promoted). Milestone v0.1.2 started on branch `gsd/v0.1.2` (tddux@0.1.1 shipped and archived;
 its phases are under `.planning/milestones/tddux@0.1.1-phases/`)
 

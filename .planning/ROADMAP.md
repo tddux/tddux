@@ -157,12 +157,25 @@ mutation config at 100 in CI and merges to `main` through one PR after a `/lars-
 **Plans**: 7 plans
 
 Plans:
+**Wave 1**
 - [ ] 29-01-PLAN.md -- Tracer, then the green-ask case set: generator, eight routing-green suites, first-Skill reader, tddux-green grader fixtures
+
+**Wave 2** *(blocked on Wave 1 completion)*
 - [ ] 29-02-PLAN.md -- Variant check module and the three local variant branches; orchestrator's D-05 instruction review
+
+**Wave 3** *(blocked on Wave 2 completion)*
 - [ ] 29-03-PLAN.md -- D-05 fixes, stage 1 run set, results reader metrics, stubs dry run of all four arms, count and cost
+
+**Wave 4** *(blocked on Wave 3 completion)*
 - [ ] 29-04-PLAN.md -- Stage 1 Sonnet parts and expansion, Sonnet readout, orchestrator's fix decision and review
+
+**Wave 5** *(blocked on Wave 4 completion)*
 - [ ] 29-05-PLAN.md -- Stage 1 Sonnet fixes and Opus parts, stage 1 comparison, orchestrator's stage 2 call
+
+**Wave 6** *(blocked on Wave 5 completion)*
 - [ ] 29-06-PLAN.md -- Stage 2 (tpp-consult-only) if run, final report, aggregate and crosscheck
+
+**Wave 7** *(blocked on Wave 6 completion)*
 - [ ] 29-07-PLAN.md -- Decision record with Claude's recommendation, Lars's ruling, Key Decisions row, SPLIT marks
 
 **Research flag**: needs deeper research during planning (SUMMARY Phase 1). How two green-side descriptions trigger on Sonnet 5.5 is unmeasured, and so is how a `user-invocable: false` skill triggers and is consulted on either model; only the metered spike settles them. The release label counts neither for nor against a variant (Lars's 0.2.0 ruling).
