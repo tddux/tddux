@@ -44,7 +44,9 @@ user-invocable: false on tddux-tpp and making the release 0.2.0 would be accepta
 - [ ] **GRN-01**: The skill chosen by SPLIT-02 owns branch (b) of every router copy, the seam, the corpus and the
   hand-off tables; `tddux-red`'s loop hands each RED to it
 - [ ] **GRN-02**: The green owner applies a generalization through TPP's measured procedure (by Skill load under the
-  separate variants); `tddux-tpp`'s body outside its routing lines stays byte-identical to 0.1.1, checked [Q4]
+  separate variants); `tddux-tpp`'s body outside its routing lines and one pointer line to the shared green-done
+  reference stays byte-identical to 0.1.1, checked [Q4] (pointer-line exception: Lars 2026-12-13, "1-3: OK", so
+  TPP-named greens under A1 still get DONE-01 and DONE-03)
 - [ ] **GRN-03**: One-way flags stop every loop: no green/TPP ping-pong ("handed over by tddux-green"), one
   preparation per test, one expectation hand-back per test; a state table of red, green, tpp and refactor is checked
   for an endless path (PITFALLS 5)
@@ -121,4 +123,46 @@ user-invocable: false on tddux-tpp and making the release 0.2.0 would be accepta
 
 ## Traceability
 
-Filled by the roadmapper.
+Which phases cover which requirements. Updated during roadmap creation.
+
+| Requirement | Phase | Status |
+|-------------|-------|--------|
+| SPLIT-01 | Phase 29 | Pending |
+| SPLIT-02 | Phase 29 | Pending |
+| SPLIT-03 | Phase 31 | Pending |
+| GATE-01 | Phase 30 | Pending |
+| GATE-02 | Phase 30 | Pending |
+| GATE-03 | Phase 30 | Pending |
+| GATE-04 | Phase 30 | Pending |
+| GRN-01 | Phase 31 | Pending |
+| GRN-02 | Phase 31 | Pending |
+| GRN-03 | Phase 31 | Pending |
+| GRN-04 | Phase 31 | Pending |
+| DONE-01 | Phase 32 | Pending |
+| DONE-02 | Phase 32 | Pending |
+| DONE-03 | Phase 32 | Pending |
+| DONE-04 | Phase 35 | Pending |
+| DONE-05 | Phase 35 | Pending |
+| PREP-01 | Phase 33 | Pending |
+| PREP-02 | Phase 33 | Pending |
+| PREP-03 | Phase 33 | Pending |
+| PREP-04 | Phase 33 | Pending |
+| KIND-01 | Phase 34 | Pending |
+| KIND-02 | Phase 34 | Pending |
+| KIND-03 | Phase 34 | Pending |
+| EVAL-01 | Phase 36 | Pending |
+| EVAL-02 | Phase 36 | Pending |
+| EVAL-03 | Phase 37 | Pending |
+| DOC-01 | Phase 37 | Pending |
+
+SPLIT-03 sits in Phase 31, not Phase 29: the spike drafts and length-checks the descriptions in packaged copies, but
+the shipped descriptions change only behind the routing gate (Phase 30), with the green owner they name.
+
+**Coverage:**
+- v0.1.2 requirements: 27 total
+- Mapped to phases: 27
+- Unmapped: 0
+
+---
+*Requirements defined: 2026-12-13*
+*Last updated: 2026-12-13 after roadmap creation (Phases 29-37)*

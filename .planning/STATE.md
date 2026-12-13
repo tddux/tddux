@@ -3,10 +3,10 @@ gsd_state_version: "1.0"
 milestone: v0.1.2
 milestone_name: tddux-green skill
 status: planning
-last_updated: "2026-12-13T00:34:14.134Z"
+last_updated: "2026-12-13T01:26:10.000Z"
 last_activity: 2026-12-13
 progress:
-  total_phases: 0
+  total_phases: 9
   completed_phases: 0
   total_plans: 0
   completed_plans: 0
@@ -17,18 +17,18 @@ progress:
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-12-13 -- after the tddux@0.1.1 milestone)
+See: .planning/PROJECT.md (updated 2026-12-13 -- started milestone v0.1.2)
 
 **Core value:** `tddux-tpp` makes the failing test pass during red-green-refactor TDD: it applies the next code transformation by TPP priority and runs the tests; explaining the premise lives in `tddux-coach`. tddux@0.1.0 shipped `tddux-red`, `tddux-tpp` and `tddux-refactor` as skills that do their step, plus `tddux-coach`.
-**Current focus:** planning the next milestone, `v0.1.2` (the `tddux-green` skill, backlog 999.5)
-**Milestone:** tddux@0.1.1 (Debt paydown) -- SHIPPED 2026-12-13 (started 2026-12-09)
+**Current focus:** v0.1.2 tddux-green skill -- Phase 29, Split decision
+**Milestone:** v0.1.2 (tddux-green skill) -- planning (started 2026-12-13)
 
 ## Current Position
 
-Phase: Not started (defining requirements)
+Phase: 29 (Split decision) -- first of 9 phases in v0.1.2 (Phases 29-37)
 Plan: --
-Status: Defining requirements (research first, led by the oracle)
-Last activity: 2026-12-13 -- Milestone v0.1.2 started on branch `gsd/v0.1.2` (tddux@0.1.1 shipped and archived;
+Status: Ready to plan (roadmap approved by Lars 2026-12-13); Phase 29's metered spike run waits for Lars's yes
+Last activity: 2026-12-13 -- Roadmap approved (Phases 29-37, 27 requirements; backlog 999.5 promoted). Milestone v0.1.2 started on branch `gsd/v0.1.2` (tddux@0.1.1 shipped and archived;
 its phases are under `.planning/milestones/tddux@0.1.1-phases/`)
 
 ## Performance Metrics
@@ -109,6 +109,9 @@ its phases are under `.planning/milestones/tddux@0.1.1-phases/`)
 
 ### Roadmap Evolution
 
+- v0.1.2 roadmap created 2026-12-13 and approved by Lars ("1-3: OK"): Phases 29-37 for the 27 requirements, in
+  SUMMARY's order; its routing-skeleton phase split into 31 and 32 and its evals-and-docs phase into 36 and 37, each
+  because it would plan past about ten plans. Backlog 999.5 promoted and removed from the Backlog.
 - Phase 28.1 inserted after Phase 28 on 2026-12-12: Dependency and code scanning alerts (URGENT). Lars, 2026-12-12:
   "Audit and triage all Dependabot and Code scanning alerts and vulnerabilities then plan when and how to resolve all
   surviving alerts and findings using GSD Core". Requirements SEC-04..07; audit in `28.1-ALERTS-AUDIT.md`; backlog
@@ -674,7 +677,9 @@ tech_debt) places each item; phase paths now sit under `.planning/milestones/tdd
 
 ## Session Continuity
 
-Last session: 2026-12-12 to 2026-12-13 (AFK milestone close round, RED-01 and smoke evals, PR #5 merged on Lars's
+Last session: 2026-12-13 (milestone v0.1.2 started: research, requirements confirmed by Lars, roadmap approved)
+Stopped at: v0.1.2 roadmap approved (Phases 29-37) -- next is /gsd-spec-phase 29 --auto
+Earlier session: 2026-12-12 to 2026-12-13 (AFK milestone close round, RED-01 and smoke evals, PR #5 merged on Lars's
 "1-3: OK", tag and Release, milestone close on branch `gsd/tddux-0.1.1-complete-milestone`, which reaches `main`
 through a draft PR)
 Stopped at: tddux@0.1.1 archived -- next is `/gsd-new-milestone` for v0.1.2
@@ -739,6 +744,9 @@ Superseded Open next (2026-07-16): /gsd-audit-milestone lz-tdd@0.0.2 (user-scope
 
 ## Operator Next Steps
 
+- v0.1.2 roadmap approved (2026-12-13, Phases 29-37). Next: /gsd-spec-phase 29 --auto, then /gsd-discuss-phase 29
+  --analyze --auto. Phase 29's unmetered spike preparation runs first; its metered run waits for Lars's yes on the
+  exact run count and cost.
 - tddux@0.1.1 is closed (2026-12-13). Next: Lars merges the milestone-close draft PR, then `/gsd-new-milestone` for
   `v0.1.2`, the `tddux-green` skill (Active list in PROJECT.md).
 
