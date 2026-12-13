@@ -235,6 +235,8 @@ near-miss (0.643). Its misses are all on the clean-up ask and all `none`: no sib
 (tddux-refactor) is byte-identical in every arm, and the same case misses 4 of 5 in baseline and green-consults-tpp.
 It is not a routing defect of the full-fold descriptions, so no description fix is drafted (29-SONNET-FIXES.md).
 
+No Sonnet fixes applied in stage 1: Opus runs on the refs already in run-set.json.
+
 ## Stage 2 cell
 
 Appended to run-set.json only if stage 2 runs:
