@@ -37,6 +37,54 @@ refactoring, not green.
 Open for Lars: Martin also makes preparatory refactorings on a failing test inside green, as routine (TPP post loop
 variant; Flash - TPP). The shipped skills forbid refactoring on a red bar and set the test aside instead (PREP route).
 
+## Blended Core Value (multi-authority, under review)
+
+Lars 2026-12-13 asked whether the Martin-aligned text limits green to TPP transformations and what the other oracle
+authorities say; then "1: OK" to replacing it with a blended version reviewed against every authority.
+
+The green step makes the one failing test pass with the smallest change that is enough, and runs the tests. It picks
+the move by confidence: an obvious implementation when the code is known, a hard-coded result when it is not, and a
+second example to force the general form. When the change makes the code more general, `tddux-tpp` picks the
+transformation by TPP's priority order -- never a branch that recognizes the failing test's own input -- and when only
+a low-priority transformation would pass, a simpler test comes first. Greens that are not a generalization (an error
+path, a data or config change, reuse of existing code, a fix in place) follow their own references. Changing structure
+while behaviour stays the same is refactoring, not green; where the sources disagree on whether replacing a hard-coded
+result with the general form is green or refactoring, tddux keeps it in green when a new failing test forces it.
+
+## Blended Core Value v2 (after seven oracle reviews; pending Lars on Q1 and Q2)
+
+Findings: `.planning/research/core-value-blended-reviews.md`. Bracketed text marks Claude's recommendation on an open
+choice.
+
+The green step makes the one failing test pass with the simplest change that is enough, changes production code only
+-- never the failing test or its expected values -- and runs all the tests. The move follows confidence: the obvious
+implementation for a small, sure step; a hard-coded result when unsure; a second example when even the general form
+is unclear. When passing the test needs the code to handle more cases, `tddux-tpp` picks the transformation by TPP's
+priority order, which is rough and may vary by language; when only a low-priority transformation would pass, a simpler
+test comes first if one exists. [Q2: Production code never recognizes the failing test's own inputs to stand in for a
+general rule; a separate branch for a genuinely distinct case whose shared form is not yet clear is allowed.] Greens
+that do not generalize -- an error path, a data or config change, reuse of existing code, a fix in place -- follow
+their own references. Changing structure with behaviour unchanged, in application or test code, is refactoring and
+happens on a green bar [Q1: including replacing a hard-coded result while every test already passes].
+
+Sources by clause: one failing test, only what it needs (Martin, Beck, Fowler, Kerievsky); simplest rather than
+smallest (Metz); production code only (Beck talks); confidence (Beck's book; Cooper); Triangulate's condition (Beck,
+Metz); TPP, its caveat and the conditional exit (Martin); Q2 (Martin forbids anything specific to the test; Metz and
+Beck's blog allow a distinct-case branch; Beck's talks and Owen forbid input-memorizing tables); non-generalization
+greens (Fowler, Kerievsky, Beck; Martin counts them as transformations, tddux does not rank them); refactoring on
+green (Fowler, Kerievsky, Beck); Q1 (Beck, Metz, Owen call it refactoring; Martin calls it a transformation).
+
+### Claims the blended draft relies on (per source)
+
+B1. Green adds only the production code the one failing test needs, and the step size follows the developer's
+    confidence (Beck; Martin's three laws).
+B2. Obvious Implementation, Fake It and Triangulate are chosen by confidence (Beck).
+B3. A generalization forced by a new failing test may be chosen by TPP's priority order, with no test-input branch and
+    a simpler test first when only a low-priority transformation fits (Martin; other sources silent or compatible).
+B4. Kinds of green that are not generalizations exist and are not ranked by any transformation list.
+B5. Changing structure with behaviour unchanged belongs to refactoring; sources differ on whether removing Fake It's
+    constants is green or refactoring.
+
 ## Claims about Martin's position the draft relies on
 
 1. Green adds only the production code the one failing test needs.
