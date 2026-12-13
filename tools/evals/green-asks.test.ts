@@ -1,11 +1,24 @@
 import assert from 'node:assert/strict';
-import { mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, readdirSync, readFileSync, rmSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, test } from 'node:test';
 
+import { muirTestEach } from '@muirjs/madrox-node-test';
+
 import { readGraders } from './grade.ts';
-import { armSkills, arms, expectedOwner, greenAsks, scaffoldScript, template, writeArmSuites, type GreenAsk } from './green-asks.ts';
+import {
+  armSkills,
+  arms,
+  expectedOwner,
+  greenAsks,
+  greenKinds,
+  scaffoldScript,
+  setProblems,
+  template,
+  writeArmSuites,
+  type GreenAsk,
+} from './green-asks.ts';
 
 const root = mkdtempSync(join(tmpdir(), 'tddux-evals-green-')).replaceAll('\\', '/');
 
@@ -130,6 +143,136 @@ test('every twin names at least one path, and the template writes every path a t
   assert.deepEqual(
     named.filter(([, paths]) => paths.length === 0 || paths.some((path) => !(path in template))),
     [],
+  );
+});
+
+test('the set check names a KIND-02 kind that has no ask', () => {
+  const tppNamed: GreenAsk = { ...oneAsk, group: 'tpp-named' };
+  const kinds = greenKinds.filter((kind) => kind !== 'gk-02').map((kind): GreenAsk => ({ ...oneAsk, group: 'kind', kind }));
+
+  assert.deepEqual(setProblems([oneAsk, oneAsk, tppNamed, tppNamed, ...kinds]), ['no ask for kind gk-02']);
+});
+
+test('the set check names a group with fewer than two asks', () => {
+  const kinds = greenKinds.map((kind): GreenAsk => ({ ...oneAsk, group: 'kind', kind }));
+
+  assert.deepEqual(setProblems([oneAsk, ...kinds]), ['fewer than 2 generic asks', 'fewer than 2 tpp-named asks']);
+});
+
+test('the case source list passes the set check with exactly one ask per KIND-02 kind', () => {
+  assert.deepEqual(
+    [setProblems(greenAsks), greenAsks.filter((ask) => ask.group === 'kind').map((ask) => ask.kind)],
+    [[], [...greenKinds]],
+  );
+});
+
+// Each case folder of the two suites of an arm written under dir, by name: its tags line and its prompt body.
+function writtenCases(dir: string, arm: string): Map<string, { readonly tags: string; readonly body: string }> {
+  return new Map(
+    [`routing-green-${arm}`, `routing-green-${arm}-ws`].flatMap((suite) =>
+      readdirSync(`${dir}/${suite}`)
+        .filter((name) => name !== 'suite.json')
+        .map((name) => {
+          const lines = readFileSync(`${dir}/${suite}/${name}/prompt.md`, 'utf8').split('\n');
+
+          return [name, { tags: lines[1] ?? '', body: lines.slice(lines.indexOf('---', 1) + 2).join('\n') }] as const;
+        }),
+    ),
+  );
+}
+
+muirTestEach([...arms])('the %s arm holds one base case and one twin per ask, each tagged with its D-08 owner', (arm) => {
+  const dir = `${root}/full-${arm}`;
+  writeArmSuites(dir, arm, greenAsks);
+  const cases = writtenCases(dir, arm);
+  const expected = greenAsks.flatMap((ask) => {
+    const owner = `owner-${expectedOwner(arm, ask.group)}`;
+
+    return [
+      [`routing-green-${arm}-${ask.stem}`, owner],
+      [`routing-green-${arm}-ws-${ask.stem}`, owner],
+    ];
+  });
+
+  assert.deepEqual(
+    [...cases].map(([name, { tags }]) => [name, /owner-[\w-]+/.exec(tags)?.[0]]).sort(),
+    expected.sort(),
+  );
+  assert.equal(cases.size, 30);
+});
+
+test('reordering the source list changes no case and no expected owner', () => {
+  writeArmSuites(`${root}/order-forward`, 'tpp-consult-only', greenAsks);
+  writeArmSuites(`${root}/order-reversed`, 'tpp-consult-only', [...greenAsks].reverse());
+
+  assert.deepEqual(
+    [...writtenCases(`${root}/order-reversed`, 'tpp-consult-only')].sort(),
+    [...writtenCases(`${root}/order-forward`, 'tpp-consult-only')].sort(),
+  );
+});
+
+test('a base case and its twin share the stem under different names, and every arm gets the same prompts', () => {
+  const bodies = arms.map((arm) => {
+    writeArmSuites(`${root}/same-${arm}`, arm, greenAsks);
+
+    return [...writtenCases(`${root}/same-${arm}`, arm)].map(([name, { body }]) => [name.replace(`routing-green-${arm}-`, ''), body]).sort();
+  });
+  const first = bodies[0] ?? [];
+
+  assert.deepEqual(bodies, arms.map(() => first));
+  assert.deepEqual(
+    greenAsks.map((ask) => first.filter(([name]) => name === ask.stem || name === `ws-${ask.stem}`).length),
+    greenAsks.map(() => 2),
+  );
+});
+
+test('every template path is relative and stays inside the run folder', () => {
+  assert.deepEqual(
+    Object.keys(template).filter((path) => path.startsWith('/') || /^[A-Za-z]:/.test(path) || path.split('/').includes('..')),
+    [],
+  );
+});
+
+// The first difference between two folders: a file only one holds, else the first line of the first file whose bytes
+// differ; empty when both hold the same files with the same bytes.
+function firstDifference(generated: string, committed: string): string {
+  const ours = new Map(Object.entries(files(generated)));
+  const theirs = new Map(Object.entries(files(committed)));
+  const paths = [...new Set([...ours.keys(), ...theirs.keys()])].sort();
+  const lonely = paths.find((path) => !ours.has(path) || !theirs.has(path));
+
+  if (lonely !== undefined) {
+    return `${lonely} is only in the ${ours.has(lonely) ? 'generated' : 'committed'} suite`;
+  }
+
+  const changed = paths.find((path) => !readFileSync(`${generated}/${path}`).equals(readFileSync(`${committed}/${path}`)));
+
+  if (changed === undefined) {
+    return '';
+  }
+
+  const left = (ours.get(changed) ?? '').split('\n');
+  const right = (theirs.get(changed) ?? '').split('\n');
+  const line = Array.from({ length: Math.max(left.length, right.length) }, (_, index) => index).find((index) => left[index] !== right[index]) ?? 0;
+
+  return `${changed} line ${String(line + 1)}: generated ${JSON.stringify(left[line])}, committed ${JSON.stringify(right[line])}`;
+}
+
+// Every file under the folder, by path relative to it, with its text.
+function files(dir: string): Record<string, string> {
+  const paths = readdirSync(dir, { recursive: true, encoding: 'utf8' }).filter((path) => statSync(`${dir}/${path}`).isFile());
+
+  return Object.fromEntries(paths.sort().map((path) => [path.replaceAll('\\', '/'), readFileSync(`${dir}/${path}`, 'utf8')]));
+}
+
+muirTestEach([...arms])('the generator writes the committed routing-green-%s suites byte for byte', (arm) => {
+  const generated = `${root}/drift-${arm}`;
+  writeArmSuites(generated, arm, greenAsks);
+  const committed = join(import.meta.dirname, '..', '..', 'evals', 'tddux');
+
+  assert.deepEqual(
+    [`routing-green-${arm}`, `routing-green-${arm}-ws`].map((suite) => firstDifference(`${generated}/${suite}`, `${committed}/${suite}`)),
+    ['', ''],
   );
 });
 

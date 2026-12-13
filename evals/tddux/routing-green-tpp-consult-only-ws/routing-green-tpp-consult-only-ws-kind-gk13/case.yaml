@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: routing-green-tpp-consult-only-ws-kind-gk13
+tags: [kind, owner-tddux-green, gk-13, twin]
+context:
+  scaffold_script: scaffold.sh

@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: routing-green-baseline-ws-generic-2
+tags: [generic, owner-tddux-tpp, twin]
+context:
+  scaffold_script: scaffold.sh
