@@ -143,10 +143,23 @@ Lars, 2026-12-13 23:44 CET (22:44Z), verbatim:
 phase. By folding it into the green skill, consumers get its benefits without having to know about "Transformation
 Priority". Adapt the Core Value as/if necessary."
 
-As ruled: full fold. `tddux-tpp` folds into `tddux-green`, which owns the whole green step, TPP included; the
-`/tddux:tddux-tpp` command goes and `/tddux:tddux-green` takes its place; A1 no longer applies, because no separate TPP
-skill is left to route a TPP-named ask to (in the full-fold arm those asks reached tddux-green first, Sonnet 6 of 6
-and Opus 6 of 6); the release is 0.2.0. This overrides Claude's recommendation above; the flip rule above is moot.
+As ruled: full fold, so `tddux-tpp` folds into `tddux-green`, which owns the whole green step, TPP included. What
+follows from the fold (Claude's reading, not Lars's words): the `/tddux:tddux-tpp` command goes and
+`/tddux:tddux-green` takes its place; A1 no longer applies, because no separate TPP skill is left to route a TPP-named
+ask to (in the full-fold arm those asks reached tddux-green first, Sonnet 6 of 6 and Opus 6 of 6); the release is
+0.2.0. This overrides Claude's recommendation above, so the flip rule above no longer applies; the one below does.
+
+Flip rule for the full fold (Claude's): split tddux-tpp back out as green-consults-tpp if any of these is measured:
+
+- a re-run of the same suites (same cases, same k) in which green-consults-tpp's overall Pass^k beats full-fold's on
+  both models, or on Sonnet by 3 or more of 34 cases;
+- any full-fold run that fires a wrong skill first, or loses a near-miss to tddux-green, where green-consults-tpp does
+  not;
+- later apply evals showing that the folded tddux-green picks the transformation worse than tddux-tpp did on the same
+  greens (TPP choice lost or diluted by the other green kinds in one skill).
+
+Not answered by the "1-2" reply: item 2 of the question, review R12 (the Core Value's "a second example" wording),
+stays open.
 
 SPLIT-01 is marked complete on Claude's reading that the ruling accepts the two-variant comparison: Lars rests it on
 "no measurable difference" between the measured variants, and folding removes tddux-tpp, so the unrun
