@@ -1,5 +1,6 @@
 // Options both Stryker configs of this workspace share. It installs no mutators, so each config installs only its
 // own: an install changes Stryker's instrumenter for the whole process.
+// Must match tools/evals/stryker.base.ts apart from tsconfigFile and tempDirName (tools/evals/stryker-base.test.ts).
 import { readFileSync } from 'node:fs';
 import { availableParallelism } from 'node:os';
 import type { PartialStrykerOptions } from '@stryker-mutator/api/core';

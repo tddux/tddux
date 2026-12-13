@@ -1,0 +1,21 @@
+{
+  "cells": [
+    {
+      "arm": "v2-grants",
+      "ref": "2ee9fafdbf3680c93a63bf6a2916b88ac9453019",
+      "models": { "claude-opus-5-5": 1 },
+      "suites": [
+        { "suite": "apply-loop-v2" },
+        { "suite": "apply-tddux-red-srvx-v2" },
+        { "suite": "apply-tddux-red-srvx-v2-invoke" },
+        { "suite": "apply-tddux-red-v2" },
+        { "suite": "apply-tddux-red-v2-invoke" },
+        { "suite": "apply-tddux-refactor-v2" },
+        { "suite": "apply-tddux-refactor-v2-invoke" },
+        { "suite": "apply-tddux-tpp-prior-red-v2" },
+        { "suite": "apply-tddux-tpp-v2" },
+        { "suite": "apply-tddux-tpp-v2-invoke" }
+      ]
+    }
+  ]
+}

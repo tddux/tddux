@@ -1,0 +1,17 @@
+{
+  "cells": [
+    {
+      "arm": "natural",
+      "ref": "2ee9fafdbf3680c93a63bf6a2916b88ac9453019",
+      "models": { "claude-sonnet-5-5": 5, "claude-opus-5-5": 3 },
+      "suites": [{ "suite": "routing", "cases": ["routing-c11", "routing-c12", "routing-c13", "routing-c5", "routing-c9"] }]
+    },
+    {
+      "arm": "forced-sibling",
+      "ref": "2ee9fafdbf3680c93a63bf6a2916b88ac9453019",
+      "models": { "claude-sonnet-5-5": 5, "claude-opus-5-5": 3 },
+      "suites": [{ "suite": "routing-forced" }]
+    }
+  ],
+  "timing": true
+}

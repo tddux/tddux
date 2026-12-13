@@ -1,0 +1,4 @@
+# Eval tests compare these trees byte for byte, so they keep LF whatever core.autocrlf a checkout uses.
+evals/** text=auto eol=lf
+# The routing gate's evasion entries anchor on "\n" in the shipped skill text, so it keeps LF too.
+plugins/** text=auto eol=lf

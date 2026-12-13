@@ -5,6 +5,29 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [tddux@0.1.1] - Unreleased
+
+Pays down the debt tddux@0.1.0 left. The shipped change is in the step skills' text: three more kinds of
+question about a test now route to `tddux-red`, and its right-reason check has its own rules. The plugin manifest
+moves to version 0.1.1. Nothing is renamed and no command changes.
+
+### Changed
+
+- **Three more red-step asks route to `tddux-red`**: how to structure the test being written (arrange-act-assert or
+  given-when-then), whether a test fails or will fail for the right reason, and how to fit a new test to the way
+  the codebase already writes its tests. `tddux-tpp`, `tddux-refactor` and the shared cycle reference send these
+  asks to `tddux-red` instead of answering them.
+- **Right-reason verdicts**: asked whether a test fails for the right reason, `tddux-red` runs the test and reports
+  the verdict from its last run. A test that passes on code without the behavior (a false green) or fails for
+  another reason is a defect that `tddux-red` fixes and runs again; a test that passes on code that already has
+  the behavior is a pin. The false green is defined once, at step 5 of the decision procedure.
+- **Good-test verdicts lead to a fix**: when `tddux-red` judges a test and finds a fault, it fixes the test and runs
+  it, unless the ask was for advice only.
+
+### Added
+
+- **Install section in the plugin README**: the two commands that add the marketplace and install the plugin.
+
 ## [tddux@0.1.0] - 2026-12-09
 
 Adds the `tddux-red` skill (`/tddux:tddux-red`) to the `tddux` plugin for the red step of
