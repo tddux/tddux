@@ -43,6 +43,34 @@ routing gate whose closed lists (`skillNames`, the ask-class registry IR-13, `ne
 scan trees) cannot see a fourth step skill. Mitigation order: measure the trigger split first, close the gate's blind
 spots before any routing text changes, and land the anti-gaming done checks with the skeleton rather than last.
 
+## Addendum: *TDD by Example* (ORACLE-tdd-by-example.md, 2026-12-13)
+
+Beck's book reached the oracle store after the synthesis. Its answer (85/100) confirms and sharpens the summary:
+
+- **One green activity, no ranking:** choosing the green move draws on several pattern families by confidence (Obvious
+  Implementation, else Fake It, else Triangulate, else step away); no simplicity ranking of all green moves; TPP not
+  mentioned. Supports one green owner with TPP as one family inside it.
+- **ST-1 is now checked against the book** (was a gap): Fake It, Triangulate, Obvious Implementation and One to Many,
+  with the confidence order above; an unexpected red under Obvious Implementation means drop to Fake It.
+- **Oracle tension strengthened:** the book counts constants-to-variables as a refactoring, and Fake It relies on the
+  refactor step to remove test-code duplication. Much of what TPP calls a green generalization happens in refactor
+  after Fake It; only Triangulate forces it in green. Record this for the split decision (Q1) and the Core Value (Q5).
+- **Preparatory route (Phase 4):** when the code is not ready, the book's worked case undoes the change to get back to
+  green, does the missing step, then retries; it prefers that over keeping a second red. Supports PR-1 and PITFALLS'
+  "PIN after preparation is a stop".
+- **Skip budget (Q2), now partly settled by the book:** one red test at a time is the ideal; at most two, for minutes,
+  with Beck unsure even of that; a set-aside test returns as soon as the child test passes. Recommendation from it:
+  one set-aside test per cycle across both routes, restored right after the child test or preparatory step; prefer
+  undoing over a second skip. Q2 moves from "oracle first" to "Lars confirms the book-backed default".
+- **GD-7 nuance:** the book updates an earlier expected value when the design legitimately supersedes it (Ch.20) and
+  forbids only commenting tests out. The research's rule (green hands earlier expectations back to red, never edits
+  them) is compatible: the update happens, but in the red step, against a named reason.
+- **Seams and error paths:** test doubles (Mock Object, Self Shunt, Log String, Crash Test Dummy) are test-writing
+  patterns, not green moves; error-path greens are ordinary Obvious Implementation. Supports GK-5 as a route through
+  PR-1 rather than a green move.
+- **Still not covered:** config or data greens, editing an existing condition (beyond the Imposter remark), tie-breaks,
+  compile warnings and formatting. Sixteen worked-example chapters were not opened.
+
 ## Option names used in this summary
 
 The research files use clashing letters. This summary uses descriptive names only:
@@ -307,9 +335,8 @@ GREEN move vocabulary for non-TPP kinds.
 
 ### Gaps to Address
 
-- **Beck's *TDD by Example* is not in the oracle store** (a copy is being curated). Fake It, Obvious Implementation and
-  Triangulate are confirmed only through 99 Bottles' account. Write ST-1 from that account; re-check against the book
-  once it is in the store.
+- **Beck's *TDD by Example*** is now in the store (see the addendum); ST-1 is checked against it. Its worked-example
+  chapters 6-9, 12-16, 18, 19 and 23 were not read.
 - **No Martin TPP talk is in the store.** Martin's position (the list is not exhaustive) comes from his blog post via
   WebFetch, MEDIUM.
 - **Formatting after green has no oracle coverage.** GD-8 rests on Beck's linter-warning clause and the field record.
