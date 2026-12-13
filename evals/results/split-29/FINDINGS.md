@@ -196,6 +196,45 @@ cores busy and 7.0 GB free (about 0.5 GB a worker, system free memory, so rough)
 24 booked. Every finished run's session model is claude-sonnet-5-5. Stop rule before S2: 204 + 102 = 306 <= 1156
 runs; 11.42 + 102 x 0.0984 = 21.5 <= 177 USD.
 
+| SX | expansion, all three arms (27 cases to k = 5) | Sonnet 5.5 | 4 | 7 | 20:20 | 20:24 | 54 | 372 | 54 | 0 | 22.00 USD (21.35 counted + 0.65 set aside) |
+
+## Stage 1 Sonnet readout
+
+From `first-skill.ts` (FIRST-SKILL.md holds the full per-run table) after the expansion: 360 planned Sonnet 5.5 runs,
+all finished, none stale; GK-03 on its reworded ask (8c372b1a). k is 3, or 5 on the 27 expanded cases, so Pass@k and
+Pass^k mix k = 3 and k = 5 cases; the expanded cases are listed in FIRST-SKILL.md.
+
+| Arm | Runs | Pass | None | Fail | Pass@k | Pass^k | Near-miss avoid |
+|-----|------|------|------|------|--------|--------|-----------------|
+| baseline | 138 | 73 | 65 | 0 | 26/34 | 16/34 | 4/4 |
+| green-consults-tpp | 112 | 93 | 19 | 0 | 33/34 | 29/34 | 4/4 |
+| full-fold | 110 | 95 | 15 | 0 | 32/34 | 30/34 | 4/4 |
+
+Pass fraction of finished runs per group (the defect rule's measure):
+
+| Group | baseline | green-consults-tpp | full-fold |
+|-------|----------|--------------------|-----------|
+| generic | 6/8 = 0.750 | 6/6 = 1.000 | 6/6 = 1.000 |
+| tpp-named | 6/6 = 1.000 | 6/6 = 1.000 | 6/6 = 1.000 |
+| kind | 28/45 = 0.622 | 31/35 = 0.886 | 30/35 = 0.857 |
+| near-miss | 10/14 = 0.714 | 10/14 = 0.714 | 9/14 = 0.643 |
+| twin | 23/65 = 0.354 | 40/51 = 0.784 | 44/49 = 0.898 |
+
+What the misses are: no run in any arm loaded a wrong skill first; every miss is a run that loaded no skill (`none`).
+Baseline's misses spread over 6 kind and 10 twin cases (tddux-tpp's description does not pull Sonnet in on most
+green asks); the two variants keep misses on a few cases only: GK-16 (kind: baseline 0/5, green-consults-tpp 1/5,
+full-fold 0/5; its twin passes 3/3 in full-fold), GK-08's twin (baseline 0/5, green-consults-tpp 0/5, full-fold 1/5),
+GK-14's twin in green-consults-tpp (1/5), and the clean-up near-miss in every arm (tddux-refactor first in 1 of 5
+runs in each; the rest load no skill). The green owner never came first on a near-miss ask (avoid 14/14 runs per arm).
+
+GK-12 (ruled green-first, review R10): baseline 1/5 and 3/5 (plain, twin), green-consults-tpp 3/3 and 3/3, full-fold
+3/3 and 3/3. GK-16: baseline 0/5 and 0/5, green-consults-tpp 1/5 and 3/5, full-fold 0/5 and 3/3.
+
+Defect candidates (a variant group below the baseline arm's fraction on the same group, or below 2/3): one, full-fold
+near-miss (0.643). Its misses are all on the clean-up ask and all `none`: no sibling fired, the clean-up owner
+(tddux-refactor) is byte-identical in every arm, and the same case misses 4 of 5 in baseline and green-consults-tpp.
+It is not a routing defect of the full-fold descriptions, so no description fix is drafted (29-SONNET-FIXES.md).
+
 ## Stage 2 cell
 
 Appended to run-set.json only if stage 2 runs:
