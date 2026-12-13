@@ -278,3 +278,27 @@ listing to green-consults-tpp, so its runs would re-sample green-consults-tpp at
 Opus at 34/34 (Claude's reading of Lars's 'with comparison and judgement', 29-AFK-LOG.md 2026-12-13T22:20Z).
 SPLIT-01's comparison covers two of its three variants (green-consults-tpp and full-fold, against the baseline); Lars's
 ruling in plan 07 must cover that. The cell above stays ready to append if Lars wants the arm measured.
+
+## Results
+
+Arms run: baseline, green-consults-tpp and full-fold, each on Sonnet 5.5 and Opus 5.5; tpp-consult-only did not run
+(Stage 2). Planned 666 runs (612 base plus 54 Sonnet expansion runs on 27 cases), finished 666, unfinished 0, stale 0
+(`first-skill.ts`). Each result's model is the CLI's own: RESULTS.md lists only the requested model as the model that
+ran in every cell. The headline metric is FIRST-SKILL.md (D-10); RESULTS.md holds aggregate's grader counts
+(secondary). aggregate first refused the run set because the GK-03 rewording (8c372b1a) changed the cases tree every
+later run records; the two trees differ only in the four GK-03 `prompt.md` files and every old-wording GK-03 run is in
+`set-aside-1/`, so 4debdc00 made aggregate compare each case's own folder across trees, and it then ran once.
+
+crosscheck (once, after aggregate's fix and before it ran): 2514 agree, 0 disagree, 0 unchecked; exit 0.
+
+Spend from the result files, agent plus judge:
+
+| Arm | Sonnet 5.5 | Opus 5.5 |
+|-----|------------|----------|
+| baseline | 138 runs, 8.00 USD | 102 runs, 15.21 USD |
+| green-consults-tpp | 112 runs, 5.58 USD | 102 runs, 11.66 USD |
+| full-fold | 110 runs, 7.77 USD | 102 runs, 15.29 USD |
+| set aside | 9 runs, 0.65 USD (old GK-03 wording) | 0 USD (4 limit-stopped runs, no result) |
+
+Stage 1 total 64.16 USD, against 53-108 USD written for the base runs, 64-134 USD with Sonnet expansion, and the 177 USD
+stop maximum; stage 2 spent nothing. Review R6's probes (0.11 USD) ran outside this run set.
