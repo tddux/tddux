@@ -154,11 +154,11 @@ mutation config at 100 in CI and merges to `main` through one PR after a `/lars-
   3. For each variant and model, the results show which skill fired on each case, counted from the CLI's own records, with Pass@k and Pass^k.
   4. A decision record names the chosen variant with its evidence and the flip rule that would reverse it, whether `/tddux:tddux-tpp` stays a command or gets `user-invocable: false`, whether a TPP-named ask goes straight to `tddux-tpp` (A1), and the release label it implies (0.1.2 or 0.2.0).
 
-**Plans**: 7 plans
+**Plans**: 1/7 plans executed
 
 Plans:
 **Wave 1**
-- [ ] 29-01-PLAN.md -- Tracer, then the green-ask case set: generator, eight routing-green suites, first-Skill reader, tddux-green grader fixtures
+- [x] 29-01-PLAN.md -- Tracer, then the green-ask case set: generator, eight routing-green suites, first-Skill reader, tddux-green grader fixtures
 
 **Wave 2** *(blocked on Wave 1 completion)*
 - [ ] 29-02-PLAN.md -- Variant check module and the three local variant branches; orchestrator's D-05 instruction review
@@ -306,7 +306,7 @@ Plans:
 
 | Phase | Milestone | Plans Complete | Status | Completed |
 | ----- | --------- | -------------- | ------ | --------- |
-| 29. Split decision | v0.1.2 | 0/0 | Not started | - |
+| 29. Split decision | v0.1.2 | 1/7 | In Progress | - |
 | 30. Routing gate for a fourth step skill | v0.1.2 | 0/0 | Not started | - |
 | 31. Green owner and routing | v0.1.2 | 0/0 | Not started | - |
 | 32. Core green-done checks | v0.1.2 | 0/0 | Not started | - |
