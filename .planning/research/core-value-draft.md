@@ -27,7 +27,8 @@ while the same tests stay green is refactoring, not green.
 ## Martin-aligned alternative, revised after Martin's blog (recommended)
 
 The green step makes the failing test pass and runs the tests. Every behaviour change it makes is a transformation:
-the highest-priority one that passes the test, returning a constant included. Fake It, Triangulate and Obvious
+the highest-priority one that passes the test, returning a constant included. Each one makes the code more general,
+never a branch that recognizes the failing test's own input. Fake It, Triangulate and Obvious
 Implementation are tddux's names for ways of applying transformations. The priority order is rough and may vary by
 language. When only a low-priority transformation would pass, the step first looks for a simpler test, and applies
 the low-priority transformation only when no simpler test exists. Cleaning up with behaviour unchanged is
@@ -41,7 +42,11 @@ variant; Flash - TPP). The shipped skills forbid refactoring on a red bar and se
 1. Green adds only the production code the one failing test needs.
 2. TPP transformations are behaviour-changing moves made to pass a failing test, the counterpart of refactorings,
    which keep behaviour the same.
-3. Each new, more specific test drives the code to become more general.
+3. Each new, more specific test drives the code to become more general; a green change never adds a branch that
+   recognizes the failing test's own input (Martin, Dijkstra's Algorithm, 2016-10-26; As the tests get more specific
+   the code gets more generic, 2009-08-06; Test Contra-variance, 2017-10-03).
+6. When no trivial change would pass the test, a simpler test comes first (Martin, Symmetry Breaking, 2017-03-07,
+   stated with no exception; the fallback when no simpler test exists comes from the TPP post).
 4. Among the transformations that would pass the test, the simplest (highest-priority) one is preferred; Martin
    offers the order as rough and tentative.
 5. Cleaning up with behaviour unchanged belongs to the refactor step (Martin's Cycles of TDD 2014 and Test First 2013
@@ -71,3 +76,9 @@ variant; Flash - TPP). The shipped skills forbid refactoring on a red bar and se
   cleanup. Ambiguities for Lars: priority in choosing the next test (red); transformations applied with all tests
   passing (Fib, performance); refactoring on a red bar (routine in his TPP posts; his Bowling kata readers report
   him backing a test out before a larger refactoring, slides unverified).
+- 2026-12-13, oracle-reviewer over the 50 new martin-blog posts (about 30 read in full), verdict revise, applied: the
+  generality constraint (no branch recognizing the test's input; Dijkstra's Algorithm 2016-10-26) added to the
+  paragraph and claim 3; Symmetry Breaking (2017-03-07) cited for the simpler-test rule (claim 6). No stated Martin
+  rule on refactoring on a red bar (Test Contra-variance 2017 leans against it; Dijkstra's Algorithm shows test-side
+  reshaping on red without comment), on changes with all tests green (Dijkstra's Algorithm adds untested speed-ups),
+  or on choosing the next test by priority (he chooses by simplicity, consistent with priority, never named).
