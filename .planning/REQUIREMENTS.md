@@ -7,17 +7,22 @@ straight to `tddux-tpp` (A1), confirmed by the spike; (5) the green owner loads 
 Core Value, Lars 2026-12-13: "Consult the oracle on other sources looking for guidance on something like the TPP
 transformations/steps" (results in `.planning/research/ORACLE-tpp-like-*.md`), then "Use the oracle reviewer to
 align with Robert C. Martin on TDD GREEN and TPP", then "1-3: OK" and "4-5: Defer to later milestones" on Claude's
-recommendations (`.planning/research/core-value-draft.md`): (1) adopt the Martin-aligned Core Value below, rewording
-KIND-01; (2) add Martin's rewind exit to `tddux-tpp`'s procedure (GRN-05, a second GRN-02 exception); (3) keep the
-shipped no-refactoring-on-red rule; (4) transformations with all tests green and (5) choosing the next test by priority
-are deferred (Future Requirements).
-**Core Value:** The green step makes the failing test pass and runs the tests. Every behaviour change it makes is a
-transformation: the highest-priority one that passes the test, returning a constant included. Each one makes the code
-more general, never a branch that recognizes the failing test's own input. Fake It, Triangulate and Obvious
-Implementation are tddux's names for ways of applying transformations. The priority order is rough and may vary by
-language. When only a low-priority transformation would pass, the step first looks for a simpler test, and applies the
-low-priority transformation only when no simpler test exists. Cleaning up with behaviour unchanged is refactoring, not
-green.
+recommendations (`.planning/research/core-value-draft.md`): (1) a Martin-aligned Core Value (since replaced, below);
+(2) add Martin's rewind exit to `tddux-tpp`'s procedure (GRN-05, a second GRN-02 exception); (3) keep the shipped
+no-refactoring-on-red rule; (4) transformations with all tests green and (5) choosing the next test by priority are
+deferred (Future Requirements). Then "1: OK" to a blended Core Value reviewed against every oracle authority, "1-2: OK"
+on its two open choices, and "1: OK" to the final wording (`.planning/research/core-value-blended-reviews.md`).
+**Core Value:** The green step makes the one failing test pass with the simplest change that is enough, changes
+production code only -- never the failing test or its expected values -- and runs all the tests. The move follows
+confidence: the obvious implementation for a small, sure step; a hard-coded result when unsure; a second example when
+even the general form is unclear. When passing the test needs the code to handle more cases, `tddux-tpp` picks the
+transformation by TPP's priority order, which is rough and may vary by language; when only a low-priority
+transformation would pass, a simpler test comes first if one exists. Production code never recognizes the failing
+test's own inputs to stand in for a general rule; a separate branch for a genuinely distinct case whose shared form is
+not yet clear is allowed. Greens that do not generalize -- an error path, a data or config change, reuse of existing
+code, a fix in place -- follow their own references. Changing structure with behaviour unchanged, in application or
+test code, is refactoring and happens on a green bar, including replacing a hard-coded result while every test
+already passes.
 
 Sources: `.planning/research/SUMMARY.md` (options, phases, open questions Q1-Q7), the seven `ORACLE-*.md` answers
 (highest authority, Lars 2026-12-13), FEATURES.md (GD, GK, ST, PR ids in brackets), PITFALLS.md, STACK.md, and the
@@ -98,9 +103,9 @@ user-invocable: false on tddux-tpp and making the release 0.2.0 would be accepta
 
 ### Green kinds and strategy (KIND)
 
-- [ ] **KIND-01**: Each green behaviour change is a transformation chosen by priority; Fake It, Triangulate and
-  Obvious Implementation are ways of applying transformations, not alternatives to TPP; an unexpected red under
-  Obvious Implementation drops to a higher-priority transformation (Core Value, Lars 2026-12-13 "1-3: OK") [ST-1, ST-2]
+- [ ] **KIND-01**: The move follows confidence: Obvious Implementation for a small, sure step, else Fake It, else
+  Triangulate when even the general form is unclear; an unexpected red drops to a smaller step; TPP ranks the moves
+  that make the code handle more cases (Core Value, Lars 2026-12-13 "1: OK") [ST-1, ST-2]
 - [ ] **KIND-02**: One reference leaf per kind, each in own words and oracle-reviewed, with its move name for the
   GREEN line: error paths [GK-1], condition edits [GK-2], reuse [GK-3], mechanism or timing [GK-6], data or config
   [GK-8], whole first green [GK-9], bounded I/O loop [GK-10], no green to choose -> PIN [GK-12], two moves [GK-13],

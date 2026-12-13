@@ -82,6 +82,7 @@ sources cover (SUMMARY Q1, "books settle one green authority, not packaging").
 - **D-09:** k = 3 runs per case per model; models Opus 5.5 and Sonnet 5.5, each run's model confirmed from the CLI's
   own `system/init` and `modelUsage`. Pass@3 and Pass^3 per variant x model, overall and per case group (generic,
   TPP-named, kinds, twins).
+- **D-09a:** (D-02's `extend-tpp` is dropped; see "Settled after discussion".)
 - **D-10:** Primary metric: the first Skill tool call names the expected owner. Secondary: any sibling also fired
   (recorded, shown, not a pass condition). A run with no Skill call is recorded as `none`.
 - **D-11:** The cost estimate uses the measured mean `total_cost_usd` per run of the most recent committed
@@ -97,10 +98,11 @@ sources cover (SUMMARY Q1, "books settle one green authority, not packaging").
 ### Claude's Discretion
 - Exact prompt wording per case, the twin template repo, generator internals, and table layout of the results.
 
-### Open for Lars (UNRESOLVED)
-- Whether `extend-tpp` joins as a fourth variant (asked 2026-12-13 under `Blocked on Lars`; Claude recommends yes,
-  since the new Core Value makes it the closest fit). The run-set arithmetic and cost presentation wait for the answer;
-  the three required variants proceed now.
+### Settled after discussion
+- No fourth variant: Claude withdrew the `extend-tpp` recommendation once the Core Value was blended across the oracle
+  authorities (green is wider than TPP), and Lars declined it (2026-12-13, "1: OK"). The spike keeps three variants.
+- Descriptions follow the blended Core Value (PROJECT.md, 2026-12-13), not the earlier Martin-only text; D-04's
+  reference to KIND-01 means its blended wording.
 
 </decisions>
 

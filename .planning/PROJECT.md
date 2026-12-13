@@ -17,15 +17,20 @@ software engineers who use Claude Code and practice TDD.
 
 ## Core Value
 
-The green step makes the failing test pass and runs the tests. Every behaviour change it
-makes is a transformation: the highest-priority one that passes the test, returning a
-constant included. Each one makes the code more general, never a branch that recognizes
-the failing test's own input. Fake It, Triangulate and Obvious Implementation are tddux's
-names for ways of applying transformations. The priority order is rough and may vary by
-language. When only a low-priority transformation would pass, the step first looks for a
-simpler test, and applies the low-priority transformation only when no simpler test
-exists. Cleaning up with behaviour unchanged is refactoring, not green. Explaining the
-premise lives in `tddux-coach`. If everything else fails, this transformation-priority
+The green step makes the one failing test pass with the simplest change that is enough,
+changes production code only -- never the failing test or its expected values -- and runs
+all the tests. The move follows confidence: the obvious implementation for a small, sure
+step; a hard-coded result when unsure; a second example when even the general form is
+unclear. When passing the test needs the code to handle more cases, `tddux-tpp` picks the
+transformation by TPP's priority order, which is rough and may vary by language; when only
+a low-priority transformation would pass, a simpler test comes first if one exists.
+Production code never recognizes the failing test's own inputs to stand in for a general
+rule; a separate branch for a genuinely distinct case whose shared form is not yet clear is
+allowed. Greens that do not generalize -- an error path, a data or config change, reuse of
+existing code, a fix in place -- follow their own references. Changing structure with
+behaviour unchanged, in application or test code, is refactoring and happens on a green
+bar, including replacing a hard-coded result while every test already passes. Explaining
+TPP lives in `tddux-coach`. If everything else fails, this transformation-priority
 choice must be correct and usable.
 
 ## Current Milestone: v0.1.2 tddux-green skill
@@ -293,7 +298,7 @@ research, in `.planning/REQUIREMENTS.md`. Open items carried from 0.1.1: IR-13 (
 | Release tags and GitHub Releases use the `v` prefix from `v0.1.2` on | Lars 2026-12-13, "1: OK" to Claude's recommendation: tag and release `v0.1.2` the same as the milestone label; published tags (`lz-tdd@0.0.1`, `lz-tdd@0.0.2`, `tddux@0.1.0`, `tddux@0.1.1`) keep their names | Pending -- first used by the `v0.1.2` release |
 | Each phase runs `/gsd-spec-phase <N> --auto` before `/gsd-discuss-phase <N> --analyze --auto` | Lars 2026-12-13, verbatim: "Use /gsd-spec-phase <phase-number> --auto instead of/before /gsd-discuss-phase <phase-number> --analyze --auto for this and future milestones"; rule in `AGENTS.md` | Pending -- first used by `v0.1.2` |
 | A breaking change to `tddux-tpp` (for example `user-invocable: false`) is acceptable, released as 0.2.0, if the research recommends that direction | Lars 2026-12-13, verbatim: "Setting user-invocable: false on tddux-tpp and making the release 0.2.0 would be acceptable if that's a recommended direction". Acceptance of a cost, not a choice between the split options | Pending -- the skill-split decision in `v0.1.2` |
-| Core Value aligned with Robert C. Martin: every green behaviour change is a transformation by a rough priority order, never a branch on the test's input; a simpler test first when only a low-priority transformation fits | Lars 2026-12-13, "Use the oracle reviewer to align with Robert C. Martin on TDD GREEN and TPP", then "1-3: OK" to Claude's recommendations: (1) adopt the Martin-aligned Core Value; (2) add Martin's rewind exit to `tddux-tpp`'s procedure (GRN-05); (3) keep the shipped no-refactoring-on-red rule. "4-5: Defer to later milestones": green-bar transformations (refactor step) and choosing the next test by priority (`tddux-red`). Evidence: `.planning/research/core-value-draft.md` (four oracle-reviewer rounds over Clean Code and `.oracle/martin-blog/`) | Pending -- `v0.1.2` |
+| Core Value blends the oracle authorities: green is the simplest sufficient production-code change, the move follows confidence (Beck), TPP's rough priority order ranks the moves that make code handle more cases (Martin), non-generalizing greens follow their own references, and structure changes (including replacing a fake's constant on a green bar) are refactoring | Lars 2026-12-13: "Use the oracle reviewer to align with Robert C. Martin on TDD GREEN and TPP"; "1-3: OK" (Martin-aligned text, GRN-05 rewind, no refactoring on red) and "4-5: Defer to later milestones"; then, after asking whether that limited green to TPP, "1: OK" to a blended version reviewed against every authority; "1-2: OK" on Q1 (a fake's constant replaced on a green bar is application-code refactoring; Martin disagrees) and Q2 (only production code recognizing the test's inputs to fake a general rule is banned; a distinct-case branch is allowed); "1: OK" to the final wording. Evidence: `.planning/research/core-value-draft.md`, `core-value-blended-reviews.md` (seven sources plus a final check) | Pending -- `v0.1.2` |
 | High-impact, not-high-confidence questions go to the `oracle` agent first throughout `v0.1.2` | Lars 2026-12-13, verbatim: "Consult the oracle on questions in the auto-trap quadrant", then "...throughout this milestone"; rule in `AGENTS.md` | Pending -- first used by `v0.1.2` |
 
 ## Evolution

@@ -18,14 +18,18 @@ each other until the request is done. A fourth skill, `tddux-coach` (`/tddux:tdd
 explains TDD ideas and guides a person through the cycle without editing. It is for
 software engineers who use Claude Code and practice TDD.
 
-**Core Value:** The green step makes the failing test pass and runs the tests. Every behaviour change
-it makes is a transformation: the highest-priority one that passes the test, returning a constant
-included. Each one makes the code more general, never a branch that recognizes the failing test's own
-input. Fake It, Triangulate and Obvious Implementation are tddux's names for ways of applying
-transformations. The priority order is rough and may vary by language. When only a low-priority
-transformation would pass, the step first looks for a simpler test, and applies the low-priority
-transformation only when no simpler test exists. Cleaning up with behaviour unchanged is refactoring,
-not green. Explaining the premise lives in `tddux-coach`.
+**Core Value:** The green step makes the one failing test pass with the simplest change that is
+enough, changes production code only -- never the failing test or its expected values -- and runs all
+the tests. The move follows confidence: the obvious implementation for a small, sure step; a hard-coded
+result when unsure; a second example when even the general form is unclear. When passing the test
+needs the code to handle more cases, `tddux-tpp` picks the transformation by TPP's priority order,
+which is rough and may vary by language; when only a low-priority transformation would pass, a simpler
+test comes first if one exists. Production code never recognizes the failing test's own inputs to
+stand in for a general rule; a separate branch for a genuinely distinct case whose shared form is not
+yet clear is allowed. Greens that do not generalize -- an error path, a data or config change, reuse of
+existing code, a fix in place -- follow their own references. Changing structure with behaviour
+unchanged, in application or test code, is refactoring and happens on a green bar, including replacing
+a hard-coded result while every test already passes. Explaining TPP lives in `tddux-coach`.
 If everything else fails, this transformation-priority choice must be correct and
 usable.
 
