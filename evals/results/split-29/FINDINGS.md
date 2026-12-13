@@ -166,6 +166,19 @@ judgeCostUsd summed over result.json files.
 |------|------|-------|---|--------|-------|-----|---------|------------|------|------------|--------------|
 | S1 | baseline, green-consults-tpp | Sonnet 5.5 | 4 | 25 | 16:31 | 16:46 | 204 | 204 | 204 | 0 | 11.42 USD (baseline 6.17, mean 0.0605, max 0.0984; green-consults-tpp 5.24, mean 0.0514, max 0.0910) |
 
+| S2 | full-fold | Sonnet 5.5 | 4 | 13 | 17:50 | 17:51 | 26 | 230 | 23 | 79 (3 limit-stopped, 76 not started) | 13.06 USD |
+| S2b | full-fold (resume) | Sonnet 5.5 | 4 | 10 | 19:10 | 19:15 | 76 | 306 | 76 | 3 (the limit-stopped runs) | 18.59 USD (full-fold 7.18 over 99 runs, mean 0.0725, max 0.0933) |
+
+Part S2 notes: the 5-hour usage limit stopped S2 a minute after it started ("resets 10pm (Europe/Copenhagen)"); the 3
+runs in flight left raw/refused.txt and no result. S2b started the 76 runs never started; the 3 limit-stopped runs go
+through `eval.ts rerun` in their own 3-minute slot. Stop rule before S2b: 230 + 79 = 309 <= 1156 runs; 13.06 + 79 x
+0.0984 = 20.8 <= 177 USD. Load before S2b: 0 cores busy, 12.7 GB free.
+
+GK-03 reworded (8c372b1a, Lars 2026-12-13 "OK"): the plain ask "red test for `isValidPin`. ..." also read as a request
+to write a red test, and fired tddux-red first on 3 of 3 runs in baseline and in green-consults-tpp. It now reads "the
+test for `isValidPin` is red. ...". The 9 plain GK-03 Sonnet runs (3 arms x 3) ran on the old wording; they are rerun
+on the new one with the expansion runs, and their old results are set aside, not counted.
+
 Part S1 notes: c = 4 from a load sample before queuing (0.5 of 12 cores busy, 9.0 GB free); one minute in, 4.4
 cores busy and 7.0 GB free (about 0.5 GB a worker, system free memory, so rough). 204 runs took 15 minutes against
 24 booked. Every finished run's session model is claude-sonnet-5-5. Stop rule before S2: 204 + 102 = 306 <= 1156
