@@ -178,14 +178,15 @@ mutation config at 100 in CI and merges to `main` through one PR after a `/lars-
 
 **Goal**: Every green request in the red-green-refactor loop reaches the green owner chosen in Phase 29, which runs TPP's measured procedure for generalizations, ends with a GREEN line and hands on through a loop that always ends.
 **Depends on**: Phase 30 (the gate sees the new routing text) and Phase 29 (SPLIT-02 names the owner)
-**Requirements**: SPLIT-03, GRN-01, GRN-02, GRN-03, GRN-04
+**Requirements**: SPLIT-03, GRN-01, GRN-02, GRN-03, GRN-04, GRN-05
 **Success Criteria** (what must be TRUE):
 
   1. Branch (b) of every router copy, the seam, the routing corpus and the hand-off tables name the green owner, `tddux-red`'s loop hands each RED to it, and the routing gate passes on the new text.
   2. The four step-skill descriptions fit the 1,536-character cap with `tddux-green` named in each sibling exclusion, and the generic "minimal change makes a failing test pass" claim has moved from `tddux-tpp` to the green owner.
-  3. A generalization green goes through TPP's measured procedure (by Skill load under the separate variants), and a check fails if `tddux-tpp`'s body outside its routing lines and its one pointer line to the shared green-done reference differs from 0.1.1.
+  3. A generalization green goes through TPP's measured procedure (by Skill load under the separate variants), and a check fails if `tddux-tpp`'s body outside its routing lines and its one pointer line to the shared green-done reference and its GRN-05 rewind step differs from 0.1.1.
   4. A checked state table of red, green, tpp and refactor has no endless path: `tddux-tpp` never hands an ask from `tddux-green` back ("handed over by tddux-green"), and each test gets at most one preparation and one expectation hand-back.
   5. A non-TPP green ends with `GREEN: <kind or move> -- <test> passes; <n> tests green`, a TPP green keeps its numbered line, and both forms are defined once, in a shared plugin reference.
+  6. `tddux-tpp`'s procedure has a rewind exit: when an earlier test was passed with a low-priority transformation and the code heads to a poor result, it rewinds to that test and passes it again with a higher-priority transformation.
 
 **Plans**: TBD
 **Notes**: The 0.1.1 skill-list guard (`tools/evals/identity.test.ts`, which reads the skill folders as the one list) fails until the README, the plugin README and the CHANGELOG name `tddux-green`, so those entries land here; DOC-01 (Phase 37) finishes the descriptions. SPLIT-03 and GRN-02 are written for the separate variants; if SPLIT-02 picks "Full fold (rename)", `/gsd-spec-phase 31` restates them for one skill, the rename sweep (the `names.ts` chain, suite folders) lands here too, and the plan count is checked again against the ten-plan split rule.

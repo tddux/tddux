@@ -19,7 +19,7 @@ progress:
 
 See: .planning/PROJECT.md (updated 2026-12-13 -- started milestone v0.1.2)
 
-**Core value:** `tddux-tpp` makes the failing test pass during red-green-refactor TDD: it applies the next code transformation by TPP priority and runs the tests; explaining the premise lives in `tddux-coach`. tddux@0.1.0 shipped `tddux-red`, `tddux-tpp` and `tddux-refactor` as skills that do their step, plus `tddux-coach`.
+**Core value:** the green step makes the failing test pass and runs the tests; every behaviour change it makes is the highest-priority transformation that passes (a constant included), making the code more general and never branching on the test's own input; a simpler test comes first when only a low-priority transformation fits; cleanup with behaviour unchanged is refactoring (aligned with Robert C. Martin, Lars 2026-12-13 "1-3: OK"); explaining the premise lives in `tddux-coach`. tddux@0.1.0 shipped `tddux-red`, `tddux-tpp` and `tddux-refactor` as skills that do their step, plus `tddux-coach`.
 **Current focus:** v0.1.2 tddux-green skill -- Phase 29, Split decision
 **Milestone:** v0.1.2 (tddux-green skill) -- planning (started 2026-12-13)
 

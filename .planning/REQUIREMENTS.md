@@ -5,10 +5,19 @@ were: (1) approve these requirements; (2) approve the unmetered spike preparatio
 once the exact run count and cost are shown; (3) the book-backed skip budget in PREP-02; (4) a TPP-naming request goes
 straight to `tddux-tpp` (A1), confirmed by the spike; (5) the green owner loads `tddux-tpp` whole (GRN-02). On (6), the
 Core Value, Lars 2026-12-13: "Consult the oracle on other sources looking for guidance on something like the TPP
-transformations/steps" (results in `.planning/research/ORACLE-tpp-like-*.md`).
-**Core Value:** `tddux-tpp` makes the failing test pass during red-green-refactor TDD: it applies the next code
-transformation by TPP priority order and runs the tests. This milestone widens the green step beyond TPP; whether the
-Core Value is reworded is Lars's call (SUMMARY Q5).
+transformations/steps" (results in `.planning/research/ORACLE-tpp-like-*.md`), then "Use the oracle reviewer to
+align with Robert C. Martin on TDD GREEN and TPP", then "1-3: OK" and "4-5: Defer to later milestones" on Claude's
+recommendations (`.planning/research/core-value-draft.md`): (1) adopt the Martin-aligned Core Value below, rewording
+KIND-01; (2) add Martin's rewind exit to `tddux-tpp`'s procedure (GRN-05, a second GRN-02 exception); (3) keep the
+shipped no-refactoring-on-red rule; (4) transformations with all tests green and (5) choosing the next test by priority
+are deferred (Future Requirements).
+**Core Value:** The green step makes the failing test pass and runs the tests. Every behaviour change it makes is a
+transformation: the highest-priority one that passes the test, returning a constant included. Each one makes the code
+more general, never a branch that recognizes the failing test's own input. Fake It, Triangulate and Obvious
+Implementation are tddux's names for ways of applying transformations. The priority order is rough and may vary by
+language. When only a low-priority transformation would pass, the step first looks for a simpler test, and applies the
+low-priority transformation only when no simpler test exists. Cleaning up with behaviour unchanged is refactoring, not
+green.
 
 Sources: `.planning/research/SUMMARY.md` (options, phases, open questions Q1-Q7), the seven `ORACLE-*.md` answers
 (highest authority, Lars 2026-12-13), FEATURES.md (GD, GK, ST, PR ids in brackets), PITFALLS.md, STACK.md, and the
@@ -46,12 +55,16 @@ user-invocable: false on tddux-tpp and making the release 0.2.0 would be accepta
 - [ ] **GRN-02**: The green owner applies a generalization through TPP's measured procedure (by Skill load under the
   separate variants); `tddux-tpp`'s body outside its routing lines and one pointer line to the shared green-done
   reference stays byte-identical to 0.1.1, checked [Q4] (pointer-line exception: Lars 2026-12-13, "1-3: OK", so
-  TPP-named greens under A1 still get DONE-01 and DONE-03)
+  TPP-named greens under A1 still get DONE-01 and DONE-03; second exception: the GRN-05 rewind step, Lars 2026-12-13
+  "1-3: OK")
 - [ ] **GRN-03**: One-way flags stop every loop: no green/TPP ping-pong ("handed over by tddux-green"), one
   preparation per test, one expectation hand-back per test; a state table of red, green, tpp and refactor is checked
   for an endless path (PITFALLS 5)
 - [ ] **GRN-04**: A non-TPP green writes `GREEN: <kind or move> -- <test> passes; <n> tests green`; a TPP green keeps
   its numbered line; both forms live in one shared reference [GD-10]
+- [ ] **GRN-05**: `tddux-tpp`'s procedure gains a rewind exit: when an earlier test was passed with a low-priority
+  transformation and the code now heads to a poor result, it rewinds to that test and passes it again with a
+  higher-priority transformation, same test (Martin, Transformation Priority and Sorting; Lars 2026-12-13 "1-3: OK")
 
 ### Green-done checks (DONE)
 
@@ -85,9 +98,9 @@ user-invocable: false on tddux-tpp and making the release 0.2.0 would be accepta
 
 ### Green kinds and strategy (KIND)
 
-- [ ] **KIND-01**: Strategy by confidence: Obvious Implementation when the code is known and quick, else Fake It,
-  else Triangulate; an unexpected red under Obvious Implementation drops to Fake It; TPP ranks generalizations only
-  [ST-1, ST-2]
+- [ ] **KIND-01**: Each green behaviour change is a transformation chosen by priority; Fake It, Triangulate and
+  Obvious Implementation are ways of applying transformations, not alternatives to TPP; an unexpected red under
+  Obvious Implementation drops to a higher-priority transformation (Core Value, Lars 2026-12-13 "1-3: OK") [ST-1, ST-2]
 - [ ] **KIND-02**: One reference leaf per kind, each in own words and oracle-reviewed, with its move name for the
   GREEN line: error paths [GK-1], condition edits [GK-2], reuse [GK-3], mechanism or timing [GK-6], data or config
   [GK-8], whole first green [GK-9], bounded I/O loop [GK-10], no green to choose -> PIN [GK-12], two moves [GK-13],
@@ -112,6 +125,10 @@ user-invocable: false on tddux-tpp and making the release 0.2.0 would be accepta
 - GK-11 tie-breaks and ST-4 Shameless Green judgment
 - GK-4 moving tested code; GK-15 over-generation across a case table
 - GK-7 change of representation through parallels; GK-17 port route
+- Transformations with all tests green (Martin's untested speed-ups in Fib. The T-P Premise and Dijkstra's Algorithm):
+  recommended for the refactor step, not `tddux-tpp` (Lars 2026-12-13: "4-5: Defer to later milestones")
+- Choosing the next test by transformation priority: recommended for `tddux-red`; Martin chooses by simplicity and
+  never names priority (Lars 2026-12-13: "4-5: Defer to later milestones")
 
 ## Out of Scope
 
@@ -119,7 +136,8 @@ user-invocable: false on tddux-tpp and making the release 0.2.0 would be accepta
   routing (FEATURES option D)
 - Extend TPP in place (no new skill): rejected on design (FEATURES option E)
 - A TPP rung for every field green, or forcing a TPP label on every green (anti-features)
-- Seams or tidying on a red bar; Obvious Implementation as the default; author names or citations in shipped text
+- Seams or tidying on a red bar (kept although Martin refactors on red in his TPP posts; Lars 2026-12-13 "1-3: OK");
+  Obvious Implementation as the default; author names or citations in shipped text
 
 ## Traceability
 
@@ -138,6 +156,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | GRN-02 | Phase 31 | Pending |
 | GRN-03 | Phase 31 | Pending |
 | GRN-04 | Phase 31 | Pending |
+| GRN-05 | Phase 31 | Pending |
 | DONE-01 | Phase 32 | Pending |
 | DONE-02 | Phase 32 | Pending |
 | DONE-03 | Phase 32 | Pending |
@@ -159,8 +178,8 @@ SPLIT-03 sits in Phase 31, not Phase 29: the spike drafts and length-checks the 
 the shipped descriptions change only behind the routing gate (Phase 30), with the green owner they name.
 
 **Coverage:**
-- v0.1.2 requirements: 27 total
-- Mapped to phases: 27
+- v0.1.2 requirements: 28 total (GRN-05 added 2026-12-13)
+- Mapped to phases: 28
 - Unmapped: 0
 
 ---

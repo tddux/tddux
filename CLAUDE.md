@@ -18,9 +18,14 @@ each other until the request is done. A fourth skill, `tddux-coach` (`/tddux:tdd
 explains TDD ideas and guides a person through the cycle without editing. It is for
 software engineers who use Claude Code and practice TDD.
 
-**Core Value:** `tddux-tpp` makes the failing test pass during red-green-refactor TDD: it applies the next
-code transformation by TPP priority order -- the simplest transformation that passes the
-failing test -- and runs the tests. Explaining the premise lives in `tddux-coach`.
+**Core Value:** The green step makes the failing test pass and runs the tests. Every behaviour change
+it makes is a transformation: the highest-priority one that passes the test, returning a constant
+included. Each one makes the code more general, never a branch that recognizes the failing test's own
+input. Fake It, Triangulate and Obvious Implementation are tddux's names for ways of applying
+transformations. The priority order is rough and may vary by language. When only a low-priority
+transformation would pass, the step first looks for a simpler test, and applies the low-priority
+transformation only when no simpler test exists. Cleaning up with behaviour unchanged is refactoring,
+not green. Explaining the premise lives in `tddux-coach`.
 If everything else fails, this transformation-priority choice must be correct and
 usable.
 
