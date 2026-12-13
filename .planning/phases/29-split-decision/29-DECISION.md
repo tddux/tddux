@@ -70,3 +70,71 @@ What `user-invocable: false` does change is the `/` menu, which is a product que
 So SPLIT-01's comparison covers two of its three variants by run (green-consults-tpp and full-fold, against the
 baseline), with the third measured as routing-identical to green-consults-tpp; Lars's ruling in plan 07 must cover
 that. Stage 2 stays ready to run (FINDINGS.md "Stage 2 cell") if Lars wants it measured anyway.
+
+## Variants measured
+
+| Arm | What it is | Ran on |
+|-----|------------|--------|
+| baseline | the shipped skills, no tddux-green | Sonnet 5.5, Opus 5.5 |
+| green-consults-tpp | new tddux-green owns the green step and consults tddux-tpp; `/tddux:tddux-tpp` stays | Sonnet 5.5, Opus 5.5 |
+| tpp-consult-only | green-consults-tpp plus `user-invocable: false` on tddux-tpp | not run (Stage 2 call) |
+| full-fold | tddux-tpp folded into tddux-green; `/tddux:tddux-tpp` goes | Sonnet 5.5, Opus 5.5 |
+
+SPLIT-01's comparison covers two of its three variants by run (green-consults-tpp and full-fold, against the baseline).
+Skipping tpp-consult-only was Claude's reading of Lars's "with comparison and judgement", on review R6's measurement
+that the arm shows the model a character-identical skill listing to green-consults-tpp. Lars's ruling must cover the
+two-variant comparison before SPLIT-01 is marked complete.
+
+## Results
+
+The tables under "Stage 1 comparison" above are final: no run happened after them (first-skill.ts: 666 planned, 666
+finished, 0 unfinished, 0 stale; every row in FIRST-SKILL.md). k is 3, or 5 on the 27 Sonnet cases expanded after a
+non-pass; Opus is k = 3 throughout. GK-12 and GK-16 per case are listed there. Sonnet fixes: none were drafted, so
+there is no before and after (29-SONNET-FIXES.md). Stage 2: not run. Secondary grader counts are in RESULTS.md, and
+crosscheck found the harness graders and the CLI records in agreement on all 2514 checks.
+
+## Recommendation (Claude's)
+
+Split, as green-consults-tpp. A dedicated green skill is worth having: on Sonnet it cuts the runs that load no skill at
+all from 65 of 138 (baseline) to 19 of 112, lifting Pass^k from 16/34 to 29/34, at no precision cost (no wrong skill
+first, every near-miss avoided). Between the two split variants routing does not decide: 29/34 against 30/34 on Sonnet
+and 34/34 each on Opus. The choice then rests on structure. green-consults-tpp keeps the shape the Core Value states:
+tddux-green owns the green step (confidence moves and the greens that do not generalize) and `tddux-tpp` picks the
+transformation by TPP's priority order, so each skill keeps one job and the TPP procedure keeps its own home and
+command. full-fold puts both jobs in one skill and removes `/tddux:tddux-tpp`; it matches the Core Value only if the
+Core Value's "tddux-tpp picks the transformation" is rewritten. This follows research Q1's recommendation ("Separate,
+green consults TPP"), now with measured routing behind it.
+
+## Flip rule
+
+Choose full-fold instead if any of these is measured:
+
+- a re-run of the same suites (same cases, same k) in which full-fold's overall Pass^k beats green-consults-tpp's on
+  both models, or on Sonnet by 3 or more of 34 cases (the gap here is 1);
+- any green-consults-tpp run that fires a wrong skill first, or loses a near-miss to tddux-green, where full-fold does
+  not;
+- Phase 30's apply evals showing that the consult hop (tddux-green loading tddux-tpp) loses the transformation choice
+  or costs clearly more than full-fold doing the same green in one skill.
+
+## Command decision
+
+Keep `/tddux:tddux-tpp` as a command (no `user-invocable: false`). Stage 2 was not run: R6 measured that
+`user-invocable: false` leaves the model's skill listing unchanged, so it would not change routing; it only removes the
+command from the `/` menu. With A1 holding (below), the command is a working direct entry to the TPP procedure, and
+research Q7's rule ("keep it if TPP-named asks route cleanly to it") says keep it. Under full-fold the command would be
+gone, replaced by `/tddux:tddux-green`.
+
+## A1
+
+Holds. In green-consults-tpp, every run of the TPP-named group fired tddux-tpp first: Sonnet 6 of 6, Opus 6 of 6, with
+no run going through tddux-green first. A TPP-naming ask goes straight to tddux-tpp, so the A1 descriptions stay.
+
+## Release label
+
+green-consults-tpp adds tddux-green and changes no command, so it ships as 0.1.2. full-fold removes
+`/tddux:tddux-tpp` and tpp-consult-only takes it off the `/` menu, so either would ship as 0.2.0. This is stated as a
+consequence only; Lars's 0.2.0 ruling counts it neither for nor against a variant.
+
+## Lars's ruling
+
+Pending -- Lars has not ruled yet.
