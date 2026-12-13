@@ -269,3 +269,12 @@ Under tpp-consult-only, system/init's `skills` and `slash_commands` both leave t
 without tools, lists tddux:tddux-tpp among its Skill tool's skills under both arms and copies a character-identical
 1170-character entry for it. The model-facing listing is equal, so the arm routes as green-consults-tpp does. The
 init `skills` field is not the model's list.
+
+## Stage 2
+
+Stage 2 (tpp-consult-only) skipped: review R6 above measured that the arm gives the model a character-identical skill
+listing to green-consults-tpp, so its runs would re-sample green-consults-tpp at 18-67 USD. The plan's default rule
+(run unless full-fold leads on Pass^k on both models) would have run it, since full-fold ties green-consults-tpp on
+Opus at 34/34 (Claude's reading of Lars's 'with comparison and judgement', 29-AFK-LOG.md 2026-12-13T22:20Z).
+SPLIT-01's comparison covers two of its three variants (green-consults-tpp and full-fold, against the baseline); Lars's
+ruling in plan 07 must cover that. The cell above stays ready to append if Lars wants the arm measured.
