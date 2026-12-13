@@ -51,24 +51,28 @@ path, a data or config change, reuse of existing code, a fix in place) follow th
 while behaviour stays the same is refactoring, not green; where the sources disagree on whether replacing a hard-coded
 result with the general form is green or refactoring, tddux keeps it in green when a new failing test forces it.
 
-## Blended Core Value v2 (after seven oracle reviews; pending Lars on Q1 and Q2)
+## Blended Core Value v2 (after seven oracle reviews; Q1 and Q2 ruled)
 
-Findings: `.planning/research/core-value-blended-reviews.md`. Bracketed text marks Claude's recommendation on an open
-choice.
+Findings: `.planning/research/core-value-blended-reviews.md`. Lars 2026-12-13, "1-2: OK" to Claude's recommendations:
+Q1, replacing a hard-coded result while every test already passes is application-code refactoring (Beck, Metz, Owen;
+Martin disagrees); Q2, the ban covers production code that recognizes the test's own inputs to stand in for a general
+rule, and a separate branch for a genuinely distinct case is allowed (Metz, Beck; narrower than Martin). Beck's "The
+Generalize Step In TDD" (2025-06-06) is paywalled and stays unchecked.
 
 The green step makes the one failing test pass with the simplest change that is enough, changes production code only
 -- never the failing test or its expected values -- and runs all the tests. The move follows confidence: the obvious
 implementation for a small, sure step; a hard-coded result when unsure; a second example when even the general form
 is unclear. When passing the test needs the code to handle more cases, `tddux-tpp` picks the transformation by TPP's
 priority order, which is rough and may vary by language; when only a low-priority transformation would pass, a simpler
-test comes first if one exists. [Q2: Production code never recognizes the failing test's own inputs to stand in for a
-general rule; a separate branch for a genuinely distinct case whose shared form is not yet clear is allowed.] Greens
+test comes first if one exists. Production code never recognizes the failing test's own inputs to stand in for a
+general rule; a separate branch for a genuinely distinct case whose shared form is not yet clear is allowed. Greens
 that do not generalize -- an error path, a data or config change, reuse of existing code, a fix in place -- follow
 their own references. Changing structure with behaviour unchanged, in application or test code, is refactoring and
-happens on a green bar [Q1: including replacing a hard-coded result while every test already passes].
+happens on a green bar, including replacing a hard-coded result while every test already passes.
 
 Sources by clause: one failing test, only what it needs (Martin, Beck, Fowler, Kerievsky); simplest rather than
-smallest (Metz); production code only (Beck talks); confidence (Beck's book; Cooper); Triangulate's condition (Beck,
+smallest (Metz); production code only (Beck talks; a tddux choice -- in Martin's Dijkstra's Algorithm post,
+passing a test also changes the test's parsing and assertion code); confidence (Beck's book; Cooper); Triangulate's condition (Beck,
 Metz); TPP, its caveat and the conditional exit (Martin); Q2 (Martin forbids anything specific to the test; Metz and
 Beck's blog allow a distinct-case branch; Beck's talks and Owen forbid input-memorizing tables); non-generalization
 greens (Fowler, Kerievsky, Beck; Martin counts them as transformations, tddux does not rank them); refactoring on

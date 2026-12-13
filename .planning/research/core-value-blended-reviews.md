@@ -114,3 +114,15 @@ parts of Ch.6-7)
 - Missing: the unforced case -- Beck (c.2025) and Owen (2014) generalize with the suite already green, as refactoring.
 - Conflicts: Cooper allows any fast path to green (even long or pasted code) versus Martin's simplest transformation;
   Cooper's low-confidence move is narrower probing tests deleted later (test code), a different tool from Fake It.
+
+## Final check of v2 (2026-12-13, after Lars's "1-2: OK" on Q1 and Q2)
+
+- TDD by Example: pass, 85. Triangulate's condition, the unforced route as refactoring (Ch.1, Ch.28) and the
+  confidence choice are faithful. Split noted: Ch.3 calls even a test-forced generalization "refactoring"; tddux keeps
+  it in green (a source split, not a misattribution).
+- 99 Bottles: pass, 85. All four earlier points faithful; Q1 backed by Ch.3. Note: the draft states the input
+  ban as a rule where Metz argues it by simplicity judgment; stronger, not contradicted.
+- Martin's blog: revise, 72, one finding, applied: the production-code-only clause conflicts with Martin's practice
+  (Dijkstra's Algorithm 2016-10-26 changes test parsing and assertion code to pass tests); recorded in the Sources line
+  as a tddux choice. The five earlier points and the accepted conflicts (Q1, Q2, non-generalization greens) are stated
+  accurately.
