@@ -158,6 +158,15 @@ Flip rule for the full fold (Claude's): split tddux-tpp back out as green-consul
 - later apply evals showing that the folded tddux-green picks the transformation worse than tddux-tpp did on the same
   greens (TPP choice lost or diluted by the other green kinds in one skill).
 
+Lars, 2026-12-14 00:02 CET (2026-12-13T23:02Z), verbatim, "1: OK" and "2: OK", to Claude's two questions after the
+first verification:
+
+1. His 2026-12-13 approval ("Approve paid run but ensure that it is as resumable as possible", with his sizing replies)
+   covered the run as executed: 612 base runs plus Sonnet expansion, 666 runs, 64.16 USD, within the 1156-run and
+   177 USD stop maximum.
+2. His full-fold ruling accepts SPLIT-01's comparison of two run variants against the baseline, with tpp-consult-only
+   measured only by the R6 listing probe; SPLIT-01 stays complete.
+
 Not answered by the "1-2" reply: item 2 of the question, review R12 (the Core Value's "a second example" wording),
 stays open.
 
