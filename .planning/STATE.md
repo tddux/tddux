@@ -31,7 +31,7 @@ See: .planning/PROJECT.md (updated 2026-12-13 -- started milestone v0.1.2)
 ## Current Position
 
 Phase: 29 (Split decision) -- READY TO EXECUTE (first of 9 phases in v0.1.2, Phases 29-37)
-Plan: 1 of 7 (29-01 merged at f223eb32; next 29-02, variant branches)
+Plan: 3 of 7 (29-03 done at 5a75e65a: run set pinned, count and cost written, stubs dry run green; next 29-04, paid stage 1 Sonnet parts)
 Status: Ready to execute; the paid spike run is approved by Lars (2026-12-13 11:18Z, resumable; see 29-AFK-LOG.md)
 Last activity: 2026-12-13 -- Roadmap approved (Phases 29-37, 27 requirements; backlog 999.5 promoted). Milestone v0.1.2 started on branch `gsd/v0.1.2` (tddux@0.1.1 shipped and archived;
 its phases are under `.planning/milestones/tddux@0.1.1-phases/`)

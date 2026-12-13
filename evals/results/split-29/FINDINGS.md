@@ -139,9 +139,23 @@ never pooled as one rate.
 
 ## Dry run
 
-Pending: the stubs dry run of all four arms (816 runs, then the expansion exercise) runs in the scratch copy
-`D:/tmp/split-29/split-29-dry/`, never in this folder, under a heavy-lock slot. Its commands, exit codes and counts
-are recorded here when it has run.
+Ran 2026-12-13 16:14-16:17Z under a heavy-lock slot, in the scratch copy `D:/tmp/split-29/split-29-dry/` (all four
+arms, the tpp-consult-only cell included), never in this folder. Environment: `_TDDUX_INTERNAL_EVAL_CLAUDE` set to
+`tools/evals/stubs.ts`, `_TDDUX_INTERNAL_EVAL_STUB_DIR=D:/tmp/split-29/dry-stub`.
+
+| Step | Command | Exit | Result |
+|------|---------|------|--------|
+| 1 | `node tools/evals/eval.ts run D:/tmp/split-29/split-29-dry --concurrency 3` | 0 | 816 runs in 110 s; argv.jsonl 816 lines |
+| 2 | `node tools/evals/first-skill.ts D:/tmp/split-29/split-29-dry --allow-stub` | 0 | planned 816, finished 816, unfinished 0, stale 0, stub results 816 |
+| 3 | the same with `--expand claude-sonnet-5-5` | 0 | expanded: 132 cases |
+| 4 | step 1 again | 0 | 264 new runs in 37 s; argv.jsonl 1080 lines |
+| 5 | step 2 again | 0 | planned 1080, finished 1080, unfinished 0, stale 0 |
+| 6 | `node tools/evals/eval.ts aggregate D:/tmp/split-29/split-29-dry --allow-stub` | 0 | |
+
+Every one of the 1080 result.json files names `tools/evals/stubs.ts` as its binary, and none has a nonzero
+`costUsd`: no paid call. The expansion added 264 runs, not 4 x 34 x 2 = 272: on the stubs no run makes a Skill call,
+so the 4 bug-fix near-miss cases (avoid tag only) pass and do not expand, as designed. This folder held only
+run-set.json and FINDINGS.md throughout.
 
 ## Stage 2 cell
 
