@@ -1,3 +1,13 @@
+# Milestone Archive: tddux@0.1.1 Requirements
+
+**Status:** SHIPPED 2026-12-13 -- all 30 requirements complete (each phase's VERIFICATION.md plus the traceability
+table below). SEC-07's dismissals (25 srvx and 6 kata eval-input alerts) were applied in GitHub on 2026-12-12.
+
+> Archived snapshot of `REQUIREMENTS.md` at the tddux@0.1.1 ship. The live `.planning/REQUIREMENTS.md` is removed at
+> milestone close and recreated fresh for the next milestone via `/gsd-new-milestone`.
+
+---
+
 # Requirements: tddux -- tddux@0.1.1 (Debt paydown)
 
 **Defined:** 2026-12-09

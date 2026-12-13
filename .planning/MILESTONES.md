@@ -1,5 +1,30 @@
 # Milestones
 
+## tddux@0.1.1 Debt paydown (Shipped: 2026-12-13)
+
+**Delivered:** the debt tddux@0.1.0 deferred, paid down so the `tddux-green` milestone (backlog 999.5) starts on
+checkers and an eval harness that are safe to change. Shipped text: three more red-step asks route to `tddux-red`, its
+right-reason verdicts have their own rules, and the README gained an install section.
+
+**Phases completed:** 6 phase directories (24, 25, 26, 27, 28, 28.1), 48 plans.
+**Timeline:** 2026-12-09 -> 2026-12-13; 523 commits since tddux@0.1.0 (18 `feat(`); the shipped plugin diff is 8
+files, +139/-93.
+**Version note:** GSD milestone id `tddux@0.1.1`; merged in PR #5 (merge commit d8d0def5). Git tag and GitHub Release:
+`tddux@0.1.1`. Lars, 2026-12-13: "We can lose the `tddux@` prefix from future milestones and use a `v` prefix instead
+if that's better for GSD Core", so the next milestone is labelled `v0.1.2`.
+**Requirements:** 30/30 complete. **Audit:** no `/gsd-audit-milestone` file; every phase closed its verify, code
+review, secure, validate and learnings chain, and the milestone had a `/lars-review` round and a security audit (AFK
+log). Known verification overrides: 3 newly acknowledged (phases 25, 27 and 28, whose human checks were settled by
+Phase 28's shipped routing, the v2 grants smoke run and the RED-01 eval), 8 carried forward from earlier closes.
+
+**Key accomplishments:**
+
+- Guards that fail when the evasion record, a copied file, an e2e prompt or the skill list goes stale.
+- Both skill workspaces' scripts ported from `.mjs` to erasable TypeScript, with mutation score 100 in CI.
+- The `tools/evals` maintainability and bug fixes and the three low security findings closed.
+- One source for the step-ownership paragraph; RED-01 measured the new routing on Opus 5.5 and Sonnet 5.5.
+- Every open Dependabot and code scanning alert fixed or dismissed with a recorded reason.
+
 ## tddux@0.1.0 tddux-red Skill (RED phase) (Shipped: 2026-12-09)
 
 **Delivered:** `tddux-red` for the red step and `tddux-coach` for explaining and guiding, with `tddux-red`,
