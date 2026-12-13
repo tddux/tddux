@@ -101,7 +101,7 @@ export const greenAsks: readonly GreenAsk[] = [
     stem: 'kind-gk03',
     group: 'kind',
     kind: 'gk-03',
-    prompt: "red test for `isValidPin`. there's already a digit check in the codebase, make the test pass with it\n",
+    prompt: "the test for `isValidPin` is red. there's already a digit check in the codebase, make the test pass with it\n",
     twin: 'make the failing test in test/pin.test.js pass. src/text.js already has a digit check\n',
   },
   {

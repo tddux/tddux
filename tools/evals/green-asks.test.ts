@@ -249,6 +249,15 @@ test('no near-miss ask claims whether the tests pass or fail', () => {
   );
 });
 
+// "red test for X" also reads as "write a red test for X", a red-step ask, so the green owner could not win it.
+// "red test: <behaviour>" names a test that is already red and stays allowed.
+test('no green ask opens with "red test for"', () => {
+  assert.deepEqual(
+    greenAsks.filter((ask) => ask.group !== 'near-miss' && [ask.prompt, ask.twin ?? ''].some((text) => /^red tests? for\b/i.test(text))).map((ask) => ask.stem),
+    [],
+  );
+});
+
 test('the set check names a near-miss group with fewer than four asks', () => {
   const tppNamed: GreenAsk = { ...oneAsk, group: 'tpp-named' };
   const kinds = greenKinds.map((kind): GreenAsk => ({ ...oneAsk, group: 'kind', kind }));
