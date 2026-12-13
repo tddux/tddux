@@ -154,7 +154,17 @@ mutation config at 100 in CI and merges to `main` through one PR after a `/lars-
   3. For each variant and model, the results show which skill fired on each case, counted from the CLI's own records, with Pass@k and Pass^k.
   4. A decision record names the chosen variant with its evidence and the flip rule that would reverse it, whether `/tddux:tddux-tpp` stays a command or gets `user-invocable: false`, whether a TPP-named ask goes straight to `tddux-tpp` (A1), and the release label it implies (0.1.2 or 0.2.0).
 
-**Plans**: TBD
+**Plans**: 7 plans
+
+Plans:
+- [ ] 29-01-PLAN.md -- Tracer, then the green-ask case set: generator, eight routing-green suites, first-Skill reader, tddux-green grader fixtures
+- [ ] 29-02-PLAN.md -- Variant check module and the three local variant branches; orchestrator's D-05 instruction review
+- [ ] 29-03-PLAN.md -- D-05 fixes, stage 1 run set, results reader metrics, stubs dry run of all four arms, count and cost
+- [ ] 29-04-PLAN.md -- Stage 1 Sonnet parts and expansion, Sonnet readout, orchestrator's fix decision and review
+- [ ] 29-05-PLAN.md -- Stage 1 Sonnet fixes and Opus parts, stage 1 comparison, orchestrator's stage 2 call
+- [ ] 29-06-PLAN.md -- Stage 2 (tpp-consult-only) if run, final report, aggregate and crosscheck
+- [ ] 29-07-PLAN.md -- Decision record with Claude's recommendation, Lars's ruling, Key Decisions row, SPLIT marks
+
 **Research flag**: needs deeper research during planning (SUMMARY Phase 1). How two green-side descriptions trigger on Sonnet 5.5 is unmeasured, and so is how a `user-invocable: false` skill triggers and is consulted on either model; only the metered spike settles them. The release label counts neither for nor against a variant (Lars's 0.2.0 ruling).
 **Spend**: Lars's "1-5: OK" (2026-12-13, REQUIREMENTS.md header) approved the unmetered preparation now; the metered spend is decided once the exact run count and cost are shown. A1 is approved subject to the spike confirming it.
 **Also raises**: the Core Value rewording (SUMMARY Q5) for Lars, with the oracle's answers on TPP-like guidance in other sources (`.planning/research/ORACLE-tpp-like-*.md`).

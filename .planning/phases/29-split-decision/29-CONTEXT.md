@@ -99,6 +99,16 @@ sources cover (SUMMARY Q1, "books settle one green authority, not packaging").
 ### Settled after discussion
 - No fourth variant: Claude withdrew the `extend-tpp` recommendation once the Core Value was blended across the oracle
   authorities (green is wider than TPP), and Lars declined it (2026-12-13, "1: OK"). The spike keeps three variants.
+- Paid run approved, Lars 2026-12-13 11:18Z: "Approve paid run but ensure that it is as resumable as possible in case
+  it hits a usage limit". This settles the one-way rating of the paid tasks (plans 04-06): no further decision
+  checkpoint before them; resumability rules in `29-AFK-LOG.md`.
+- D-09 amended by Lars, 2026-12-13: "3 Sonnet, 3 Opus as originally planned sound reasonable, then expanding to 5
+  Sonnet runs if issues are detected" (after "Will we do a 5 Sonnet, 3 Opus run per eval? When a skill works on
+  Sonnet, it usually works on Opus. Issues needs to be addressed on Sonnet first."). Sonnet parts run first and are
+  read before Opus; a Sonnet case with an issue grows to 5 runs.
+- D-02 amended by Lars, 2026-12-13: "Defer tpp-consult-only until after other variants and baseline with comparison
+  and judgement". Stage 1 runs baseline, green-consults-tpp and full-fold (540 runs, at most 720 with expansion); stage
+  2 (tpp-consult-only, 180, at most 240) follows a comparison and Claude's recommendation.
 - Descriptions follow the blended Core Value (PROJECT.md, 2026-12-13), not the earlier Martin-only text; D-04's
   reference to KIND-01 means its blended wording.
 
