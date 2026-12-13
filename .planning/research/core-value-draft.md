@@ -82,3 +82,8 @@ variant; Flash - TPP). The shipped skills forbid refactoring on a red bar and se
   rule on refactoring on a red bar (Test Contra-variance 2017 leans against it; Dijkstra's Algorithm shows test-side
   reshaping on red without comment), on changes with all tests green (Dijkstra's Algorithm adds untested speed-ups),
   or on choosing the next test by priority (he chooses by simplicity, consistent with priority, never named).
+- 2026-12-13, oracle-reviewer over Transformation Priority and Sorting (comic text transcribed by Lars, not proofread
+  against the images): no defects; the paragraph, the generality constraint and claims 2-4 match. Priority picks how
+  each failing test is passed (and so the algorithm), not the order of tests, which is fixed up front. "Blocked" only on
+  one choice for Lars: Martin's second exit -- rewind to the test where a low-priority move was taken and pass it again
+  with a higher-priority transformation, same test. Nothing on refactoring on a red bar.
