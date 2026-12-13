@@ -1,10 +1,15 @@
 ---
 gsd_state_version: "1.0"
 milestone: v0.1.2
-milestone_name: tddux-green skill
+milestone_name: tddux-green skill (Phases 29-37)
+current_phase: 29
+current_phase_name: Split decision
 status: planning
-last_updated: "2026-12-13T01:26:10.000Z"
+stopped_at: Phase 29 context gathered (29-SPEC.md, 29-CONTEXT.md) -- next is /gsd-plan-phase 29
+last_updated: "2026-12-13T02:20:38.039Z"
 last_activity: 2026-12-13
+last_activity_desc: Core Value aligned with Martin (Lars "1-3: OK"); Phase 29 spec and context written (28 requirements)
+state_head: 0cc85528c01fbd4baf51df30d353043b18c6cf02
 progress:
   total_phases: 9
   completed_phases: 0
@@ -677,8 +682,9 @@ tech_debt) places each item; phase paths now sit under `.planning/milestones/tdd
 
 ## Session Continuity
 
-Last session: 2026-12-13 (milestone v0.1.2 started: research, requirements confirmed by Lars, roadmap approved)
-Stopped at: v0.1.2 roadmap approved (Phases 29-37) -- next is /gsd-spec-phase 29 --auto
+Last session: 2026-12-13 (Core Value aligned with Martin; Phase 29 spec and context)
+Stopped at: Phase 29 context gathered (29-SPEC.md, 29-CONTEXT.md) -- next is /gsd-plan-phase 29; open for Lars: a fourth
+variant `extend-tpp` in the spike
 Earlier session: 2026-12-12 to 2026-12-13 (AFK milestone close round, RED-01 and smoke evals, PR #5 merged on Lars's
 "1-3: OK", tag and Release, milestone close on branch `gsd/tddux-0.1.1-complete-milestone`, which reaches `main`
 through a draft PR)
