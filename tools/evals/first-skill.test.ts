@@ -6,6 +6,7 @@ import { after, test } from 'node:test';
 
 import { expansionKeys, firstSkill, readRuns, renderReport, runOutcome, skillCalls, summarize, type Outcome, type Row } from './first-skill.ts';
 import { planRuns, readRunSet } from './run-set.ts';
+import { git } from './stage.ts';
 
 const root = mkdtempSync(join(tmpdir(), 'tddux-evals-first-')).replaceAll('\\', '/');
 
@@ -64,7 +65,7 @@ test('a Skill call whose input has no string skill field is skipped, not thrown'
   assert.deepEqual(skillCalls(trace.join('\n')), ['tddux-tpp']);
 });
 
-function finish(runDir: string, binary: string, trace: readonly string[]): void {
+function finish(runDir: string, binary: string, trace: readonly string[], casesTree: string | null = null): void {
   const result = {
     schemaVersion: 1,
     backend: 'plugin-eval',
@@ -72,7 +73,7 @@ function finish(runDir: string, binary: string, trace: readonly string[]): void 
     arm: 'baseline',
     ref: null,
     pluginTree: null,
-    casesTree: null,
+    casesTree,
     suite: 's',
     case: 's-a',
     k: 1,
@@ -184,6 +185,40 @@ test('the run reader refuses a dry-run stub result, naming the run, and marks it
 
   assert.throws(() => readRuns(dir, plan, { allowStub: false }), { message: 'baseline/claude-sonnet-5-5/s-a/run-1 is a dry-run stub result; pass --allow-stub to read it' });
   assert.equal(readRuns(dir, plan, { allowStub: true })[0]?.stub, true);
+});
+
+test('the run reader refuses a recorded result the plan does not name, as aggregate does', () => {
+  const { dir, roots, runDir } = runSet(`${root}/outside-plan`, ownerGreen);
+  finish(runDir, 'C:/claude.exe', []);
+  finish(`${dir}/baseline/claude-sonnet-5-5/s-a/run-2`, 'C:/claude.exe', []);
+
+  assert.throws(() => readRuns(dir, planRuns(readRunSet(dir), roots), { allowStub: false }), {
+    message:
+      "recorded results the plan no longer names, since the cases' tags or names, or the run set's cells, models, run counts or recheck.json changed after they ran: baseline/claude-sonnet-5-5/s-a/run-2/result.json; aggregating would leave them out of every figure",
+  });
+});
+
+test('the run reader refuses a case whose runs saw two versions of it, and reads an unchanged case under two cases trees', () => {
+  const casesTree = (base: string): string => {
+    git(base, ['add', '.']);
+
+    return `${git(base, ['write-tree', '--prefix=evals/tddux/'])}+none`;
+  };
+  const twoTrees = (base: string, changed: string): string[] => {
+    const { dir, roots } = runSet(base, ownerGreen, 2);
+    git(base, ['init', '-q']);
+    const before = casesTree(base);
+    put(`${base}/evals/tddux/${changed}`, 'changed\n');
+    const after = casesTree(base);
+    [before, after].forEach((tree, index) => finish(`${dir}/baseline/claude-sonnet-5-5/s-a/run-${String(index + 1)}`, 'C:/claude.exe', [], tree));
+
+    return readRuns(dir, planRuns(readRunSet(dir), roots), { allowStub: false }).map((one) => one.status);
+  };
+
+  assert.deepEqual(twoTrees(`${root}/two-trees-unchanged`, 'other/other-a/prompt.md'), ['done', 'done']);
+  assert.throws(() => twoTrees(`${root}/two-trees-reworded`, 's/s-a/prompt.md'), {
+    message: 'arm baseline case s/s-a has results from 2 versions of the case; rerun the stale runs',
+  });
 });
 
 // A finished generic run of arm a on Sonnet, overridable field by field.

@@ -11,7 +11,7 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
 import { z } from 'zod';
-import { isStubBinary, mergeRecheck } from './aggregate.ts';
+import { assertOneCaseVersion, assertPlanCoversResults, isStubBinary, mergeRecheck, type RecordedRun } from './aggregate.ts';
 import { evalRepo, evalsRoots } from './cases.ts';
 import { traceEvidence } from './grade.ts';
 import { errorMessage, readJson } from './guards.ts';
@@ -103,13 +103,16 @@ function unfinishedStatus(runDir: string): Status {
   return state;
 }
 
+// Refuses what aggregate.ts refuses over the same run set: a result the plan does not name, and a case whose results
+// come from two versions of it.
 export function readRuns(runSetDir: string, plan: readonly PlannedRun[], options: { readonly allowStub: boolean }): Row[] {
+  assertPlanCoversResults(runSetDir, plan);
   const { cells } = readRunSet(runSetDir);
   const caseKey = (run: PlannedRun): string => `${run.arm}/${run.model}/${run.recorded.case}`;
   const runs = new Map<string, number>();
   plan.forEach((run) => runs.set(caseKey(run), (runs.get(caseKey(run)) ?? 0) + 1));
 
-  return plan.map((run) => {
+  const read = plan.map((run): { readonly row: Row; readonly recorded: readonly RecordedRun[] } => {
     const tags = run.caseInfo.tags;
     const owner = tagged(tags, 'owner-');
     const avoid = tagged(tags, 'avoid-');
@@ -127,7 +130,10 @@ export function readRuns(runSetDir: string, plan: readonly PlannedRun[], options
     };
 
     if (runState(run.runDir) !== 'done') {
-      return { ...where, status: unfinishedStatus(run.runDir), stale: false, stub: false, initModel: null, modelsUsed: [], costUsd: 0, calls: [], outcome: null, avoid: null };
+      return {
+        row: { ...where, status: unfinishedStatus(run.runDir), stale: false, stub: false, initModel: null, modelsUsed: [], costUsd: 0, calls: [], outcome: null, avoid: null },
+        recorded: [],
+      };
     }
 
     const result = readJson(resultPath(run.runDir), resultSchema);
@@ -141,18 +147,24 @@ export function readRuns(runSetDir: string, plan: readonly PlannedRun[], options
     const avoided = avoid === null ? null : avoidOutcome(calls, avoid);
 
     return {
-      ...where,
-      status: 'done',
-      stale: result.ref !== run.ref,
-      stub,
-      initModel: result.initModel,
-      modelsUsed: result.modelsUsed,
-      costUsd: result.costUsd + result.judgeCostUsd,
-      calls,
-      outcome: owner === null ? avoided : runOutcome(calls, owner, run.arm, group),
-      avoid: avoided,
+      row: {
+        ...where,
+        status: 'done',
+        stale: result.ref !== run.ref,
+        stub,
+        initModel: result.initModel,
+        modelsUsed: result.modelsUsed,
+        costUsd: result.costUsd + result.judgeCostUsd,
+        calls,
+        outcome: owner === null ? avoided : runOutcome(calls, owner, run.arm, group),
+        avoid: avoided,
+      },
+      recorded: [{ run, casesTree: result.casesTree }],
     };
   });
+  assertOneCaseVersion(read.flatMap(({ recorded }) => recorded));
+
+  return read.map(({ row }) => row);
 }
 
 export interface Rate {

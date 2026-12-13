@@ -397,7 +397,7 @@ function sideRows(
   );
 }
 
-export function aggregate(runSetDir: string, plan: readonly PlannedRun[], options: AggregateOptions): Summary {
+export function assertPlanCoversResults(runSetDir: string, plan: readonly PlannedRun[]): void {
   const below = (path: string): string => path.replaceAll(sep, '/');
   const planned = new Set(plan.map((run) => below(relative(runSetDir, resultPath(run.runDir)))));
   const outside = readdirSync(runSetDir, { recursive: true, encoding: 'utf8' })
@@ -410,6 +410,38 @@ export function aggregate(runSetDir: string, plan: readonly PlannedRun[], option
       `recorded results the plan no longer names, since the cases' tags or names, or the run set's cells, models, run counts or recheck.json changed after they ran: ${outside.join(', ')}; aggregating would leave them out of every figure`,
     );
   }
+}
+
+export interface RecordedRun {
+  readonly run: PlannedRun;
+  readonly casesTree: string | null;
+}
+
+// One cell's numbers must all come from one set of cases, or they compare different tests. A cases tree covers every
+// suite, so when an arm's results record several, each case's own files decide.
+export function assertOneCaseVersion(recorded: readonly RecordedRun[]): void {
+  unique(recorded.map(({ run }) => run.arm)).forEach((arm) => {
+    const armRows = recorded.filter(({ run }) => run.arm === arm);
+
+    if (unique(armRows.map(({ casesTree }) => casesTree)).length <= 1) {
+      return;
+    }
+
+    const caseName = ({ run }: RecordedRun): string => `${run.recorded.suite}/${run.recorded.case}`;
+    const caseVersion = (row: RecordedRun): string =>
+      row.casesTree === null ? 'working tree' : recordedCaseTree(row.run.caseInfo.dir, caseName(row), row.casesTree);
+    const mixed = unique(armRows.map(caseName))
+      .map((name) => ({ name, versions: unique(armRows.filter((row) => caseName(row) === name).map(caseVersion)) }))
+      .find(({ versions }) => versions.length > 1);
+
+    if (mixed !== undefined) {
+      throw new Error(`arm ${arm} case ${mixed.name} has results from ${String(mixed.versions.length)} versions of the case; rerun the stale runs`);
+    }
+  });
+}
+
+export function aggregate(runSetDir: string, plan: readonly PlannedRun[], options: AggregateOptions): Summary {
+  assertPlanCoversResults(runSetDir, plan);
 
   const rows = plan
     .filter((run) => existsSync(resultPath(run.runDir)))
@@ -422,24 +454,7 @@ export function aggregate(runSetDir: string, plan: readonly PlannedRun[], option
     );
   }
 
-  // One cell's numbers must all come from one set of cases, or they compare different tests. A cases tree covers every
-  // suite, so when an arm's results record several, each case's own files decide.
-  for (const arm of unique(rows.map(({ run }) => run.arm))) {
-    const armRows = rows.filter(({ run }) => run.arm === arm);
-
-    if (unique(armRows.map(({ facts }) => facts.casesTree)).length > 1) {
-      const caseName = ({ run }: RunRow): string => `${run.recorded.suite}/${run.recorded.case}`;
-      const caseVersion = (row: RunRow): string =>
-        row.facts.casesTree === null ? 'working tree' : recordedCaseTree(row.run.caseInfo.dir, caseName(row), row.facts.casesTree);
-      const mixed = unique(armRows.map(caseName))
-        .map((name) => ({ name, versions: unique(armRows.filter((row) => caseName(row) === name).map(caseVersion)) }))
-        .find(({ versions }) => versions.length > 1);
-
-      if (mixed !== undefined) {
-        throw new Error(`arm ${arm} case ${mixed.name} has results from ${String(mixed.versions.length)} versions of the case; rerun the stale runs`);
-      }
-    }
-  }
+  assertOneCaseVersion(rows.map(({ run, facts }) => ({ run, casesTree: facts.casesTree })));
 
   return {
     runSet: basename(runSetDir),
