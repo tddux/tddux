@@ -252,3 +252,10 @@ Appended to run-set.json only if stage 2 runs:
 
 Review R6 is settled before stage 2: if the model-facing skill listing of tpp-consult-only equals green-consults-tpp's,
 the stage 2 call records the arm as a duplicate rather than paying for it.
+
+R6 measured (2026-12-13, five single-turn Sonnet 5.5 probes in D:/tmp/split-29/r6-probe, 0.11 USD, outside this run
+set): `git diff ddd64b6b 8cc3b6bf -- plugins/tddux` is the one line `user-invocable: false` in tddux-tpp's SKILL.md.
+Under tpp-consult-only, system/init's `skills` and `slash_commands` both leave tddux-tpp out, but the model, asked
+without tools, lists tddux:tddux-tpp among its Skill tool's skills under both arms and copies a character-identical
+1170-character entry for it. The model-facing listing is equal, so the arm routes as green-consults-tpp does. The
+init `skills` field is not the model's list.
