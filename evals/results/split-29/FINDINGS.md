@@ -198,6 +198,11 @@ runs; 11.42 + 102 x 0.0984 = 21.5 <= 177 USD.
 
 | SX | expansion, all three arms (27 cases to k = 5) | Sonnet 5.5 | 4 | 7 | 20:20 | 20:24 | 54 | 372 | 54 | 0 | 22.00 USD (21.35 counted + 0.65 set aside) |
 | O1 | baseline, green-consults-tpp | Opus 5.5 | 4 | 25 | 21:14 | 21:33 | 204 | 580 | 204 | 0 | 48.87 USD (Opus: baseline 15.21, mean 0.1491, max 0.1853; green-consults-tpp 11.66, mean 0.1144, max 0.1913) |
+| O2 | full-fold | Opus 5.5 | 4 | 13 | 22:05 | 22:14 | 102 | 682 | 102 | 0 | 64.16 USD (full-fold Opus 15.29, mean 0.1499, max 0.1957) |
+
+Stage 1 spend: 64.16 USD over 682 started runs (666 planned and counted, 16 set aside), against 53-108 USD written for
+the stage 1 base and 64-134 USD with Sonnet expansion; inside the expansion range and far under the 177 USD maximum.
+The committed run-set.json was on disk for O2 (`git diff --quiet` clean), so nothing needed restoring.
 
 Part O1 notes: a first O1 attempt (20:47Z) acquired the lock and was stopped at once by the usage limit: 4 runs
 limit-stopped, none finished; they went to `set-aside-2/` with `setAside` and restarted with the rest. 204 Opus runs
