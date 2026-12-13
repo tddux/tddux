@@ -53,6 +53,19 @@ code review -> secure -> validate -> extract learnings. The `gsd-code-reviewer` 
 orchestrator. Fix findings that would block a merge through `/gsd-code-review <phase> --fix` (the `gsd-code-fixer`
 agent) before the chain moves on; record any finding left open, with its reason, in the phase's REVIEW.md.
 
+## GSD phases: spec before discuss
+
+Lars, 2026-12-13: "Use /gsd-spec-phase <phase-number> --auto instead of/before /gsd-discuss-phase <phase-number>
+--analyze --auto for this and future milestones". From milestone v0.1.2 on, each phase starts with
+`/gsd-spec-phase <N> --auto`; `/gsd-discuss-phase <N> --analyze --auto` runs after it, on the spec (Claude's reading
+of "instead of/before").
+
+Lars, 2026-12-13: "Consult the oracle on questions in the auto-trap quadrant", then "...throughout this milestone".
+Throughout milestone v0.1.2, at every step (research, requirements, roadmap, spec, discuss, plan, execute, review),
+a question that is high-impact and not high-confidence (the trap quadrant in GSD house rules) goes to the `oracle`
+agent (the owned books in `.oracle/`) before it is decided. An answer the books settle becomes the decision, cited as
+the oracle's; a question the books do not settle stays UNRESOLVED in CONTEXT.md as before (Claude's reading).
+
 ## Milestones merge to main through a PR
 
 Lars, 2026-11-29: "Every Milestone should be merged to `main` via a PR with a PR description created by combining

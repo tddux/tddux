@@ -1,21 +1,16 @@
 ---
 gsd_state_version: "1.0"
-milestone: tddux@0.1.1
-milestone_name: Debt paydown (Phases 24-28)
-current_phase: 28.1
-current_phase_name: Dependency and code scanning alerts
-status: milestone-complete
-stopped_at: tddux@0.1.1 shipped and archived (PR #5 merged as d8d0def5, tag and Release tddux@0.1.1) -- next is /gsd-new-milestone for v0.1.2
-last_updated: "2026-12-13T00:45:00.000Z"
+milestone: v0.1.2
+milestone_name: tddux-green skill
+status: planning
+last_updated: "2026-12-13T00:34:14.134Z"
 last_activity: 2026-12-13
-last_activity_desc: tddux@0.1.1 milestone closed and archived
-state_head: fde16cd3
 progress:
-  total_phases: 6
-  completed_phases: 6
-  total_plans: 48
-  completed_plans: 48
-  percent: 100
+  total_phases: 0
+  completed_phases: 0
+  total_plans: 0
+  completed_plans: 0
+  percent: 0
 ---
 
 # Project State
@@ -30,21 +25,11 @@ See: .planning/PROJECT.md (updated 2026-12-13 -- after the tddux@0.1.1 milestone
 
 ## Current Position
 
-Milestone: tddux@0.1.1 shipped 2026-12-13. PR #5 merged to `main` (d8d0def5); tag and GitHub Release `tddux@0.1.1`;
-phases archived under `.planning/milestones/tddux@0.1.1-phases/`. Next: `/gsd-new-milestone` for `v0.1.2` (Lars,
-2026-12-13: future milestones use a `v` prefix). The lines below record the last phase as it closed.
-
-Phase: 28.1 closed -- 6 of 6 phases in tddux@0.1.1 (Phases 24-28.1) complete. Phase 28.1: 4/4 plans; verification
-passed 5/5 (nx 24.1.1 override accepted by Lars, "1: OK"); code review 1 warning + 2 info, all fixed; security 23/24
-closed, 0 blocking (T-28.1-21 open, medium); validation nyquist compliant; learnings extracted.
-Plan: milestone close; carried findings are listed in 28-INSTRUCTION-REVIEW.md (IR-11, IR-12/32, IR-13, IR-24, IR-29,
-IR-30, IR-44, IR-49, IR-52), 27-REVIEW.md (WR-02, Info), 26-REVIEW.md (IN-02, IN-06)
-Status: draft PR #5 open; every Evals and Workspace mutation row at 100 (forced runs on 4cdc1849)
-Last activity: 2026-12-12 -- Phase 28 closed: 3/3 plans; instruction review rounds 1-9 (closed); code review 0/2/6,
-all fixed; verification 8/8 human_needed (the RED-01 eval); security 16/16; validation nyquist compliant; learnings
-extracted. Lars approved the RED-01 eval on 2026-12-12 ("Approve RED-01 paid eval."): 88 sessions, about $11 to
-$19, at milestone close after the review round, with the `-v2` grants smoke run approved 2026-12-11 ("1-2: OK").
-Phase 27 detail is in git at a520e205 (`.planning/STATE.md`).
+Phase: Not started (defining requirements)
+Plan: --
+Status: Defining requirements (research first, led by the oracle)
+Last activity: 2026-12-13 -- Milestone v0.1.2 started on branch `gsd/v0.1.2` (tddux@0.1.1 shipped and archived;
+its phases are under `.planning/milestones/tddux@0.1.1-phases/`)
 
 ## Performance Metrics
 

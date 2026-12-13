@@ -23,6 +23,24 @@ failing test -- and runs the tests. Explaining the premise lives in `tddux-coach
 If everything else fails, this transformation-priority choice must be correct and
 usable.
 
+## Current Milestone: v0.1.2 tddux-green skill
+
+**Goal:** the green step covers the kinds of green the Transformation Priority Premise has no transformation for,
+and the step skills route between each other so each green request lands with the skill that can do it.
+
+**Target features:**
+
+- The named kinds of green outside TPP from the 2026-11-24 field triage (theme D, D1-D9): error paths, editing an
+  existing condition, introducing a collaborator or seam, mechanism and timing changes, data and config greens, a
+  first green that must be whole, bounding loops over I/O, tie-breaks, and test-after guards.
+- The green-step entries filed elsewhere in the triage: a correct green that must change earlier expectations,
+  running neighbouring specs, lint and fixture searches before calling a green done, and a formatter after the green.
+- The open design question, decided by research: Lars 2026-12-13, verbatim, "Should we keep the tddux-tpp skill
+  separate from the tddux-green skill or should they be combined? How should they and other skills route between
+  each other if kept separate?"
+- Research leads, verbatim: "the oracle is the most important researcher and the most authorative source" (Lars
+  2026-12-13).
+
 ## Current State: tddux@0.1.1 SHIPPED (2026-12-13)
 
 **Shipped:** the debt tddux@0.1.0 deferred, paid down so the `tddux-green` milestone starts on checkers and an eval
@@ -188,7 +206,8 @@ tddux@0.1.1 (Debt paydown, 2026-12-13; archived at `.planning/milestones/tddux@0
 
 <!-- Current scope. Hypotheses until shipped and validated. -->
 
-No active milestone. Next: **`v0.1.2` -- the `tddux-green` skill** (backlog 999.5), started with `/gsd-new-milestone`. Open items carried from 0.1.1: IR-13 (deferred in `28-INSTRUCTION-REVIEW.md`), backlog 999.6 (srvx re-target) and 999.7 (commit the gilded-rose kata lockfile). Longer-term candidates: the Future Requirements in the archived REQUIREMENTS (ADV-01 type-level RED, ADV-02 property-based RED, FUT-OUTSIDE-IN, FUT-02 multi-language examples, FUT-04 Kerievsky split, FUT-METZ-REFACTOR), backlog 999.1-999.4, and npm packaging.
+Milestone **`v0.1.2` -- the `tddux-green` skill** (backlog 999.5), started 2026-12-13; requirements come after the
+research, in `.planning/REQUIREMENTS.md`. Open items carried from 0.1.1: IR-13 (deferred in `28-INSTRUCTION-REVIEW.md`), backlog 999.6 (srvx re-target) and 999.7 (commit the gilded-rose kata lockfile). Longer-term candidates: the Future Requirements in the archived REQUIREMENTS (ADV-01 type-level RED, ADV-02 property-based RED, FUT-OUTSIDE-IN, FUT-02 multi-language examples, FUT-04 Kerievsky split, FUT-METZ-REFACTOR), backlog 999.1-999.4, and npm packaging.
 
 ### Out of Scope
 
@@ -266,6 +285,9 @@ No active milestone. Next: **`v0.1.2` -- the `tddux-green` skill** (backlog 999.
 
 | tddux@0.1.1 is a debt milestone; the `tddux-green` skill follows it | Lars 2026-12-09, verbatim: "Scope for tddux@0.1.1: Candidate D, then Candidate E 999.5 tddux-green skill in the milestone following it" (Candidate D = the debt deferred from 0.1.0; 999.5 = the tddux-green backlog phase) | Good -- tddux@0.1.1 shipped 2026-12-13 with no new skill behaviour beyond the routing its deferred items required; tddux-green is next |
 | The repository serves only the `tddux` plugin; milestones use a `v` prefix from the next one on | Lars 2026-12-13, verbatim: "We can lose the `tddux@` prefix from future milestones and use a `v` prefix instead if that's better for GSD Core, for example for milestone close. The repo is no longer intended as a multi-plugin marketplace repo, only dedicated for the `tddux` plugin". GSD Core's `milestone.complete` refuses `@` in a label, so 0.1.0 and 0.1.1 were archived by hand; a `v` label lets the workflow run. This supersedes the plural-marketplace and plugin-scoped-label rows above; published tags keep their names | Pending -- first used by `v0.1.2` |
+| Release tags and GitHub Releases use the `v` prefix from `v0.1.2` on | Lars 2026-12-13, "1: OK" to Claude's recommendation: tag and release `v0.1.2` the same as the milestone label; published tags (`lz-tdd@0.0.1`, `lz-tdd@0.0.2`, `tddux@0.1.0`, `tddux@0.1.1`) keep their names | Pending -- first used by the `v0.1.2` release |
+| Each phase runs `/gsd-spec-phase <N> --auto` before `/gsd-discuss-phase <N> --analyze --auto` | Lars 2026-12-13, verbatim: "Use /gsd-spec-phase <phase-number> --auto instead of/before /gsd-discuss-phase <phase-number> --analyze --auto for this and future milestones"; rule in `AGENTS.md` | Pending -- first used by `v0.1.2` |
+| High-impact, not-high-confidence questions go to the `oracle` agent first throughout `v0.1.2` | Lars 2026-12-13, verbatim: "Consult the oracle on questions in the auto-trap quadrant", then "...throughout this milestone"; rule in `AGENTS.md` | Pending -- first used by `v0.1.2` |
 
 ## Evolution
 
@@ -285,4 +307,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-12-13 after the tddux@0.1.1 milestone -- What This Is (one-plugin repository), Current State, Validated, Active and Key Decisions (outcome of the 0.1.1 scope ruling; the `v` milestone prefix). Previous: 2026-12-09 -- started milestone tddux@0.1.1 (debt paydown): Current Milestone, Active and the scope ruling. Previous: 2026-12-09 after the tddux@0.1.0 milestone -- What This Is, Current State, Validated, Active, Context and Key Decisions updated for the shipped release and the move to `tddux/tddux`. Previous: 2026-12-08 -- Phase 23.2 carried the TDDux names into the live sections (What This Is, Core Value, Current Milestone, Active, Context, Constraints) and added the rename decision; shipped and dated records keep the names they had. Previous: 2026-07-18 -- started milestone lz-tdd@0.0.3 (`lz-red` skill, RED phase): added the Current Milestone section, reset Active scope to lz-red, added Out of Scope boundaries (outside-in deferred; DHH banned), and logged Key Decisions (adaptive testing-stance router, source access model, talk-transcript copyright rule + NDC-2011 removal). Previous: 2026-07-17 after shipping lz-tdd@0.0.2 (lz-refactor Skill).*
+*Last updated: 2026-12-13 -- started milestone v0.1.2 (tddux-green skill): Current Milestone, Active, and Key Decisions (`v` tags, spec before discuss, oracle on trap-quadrant questions). Previous: 2026-12-13 after the tddux@0.1.1 milestone -- What This Is (one-plugin repository), Current State, Validated, Active and Key Decisions (outcome of the 0.1.1 scope ruling; the `v` milestone prefix). Previous: 2026-12-09 -- started milestone tddux@0.1.1 (debt paydown): Current Milestone, Active and the scope ruling. Previous: 2026-12-09 after the tddux@0.1.0 milestone -- What This Is, Current State, Validated, Active, Context and Key Decisions updated for the shipped release and the move to `tddux/tddux`. Previous: 2026-12-08 -- Phase 23.2 carried the TDDux names into the live sections (What This Is, Core Value, Current Milestone, Active, Context, Constraints) and added the rename decision; shipped and dated records keep the names they had. Previous: 2026-07-18 -- started milestone lz-tdd@0.0.3 (`lz-red` skill, RED phase): added the Current Milestone section, reset Active scope to lz-red, added Out of Scope boundaries (outside-in deferred; DHH banned), and logged Key Decisions (adaptive testing-stance router, source access model, talk-transcript copyright rule + NDC-2011 removal). Previous: 2026-07-17 after shipping lz-tdd@0.0.2 (lz-refactor Skill).*
