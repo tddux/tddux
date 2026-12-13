@@ -31,7 +31,7 @@ See: .planning/PROJECT.md (updated 2026-12-13 -- started milestone v0.1.2)
 ## Current Position
 
 Phase: 29 (Split decision) -- READY TO EXECUTE (first of 9 phases in v0.1.2, Phases 29-37)
-Plan: 7 of 7 in progress (29-07 task 1 done: 29-DECISION.md drafted, Claude recommends green-consults-tpp; task 2 blocked on Lars's ruling)
+Plan: 7 of 7 (29-07 done at f0c5ec79: Lars ruled full fold, 0.2.0; next: Phase 29 post-execution chain, verify -> code review -> secure -> validate -> learnings)
 Status: Ready to execute; the paid spike run is approved by Lars (2026-12-13 11:18Z, resumable; see 29-AFK-LOG.md)
 Last activity: 2026-12-13 -- Roadmap approved (Phases 29-37, 27 requirements; backlog 999.5 promoted). Milestone v0.1.2 started on branch `gsd/v0.1.2` (tddux@0.1.1 shipped and archived;
 its phases are under `.planning/milestones/tddux@0.1.1-phases/`)

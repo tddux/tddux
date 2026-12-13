@@ -154,7 +154,7 @@ mutation config at 100 in CI and merges to `main` through one PR after a `/lars-
   3. For each variant and model, the results show which skill fired on each case, counted from the CLI's own records, with Pass@k and Pass^k.
   4. A decision record names the chosen variant with its evidence and the flip rule that would reverse it, whether `/tddux:tddux-tpp` stays a command or gets `user-invocable: false`, whether a TPP-named ask goes straight to `tddux-tpp` (A1), and the release label it implies (0.1.2 or 0.2.0).
 
-**Plans**: 6/7 plans executed
+**Plans**: 7/7 plans executed
 
 Plans:
 **Wave 1**
@@ -176,7 +176,7 @@ Plans:
 - [x] 29-06-PLAN.md -- Stage 2 (tpp-consult-only) if run, final report, aggregate and crosscheck
 
 **Wave 7** *(blocked on Wave 6 completion)*
-- [ ] 29-07-PLAN.md -- Decision record with Claude's recommendation, Lars's ruling, Key Decisions row, SPLIT marks
+- [x] 29-07-PLAN.md -- Decision record with Claude's recommendation, Lars's ruling, Key Decisions row, SPLIT marks
 
 **Research flag**: needs deeper research during planning (SUMMARY Phase 1). How two green-side descriptions trigger on Sonnet 5.5 is unmeasured, and so is how a `user-invocable: false` skill triggers and is consulted on either model; only the metered spike settles them. The release label counts neither for nor against a variant (Lars's 0.2.0 ruling).
 **Spend**: Lars's "1-5: OK" (2026-12-13, REQUIREMENTS.md header) approved the unmetered preparation now; the metered spend is decided once the exact run count and cost are shown. A1 is approved subject to the spike confirming it.
@@ -306,7 +306,7 @@ Plans:
 
 | Phase | Milestone | Plans Complete | Status | Completed |
 | ----- | --------- | -------------- | ------ | --------- |
-| 29. Split decision | v0.1.2 | 6/7 | In Progress | - |
+| 29. Split decision | v0.1.2 | 7/7 | In Progress | - |
 | 30. Routing gate for a fourth step skill | v0.1.2 | 0/0 | Not started | - |
 | 31. Green owner and routing | v0.1.2 | 0/0 | Not started | - |
 | 32. Core green-done checks | v0.1.2 | 0/0 | Not started | - |
