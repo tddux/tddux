@@ -66,6 +66,10 @@ human_verification:
   - test: "Run the 28-EVAL-PROPOSAL.md run set (Arm A natural routing-c11..c13 plus c5/c9, Arm B forced-sibling; 88 sessions) on Opus 5.5 and Sonnet 5.5, after Lars's yes on that exact run"
     expected: "By the proposal's fixed reading rule, tddux-red fires on the stance, test-shape and right-reason asks, also when a sibling skill loads first, and no quiet grader fires"
     why_human: "Model routing on the new branch (a) wording is runtime behaviour the gate cannot see, and the run is metered: it waits for Lars's yes (only \"1-2: OK\" of 2026-12-11 exists, covering the v2 grants smoke run, not this run)"
+audit_acknowledged:
+  milestone: tddux@0.1.1
+  at: 2026-12-13
+  status: human_needed
 ---
 
 # Phase 28: One source for the step-ownership paragraph Verification Report

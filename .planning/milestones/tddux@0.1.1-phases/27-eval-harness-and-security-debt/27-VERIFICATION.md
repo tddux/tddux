@@ -18,6 +18,10 @@ human_verification:
   - test: "On the next measured run of a v2 apply suite (for example apply-tddux-tpp-v2), check the transcript for refused or classifier-routed tool calls"
     expected: "The session finishes its task with the scoped grant (Edit(<task path>), Read({plugin}/**), Bash(npx vitest *), Bash(npx tsc *)) and no call it needed was refused"
     why_human: "Whether the narrower grant is enough (no npm test, no bare npx vitest, no cd or grep) shows only in a paid claude -p session, which D-14 rules out for this phase; 27-10-SUMMARY names this residual"
+audit_acknowledged:
+  milestone: tddux@0.1.1
+  at: 2026-12-13
+  status: human_needed
 ---
 
 # Phase 27: Eval harness and security debt Verification Report
