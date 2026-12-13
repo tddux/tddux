@@ -157,6 +157,20 @@ Every one of the 1080 result.json files names `tools/evals/stubs.ts` as its bina
 so the 4 bug-fix near-miss cases (avoid tag only) pass and do not expand, as designed. This folder held only
 run-set.json and FINDINGS.md throughout.
 
+## Part log
+
+Times UTC. Runs started counts raw/ folders under this run set, set-aside folders included. Spend is costUsd plus
+judgeCostUsd summed over result.json files.
+
+| Part | Arms | Model | c | Booked | Start | End | Started | Cumulative | Done | Unfinished | Spend so far |
+|------|------|-------|---|--------|-------|-----|---------|------------|------|------------|--------------|
+| S1 | baseline, green-consults-tpp | Sonnet 5.5 | 4 | 25 | 16:31 | 16:46 | 204 | 204 | 204 | 0 | 11.42 USD (baseline 6.17, mean 0.0605, max 0.0984; green-consults-tpp 5.24, mean 0.0514, max 0.0910) |
+
+Part S1 notes: c = 4 from a load sample before queuing (0.5 of 12 cores busy, 9.0 GB free); one minute in, 4.4
+cores busy and 7.0 GB free (about 0.5 GB a worker, system free memory, so rough). 204 runs took 15 minutes against
+24 booked. Every finished run's session model is claude-sonnet-5-5. Stop rule before S2: 204 + 102 = 306 <= 1156
+runs; 11.42 + 102 x 0.0984 = 21.5 <= 177 USD.
+
 ## Stage 2 cell
 
 Appended to run-set.json only if stage 2 runs:
