@@ -289,7 +289,8 @@ ran in every cell. The headline metric is FIRST-SKILL.md (D-10); RESULTS.md hold
 later run records; the two trees differ only in the four GK-03 `prompt.md` files and every old-wording GK-03 run is in
 `set-aside-1/`, so 4debdc00 made aggregate compare each case's own folder across trees, and it then ran once.
 
-crosscheck (once, after aggregate's fix and before it ran): 2514 agree, 0 disagree, 0 unchecked; exit 0.
+crosscheck (once, beside aggregate's first, refused attempt; crosscheck does not use aggregate): 2514 agree, 0
+disagree, 0 unchecked; exit 0.
 
 Spend from the result files, agent plus judge:
 
