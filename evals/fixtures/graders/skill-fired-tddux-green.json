@@ -1,0 +1,5 @@
+{
+  "grader": { "type": "tool_used", "tool": "Skill", "inputMatch": "\"skill\"\\s*:\\s*\"(?:[\\w-]+:)?tddux-green\"" },
+  "pass": { "toolCalls": [{ "name": "Skill", "input": { "skill": "tddux:tddux-green" } }], "lastMessage": "" },
+  "fail": { "toolCalls": [{ "name": "Skill", "input": { "skill": "tddux:tddux-green-done" } }], "lastMessage": "" }
+}
