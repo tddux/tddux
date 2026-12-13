@@ -221,6 +221,17 @@ test('the run reader refuses a case whose runs saw two versions of it, and reads
   });
 });
 
+test('the run reader refuses a run of a suite whose backend copies no trace, finished or not, naming the run and the suite', () => {
+  const { dir, roots, runDir } = runSet(`${root}/slim`, ownerGreen);
+  put(`${dir}/../evals/tddux/s/suite.json`, '{ "backend": "slim" }\n');
+  const refusal = { message: 'baseline/claude-sonnet-5-5/s-a/run-1: first-skill reads plugin-eval traces only; suite s is slim' };
+
+  assert.throws(() => readRuns(dir, planRuns(readRunSet(dir), roots), { allowStub: false }), refusal);
+  finish(runDir, 'C:/claude.exe', []);
+  rmSync(`${runDir}/raw/trace-with.jsonl`);
+  assert.throws(() => readRuns(dir, planRuns(readRunSet(dir), roots), { allowStub: false }), refusal);
+});
+
 // A finished generic run of arm a on Sonnet, overridable field by field.
 function row(fields: Partial<Row>): Row {
   return {

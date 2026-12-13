@@ -6,8 +6,9 @@
 //   node tools/evals/first-skill.ts <run set dir> [--allow-stub] [--write] [--expand claude-sonnet-5-5]
 //       prints `planned runs: <n>`, `unfinished: <n>`, `stale: <n>` and `spend: ...`, then the report. --write also
 //       writes it to <run set dir>/FIRST-SKILL.md; --expand merges the expanded Sonnet cases into recheck.json and
-//       prints `expanded: <n> cases`. Exits 1 on a dry-run stub result without --allow-stub, an unreadable run set or
-//       an --expand model other than claude-sonnet-5-5; unfinished runs still exit 0.
+//       prints `expanded: <n> cases`. Exits 1 on a dry-run stub result without --allow-stub, an unreadable run set, a
+//       suite of a backend other than plugin-eval or an --expand model other than claude-sonnet-5-5; unfinished runs
+//       still exit 0.
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
 import { z } from 'zod';
@@ -128,6 +129,11 @@ export function readRuns(runSetDir: string, plan: readonly PlannedRun[], options
       kind: tags.find((tag) => /^gk-[0-9]+$/.test(tag)) ?? null,
       twin: tags.includes('twin'),
     };
+
+    // Only the plugin-eval backend copies the CLI's trace to raw/trace-with.jsonl.
+    if (run.suite.backend !== 'plugin-eval') {
+      throw new Error(`${runFolder(run.arm, run.model, run.recorded.case, run.k)}: first-skill reads plugin-eval traces only; suite ${run.recorded.suite} is ${run.suite.backend}`);
+    }
 
     if (runState(run.runDir) !== 'done') {
       return {
