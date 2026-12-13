@@ -682,9 +682,9 @@ tech_debt) places each item; phase paths now sit under `.planning/milestones/tdd
 
 ## Session Continuity
 
-Last session: 2026-12-13 (Core Value aligned with Martin; Phase 29 spec and context)
-Stopped at: Phase 29 context gathered (29-SPEC.md, 29-CONTEXT.md) -- next is /gsd-plan-phase 29; open for Lars: a fourth
-variant `extend-tpp` in the spike
+Last session: 2026-12-13 (Core Value aligned with Martin, then blended across the oracle authorities; Phase 29 spec and
+context)
+Stopped at: blended Core Value adopted (2d5a5412); the spike keeps three variants -- next is /gsd-plan-phase 29
 Earlier session: 2026-12-12 to 2026-12-13 (AFK milestone close round, RED-01 and smoke evals, PR #5 merged on Lars's
 "1-3: OK", tag and Release, milestone close on branch `gsd/tddux-0.1.1-complete-milestone`, which reaches `main`
 through a draft PR)

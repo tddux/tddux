@@ -15,9 +15,10 @@ TPP-named ask goes straight to `tddux-tpp` (A1), and which release label follows
 - tddux@0.1.1 ships four skills under `plugins/tddux/skills/` (`tddux-red`, `tddux-tpp`, `tddux-refactor`,
   `tddux-coach`). `tddux-tpp` owns every green today; its description claims the generic "minimal change makes a
   failing test pass" (PITFALLS 4).
-- The Core Value changed on 2026-12-13 (Lars, "1-3: OK", aligned with Robert C. Martin): every green behaviour change
-  is the highest-priority transformation that passes, Beck's strategies are ways of applying transformations
-  (KIND-01). The variants' descriptions are drafted against this Core Value.
+- The Core Value changed on 2026-12-13, first aligned with Robert C. Martin ("1-3: OK"), then blended across the
+  oracle authorities ("1: OK"): the move follows confidence, TPP ranks the moves that make the code handle more cases,
+  and non-generalizing greens follow their own references (KIND-01, PROJECT.md). The variants' descriptions are drafted
+  against the blended Core Value.
 - The eval harness is `tools/evals` (`node tools/evals/eval.ts`): run sets of cells `{arm, ref, models: {model: runs}}`,
   plugins staged from `git archive` at a ref (`stage.ts`), `claude plugin eval` with native skill-fired graders, a
   stubs backend for dry runs (`stubs.ts`), and the heavy lock for paid runs. `check-skills.ts` measures description
@@ -168,7 +169,7 @@ TPP-named ask goes straight to `tddux-tpp` (A1), and which release label follows
 | Dimension          | Score | Min   | Status | Notes |
 |--------------------|-------|-------|--------|-------|
 | Goal Clarity       | 0.85  | 0.75  | met    | Decision fields fixed by SPLIT-02 |
-| Boundary Clarity   | 0.80  | 0.70  | met    | Variant set open to a fourth (see log) |
+| Boundary Clarity   | 0.80  | 0.70  | met    | Three variants; a fourth was declined (see log) |
 | Constraint Clarity | 0.80  | 0.65  | met    | Spend gate, lock, cap, packaged copies |
 | Acceptance Criteria| 0.80  | 0.70  | met    | 9 pass/fail criteria |
 | **Ambiguity**      | 0.18  | <=0.20| met    | |
@@ -179,7 +180,7 @@ TPP-named ask goes straight to `tddux-tpp` (A1), and which release label follows
 |-------|-----------------|------------------|-----------------|
 | 0     | Researcher      | What exists today? | `tools/evals` run sets, stubs backend, `stage.ts`, `check-skills.ts`; no green-ask suite (auto) |
 | 0     | Simplifier      | Minimum spike? | Three variants plus baseline, k = 3, skill-fired only (auto, from SPLIT-01 and SUMMARY) |
-| 0     | Boundary Keeper | Does the Core Value change re-open "Extend TPP in place"? | UNRESOLVED -- product direction, Lars's call; the spike keeps the three required variants and can add it as a fourth arm if Lars says so (auto) |
+| 0     | Boundary Keeper | Does the Core Value change re-open "Extend TPP in place"? | Resolved 2026-12-13: no. Once the Core Value was blended (green is wider than TPP), Claude withdrew the recommendation and Lars declined the fourth arm ("1: OK"); three variants |
 | 0     | Failure Analyst | What would reject the output? | A decision without Lars's ruling, a paid run before his yes, a model not confirmed from the CLI's records (auto) |
 
 --auto: initial ambiguity 0.18 met the gate, so no interview rounds ran; decisions above were taken from REQUIREMENTS,

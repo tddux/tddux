@@ -49,16 +49,15 @@ sources cover (SUMMARY Q1, "books settle one green authority, not packaging").
 - **D-02:** Variant slugs: `green-consults-tpp` (A1 descriptions, `tddux-green` added), `tpp-consult-only`
   (`tddux-green` added, `tddux-tpp` gets `user-invocable: false`), `full-fold` (`tddux-tpp` folder renamed
   `tddux-green`, TPP procedure inside it). The baseline arm is the `gsd/v0.1.2` tip (shipped 0.1.1 skill text). A
-  fourth variant `extend-tpp` (no new skill; `tddux-tpp`'s description widened to all greens) is prepared only if Lars
-  says yes (open question below).
+  fourth variant `extend-tpp` was considered and dropped (see "Settled after discussion").
 - **D-03:** Variant bodies are the minimum that lets a fired skill behave plausibly: the new `tddux-green` body is a
   short placeholder that names the green step, the Core Value and, under the separate variants, "load `tddux-tpp` for
   the transformation"; the fold variant reuses `tddux-tpp`'s body. Bodies do not affect which skill fires; the
   measurement is the description and the `user-invocable` field.
 
 ### Descriptions
-- **D-04:** Descriptions are drafted against the 2026-12-13 Core Value and KIND-01 (every green behaviour change is a
-  transformation by priority). The generic "make a failing test pass" claim sits with the green owner in every
+- **D-04:** Descriptions are drafted against the blended Core Value and KIND-01 (2026-12-13: the move follows
+  confidence; TPP ranks the moves that make the code handle more cases). The generic "make a failing test pass" claim sits with the green owner in every
   variant except the baseline (SPLIT-03 preview). Each description names its sibling skills in its exclusions and fits
   1,536 characters by `tools/evals/check-skills.ts`.
 - **D-05:** Description drafts go through `/lars-review-agent-instructions` (behaviour and writing reviewers) before the
@@ -82,7 +81,6 @@ sources cover (SUMMARY Q1, "books settle one green authority, not packaging").
 - **D-09:** k = 3 runs per case per model; models Opus 5.5 and Sonnet 5.5, each run's model confirmed from the CLI's
   own `system/init` and `modelUsage`. Pass@3 and Pass^3 per variant x model, overall and per case group (generic,
   TPP-named, kinds, twins).
-- **D-09a:** (D-02's `extend-tpp` is dropped; see "Settled after discussion".)
 - **D-10:** Primary metric: the first Skill tool call names the expected owner. Secondary: any sibling also fired
   (recorded, shown, not a pass condition). A run with no Skill call is recorded as `none`.
 - **D-11:** The cost estimate uses the measured mean `total_cost_usd` per run of the most recent committed
