@@ -170,7 +170,8 @@ first verification:
 Not answered by the "1-2" reply: item 2 of the question, review R12 (the Core Value's "a second example" wording),
 stays open.
 
-SPLIT-01 is marked complete on Claude's reading that the ruling accepts the two-variant comparison: Lars rests it on
+SPLIT-01 was marked complete on Claude's reading that the ruling accepts the two-variant comparison, which Lars
+confirmed with "2: OK" (below): Lars rests it on
 "no measurable difference" between the measured variants, and folding removes tddux-tpp, so the unrun
 tpp-consult-only variant (a setting on tddux-tpp) has nothing left to decide. Core Value: "`tddux-tpp` picks the
 transformation" now reads "`tddux-green` picks the transformation" in PROJECT.md and CLAUDE.md; nothing else in it
