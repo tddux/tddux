@@ -67,6 +67,12 @@ test('an untracked file that is not ignored is scanned; an ignored one is not', 
   assert.deepEqual(lintNames(dir).hits, ['new.md:1:1: lz-red']);
 });
 
+test('a binary file (one holding a NUL byte) is not scanned for old names in its bytes, though its path still is', () => {
+  const report = lintNames(repo({ 'icon.png': 'PNG\0\0lz-red\0', 'lz-icon.png': 'PNG\0' }));
+
+  assert.deepEqual(report.hits, ['lz-icon.png: path']);
+});
+
 test('a path carrying an old name is one path hit, however many segments carry one', () => {
   assert.deepEqual(lintNames(repo({ 'plugins/lz-tdd/lz-notes.md': 'clean\n' })).hits, ['plugins/lz-tdd/lz-notes.md: path']);
 });

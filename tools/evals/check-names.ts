@@ -134,7 +134,9 @@ function hitsIn(file: string, text: string): Hit[] {
     rest: file.slice(at),
     lines,
   }));
-  const lineHits = lines.flatMap((line, index) =>
+  // A NUL byte marks a binary file, as git judges one; its bytes are not text, so only its path is judged.
+  const textLines = text.includes('\0') ? [] : lines;
+  const lineHits = textLines.flatMap((line, index) =>
     // Blanked to spaces, not removed, so a later hit on the line keeps its column.
     [...line.replace(integrity, (token) => ' '.repeat(token.length)).matchAll(needle)].map(({ 0: token, index: at }) => ({
       file,
