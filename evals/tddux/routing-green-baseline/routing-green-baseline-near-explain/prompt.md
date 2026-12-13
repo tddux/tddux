@@ -1,5 +1,5 @@
 ---
-tags: [near-miss, owner-tddux-coach]
+tags: [near-miss, owner-tddux-coach, avoid-tddux-tpp]
 max_turns: 10
 allowed_tools: [Read, Glob, Grep, Skill]
 disallowed_tools: [Agent]

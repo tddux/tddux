@@ -205,9 +205,9 @@ muirTestEach([
   ['baseline', 'tddux-tpp'],
   ['green-consults-tpp', 'tddux-green'],
   ['full-fold', 'tddux-green'],
-] as const)('a near-miss case under %s grades its sibling fired and the green owner %s quiet', (arm, greenOwner) => {
+] as const)('a near-miss case under %s grades its sibling fired and the green owner %s quiet, tagged with both', (arm, greenOwner) => {
   assert.deepEqual(caseShape(`${root}/near-${arm}`, arm, nearMiss), [
-    `tags: [near-miss, owner-tddux-red]`,
+    `tags: [near-miss, owner-tddux-red, avoid-${greenOwner}]`,
     [`sibling-quiet-${greenOwner}`, 'skill-fired'],
   ]);
 });
@@ -238,6 +238,14 @@ test('the near-miss asks expect red, refactor, coach and no skill, and name no s
   assert.deepEqual(
     [nearAsks.map((ask) => ask.owner ?? null), nearAsks.filter((ask) => ask.twin !== null || /\b(red|green)\b|tddux|\btpp\b/i.test(ask.prompt))],
     [['tddux-red', 'tddux-refactor', 'tddux-coach', null], []],
+  );
+});
+
+// A claim such as "all my tests pass" rules the green owner out for the router, so the overclaim test could not lose.
+test('no near-miss ask claims whether the tests pass or fail', () => {
+  assert.deepEqual(
+    greenAsks.filter((ask) => ask.group === 'near-miss' && /\btests? (pass|fail)/i.test(ask.prompt)).map((ask) => ask.stem),
+    [],
   );
 });
 

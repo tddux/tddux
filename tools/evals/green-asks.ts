@@ -172,7 +172,7 @@ export const greenAsks: readonly GreenAsk[] = [
     stem: 'near-clean-up',
     group: 'near-miss',
     kind: null,
-    prompt: 'all my tests pass. clean up the duplicated discount math in `applyDiscount` before I move on\n',
+    prompt: 'clean up the duplicated discount math in `applyDiscount` before I move on\n',
     twin: null,
     owner: 'tddux-refactor',
   },
@@ -347,7 +347,7 @@ function nearMissCase(arm: Arm, ask: GreenAsk): PortedCase {
 
   return {
     name: `${suiteName(arm, false)}-${ask.stem}`,
-    tags: [ask.group, ask.owner === undefined ? `avoid-${avoid}` : `owner-${ask.owner}`],
+    tags: [ask.group, ...(ask.owner === undefined ? [] : [`owner-${ask.owner}`]), `avoid-${avoid}`],
     body: ask.prompt,
     graders: [...(ask.owner === undefined ? [] : [{ name: 'skill-fired', skill: ask.owner, quiet: false }]), quiet(avoid)],
   };
