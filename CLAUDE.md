@@ -22,7 +22,7 @@ software engineers who use Claude Code and practice TDD.
 enough, changes production code only -- never the failing test or its expected values -- and runs all
 the tests. The move follows confidence: the obvious implementation for a small, sure step; a hard-coded
 result when unsure; a second example when even the general form is unclear. When passing the test
-needs the code to handle more cases, `tddux-tpp` picks the transformation by TPP's priority order,
+needs the code to handle more cases, `tddux-green` picks the transformation by TPP's priority order,
 which is rough and may vary by language; when only a low-priority transformation would pass, a simpler
 test comes first if one exists. Production code never recognizes the failing test's own inputs to
 stand in for a general rule; a separate branch for a genuinely distinct case whose shared form is not

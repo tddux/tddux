@@ -33,11 +33,11 @@ user-invocable: false on tddux-tpp and making the release 0.2.0 would be accepta
 
 ### Split decision (SPLIT)
 
-- [ ] **SPLIT-01**: A trigger-split spike compares at least three packaged variants -- "Separate, green consults TPP"
+- [x] **SPLIT-01**: A trigger-split spike compares at least three packaged variants -- "Separate, green consults TPP"
   (A1 descriptions), "Separate, TPP consult-only" (`user-invocable: false`) and "Full fold (rename)" -- on a green-ask
   case set (generic make-pass, TPP-named, each green kind, scaffolded twins), skill-fired on Opus 5.5 and Sonnet 5.5.
   The metered run waits for Lars's spend approval; the unmetered preparation does not [Q1, Q6]
-- [ ] **SPLIT-02**: The split decision is recorded with its evidence, the flip rule, the command decision (keep
+- [x] **SPLIT-02**: The split decision is recorded with its evidence, the flip rule, the command decision (keep
   `/tddux:tddux-tpp` or `user-invocable: false`) and the release label it implies (0.1.2 or 0.2.0) [Q1, Q3, Q7]
 - [ ] **SPLIT-03**: The four step-skill descriptions fit the 1,536-character cap with `tddux-green` named in the
   sibling exclusions, and `tddux-tpp`'s generic "minimal change makes a failing test pass" claim moves to the green
@@ -150,8 +150,8 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| SPLIT-01 | Phase 29 | Pending |
-| SPLIT-02 | Phase 29 | Pending |
+| SPLIT-01 | Phase 29 | Complete |
+| SPLIT-02 | Phase 29 | Complete |
 | SPLIT-03 | Phase 31 | Pending |
 | GATE-01 | Phase 30 | Pending |
 | GATE-02 | Phase 30 | Pending |

@@ -137,4 +137,19 @@ consequence only; Lars's 0.2.0 ruling counts it neither for nor against a varian
 
 ## Lars's ruling
 
-Pending -- Lars has not ruled yet.
+Lars, 2026-12-13 23:44 CET (22:44Z), verbatim:
+
+"1-2: I would prefer the green and tpp skills folded since there is no measurable difference and "TPP" isn't a TDD
+phase. By folding it into the green skill, consumers get its benefits without having to know about "Transformation
+Priority". Adapt the Core Value as/if necessary."
+
+As ruled: full fold. `tddux-tpp` folds into `tddux-green`, which owns the whole green step, TPP included; the
+`/tddux:tddux-tpp` command goes and `/tddux:tddux-green` takes its place; A1 no longer applies, because no separate TPP
+skill is left to route a TPP-named ask to (in the full-fold arm those asks reached tddux-green first, Sonnet 6 of 6
+and Opus 6 of 6); the release is 0.2.0. This overrides Claude's recommendation above; the flip rule above is moot.
+
+SPLIT-01 is marked complete on Claude's reading that the ruling accepts the two-variant comparison: Lars rests it on
+"no measurable difference" between the measured variants, and folding removes tddux-tpp, so the unrun
+tpp-consult-only variant (a setting on tddux-tpp) has nothing left to decide. Core Value: "`tddux-tpp` picks the
+transformation" now reads "`tddux-green` picks the transformation" in PROJECT.md and CLAUDE.md; nothing else in it
+named the skill.
