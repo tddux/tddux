@@ -1,0 +1,124 @@
+# Requirements: tddux -- v0.1.2 (tddux-green skill)
+
+**Defined:** 2026-12-13. Confirmed by Lars 2026-12-13, verbatim: "1-5: OK" -- on Claude's recommendations, which
+were: (1) approve these requirements; (2) approve the unmetered spike preparation now, with the metered spend decided
+once the exact run count and cost are shown; (3) the book-backed skip budget in PREP-02; (4) a TPP-naming request goes
+straight to `tddux-tpp` (A1), confirmed by the spike; (5) the green owner loads `tddux-tpp` whole (GRN-02). On (6), the
+Core Value, Lars 2026-12-13: "Consult the oracle on other sources looking for guidance on something like the TPP
+transformations/steps" (results in `.planning/research/ORACLE-tpp-like-*.md`).
+**Core Value:** `tddux-tpp` makes the failing test pass during red-green-refactor TDD: it applies the next code
+transformation by TPP priority order and runs the tests. This milestone widens the green step beyond TPP; whether the
+Core Value is reworded is Lars's call (SUMMARY Q5).
+
+Sources: `.planning/research/SUMMARY.md` (options, phases, open questions Q1-Q7), the seven `ORACLE-*.md` answers
+(highest authority, Lars 2026-12-13), FEATURES.md (GD, GK, ST, PR ids in brackets), PITFALLS.md, STACK.md, and the
+field triage `.planning/research/lz-tdd-field-triage-2026-11-24.md` (theme D). Lars 2026-12-13: "Setting
+user-invocable: false on tddux-tpp and making the release 0.2.0 would be acceptable if that's a recommended direction".
+
+## v0.1.2 Requirements
+
+### Split decision (SPLIT)
+
+- [ ] **SPLIT-01**: A trigger-split spike compares at least three packaged variants -- "Separate, green consults TPP"
+  (A1 descriptions), "Separate, TPP consult-only" (`user-invocable: false`) and "Full fold (rename)" -- on a green-ask
+  case set (generic make-pass, TPP-named, each green kind, scaffolded twins), skill-fired on Opus 5.5 and Sonnet 5.5.
+  The metered run waits for Lars's spend approval; the unmetered preparation does not [Q1, Q6]
+- [ ] **SPLIT-02**: The split decision is recorded with its evidence, the flip rule, the command decision (keep
+  `/tddux:tddux-tpp` or `user-invocable: false`) and the release label it implies (0.1.2 or 0.2.0) [Q1, Q3, Q7]
+- [ ] **SPLIT-03**: The four step-skill descriptions fit the 1,536-character cap with `tddux-green` named in the
+  sibling exclusions, and `tddux-tpp`'s generic "minimal change makes a failing test pass" claim moves to the green
+  owner (PITFALLS 4)
+
+### Routing gate first (GATE)
+
+- [ ] **GATE-01**: The ask-class registry fails on an unregistered ask class in routing text (IR-13 reverse check),
+  and a token-collision check fails when two skills claim the same trigger token
+- [ ] **GATE-02**: `skillNames`, `doingSkills` and the hygiene scan trees are checked against the folders under
+  `plugins/tddux/skills/`, so a new skill tree cannot sit outside the ASCII, email-allowlist and no-verbatim scans
+- [ ] **GATE-03**: The one-forward-hand-off table becomes a set of allowed edges, including hand-backs (impasse,
+  preparation, superseded expectation) and the green-to-TPP consult, and the gate reads the hand-back phrase
+- [ ] **GATE-04**: Every new gate rule has evasion fixtures and scores mutation 100 in CI
+
+### Green owner and routing (GRN)
+
+- [ ] **GRN-01**: The skill chosen by SPLIT-02 owns branch (b) of every router copy, the seam, the corpus and the
+  hand-off tables; `tddux-red`'s loop hands each RED to it
+- [ ] **GRN-02**: The green owner applies a generalization through TPP's measured procedure (by Skill load under the
+  separate variants); `tddux-tpp`'s body outside its routing lines stays byte-identical to 0.1.1, checked [Q4]
+- [ ] **GRN-03**: One-way flags stop every loop: no green/TPP ping-pong ("handed over by tddux-green"), one
+  preparation per test, one expectation hand-back per test; a state table of red, green, tpp and refactor is checked
+  for an endless path (PITFALLS 5)
+- [ ] **GRN-04**: A non-TPP green writes `GREEN: <kind or move> -- <test> passes; <n> tests green`; a TPP green keeps
+  its numbered line; both forms live in one shared reference [GD-10]
+
+### Green-done checks (DONE)
+
+- [ ] **DONE-01**: An always-run done step, from one shared plugin reference, checks: all tests pass for real, counted
+  from the runner's own summary [GD-1]; no test weakened, skipped, commented out or deleted [GD-3]; no fake left at
+  the goal's end and no input-memorizing table [GD-4]; no behaviour beyond the test [GD-5]; no refactoring in the green
+  [GD-6]
+- [ ] **DONE-02**: A green that would change an earlier test's expected value hands back to the red step, which may
+  update it only against a named request sentence that supersedes the old behaviour; green never edits it [GD-7]
+- [ ] **DONE-03**: Every step skill's test runs keep the runner's summary lines and first failure line whole in the
+  tool result: no `head`, `tail` or other filter that cuts them (from Lars's user-scope test-first rule)
+- [ ] **DONE-04**: The run scope is chosen by cost: every spec that imports a changed module, then the fast suite when
+  cheap [GD-2]
+- [ ] **DONE-05**: The project's own type check, lint and formatter run on changed production files only, then the
+  tests again; a suppression comment or cast added by the green fails the check [GD-8]
+
+### Preparatory route (PREP)
+
+- [ ] **PREP-01**: Before the green, the owner asks whether the code is open to the change; if not, it hands back for a
+  preparatory refactoring: the new test is set aside with the runner's skip, the refactoring runs on a green bar, the
+  test returns [PR-1, PR-2]
+- [ ] **PREP-02**: Skip budget: one set-aside test per cycle across the impasse and preparatory routes, restored right
+  after the child test or the preparation; undoing the change is preferred over a second skip (book-backed default,
+  ORACLE-tdd-by-example sec. 7; Lars confirms) [Q2]
+- [ ] **PREP-03**: `tddux-refactor` gains a preparatory entry that runs with the new test skipped; a `PIN:` after a
+  preparation is a stop that undoes it and names the refactoring and the test (PITFALLS 6)
+- [ ] **PREP-04**: A collaborator or seam is introduced through the preparatory route, never inside the green, using a
+  framework-neutral order of preference: the real thing; the framework's injection point; a parameter or factory with
+  default dependencies; interception at a protocol boundary; runner globals; refactor to a seam; a module mock last
+  (from Lars's user-scope seams reference) [GK-5]
+
+### Green kinds and strategy (KIND)
+
+- [ ] **KIND-01**: Strategy by confidence: Obvious Implementation when the code is known and quick, else Fake It,
+  else Triangulate; an unexpected red under Obvious Implementation drops to Fake It; TPP ranks generalizations only
+  [ST-1, ST-2]
+- [ ] **KIND-02**: One reference leaf per kind, each in own words and oracle-reviewed, with its move name for the
+  GREEN line: error paths [GK-1], condition edits [GK-2], reuse [GK-3], mechanism or timing [GK-6], data or config
+  [GK-8], whole first green [GK-9], bounded I/O loop [GK-10], no green to choose -> PIN [GK-12], two moves [GK-13],
+  fix one wrong detail in place [GK-14], outside ruling versus pinned tests [GK-16]
+- [ ] **KIND-03**: The whole first green (GK-9) is an exception to the impasse hand-back, and a fix in place (GK-14)
+  counts as the retry
+
+### Evals and docs (EVAL, DOC)
+
+- [ ] **EVAL-01**: Doing, apply and routing suites per green kind on Opus 5.5 and Sonnet 5.5 (slim harness for
+  test-running cases), with substance-only headlines
+- [ ] **EVAL-02**: Graders catch a test weakened through Bash or a `.skip`, compare the reported count with a re-run
+  after each session, and include a hidden-input case for memorized fakes
+- [ ] **EVAL-03**: `doing-tddux-tpp` and `apply-tddux-tpp` re-run at or above their 0.1.1 numbers; their generic
+  make-pass prompts move to the green owner's suite or are reworded to TPP vocabulary
+- [ ] **DOC-01**: README, CHANGELOG, coach pointers and manifests describe the green owner; a list (not edits) of
+  Lars's user-scope files that name `tddux:tddux-tpp` for the green step goes to Lars
+
+## Future Requirements
+
+- GD-9 fixture search when a green tightens a parser or validator
+- GK-11 tie-breaks and ST-4 Shameless Green judgment
+- GK-4 moving tested code; GK-15 over-generation across a case table
+- GK-7 change of representation through parallels; GK-17 port route
+
+## Out of Scope
+
+- Peers by green kind (one skill per kind): the kind is known only after reading the code, which breaks single-axis
+  routing (FEATURES option D)
+- Extend TPP in place (no new skill): rejected on design (FEATURES option E)
+- A TPP rung for every field green, or forcing a TPP label on every green (anti-features)
+- Seams or tidying on a red bar; Obvious Implementation as the default; author names or citations in shipped text
+
+## Traceability
+
+Filled by the roadmapper.
