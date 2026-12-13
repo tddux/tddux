@@ -2,7 +2,7 @@
 // graders and numbers only, never a path. Repository-only; nothing here ships with the plugin.
 import { existsSync, readdirSync } from 'node:fs';
 import { basename, relative, sep } from 'node:path';
-import { readRecordedGraders, recordedCaseTree } from './grade.ts';
+import { readRecordedGraders, recordedCaseVersion } from './grade.ts';
 import { readJson } from './guards.ts';
 import { recheckRuns, resultPath, resultSchema, runResultPattern, type GraderVerdict, type PlannedRun, type RecordedCell } from './run-set.ts';
 
@@ -418,7 +418,7 @@ export interface RecordedRun {
 }
 
 // One cell's numbers must all come from one set of cases, or they compare different tests. A cases tree covers every
-// suite, so when an arm's results record several, each case's own files decide.
+// suite, so when an arm's results record several, each case's own files and its suite's suite.json decide.
 export function assertOneCaseVersion(recorded: readonly RecordedRun[]): void {
   unique(recorded.map(({ run }) => run.arm)).forEach((arm) => {
     const armRows = recorded.filter(({ run }) => run.arm === arm);
@@ -429,7 +429,7 @@ export function assertOneCaseVersion(recorded: readonly RecordedRun[]): void {
 
     const caseName = ({ run }: RecordedRun): string => `${run.recorded.suite}/${run.recorded.case}`;
     const caseVersion = (row: RecordedRun): string =>
-      row.casesTree === null ? 'working tree' : recordedCaseTree(row.run.caseInfo.dir, caseName(row), row.casesTree);
+      row.casesTree === null ? 'working tree' : recordedCaseVersion(row.run.caseInfo.dir, caseName(row), row.casesTree);
     const mixed = unique(armRows.map(caseName))
       .map((name) => ({ name, versions: unique(armRows.filter((row) => caseName(row) === name).map(caseVersion)) }))
       .find(({ versions }) => versions.length > 1);

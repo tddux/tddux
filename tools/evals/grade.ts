@@ -3,7 +3,7 @@
 // transcripts, and `crosscheck` grades every plugin-eval run from its copied trace to catch a gap between this model
 // and the CLI. Repository-only; nothing here ships with the plugin.
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import { basename } from 'node:path';
+import { basename, posix } from 'node:path';
 import { readFrontmatter } from './cases.ts';
 import { z } from 'zod';
 import { errorMessage, exactObject, jsonLines, parseValue, readJson } from './guards.ts';
@@ -136,15 +136,18 @@ function recordedRoot(caseDir: string, casesTree: string, what: string): { reado
   return { repo: String(found[1]), tree };
 }
 
-// The object id of a case folder as a recorded cases tree holds it, so two trees can be compared one case at a time.
-export function recordedCaseTree(caseDir: string, recorded: string, casesTree: string): string {
+// A case's version as a recorded cases tree holds it, so two trees can be compared one case at a time: the object ids
+// of the case folder and of its suite's suite.json, which sets the CLI's --ablation and --scaffold.
+export function recordedCaseVersion(caseDir: string, recorded: string, casesTree: string): string {
   const { repo, tree } = recordedRoot(caseDir, casesTree, 'the case');
 
   if (tree === 'none') {
     throw new Error(`${recorded} is not in the recorded cases tree ${casesTree}`);
   }
 
-  return git(repo, ['rev-parse', '--verify', `${tree}:${recorded}`]);
+  const objectId = (path: string): string => git(repo, ['rev-parse', '--verify', `${tree}:${path}`]);
+
+  return `${objectId(recorded)}:${objectId(`${posix.dirname(recorded)}/suite.json`)}`;
 }
 
 // A case's graders as the cases tree a result records holds them: stage.ts's casesTree, `<plain root tree>+<-apply

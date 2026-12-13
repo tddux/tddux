@@ -567,8 +567,9 @@ test('aggregate refuses stub results without allowStub', () => {
   assert.equal(aggregate(stubbed.setDir, stubbed.plan, { allowStub: true, record: [] }).rows.length, 1);
 });
 
-// A cases tree covers every suite, so a reworded case gives every later run a new tree; only the case's own files decide.
-test('aggregate refuses a case whose runs saw two versions of it, and accepts runs of an unchanged case under two cases trees', () => {
+// A cases tree covers every suite, so a reworded case gives every later run a new tree; only the case's own files and
+// its suite's suite.json, which sets the CLI's --ablation and --scaffold, decide.
+test('aggregate refuses a case whose runs saw two versions of it or of its suite.json, and accepts runs of an unchanged case under two cases trees', () => {
   const repo = `${root}/two-trees-repo`;
   const suiteDir = `${repo}/evals/tddux/trigger-x`;
   const writeCase = (caseName: string, prompt: string): void => {
@@ -582,10 +583,13 @@ test('aggregate refuses a case whose runs saw two versions of it, and accepts ru
   };
   writeCase('trigger-x-01', 'unchanged\n');
   writeCase('trigger-x-02', 'first wording\n');
+  writeFileSync(`${suiteDir}/suite.json`, '{ "backend": "plugin-eval", "ablation": "none" }\n');
   git(repo, ['init', '-q']);
   const before = treeNow();
   writeCase('trigger-x-02', 'second wording\n');
   const after = treeNow();
+  writeFileSync(`${suiteDir}/suite.json`, '{ "backend": "plugin-eval", "ablation": "with-without" }\n');
+  const ablated = treeNow();
   const spec = (caseName: string, casesTree: string): RunSpec => ({ model: sonnet, caseName, verdicts: [], casesTree, repo });
 
   const unchanged = runSet('two-trees-unchanged', [spec('trigger-x-01', before), spec('trigger-x-01', after), spec('trigger-x-02', after)]);
@@ -595,6 +599,12 @@ test('aggregate refuses a case whose runs saw two versions of it, and accepts ru
   assert.throws(
     () => aggregate(reworded.setDir, reworded.plan, { allowStub: false, record: [] }),
     /arm head case trigger-x\/trigger-x-02 has results from 2 versions of the case; rerun the stale runs/,
+  );
+
+  const suiteChanged = runSet('two-trees-suite-changed', [spec('trigger-x-01', after), spec('trigger-x-01', ablated)]);
+  assert.throws(
+    () => aggregate(suiteChanged.setDir, suiteChanged.plan, { allowStub: false, record: [] }),
+    /arm head case trigger-x\/trigger-x-01 has results from 2 versions of the case; rerun the stale runs/,
   );
 });
 
