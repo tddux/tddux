@@ -91,19 +91,20 @@ the right reason.
   When the test calls code that does not exist yet, it adds the smallest stand-in that
   throws a not-implemented error, so the test fails inside the code under test. It ends
   with one line, `RED: <test name> -- fails: <reason>`. Asked for a behavior rather than a
-  single test, it hands the red test to `tddux-green` and keeps the cycle going until every test
-  the goal needs passes. It changes an earlier test's expected value only when it can quote
-  the request sentence that replaces the old behavior; otherwise it stops, names both tests
-  and their expected values, and asks you which one holds. The cycle is not done while a
-  hard-coded result still stands: a constant that a further example of the behavior would
-  get wrong. A constant the request itself gives, such as a base case, does not count.
-  When `tddux-green` finds the code not open to the change a test needs, it sets that test
-  aside with the runner's own skip, has `tddux-refactor` make the named preparatory
-  refactoring on a green bar, and runs the test again right after. It sets at most one test
-  aside at a time, and each test once; with that budget spent it reverses its own edits for
-  the test instead of skipping it and makes them again after the preparation. A test that
-  passes right after a preparation stops the cycle with the preparation undone, since the
-  refactoring changed behavior or the test checks structure.
+  single test, it hands the red test to `tddux-green` and keeps the cycle going until every
+  test the goal needs passes. It changes an earlier test's expected value only when it can
+  quote the request sentence that replaces the old behavior; otherwise it stops, names both
+  tests and their expected values, and asks you which one holds. The cycle is not done
+  while a hard-coded result still stands: a constant that a further example of the
+  behavior would get wrong. A constant the request itself gives, such as a base case, does
+  not count. When `tddux-green` finds the code not open to the change a test needs,
+  `tddux-red` sets that test aside with the runner's own skip, has `tddux-refactor` make
+  the named preparatory refactoring on a green bar, and runs the test again right after.
+  `tddux-red` sets at most one test aside at a time, and each test once; with that budget
+  spent it takes the test out by reversing its own edits instead of skipping it, and
+  writes it again after the preparation. A test that passes right after a preparation
+  stops the cycle with the preparation undone. These undos reverse edits by hand, never
+  through git; that is an instruction the skills follow, not a guard the plugin enforces.
 - **What it will not do:** edit production code itself beyond that stand-in (in the cycle,
   `tddux-green` makes the production change), or install a dependency to get a test run. A
   request that limits it to advice ("just suggest") gets the recommendation with no edits.
@@ -210,8 +211,8 @@ pattern-directed refactorings.
   `REFACTOR: <refactoring names> -- tests green`, or `REFACTOR: none -- <why>` when no
   refactoring earns its keep. In the cycle, `tddux-red` can also call it for a preparatory
   refactoring that opens the code to the next change: it applies only the refactoring
-  named, counts the test set aside as skipped rather than failing, and returns to
-  `tddux-red` for that test.
+  named and returns to `tddux-red` for that test. A test the runner reports as skipped
+  never counts as failing.
 - **What it will not do:** change behavior, edit a test to make it pass, commit unless
   asked, or install a dependency to get a test run. A refactoring that turns a test red is
   undone by reversing its own edits, never through git, and the step stops. It also stops

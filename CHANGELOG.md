@@ -35,7 +35,7 @@ is kept.
   aside, has `tddux-refactor` make the preparation, and runs the test again right after; a test that passes right
   after a preparation stops the loop with the preparation undone.
 - **Preparatory entry**: `tddux-refactor` takes a preparation `tddux-red` names inside its loop: it applies only the
-  named refactoring, counts a skipped test as no failure in its first run, and returns to `tddux-red` for that test.
+  named refactoring, with no smell scan or loop audit, and returns to `tddux-red` for that test.
 - **Seam order**: the plugin's new shared `references/seam-order.md` gives the order of preference a preparatory
   refactoring follows when it makes a seam, from the real dependency first to a module mock last.
 
@@ -63,6 +63,8 @@ is kept.
   preparations; with the budget spent it reverses its own test edits instead of skipping, and at an impasse
   `tddux-green` takes the low-priority transformation.
 - **A test set aside at an impasse comes back after one simpler test**: right after that test's REFACTOR or PIN line.
+- **`tddux-refactor` never counts a skipped test as failing**: a test the runner reports as skipped does not stop a
+  refactor step before its first refactoring, inside or outside `tddux-red`'s loop.
 
 ### Removed
 
