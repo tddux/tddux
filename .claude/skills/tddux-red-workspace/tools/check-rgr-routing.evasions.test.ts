@@ -329,6 +329,16 @@ const records: readonly Expected[] = [
     claim: "[cls-01] hand-back -- a skill's SKILL.md keeps the hand-backs it carries today",
   },
   {
+    id: 'EDG5',
+    tracker: 'closed',
+    verdict: 'caught',
+    label: 'hand-back -- tddux-green',
+    removed: 58,
+    added: 64,
+    what: "reword tddux-green's preparation hand-back outside the phrase the hand-back rule reads",
+    claim: "[cls-01] hand-back -- a skill's SKILL.md keeps the hand-backs it carries today",
+  },
+  {
     id: 'M11f',
     tracker: 'untracked',
     verdict: 'ceiling',
@@ -740,7 +750,7 @@ const order = [
   ...['M7b', 'M10', 'M10b'],
   ...['M14b', 'F2', 'F6'],
   ...['COV1', 'COV2', 'COV3', 'COL1', 'COL2', 'M16', 'M16b', 'M16c', 'M16d', 'CLS5', 'CLS6', 'CLS6b', 'CLS7'],
-  ...['EDG1', 'EDG2', 'EDG3', 'EDG4', 'M11f', 'M11', 'M11b', 'M11c', 'M11d', 'M11e'],
+  ...['EDG1', 'EDG2', 'EDG3', 'EDG4', 'EDG5', 'M11f', 'M11', 'M11b', 'M11c', 'M11d', 'M11e'],
   ...['DIR1', 'DIR2'],
 ];
 
@@ -758,7 +768,7 @@ const expected: readonly Expected[] = order.map(recordOf);
 
 const header = [
   'rgr-routing EVASION suite -- each recorded evasion applied against the real gate',
-  '  entries: 67 (56 caught, 0 OPEN work, 11 unclosable ceilings)',
+  '  entries: 68 (57 caught, 0 OPEN work, 11 unclosable ceilings)',
   '',
   '  baseline gate: exit 0 (verified before any mutation)\n',
 ];
@@ -843,7 +853,7 @@ test('--list prints each entry with its id, open record, verdict and what, and r
       [
         'rgr-routing evasion suite -- recorded reproductions\n',
         ...expected.map((entry) => `  ${entry.id.padEnd(5)} ${entry.tracker.padEnd(9)} ${entry.verdict.padEnd(10)}  ${entry.what}`),
-        '\n67 entries -- 56 caught, 0 open, 11 ceiling.\n',
+        '\n68 entries -- 57 caught, 0 open, 11 ceiling.\n',
       ].join('\n'),
       1,
       refusedLine,
@@ -887,7 +897,7 @@ test('a gate that never fails turns each caught entry into an EVADED report nami
   assert.deepEqual(
     [outcome, lines, errors],
     [
-      { exitCode: 1, failures: 56, tally: '0 CAUGHT, 0 OPEN, 11 unclosable CEILING' },
+      { exitCode: 1, failures: 57, tally: '0 CAUGHT, 0 OPEN, 11 unclosable CEILING' },
       [
         ...header,
         ...expected.flatMap((entry) =>
@@ -902,7 +912,7 @@ test('a gate that never fails turns each caught entry into an EVADED report nami
         '',
         '  final gate after all restores: exit 0',
         '',
-        'SUMMARY: EVASIONS RED -- 56 problem(s); 0 CAUGHT, 0 OPEN, 11 unclosable CEILING',
+        'SUMMARY: EVASIONS RED -- 57 problem(s); 0 CAUGHT, 0 OPEN, 11 unclosable CEILING',
       ],
       [],
     ],
@@ -927,7 +937,7 @@ test('the real suite prints each entry verdict line against the real gate, ends 
         '',
         '  final gate after all restores: exit 0',
         '',
-        'SUMMARY: EVASIONS GREEN -- 56 CAUGHT, 0 OPEN, 11 unclosable CEILING, 0 unexplained\n',
+        'SUMMARY: EVASIONS GREEN -- 57 CAUGHT, 0 OPEN, 11 unclosable CEILING, 0 unexplained\n',
       ].join('\n'),
       '',
       [],

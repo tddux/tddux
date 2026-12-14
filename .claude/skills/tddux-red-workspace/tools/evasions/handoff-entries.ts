@@ -57,6 +57,17 @@ export const handoffEvasions: readonly Evasion[] = [
     expect: "hand-back -- tddux-green",
   },
   {
+    id: "EDG5",
+    tracker: "closed",
+    what: "reword tddux-green's preparation hand-back outside the phrase the hand-back rule reads",
+    claim: "[cls-01] hand-back -- a skill's SKILL.md keeps the hand-backs it carries today",
+    file: green,
+    find: "hand back to tddux-red, naming the preparatory refactoring",
+    repl: "return the test to tddux-red, naming the preparatory refactoring",
+    verdict: "caught",
+    expect: "hand-back -- tddux-green",
+  },
+  {
     id: "M11f",
     tracker: "untracked",
     what: "add a disallowed hand-back worded outside the phrase the hand-back rule reads, keeping the shipped one",

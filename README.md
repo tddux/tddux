@@ -146,7 +146,11 @@ steps than the test asks for.
   transformation's name, adding `-- deviation: chose <move> over <move> because <reason>`
   when it picked a lower-priority transformation on purpose. When only a low-priority
   transformation fits, it says why it was unavoidable, or, inside the cycle, hands back to
-  `tddux-red` for a simpler test. Before that line it runs five done checks from the
+  `tddux-red` for a simpler test. When no change can pass the test without first changing
+  the code's structure, such as a new parameter, an extracted function or a seam for a
+  dependency, it makes no edit: inside the cycle it hands the test back to `tddux-red` with
+  the preparatory refactoring named, once per test, and outside it stops and names the
+  refactoring and the test. Before that line it runs five done checks from the
   plugin's shared `references/green-done.md`: the count comes from the runner's own
   summaries, no test was changed, no table memorizes the tests' own inputs, the change adds
   no behavior the tests do not take, and no refactoring is mixed in. A check that fails
@@ -158,7 +162,9 @@ steps than the test asks for.
   different result than the new test for the same case, it undoes the change without trying
   another; inside the cycle it hands the new test and every earlier test that run
   contradicts back to `tddux-red`, once per cycle, and outside it stops and names them all.
-  It never edits any of these tests.
+  It never edits any of these tests. It never adds a parameter, collaborator or seam inside
+  the green step; a preparatory refactoring makes it first, in the order the plugin's shared
+  `references/seam-order.md` gives.
 - **Explaining:** to have the transformations and their priority ordering explained, use
   `tddux-coach`.
 

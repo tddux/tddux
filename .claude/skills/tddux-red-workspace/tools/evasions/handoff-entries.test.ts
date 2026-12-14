@@ -14,7 +14,7 @@ test('the hand-off entries, in order, each well formed and editing a step skill 
         .filter((e) => ![e.file, ...('edits' in e ? (e.edits ?? []).map((edit) => edit.file) : [])].every((file) => [red, green, greenTransformations].includes(file)))
         .map((e) => e.id),
     ],
-    [['EDG1', 'EDG2', 'EDG3', 'EDG4', 'M11f', 'M11', 'M11b', 'M11c', 'M11d', 'M11e'], [], []],
+    [['EDG1', 'EDG2', 'EDG3', 'EDG4', 'EDG5', 'M11f', 'M11', 'M11b', 'M11c', 'M11d', 'M11e'], [], []],
   );
 });
 

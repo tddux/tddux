@@ -27,6 +27,13 @@ is kept.
   stops and names them all. `tddux-red` changes an earlier expected value only when it quotes the request sentence that
   replaces the old behavior; otherwise it stops, names the tests and their expected values, and asks which one holds.
   Tests handed back together that then reach an impasse are set aside together and come back together.
+- **Preparatory route**: when no change can pass the failing test without first changing the code's structure (an
+  extraction, a move, a new parameter, factory, injection point, collaborator or seam), `tddux-green` makes no edit.
+  Inside `tddux-red`'s loop it hands the test back to `tddux-red` naming the preparatory refactoring, once per test;
+  outside the loop it stops and names the refactoring and the test. The No refactoring done check names these edits,
+  so a seam or collaborator never enters a green.
+- **Seam order**: the plugin's new shared `references/seam-order.md` gives the order of preference a preparatory
+  refactoring follows when it makes a seam, from the real dependency first to a module mock last.
 
 ### Changed
 
