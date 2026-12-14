@@ -59,7 +59,8 @@ const explainBulletText = [
   '  which one fits the code, goes to the explaining skill.',
 ].join('\n');
 const pointerText = 'An ask to explain goes where the Explain-mode bullet above sends it.';
-const runOutputText = "Run the tests so the runner's summary lines and its first failure line reach you whole -- no `head`, `tail`, `grep` or other filter cuts them.";
+const runOutputText =
+  "Run the tests as one plain command -- no `head`, `tail`, `grep` or other filter, and never watch mode, which does not exit, so the runner's summary lines and first failure line reach you whole. When the tool output is still cut, run again with the runner's own quieter reporter, never a filter.";
 
 function doingText(skill: DoingSkill, lines: readonly string[] = skill.lines): string {
   return [
@@ -193,7 +194,8 @@ test('a doing skill with two doing sections gives one problem', () => {
   assert.deepEqual(problems, ['plugins/tddux/skills/tddux-red/SKILL.md: 2 ## Doing the step sections, expected one']);
 });
 
-const runOutputRule = "the runner's summary lines and its first failure line reach you whole -- no `head`, `tail`, `grep` or other filter cuts them";
+const runOutputRule =
+  "no `head`, `tail`, `grep` or other filter, and never watch mode, which does not exit, so the runner's summary lines and first failure line reach you whole. when the tool output is still cut, run again with the runner's own quieter reporter, never a filter";
 
 test('a doing section without the run-output rule gives one problem', () => {
   const problems = problemsWith([doingText(red).replace(` ${runOutputText}`, ''), procedureText]);
@@ -202,7 +204,8 @@ test('a doing section without the run-output rule gives one problem', () => {
 });
 
 test('the run-output rule wrapped across lines and in another case gives no problem', () => {
-  const wrapped = "The Runner's summary lines and its first failure line\n  reach you whole -- no `head`, `tail`, `grep` or other filter cuts them.";
+  const wrapped =
+    "No `head`, `tail`, `grep` or other filter, and never watch mode, which does not exit, so The Runner's summary lines\n  and first failure line reach you whole. When the tool output is still cut, run again with the runner's own quieter\n  reporter, never a filter.";
   const problems = problemsWith([doingText(red).replace(` ${runOutputText}`, `\n${wrapped}`), procedureText]);
 
   assert.deepEqual(problems, []);

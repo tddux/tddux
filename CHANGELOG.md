@@ -37,6 +37,7 @@ is kept.
   plugin's shared `references/green-done.md`, which `tddux-red` and `tddux-refactor` also point to.
 - **Test runs keep the runner's output whole**: `tddux-red`, `tddux-green` and `tddux-refactor` each run tests so that
   the runner's summary lines and first failure line reach them whole, with no `head`, `tail`, `grep` or other filter.
+  When the tool output is still cut, they run again with the runner's own quieter reporter.
 
 ### Removed
 

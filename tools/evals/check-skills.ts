@@ -59,9 +59,11 @@ const stancePhrases = [
 // uncommitted work. Matched like the stance phrases.
 const undoRule = 'never undo through git';
 
-// Each doing skill's Doing section keeps a test run's evidence whole, so a filter never hides a failing run; the same
-// clause in all three keeps the copies from drifting apart. Matched like the stance phrases, in the Doing section only.
-const runOutputRule = "the runner's summary lines and its first failure line reach you whole -- no `head`, `tail`, `grep` or other filter cuts them";
+// Each doing skill's Doing section keeps a test run's evidence whole, so a filter never hides a failing run, and reruns
+// with the runner's quieter reporter when the tool still cuts the output; the same clause in all three keeps the copies
+// from drifting apart. Matched like the stance phrases, in the Doing section only.
+const runOutputRule =
+  "no `head`, `tail`, `grep` or other filter, and never watch mode, which does not exit, so the runner's summary lines and first failure line reach you whole. when the tool output is still cut, run again with the runner's own quieter reporter, never a filter";
 
 type Kind = 'red' | 'green' | 'refactor';
 

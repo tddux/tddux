@@ -94,3 +94,10 @@ Docs on the passing suite: README's tddux-green bullet and CHANGELOG `### Added`
 
 R17 | leaf-read-text: tddux-green opens green-done.md with the Read tool in step 4, beside transformations.md, and nowhere else | red: fail 1 / Expected values to be strictly deep-equal: (step 4 held 0 green-done.md Reads) | green: the Read moves from step 8 to step 4; step 8 reads no file between the last run and the GREEN line; the GREEN paragraph says step 4 opens green-done.md | refactor: the GREEN paragraph names green-done.md instead of "that reference", which read as transformations.md
 R18 | leaf-read-text: tddux-green keeps the read sentence (green-done.md Read) ending ", and drop a candidate its done checks 2 to 5 would fail" exactly once (extends the existing row) | red: fail 1 / Expected values to be strictly equal: | green: step 4 drops a candidate its done checks 2 to 5 would fail | refactor: none
+
+### Run sentence (F13)
+
+R19 | check-skills: a doing section whose report lines pass their graders gives no problems (with the fixture's run sentence, its wrapped form and the expected rule moved to the new wording; 62 fixture tests red, one cause) | red: fail 62 / Expected values to be strictly deep-equal: (the fixture lacks the old rule) | green: `runOutputRule` in check-skills.ts now requires "no `head`, `tail`, `grep` or other filter, and never watch mode, which does not exit, so the runner's summary lines and first failure line reach you whole. When the tool output is still cut, run again with the runner's own quieter reporter, never a filter" (the old phrase's facts plus watch mode and the rerun) | refactor: none
+R20 | check-skills: the shipped step skills keep the runner's summary lines and first failure line whole | red: fail 1 / Expected values to be strictly deep-equal: (red after R19's green, as the shipped text still held the old sentence) | green: the run sentence in tddux-red, tddux-green and tddux-refactor ends at "reach you whole." and adds the quieter-reporter rerun | refactor: none
+
+Docs on the passing suite: CHANGELOG's run-output bullet names the quieter-reporter rerun.

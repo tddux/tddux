@@ -66,10 +66,11 @@ changes how the test reads, not what it checks, and the only tests this step add
 characterization tests step 5 writes for an untested target. Do not commit unless asked.
 
 Run the tests with the project's own test command, found in the package scripts or the runner config,
-as one plain command -- no pipe, no redirect, no chained `cd`, and never watch mode, which does not
-exit -- so the runner's summary lines and its first failure line reach you whole -- no `head`, `tail`,
-`grep` or other filter cuts them. Run them before the first refactoring and
-confirm every test passes, then again after each refactoring. When a refactoring turns a test red,
+as one plain command -- no pipe, no redirect, no chained `cd`, no `head`, `tail`, `grep` or other
+filter, and never watch mode, which does not exit, so the runner's summary lines and first failure line
+reach you whole. When the tool output is still cut, run again with the runner's own quieter reporter,
+never a filter. Run them before the first refactoring and confirm every test passes, then again after
+each refactoring. When a refactoring turns a test red,
 undo that refactoring by reversing your own edits and stop; never undo through git (`checkout`,
 `restore`, `stash`, `reset`), which also discards the developer's uncommitted work. Never install a
 dependency to get a run; that changes the project beyond the refactor step. With no shell tool,
