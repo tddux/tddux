@@ -70,6 +70,15 @@ test('a registry with a token inside another fails the registry row with the fin
   assert.equal(rowOf(rendered, 'registry tokens'), '  [FAIL] [cls-05] token collision -- registry tokens -- decide and shape: "how to structure" sits inside "decide how to structure this"');
 });
 
+test('a row with two findings lists both, separated by a semicolon', () => {
+  const rendered = askClassCollisions(realGateContext(), [...askClasses, askClass('decide', 'decide how to structure this', 'ask how to structure it')]).map(formatLine);
+
+  assert.equal(
+    rowOf(rendered, 'registry tokens'),
+    '  [FAIL] [cls-05] token collision -- registry tokens -- decide and shape: "how to structure" sits inside "decide how to structure this"; decide and shape: "how to structure" sits inside "ask how to structure it"',
+  );
+});
+
 test('a shape token inside a seam sentence other classes cover fails the seam row with the finding', () => {
   const context = editSurface(realGateContext(), 'beck-seam', /clean up this function, /, 'clean up this function, decide how to structure this module, ');
 

@@ -8,6 +8,7 @@ import { type GateContext, surfaceSentences } from "./context.ts";
 
 // The finding when the shorter token sits inside the longer one, ids sorted so the registry order cannot change it.
 function tokenPair(first: AskClass, a: string, second: AskClass, b: string): string[] {
+  // Stryker disable next-line EqualityOperator: tokens of equal length sit inside each other only when equal, and then either order gives the same finding
   const [inner, outer] = a.length <= b.length ? [a, b] : [b, a];
 
   return outer.includes(inner) ? [`${[first.id, second.id].toSorted().join(" and ")}: "${inner}" sits inside "${outer}"`] : [];
