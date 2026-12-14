@@ -75,7 +75,7 @@ export function forwardHandoffs(context: GateContext): ReportLine[] {
       const expected = targetsOf(skill, "forward");
       const floor = handoffFloor[skill];
       const found = forwardHandoffsIn(textOf(context, skillFile(skill)));
-      const wrong = found.filter((slug) => !expected.some((target) => target === slug));
+      const wrong = found.filter((slug) => !expected.includes(slug));
 
       return row(wrong.length === 0 && found.length >= floor, `[cls-01] forward handoff -- ${skill}`, handoffDetail(found, wrong, expected.join(", "), floor));
     }),
@@ -83,10 +83,35 @@ export function forwardHandoffs(context: GateContext): ReportLine[] {
   ];
 }
 
+function handBackDetail(found: readonly string[], wrong: readonly string[], allowed: readonly string[], floor: number): string {
+  if (found.length < floor) {
+    return `${String(found.length)} hand-back(s) found; floor ${String(floor)}`;
+  }
+
+  if (found.length === 0) {
+    return "no hand-back carried today (floor 0), so nothing to hold";
+  }
+
+  const detail = `hands back to [${found.join(", ")}]`;
+
+  if (wrong.length === 0) {
+    return detail;
+  }
+
+  return allowed.length === 0 ? `${detail}; allowed none` : `${detail}; allowed only [${allowed.join(", ")}]`;
+}
+
 export function handBacks(context: GateContext): ReportLine[] {
   return [
     text("[cls-01] hand-back -- each skill hands back only along an allowed hand-back edge"),
-    ...skillNames.map((skill) => row(true, `[cls-01] hand-back -- ${skill}`, `hands back to [${handBacksIn(textOf(context, skillFile(skill))).join(", ")}]`)),
+    ...skillNames.map((skill) => {
+      const allowed = targetsOf(skill, "handback");
+      const found = handBacksIn(textOf(context, skillFile(skill)));
+      const wrong = found.filter((slug) => !allowed.includes(slug));
+      const floor = handbackFloor[skill];
+
+      return row(wrong.length === 0 && found.length >= floor, `[cls-01] hand-back -- ${skill}`, handBackDetail(found, wrong, allowed, floor));
+    }),
     text(""),
   ];
 }
