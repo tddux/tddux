@@ -21,10 +21,12 @@ is kept.
   summaries, no test was changed, no table memorizes the tests' own inputs, no behavior goes beyond what the tests
   take, and no refactoring is mixed into the green. The first check that fails stops the step: it undoes the change,
   tries no other candidate, writes no GREEN line and names the check.
-- **Expectation hand-back**: when the change that passes the new test turns an earlier test red because the two
-  tests expect different results for the same case, `tddux-green` undoes it and, inside `tddux-red`'s loop, hands both
-  tests back to `tddux-red`, once per test; outside the loop it stops and names both. `tddux-red` changes the earlier
-  expected value only when it quotes the request sentence that replaces the old behavior, and stops otherwise.
+- **Expectation hand-back**: when the change that passes the new test turns earlier tests red because they expect
+  different results than the new test for the same case, `tddux-green` undoes it and, inside `tddux-red`'s loop, hands
+  the new test and every earlier test that run contradicts back to `tddux-red`, once per cycle; outside the loop it
+  stops and names them all. `tddux-red` changes an earlier expected value only when it quotes the request sentence that
+  replaces the old behavior; otherwise it stops, names the tests and their expected values, and asks which one holds.
+  Tests handed back together that then reach an impasse are set aside together and come back together.
 
 ### Changed
 
@@ -43,8 +45,9 @@ is kept.
   the runner's summary lines and first failure line reach them whole, with no `head`, `tail`, `grep` or other filter.
   When the tool output is still cut, they run again with the runner's own quieter reporter.
 - **`tddux-red`'s loop ends only without a hard-coded result**: the loop does not reach its goal while a hard-coded
-  result (a constant that does not look at the input) still stands; it writes a further example that drives the
-  result out.
+  result still stands: a constant that a further example of the requested behavior would get wrong. A constant the
+  request itself gives, such as a base case, does not count. The test list keeps its order; before the goal is
+  reported met, a further example drives out any hard-coded result still standing.
 
 ### Removed
 

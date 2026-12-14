@@ -93,8 +93,10 @@ the right reason.
   with one line, `RED: <test name> -- fails: <reason>`. Asked for a behavior rather than a
   single test, it hands the red test to `tddux-green` and keeps the cycle going until every test
   the goal needs passes. It changes an earlier test's expected value only when it can quote
-  the request sentence that replaces the old behavior, and otherwise stops; the cycle is not
-  done while a hard-coded result (a constant that does not look at the input) still stands.
+  the request sentence that replaces the old behavior; otherwise it stops, names both tests
+  and their expected values, and asks you which one holds. The cycle is not done while a
+  hard-coded result still stands: a constant that a further example of the behavior would
+  get wrong. A constant the request itself gives, such as a base case, does not count.
 - **What it will not do:** edit production code itself beyond that stand-in (in the cycle,
   `tddux-green` makes the production change), or install a dependency to get a test run. A
   request that limits it to advice ("just suggest") gets the recommendation with no edits.
@@ -152,10 +154,11 @@ steps than the test asks for.
   and names the check.
 - **What it will not do:** edit the failing test, which is the specification, or install
   a dependency to get a test run. When its change turns another test red and the next
-  candidate does not fix that, it undoes the change and stops. When the other test expects a
+  candidate does not fix that, it undoes the change and stops. When other tests expect a
   different result than the new test for the same case, it undoes the change without trying
-  another; inside the cycle it hands both tests back to `tddux-red`, once per test, and
-  outside it stops and names both. It never edits either test.
+  another; inside the cycle it hands the new test and every earlier test that run
+  contradicts back to `tddux-red`, once per cycle, and outside it stops and names them all.
+  It never edits any of these tests.
 - **Explaining:** to have the transformations and their priority ordering explained, use
   `tddux-coach`.
 
