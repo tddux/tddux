@@ -5,7 +5,7 @@ milestone_name: tddux-green skill (Phases 29-37, with 31.1)
 current_phase: 31
 current_phase_name: Fold rename
 status: executing
-stopped_at: Phase 31 wave 3 merged (31-04 parity, 31-05 description); D-09 reviews done; next is the CI mutation round, then wave 4 (31-06, checkpoint for Lars)
+stopped_at: Phase 31 plan 31-06 at its blocking checkpoint (EVAL-03 option and spend, Lars); run set and FINDINGS committed (d3f18636, 4083d1b0, 8b78a06d); CI mutation round on 645dc7d7 running; Phase 31.1 may start
 last_updated: "2026-12-14T10:40:00.000Z"
 last_activity: 2026-12-14
 last_activity_desc: "Phase 30 complete; Phase 31 context, research, patterns and 6 plans committed"
