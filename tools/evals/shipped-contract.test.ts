@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 
@@ -127,6 +127,11 @@ test('exactly one file under plugins/tddux holds the GREEN line template', () =>
   const holders = shippedMarkdown.filter((file) => readFileSync(join(repo, file), 'utf8').includes('GREEN: <move> --'));
 
   assert.deepEqual(holders, [greenReference]);
+});
+
+muirTestEach(['tddux-red', 'tddux-green', 'tddux-refactor'])('the step skill %s names the GREEN line reference, and the reference exists', (skill) => {
+  assert.ok(folded(join('plugins', 'tddux', 'skills', skill, 'SKILL.md')).includes('${CLAUDE_PLUGIN_ROOT}/references/green-done.md'));
+  assert.ok(existsSync(join(repo, greenReference)));
 });
 
 test('the version lives in plugin.json only', () => {
