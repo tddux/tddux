@@ -89,14 +89,14 @@ passes before any change (a false green, which the tddux-red skill owns); when a
 before is now failing after an unrelated change (a regression to diagnose, never to pass with a
 special case for its input); when a test other than the new one fails before the change (the
 paragraph above says what the stop sentence names); when two candidates in turn failed, or an undo
-left a test red (the undo paragraph says what to name); when a rewind needs earlier code that is no
-longer in this conversation (step 8); or when code that does not compile is already in view. A stopped step ends with one sentence naming why it stopped and what is needed, and no
+left a test red (the undo paragraph says what to name); or when code that does not compile is already
+in view. A stopped step ends with one sentence naming why it stopped and what is needed, and no
 report line of its own. Inside tddux-red's loop that sentence also names the part of the goal still
 missing and any skip the loop added that is still in place.
 
 End every completed step that changed code with one GREEN line in the form
 `${CLAUDE_PLUGIN_ROOT}/references/green-done.md` defines, naming the transformation from
-references/transformations.md (the list step 4 reads); step 9 opens that reference before you write
+references/transformations.md (the list step 4 reads); step 8 opens that reference before you write
 the line. Add its deviation clause only when the change is not the transformation TPP prefers: a
 language overlay moved the pick (step 6), or only a low-priority transformation passes and the
 impasse route takes it (step 7(b)). When the change replaces the not-implemented stand-in tddux-red
@@ -205,8 +205,7 @@ skill in this loop owns it; say so plainly and answer directly.
    canonical list. The same holds in any language without reliable tail-call optimization, such as
    Java, Python, C# and Go. State this whenever it changes the pick, and end the GREEN line with the
    deviation clause for it.
-7. Impasse check. Inside tddux-red's loop, check step 8's rewind first: when it applies, rewind
-   and take neither (a) nor (b) below. If the only transformation that passes is low-priority
+7. Impasse check. If the only transformation that passes is low-priority
    (`(expression -> function)` or `(case)`, the two that add new structure rather than grow
    existing code): (a) inside tddux-red's loop, hand back to tddux-red, which sets the hard test aside
    (skipped, and kept on the test list) and poses a simpler test that a higher-priority
@@ -217,22 +216,7 @@ skill in this loop owns it; say so plainly and answer directly.
    opened a higher-priority path, name it in a sentence before the GREEN line, for the refactor step
    that follows on the green bar. You never edit the test or refactor on a red bar here. Word Wrap is
    the classic illustration of this impasse.
-8. Rewind. Inside tddux-red's loop, when the only transformation that passes this test is
-   low-priority, as step 7 names them, and an earlier test in this loop was passed by a
-   low-priority transformation -- its GREEN line names `expression -> function` or `case` as its
-   move, or carries the deviation clause of step 7(b) -- the code is growing toward a poor result
-   from that earlier choice. Rewind to the earliest such test, unless tddux-red has said that test
-   was already rewound once; then step 7's (a) or (b) applies instead. Edit the production code
-   back to what it was when that earlier test was red, from the code as it stands in this
-   conversation, and never through git (`checkout`, `restore`, `stash`, `reset`), which also
-   discards the developer's uncommitted work. When that earlier code is no longer in this
-   conversation, change nothing and stop, naming the test you would rewind to. The rewind never
-   edits, deletes, skips or weakens a test. Then hand back to tddux-red, naming the earlier test
-   and saying it is now rewound once: tddux-red sets the later tests aside and hands the earlier
-   test over again, and you pass it with a higher-priority transformation. Outside tddux-red's
-   loop there is no earlier test to go back to, and step 7 applies as written. The rewind writes
-   no GREEN line of its own.
-9. Apply the change and run the tests as "Doing the step" says. Then open
+8. Apply the change and run the tests as "Doing the step" says. Then open
    `${CLAUDE_PLUGIN_ROOT}/references/green-done.md` with the Read tool once in each reply, before you
    write the first GREEN line, and end with the GREEN line in its form, adding the deviation clause
    only in the two cases steps 6 and 7(b) name.

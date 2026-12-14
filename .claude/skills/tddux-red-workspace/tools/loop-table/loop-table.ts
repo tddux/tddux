@@ -3,14 +3,13 @@
 //
 // A route back into red or green is entered only through an edge with a once flag, which a test passes at most once.
 // Routes the skills do not take yet are in the table as the contract their text follows, and a new edge back into red
-// or green must carry a once flag. The model follows one test: the tests the loop adds or runs again (a simpler test
-// after an impasse, the later tests after a rewind) are outside it, bounded by the goal's test list. A rewind is seen
-// from the test whose code goes back, so its once flag is the one-rewind-per-test bound.
+// or green must carry a once flag. The model follows one test: the tests the loop adds (a simpler test after an
+// impasse) are outside it, bounded by the goal's test list.
 
-export const steps = ['red', 'green', 'refactor', 'impasse-set-aside', 'preparation', 'expectation-hand-back', 'rewind', 'done', 'stopped'] as const;
+export const steps = ['red', 'green', 'refactor', 'impasse-set-aside', 'preparation', 'expectation-hand-back', 'done', 'stopped'] as const;
 export type Step = (typeof steps)[number];
 
-export const routes = ['preparation', 'expectation', 'impasse', 'rewind'] as const;
+export const routes = ['preparation', 'expectation', 'impasse'] as const;
 export type Route = (typeof routes)[number];
 
 export const terminalSteps = ['done', 'stopped'] as const satisfies readonly Step[];
@@ -56,12 +55,6 @@ export const loopTable: LoopTable = {
     { from: 'expectation-hand-back', to: 'red' },
     // No sentence of the request supersedes the old behaviour.
     { from: 'expectation-hand-back', to: 'stopped' },
-    // Rewind: the production code goes back to this test's red.
-    { from: 'green', to: 'rewind', once: 'rewind' },
-    // The later tests are set aside and this test fails again, to be passed again.
-    { from: 'rewind', to: 'red' },
-    // The earlier code is not in the conversation.
-    { from: 'rewind', to: 'stopped' },
     // The REFACTOR line.
     { from: 'refactor', to: 'done' },
     // A refactoring turned a test red, or the after-GREEN undo ran.

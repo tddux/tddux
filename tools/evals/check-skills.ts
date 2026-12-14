@@ -355,7 +355,7 @@ function checkDoingSkill(repo: string, spec: DoingSkill, graders: ReadonlyMap<st
 
   const folded = text.replace(/\s+/g, ' ').toLowerCase();
 
-  if (/\b(undo|undoing|undone|revert|roll back|rewind|rewinds|rewinding|rewound)\b/.test(folded) && !folded.includes(undoRule)) {
+  if (/\b(undo|undoing|undone|revert|roll back)\b/.test(folded) && !folded.includes(undoRule)) {
     problems.push(`${path}: says undo but not "${undoRule}"`);
   }
 

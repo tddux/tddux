@@ -44,7 +44,6 @@ test('every edge into red leaves a step that only a once edge enters', () => {
       ['impasse-set-aside', ['impasse']],
       ['preparation', ['preparation']],
       ['expectation-hand-back', ['expectation']],
-      ['rewind', ['rewind']],
     ],
   );
 });
@@ -53,10 +52,4 @@ test('impasse then preparation reaches done', () => {
   const path = ['green', 'impasse-set-aside', 'red', 'green', 'preparation', 'red', 'green', 'refactor', 'done'] as const;
 
   assert.deepEqual(walk(path), ['red', ...path]);
-});
-
-test('rewind then impasse reaches done, and stopped when the earlier code is missing', () => {
-  const path = ['green', 'rewind', 'red', 'green', 'impasse-set-aside', 'red', 'green', 'refactor', 'done'] as const;
-
-  assert.deepEqual([walk(path), walk(['green', 'rewind', 'stopped'])], [['red', ...path], ['red', 'green', 'rewind', 'stopped']]);
 });

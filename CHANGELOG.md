@@ -13,16 +13,6 @@ command, the routing text that names it and its description change, and the new 
 loads (see Changed). Saved prompts, instructions or settings that name `tddux-tpp` need `tddux-green` instead. No
 alias command is kept.
 
-### Added
-
-- **Rewind in the green step**: inside `tddux-red`'s loop, when only a low-priority transformation passes the test
-  and an earlier test of the loop was also passed by one, `tddux-green` edits the production code back to where
-  the earliest such test failed and hands it back to `tddux-red`, which sets the later tests aside with the test
-  runner's own skip and hands the earlier test over again, to be passed with a higher-priority transformation; the
-  skips then come off one at a time and each later test returns as a new failing test or a pin. Each test rewinds
-  at most once. The rewind edits code and never restores files through git, never changes a test, and stops when
-  the earlier code is no longer in the conversation.
-
 ### Changed
 
 - **`tddux-tpp` is now `tddux-green`** (`/tddux:tddux-green`): the skill that makes the one failing test pass, picking

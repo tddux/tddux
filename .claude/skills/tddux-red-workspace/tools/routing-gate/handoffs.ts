@@ -36,7 +36,7 @@ const targetsOf = (skill: SkillName, kind: EdgeKind): SkillName[] =>
 // deleting or rewording a handoff a skill has today turns the row red.
 const floors: Readonly<Record<EdgeKind, Readonly<Record<SkillName, number>>>> = {
   forward: { "tddux-red": 1, "tddux-green": 0, "tddux-refactor": 0 },
-  handback: { "tddux-red": 0, "tddux-green": 2, "tddux-refactor": 0 },
+  handback: { "tddux-red": 0, "tddux-green": 1, "tddux-refactor": 0 },
 };
 
 export const handoffFloor = floors.forward;

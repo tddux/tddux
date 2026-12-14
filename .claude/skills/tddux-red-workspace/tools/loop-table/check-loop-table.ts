@@ -14,7 +14,7 @@ export interface State {
   readonly counters: Counters;
 }
 
-export const start: State = { step: 'red', counters: { preparation: 0, expectation: 0, impasse: 0, rewind: 0 } };
+export const start: State = { step: 'red', counters: { preparation: 0, expectation: 0, impasse: 0 } };
 
 function enabledEdges(table: LoopTable, state: State): Edge[] {
   return table.edges.filter((edge) => edge.from === state.step && (edge.once === undefined || state.counters[edge.once] === 0));
@@ -32,7 +32,7 @@ function isTerminal(step: Step): boolean {
   return terminalSteps.some((terminal) => terminal === step);
 }
 
-// The step, followed by the routes already taken when there are any: `green[impasse,rewind]`.
+// The step, followed by the routes already taken when there are any: `green[impasse,expectation]`.
 function key(state: State): string {
   const taken = routes.filter((route) => state.counters[route] === 1);
 
