@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, readdirSync, readFileSync, rmSync, statSync } from 'node:fs';
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, test } from 'node:test';
@@ -20,6 +20,7 @@ import {
   setProblems,
   template,
   writeArmSuites,
+  writeGreenPair,
   type Arm,
   type GreenAsk,
 } from './green-asks.ts';
@@ -435,13 +436,27 @@ function files(dir: string): Record<string, string> {
 
 test('the generator writes the committed routing-tddux-green suites byte for byte', () => {
   const generated = `${root}/drift`;
-  writeArmSuites(generated, 'full-fold', greenAsks, greenSuite);
+  writeGreenPair(generated, greenAsks);
   const committed = join(import.meta.dirname, '..', '..', 'evals', 'tddux');
 
   assert.deepEqual(
     [greenSuite, `${greenSuite}-ws`].map((suite) => firstDifference(`${generated}/${suite}`, `${committed}/${suite}`)),
     ['', ''],
   );
+});
+
+test('a list with one set-check problem, or two, writes nothing and throws with each problem named', () => {
+  const nearMiss = greenAsks.find((ask) => ask.group === 'near-miss');
+  const oneProblem = `${root}/one-problem`;
+  const twoProblems = `${root}/two-problems`;
+
+  assert.throws(() => writeGreenPair(oneProblem, greenAsks.filter((ask) => ask !== nearMiss)), {
+    message: 'the green-ask list fails its set check: fewer than 4 near-miss asks',
+  });
+  assert.throws(() => writeGreenPair(twoProblems, greenAsks.filter((ask) => ask.group !== 'generic' && ask.group !== 'tpp-named')), {
+    message: 'the green-ask list fails its set check: fewer than 2 generic asks; fewer than 2 tpp-named asks',
+  });
+  assert.deepEqual([existsSync(oneProblem), existsSync(twoProblems)], [false, false]);
 });
 
 test('run as a script, the generator writes the committed pair under the eval repository and prints each case count', () => {

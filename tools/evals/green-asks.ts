@@ -407,17 +407,19 @@ export function writeArmSuites(root: string, arm: Arm, asks: readonly GreenAsk[]
   }
 }
 
-if (isMain(import.meta.main, import.meta.filename)) {
-  const root = `${evalRepo(process.env)}/evals/tddux`;
-  const problems = setProblems(greenAsks);
+// The green routing pair from the full-fold arm, written under root; a list that fails its set check writes nothing.
+export function writeGreenPair(root: string, asks: readonly GreenAsk[]): void {
+  const problems = setProblems(asks);
 
-  // Stryker disable next-line ConditionalExpression,EqualityOperator,BlockStatement: greenAsks is a constant the set-check test holds to no problems, so this guard never fires under test
   if (problems.length > 0) {
-    // Stryker disable next-line StringLiteral: unreachable for the same reason
     throw new Error(`the green-ask list fails its set check: ${problems.join('; ')}`);
   }
 
-  writeArmSuites(root, 'full-fold', greenAsks, greenSuite);
+  writeArmSuites(root, 'full-fold', asks, greenSuite);
+}
+
+if (isMain(import.meta.main, import.meta.filename)) {
+  writeGreenPair(`${evalRepo(process.env)}/evals/tddux`, greenAsks);
   console.log(`${greenSuite}: ${String(armCases('full-fold', greenAsks, false, greenSuite).length)} cases`);
   console.log(`${greenSuite}-ws: ${String(armCases('full-fold', greenAsks, true, greenSuite).length)} cases`);
 }
