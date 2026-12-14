@@ -8,9 +8,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 Renames the green-step skill. This is a breaking change: the `/tddux:tddux-tpp` command is removed, and
-`/tddux:tddux-green` replaces it. The skill does the same green step by the same procedure; only its name, its
-command and the routing text that names it change. Saved prompts, instructions or settings that name
-`tddux-tpp` need `tddux-green` instead. No alias command is kept.
+`/tddux:tddux-green` replaces it. The skill does the same green step by the same procedure. Its name, its
+command, the routing text that names it and its description change, and the new description changes when it
+loads (see Changed). Saved prompts, instructions or settings that name `tddux-tpp` need `tddux-green` instead. No
+alias command is kept.
 
 ### Added
 
@@ -27,6 +28,10 @@ command and the routing text that names it change. Saved prompts, instructions o
 - **`tddux-tpp` is now `tddux-green`** (`/tddux:tddux-green`): the skill that makes the one failing test pass, picking
   the transformation by the Transformation Priority Premise, under a name for the step it does. `tddux-red`,
   `tddux-refactor` and `tddux-coach` hand the green step to it.
+- **`tddux-green` loads on a plain make-it-pass request**: asking to make a failing test pass now loads it even
+  without TDD or Transformation Priority Premise wording; a general coding request with no failing test no longer
+  has its own exclusion line, and a test that broke after an unrelated change, or several failing tests at once,
+  is excluded as a regression to diagnose.
 - **The GREEN line names the move without a rank number**: `GREEN: <move> -- <test name> passes; <n> tests green`,
   where the move is the transformation's name as the list writes it. The deviation clause reads
   `-- deviation: chose <move> over <move> because <reason>` in plain words. The line is defined once, in the
