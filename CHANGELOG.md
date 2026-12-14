@@ -12,11 +12,25 @@ Renames the green-step skill. This is a breaking change: the `/tddux:tddux-tpp` 
 command and the routing text that names it change. Saved prompts, instructions or settings that name
 `tddux-tpp` need `tddux-green` instead. No alias command is kept.
 
+### Added
+
+- **Rewind in the green step**: inside `tddux-red`'s loop, when only a low-priority transformation passes the test
+  and an earlier test of the loop was also passed by one, `tddux-green` edits the production code back to where
+  the earliest such test failed and hands it back to `tddux-red`, which sets the later tests aside with the test
+  runner's own skip and hands the earlier test over again, to be passed with a higher-priority transformation; the
+  skips then come off one at a time and each later test returns as a new failing test or a pin. Each test rewinds
+  at most once. The rewind edits code and never restores files through git, never changes a test, and stops when
+  the earlier code is no longer in the conversation.
+
 ### Changed
 
 - **`tddux-tpp` is now `tddux-green`** (`/tddux:tddux-green`): the skill that makes the one failing test pass, picking
   the transformation by the Transformation Priority Premise, under a name for the step it does. `tddux-red`,
   `tddux-refactor` and `tddux-coach` hand the green step to it.
+- **The GREEN line names the move without a rank number**: `GREEN: <move> -- <test name> passes; <n> tests green`,
+  where the move is the transformation's name as the list writes it. The deviation clause reads
+  `-- deviation: chose <move> over <move> because <reason>` in plain words. The line is defined once, in the
+  plugin's shared `references/green-done.md`, which `tddux-red` and `tddux-refactor` also point to.
 
 ### Removed
 

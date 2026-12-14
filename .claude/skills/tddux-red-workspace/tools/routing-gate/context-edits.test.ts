@@ -93,7 +93,7 @@ test('editSurface on a skill SKILL.md changes what the hand-off rule reads', () 
       .filter((line) => line.includes('hand-back -- tddux-green'));
   const edited = editSurface(realGateContext(), 'green-step1', wordsPattern('hand back to tddux-red'), 'hand back to tddux-coach');
 
-  assert.deepEqual(tppHandBack(edited), ['  [FAIL] [cls-01] hand-back -- tddux-green -- hands back to [tddux-coach]; allowed only [tddux-red, tddux-refactor]']);
+  assert.deepEqual(tppHandBack(edited), ['  [FAIL] [cls-01] hand-back -- tddux-green -- hands back to [tddux-coach, tddux-red]; allowed only [tddux-red, tddux-refactor]']);
 });
 
 test('withoutWords removes each phrase on its own, so phrases apart in the text all go', () => {

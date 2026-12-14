@@ -138,10 +138,14 @@ steps than the test asks for.
   transformation by TPP that makes the test pass, applies it to the production code, and
   runs the new test and then the tests of every module the test and the change touch, with
   the project's own test command. It ends with one line,
-  `GREEN: <number> (<transformation>) -- <test name> passes; <n> tests green`, adding
-  `-- deviation: <reason>` when it picked a lower-priority transformation on purpose.
-  When only a low-priority transformation fits, it says why it was unavoidable, or,
-  inside the cycle, hands back to `tddux-red` for a simpler test.
+  `GREEN: <move> -- <test name> passes; <n> tests green`, where the move is the
+  transformation's name, adding `-- deviation: chose <move> over <move> because <reason>`
+  when it picked a lower-priority transformation on purpose. When only a low-priority
+  transformation fits, it says why it was unavoidable, or, inside the cycle, hands back to
+  `tddux-red` for a simpler test. Inside the cycle, when an earlier test was also passed by
+  a low-priority transformation, it edits the code back to where that earlier test failed and
+  passes it again with a higher-priority transformation, once per test, never through git
+  and without changing a test.
 - **What it will not do:** edit the failing test, which is the specification, or install
   a dependency to get a test run. When its change turns another test red and the next
   candidate does not fix that, it undoes the change and stops.
