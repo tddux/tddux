@@ -6,7 +6,7 @@ import { after, test } from 'node:test';
 
 import { aggregate } from './aggregate.ts';
 import { evalsRoots } from './cases.ts';
-import { renamedSkills } from './names.ts';
+import { oldName } from './names.ts';
 import { planRuns, readRunSet, writeResult, type GraderVerdict, type PlannedRun } from './run-set.ts';
 import { git } from './stage.ts';
 
@@ -19,7 +19,7 @@ const sha = '1'.repeat(40);
 
 // A tddux skill's name before the rename, read from the alias table so no test spells it.
 function oldSkill(current: string): string {
-  return String(Object.entries(renamedSkills).find(([, name]) => name === current)?.[0]);
+  return oldName(current);
 }
 
 function writePlannedResult(run: PlannedRun, casesTree: string, verdicts: readonly GraderVerdict[]): void {

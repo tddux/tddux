@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { muirTestEach } from '@muirjs/madrox-node-test';
 
 import { exceptions, lintNames } from './check-names.ts';
-import { currentName, oldName, renamedSkills } from './names.ts';
+import { currentName, oldName, renames } from './names.ts';
 
 const root = mkdtempSync(join(tmpdir(), 'evals-check-names-')).replaceAll('\\', '/');
 
@@ -276,8 +276,8 @@ test('own-files: the alias table in tools/evals/names.ts is not scanned; a sibli
   );
 });
 
-test('the alias table maps the three step skills and the coach to their tddux names', () => {
-  assert.deepEqual(renamedSkills, { 'lz-red': 'tddux-red', 'lz-tpp': 'tddux-tpp', 'lz-refactor': 'tddux-refactor', 'lz-tdd-coach': 'tddux-coach' });
+test('the rename list holds one generation, the lz to tddux map', () => {
+  assert.deepEqual(renames, [{ 'lz-red': 'tddux-red', 'lz-tpp': 'tddux-tpp', 'lz-refactor': 'tddux-refactor', 'lz-tdd-coach': 'tddux-coach' }]);
 });
 
 muirTestEach([
