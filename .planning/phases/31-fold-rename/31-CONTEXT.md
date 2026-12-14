@@ -85,6 +85,31 @@ ruling"); the command `/tddux:tddux-tpp` goes and the release is 0.2.0.
   phase's verification stays `human_needed` until the numbers are in. Both models run, Opus 5.5 and Sonnet 5.5
   (memory "eval model pin").
 
+### Amendments after research (Claude, 2026-12-14; 31-RESEARCH.md measured each)
+These replace the parts of D-02, D-05, D-06 and D-12 they name; where they differ, the amendment wins.
+- **D-17 (replaces D-02's table design):** `respell` makes one pass, so neither a chained nor a flat table round-trips
+  all three eras (lz, tddux-tpp, tddux-green). `names.ts` takes a per-rename generation list, applied in order, as
+  sketched in 31-RESEARCH.md, with tests that round-trip a recorded name from each era (`rename-23.2`, `v2-smoke-28`,
+  an lz-era run set). `split-29` stays readable as files and is not re-planned after D-11.
+- **D-18 (replaces D-05's README wording):** the READMEs name only the current skills, so `identity.test.ts` stays
+  as strict as it is; no guard is narrowed. The old command `/tddux:tddux-tpp` and its replacement are named only in
+  the CHANGELOG's Unreleased entry. If a CHANGELOG guard also rejects the old slug there, the plan stops at that
+  point and records it, rather than loosening the guard.
+- **D-19 (replaces D-06's commit split):** the suite renames go into the atomic rename commit, since `check-skills`
+  and `check-cases` read the suites by skill name. The description work and the parity script follow in their own
+  commits. The internal surface ids `tpp-*` are renamed `green-*` in a commit of their own after the atomic one.
+- **D-20:** the atomic commit also changes the slug pattern in
+  `.claude/skills/tddux-red-workspace/tools/routing-gate/citations.ts` (`tddux-(?:red|tpp|refactor)`), which a
+  plain `tddux-tpp` search misses; the ledger entries 2, 4, 5, 7, 8 and 9 change by slug only; the red description
+  keeps "that is the refactor step" (its loss failed a binding floor in the Phase 29 spike tree).
+- **D-21:** `apply-suites.test.ts` re-pins the three v1 apply suites' hashes, with a test that the renamed tree with
+  `tddux-green` mapped back to `tddux-tpp` hashes to the old pins, so the re-pin cannot hide a content change.
+- **D-22 (amends D-12):** no run of the doing or apply TPP suites exists on 0.1.1, so "at or above the 0.1.1
+  numbers" needs a baseline. Claude's recommendation for Lars: a same-day baseline arm on a `git archive` of
+  `tddux@0.1.1` beside the Phase 31 arm, both models, same cases (52 + 26 runs, about 12 USD on 23.1.2 prices, stop
+  maximum 20 USD); the alternative compares against the `leaf-read-23.1.2` numbers (52 runs, about 8 USD), measured
+  on a different day and tree. The choice and the spend wait for Lars.
+
 ### Claude's Discretion
 - Plan count and split, within D-06.
 - Exact wording of the description lead and of the CHANGELOG entry, within the shipped voice and the banned-words
