@@ -1,0 +1,17 @@
+# Plan 31-01 cycle log
+
+One line per cycle, as each cycle ended. Red runs use `node --test --test-reporter=tap <file>`, narrowed to the new
+test with `--test-name-pattern`.
+
+1 | the rename list holds one generation, the lz to tddux map | red: # fail 1 / Expected values to be strictly deep-equal: (actual [] from the empty `renames` stand-in) | green: 3 (constant -> constant+), the empty list becomes the list holding today's table | refactor: Substitute Algorithm (the two tests' oldSkill functions read oldName instead of searching the table; currentName and oldName fold one map per generation, forward and in reverse), Inline Variable (the table moves into `renames`; the `renamedSkills` export goes)
+test-after | currentName maps %s to %s and oldName maps it back (the 8 existing round-trip rows), the leave-as-it-is rows and the whole-token row | the existing legs pass unchanged after currentName and oldName became per-generation folds over `renames`
+2 | a run set is spelled at the oldest generation any of its names holds | red: # fail 1 / recordedGeneration is not implemented | green: 2 (nil -> constant), the stand-in returns 0 | refactor: none
+3 | a run set whose names hold no old token, with no run folders yet, is spelled at the current generation | red: # fail 1 / Expected values to be strictly equal: 0 !== 1 | green: 6 (unconditional -> if), the existing yes/no old-name check forks the result between 0 and `renames.length` | refactor: Substitute Algorithm and Change Function Declaration in names.ts (currentName, generationOf, spelledAt and oldName each take the list, default `renames`; each table's forward and back maps are built once and cached), Substitute Algorithm in run-set.ts (recordedGeneration is the minimum generationOf over the listed suite and case names and the run-folder names, capped at `renames.length`; planRuns spells each case with spelledAt at that generation), Remove Dead Code (isOld, recordedOld)
+test-after | every existing planRuns leg in run-set.test.ts, the old-run aggregate leg and the eval.test.ts legs that read oldName | they pass unchanged once planRuns spells at recordedGeneration and the oldSkill functions read oldName
+test-after | a token renamed twice reaches its last spelling in one currentName call | over the two-generation fixture `eras`: suite-aa-one-01 becomes suite-cc-one-01 and suite-aa-two-01 becomes suite-bb-two-01 in one call (passed on its first run)
+test-after | generationOf names the generation a name was recorded in | suite-aa-one-01 is 0, suite-bb-one-01 is 1, suite-cc-one-01 and suite-bb-two-01 are 2 (passed on its first run)
+test-after | spelledAt walks back to the asked generation and no further | suite-cc-one-01 at 0, 1 and 2 is suite-aa-one-01, suite-bb-one-01 and itself; suite-bb-two-01 at 0 and 1 is suite-aa-two-01 and itself (passed on its first run)
+test-after | every era round-trips: spelledAt(currentName(name), generationOf(name)) is the name | for a name from each of the three eras and a token renamed once (passed on its first run)
+test-after | a name with no old token in any generation is its own spelling at every generation | suite-dd-one-01, xbb-one and bb-onex: generationOf 2 and spelledAt 0, 1 and 2 return them as they are (passed on its first run)
+test-after | oldName is the spelling at generation 0 | oldName of suite-cc-one-01 over `eras` is suite-aa-one-01 (passed on its first run)
+
