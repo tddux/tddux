@@ -28,7 +28,7 @@ const attributionPath = `${pluginRoot}/ATTRIBUTION.md`;
 // A credited title or name that is also the usual name of a concept the plugin keeps, as a reader would search for
 // it, is not a needle. Each entry is a visible decision with its reason.
 export const conceptNames: readonly Concept[] = [
-  { name: 'Transformation Priority Premise', reason: 'the name of the ordering tddux-tpp applies; the skill is named for it' },
+  { name: 'Transformation Priority Premise', reason: 'the name of the ordering tddux-green applies' },
   { name: 'Test Desiderata', reason: 'the usual name of the list of properties a good test has' },
   { name: 'Test-Driven Development', reason: 'the name of the practice the whole plugin serves' },
 ];

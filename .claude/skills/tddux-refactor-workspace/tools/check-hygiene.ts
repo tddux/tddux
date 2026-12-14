@@ -26,7 +26,7 @@ const quoteThreshold = 120;
 // The file counts of the two scan sets as measured on the full tree.
 export const scopeFloor: HygieneCounts = { wide: 200, verbatim: 197 };
 // The skill trees the scan reads, each its SKILL.md and references.
-export const hygieneSkillTrees = ['tddux-refactor', 'tddux-tpp', 'tddux-red', 'tddux-coach'] as const;
+export const hygieneSkillTrees = ['tddux-refactor', 'tddux-green', 'tddux-red', 'tddux-coach'] as const;
 
 export interface HygieneCounts {
   readonly wide: number;
@@ -46,8 +46,8 @@ export function checkHygiene(repoRoot: string): HygieneResult {
   const pluginRoot = path.join(repoRoot, 'plugins', 'tddux');
   const skillDir = (name: string): string => path.join(pluginRoot, 'skills', name);
   const skillMd = path.join(skillDir('tddux-refactor'), 'SKILL.md');
-  const tppSkillMd = path.join(skillDir('tddux-tpp'), 'SKILL.md');
-  const tppReferences = path.join(skillDir('tddux-tpp'), 'references');
+  const tppSkillMd = path.join(skillDir('tddux-green'), 'SKILL.md');
+  const tppReferences = path.join(skillDir('tddux-green'), 'references');
   const pluginReferences = path.join(pluginRoot, 'references');
   // Files directly under plugins/tddux that take all three axes; a new one is added here only.
   const pluginRootFiles = [path.join(pluginRoot, 'README.md'), path.join(pluginRoot, 'ATTRIBUTION.md')];
@@ -128,7 +128,7 @@ export function checkHygiene(repoRoot: string): HygieneResult {
       ),
       row(
         scopeGaps.length === 0,
-        '[cls] hygiene scope floor -- plugin-wide references + README + ATTRIBUTION.md + tddux-tpp reached',
+        '[cls] hygiene scope floor -- plugin-wide references + README + ATTRIBUTION.md + tddux-green reached',
         scopeGaps.length === 0 ? scopeTotals : `${scopeGaps.join('; ')} -- ${scopeTotals}`,
       ),
       row(

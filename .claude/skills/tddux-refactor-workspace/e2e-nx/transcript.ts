@@ -255,7 +255,7 @@ export function extractResult(raw: string, trackSkills: readonly string[] = defa
   // refactor/tpp scalars are retained for back-compat (skillFlag/report + the tddux-refactor suites);
   // each is 0 when its name is not in trackSkills.
   const refactorHits = skillHits['tddux-refactor'] ?? 0;
-  const tppHits = skillHits['tddux-tpp'] ?? 0;
+  const tppHits = skillHits['tddux-green'] ?? 0;
 
   return {
     finalText: result.finalText,
@@ -263,7 +263,7 @@ export function extractResult(raw: string, trackSkills: readonly string[] = defa
     // (a) advertised by the CLI's system/init event -- proves --plugin-dir loaded the plugin.
     skills_available: perSkill((name) => advertised.some((entry) => matchesSkillName(entry, name))),
     // (b) invoked by MODEL CHOICE -- a `Skill` tool_use block, counted by the call's own DESCRIPTOR, never the whole
-    // input blob: args mentioning a sibling skill ("then hand off to tddux-tpp") must not read as that sibling having
+    // input blob: args mentioning a sibling skill ("then hand off to tddux-green") must not read as that sibling having
     // fired.
     skills_model_fired: perSkill((name) => skillDescriptors.filter((descriptor) => matchesSkillName(descriptor, name)).length),
     routing_table_read: routingTableReadPath !== null,
@@ -290,7 +290,7 @@ export function extractResult(raw: string, trackSkills: readonly string[] = defa
 // from the LEGACY substring probe (a tracked name appearing anywhere in a tool_use blob). On any
 // suite whose trackSkills are not the tddux-refactor pair those scalars name the wrong skills
 // entirely: the RED suite printed "with_skill: 0/1 runs invoked a tddux skill (tddux-refactor or
-// tddux-tpp)" immediately under the correct per-run `model-fired: tddux-red` line, two contradicting
+// tddux-green)" immediately under the correct per-run `model-fired: tddux-red` line, two contradicting
 // statements about the same run in one output.
 //
 // skills_model_fired is written by runOne for every meta this is called with, so there is no legacy

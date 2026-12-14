@@ -9,15 +9,15 @@ import { skillFoldersIn, skillListFindings, stepSkillExemptions } from './step-s
 const repo = join(import.meta.dirname, '..', '..');
 
 test('the shipped tree has four skill folders, sorted', () => {
-  assert.deepEqual(skillFoldersIn(repo), ['tddux-coach', 'tddux-red', 'tddux-refactor', 'tddux-tpp']);
+  assert.deepEqual(skillFoldersIn(repo), ['tddux-coach', 'tddux-green', 'tddux-red', 'tddux-refactor']);
 });
 
 test('the exemption map names tddux-coach once, with its reason', () => {
   assert.deepEqual([...stepSkillExemptions], [['tddux-coach', 'explains TDD and routes nowhere; held to ASCII by check-skills']]);
 });
 
-const shippedList = ['tddux-red', 'tddux-tpp', 'tddux-refactor'];
-const shippedFolders = ['tddux-coach', 'tddux-red', 'tddux-refactor', 'tddux-tpp'];
+const shippedList = ['tddux-red', 'tddux-green', 'tddux-refactor'];
+const shippedFolders = ['tddux-coach', 'tddux-green', 'tddux-red', 'tddux-refactor'];
 const coach = ['tddux-coach'];
 const step = 'step-skill folder';
 
@@ -78,8 +78,8 @@ test('an unreadable skills folder reads as no folders, so every list entry is re
 
   assert.deepEqual(folders, []);
   assert.deepEqual(skillListFindings('skillNames', shippedList, folders, coach, step), [
+    'skillNames names tddux-green, which is not a step-skill folder',
     'skillNames names tddux-red, which is not a step-skill folder',
     'skillNames names tddux-refactor, which is not a step-skill folder',
-    'skillNames names tddux-tpp, which is not a step-skill folder',
   ]);
 });

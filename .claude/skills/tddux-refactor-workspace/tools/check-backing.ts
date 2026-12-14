@@ -1,6 +1,6 @@
 // Principle-backing gate, a sibling of check-principles.ts with the same line-oriented topic-token model. Asserts,
 // per backing reference:
-//   - red-green-refactor.md: the cycle, the two rules, Fake It, Triangulate, Obvious Implementation and the tddux-tpp
+//   - red-green-refactor.md: the cycle, the two rules, Fake It, Triangulate, Obvious Implementation and the tddux-green
 //     seam;
 //   - tidying.md: structural / behavioral separation, coupling, cohesion, options, plus at least one link into
 //     refactorings-catalog/<slug>.md (presence only; check-crossrefs.ts resolves links);
@@ -41,7 +41,7 @@ const files: readonly BackingFile[] = [
       { label: "Fake It", re: /fake it/i },
       { label: "Triangulate", re: /triangulate/i },
       { label: "Obvious Implementation", re: /obvious implementation/i },
-      { label: "tddux-tpp seam", re: /tddux-tpp/i },
+      { label: "tddux-green seam", re: /tddux-green/i },
     ],
   },
   {

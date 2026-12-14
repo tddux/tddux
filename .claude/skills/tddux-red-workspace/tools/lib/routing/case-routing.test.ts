@@ -11,7 +11,7 @@ const mkBranch = (branchId: string, conditionText: string, destinations: readonl
 });
 
 const kaseRed: RoutingCase = { id: "k1", expectedOwner: "tddux-red", expectedSecondHop: null, matchTokens: ["what test"] };
-const kaseTwoHop: RoutingCase = { id: "k2", expectedOwner: "tddux-red", expectedSecondHop: "tddux-tpp", matchTokens: ["add a new behavior"] };
+const kaseTwoHop: RoutingCase = { id: "k2", expectedOwner: "tddux-red", expectedSecondHop: "tddux-green", matchTokens: ["add a new behavior"] };
 const kaseNone: RoutingCase = { id: "k9", expectedOwner: "NONE", expectedSecondHop: null, matchTokens: ["argument parsing"] };
 
 const owning = mkBranch("1a", "asking what test comes next: that is tddux-red", ["tddux-red"]);
@@ -40,7 +40,7 @@ test("owns needs coverage and exactly the declared destination list", () => {
     [
       owns(owning, kaseRed),
       owns({ conditionText: "unrelated: tddux-red", destinations: ["tddux-red"] }, kaseRed),
-      owns({ conditionText: "what test: tddux-tpp", destinations: ["tddux-tpp"] }, kaseRed),
+      owns({ conditionText: "what test: tddux-green", destinations: ["tddux-green"] }, kaseRed),
       owns({ conditionText: "what test", destinations: [] }, kaseRed),
     ],
     [true, false, false, false],
@@ -52,10 +52,10 @@ test("owns: a two-hop case needs exactly the ordered pair", () => {
 
   assert.deepEqual(
     [
-      owns(branch(["tddux-red", "tddux-tpp"]), kaseTwoHop),
+      owns(branch(["tddux-red", "tddux-green"]), kaseTwoHop),
       owns(branch(["tddux-red"]), kaseTwoHop),
-      owns(branch(["tddux-red", "tddux-tpp", "tddux-refactor"]), kaseTwoHop),
-      owns(branch(["tddux-tpp", "tddux-tpp"]), kaseTwoHop),
+      owns(branch(["tddux-red", "tddux-green", "tddux-refactor"]), kaseTwoHop),
+      owns(branch(["tddux-green", "tddux-green"]), kaseTwoHop),
       owns(branch(["tddux-red", "tddux-refactor"]), kaseTwoHop),
     ],
     [true, false, false, false, false],
@@ -73,12 +73,12 @@ test("routesCase: E1 in miniature -- a surface MISSING its own branch fails even
 test("routesCase: the two-hop rule is an ORDER claim -- reversed destinations fail", () => {
   assert.deepEqual(
     [
-      routesCase([mkBranch("1c", "asking to add a new behavior: tddux-red then tddux-tpp", ["tddux-red", "tddux-tpp"])], kaseTwoHop),
-      routesCase([mkBranch("1c", "asking to add a new behavior: tddux-tpp then tddux-red", ["tddux-tpp", "tddux-red"])], kaseTwoHop),
+      routesCase([mkBranch("1c", "asking to add a new behavior: tddux-red then tddux-green", ["tddux-red", "tddux-green"])], kaseTwoHop),
+      routesCase([mkBranch("1c", "asking to add a new behavior: tddux-green then tddux-red", ["tddux-green", "tddux-red"])], kaseTwoHop),
     ],
     [
-      { ok: true, why: "tddux-red then tddux-tpp (ordered)", via: ["1c"] },
-      { ok: false, why: "no branch on this surface routes it to tddux-red then tddux-tpp (ordered)", via: [] },
+      { ok: true, why: "tddux-red then tddux-green (ordered)", via: ["1c"] },
+      { ok: false, why: "no branch on this surface routes it to tddux-red then tddux-green (ordered)", via: [] },
     ],
   );
 });
@@ -95,8 +95,8 @@ test("owns: a single-hop case rejects a CONTRADICTING second destination after t
 
 test("routesCase: a covering branch that leads with another skill contradicts the owning one", () => {
   assert.deepEqual(
-    routesCase([owning, mkBranch("s6", "what test: tddux-tpp", ["tddux-tpp"]), mkBranch("s7", "what test, no owner", []), mkBranch("s8", "other: tddux-tpp", ["tddux-tpp"])], kaseRed),
-    { ok: false, why: "branch(es) #s6 -> tddux-tpp cover this case but route it elsewhere FIRST, contradicting #1a", via: ["1a"] },
+    routesCase([owning, mkBranch("s6", "what test: tddux-green", ["tddux-green"]), mkBranch("s7", "what test, no owner", []), mkBranch("s8", "other: tddux-green", ["tddux-green"])], kaseRed),
+    { ok: false, why: "branch(es) #s6 -> tddux-green cover this case but route it elsewhere FIRST, contradicting #1a", via: ["1a"] },
   );
 });
 
@@ -169,9 +169,9 @@ test('routesCase: every self-claiming residual-marked branch is named, even one 
 
 test('routesCase: every captor, every contradicting branch and every owning branch is listed', () => {
   const captorA = mkBranch('1f', 'argument parsing: tddux-refactor', ['tddux-refactor']);
-  const captorB = mkBranch('1g', 'argument parsing: tddux-tpp', ['tddux-tpp']);
+  const captorB = mkBranch('1g', 'argument parsing: tddux-green', ['tddux-green']);
   const owningB = mkBranch('1b', 'what test: tddux-red', ['tddux-red']);
-  const contraA = mkBranch('1c', 'what test: tddux-tpp', ['tddux-tpp']);
+  const contraA = mkBranch('1c', 'what test: tddux-green', ['tddux-green']);
   const contraB = mkBranch('1d', 'what test: tddux-refactor', ['tddux-refactor']);
 
   assert.deepEqual(
@@ -180,7 +180,7 @@ test('routesCase: every captor, every contradicting branch and every owning bran
       { ok: false, why: 'CAPTURED by non-residual branch(es) 1f, 1g -- a no-owner case must reach the residual', via: ['1e'] },
       {
         ok: false,
-        why: 'branch(es) #1c -> tddux-tpp, #1d -> tddux-refactor cover this case but route it elsewhere FIRST, contradicting #1a, #1b',
+        why: 'branch(es) #1c -> tddux-green, #1d -> tddux-refactor cover this case but route it elsewhere FIRST, contradicting #1a, #1b',
         via: ['1a', '1b'],
       },
     ],

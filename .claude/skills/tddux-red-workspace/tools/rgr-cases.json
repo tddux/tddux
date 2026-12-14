@@ -33,10 +33,10 @@
       "id": "c4",
       "request": "I want to add a new behavior to this module -- nothing failing yet.",
       "expectedOwner": "tddux-red",
-      "expectedSecondHop": "tddux-tpp",
+      "expectedSecondHop": "tddux-green",
       "defectRef": "260803-53q IMPORTANT (body-vs-description gap); D-02 two-hop",
       "matchTokens": ["add a new behavior"],
-      "rationale": "Derived from ROADMAP SC1. The ONLY ordered two-hop in the corpus: Law 1 forbids production code before a failing test, so the red step owns it FIRST and the green step owns it only once a red test is in play. That replaces today's dead end, where tddux-refactor's description sends the case to tddux-tpp and tddux-tpp declines it. Bound on the ASK, not on the nothing-failing-yet fact -- see provenance_note."
+      "rationale": "Derived from ROADMAP SC1. The ONLY ordered two-hop in the corpus: Law 1 forbids production code before a failing test, so the red step owns it FIRST and the green step owns it only once a red test is in play. That replaces today's dead end, where tddux-refactor's description sends the case to tddux-green and tddux-green declines it. Bound on the ASK, not on the nothing-failing-yet fact -- see provenance_note."
     },
     {
       "id": "c5",
@@ -50,7 +50,7 @@
     {
       "id": "c6",
       "request": "Make this failing test pass.",
-      "expectedOwner": "tddux-tpp",
+      "expectedOwner": "tddux-green",
       "expectedSecondHop": null,
       "defectRef": "260803-53q regression floor (the seam that already works)",
       "matchTokens": ["failing test pass"],

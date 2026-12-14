@@ -1,7 +1,7 @@
 # Red-green-refactor routing table
 
 Scope: the plugin-wide, normative routing reference for the tddux red-green-refactor loop. For every
-request the loop can receive it names the one skill that owns it -- tddux-red for the red step, tddux-tpp for
+request the loop can receive it names the one skill that owns it -- tddux-red for the red step, tddux-green for
 the green step, tddux-refactor for the refactor step -- plus one explicit terminal for a request the loop
 does not own at all. It is written from no skill's vantage: every rule below reads the same whichever
 of the three a reader arrived from, because a plugin-wide file that names its owner in the first
@@ -32,9 +32,9 @@ second finishes it. The residual row names no owner and says so in its own cell.
 | c1 | Just finished making a test pass, and asking what comes next | tddux-refactor | none | Newly green and asking what is next is the refactor step's own trigger, so it fires a positive branch and never a fallback |
 | c2 | Which test to write next | tddux-red | none | Choosing and writing the next failing test is the red step |
 | c3 | Whether a test is a good test | tddux-red | none | An ask about the test itself belongs to the red step, whatever kind of file the code under discussion lives in |
-| c4 | Add a new behavior, or change what working code does, before any test covers it | tddux-red | tddux-tpp | Production code waits for a failing test, so the red step opens the work and the green step takes over once that test is red |
+| c4 | Add a new behavior, or change what working code does, before any test covers it | tddux-red | tddux-green | Production code waits for a failing test, so the red step opens the work and the green step takes over once that test is red |
 | c5 | Tidy a duplicated or messy test file | tddux-refactor | none | A structure-only tidy is the refactor step even when the code being tidied happens to live in a test file |
-| c6 | Make a failing test pass | tddux-tpp | none | Picking the minimal change that turns a red bar green is the green step |
+| c6 | Make a failing test pass | tddux-green | none | Picking the minimal change that turns a red bar green is the green step |
 | c7 | Clean up a function that carries no tests | tddux-refactor | none | Coverage is not ownership; the refactor step pins the current behavior with characterization tests first, then refactors |
 | c8 | Which test comes next, plus a secondary tidy ask in the same message | tddux-red | none | One owner takes the primary ask; the tidy is named as a next step inside that answer rather than routed as a second hop |
 | c9 | A design question outside the loop, such as how to structure a CLI's argument parsing | no owner | none | Not a red-green-refactor-loop request; nothing in the loop owns it, so the skill in view says so plainly and answers the question directly |

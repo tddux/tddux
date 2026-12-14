@@ -1,5 +1,5 @@
 // The intro prose above each skill's first `## ` heading, which no surface reaches: it keys on the ask only, and
-// tddux-refactor's intro routes the first hop to tddux-red before tddux-tpp. Repository-only; nothing here ships with
+// tddux-refactor's intro routes the first hop to tddux-red before tddux-green. Repository-only; nothing here ships with
 // the plugin.
 import { destinationsIn } from "../lib/routing/destinations.ts";
 import { flatten, introBody } from "../lib/routing/regions.ts";
@@ -17,9 +17,9 @@ export const firstHopClaimPhrases: readonly string[] = [
   "goes to the red step first",
 ];
 
-// tddux-red is a hop, and tddux-tpp is a hop from tddux-red's index on, which holds tddux-red itself.
+// tddux-red is a hop, and tddux-green is a hop from tddux-red's index on, which holds tddux-red itself.
 export function hopsOrderedOk(hops: readonly string[]): boolean {
-  return hops.includes("tddux-red") && hops.includes("tddux-tpp", hops.indexOf("tddux-red"));
+  return hops.includes("tddux-red") && hops.includes("tddux-green", hops.indexOf("tddux-red"));
 }
 
 export function introSingleAxis(context: GateContext): ReportLine[] {
@@ -58,13 +58,13 @@ export function introTwoHop(context: GateContext): ReportLine[] {
     intro === null
       ? "intro unreachable -- no H1 heading found in tddux-refactor/SKILL.md"
       : !ordered
-        ? `${named} -- expected tddux-red before tddux-tpp`
+        ? `${named} -- expected tddux-red before tddux-green`
         : claimed.length > 0
           ? `${named} claimed via "${claimed.join('", "')}" -- the two-hop rule`
           : `${named} are named in order but the sentence affirming tddux-red CLAIMS no first hop -- mention order is not a hop; expected one of [${firstHopClaimPhrases.join(" | ")}]`;
 
   return [
-    row(ordered && claimed.length > 0,"[cls-03] intro two-hop rule -- tddux-refactor's intro routes the first hop to tddux-red before tddux-tpp", detail),
+    row(ordered && claimed.length > 0,"[cls-03] intro two-hop rule -- tddux-refactor's intro routes the first hop to tddux-red before tddux-green", detail),
     text(""),
   ];
 }

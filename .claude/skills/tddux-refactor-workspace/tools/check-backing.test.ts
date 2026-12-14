@@ -92,7 +92,7 @@ test('the checked-out backing references print a PASS row for every topic and sc
     '  [PASS] red-green-refactor.md: Fake It',
     '  [PASS] red-green-refactor.md: Triangulate',
     '  [PASS] red-green-refactor.md: Obvious Implementation',
-    '  [PASS] red-green-refactor.md: tddux-tpp seam',
+    '  [PASS] red-green-refactor.md: tddux-green seam',
     '  [PASS] red-green-refactor.md: no scaffold phrase',
     '  [PASS] tidying.md: structural change',
     '  [PASS] tidying.md: behavioral change',

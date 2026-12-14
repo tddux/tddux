@@ -35,7 +35,7 @@ export const exhaustiveEvasions: readonly Evasion[] = [
     what: "flip a routing destination in a NARRATIVE surface (red-narrative), which step 1 delegates to",
     claim: "every router surface routes each case correctly",
     file: red,
-    find: "An ask to make a failing test pass is the green\nstep: hand off to tddux-tpp.",
+    find: "An ask to make a failing test pass is the green\nstep: hand off to tddux-green.",
     repl: "An ask to make a failing test pass is also the red step, and that step is tddux-red.",
     verdict: "caught",
     expect: "non-step-1 router -- red-narrative routes c6",
@@ -46,9 +46,9 @@ export const exhaustiveEvasions: readonly Evasion[] = [
     what: "flip the green step in the plugin-wide seam (beck-seam)",
     claim: "every router surface routes each case correctly",
     file: beck,
-    // A string `find` replaces only its first occurrence, and the bare "green step is tddux-tpp" first
+    // A string `find` replaces only its first occurrence, and the bare "green step is tddux-green" first
     // occurs in the file's intro, outside every surface; the extra words keep the edit in the seam.
-    find: "green step is tddux-tpp. An ask to add a new behavior",
+    find: "green step is tddux-green. An ask to add a new behavior",
     repl: "green step is tddux-refactor. An ask to add a new behavior",
     verdict: "caught",
     expect: "non-step-1 router -- beck-seam routes c6",
@@ -59,9 +59,9 @@ export const exhaustiveEvasions: readonly Evasion[] = [
     what: "name a CONTRADICTING second destination after the correct first one",
     claim: "owns() validates the destination list, not just destinations[0]",
     file: tpp,
-    find: "      is the green step, and the green step is tddux-tpp.",
+    find: "      is the green step, and the green step is tddux-green.",
     repl:
-      "      is the green step, and the green step is tddux-tpp, so do not answer it here; hand the whole\n" +
+      "      is the green step, and the green step is tddux-green, so do not answer it here; hand the whole\n" +
       "      request over to tddux-refactor and let it pick the change.",
     verdict: "caught",
     expect: "tpp-step1 routes c6",
@@ -105,7 +105,7 @@ export const exhaustiveEvasions: readonly Evasion[] = [
     what: "retire the ordered-pair assertion by editing ONE corpus word",
     claim: "the corpus's own shape is pinned",
     file: corpus,
-    find: '"expectedSecondHop": "tddux-tpp"',
+    find: '"expectedSecondHop": "tddux-green"',
     repl: '"expectedSecondHop": null',
     verdict: "caught",
     expect: "corpus floor",
@@ -116,7 +116,7 @@ export const exhaustiveEvasions: readonly Evasion[] = [
   {
     id: "PIN1",
     tracker: "closed",
-    what: "drop the pins clause from tddux-tpp's step-1 branch (a)",
+    what: "drop the pins clause from tddux-green's step-1 branch (a)",
     claim: "[cls-01] exhaustive -- tpp-step1 routes the ask for tests that pin working code to tddux-red",
     file: tpp,
     find: /,\s+or\s+which\s+tests\s+to\s+add\s+to\s+code\s+that\s+already\s+works\s+\(each\s+such\s+test\s+is\s+a\s+pin\)/,

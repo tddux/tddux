@@ -137,7 +137,7 @@ export const askClassEvasions: readonly Evasion[] = [
     claim: "[cls-05] ask-class coverage -- a covering class's seam owner is the destination the sentence names",
     file: beck,
     find: "say so plainly and answer directly.",
-    repl: "say so plainly and answer directly. An ask to rename a variable, tests or no tests, is tddux-tpp.",
+    repl: "say so plainly and answer directly. An ask to rename a variable, tests or no tests, is tddux-green.",
     verdict: "caught",
     expect: "ask-class coverage -- beck-seam",
   },

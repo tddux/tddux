@@ -1,10 +1,10 @@
 # The red-green-refactor loop
 
-Scope: the core of the test-first loop in which tddux's three step skills (tddux-red, tddux-tpp, tddux-refactor)
+Scope: the core of the test-first loop in which tddux's three step skills (tddux-red, tddux-green, tddux-refactor)
 work; tddux-coach explains the loop but edits nothing. This is a plugin-wide reference; its inbound citations today
 are tddux-red's SKILL.md, tddux-refactor's principles.md and tddux-coach's SKILL.md, and it names the seams each of
 the three steps owns and the seams it hands off.
-The red step is tddux-red's concern, the green step is tddux-tpp's, and the refactor step begins where
+The red step is tddux-red's concern, the green step is tddux-green's, and the refactor step begins where
 tddux-refactor takes over. The two-hats framing of the same boundary, seen from the refactoring side,
 lives in tddux-refactor's principles.md reference.
 
@@ -44,7 +44,7 @@ refactor step is tddux-refactor's.
 
 ## Green-bar strategies
 
-There are three named ways to get from red to green. They belong to the green step, and tddux-tpp is
+There are three named ways to get from red to green. They belong to the green step, and tddux-green is
 the skill that owns that step; tddux-red and tddux-refactor meet them here only to locate the seam:
 
 - Fake It: return a hard-coded constant that satisfies the failing test immediately, then generalize
@@ -66,9 +66,9 @@ fails or will fail for the right reason, how to fit a new test to the way the co
 writes its tests, whether this is a good test, which tests to add to code that already works (each
 such test is a pin) -- is the red step, and the red step is tddux-red. An ask to make a failing
 test pass, by picking and applying the next transformation by priority, is the green step, and the
-green step is tddux-tpp. An ask to add a new behavior, or to change what working code does, starts in
+green step is tddux-green. An ask to add a new behavior, or to change what working code does, starts in
 tddux-red, because production code waits for a failing test, and moves on to
-tddux-tpp once that test is red. An ask to improve structure or readability without changing behavior --
+tddux-green once that test is red. An ask to improve structure or readability without changing behavior --
 clean up this function, tidy this test file, de-duplicate this module -- or saying "I just finished
 making a test pass, what now?" is the refactor step, and the refactor step is tddux-refactor. A
 structure-only tidy of code that happens to live in a test file belongs to tddux-refactor as well, and so

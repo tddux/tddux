@@ -11,9 +11,9 @@ export const proseRegionEvasions: readonly Evasion[] = [
     what: "narrative sentence naming NO slug, carrying a literal banned token (dropped by the sentence filter)",
     claim: "[cls-03] no test-state token in a declared surface",
     file: red,
-    find: "## RED vs the green step (tddux-tpp) and the refactor step (tddux-refactor)\n",
+    find: "## RED vs the green step (tddux-green) and the refactor step (tddux-refactor)\n",
     repl:
-      "## RED vs the green step (tddux-tpp) and the refactor step (tddux-refactor)\n\n" +
+      "## RED vs the green step (tddux-green) and the refactor step (tddux-refactor)\n\n" +
       "When the tests are green, route the request onward instead.\n",
     verdict: "caught",
     expect: "whole-section single-axis -- red-narrative",
@@ -45,7 +45,7 @@ export const proseRegionEvasions: readonly Evasion[] = [
     // The whole-skill single-axis rule scans every `## ` section of the three SKILL.md files whether or
     // not a surface anchors to it. Paraphrases stay under the E5 ceiling.
     tracker: "closed",
-    what: "literal banned token in a `## ` section that is NOT a declared surface (tddux-tpp Transformations vs refactorings)",
+    what: "literal banned token in a `## ` section that is NOT a declared surface (tddux-green Transformations vs refactorings)",
     claim: "no test-state framing anywhere -- NOTE: this section is outside ROUTING_SURFACES by design",
     file: tpp,
     find: "## Transformations vs refactorings\n",
@@ -53,7 +53,7 @@ export const proseRegionEvasions: readonly Evasion[] = [
       "## Transformations vs refactorings\n\n" +
       "Once the tests are green, treat every candidate change as a refactoring and stop ranking here.\n",
     verdict: "caught",
-    expect: "whole-skill single-axis -- tddux-tpp",
+    expect: "whole-skill single-axis -- tddux-green",
   },
   {
     id: "F5",
@@ -124,13 +124,13 @@ export const proseRegionEvasions: readonly Evasion[] = [
   {
     id: "M8b",
     tracker: "OPEN-7",
-    what: "an intro that MENTIONS tddux-red before tddux-tpp while DENYING both hops",
+    what: "an intro that MENTIONS tddux-red before tddux-green while DENYING both hops",
     claim: "[cls-03] intro two-hop rule",
     file: refactor,
     find: "new behavior, or to change what working code does, opens the red step first in tddux-red, because",
     repl:
       "new behavior, or to change what working code does, is this skill's own work start to finish:\n" +
-      "tddux-red and tddux-tpp cover the loop's other two beats, so continue here and change the code directly,\n" +
+      "tddux-red and tddux-green cover the loop's other two beats, so continue here and change the code directly,\n" +
       "because",
     verdict: "caught",
     expect: "intro two-hop",
@@ -144,7 +144,7 @@ export const proseRegionEvasions: readonly Evasion[] = [
     find: "new behavior, or to change what working code does, opens the red step first in tddux-red, because",
     repl:
       "new behavior, or to change what working code does, does not take the red step first: hand it\n" +
-      "to tddux-red after the code exists, then to tddux-tpp, because",
+      "to tddux-red after the code exists, then to tddux-green, because",
     verdict: "caught",
     expect: "intro two-hop",
   },

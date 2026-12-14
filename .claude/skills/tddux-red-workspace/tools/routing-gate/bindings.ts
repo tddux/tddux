@@ -1,5 +1,5 @@
 // Step-to-skill bindings across every Markdown file of the plugin: a sentence that says which skill a step is ("the
-// green step is tddux-tpp", "the refactor step; use tddux-refactor") must pair the step with its own skill, and the
+// green step is tddux-green", "the refactor step; use tddux-refactor") must pair the step with its own skill, and the
 // files that carry bindings today keep at least as many correct ones. Repository-only; nothing here ships with the
 // plugin.
 //
@@ -13,7 +13,7 @@ export type Step = "red" | "green" | "refactor";
 
 export const steps: readonly Step[] = ["red", "green", "refactor"];
 
-export const stepOwner: Readonly<Record<Step, string>> = { red: "tddux-red", green: "tddux-tpp", refactor: "tddux-refactor" };
+export const stepOwner: Readonly<Record<Step, string>> = { red: "tddux-red", green: "tddux-green", refactor: "tddux-refactor" };
 
 export interface StepBinding {
   readonly step: Step;
@@ -29,7 +29,7 @@ export const bindingFloor = {
   "plugins/tddux/skills/tddux-red/SKILL.md": { red: 1, green: 2, refactor: 3 },
   "plugins/tddux/skills/tddux-red/references/three-laws-and-test-selection.md": { red: 1, green: 1, refactor: 1 },
   "plugins/tddux/skills/tddux-refactor/SKILL.md": { red: 1, green: 1, refactor: 1 },
-  "plugins/tddux/skills/tddux-tpp/SKILL.md": { red: 2, green: 1, refactor: 2 },
+  "plugins/tddux/skills/tddux-green/SKILL.md": { red: 2, green: 1, refactor: 2 },
 } as const satisfies Readonly<Record<string, StepCounts>>;
 
 const bindingRe = /\b(red|green|refactor) step,?(?: is| and its sibling skill|; use| is the| belongs to| goes to) (tddux-[a-z]+)/gi;

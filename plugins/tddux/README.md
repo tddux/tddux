@@ -3,7 +3,7 @@
 If it quacks like a bug...
 
 See the [repository README](https://github.com/tddux/tddux#readme) for what this plugin is,
-how to install it, and how to use its skills: `tddux-red` (`/tddux:tddux-red`), `tddux-tpp` (`/tddux:tddux-tpp`) and
+how to install it, and how to use its skills: `tddux-red` (`/tddux:tddux-red`), `tddux-green` (`/tddux:tddux-green`) and
 `tddux-refactor` (`/tddux:tddux-refactor`), which do the red, green and refactor steps, and `tddux-coach`
 (`/tddux:tddux-coach`), which explains and guides.
 

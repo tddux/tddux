@@ -155,7 +155,7 @@ test('readContext on the real tree carries the four skill folders', () => {
   const real = readContext(repoRoot);
 
   assert.ok(real.ok);
-  assert.deepEqual(real.context.skillFolders, ['tddux-coach', 'tddux-red', 'tddux-refactor', 'tddux-tpp']);
+  assert.deepEqual(real.context.skillFolders, ['tddux-coach', 'tddux-green', 'tddux-red', 'tddux-refactor']);
 });
 
 test('readContext returns the error line when the corpus is not JSON', (t) => {

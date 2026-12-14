@@ -16,7 +16,7 @@ const surface: RoutingSurface = {
   variantScope: 'all',
 };
 
-const procedure = (leadIn: string): string => `## Decision procedure\n\n1. ${leadIn}\n   a. That is tddux-red.\n   b. That is tddux-tpp.\n`;
+const procedure = (leadIn: string): string => `## Decision procedure\n\n1. ${leadIn}\n   a. That is tddux-red.\n   b. That is tddux-green.\n`;
 
 const rules = 'Take the first branch that matches. A report of where they are is context. A multi-ask request goes to its primary ask.';
 

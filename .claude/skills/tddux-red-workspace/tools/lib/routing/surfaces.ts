@@ -2,7 +2,7 @@
 
 // The three shipped skill slugs. This order does not decide destination order: destinationsIn orders by the first
 // affirmed occurrence in the branch text.
-export const skillNames = ["tddux-red", "tddux-tpp", "tddux-refactor"] as const;
+export const skillNames = ["tddux-red", "tddux-green", "tddux-refactor"] as const;
 
 // router: decides which skill owns the request. mode-gate: decides doing versus explaining within one skill; it names
 // no destination by design, and is listed so the single-axis rule still holds it to keying on the ask.
@@ -51,7 +51,7 @@ export const routingSurfaces: readonly RoutingSurface[] = [
   {
     id: "refactor-narrative",
     file: "plugins/tddux/skills/tddux-refactor/SKILL.md",
-    heading: "Refactoring vs the red step (tddux-red) and the green step (tddux-tpp)",
+    heading: "Refactoring vs the red step (tddux-red) and the green step (tddux-green)",
     kind: "router",
     owner: "tddux-refactor",
     parseMode: "sentences",
@@ -78,7 +78,7 @@ export const routingSurfaces: readonly RoutingSurface[] = [
   {
     id: "red-narrative",
     file: "plugins/tddux/skills/tddux-red/SKILL.md",
-    heading: "RED vs the green step (tddux-tpp) and the refactor step (tddux-refactor)",
+    heading: "RED vs the green step (tddux-green) and the refactor step (tddux-refactor)",
     kind: "router",
     owner: "tddux-red",
     parseMode: "sentences",
@@ -86,28 +86,28 @@ export const routingSurfaces: readonly RoutingSurface[] = [
   },
   {
     id: "tpp-step1",
-    file: "plugins/tddux/skills/tddux-tpp/SKILL.md",
+    file: "plugins/tddux/skills/tddux-green/SKILL.md",
     heading: "Decision procedure",
     kind: "router",
-    owner: "tddux-tpp",
+    owner: "tddux-green",
     parseMode: "lettered",
     variantScope: "all",
   },
   {
     id: "tpp-modes",
-    file: "plugins/tddux/skills/tddux-tpp/SKILL.md",
+    file: "plugins/tddux/skills/tddux-green/SKILL.md",
     heading: "Two modes",
     kind: "mode-gate",
-    owner: "tddux-tpp",
+    owner: "tddux-green",
     parseMode: "sentences",
     variantScope: "all",
   },
   {
     id: "tpp-narrative",
-    file: "plugins/tddux/skills/tddux-tpp/SKILL.md",
+    file: "plugins/tddux/skills/tddux-green/SKILL.md",
     heading: "The green step vs the red step (tddux-red) and the refactor step (tddux-refactor)",
     kind: "router",
-    owner: "tddux-tpp",
+    owner: "tddux-green",
     parseMode: "sentences",
     variantScope: "variant-a",
   },

@@ -15,8 +15,8 @@ function toolUse(name: string, input: unknown): unknown {
 }
 
 const fullStream = stream([
-  { type: 'system', subtype: 'init', skills: ['tddux:tddux-refactor'], slash_commands: ['tddux:tddux-tpp', 'other:tddux-redux'] },
-  toolUse('Skill', { command: 'tddux:tddux-refactor', args: 'then hand off to tddux-tpp' }),
+  { type: 'system', subtype: 'init', skills: ['tddux:tddux-refactor'], slash_commands: ['tddux:tddux-green', 'other:tddux-redux'] },
+  toolUse('Skill', { command: 'tddux:tddux-refactor', args: 'then hand off to tddux-green' }),
   toolUse('Read', { file_path: 'D:/x/references/RGR-Routing.md' }),
   toolUse('Read', { file_path: 'D:/x/references/rgr-routing.md' }),
   toolUse('Bash', { command: 'npm test' }),
@@ -33,9 +33,9 @@ const fullStream = stream([
 test('a full stream yields the answer, the four trigger facts, usage and the tool histogram', () => {
   assert.deepEqual(extractResult(fullStream), {
     finalText: 'Extract Function.',
-    used_skills: { 'tddux-refactor': 1, 'tddux-tpp': 1 },
-    skills_available: { 'tddux-refactor': true, 'tddux-tpp': true },
-    skills_model_fired: { 'tddux-refactor': 1, 'tddux-tpp': 0 },
+    used_skills: { 'tddux-refactor': 1, 'tddux-green': 1 },
+    skills_available: { 'tddux-refactor': true, 'tddux-green': true },
+    skills_model_fired: { 'tddux-refactor': 1, 'tddux-green': 0 },
     routing_table_read: true,
     routing_table_read_path: 'D:/x/references/RGR-Routing.md',
     usedRefactor: true,
@@ -140,7 +140,7 @@ test('only tool_use blocks count toward the legacy hits, and only Read paths tow
 
   assert.deepEqual(
     [result.used_skills, result.routing_table_read, result.routing_table_read_path, result.tool_calls],
-    [{ 'tddux-refactor': 0, 'tddux-tpp': 0 }, true, 'D:/x/rgr-routing.md', { Edit: 1, Read: 1 }],
+    [{ 'tddux-refactor': 0, 'tddux-green': 0 }, true, 'D:/x/rgr-routing.md', { Edit: 1, Read: 1 }],
   );
 });
 
@@ -192,26 +192,26 @@ test('a Read without a path reads nothing and a Skill without a descriptor fires
 
   assert.deepEqual(
     [result.routing_table_read, result.routing_table_read_path, result.skillsInvoked, result.skills_model_fired, result.tool_calls],
-    [true, 'rgr-routing.md', [], { 'tddux-refactor': 0, 'tddux-tpp': 0 }, { Read: 2, Skill: 3 }],
+    [true, 'rgr-routing.md', [], { 'tddux-refactor': 0, 'tddux-green': 0 }, { Read: 2, Skill: 3 }],
   );
   assert.equal(extractResult(stream([toolUse('Read', { file_path: 5 })])).routing_table_read, false);
 });
 
 test('the Skill descriptor falls back from command to skill to name', () => {
-  const skills = ['tddux-red', 'tddux-tpp', 'tddux-refactor'];
+  const skills = ['tddux-red', 'tddux-green', 'tddux-refactor'];
   const result = extractResult(
     stream([
       toolUse('Skill', { skill: 'tddux:tddux-red' }),
-      toolUse('Skill', { name: 'tddux-tpp' }),
+      toolUse('Skill', { name: 'tddux-green' }),
       toolUse('Skill', { command: '', skill: 'tddux-refactor' }),
-      toolUse('Skill', { name: 'tddux-tpp' }),
+      toolUse('Skill', { name: 'tddux-green' }),
     ]),
     skills,
   );
 
-  assert.deepEqual(result.skillsInvoked, ['tddux:tddux-red', 'tddux-tpp', 'tddux-refactor']);
-  assert.deepEqual(result.skills_model_fired, { 'tddux-red': 1, 'tddux-tpp': 2, 'tddux-refactor': 1 });
-  assert.deepEqual(result.used_skills, { 'tddux-red': 1, 'tddux-tpp': 2, 'tddux-refactor': 1 });
+  assert.deepEqual(result.skillsInvoked, ['tddux:tddux-red', 'tddux-green', 'tddux-refactor']);
+  assert.deepEqual(result.skills_model_fired, { 'tddux-red': 1, 'tddux-green': 2, 'tddux-refactor': 1 });
+  assert.deepEqual(result.used_skills, { 'tddux-red': 1, 'tddux-green': 2, 'tddux-refactor': 1 });
   assert.deepEqual(result.tool_calls, { Skill: 4 });
 });
 
@@ -248,13 +248,13 @@ test('matchesSkillName anchors the bare name at both ends, ignoring case', () =>
 test('countModelFired counts runs where a tracked skill model-fired', () => {
   const metas = [
     { skills_model_fired: { 'tddux-red': 1 } },
-    { skills_model_fired: { 'tddux-red': 0, 'tddux-tpp': 2 } },
+    { skills_model_fired: { 'tddux-red': 0, 'tddux-green': 2 } },
     { skills_model_fired: { 'tddux-refactor': 3 } },
     { skills_model_fired: null },
     {},
   ];
 
   assert.equal(countModelFired(metas, ['tddux-red']), 1);
-  assert.equal(countModelFired(metas, ['tddux-red', 'tddux-tpp']), 2);
+  assert.equal(countModelFired(metas, ['tddux-red', 'tddux-green']), 2);
   assert.equal(countModelFired(metas), 2);
 });

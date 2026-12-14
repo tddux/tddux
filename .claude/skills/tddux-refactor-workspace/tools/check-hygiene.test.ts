@@ -11,7 +11,7 @@ import { failureCount, formatLine, type ReportLine, row, text } from './lib/repo
 
 const repo = join(import.meta.dirname, '..', '..', '..', '..');
 const leafParts = ['plugins', 'tddux', 'skills', 'tddux-refactor', 'references', 'refactorings-catalog', 'extract-variable.md'];
-const scopeLabel = '[cls] hygiene scope floor -- plugin-wide references + README + ATTRIBUTION.md + tddux-tpp reached';
+const scopeLabel = '[cls] hygiene scope floor -- plugin-wide references + README + ATTRIBUTION.md + tddux-green reached';
 const anchorLabel = 'scan floor -- identity-bearing anchors present (SKILL.md + both manifests + plugin-root files + plugin-wide reference)';
 const skillTreesLabel = 'skill trees -- the scan list matches the skill folders';
 const root = mkdtempSync(join(tmpdir(), 'tddux-refactor-check-hygiene-'));
@@ -86,7 +86,7 @@ test('the checked-out public surface is clean on every axis, and the narrower se
     text(''),
     row(true, anchorLabel, ''),
     row(true, scopeLabel, totals(counts.wide, counts.verbatim)),
-    row(true, skillTreesLabel, 'tddux-refactor, tddux-tpp, tddux-red, tddux-coach'),
+    row(true, skillTreesLabel, 'tddux-refactor, tddux-green, tddux-red, tddux-coach'),
     row(true, 'ASCII-only', `${String(counts.wide)} files clean`),
     row(true, 'no non-allowlisted emails', ''),
     row(true, 'no verbatim-looking quoted runs (DST-04)', `${String(counts.verbatim)} files clean`),
@@ -225,7 +225,7 @@ test('a copy with one more reference leaf stays above the floor', () => {
 test('a scope-floor folder that holds no file fails on both sets', () => {
   const base = checkHygiene(repo).counts;
   const copy = scannedCopy();
-  const tppReferences = join(copy, 'plugins', 'tddux', 'skills', 'tddux-tpp', 'references');
+  const tppReferences = join(copy, 'plugins', 'tddux', 'skills', 'tddux-green', 'references');
   const removed = readdirSync(tppReferences, { recursive: true }).filter((file) => String(file).endsWith('.md')).length;
 
   rmSync(tppReferences, { recursive: true });
@@ -235,9 +235,9 @@ test('a scope-floor folder that holds no file fails on both sets', () => {
       false,
       scopeLabel,
       [
-        'wideTargets reaches no file under plugins/tddux/skills/tddux-tpp/references',
+        'wideTargets reaches no file under plugins/tddux/skills/tddux-green/references',
         belowFloor('wide', base.wide - removed),
-        'verbatimTargets reaches no file under plugins/tddux/skills/tddux-tpp/references',
+        'verbatimTargets reaches no file under plugins/tddux/skills/tddux-green/references',
         belowFloor('verbatim', base.verbatim - removed),
       ].join('; ') + ` -- ${totals(base.wide - removed, base.verbatim - removed)}`,
     ),
@@ -307,6 +307,6 @@ test('a folder without a SKILL.md does not join the skill-trees comparison', () 
 
   assert.deepEqual(
     lines.filter((line) => line.kind === 'row' && line.label === skillTreesLabel),
-    [row(true, skillTreesLabel, 'tddux-refactor, tddux-tpp, tddux-red, tddux-coach')],
+    [row(true, skillTreesLabel, 'tddux-refactor, tddux-green, tddux-red, tddux-coach')],
   );
 });

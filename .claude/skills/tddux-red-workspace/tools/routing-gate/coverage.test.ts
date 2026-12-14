@@ -162,7 +162,7 @@ test('a checked surface the gate does not declare fails its row', () => {
 });
 
 test('a sentence that holds a class token but names a destination other than the seam owner of that class is uncovered', () => {
-  const context = editSurface(realGateContext(), 'beck-seam', /answer directly\./, 'answer directly. An ask to rename a variable, tests or no tests, is tddux-tpp.');
+  const context = editSurface(realGateContext(), 'beck-seam', /answer directly\./, 'answer directly. An ask to rename a variable, tests or no tests, is tddux-green.');
 
   assert.equal(rowOf(context, 'beck-seam'), `  [FAIL] ${label} beck-seam -- UNCOVERED "An ask to rename a variable, tests or ..."`);
 });

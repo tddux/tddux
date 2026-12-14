@@ -4,7 +4,7 @@ description: >-
   This skill should be used when someone asks to explain or teach a test-driven development idea;
   it never changes a file. A question about a named idea, asked as a definition rather than as
   which one fits the code, is this skill's; a question about which test, transformation or
-  refactoring fits the code belongs to tddux-red, tddux-tpp or tddux-refactor. Use it
+  refactoring fits the code belongs to tddux-red, tddux-green or tddux-refactor. Use it
   when someone asks what the Transformation Priority Premise is, what a transformation such as
   (constant -> scalar) or ({} -> nil) means, or why the transformation ordering is what it is;
   asks to explain a refactoring, a code smell, a refactoring principle, or a design pattern; asks
@@ -15,7 +15,7 @@ description: >-
   while making the changes themselves. A request carrying more than one ask belongs whole to its
   primary ask. Do NOT use it when
   the agent should write the failing test, make a failing test pass, or refactor code -- tddux-red,
-  tddux-tpp and tddux-refactor do those steps -- or for advice on a single step without edits, which that
+  tddux-green and tddux-refactor do those steps -- or for advice on a single step without edits, which that
   step's own skill gives.
 ---
 
@@ -33,7 +33,7 @@ belongs whole to its primary ask; when that ask is a step, load the skill that d
 Skill tool and follow it instead of answering here:
 
 - A request to write the next failing test goes to tddux-red.
-- A request to make a failing test pass goes to tddux-tpp.
+- A request to make a failing test pass goes to tddux-green.
 - A request to improve the structure of working code without changing what it does goes to
   tddux-refactor.
 
@@ -81,11 +81,11 @@ Red step, choosing and writing the next failing test:
 Green step, making a failing test pass:
 
 - The transformation list, what each transformation means, and why they are ordered as they are:
-  `${CLAUDE_PLUGIN_ROOT}/skills/tddux-tpp/references/transformations.md`
+  `${CLAUDE_PLUGIN_ROOT}/skills/tddux-green/references/transformations.md`
 - One function grown test by test in priority order:
-  `${CLAUDE_PLUGIN_ROOT}/skills/tddux-tpp/references/fibonacci-worked-example.md`
+  `${CLAUDE_PLUGIN_ROOT}/skills/tddux-green/references/fibonacci-worked-example.md`
 - Functional and imperative TypeScript side by side, and why loops rank above recursion where tail
-  calls are not optimized: `${CLAUDE_PLUGIN_ROOT}/skills/tddux-tpp/references/typescript-and-tco.md`
+  calls are not optimized: `${CLAUDE_PLUGIN_ROOT}/skills/tddux-green/references/typescript-and-tco.md`
 
 Refactor step, improving structure without changing behavior:
 
@@ -132,7 +132,7 @@ Walk the cycle one step at a time: red, green, refactor, then the next test. For
 decision procedure of the skill that owns it and follow it to its pick:
 
 - Red: `${CLAUDE_PLUGIN_ROOT}/skills/tddux-red/SKILL.md`
-- Green: `${CLAUDE_PLUGIN_ROOT}/skills/tddux-tpp/SKILL.md`
+- Green: `${CLAUDE_PLUGIN_ROOT}/skills/tddux-green/SKILL.md`
 - Refactor: `${CLAUDE_PLUGIN_ROOT}/skills/tddux-refactor/SKILL.md`
 
 Skip each procedure's routing step: a side request during the walk-through, such as a rename during

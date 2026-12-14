@@ -31,12 +31,12 @@ const cases: readonly RoutingCase[] = [
   { id: 'c9', expectedOwner: 'NONE', expectedSecondHop: null, matchTokens: ['argument parsing'] },
 ];
 
-const fixture = (texts: Record<string, string>, surfaces: readonly RoutingSurface[] = [step1('tddux-red'), step1('tddux-tpp'), step1('tddux-refactor')]): GateContext =>
+const fixture = (texts: Record<string, string>, surfaces: readonly RoutingSurface[] = [step1('tddux-red'), step1('tddux-green'), step1('tddux-refactor')]): GateContext =>
   buildContext({ corpusShown: '', corpusProblems: [], markdown: new Map(Object.entries(texts)), skillFolders: [], cases, surfaces });
 
 const allRouting = {
   'tddux-red.md': procedure(redBranch, residual),
-  'tddux-tpp.md': procedure(redBranch, residual),
+  'tddux-green.md': procedure(redBranch, residual),
   'tddux-refactor.md': procedure(redBranch, residual),
 };
 
@@ -79,8 +79,8 @@ test('exhaustive routes every case on every step-1 surface', () => {
     '[cls-01] exhaustive -- every step-1 procedure independently routes every corpus case',
     '  [PASS] [cls-01] exhaustive -- tddux-red-step1 routes c2 -- tddux-red via #1a',
     '  [PASS] [cls-01] exhaustive -- tddux-red-step1 routes c9 -- declared residual claims no owner, and nothing captures it via #1b',
-    '  [PASS] [cls-01] exhaustive -- tddux-tpp-step1 routes c2 -- tddux-red via #1a',
-    '  [PASS] [cls-01] exhaustive -- tddux-tpp-step1 routes c9 -- declared residual claims no owner, and nothing captures it via #1b',
+    '  [PASS] [cls-01] exhaustive -- tddux-green-step1 routes c2 -- tddux-red via #1a',
+    '  [PASS] [cls-01] exhaustive -- tddux-green-step1 routes c9 -- declared residual claims no owner, and nothing captures it via #1b',
     '  [PASS] [cls-01] exhaustive -- tddux-refactor-step1 routes c2 -- tddux-red via #1a',
     '  [PASS] [cls-01] exhaustive -- tddux-refactor-step1 routes c9 -- declared residual claims no owner, and nothing captures it via #1b',
     '',
@@ -88,13 +88,13 @@ test('exhaustive routes every case on every step-1 surface', () => {
 });
 
 test('exhaustive fails the one surface that lost its own branch, naming the tokens', () => {
-  assert.deepEqual(failures(lines(fixture({ ...allRouting, 'tddux-tpp.md': procedure(residual) }), exhaustive)), [
-    '  [FAIL] [cls-01] exhaustive -- tddux-tpp-step1 routes c2 -- no branch on this surface routes it to tddux-red; tokens [what test]',
+  assert.deepEqual(failures(lines(fixture({ ...allRouting, 'tddux-green.md': procedure(residual) }), exhaustive)), [
+    '  [FAIL] [cls-01] exhaustive -- tddux-green-step1 routes c2 -- no branch on this surface routes it to tddux-red; tokens [what test]',
   ]);
 });
 
 test('a non-step-1 router routes the no-owner case and every case it covers', () => {
-  const context = fixture({ 'tddux-red.md': `${procedure(redBranch, residual)}\n## Narrative\n\nAsking what test comes next is tddux-tpp. ${residual}\n` }, [
+  const context = fixture({ 'tddux-red.md': `${procedure(redBranch, residual)}\n## Narrative\n\nAsking what test comes next is tddux-green. ${residual}\n` }, [
     step1('tddux-red'),
     { ...narrative, id: 'other-narrative' },
   ]);
@@ -138,11 +138,11 @@ test('at-most-one passes a case claimed by one procedure and a no-owner case cla
 });
 
 test('at-most-one fails a case two procedures claim for themselves, and a no-owner case one claims', () => {
-  const tppClaims = 'Asking what test comes next, or about argument parsing: that is tddux-tpp.';
+  const tppClaims = 'Asking what test comes next, or about argument parsing: that is tddux-green.';
 
-  assert.deepEqual(failures(lines(fixture({ ...allRouting, 'tddux-tpp.md': procedure(tppClaims, residual) }), atMostOne)), [
-    '  [FAIL] [cls-02] at-most-one -- c2 claimed by at most one step-1 procedure -- claimed for itself by 2 procedures: tddux-red-step1, tddux-tpp-step1',
-    '  [FAIL] [cls-02] at-most-one -- c9 (no-owner case) claimed by NO step-1 procedure -- a no-owner case must be claimed by nobody, but 1 procedure(s) claim it for themselves: tddux-tpp-step1',
+  assert.deepEqual(failures(lines(fixture({ ...allRouting, 'tddux-green.md': procedure(tppClaims, residual) }), atMostOne)), [
+    '  [FAIL] [cls-02] at-most-one -- c2 claimed by at most one step-1 procedure -- claimed for itself by 2 procedures: tddux-red-step1, tddux-green-step1',
+    '  [FAIL] [cls-02] at-most-one -- c9 (no-owner case) claimed by NO step-1 procedure -- a no-owner case must be claimed by nobody, but 1 procedure(s) claim it for themselves: tddux-green-step1',
   ]);
 });
 
@@ -156,10 +156,10 @@ test('a pass names every branch it went through, a failure every token, and a no
     corpusShown: '',
     corpusProblems: [],    skillFolders: [],
     cases: twoTokenCases,
-    surfaces: [step1('tddux-red'), step1('tddux-tpp')],
+    surfaces: [step1('tddux-red'), step1('tddux-green')],
     markdown: new Map([
       ['tddux-red.md', procedure(redBranch, 'Asking what test comes next, again: tddux-red.', claims('tddux-red'), residual)],
-      ['tddux-tpp.md', procedure(claims('tddux-tpp'), residual)],
+      ['tddux-green.md', procedure(claims('tddux-green'), residual)],
     ]),
   });
 
@@ -167,9 +167,9 @@ test('a pass names every branch it went through, a failure every token, and a no
     [lines(context, exhaustive)[1], lines(context, exhaustive)[3], failures(lines(context, atMostOne))],
     [
       '  [PASS] [cls-01] exhaustive -- tddux-red-step1 routes c2 -- tddux-red via #1a, #1b',
-      '  [FAIL] [cls-01] exhaustive -- tddux-tpp-step1 routes c2 -- no branch on this surface routes it to tddux-red; tokens [what test | comes next]',
+      '  [FAIL] [cls-01] exhaustive -- tddux-green-step1 routes c2 -- no branch on this surface routes it to tddux-red; tokens [what test | comes next]',
       [
-        '  [FAIL] [cls-02] at-most-one -- c9 (no-owner case) claimed by NO step-1 procedure -- a no-owner case must be claimed by nobody, but 2 procedure(s) claim it for themselves: tddux-red-step1, tddux-tpp-step1',
+        '  [FAIL] [cls-02] at-most-one -- c9 (no-owner case) claimed by NO step-1 procedure -- a no-owner case must be claimed by nobody, but 2 procedure(s) claim it for themselves: tddux-red-step1, tddux-green-step1',
       ],
     ],
   );

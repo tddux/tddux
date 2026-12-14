@@ -1,5 +1,5 @@
-// Each skill hands off only along an allowed edge: forward to the next skill in the loop (tddux-red to tddux-tpp,
-// tddux-tpp to tddux-refactor, tddux-refactor to tddux-red), and back from tddux-tpp to tddux-red or tddux-refactor.
+// Each skill hands off only along an allowed edge: forward to the next skill in the loop (tddux-red to tddux-green,
+// tddux-green to tddux-refactor, tddux-refactor to tddux-red), and back from tddux-green to tddux-red or tddux-refactor.
 // Repository-only; nothing here ships with the plugin.
 //
 // The rule reads two phrase shapes, each checked against the edges of its own kind: forward, "hand off forward to
@@ -22,11 +22,11 @@ export interface Edge {
 }
 
 export const allowedEdges: readonly Edge[] = [
-  { from: "tddux-red", to: "tddux-tpp", kind: "forward" },
-  { from: "tddux-tpp", to: "tddux-refactor", kind: "forward" },
+  { from: "tddux-red", to: "tddux-green", kind: "forward" },
+  { from: "tddux-green", to: "tddux-refactor", kind: "forward" },
   { from: "tddux-refactor", to: "tddux-red", kind: "forward" },
-  { from: "tddux-tpp", to: "tddux-red", kind: "handback" },
-  { from: "tddux-tpp", to: "tddux-refactor", kind: "handback" },
+  { from: "tddux-green", to: "tddux-red", kind: "handback" },
+  { from: "tddux-green", to: "tddux-refactor", kind: "handback" },
 ];
 
 const targetsOf = (skill: SkillName, kind: EdgeKind): SkillName[] =>
@@ -35,8 +35,8 @@ const targetsOf = (skill: SkillName, kind: EdgeKind): SkillName[] =>
 // The handoffs of each kind each SKILL.md carried when measured on the shipped tree. More is fine; fewer fails, so
 // deleting or rewording a handoff a skill has today turns the row red.
 const floors: Readonly<Record<EdgeKind, Readonly<Record<SkillName, number>>>> = {
-  forward: { "tddux-red": 1, "tddux-tpp": 0, "tddux-refactor": 0 },
-  handback: { "tddux-red": 0, "tddux-tpp": 1, "tddux-refactor": 0 },
+  forward: { "tddux-red": 1, "tddux-green": 0, "tddux-refactor": 0 },
+  handback: { "tddux-red": 0, "tddux-green": 1, "tddux-refactor": 0 },
 };
 
 export const handoffFloor = floors.forward;

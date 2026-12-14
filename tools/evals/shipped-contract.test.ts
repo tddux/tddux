@@ -24,7 +24,7 @@ function count(text: string, needle: string): number {
   return text.split(needle).length - 1;
 }
 
-muirTestEach(['tddux-red', 'tddux-tpp', 'tddux-refactor'])('the doing skill %s forbids installing a dependency to get a test run', (skill) => {
+muirTestEach(['tddux-red', 'tddux-green', 'tddux-refactor'])('the doing skill %s forbids installing a dependency to get a test run', (skill) => {
   const text = folded(join('plugins', 'tddux', 'skills', skill, 'SKILL.md'));
   assert.ok(text.includes('Never install a dependency'), `${skill} lost the no-install rule`);
 });

@@ -193,7 +193,7 @@ test('the fixture passes with the full OK line', (t) => {
   assert.equal(result.code, 0, result.out);
   assert.equal(
     result.out,
-    'check-evals: OK - 16 queries (8 trigger / 8 near-miss; 2 tddux-tpp-seam negatives), ASCII-clean; 2 authored file(s) across ' +
+    'check-evals: OK - 16 queries (8 trigger / 8 near-miss; 2 tddux-green-seam negatives), ASCII-clean; 2 authored file(s) across ' +
       '1 suite dir(s) (e2e-*) swept for non-ASCII bytes and disallowed email-shaped tokens\n',
   );
 });
@@ -211,7 +211,7 @@ test('the real eval files pass', (t) => {
 test('one green-step negative short fails', (t) => {
   const negatives = fixtureNegatives.map((query, i) => (i === 0 ? 'Write docs for this module.' : query));
 
-  assertFails(runFixture(t, { negatives }), 'need >= 2 tddux-tpp-seam should_trigger:false negatives, found 1');
+  assertFails(runFixture(t, { negatives }), 'need >= 2 tddux-green-seam should_trigger:false negatives, found 1');
 });
 
 test('a missing spec-runner negative list fails and names its path', (t) => {

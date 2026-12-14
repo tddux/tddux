@@ -59,7 +59,7 @@ test('dropping only "being written" from the tpp step-1 table turns the gate red
       .filter((line) => line.startsWith('  [FAIL]')),
     [
       '  [FAIL] [cls-01] exhaustive -- tpp-step1 routes c12 -- no branch on this surface routes it to tddux-red; tokens [how to structure | arrange-act-assert | the test being written]',
-      '  [FAIL] [cls-05] ask-class drift -- tpp-step1 matches beck-seam -- plugins/tddux/skills/tddux-tpp/SKILL.md: MISSING shape (beck-seam #s3 -> tddux-red)',
+      '  [FAIL] [cls-05] ask-class drift -- tpp-step1 matches beck-seam -- plugins/tddux/skills/tddux-green/SKILL.md: MISSING shape (beck-seam #s3 -> tddux-red)',
     ],
   );
 });

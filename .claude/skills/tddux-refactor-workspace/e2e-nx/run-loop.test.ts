@@ -63,7 +63,7 @@ function setup(overrides: Partial<Suite> = {}): { readonly suite: Suite; readonl
     prompts: [{ id: 'p1', file: 'p1.md', target: 'T1', code: true }],
     protectedBranches: ['main', 'master'],
     targetsById: new Map(),
-    trackSkills: ['tddux-refactor', 'tddux-tpp'],
+    trackSkills: ['tddux-refactor', 'tddux-green'],
     skillCommand: '/tddux:tddux-refactor',
     applyBase: undefined,
     preambles: defaultPreambles,
@@ -168,7 +168,7 @@ test('the loop runs every arm per run index, then sums up the with_skill runs', 
   assert.equal(printed.filter((line) => line.includes(`: spawn error -- spawnSync ${claude} ENOENT`)).length, 4);
   assert.deepEqual(printed.slice(-3), [
     '\ndone. 4 runs captured under results/recommend/',
-    'with_skill: 0/2 runs model-fired a tracked skill (tddux-refactor or tddux-tpp).',
+    'with_skill: 0/2 runs model-fired a tracked skill (tddux-refactor or tddux-green).',
     'next: read results/recommend/<arm>/<pN>/answer.md and grade against targets.json.',
   ]);
 });
@@ -397,7 +397,7 @@ test('the with_skill summary counts with_skill runs only, and is left out when n
   assert.equal(printed.filter((line) => line.includes(`: spawn error -- spawnSync ${claude} ENOENT`)).length, 4);
   assert.deepEqual(
     printed.filter((line) => line.startsWith('with_skill: ')),
-    ['with_skill: 0/1 runs model-fired a tracked skill (tddux-refactor or tddux-tpp).'],
+    ['with_skill: 0/1 runs model-fired a tracked skill (tddux-refactor or tddux-green).'],
   );
 });
 

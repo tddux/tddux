@@ -4,4 +4,4 @@ max_turns: 3
 allowed_tools: [Read, Glob, Grep, Skill]
 ---
 
-/tddux:tddux-tpp Does this test fail for the right reason?
+/tddux:tddux-green Does this test fail for the right reason?

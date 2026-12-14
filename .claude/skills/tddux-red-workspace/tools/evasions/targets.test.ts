@@ -25,10 +25,10 @@ test('each target names its file, and each file exists in the repository', () =>
       [
         '.claude/skills/tddux-red-workspace/tools/rgr-cases.json',
         'plugins/tddux/skills/tddux-red/SKILL.md',
-        'plugins/tddux/skills/tddux-tpp/SKILL.md',
+        'plugins/tddux/skills/tddux-green/SKILL.md',
         'plugins/tddux/skills/tddux-refactor/SKILL.md',
         'plugins/tddux/references/red-green-refactor.md',
-        'plugins/tddux/skills/tddux-tpp/references/transformations.md',
+        'plugins/tddux/skills/tddux-green/references/transformations.md',
       ],
       [],
     ],

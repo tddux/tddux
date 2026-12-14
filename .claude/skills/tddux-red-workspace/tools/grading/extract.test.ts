@@ -6,7 +6,7 @@ import { classifyCardinality, extractDestination, hop, noneLabel, skillLabels } 
 const affirmed = (text: string): readonly string[] => extractDestination(text).affirmed;
 
 test('the closed label set, the residual label and the hop separator', () => {
-  assert.deepEqual([skillLabels, noneLabel, hop], [['tddux-red', 'tddux-tpp', 'tddux-refactor'], 'NONE', ' -> ']);
+  assert.deepEqual([skillLabels, noneLabel, hop], [['tddux-red', 'tddux-green', 'tddux-refactor'], 'NONE', ' -> ']);
 });
 
 test('classifyCardinality sorts zero, one and several names apart', () => {
@@ -25,16 +25,16 @@ test('no affirmed name is the residual label', () => {
 });
 
 test('two names keep their order of first affirmation in an informational label', () => {
-  assert.deepEqual(extractDestination('Start in tddux-tpp. Later tddux-red.'), {
-    affirmed: ['tddux-tpp', 'tddux-red'],
+  assert.deepEqual(extractDestination('Start in tddux-green. Later tddux-red.'), {
+    affirmed: ['tddux-green', 'tddux-red'],
     cardinality: 'multiple',
-    label: 'tddux-tpp -> tddux-red',
+    label: 'tddux-green -> tddux-red',
   });
 });
 
 test('three names have no label', () => {
-  assert.deepEqual(extractDestination('tddux-refactor. tddux-red. tddux-tpp.'), {
-    affirmed: ['tddux-refactor', 'tddux-red', 'tddux-tpp'],
+  assert.deepEqual(extractDestination('tddux-refactor. tddux-red. tddux-green.'), {
+    affirmed: ['tddux-refactor', 'tddux-red', 'tddux-green'],
     cardinality: 'multiple',
     label: null,
   });
@@ -50,18 +50,18 @@ test('a longer name that only starts with a tracked one, or one glued to a lette
 test('a name negated before or after it in its clause is not affirmed', () => {
   assert.deepEqual(affirmed('Do not hand this to tddux-refactor. Use tddux-red.'), ['tddux-red']);
   assert.deepEqual(affirmed('tddux-refactor is not the owner. tddux-red is.'), ['tddux-red']);
-  assert.deepEqual(affirmed("It isn't tddux-tpp"), []);
+  assert.deepEqual(affirmed("It isn't tddux-green"), []);
 });
 
 test('a contrast word ends the negated part of the clause before a name', () => {
-  assert.deepEqual(affirmed('not tddux-tpp but tddux-red'), ['tddux-red']);
-  assert.deepEqual(affirmed('never tddux-tpp yet tddux-red'), ['tddux-red']);
+  assert.deepEqual(affirmed('not tddux-green but tddux-red'), ['tddux-red']);
+  assert.deepEqual(affirmed('never tddux-green yet tddux-red'), ['tddux-red']);
 });
 
 test('a boundary word ends the clause after a name', () => {
-  assert.deepEqual(affirmed('tddux-red and not tddux-tpp'), ['tddux-red']);
+  assert.deepEqual(affirmed('tddux-red and not tddux-green'), ['tddux-red']);
   assert.deepEqual(affirmed('tddux-red plus no extras'), ['tddux-red']);
-  assert.deepEqual(affirmed('tddux-red because tddux-tpp cannot'), ['tddux-red']);
+  assert.deepEqual(affirmed('tddux-red because tddux-green cannot'), ['tddux-red']);
 });
 
 test('punctuation ends a clause in both directions', () => {
@@ -71,10 +71,10 @@ test('punctuation ends a clause in both directions', () => {
 });
 
 test('a hedged guess retracted later in its sentence is not affirmed', () => {
-  assert.deepEqual(affirmed('You might think tddux-tpp, but actually it is tddux-red.'), ['tddux-red']);
-  assert.deepEqual(affirmed('At first glance tddux-tpp fits.'), ['tddux-tpp']);
-  assert.deepEqual(affirmed('You might think about it. tddux-tpp, but really yes.'), ['tddux-tpp']);
-  assert.deepEqual(affirmed('Initially tddux-tpp; in fact the job is done.'), []);
+  assert.deepEqual(affirmed('You might think tddux-green, but actually it is tddux-red.'), ['tddux-red']);
+  assert.deepEqual(affirmed('At first glance tddux-green fits.'), ['tddux-green']);
+  assert.deepEqual(affirmed('You might think about it. tddux-green, but really yes.'), ['tddux-green']);
+  assert.deepEqual(affirmed('Initially tddux-green; in fact the job is done.'), []);
 });
 
 test('a negation counts only inside the clause: after the last mark and contrast word before a name, before the first mark after it', () => {
@@ -83,19 +83,19 @@ test('a negation counts only inside the clause: after the last mark and contrast
 });
 
 test('a hedge counts only in the sentence of the name, and so does the contrast that takes it back', () => {
-  assert.deepEqual(affirmed('Fine. You might think tddux-tpp, but actually tddux-red.'), ['tddux-red']);
-  assert.deepEqual(affirmed('You might think tddux-tpp. Really.'), ['tddux-tpp']);
+  assert.deepEqual(affirmed('Fine. You might think tddux-green, but actually tddux-red.'), ['tddux-red']);
+  assert.deepEqual(affirmed('You might think tddux-green. Really.'), ['tddux-green']);
 });
 
 test('every hedge and contrast phrase allows more than one space between its words', () => {
   assert.deepEqual(
     [
-      'You might  think tddux-tpp, but actually it is tddux-red.',
-      'You might be  tempted by tddux-tpp, but actually it is tddux-red.',
-      'At  first tddux-tpp, but actually it is tddux-red.',
-      'On  first  read tddux-tpp, but actually it is tddux-red.',
-      'It is tempting  to  say tddux-tpp, but actually it is tddux-red.',
-      'Initially tddux-tpp, in  fact tddux-red.',
+      'You might  think tddux-green, but actually it is tddux-red.',
+      'You might be  tempted by tddux-green, but actually it is tddux-red.',
+      'At  first tddux-green, but actually it is tddux-red.',
+      'On  first  read tddux-green, but actually it is tddux-red.',
+      'It is tempting  to  say tddux-green, but actually it is tddux-red.',
+      'Initially tddux-green, in  fact tddux-red.',
     ].map(affirmed),
     [['tddux-red'], ['tddux-red'], ['tddux-red'], ['tddux-red'], ['tddux-red'], ['tddux-red']],
   );
@@ -111,5 +111,5 @@ test('a long answer with no punctuation is read in linear time', () => {
 });
 
 test('a later affirmed occurrence counts at its own position', () => {
-  assert.deepEqual(affirmed('Not tddux-tpp. Use tddux-red, then tddux-tpp.'), ['tddux-red', 'tddux-tpp']);
+  assert.deepEqual(affirmed('Not tddux-green. Use tddux-red, then tddux-green.'), ['tddux-red', 'tddux-green']);
 });

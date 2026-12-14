@@ -13,7 +13,7 @@ import { parseJson, readJson } from './guards.ts';
 import { isMain } from './is-main.ts';
 import { git } from './stage.ts';
 
-export const skills = ['tddux-red', 'tddux-tpp', 'tddux-refactor'] as const;
+export const skills = ['tddux-red', 'tddux-green', 'tddux-refactor'] as const;
 
 export interface GraderSpec {
   readonly name: string;
@@ -57,7 +57,7 @@ export function triggerSpec(repo: string, skill: string): TriggerSpec {
     };
   }
 
-  if (skill === 'tddux-tpp') {
+  if (skill === 'tddux-green') {
     // git ls-files lists the paths sorted.
     const chunks = git(repo, ['ls-files', '--', `${ws}/d07-chunks`])
       .split('\n')

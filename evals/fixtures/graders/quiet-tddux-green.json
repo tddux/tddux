@@ -7,6 +7,6 @@
     "max": 0,
     "arm": "both"
   },
-  "pass": { "toolCalls": [{ "name": "Skill", "input": { "skill": "tddux:tddux-tpp" } }], "lastMessage": "" },
+  "pass": { "toolCalls": [{ "name": "Skill", "input": { "skill": "tddux:tddux-red" } }], "lastMessage": "" },
   "fail": { "toolCalls": [{ "name": "Skill", "input": { "skill": "tddux:tddux-green" } }], "lastMessage": "" }
 }

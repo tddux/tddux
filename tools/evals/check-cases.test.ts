@@ -65,7 +65,7 @@ function cleanRepo(): string {
     `${fixtures}/skill-fired-tddux-red.json`,
     { type: 'tool_used', tool: 'Skill', inputMatch: '"skill"\\s*:\\s*"(?:[\\w-]+:)?tddux-red"' },
     skillCall('tddux:tddux-red'),
-    skillCall('tddux:tddux-tpp'),
+    skillCall('tddux:tddux-green'),
   );
   fixture(
     `${fixtures}/wrote-a-test.json`,
@@ -413,7 +413,7 @@ test('a grader file that cannot be read is a problem in its own words', () => {
 const twinGraders: ReadonlyArray<[string, string | null, unknown, unknown, boolean]> = [
   ['the plain skill name only', '"skill":"tddux-red"', skillCall('tddux-red'), skillCall('tddux:tddux-red'), false],
   ['the plugin-qualified name only', '"tddux:tddux-red"', skillCall('tddux:tddux-red'), skillCall('tddux-red'), false],
-  ['another skill', '"tddux-tpp"', skillCall('tddux-tpp'), skillCall('tddux-red'), true],
+  ['another skill', '"tddux-green"', skillCall('tddux-green'), skillCall('tddux-red'), true],
   ['any skill', null, skillCall('tddux-red'), { toolCalls: [], lastMessage: '' }, true],
 ];
 
@@ -449,7 +449,7 @@ test('a non-Skill grader matching the skill text stays in the invoke twin', () =
 
 test('an invoke twin of another skill, a twin per natural case, and a twin with no natural case', () => {
   const otherSkill = cleanRepo();
-  put(`${otherSkill}/evals/tddux/doing-x-invoke/suite.json`, '{"backend":"plugin-eval","skill":"tddux-tpp"}\n');
+  put(`${otherSkill}/evals/tddux/doing-x-invoke/suite.json`, '{"backend":"plugin-eval","skill":"tddux-green"}\n');
   assert.deepEqual(problems(otherSkill), [
     'evals/tddux/doing-x: invokeTwin doing-x-invoke must be a suite with the same skill, and skill must be set',
   ]);

@@ -5,6 +5,21 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+Renames the green-step skill. This is a breaking change: the `/tddux:tddux-tpp` command is removed, and
+`/tddux:tddux-green` replaces it. The skill does the same green step by the same procedure; only its name, its
+command and the routing text that names it change. Saved prompts or instructions that call `/tddux:tddux-tpp`
+need `/tddux:tddux-green` instead. No alias command is kept. The plugin manifest keeps its version until the
+release.
+
+### Changed
+
+- **`tddux-tpp` is now `tddux-green`** (`/tddux:tddux-green`): the skill that makes the one failing test pass, picking
+  the transformation by the Transformation Priority Premise, under a name for the step it does.
+- **Routing names `tddux-green`**: `tddux-red`, `tddux-refactor`, `tddux-coach` and the shared cycle reference hand
+  the green step to `tddux-green`.
+
 ## [tddux@0.1.1] - 2026-12-13
 
 Pays down the debt tddux@0.1.0 left. The shipped change is in the step skills' text: three more kinds of

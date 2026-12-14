@@ -39,7 +39,7 @@ const fixture = (procedure: string, prose: string): GateContext =>
     ]),
   });
 
-const clean = fixture(`   a. That is tddux-red.\n   b. ${residual}`, `That is tddux-tpp. ${residual}`);
+const clean = fixture(`   a. That is tddux-red.\n   b. ${residual}`, `That is tddux-green. ${residual}`);
 
 test('no bare catch-all: a router with only named branches and the residual passes, mode gates are not read', () => {
   assert.deepEqual(noBareCatchAll(clean).map(formatLine), [
@@ -51,7 +51,7 @@ test('no bare catch-all: a router with only named branches and the residual pass
 });
 
 test('no bare catch-all: an otherwise terminal without the no-owner marker fails, naming each branch', () => {
-  const context = fixture('   a. That is tddux-red.\n   b. Otherwise the request stays here, and that is tddux-refactor.\n   c. Else tddux-tpp.', `That is tddux-tpp. ${residual}`);
+  const context = fixture('   a. That is tddux-red.\n   b. Otherwise the request stays here, and that is tddux-refactor.\n   c. Else tddux-green.', `That is tddux-green. ${residual}`);
 
   assert.deepEqual(noBareCatchAll(context).map(formatLine)[1], '  [FAIL] [cls-01] no bare catch-all terminal -- fixture-step1 -- bare residual condition without the explicit no-owner marker at #1b, #1c');
 });
@@ -68,7 +68,7 @@ test('no self-claim: routers naming a destination or the residual pass', () => {
 test('no self-claim: a branch taking the request for itself in the house form fails with its phrases, a residual one too', () => {
   const context = fixture(
     `   a. That is tddux-red.\n   b. ${residual} Continue here.`,
-    `That is tddux-tpp. So answer it here as part of this skill's own work. Then handle it here.`,
+    `That is tddux-green. So answer it here as part of this skill's own work. Then handle it here.`,
   );
 
   assert.deepEqual(noSelfClaim(context).map(formatLine).slice(1, 3), [
@@ -104,7 +104,7 @@ test('refactoring ask: each step-1 branch outside tddux-refactor that names one 
     [
       '   a. Asking to extract a method or rename a',
       '      variable: that is tddux-red.',
-      '   b. Asking to move a function: tddux-red, then tddux-tpp.',
+      '   b. Asking to move a function: tddux-red, then tddux-green.',
       '   c. Asking to simplify a nested conditional is unowned.',
       '   d. Asking to inline a variable: tddux-refactor.',
       `   e. ${residual}`,
@@ -114,7 +114,7 @@ test('refactoring ask: each step-1 branch outside tddux-refactor that names one 
 
   assert.deepEqual(
     refactoringAskStaysWithRefactor(context).map(formatLine)[1],
-    '  [FAIL] [cls-01] refactoring ask stays with tddux-refactor -- fixture-step1 -- #1a -> tddux-red: [extract a method | rename a variable]; #1b -> tddux-red, tddux-tpp: [move a function]; #1c -> no skill: [simplify a nested conditional]',
+    '  [FAIL] [cls-01] refactoring ask stays with tddux-refactor -- fixture-step1 -- #1a -> tddux-red: [extract a method | rename a variable]; #1b -> tddux-red, tddux-green: [move a function]; #1c -> no skill: [simplify a nested conditional]',
   );
 });
 

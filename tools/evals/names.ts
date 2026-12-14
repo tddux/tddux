@@ -12,6 +12,7 @@ export const renames: Renames = [
     'lz-refactor': 'tddux-refactor',
     'lz-tdd-coach': 'tddux-coach',
   },
+  { 'tddux-tpp': 'tddux-green' },
 ];
 
 // Replaces each whole token, one bounded by the name's start or a hyphen and by a hyphen or the name's end.

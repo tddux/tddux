@@ -147,7 +147,7 @@ const leadInFixture = [
   "",
   "1. Classify by the ask. Lead-in prose sits here, before any lettered branch.",
   "   a. First branch: that is the red step, and the red step is tddux-red.",
-  "   b. Second branch: that is the green step, and the green step is tddux-tpp.",
+  "   b. Second branch: that is the green step, and the green step is tddux-green.",
   "2. A later numbered step.",
   "",
 ].join("\n");
@@ -169,7 +169,7 @@ test("step1LeadIn returns the flattened prose BEFORE the first lettered branch, 
 });
 
 test("step1LeadIn excludes the lettered branches themselves", () => {
-  assert.equal(/tddux-red|tddux-tpp/.test(step1LeadIn(leadInFixture, "Fixture procedure") ?? "tddux-red"), false);
+  assert.equal(/tddux-red|tddux-green/.test(step1LeadIn(leadInFixture, "Fixture procedure") ?? "tddux-red"), false);
 });
 
 test("step1LeadIn reads null text as empty", () => {

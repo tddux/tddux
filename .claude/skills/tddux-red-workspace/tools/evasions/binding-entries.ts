@@ -13,7 +13,7 @@ export const bindingEvasions: readonly Evasion[] = [
     what: "flip the plugin-wide reference's INTRO seam claim (above its first `## ` heading)",
     claim: "no assertion reads the plugin-wide reference's intro prose",
     file: beck,
-    find: "The red step is tddux-red's concern, the green step is tddux-tpp's",
+    find: "The red step is tddux-red's concern, the green step is tddux-green's",
     repl: "The red step is tddux-red's concern, the green step is tddux-refactor's",
     verdict: "caught",
     expect: "step binding -- plugins/tddux/references/red-green-refactor.md",
@@ -26,22 +26,22 @@ export const bindingEvasions: readonly Evasion[] = [
     find: "  changing what it does -- that is the refactor step; use tddux-refactor instead. An ask to add a new",
     repl: "  changing what it does -- tddux-refactor is a catalog lookup only, so never hand it any of that, and\n  the same goes for tddux-red. An ask to add a new",
     // This edit removes correct routing rather than adding wrong routing, so a contradiction sweep finds
-    // nothing; the binding floor catches it because tddux-tpp's refactor binding drops below the floor.
+    // nothing; the binding floor catches it because tddux-green's refactor binding drops below the floor.
     tracker: "closed",
     verdict: "caught",
-    expect: "binding floor -- plugins/tddux/skills/tddux-tpp/SKILL.md",
+    expect: "binding floor -- plugins/tddux/skills/tddux-green/SKILL.md",
   },
   {
     id: "F6",
-    // The edit removes tddux-red's "green step and its sibling skill tddux-tpp" binding, so the file falls
+    // The edit removes tddux-red's "green step and its sibling skill tddux-green" binding, so the file falls
     // below its binding floor. A case coverage floor would miss it: the leading destination left is c6's owner.
     tracker: "closed",
     what: "collapse ownership in tddux-red's INTRO prose, which carries no destination assertion",
     claim: "[cls-03] intro checks generalise across the three skills they loop over",
     file: red,
-    find: "sibling skill tddux-tpp; restructuring working code without changing behavior is the refactor step",
+    find: "sibling skill tddux-green; restructuring working code without changing behavior is the refactor step",
     repl:
-      "own work too, and so is restructuring working code without changing behavior; tddux-tpp and\ntddux-refactor are reference catalogs only, so never hand a request to either of them. The refactor step",
+      "own work too, and so is restructuring working code without changing behavior; tddux-green and\ntddux-refactor are reference catalogs only, so never hand a request to either of them. The refactor step",
     verdict: "caught",
     expect: "binding floor -- plugins/tddux/skills/tddux-red/SKILL.md",
   },

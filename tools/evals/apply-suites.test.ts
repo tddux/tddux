@@ -9,6 +9,7 @@ import { z } from 'zod';
 
 import { treeFiles } from './cases.ts';
 import { readJson } from './guards.ts';
+import { renames, spelledAt } from './names.ts';
 import { git } from './stage.ts';
 
 const applyRoot = join(import.meta.dirname, '..', '..', 'evals', 'tddux-apply').replaceAll('\\', '/');
@@ -22,9 +23,16 @@ const pinned = [
   ['apply-tddux-red-srvx-invoke', 'f6aba3f122154567d6fced291a40724c7b83b5b2dbbdbf1dce0e7c62b103dd03'],
   ['apply-tddux-refactor', 'a1cf0bb6f5a0eea4acafdfd928533e992af24a18ef7819fdae7ba860c10771ae'],
   ['apply-tddux-refactor-invoke', 'b39e966e5c3f5de988f0e149a73ac6924e83a49682c95e8fe158e2488d593a75'],
-  ['apply-tddux-tpp', '18983f68e2c928c026c94a8be55614df4add7ad5577d370d72dbf4e44d44728c'],
-  ['apply-tddux-tpp-invoke', '05ea64d69c068d5537f46e8e19da3991b0f28d6bc4289f5dcdd68b54b32a4810'],
-  ['apply-tddux-tpp-prior-red', '2d15c3246acfa34d768195245a27b15fca475d6842d42402cf3f1d0fc03fabbf'],
+  ['apply-tddux-green', 'a8840aeac381baa2f558d1f73f54268feaba7538bfea78f03c7545c1028489dc'],
+  ['apply-tddux-green-invoke', 'e7dfd420b366828790a9833d2cc8a1c5a469c7a9c8928b55dc226621eac8bd5b'],
+  ['apply-tddux-green-prior-red', '253af9b47c2b03e55ce6320af536d9395e1b25593aed088bdb0ce9495af2bcaf'],
+] as const;
+
+// The renamed suites as pinned under the green skill's previous name, before the rename.
+const pinnedBeforeRename = [
+  ['apply-tddux-green', '18983f68e2c928c026c94a8be55614df4add7ad5577d370d72dbf4e44d44728c'],
+  ['apply-tddux-green-invoke', '05ea64d69c068d5537f46e8e19da3991b0f28d6bc4289f5dcdd68b54b32a4810'],
+  ['apply-tddux-green-prior-red', '2d15c3246acfa34d768195245a27b15fca475d6842d42402cf3f1d0fc03fabbf'],
 ] as const;
 
 const runnerRules = 'Read({plugin}/**) Bash(npx vitest *) Bash(npx tsc *)';
@@ -34,9 +42,9 @@ const versions = [
   ['apply-tddux-red-v2-invoke', 'apply-tddux-red-invoke', `Edit(test/vitest/**) ${runnerRules}`],
   ['apply-tddux-red-srvx-v2', 'apply-tddux-red-srvx', `Edit(test/**) ${runnerRules}`],
   ['apply-tddux-red-srvx-v2-invoke', 'apply-tddux-red-srvx-invoke', `Edit(test/**) ${runnerRules}`],
-  ['apply-tddux-tpp-v2', 'apply-tddux-tpp', `Edit(app/gilded-rose.ts) ${runnerRules}`],
-  ['apply-tddux-tpp-v2-invoke', 'apply-tddux-tpp-invoke', `Edit(app/gilded-rose.ts) ${runnerRules}`],
-  ['apply-tddux-tpp-prior-red-v2', 'apply-tddux-tpp-prior-red', `Edit(app/gilded-rose.ts) ${runnerRules}`],
+  ['apply-tddux-green-v2', 'apply-tddux-green', `Edit(app/gilded-rose.ts) ${runnerRules}`],
+  ['apply-tddux-green-v2-invoke', 'apply-tddux-green-invoke', `Edit(app/gilded-rose.ts) ${runnerRules}`],
+  ['apply-tddux-green-prior-red-v2', 'apply-tddux-green-prior-red', `Edit(app/gilded-rose.ts) ${runnerRules}`],
   ['apply-tddux-refactor-v2', 'apply-tddux-refactor', `Edit(app/**) ${runnerRules}`],
   ['apply-tddux-refactor-v2-invoke', 'apply-tddux-refactor-invoke', `Edit(app/**) ${runnerRules}`],
   ['apply-loop-v2', 'apply-loop', `Edit(app/**) Edit(test/**) ${runnerRules}`],
@@ -87,6 +95,33 @@ function caseFiles(suite: string, as: string): Array<readonly [string, Buffer]> 
 
 muirTestEach(pinned)('the earlier suite version %s hashes to %s', (suite, sha256) => {
   assert.equal(folderHash(suite), sha256, `${suite} changed`);
+});
+
+const greenSkill = 'tddux-green';
+const previousGreen = spelledAt(greenSkill, renames.length - 1);
+
+// folderHash of the tree as it read before the green skill's rename: the token mapped back in every path and every
+// byte, and the paths sorted after the mapping, as they sorted then.
+function mappedBackHash(suite: string): string {
+  const token = new RegExp(`(?<![A-Za-z0-9])${greenSkill}(?![A-Za-z0-9])`, 'g');
+  const back = (text: string): string => text.replace(token, previousGreen);
+  const hash = createHash('sha256');
+
+  treeFiles(applyRoot, suite)
+    .map((path) => [back(path.slice(suite.length + 1)), path] as const)
+    .sort(([a], [b]) => (a < b ? -1 : 1))
+    .forEach(([mapped, path]) => {
+      hash.update(`${mapped}\0`);
+      hash.update(Buffer.from(back(readFileSync(`${applyRoot}/${path}`, 'latin1')), 'latin1'));
+      hash.update('\0');
+    });
+
+  return hash.digest('hex');
+}
+
+muirTestEach(pinnedBeforeRename)('the renamed suite %s, its new slug mapped back, hashes to its pre-rename pin %s', (suite, sha256) => {
+  assert.notEqual(previousGreen, greenSkill);
+  assert.equal(mappedBackHash(suite), sha256, `${suite} changed by more than the skill name`);
 });
 
 test('an earlier suite grants bare Edit and Write and both npm rules, and a path-scoped Write is caught too', () => {

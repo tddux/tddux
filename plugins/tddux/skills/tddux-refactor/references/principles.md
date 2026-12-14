@@ -18,8 +18,8 @@ refactoring.
 
 Development alternates between two hats, worn one at a time: adding function (new capability: new
 tests pass, behavior grows) and refactoring (structure only: no new tests, no behavior change).
-Know which hat you have on, and switch deliberately. This is the seam with tddux-tpp: making a failing
-test pass is the add-function hat (tddux-tpp's transformation step); the refactor step is the
+Know which hat you have on, and switch deliberately. This is the seam with tddux-green: making a failing
+test pass is the add-function hat (tddux-green's transformation step); the refactor step is the
 refactoring hat (this skill).
 
 For the TDD loop this seam sits inside (where the green step ends and the refactor step begins),

@@ -4,7 +4,7 @@ If it quacks like a bug...
 
 TDDux is a test-driven-development plugin for Claude Code. The plugin, `tddux`, bundles four
 test-driven-development skills. Three of them do the steps of the red-green-refactor loop
-themselves: `tddux-red` writes the next failing unit test and runs it, `tddux-tpp` makes it pass
+themselves: `tddux-red` writes the next failing unit test and runs it, `tddux-green` makes it pass
 with the highest-priority transformation from Robert C. Martin's Transformation Priority
 Premise (TPP) and runs the tests, and `tddux-refactor` applies named refactorings from Martin
 Fowler's and Joshua Kerievsky's catalogs and runs the tests after each one. Asked for a
@@ -19,7 +19,7 @@ This repository is a Claude Code plugin marketplace that holds one plugin, `tddu
 - **Marketplace:** `tddux` (this repo)
 - **Plugin:** `tddux` -- a plugin for test-driven-development skills
 - **Skill:** `tddux-red` -- invoked as `/tddux:tddux-red`
-- **Skill:** `tddux-tpp` -- invoked as `/tddux:tddux-tpp`
+- **Skill:** `tddux-green` -- invoked as `/tddux:tddux-green`
 - **Skill:** `tddux-refactor` -- invoked as `/tddux:tddux-refactor`
 - **Skill:** `tddux-coach` -- invoked as `/tddux:tddux-coach`
 
@@ -42,7 +42,7 @@ Then invoke the skills by name, or let Claude pick them up while you work:
 
 ```
 /tddux:tddux-red
-/tddux:tddux-tpp
+/tddux:tddux-green
 /tddux:tddux-refactor
 /tddux:tddux-coach
 ```
@@ -74,7 +74,7 @@ The skill commands change with the names:
 
 | Old command | New command |
 | --- | --- |
-| `/lz-tdd:lz-tpp` | `/tddux:tddux-tpp` |
+| `/lz-tdd:lz-tpp` | `/tddux:tddux-green` |
 | `/lz-tdd:lz-refactor` | `/tddux:tddux-refactor` |
 
 `/tddux:tddux-red` and `/tddux:tddux-coach` are new skills with no old command.
@@ -91,10 +91,10 @@ the right reason.
   When the test calls code that does not exist yet, it adds the smallest stand-in that
   throws a not-implemented error, so the test fails inside the code under test. It ends
   with one line, `RED: <test name> -- fails: <reason>`. Asked for a behavior rather than a
-  single test, it hands the red test to `tddux-tpp` and keeps the cycle going until every test
+  single test, it hands the red test to `tddux-green` and keeps the cycle going until every test
   the goal needs passes.
 - **What it will not do:** edit production code itself beyond that stand-in (in the cycle,
-  `tddux-tpp` makes the production change), or install a dependency to get a test run. A
+  `tddux-green` makes the production change), or install a dependency to get a test run. A
   request that limits it to advice ("just suggest") gets the recommendation with no edits.
 - **Explaining:** to have test selection, triangulation, test structure, naming, the
   testing stance, or a red-step anti-pattern explained, use `tddux-coach`.
@@ -128,9 +128,9 @@ assertion, naming, anti-pattern, and Vitest/TypeScript mechanics references, plu
 adaptive testing-stance router with three leaves (functional core / message matrix /
 seams and legacy).
 
-## What tddux-tpp does
+## What tddux-green does
 
-`tddux-tpp` makes the current failing test pass with the simplest transformation that
+`tddux-green` makes the current failing test pass with the simplest transformation that
 works during red-green-refactor TDD, keeping the implementation from taking bigger
 steps than the test asks for.
 
@@ -168,7 +168,7 @@ Authoritative sources:
   https://youtu.be/B93QezwTQpI
 
 For the canonical transformation list and ordering rationale, see
-`plugins/tddux/skills/tddux-tpp/references/transformations.md`.
+`plugins/tddux/skills/tddux-green/references/transformations.md`.
 
 ## What tddux-refactor does
 

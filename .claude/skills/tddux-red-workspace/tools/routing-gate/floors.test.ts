@@ -45,7 +45,7 @@ const kase = (id: string, expectedOwner: string, expectedSecondHop: string | nul
 
 const fixtureCases = [
   kase('f1', 'tddux-refactor', null, ['finished', 'test pass', 'what now']),
-  kase('f2', 'tddux-red', 'tddux-tpp', ['add a new behavior']),
+  kase('f2', 'tddux-red', 'tddux-green', ['add a new behavior']),
   kase('f3', 'NONE', null, ['argument parsing']),
 ];
 
@@ -93,7 +93,7 @@ test('corpusFloorReasons names every broken claim, in order', () => {
   assert.deepEqual(
     corpusFloorReasons(
       [
-        kase('a', 'NONE', 'tddux-tpp', ['x']),
+        kase('a', 'NONE', 'tddux-green', ['x']),
         kase('b', 'NONE', 'nobody', ['', ' ']),
         kase('c', 'tddux-blue', null, ['y']),
       ],
@@ -103,8 +103,8 @@ test('corpusFloorReasons names every broken claim, in order', () => {
       'case(s) with no usable matchTokens: b',
       "expected exactly 1 no-owner case (the declared residual), found 2 [a, b]",
       'expected exactly 1 ordered two-hop case, found 2 [a, b] -- the ordered-pair arm of owns() is untested without it',
-      'expectedOwner outside [tddux-red | tddux-tpp | tddux-refactor | NONE]: c:tddux-blue',
-      'expectedSecondHop outside [tddux-red | tddux-tpp | tddux-refactor]: b:nobody',
+      'expectedOwner outside [tddux-red | tddux-green | tddux-refactor | NONE]: c:tddux-blue',
+      'expectedSecondHop outside [tddux-red | tddux-green | tddux-refactor]: b:nobody',
     ],
   );
 });
@@ -131,17 +131,17 @@ test('corpusFloorReasons lists every offending case of a reason, and a lettered 
     corpusFloorReasons(
       [
         kase('a', 'NONE', null, [' ']),
-        kase('b', 'tddux-red', 'tddux-tpp', ['']),
+        kase('b', 'tddux-red', 'tddux-green', ['']),
         kase('c', 'tddux-blue', 'nobody', ['y']),
-        kase('d', 'tddux-green', 'nowhere', ['z']),
+        kase('d', 'tddux-teal', 'nowhere', ['z']),
       ],
       [...step1, { ...modeGate, id: 'lettered-gate', parseMode: 'lettered' }],
     ),
     [
       'case(s) with no usable matchTokens: a, b',
       'expected exactly 1 ordered two-hop case, found 3 [b, c, d] -- the ordered-pair arm of owns() is untested without it',
-      'expectedOwner outside [tddux-red | tddux-tpp | tddux-refactor | NONE]: c:tddux-blue, d:tddux-green',
-      'expectedSecondHop outside [tddux-red | tddux-tpp | tddux-refactor]: c:nobody, d:nowhere',
+      'expectedOwner outside [tddux-red | tddux-green | tddux-refactor | NONE]: c:tddux-blue, d:tddux-teal',
+      'expectedSecondHop outside [tddux-red | tddux-green | tddux-refactor]: c:nobody, d:nowhere',
     ],
   );
 });

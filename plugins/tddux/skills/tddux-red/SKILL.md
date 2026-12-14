@@ -10,11 +10,11 @@ description: >-
   write next, how to write or structure a unit test, whether a test is a good test, or how to
   match the codebase's existing testing stance -- how the codebase already writes its tests and how to stay consistent with that existing test style or convention when adding the next test -- even when they only ask "what should I test
   here?" or "is this a good test?". Also use it when the developer wants to ADD or CHANGE behavior:
-  production code waits for a failing test, so the red step starts here and tddux-tpp takes over once
+  production code waits for a failing test, so the red step starts here and tddux-green takes over once
   that test is red. A request carrying more than one ask belongs whole to its primary ask. Do NOT
   use it to make an existing failing test pass or to
   pick the minimal code change that turns the bar green -- that is the green/transformation step;
-  use tddux-tpp instead. Do NOT use it to restructure, clean up, or de-duplicate working code -- that
+  use tddux-green instead. Do NOT use it to restructure, clean up, or de-duplicate working code -- that
   is the refactor step; use tddux-refactor instead.
 ---
 
@@ -23,7 +23,7 @@ description: >-
 This skill drives the red step of red-green-refactor TDD: it chooses the next FAILING (red) unit
 test, writes it, runs it, and confirms it fails for the right reason. Making that failing test
 pass by changing behavior is the green step and its
-sibling skill tddux-tpp; restructuring working code without changing behavior is the refactor step
+sibling skill tddux-green; restructuring working code without changing behavior is the refactor step
 and its sibling skill tddux-refactor.
 
 ## Two modes
@@ -108,7 +108,7 @@ or, when the code already has the behavior the test is named for, keep it as a p
 next test from the list. A test you fixed after a verdict is reported like a new one: a test that
 pins existing behavior gets its PIN line, and a test meant to drive new behavior gets its RED line
 once it fails in the code under test (while it still passes, the false-green rule above applies,
-except that a verdict picks no next test). That red goes to tddux-tpp only when the request asks
+except that a verdict picks no next test). That red goes to tddux-green only when the request asks
 for the behavior. A reply that writes and runs no test -- advice with no test run, a verdict on a
 test it did not run with nothing to fix, a hand-off to a sibling skill, or branch (e) -- ends with
 no report line of its own; a sibling that acts ends with its own line.
@@ -117,7 +117,7 @@ The request sets where you stop. A request for the failing test is done at its R
 last line of the reply. A request for a behavior, a test list or a test-first bug fix -- including
 "write a test for X and then implement it" -- is tddux-red's loop, and you hold its goal. Run the whole
 cycle in the same reply, without asking between steps, since the request already asked for the whole
-behavior: after each RED line, load the tddux-tpp skill through the Skill tool (unless it is already
+behavior: after each RED line, load the tddux-green skill through the Skill tool (unless it is already
 loaded in this reply) and follow it for the green step, saying the test belongs to tddux-red's loop;
 after its GREEN line, follow the tddux-refactor skill for the refactor step, loading it the same way;
 after its REFACTOR line, write the next test. Write one test per red step: each red step writes and
@@ -125,11 +125,11 @@ runs one test, and the next test waits until that test's cycle has ended, at its
 at its PIN line when the test pinned behavior that already worked, or when an impasse hand-back has it
 skipped. Keep going until every test the goal needs passes. End the loop only when the goal is met or
 a step stopped and reported; never end it after a GREEN line, and, when no step stopped, never end it
-by naming part of the goal as not done. When tddux-tpp hands back an impasse, mark the hard test skipped with the runner's own
+by naming part of the goal as not done. When tddux-green hands back an impasse, mark the hard test skipped with the runner's own
 skip, keep it on the test list, and write a simpler test first. Once the simpler tests pass, remove
 the skip and run the hard test alone, as for a new test: when it passes now, report its PIN line and
-go on; when it fails, report its RED line and hand it to tddux-tpp, saying that it already hit an
-impasse once; tddux-tpp ranks the transformations again, and if it reaches the same impasse it takes the
+go on; when it fails, report its RED line and hand it to tddux-green, saying that it already hit an
+impasse once; tddux-green ranks the transformations again, and if it reaches the same impasse it takes the
 low-priority transformation (its step 7(b)) instead of handing back. A test that has been skipped
 once is never skipped again. The loop reaches its goal only with no skip it added still in place.
 When a step stops and reports instead of acting, the loop ends there, and that step's stop sentence
@@ -137,7 +137,7 @@ also names the part of the goal still missing and any skip the loop added that i
 Each step writes its report line exactly in the form its skill shows -- yours is the RED or PIN line
 above -- as plain text on a line of its own, with no list marker, bold or code block, inside the loop
 as well. Inside the loop, each step writes its line as soon as its last run ends (with no shell tool,
-as soon as its edit is made), before the next step's first tool call: the RED line before tddux-tpp
+as soon as its edit is made), before the next step's first tool call: the RED line before tddux-green
 takes the test, a PIN line before the next test, the GREEN line before the refactor step, and the
 REFACTOR line (`none` when no refactoring earns its keep) before the next test. That holds in every
 cycle, also after the first, when all three skills are already loaded and no Skill call comes
@@ -151,19 +151,19 @@ is written once, as the last line of that list. That message is often all the ca
 non-interactive run or for a parent agent, so the list holds whether the goal was met or a step
 stopped.
 
-## RED vs the green step (tddux-tpp) and the refactor step (tddux-refactor)
+## RED vs the green step (tddux-green) and the refactor step (tddux-refactor)
 
 The red step (choose and write the next failing test) is tddux-red. Making that failing test pass by
-changing behavior is the green / transformation step (tddux-tpp). Restructuring working code without
+changing behavior is the green / transformation step (tddux-green). Restructuring working code without
 changing what it does is the refactor step (tddux-refactor). Classify the request by what the developer
 is asking for, before acting, and take the first branch that fits. An ask about which test comes
 next, what a test should assert, how to name it, how to structure the test being written
 (arrange-act-assert or given-when-then), whether this test fails or will fail for the right reason,
 how to fit a new test to the way the codebase already writes its tests, or whether it is a good
 test is this step, and this step is tddux-red. An ask to make a failing test pass is the green
-step: hand off to tddux-tpp. An ask to add a new behavior, or to change what working code does,
+step: hand off to tddux-green. An ask to add a new behavior, or to change what working code does,
 starts here in tddux-red -- Law 1 gates production code behind a failing test -- and moves on to
-tddux-tpp once that test is red. An ask to improve structure or readability without changing
+tddux-green once that test is red. An ask to improve structure or readability without changing
 behavior -- including a tidy of code that happens to live in a test file, and including a target
 with no tests -- is the refactor step: hand off to tddux-refactor. Anything outside those is not a
 red-green-refactor-loop request and no skill in this loop owns it; say so plainly and answer
@@ -182,7 +182,7 @@ Run these steps in order on a doing request. Each step is a move plus a pointer 
 reference leaf that carries the detail.
 
 1. Classify the request by what the developer is asking for, never by the state of the suite. See
-   "RED vs the green step (tddux-tpp) and the refactor step (tddux-refactor)" above.
+   "RED vs the green step (tddux-green) and the refactor step (tddux-refactor)" above.
    Take the FIRST branch that matches:
    A developer's own report of where they are in the loop is context for the ask, not a condition
    to route on, so classify from what they are asking for next. A request carrying more than one
@@ -196,9 +196,9 @@ reference leaf that carries the detail.
       code that already works (each such test is a pin): that is the red step, and the red step
       is tddux-red.
    b. Asking to make a failing test pass -- which minimal change turns this red test green: that
-      is the green step, and the green step is tddux-tpp.
+      is the green step, and the green step is tddux-green.
    c. Asking to add a new behavior, or to change what working code does: the red step starts here
-      in tddux-red, because Law 1 gates production code behind a failing test; then tddux-tpp
+      in tddux-red, because Law 1 gates production code behind a failing test; then tddux-green
       applies the transformation that turns that test green.
    d. Asking to improve structure or readability without changing behavior -- clean up this
       function, tidy this test file, de-duplicate this module -- or saying "I just finished making
@@ -244,8 +244,8 @@ reference leaf that carries the detail.
    The red-bar mechanics are in [references/vitest-typescript-mechanics.md](references/vitest-typescript-mechanics.md) and the
    F.I.R.S.T. baseline in
    [references/test-structure-and-assertions.md](references/test-structure-and-assertions.md).
-6. Hand off forward to tddux-tpp. Once the test is red for the right reason, making it pass is Law 3 --
-   the green step, and that is tddux-tpp's job, not this skill's. The only production code the red step
+6. Hand off forward to tddux-green. Once the test is red for the right reason, making it pass is Law 3 --
+   the green step, and that is tddux-green's job, not this skill's. The only production code the red step
    writes is the not-implemented stand-in from "Doing the step". Always qualify the word "stub" by
    side: a production-side stub is the symbol's own unwritten implementation, while a
    collaborator-side stub stands in for something else entirely. Common usage assigns the bare word to
@@ -256,7 +256,7 @@ The RED path end to end (Vitest + TypeScript). Classify (step 1): this is new be
 failing test is tddux-red's. Pick the starter case (step 2) and shape it arrange-act-assert (step 4),
 asserting the observable result (step 4). The production symbol already exists with a wrong body, so
 the bar is red for the right reason (step 5) -- an AssertionError on the value, not a compile error -- and
-turning it green is tddux-tpp's job (step 6). Had `applyDiscount` not existed, the red step would have
+turning it green is tddux-green's job (step 6). Had `applyDiscount` not existed, the red step would have
 created it with a body that throws a not-implemented error, a blunter but valid red.
 
 ```ts

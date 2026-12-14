@@ -8,7 +8,7 @@
 //
 // WHAT THIS GATE CATCHES that nothing else does: a deleted `topics` or `absent` entry; `topics: []` (the loop emits
 // nothing) and `absent: []`; and a post-loop check that emits nothing when its file vanishes, as the honesty gate and
-// the tddux-tpp pointer check both do.
+// the tddux-green pointer check both do.
 //
 // WHAT IT DOES NOT CATCH: a guard WEAKENED IN PLACE leaves the count unchanged; only the evasion fixtures in the tests
 // cover that. A bare count is also blind to a SHORT SWAP that happens to balance, which is why the label-set

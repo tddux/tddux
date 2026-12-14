@@ -18,7 +18,7 @@ function record(answer: string, runIdx: number): GradeRecord {
 }
 
 const correct = record('This is tddux-red.', 1);
-const wrong = record('This is tddux-tpp.', 2);
+const wrong = record('This is tddux-green.', 2);
 const unresolved = record('Write a test.', 3);
 
 function put(file: string, text = ''): string {

@@ -244,14 +244,14 @@ test('E2E_MODEL, E2E_EFFORT and MATTPOCOCK_DIR replace the pinned model, effort 
 
 test('skillFlag names the baseline, the legacy scalars, a model-fired skill, a forced run and availability', () => {
   assert.equal(skillFlag({ arm: 'no_skill', skills_model_fired: { 'tddux-red': 1 } }), 'baseline');
-  assert.equal(skillFlag({ arm: 'with_skill', used_refactor: true, used_tpp: true }), 'used: tddux-refactor+tddux-tpp');
-  assert.equal(skillFlag({ arm: 'with_skill', used_tpp: true }), 'used: tddux-tpp');
+  assert.equal(skillFlag({ arm: 'with_skill', used_refactor: true, used_tpp: true }), 'used: tddux-refactor+tddux-green');
+  assert.equal(skillFlag({ arm: 'with_skill', used_tpp: true }), 'used: tddux-green');
   assert.equal(skillFlag({ arm: 'with_skill' }), 'NO tddux skill invoked');
 
-  const available = { 'tddux-red': true, 'tddux-tpp': false };
+  const available = { 'tddux-red': true, 'tddux-green': false };
 
   assert.equal(
-    skillFlag({ arm: 'with_skill', skills_available: available, skills_model_fired: { 'tddux-red': 2, 'tddux-tpp': 0 }, skill_forced: true }),
+    skillFlag({ arm: 'with_skill', skills_available: available, skills_model_fired: { 'tddux-red': 2, 'tddux-green': 0 }, skill_forced: true }),
     'model-fired: tddux-red',
   );
   assert.equal(
@@ -263,12 +263,12 @@ test('skillFlag names the baseline, the legacy scalars, a model-fired skill, a f
 });
 
 test('skillFlag counts one call as fired and joins several skills with +', () => {
-  const available = { 'tddux-red': true, 'tddux-tpp': true };
+  const available = { 'tddux-red': true, 'tddux-green': true };
 
   assert.equal(skillFlag({ arm: 'with_skill', skills_available: available, skills_model_fired: { 'tddux-red': 1 } }), 'model-fired: tddux-red');
   assert.equal(
-    skillFlag({ arm: 'with_skill', skills_available: available, skills_model_fired: { 'tddux-red': 1, 'tddux-tpp': 3 } }),
-    'model-fired: tddux-red+tddux-tpp',
+    skillFlag({ arm: 'with_skill', skills_available: available, skills_model_fired: { 'tddux-red': 1, 'tddux-green': 3 } }),
+    'model-fired: tddux-red+tddux-green',
   );
-  assert.equal(skillFlag({ arm: 'with_skill', skills_available: available, skills_model_fired: {} }), 'available: tddux-red+tddux-tpp, not model-fired');
+  assert.equal(skillFlag({ arm: 'with_skill', skills_available: available, skills_model_fired: {} }), 'available: tddux-red+tddux-green, not model-fired');
 });

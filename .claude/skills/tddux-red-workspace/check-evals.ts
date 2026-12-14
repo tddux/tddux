@@ -3,7 +3,7 @@
 // Asserts (fail-closed; exits non-zero with a clear message on any violation):
 //   (1) array of {query:string, should_trigger:boolean};
 //   (2) >= 8 should_trigger:true AND >= 8 should_trigger:false;
-//   (3) BOTH-seam near-misses: >= 2 tddux-tpp green-step negatives AND
+//   (3) BOTH-seam near-misses: >= 2 tddux-green green-step negatives AND
 //       >= 2 tddux-refactor refactor-step negatives (each seam matched independently);
 //   (4) every query is ASCII-only (no byte > 0x7F);
 //   (5) dual-write: negatives are byte-consistent (same strings, same order) with
@@ -118,8 +118,8 @@ data.forEach((el, i) => {
 // shared eval checks: end
 
 // (3) BOTH-seam near-misses: the near-misses must draw from BOTH sibling
-//     territories so the three-way boundary is proven, not just the tddux-tpp seam.
-//     tddux-tpp green-step seam: making an existing failing test pass / the minimal green move.
+//     territories so the three-way boundary is proven, not just the tddux-green seam.
+//     tddux-green green-step seam: making an existing failing test pass / the minimal green move.
 const tppSeamRe =
   /failing test|make .* pass|minimal transformation|go green|green it|smallest (edit|step)/i;
 //     tddux-refactor refactor-step seam: cleaning up / de-duplicating / restructuring code whose
@@ -136,7 +136,7 @@ const refactorSeamNegatives = negatives.filter(
 
 if (tppSeamNegatives.length < 2) {
   fail(
-    `need >= 2 tddux-tpp green-step should_trigger:false negatives, found ` +
+    `need >= 2 tddux-green green-step should_trigger:false negatives, found ` +
       `${tppSeamNegatives.length} (the green-step seam is short)`,
   );
 }
@@ -173,7 +173,7 @@ trigNegQueries.forEach((q, i) => {
 });
 
 // (6) reciprocal dual-write: reciprocal-red.json is the RED positives re-tagged
-//     should_trigger:false (run against the tddux-tpp AND tddux-refactor skill-paths to prove both
+//     should_trigger:false (run against the tddux-green AND tddux-refactor skill-paths to prove both
 //     siblings stay quiet on RED intent). Assert it is an array, every entry is
 //     should_trigger:false, and its query strings byte-match the trigger-eval positives in order.
 const recip = parseEvalEntries(readJson(recipPath, 'reciprocal-red.json'), 'reciprocal-red.json');
@@ -309,7 +309,7 @@ if (existsSync(behaviorPath)) {
 console.log(
   `check-evals: OK - ${data.length} queries ` +
     `(${positives.length} trigger / ${negatives.length} near-miss; ` +
-    `${tppSeamNegatives.length} tddux-tpp-seam + ${refactorSeamNegatives.length} tddux-refactor-seam), ` +
+    `${tppSeamNegatives.length} tddux-green-seam + ${refactorSeamNegatives.length} tddux-refactor-seam), ` +
     `reciprocal ${recip.length} all-false byte-consistent, ASCII-clean, email-allowlist-clean; ` +
     `${suiteFileCount} authored file(s) across ${suiteDirs.length} suite dir(s) ` +
     `(e2e-*) swept for non-ASCII bytes and disallowed email-shaped tokens`,

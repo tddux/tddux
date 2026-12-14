@@ -1,4 +1,4 @@
-// Skill-contract check: each doing skill (tddux-red, tddux-tpp, tddux-refactor) has a `## Doing the step` section before its
+// Skill-contract check: each doing skill (tddux-red, tddux-green, tddux-refactor) has a `## Doing the step` section before its
 // `## Decision procedure`, every report line its examples show passes the committed line graders under
 // evals/**/graders/, its `## Two modes` Explain-mode bullet carries the hand-off phrase, its Doing section points to that
 // bullet and repeats neither the phrase nor "is or means" (in any case), and neither its SKILL.md nor its references
@@ -72,8 +72,8 @@ interface DoingSkill {
 
 // Each doing skill's step, the prefix of its report line, and the skill that takes the next step.
 const doingSkills: readonly DoingSkill[] = [
-  { skill: 'tddux-red', kind: 'red', prefix: 'RED: ', next: 'tddux-tpp' },
-  { skill: 'tddux-tpp', kind: 'green', prefix: 'GREEN: ', next: 'tddux-refactor' },
+  { skill: 'tddux-red', kind: 'red', prefix: 'RED: ', next: 'tddux-green' },
+  { skill: 'tddux-green', kind: 'green', prefix: 'GREEN: ', next: 'tddux-refactor' },
   { skill: 'tddux-refactor', kind: 'refactor', prefix: 'REFACTOR: ', next: 'tddux-red' },
 ];
 

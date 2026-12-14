@@ -252,9 +252,9 @@ test('a path-tail input_match matches a Windows path and a forward-slash path in
   const leaf = grader('leaf-read', ['type: tool_used', 'tool: Read', "input_match: 'references[\\\\/]+transformations\\.md'", 'arm: with-only']);
   const read = (path: string): boolean => gradeRun([leaf], { calls: [call('Read', { file_path: path })], lastMessage: '' })[0]?.passed ?? false;
 
-  assert.equal(read('C:\\x\\skills\\tddux-tpp\\references\\transformations.md'), true);
+  assert.equal(read('C:\\x\\skills\\tddux-green\\references\\transformations.md'), true);
   assert.equal(read('references/transformations.md'), true);
-  assert.equal(read('C:\\x\\skills\\tddux-tpp\\SKILL.md'), false);
+  assert.equal(read('C:\\x\\skills\\tddux-green\\SKILL.md'), false);
 });
 
 test('regex tests the last message only, so a report line followed by another paragraph does not match', () => {

@@ -95,29 +95,29 @@ export const roleSentences: ReadonlyMap<string, readonly string[]> = new Map<str
     "red-narrative",
     [
       "The red step (choose and write the next failing test) is tddux-red.",
-      "Making that failing test pass by changing behavior is the green / transformation step (tddux-tpp).",
+      "Making that failing test pass by changing behavior is the green / transformation step (tddux-green).",
     ],
   ],
   [
     "refactor-narrative",
     [
       "tddux-refactor owns the refactor step: improving the structure or readability of code without changing what it does.",
-      "Its two siblings own the neighboring steps -- tddux-tpp the green / transformation step (changing behavior so that a failing test passes), tddux-red the red step (deciding and writing the next failing test).",
+      "Its two siblings own the neighboring steps -- tddux-green the green / transformation step (changing behavior so that a failing test passes), tddux-red the red step (deciding and writing the next failing test).",
     ],
   ],
   [
     "tpp-narrative",
     [
-      "tddux-tpp does the green / transformation step: turning a failing (red) test green by changing behavior.",
+      "tddux-green does the green / transformation step: turning a failing (red) test green by changing behavior.",
       "Deciding and writing the next failing (red) test is the red step (tddux-red).",
     ],
   ],
   [
     "laws-classify",
     [
-      "- Law 3 -- the tddux-tpp handoff: write only as much production code as it takes to pass the one failing test.",
-      "That is the green step, and it is tddux-tpp's job, not this skill's.",
-      "tddux-red confirms the red bar fails for the right reason and hands the failing test forward; tddux-tpp then chooses the minimal transformation that turns it green.",
+      "- Law 3 -- the tddux-green handoff: write only as much production code as it takes to pass the one failing test.",
+      "That is the green step, and it is tddux-green's job, not this skill's.",
+      "tddux-red confirms the red bar fails for the right reason and hands the failing test forward; tddux-green then chooses the minimal transformation that turns it green.",
     ],
   ],
 ]);

@@ -276,19 +276,22 @@ test('own-files: the alias table in tools/evals/names.ts is not scanned; a sibli
   );
 });
 
-test('the rename list holds one generation, the lz to tddux map', () => {
-  assert.deepEqual(renames, [{ 'lz-red': 'tddux-red', 'lz-tpp': 'tddux-tpp', 'lz-refactor': 'tddux-refactor', 'lz-tdd-coach': 'tddux-coach' }]);
+test('the rename list holds two generations, the lz to tddux map and then tddux-tpp to tddux-green', () => {
+  assert.deepEqual(renames, [
+    { 'lz-red': 'tddux-red', 'lz-tpp': 'tddux-tpp', 'lz-refactor': 'tddux-refactor', 'lz-tdd-coach': 'tddux-coach' },
+    { 'tddux-tpp': 'tddux-green' },
+  ]);
 });
 
 muirTestEach([
   ['trigger-lz-red', 'trigger-tddux-red'],
-  ['trigger-lz-tpp-14', 'trigger-tddux-tpp-14'],
+  ['trigger-lz-tpp-14', 'trigger-tddux-green-14'],
   ['trigger-lz-refactor', 'trigger-tddux-refactor'],
   ['trigger-lz-refactor-ws', 'trigger-tddux-refactor-ws'],
   ['apply-lz-red-srvx-invoke', 'apply-tddux-red-srvx-invoke'],
-  ['advice-only-lz-tpp', 'advice-only-tddux-tpp'],
+  ['advice-only-lz-tpp', 'advice-only-tddux-green'],
   ['lz-tdd-coach', 'tddux-coach'],
-  ['lz-red-lz-tpp-lz-refactor', 'tddux-red-tddux-tpp-tddux-refactor'],
+  ['lz-red-lz-tpp-lz-refactor', 'tddux-red-tddux-green-tddux-refactor'],
 ])('currentName maps %s to %s and oldName maps it back; each leaves the other spelling alone', (old, current) => {
   assert.deepEqual([currentName(old), oldName(current), currentName(current), oldName(old)], [current, old, current, old]);
 });
@@ -313,6 +316,33 @@ test('oldName replaces only whole tddux skill tokens', () => {
     ['xtddux-red', 'tddux-redx', 'lz-tdd-coach-01', 'apply-lz-red-srvx-invoke'],
   );
 });
+
+test('a name recorded in the lz era reaches the tddux-green spelling in one currentName call', () => {
+  assert.equal(currentName('doing-lz-tpp-01'), 'doing-tddux-green-01');
+});
+
+muirTestEach([
+  ['doing-lz-tpp-01', 0],
+  ['apply-tddux-tpp-v2-conjured', 1],
+  ['doing-tddux-green-01', 2],
+])('generationOf places %s in generation %d of the real rename list', (name, generation) => {
+  assert.equal(generationOf(name), generation);
+});
+
+muirTestEach([
+  [0, 'doing-lz-tpp-01'],
+  [1, 'doing-tddux-tpp-01'],
+  [2, 'doing-tddux-green-01'],
+])('spelledAt gives doing-tddux-green-01 at generation %d as %s', (generation, spelt) => {
+  assert.equal(spelledAt('doing-tddux-green-01', generation), spelt);
+});
+
+muirTestEach([['routing'], ['apply-loop-v2-conjured'], ['tddux-greenx'], ['xtddux-tpp']])(
+  'a name with no whole skill token keeps its spelling at every generation of the real list: %s',
+  (name) => {
+    assert.deepEqual([currentName(name), spelledAt(name, 0), spelledAt(name, 1)], [name, name, name]);
+  },
+);
 
 // Two renames in a row, with invented tokens: aa-one became bb-one and then cc-one, aa-two became bb-two.
 const eras: Renames = [{ 'aa-one': 'bb-one', 'aa-two': 'bb-two' }, { 'bb-one': 'cc-one' }];

@@ -13,10 +13,10 @@ const tppOpenStep = /Open\s+(references[/][a-z-]+\.md)\s+with\s+the\s+Read\s+too
 // The read steps, one where each kind of request lands (the step lists, "Doing the step", the sweep, the loop audit,
 // the report line); each must stay in the shipped text exactly once.
 const readSentences: ReadonlyArray<[string, RegExp]> = [
-  ['tddux-tpp', /pick\s+the\s+transformation\s+from\s+the\s+list\s+in\s+references[/]transformations\.md/g],
-  ['tddux-tpp', new RegExp(tppOpenStep.source, 'g')],
-  ['tddux-tpp', /not\s+from\s+memory\s+or\s+from\s+this\s+skill's\s+examples/g],
-  ['tddux-tpp', /references[/]transformations\.md\s+\(the\s+list\s+step\s+4\s+reads\)/g],
+  ['tddux-green', /pick\s+the\s+transformation\s+from\s+the\s+list\s+in\s+references[/]transformations\.md/g],
+  ['tddux-green', new RegExp(tppOpenStep.source, 'g')],
+  ['tddux-green', /not\s+from\s+memory\s+or\s+from\s+this\s+skill's\s+examples/g],
+  ['tddux-green', /references[/]transformations\.md\s+\(the\s+list\s+step\s+4\s+reads\)/g],
   ['tddux-refactor', /pick\s+the\s+refactoring\s+and\s+open\s+its\s+catalog\s+leaf\s+with\s+the\s+Read\s+tool/g],
   ['tddux-refactor', /OPEN\s+the\s+candidate\s+refactoring's\s+leaf\s+with\s+the\s+Read\s+tool/g],
   ['tddux-refactor', /open\s+its\s+catalog\s+leaf\s+with\s+the\s+Read\s+tool\s+before\s+its\s+step-4\s+verdict/g],
@@ -32,23 +32,23 @@ muirTestEach(readSentences)('%s keeps the read sentence %s exactly once', (name,
 // A revert guard: the retired example text that handed measured eval cases their answers. It does not catch a new
 // example that does the same.
 const absentText: ReadonlyArray<[string, RegExp]> = [
-  ['tddux-tpp', /conjured/gi],
-  ['tddux-tpp', /literal\s+1\s+with\s+the\s+parameter\s+n/g],
-  ['tddux-tpp', /GREEN:\s+6\s+\(unconditional\s+->\s+if\)/g],
-  ['tddux-tpp', /GREEN:\s+4\s+\(constant\s+->\s+scalar\)/g],
-  ['tddux-tpp', /trims?\s+the/g],
+  ['tddux-green', /conjured/gi],
+  ['tddux-green', /literal\s+1\s+with\s+the\s+parameter\s+n/g],
+  ['tddux-green', /GREEN:\s+6\s+\(unconditional\s+->\s+if\)/g],
+  ['tddux-green', /GREEN:\s+4\s+\(constant\s+->\s+scalar\)/g],
+  ['tddux-green', /trims?\s+the/g],
 ];
 
 muirTestEach(absentText)('%s carries no %s', (name, pattern) => {
   assert.equal(countMatches(skillText(name), pattern), 0);
 });
 
-// The leaf tddux-tpp's step 4 tells the model to open, as the skill text names it.
+// The leaf tddux-green's step 4 tells the model to open, as the skill text names it.
 const tppLeaf = (): string => {
-  const found = tppOpenStep.exec(skillText('tddux-tpp'))?.[1];
+  const found = tppOpenStep.exec(skillText('tddux-green'))?.[1];
 
   if (found === undefined) {
-    throw new Error('tddux-tpp names no leaf to open with the Read tool');
+    throw new Error('tddux-green names no leaf to open with the Read tool');
   }
 
   return found;
@@ -57,10 +57,10 @@ const tppLeaf = (): string => {
 const extractFunctionLeaf = (): string => 'references/refactorings-catalog/extract-function.md';
 
 const leafCases: ReadonlyArray<[string, string, () => string]> = [
-  ['evals/tddux-apply/apply-tddux-tpp/apply-tddux-tpp-conjured', 'tddux-tpp', tppLeaf],
-  ['evals/tddux-apply/apply-tddux-tpp-invoke/apply-tddux-tpp-invoke-conjured', 'tddux-tpp', tppLeaf],
-  ['evals/tddux/doing-tddux-tpp/doing-tddux-tpp-01', 'tddux-tpp', tppLeaf],
-  ['evals/tddux/doing-tddux-tpp-invoke/doing-tddux-tpp-invoke-01', 'tddux-tpp', tppLeaf],
+  ['evals/tddux-apply/apply-tddux-green/apply-tddux-green-conjured', 'tddux-green', tppLeaf],
+  ['evals/tddux-apply/apply-tddux-green-invoke/apply-tddux-green-invoke-conjured', 'tddux-green', tppLeaf],
+  ['evals/tddux/doing-tddux-green/doing-tddux-green-01', 'tddux-green', tppLeaf],
+  ['evals/tddux/doing-tddux-green-invoke/doing-tddux-green-invoke-01', 'tddux-green', tppLeaf],
   ['evals/tddux-apply/apply-tddux-refactor/apply-tddux-refactor-gr4', 'tddux-refactor', extractFunctionLeaf],
   ['evals/tddux-apply/apply-tddux-refactor-invoke/apply-tddux-refactor-invoke-gr4', 'tddux-refactor', extractFunctionLeaf],
   ['evals/tddux/doing-tddux-refactor/doing-tddux-refactor-00', 'tddux-refactor', extractFunctionLeaf],

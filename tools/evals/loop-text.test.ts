@@ -14,11 +14,11 @@ const loopSentences: ReadonlyArray<[string, RegExp]> = [
   ['tddux-red', /no\s+Skill\s+call\s+comes\s+between/g],
   ['tddux-red', /every\s+report\s+line\s+the\s+loop\s+wrote/g],
   ['tddux-red', /a\s+GREEN\s+line\s+that\s+a\s+later\s+step\s+undid\s+is\s+left\s+out\s+of\s+the\s+list,\s+and\s+the\s+stop\s+sentence\s+names\s+it/g],
-  ['tddux-tpp', /write\s+the\s+GREEN\s+line\s+as\s+soon\s+as|as\s+soon\s+as\s+the\s+module\s+runs\s+pass/g],
-  ['tddux-tpp', /load\s+the\s+tddux-refactor\s+skill[^.]*Skill\s+tool/g],
+  ['tddux-green', /write\s+the\s+GREEN\s+line\s+as\s+soon\s+as|as\s+soon\s+as\s+the\s+module\s+runs\s+pass/g],
+  ['tddux-green', /load\s+the\s+tddux-refactor\s+skill[^.]*Skill\s+tool/g],
   ['tddux-refactor', /before\s+going\s+back\s+to\s+tddux-red/g],
   ['tddux-refactor', /tddux-red's\s+loop\s+paragraph/g],
-  ['tddux-refactor', /tddux-tpp's\s+GREEN\s+line\s+no\s+longer\s+holds/g],
+  ['tddux-refactor', /tddux-green's\s+GREEN\s+line\s+no\s+longer\s+holds/g],
   ['tddux-coach', /when\s+that\s+ask\s+is\s+a\s+step,\s+load\s+the\s+skill\s+that\s+does\s+it/g],
   ['tddux-coach', /When\s+the\s+primary\s+ask\s+is\s+an\s+explanation[^.]*explain\s+first,\s+then\s+name\s+that\s+step/g],
 ];
@@ -40,8 +40,8 @@ test('tddux-red ships the RED example line', () => {
   assert.equal(skillText('tddux-red').includes(red), true);
 });
 
-test('tddux-tpp ships the GREEN example line', () => {
-  assert.equal(skillText('tddux-tpp').includes(green), true);
+test('tddux-green ships the GREEN example line', () => {
+  assert.equal(skillText('tddux-green').includes(green), true);
 });
 
 test('tddux-refactor ships the REFACTOR example line', () => {

@@ -23,27 +23,27 @@ const fixture = (skillFolders: readonly string[]): GateContext =>
 const rowOf = (context: GateContext): string[] => skillList(context).map(formatLine).filter((line) => line.includes(label));
 
 test('the passing row names the list and the exempt folders, under its header line', () => {
-  assert.deepEqual(skillList(fixture(['tddux-coach', 'tddux-red', 'tddux-refactor', 'tddux-tpp'])).map(formatLine), [
+  assert.deepEqual(skillList(fixture(['tddux-coach', 'tddux-red', 'tddux-refactor', 'tddux-green'])).map(formatLine), [
     '[cls-01] skill list -- the routing skill list names every step-skill folder and nothing else',
-    `  [PASS] ${label} -- skillNames (tddux-red, tddux-tpp, tddux-refactor) matches the skill folders less the exempt tddux-coach`,
+    `  [PASS] ${label} -- skillNames (tddux-red, tddux-green, tddux-refactor) matches the skill folders less the exempt tddux-coach`,
     '',
   ]);
 });
 
 test('a skillNames entry with no folder fails the row naming the entry', () => {
   assert.deepEqual(rowOf(fixture(['tddux-coach', 'tddux-red', 'tddux-refactor'])), [
-    `  [FAIL] ${label} -- skillNames names tddux-tpp, which is not a step-skill folder`,
+    `  [FAIL] ${label} -- skillNames names tddux-green, which is not a step-skill folder`,
   ]);
 });
 
 test('a row with two findings lists both, separated by a semicolon', () => {
   assert.deepEqual(rowOf(fixture(['tddux-blue', 'tddux-coach', 'tddux-red', 'tddux-refactor'])), [
-    `  [FAIL] ${label} -- skillNames lacks the step-skill folder tddux-blue; skillNames names tddux-tpp, which is not a step-skill folder`,
+    `  [FAIL] ${label} -- skillNames lacks the step-skill folder tddux-blue; skillNames names tddux-green, which is not a step-skill folder`,
   ]);
 });
 
 test('a folder missing from skillNames fails the row naming the folder', () => {
-  assert.deepEqual(rowOf(fixture(['tddux-blue', 'tddux-coach', 'tddux-red', 'tddux-refactor', 'tddux-tpp'])), [
+  assert.deepEqual(rowOf(fixture(['tddux-blue', 'tddux-coach', 'tddux-red', 'tddux-refactor', 'tddux-green'])), [
     `  [FAIL] ${label} -- skillNames lacks the step-skill folder tddux-blue`,
   ]);
 });

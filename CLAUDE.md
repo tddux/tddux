@@ -9,7 +9,7 @@ The public `tddux/tddux` repository, dedicated to one Claude Code plugin: `tddux
 test-driven-development plugin, installed from the repository's own marketplace and shipped
 as tddux@0.1.1. Three skills cover the
 steps of the red-green-refactor loop: `tddux-red` (`/tddux:tddux-red`) writes and runs the
-next failing unit test, `tddux-tpp` (`/tddux:tddux-tpp`) operationalizes Robert C. Martin's
+next failing unit test, `tddux-green` (`/tddux:tddux-green`) operationalizes Robert C. Martin's
 Transformation Priority Premise for the green step, and `tddux-refactor`
 (`/tddux:tddux-refactor`) operationalizes Martin Fowler's *Refactoring* (2nd ed) and Joshua
 Kerievsky's *Refactoring to Patterns* for the refactor step. Each one does its step: it
@@ -35,7 +35,7 @@ usable.
 
 ### Constraints
 
-- **Tech stack**: Claude Code plugin format -- root `.claude-plugin/marketplace.json`, per-plugin `.claude-plugin/plugin.json`, skills as `SKILL.md` with YAML frontmatter and progressive disclosure. Skills are namespaced by plugin (`/tddux:tddux-tpp`).
+- **Tech stack**: Claude Code plugin format -- root `.claude-plugin/marketplace.json`, per-plugin `.claude-plugin/plugin.json`, skills as `SKILL.md` with YAML frontmatter and progressive disclosure. Skills are namespaced by plugin (`/tddux:tddux-green`).
 - **Tooling**: Build the skill with `skill-creator`; scaffold and validate the plugin/marketplace with `plugin-dev`.
 - **Source authority precedence**: Anthropic News / Claude Code Blog > frontier labs > community resources > Claude Code Docs > skill-creator > plugin-dev. Note: some Anthropic domains block AI fetchers -- use the fetch fallback chain (markdown.new, WebFetch, url-to-markdown, playwright-cli).
 - **Public repo hygiene**: MIT license. For the MAINTAINER's commits and authored content, the only email that may appear -- in committed files, commit messages, and the commit author/committer identity -- is the public contact `larsbrinknielsen@gmail.com`; the maintainer's employer email and its bare domain must never be committed, plain or obfuscated. Outside contributors commit under their own identity and must never be blocked by a hygiene check. Verify by allowlist-inversion (assert only the approved gmail is present); never write a forbidden value as a search needle. See `AGENTS.md`.
@@ -51,20 +51,20 @@ usable.
 |------------|---------|---------|-----------------|
 | `.claude-plugin/marketplace.json` | schema at `https://anthropic.com/claude-code/marketplace.schema.json` | Root catalog: names the marketplace and lists its plugins with sources | Required for a repo to be a Claude Code marketplace. `/plugin marketplace add` reads this file. |
 | `.claude-plugin/plugin.json` (per plugin) | plugin manifest schema | Declares plugin identity/metadata; anchors auto-discovery of `skills/` | Required for Claude Code to recognize `tddux` as a plugin. Only `name` is strictly required. |
-| `SKILL.md` + Agent Skills format | Agent Skills open standard (agentskills.io); Claude Code extensions | The skill itself: YAML frontmatter + Markdown body with progressive disclosure | The single required file per skill. Directory name drives the `/tddux:tddux-tpp` command; `description` drives auto-triggering. |
+| `SKILL.md` + Agent Skills format | Agent Skills open standard (agentskills.io); Claude Code extensions | The skill itself: YAML frontmatter + Markdown body with progressive disclosure | The single required file per skill. Directory name drives the `/tddux:tddux-green` command; `description` drives auto-triggering. |
 | Claude Code plugin system | Claude Code >= 2.1.x (current line) | Runtime that installs, namespaces, and loads the plugin/skill | Target platform. Skill namespacing `/{plugin}:{skill}` and marketplace install are first-class. |
 ### Supporting Libraries / Authoring Toolchain
 | Tool | Version | Purpose | When to Use |
 |------|---------|---------|-------------|
 | `plugin-dev` plugin (Anthropic) | 0.1.0 (installed) | Scaffolds plugin/marketplace structure; bundles the `plugin-validator` and `skill-reviewer` agents and the `/plugin-dev:create-plugin` workflow | Scaffolding the repo, validating structure, reviewing the skill. Per PROJECT.md constraint. |
-| `skill-creator` plugin (Anthropic) | installed | Draft/iterate the skill, run trigger + output evals, optimize the `description` for accurate triggering | Building and tuning `tddux-tpp` (coach + reference). Per PROJECT.md constraint. |
+| `skill-creator` plugin (Anthropic) | installed | Draft/iterate the skill, run trigger + output evals, optimize the `description` for accurate triggering | Building and tuning `tddux-green` (coach + reference). Per PROJECT.md constraint. |
 | `claude plugin validate .` (built-in CLI) | Claude Code >= 2.1.x | First-party validator: checks `marketplace.json` schema, duplicate names, path traversal; descends into each local-path plugin's `plugin.json`; validates skill/agent/command frontmatter | The authoritative structural gate before shipping. Also available as `/plugin validate .` in-session. |
 ### Development Tools
 | Tool | Purpose | Notes |
 |------|---------|-------|
 | Git + GitHub (public repo) | Host the marketplace; enables `git`-based install and per-commit versioning | Repo must be named `tddux` for `/plugin marketplace add tddux/tddux`. |
 | `claude plugin marketplace add ./<dir>` | Local test install before pushing | Use a local path to test the whole add -> install -> invoke loop offline. |
-| `${CLAUDE_PLUGIN_ROOT}` / `${CLAUDE_SKILL_DIR}` | Portable path variables | `${CLAUDE_PLUGIN_ROOT}` = plugin install dir; `${CLAUDE_SKILL_DIR}` = the skill's own subdir. Needed only for hooks/scripts (not required for v1 tddux-tpp). |
+| `${CLAUDE_PLUGIN_ROOT}` / `${CLAUDE_SKILL_DIR}` | Portable path variables | `${CLAUDE_PLUGIN_ROOT}` = plugin install dir; `${CLAUDE_SKILL_DIR}` = the skill's own subdir. Needed only for hooks/scripts (not required for v1 tddux-green). |
 ## Directory Layout (prescriptive, this repo)
 |-- .claude-plugin/
 |   '-- marketplace.json                # marketplace catalog (see below)
@@ -73,7 +73,7 @@ usable.
 |       |-- .claude-plugin/
 |       |   '-- plugin.json              # plugin manifest (see below)
 |       |-- skills/
-|       |   '-- tddux-tpp/                  # skill dir name -> command /tddux:tddux-tpp
+|       |   '-- tddux-green/                  # skill dir name -> command /tddux:tddux-green
 |       |       |-- SKILL.md             # required; frontmatter + body (< 500 lines)
 |       |       '-- references/
 |       |           '-- transformations.md   # bundled full TPP list (loaded on demand)
@@ -82,7 +82,7 @@ usable.
 - `marketplace.json` MUST live at `<repo>/.claude-plugin/marketplace.json`.
 - Relative `source` paths resolve against the **marketplace root** (the dir that
 - Component dirs (`skills/`) live at the plugin root, NOT inside `.claude-plugin/`.
-- The skill's **directory name** (`tddux-tpp`) determines the invocation command
+- The skill's **directory name** (`tddux-green`) determines the invocation command
 - `skills/` is auto-discovered from the plugin root; no path config in `plugin.json` is needed.
 ## Concrete Manifests (copy-ready for this repo)
 ### `.claude-plugin/marketplace.json`
@@ -97,18 +97,18 @@ usable.
 - `version` follows semver `MAJOR.MINOR.PATCH`. Start at `0.1.0`.
 - Because the plugin lives in a monorepo-style subdir, you MAY use the object form
 - No `commands`/`agents`/`hooks`/`mcpServers` path fields -- rely on auto-discovery of `skills/`.
-### `plugins/tddux/skills/tddux-tpp/SKILL.md` (frontmatter skeleton)
-# tddux-tpp: Transformation Priority Premise coach
-| Field | Value for tddux-tpp | Reason |
+### `plugins/tddux/skills/tddux-green/SKILL.md` (frontmatter skeleton)
+# tddux-green: Transformation Priority Premise coach
+| Field | Value for tddux-green | Reason |
 |-------|------------------|--------|
-| `name` | `tddux-tpp` | Display label; keep equal to the directory name. |
+| `name` | `tddux-green` | Display label; keep equal to the directory name. |
 | `description` | coach + reference + trigger phrases | Primary triggering mechanism. Put the key use case first; the `description` is truncated at 1,536 chars in the skill listing. |
 | `disable-model-invocation` | omit (default `false`) | The skill is a coach that MUST auto-trigger during TDD. Setting this true would block auto-loading. |
-| `user-invocable` | omit (default `true`) | The reference behavior needs direct `/tddux:tddux-tpp` invocation. |
+| `user-invocable` | omit (default `true`) | The reference behavior needs direct `/tddux:tddux-green` invocation. |
 | `allowed-tools` | omit for v1 | Pure guidance/knowledge skill; it does not need to run tools without approval. Add later only if a bundled script appears. |
 | `version` | OMIT | Not part of the current Claude Code skill frontmatter spec (see flagged discrepancy). |
 ## Install, Namespacing, and Versioning Mechanics
-- The skill then invokes as `/tddux:tddux-tpp` (plugin skills are namespaced
+- The skill then invokes as `/tddux:tddux-green` (plugin skills are namespaced
 - Users refresh with `/plugin marketplace update tddux`.
 - Local pre-ship test: `/plugin marketplace add ./` then `/plugin install tddux@tddux`.
 - If the resolved version is unchanged, `/plugin update` and auto-update SKIP the
@@ -120,12 +120,12 @@ usable.
 ## What NOT to Use / Include (v1)
 | Avoid | Why | Use Instead |
 |-------|-----|-------------|
-| `commands/` directory for the TPP feature | Custom commands have been MERGED into skills; a plugin subdirectory skill already produces the `/tddux:tddux-tpp` command. `commands/` is the legacy layout. | A single `skills/tddux-tpp/SKILL.md`. |
+| `commands/` directory for the TPP feature | Custom commands have been MERGED into skills; a plugin subdirectory skill already produces the `/tddux:tddux-green` command. `commands/` is the legacy layout. | A single `skills/tddux-green/SKILL.md`. |
 | `agents/`, `hooks/`, `.mcp.json` in `tddux` | Out of scope per PROJECT.md; skill-first. Adds surface area and validation risk with no v1 value. | Skill-only plugin; add later if a real need appears. |
 | `npm` source for the plugin | Git-based marketplace install is sufficient for v1 and needs no publish pipeline. | Relative `source: "./plugins/tddux"` in a GitHub-hosted marketplace. |
 | `version` field in `SKILL.md` frontmatter | NOT in the current Claude Code skill frontmatter spec (see below). Harmless but noise. | Version the plugin via `plugin.json`, not the skill. |
 | `version` in BOTH `plugin.json` and the marketplace entry | `plugin.json` wins silently; the other is masked and triggers a validator warning. | Declare `version` in `plugin.json` only. |
-| `disable-model-invocation: true` on `tddux-tpp` | Would stop the coach from auto-loading during TDD -- kills the primary use case. | Leave defaults so both Claude and the user can invoke. |
+| `disable-model-invocation: true` on `tddux-green` | Would stop the coach from auto-loading during TDD -- kills the primary use case. | Leave defaults so both Claude and the user can invoke. |
 | Absolute or `../` paths anywhere | Rejected by the validator (path traversal) and break the cache-copy install model. | `./`-relative paths within the marketplace/plugin root. |
 ## Alternatives Considered
 | Recommended | Alternative | When to Use Alternative |
@@ -140,7 +140,7 @@ usable.
 | Skills = commands merge, `/plugin` marketplace CLI, relative-path sources | Current 2.1.x line (broadly available) | Core to v1; assume any current install works. |
 | `displayName` on plugin entry | 2.1.143 | Optional polish only; not needed. |
 | `renames` map (auto-migrate renamed/removed plugins) | 2.1.193 | Not needed at launch; useful later if `tddux` is ever renamed. |
-| `${CLAUDE_PROJECT_DIR}` substitution in skills | 2.1.196 | Not needed for v1 tddux-tpp (no scripts). |
+| `${CLAUDE_PROJECT_DIR}` substitution in skills | 2.1.196 | Not needed for v1 tddux-green (no scripts). |
 | `defaultEnabled` on plugin entry | 2.1.154 | Leave default (enabled on install). |
 ## Sources
 - Official Claude Code docs, "Extend Claude with skills" (https://docs.claude.com/en/docs/claude-code/skills) -- fetched via markdown.new, page timestamp 2026-07-01 -- HIGH. Skill frontmatter table, command-name derivation, namespacing, progressive disclosure, invocation control, 1,536-char description cap, `< 500 lines` guidance, Agent Skills open standard.

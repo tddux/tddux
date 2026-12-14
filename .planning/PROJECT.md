@@ -6,7 +6,7 @@ The public `tddux/tddux` repository, dedicated to one Claude Code plugin: `tddux
 test-driven-development plugin, installed from the repository's own marketplace and shipped
 as tddux@0.1.1. Three skills cover the
 steps of the red-green-refactor loop: `tddux-red` (`/tddux:tddux-red`) writes and runs the
-next failing unit test, `tddux-tpp` (`/tddux:tddux-tpp`) operationalizes Robert C. Martin's
+next failing unit test, `tddux-green` (`/tddux:tddux-green`) operationalizes Robert C. Martin's
 Transformation Priority Premise for the green step, and `tddux-refactor`
 (`/tddux:tddux-refactor`) operationalizes Martin Fowler's *Refactoring* (2nd ed) and Joshua
 Kerievsky's *Refactoring to Patterns* for the refactor step. Each one does its step: it
@@ -258,7 +258,7 @@ Milestone **`v0.2.0` -- the `tddux-green` skill** (backlog 999.5), started 2026-
 
 ## Constraints
 
-- **Tech stack**: Claude Code plugin format -- root `.claude-plugin/marketplace.json`, per-plugin `.claude-plugin/plugin.json`, skills as `SKILL.md` with YAML frontmatter and progressive disclosure. Skills are namespaced by plugin (`/tddux:tddux-tpp`).
+- **Tech stack**: Claude Code plugin format -- root `.claude-plugin/marketplace.json`, per-plugin `.claude-plugin/plugin.json`, skills as `SKILL.md` with YAML frontmatter and progressive disclosure. Skills are namespaced by plugin (`/tddux:tddux-green`).
 - **Tooling**: Build the skill with `skill-creator`; scaffold and validate the plugin/marketplace with `plugin-dev`.
 - **Source authority precedence**: Anthropic News / Claude Code Blog > frontier labs > community resources > Claude Code Docs > skill-creator > plugin-dev. Note: some Anthropic domains block AI fetchers -- use the fetch fallback chain (markdown.new, WebFetch, url-to-markdown, playwright-cli).
 - **Public repo hygiene**: MIT license; public contact `larsbrinknielsen@gmail.com`; never use the work email in this repo.

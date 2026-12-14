@@ -7,7 +7,7 @@ test("parseCorpus reads each case field by field and names every malformed field
   assert.deepEqual(
     parseCorpus({
       cases: [
-        { id: "c1", request: "r", expectedOwner: "tddux-red", expectedSecondHop: "tddux-tpp", matchTokens: ["a", 1, "b"] },
+        { id: "c1", request: "r", expectedOwner: "tddux-red", expectedSecondHop: "tddux-green", matchTokens: ["a", 1, "b"] },
         { id: 7, expectedOwner: null, expectedSecondHop: "", matchTokens: "a" },
         "not a case",
         { id: "c3", expectedOwner: "NONE", expectedSecondHop: 5, matchTokens: [] },
@@ -16,7 +16,7 @@ test("parseCorpus reads each case field by field and names every malformed field
     }),
     {
       cases: [
-        { id: "c1", expectedOwner: "tddux-red", expectedSecondHop: "tddux-tpp", matchTokens: ["a", "b"] },
+        { id: "c1", expectedOwner: "tddux-red", expectedSecondHop: "tddux-green", matchTokens: ["a", "b"] },
         { id: "7", expectedOwner: "null", expectedSecondHop: null, matchTokens: [] },
         { id: "undefined", expectedOwner: "undefined", expectedSecondHop: null, matchTokens: [] },
         { id: "c3", expectedOwner: "NONE", expectedSecondHop: null, matchTokens: [] },

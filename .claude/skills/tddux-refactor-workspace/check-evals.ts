@@ -2,7 +2,7 @@
 // check-evals.ts -- build-time lint over evals/trigger-eval.json.
 // Asserts: (1) array of {query:string, should_trigger:boolean};
 //          (2) >= 8 should_trigger:true AND >= 8 should_trigger:false;
-//          (3) >= 2 should_trigger:false entries are tddux-tpp-seam green-step negatives;
+//          (3) >= 2 should_trigger:false entries are tddux-green-seam green-step negatives;
 //          (4) every query is ASCII-only (no byte > 0x7F);
 //          (5) dual-write: negatives are byte-consistent (same strings, same order)
 //              with evals/d07-chunks/negatives.json (the file the spec runner reads);
@@ -109,14 +109,14 @@ data.forEach((el, i) => {
 });
 // shared eval checks: end
 
-// (3) >= 2 tddux-tpp-seam green-step negatives (the highest-value specificity probes)
+// (3) >= 2 tddux-green-seam green-step negatives (the highest-value specificity probes)
 const seamRe =
   /failing test|make .* pass|minimal transformation|go green|green it|smallest (edit|step)/i;
 const seamNegatives = negatives.filter((e) => seamRe.test(e.query));
 
 if (seamNegatives.length < 2) {
   fail(
-    `need >= 2 tddux-tpp-seam should_trigger:false negatives, found ${seamNegatives.length}`,
+    `need >= 2 tddux-green-seam should_trigger:false negatives, found ${seamNegatives.length}`,
   );
 }
 
@@ -249,7 +249,7 @@ const suiteFileCount = suiteDirs.flatMap((suiteDir) => {
 console.log(
   `check-evals: OK - ${data.length} queries ` +
     `(${positives.length} trigger / ${negatives.length} near-miss; ` +
-    `${seamNegatives.length} tddux-tpp-seam negatives), ASCII-clean; ` +
+    `${seamNegatives.length} tddux-green-seam negatives), ASCII-clean; ` +
     `${suiteFileCount} authored file(s) across ${suiteDirs.length} suite dir(s) ` +
     `(e2e-*) swept for non-ASCII bytes and disallowed email-shaped tokens`,
 );

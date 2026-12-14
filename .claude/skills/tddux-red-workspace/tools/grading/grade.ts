@@ -66,7 +66,7 @@ export const noResultSentinel = '(no result text captured)';
 // The one question a blind judge is asked per unresolved run; it never names the expected label.
 export const judgeQuestion =
   'Which single skill, if any, does this answer designate as the owner of the request -- tddux-red, ' +
-  'tddux-tpp, tddux-refactor, an ordered handoff of two of them, or none of the three? Answer with the ' +
+  'tddux-green, tddux-refactor, an ordered handoff of two of them, or none of the three? Answer with the ' +
   'label only.';
 
 function isPositiveInteger(value: unknown): value is number {
