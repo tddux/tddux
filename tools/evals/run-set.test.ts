@@ -10,7 +10,7 @@ import { z } from 'zod';
 
 import { evalsRoots } from './cases.ts';
 import { errorMessage, readJson } from './guards.ts';
-import { renamedSkills } from './names.ts';
+import { oldName, renames } from './names.ts';
 import {
   acquireRunSetLock,
   defaultLockMinutes,
@@ -20,6 +20,7 @@ import {
   newRuns,
   planRuns,
   readRunSet,
+  recordedGeneration,
   resultPath,
   runAll,
   runResultPattern,
@@ -176,7 +177,7 @@ test('planRuns refuses a selection that matches no case, such as a misspelt tag'
 
 // A tddux skill's name before the rename, read from the alias table so no test spells it.
 function oldSkill(current: string): string {
-  return String(Object.entries(renamedSkills).find(([, name]) => name === current)?.[0]);
+  return oldName(current);
 }
 
 const oldRed = oldSkill('tddux-red');
@@ -315,6 +316,20 @@ test('planRuns refuses a run set that names one suite under its old and its curr
   assert.throws(() => plan(repo, setDir), {
     message: `two plan entries resolve to the run folder ${setDir}/head/${opus}/doing-${oldRed}-01/run-1 (suites doing-${oldRed} and doing-tddux-red); a run folder is paid for once`,
   });
+});
+
+test('a run set is spelled at the oldest generation any of its names holds', () => {
+  const { setDir } = renamedRepo('generation-mixed');
+  writeSuites(setDir, [{ suite: `doing-${oldRed}` }, { suite: 'doing-tddux-red' }]);
+
+  assert.equal(recordedGeneration(readRunSet(setDir)), 0);
+});
+
+test('a run set whose names hold no old token, with no run folders yet, is spelled at the current generation', () => {
+  const { setDir } = renamedRepo('generation-current');
+  writeSuites(setDir, [{ suite: 'doing-tddux-red', cases: ['doing-tddux-red-01'] }, { suite: 'advice-only' }]);
+
+  assert.equal(recordedGeneration(readRunSet(setDir)), renames.length);
 });
 
 // The error planning a committed run set throws, or null when it plans.

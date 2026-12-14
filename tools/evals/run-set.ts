@@ -8,7 +8,7 @@ import { z } from 'zod';
 
 import { findSuite, listCases, type CaseInfo, type Suite } from './cases.ts';
 import { assertName, errorMessage, exactObject, nameSchema, readJson } from './guards.ts';
-import { currentName, oldName } from './names.ts';
+import { currentName, generationOf, renames, spelledAt } from './names.ts';
 
 const namesError = { error: 'must be a list of names' };
 
@@ -197,30 +197,28 @@ function selected(tags: readonly string[], name: string, select: SuiteSelect): b
   return tagged && named;
 }
 
-function isOld(name: string): boolean {
-  return currentName(name) !== name;
-}
-
-// A run set recorded before the rename names a suite or case the old way in run-set.json, or, when it selects only
-// suites whose names hold no skill token, has a run folder under an old case name.
-function recordedOld(runSet: RunSet): boolean {
-  const listed = runSet.cells.some(({ suites }) => suites.some(({ suite, cases }) => isOld(suite) || cases?.some(isOld) === true));
+// The generation of the skill names a run set was recorded under: the oldest any suite or case named in run-set.json
+// holds, or, for a run set that selects only suites whose names hold no skill token, any of its run folders' case names.
+export function recordedGeneration(runSet: RunSet): number {
+  const listed = runSet.cells.flatMap(({ suites }) => suites.flatMap(({ suite, cases }) => [suite, ...(cases ?? [])]));
   const modelDirs = runSet.cells.flatMap(({ arm, models }) => Object.keys(models).map((model) => `${runSet.dir}/${arm}/${model}`));
+  const folders = modelDirs.flatMap((dir) => (existsSync(dir) ? readdirSync(dir) : []));
 
-  return listed || modelDirs.some((dir) => existsSync(dir) && readdirSync(dir).some(isOld));
+  return Math.min(renames.length, ...[...listed, ...folders].map((name) => generationOf(name)));
 }
 
 // Every cell x model x selected case x k = 1..runs; a case recheck.json lists gets its recheck count when that is more
 // (a case that passes on Sonnet and fails on Opus reruns on Opus at n=5 before it counts).
-// A run set recorded before the rename names every suite and case the old way: its suites are found under their
-// current names, and each planned run keeps the recorded spelling in `recorded`.
+// A run set recorded under an earlier generation names every suite and case as that generation spelled them: its
+// suites are found under their current names, and each planned run keeps its case's spelling at that generation in
+// `recorded`.
 export function planRuns(runSet: RunSet, roots: readonly string[]): PlannedRun[] {
   const recheck = readRecheck(runSet.dir);
-  const spell = recordedOld(runSet) ? oldName : (name: string): string => name;
+  const generation = recordedGeneration(runSet);
   const plan = runSet.cells.flatMap((entry) =>
     entry.suites.flatMap((select) => {
       const suite = findSuite(roots, currentName(select.suite));
-      const all = listCases(suite).map((caseInfo) => ({ caseInfo, recorded: { suite: select.suite, case: spell(caseInfo.name) } }));
+      const all = listCases(suite).map((caseInfo) => ({ caseInfo, recorded: { suite: select.suite, case: spelledAt(caseInfo.name, generation) } }));
       const unknown = (select.cases ?? []).filter((name) => !all.some(({ recorded }) => recorded.case === name));
 
       if (unknown.length > 0) {
