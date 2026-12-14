@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, test } from 'node:test';
+import { fileURLToPath } from 'node:url';
 
 import { expansionKeys, firstSkill, readRuns, renderReport, runOutcome, skillCalls, summarize, type Outcome, type Row } from './first-skill.ts';
 import { planRuns, readRunSet } from './run-set.ts';
@@ -436,6 +438,291 @@ test('--expand refuses any model but claude-sonnet-5-5 and writes no recheck.jso
     message: 'only claude-sonnet-5-5 runs expand to 5 (Lars, 2026-12-13); --expand claude-opus-5-5 is refused',
   });
   assert.equal(existsSync(`${dir}/recheck.json`), false);
+});
+
+test('only Skill calls count, not another tool whose input names a skill', () => {
+  assert.deepEqual(skillCalls([toolUse('t1', 'Task', { skill: 'tddux:tddux-red' }), toolUse('t2', 'Skill', { skill: 'tddux:tddux-green' })].join('\n')), ['tddux-green']);
+});
+
+test('under tpp-consult-only a TPP-named run that loads another skill first and then tddux-tpp fails', () => {
+  assert.equal(runOutcome(['tddux-red', 'tddux-tpp'], 'tddux-tpp', 'tpp-consult-only', 'tpp-named'), 'fail');
+});
+
+// Two cells over one suite of two cases: s-a has a generic owner tag and a recheck count of 5 under baseline, s-b has
+// no group tag and two tags that only contain a kind id; full-fold selects s-b alone, at one run.
+function twoCellSet(base: string): { readonly dir: string; readonly roots: string[] } {
+  put(`${base}/evals/tddux/s/suite.json`, '{ "backend": "plugin-eval" }\n');
+  put(`${base}/evals/tddux/s/s-a/prompt.md`, ownerGreen);
+  put(`${base}/evals/tddux/s/s-b/prompt.md`, '---\ntags: [owner-tddux-green, pre-gk-01, gk-02-old]\n---\n\nmake it pass\n');
+  const cell = (arm: string, runs: number, cases?: readonly string[]): unknown => ({ arm, ref: null, models: { 'claude-sonnet-5-5': runs }, suites: [{ suite: 's', cases }] });
+  put(`${base}/set/run-set.json`, JSON.stringify({ cells: [cell('baseline', 2), cell('full-fold', 1, ['s-b'])] }));
+  put(`${base}/set/recheck.json`, JSON.stringify({ 'baseline/claude-sonnet-5-5/s-a': 5 }));
+
+  return { dir: `${base}/set`, roots: [`${base}/evals/tddux`] };
+}
+
+test("each row counts its case's planned runs and its cell's runs per model, and reads only a whole tag as a group or kind", () => {
+  const { dir, roots } = twoCellSet(`${root}/two-cells`);
+
+  assert.deepEqual(
+    readRuns(dir, planRuns(readRunSet(dir), roots), { allowStub: false }).map(({ arm, caseName, k, runs, baseRuns, group, kind }) => [arm, caseName, k, runs, baseRuns, group, kind]),
+    [
+      ...[1, 2, 3, 4, 5].map((k) => ['baseline', 's-a', k, 5, 2, 'generic', null]),
+      ...[1, 2].map((k) => ['baseline', 's-b', k, 2, 2, '-', null]),
+      ['full-fold', 's-b', 1, 1, 1, '-', null],
+    ],
+  );
+});
+
+test('an unfinished run is not a stub and has no model, cost, call or outcome', () => {
+  const { dir, roots } = runSet(`${root}/unfinished-row`, ownerGreen);
+
+  assert.deepEqual(readRuns(dir, planRuns(readRunSet(dir), roots), { allowStub: false })[0], {
+    arm: 'baseline',
+    model: 'claude-sonnet-5-5',
+    caseName: 's-a',
+    k: 1,
+    runs: 1,
+    baseRuns: 1,
+    group: 'generic',
+    kind: null,
+    twin: false,
+    status: 'new',
+    stale: false,
+    stub: false,
+    initModel: null,
+    modelsUsed: [],
+    costUsd: 0,
+    calls: [],
+    outcome: null,
+    avoid: null,
+  });
+});
+
+test('a refusal behind an exit code of several digits that names a usage limit is a limit stop', () => {
+  const { dir, roots, runDir } = runSet(`${root}/limit-137`, ownerGreen);
+  put(`${runDir}/raw/refused.txt`, "exit 137: You've hit your session limit, resets 6pm\n");
+
+  assert.equal(readRuns(dir, planRuns(readRunSet(dir), roots), { allowStub: false })[0]?.status, 'limit');
+});
+
+test('a GK-12 case of one run is shown on its own', () => {
+  assert.deepEqual(summarize(runsOf('gk12', ['pass'], { group: 'kind', kind: 'gk-12' })).kinds, [
+    { arm: 'a', model: 'claude-sonnet-5-5', caseName: 'gk12', kind: 'gk-12', passed: 1, finished: 1, runs: 1 },
+  ]);
+});
+
+test('each arm x model is summed over its own cases, avoid passes included, and the near-miss avoid rate counts only avoid passes', () => {
+  const summary = summarize([
+    ...runsOf('near', ['fail', 'fail'], { group: 'near-miss', avoid: 'pass' }),
+    row({ caseName: 'near-2', group: 'near-miss', outcome: 'fail', avoid: 'fail' }),
+    ...runsOf('c1', ['fail'], { arm: 'b' }),
+  ]);
+
+  assert.deepEqual(
+    summary.armModels.map(({ arm, outcomes, avoid, rates }) => [arm, outcomes, avoid, rates.at(-1)]),
+    [
+      ['a', { pass: 0, 'via-green': 0, fail: 3, none: 0 }, { pass: 2, fail: 1 }, { group: 'near-miss avoid', passAtK: 1, passHatK: 1, cases: 2 }],
+      ['b', { pass: 0, 'via-green': 0, fail: 1, none: 0 }, { pass: 0, fail: 0 }, { group: 'near-miss avoid', passAtK: 0, passHatK: 0, cases: 0 }],
+    ],
+  );
+});
+
+test('A1 counts each model over its own runs, a via-green run as reached and a failed one not', () => {
+  const consult = { arm: 'tpp-consult-only', group: 'tpp-named' };
+
+  assert.deepEqual(
+    summarize([...runsOf('tpp', ['pass', 'via-green', 'via-green'], consult), ...runsOf('tpp', ['fail'], { ...consult, model: 'claude-opus-5-5' })]).a1,
+    [
+      { model: 'claude-opus-5-5', reached: 0, runs: 1 },
+      { model: 'claude-sonnet-5-5', reached: 3, runs: 3 },
+    ],
+  );
+});
+
+test('a Sonnet case is expanded on its base runs alone, so an unfinished fourth run does not hold it back', () => {
+  const rows = runsOf('grown', ['fail', 'pass', 'pass', null, null]).map((one) => ({ ...one, baseRuns: 3 }));
+
+  assert.deepEqual(expansionKeys(rows, 'claude-sonnet-5-5'), { 'a/claude-sonnet-5-5/grown': 5 });
+});
+
+test('the report of a run set with nothing expanded, unfinished or in A1 says None. in each list', () => {
+  assert.equal(
+    renderReport(summarize(runsOf('c1', ['pass'], { baseRuns: 1 }))),
+    [
+      '# First Skill call per run',
+      '',
+      'Planned runs 1: finished 1, unfinished 0, stale 0, stub results 0.',
+      '',
+      "Each run is graded by its first Skill call (D-10): pass when it names the case's owner (an `owner-` tag), none with no",
+      'Skill call, via-green for a tpp-consult-only TPP-named run that loads tddux-green and then tddux-tpp, else fail. A',
+      'case with only an `avoid-` tag passes on any first skill but that one, none included. The avoid result says whether',
+      "the arm's green owner stayed off first on a near-miss case (review R19). Pass@k counts the cases with at least one",
+      'pass among their k planned runs, Pass^k the cases with k passes; a case with an unfinished or stale run is left out',
+      'until it is rerun. A Sonnet case grows to 5 runs only after a non-pass, so Pass@5 and Pass@3 cases are not pooled',
+      'as one rate: the expanded cases are listed below. The sibling-quiet graders in RESULTS.md are secondary signals.',
+      '',
+      '## a on claude-sonnet-5-5',
+      '',
+      'Finished runs 1: pass 1, via-green 0, fail 0, none 0. Avoid results: pass 0, fail 0.',
+      '',
+      '| Group | Pass@k | Pass^k |',
+      '|-------|--------|--------|',
+      '| all | 1/1 | 1/1 |',
+      '| generic | 1/1 | 1/1 |',
+      '| tpp-named | 0/0 | 0/0 |',
+      '| kind | 0/0 | 0/0 |',
+      '| near-miss | 0/0 | 0/0 |',
+      '| twin | 0/0 | 0/0 |',
+      '| near-miss avoid | 0/0 | 0/0 |',
+      '',
+      'Every case is complete.',
+      '',
+      '## A1: tpp-consult-only TPP-named runs that reach tddux-tpp',
+      '',
+      'None.',
+      '',
+      '## GK-12 and GK-16 cases',
+      '',
+      '| Arm | Model | Case | Kind | Passed | k |',
+      '|-----|-------|------|------|--------|---|',
+      '',
+      '## Expanded cases',
+      '',
+      'None.',
+      '',
+      '## Unfinished and stale runs',
+      '',
+      'None.',
+      '',
+      '## Finished runs',
+      '',
+      '| Arm | Model | Case | Run | Session model | Skill calls | Outcome | Avoid |',
+      '|-----|-------|------|-----|---------------|-------------|---------|-------|',
+      '| a | claude-sonnet-5-5 | c1 | 1 | claude-sonnet-5-5-20261101 | none | pass | - |',
+      '',
+    ].join('\n'),
+  );
+});
+
+test('the report lists every A1 model, GK case, expanded case, unfinished and stale run and finished run, each on its own line', () => {
+  const consult = { arm: 'tpp-consult-only', group: 'tpp-named' };
+  const report = renderReport(
+    summarize([
+      ...runsOf('tpp', ['via-green', 'none', 'fail', 'pass', null], { ...consult, baseRuns: 3, calls: ['tddux-green', 'tddux-tpp'] }),
+      row({ ...consult, caseName: 'gk16', group: 'kind', kind: 'gk-16', stale: true, initModel: null, outcome: null, avoid: 'fail' }),
+      row({ ...consult, caseName: 'near', group: 'near-miss', avoid: 'pass' }),
+    ]),
+  );
+
+  assert.deepEqual(report.split('\n').slice(12), [
+    '## tpp-consult-only on claude-sonnet-5-5',
+    '',
+    'Finished runs 5: pass 2, via-green 1, fail 1, none 1. Avoid results: pass 1, fail 0.',
+    '',
+    '| Group | Pass@k | Pass^k |',
+    '|-------|--------|--------|',
+    '| all | 1/1 | 1/1 |',
+    '| generic | 0/0 | 0/0 |',
+    '| tpp-named | 0/0 | 0/0 |',
+    '| kind | 0/0 | 0/0 |',
+    '| near-miss | 1/1 | 1/1 |',
+    '| twin | 0/0 | 0/0 |',
+    '| near-miss avoid | 1/1 | 1/1 |',
+    '',
+    'Cases left out until every run finishes: gk16, tpp.',
+    '',
+    '## A1: tpp-consult-only TPP-named runs that reach tddux-tpp',
+    '',
+    '- claude-sonnet-5-5: 2/4 finished runs reach tddux-tpp first or through tddux-green',
+    '',
+    '## GK-12 and GK-16 cases',
+    '',
+    '| Arm | Model | Case | Kind | Passed | k |',
+    '|-----|-------|------|------|--------|---|',
+    '| tpp-consult-only | claude-sonnet-5-5 | gk16 | gk-16 | 0/0 | 1 |',
+    '',
+    '## Expanded cases',
+    '',
+    '- tpp-consult-only claude-sonnet-5-5 tpp: 5 runs',
+    '',
+    '## Unfinished and stale runs',
+    '',
+    '- tpp-consult-only claude-sonnet-5-5 gk16 run-1: stale',
+    '- tpp-consult-only claude-sonnet-5-5 tpp run-5: new',
+    '',
+    '## Finished runs',
+    '',
+    '| Arm | Model | Case | Run | Session model | Skill calls | Outcome | Avoid |',
+    '|-----|-------|------|-----|---------------|-------------|---------|-------|',
+    '| tpp-consult-only | claude-sonnet-5-5 | gk16 | 1 | - | none | - | fail |',
+    '| tpp-consult-only | claude-sonnet-5-5 | near | 1 | claude-sonnet-5-5-20261101 | none | pass | pass |',
+    '| tpp-consult-only | claude-sonnet-5-5 | tpp | 1 | claude-sonnet-5-5-20261101 | tddux-green, tddux-tpp | via-green | - |',
+    '| tpp-consult-only | claude-sonnet-5-5 | tpp | 2 | claude-sonnet-5-5-20261101 | tddux-green, tddux-tpp | none | - |',
+    '| tpp-consult-only | claude-sonnet-5-5 | tpp | 3 | claude-sonnet-5-5-20261101 | tddux-green, tddux-tpp | fail | - |',
+    '| tpp-consult-only | claude-sonnet-5-5 | tpp | 4 | claude-sonnet-5-5-20261101 | tddux-green, tddux-tpp | pass | - |',
+    '',
+  ]);
+});
+
+test('the command refuses no run set and two, with the usage line', () => {
+  const usage = { message: 'usage: node tools/evals/first-skill.ts <run set dir> [--allow-stub] [--write] [--expand claude-sonnet-5-5]' };
+
+  assert.throws(() => firstSkill([], []), usage);
+  assert.throws(() => firstSkill(['a', 'b'], []), usage);
+});
+
+test('without --write or --expand the command writes nothing and ends on the last line of the report', () => {
+  const { dir, roots, runDir } = runSet(`${root}/no-write`, ownerGreen);
+  finish(runDir, 'C:/claude.exe', []);
+
+  assert.deepEqual(
+    [firstSkill([dir], roots).at(-1), existsSync(`${dir}/FIRST-SKILL.md`), existsSync(`${dir}/recheck.json`)],
+    ['| baseline | claude-sonnet-5-5 | s-a | 1 | claude-sonnet-5-5-20261101 | none | none | - |', false, false],
+  );
+});
+
+test('--expand writes recheck.json with a single new key, and none when no case expands and none was there', () => {
+  const steady = runSet(`${root}/expand-none`, ownerGreen, 3);
+  [1, 2, 3].forEach((k) => finish(`${steady.dir}/baseline/claude-sonnet-5-5/s-a/run-${String(k)}`, 'C:/claude.exe', [toolUse('t1', 'Skill', { skill: 'tddux:tddux-green' })]));
+  const shaky = runSet(`${root}/expand-one`, ownerGreen, 3);
+  [1, 2, 3].forEach((k) => finish(`${shaky.dir}/baseline/claude-sonnet-5-5/s-a/run-${String(k)}`, 'C:/claude.exe', []));
+
+  assert.deepEqual(
+    [
+      firstSkill([steady.dir, '--expand', 'claude-sonnet-5-5'], steady.roots).at(-1),
+      existsSync(`${steady.dir}/recheck.json`),
+      firstSkill([shaky.dir, '--expand', 'claude-sonnet-5-5'], shaky.roots).at(-1),
+      JSON.parse(readFileSync(`${shaky.dir}/recheck.json`, 'utf8')),
+    ],
+    ['expanded: 0 cases', false, 'expanded: 1 cases', { 'baseline/claude-sonnet-5-5/s-a': 5 }],
+  );
+});
+
+const script = fileURLToPath(new URL('first-skill.ts', import.meta.url));
+
+// The command run as a script, with the test's environment naming the repository that holds the cases.
+function runScript(repo: string, args: readonly string[]): readonly [number | null, string, string] {
+  const { status, stdout, stderr } = spawnSync(process.execPath, [script, ...args], { encoding: 'utf8', env: { ...process.env, _TDDUX_INTERNAL_EVAL_REPO: repo } });
+
+  return [status, stdout, stderr];
+}
+
+test('run as a script, the command prints its lines and exits 0, or prints the error and exits 1', () => {
+  const base = `${root}/script`;
+  const { dir, runDir } = runSet(base, ownerGreen);
+  finish(runDir, 'C:/claude.exe', []);
+  const [status, stdout, stderr] = runScript(base, [dir]);
+
+  assert.deepEqual(
+    [status, stdout.split('\n').slice(0, 5), stderr, runScript(base, [])],
+    [
+      0,
+      ['planned runs: 1', 'unfinished: 0', 'stale: 0', 'spend: claude-sonnet-5-5 0.25 USD, total 0.25 USD', '# First Skill call per run'],
+      '',
+      [1, '', 'usage: node tools/evals/first-skill.ts <run set dir> [--allow-stub] [--write] [--expand claude-sonnet-5-5]\n'],
+    ],
+  );
 });
 
 test('the command refuses a dry-run stub result unless --allow-stub is passed', () => {

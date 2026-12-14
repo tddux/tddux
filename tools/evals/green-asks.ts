@@ -322,11 +322,10 @@ export function expectedOwner(arm: Arm, group: Group): string {
 
 // A skill the run may load beside the owner by design gets no quiet grader (D-10: siblings are recorded, never a pass
 // condition): under the consult arms tddux-green loads tddux-tpp for the transformation, and under tpp-consult-only a
-// TPP-named ask reaching tddux-tpp through tddux-green is recorded as such, not failed (D-08).
-function consulted(arm: Arm, owner: string, skill: string): boolean {
-  const consultArm = arm === 'green-consults-tpp' || arm === 'tpp-consult-only';
-
-  return (consultArm && owner === 'tddux-green' && skill === 'tddux-tpp') || (arm === 'tpp-consult-only' && owner === 'tddux-tpp' && skill === 'tddux-green');
+// TPP-named ask reaching tddux-tpp through tddux-green is recorded as such, not failed (D-08). A sibling is never the
+// owner, and only the consult arms hold both skills, so the skill alone settles it.
+function consulted(arm: Arm, skill: string): boolean {
+  return skill === 'tddux-tpp' || (arm === 'tpp-consult-only' && skill === 'tddux-green');
 }
 
 function suiteName(suite: string, twin: boolean): string {
@@ -368,7 +367,7 @@ function armCases(arm: Arm, asks: readonly GreenAsk[], twin: boolean, suite: str
     }
 
     const owner = expectedOwner(arm, ask.group);
-    const siblings = armSkills[arm].filter((skill) => skill !== owner && !consulted(arm, owner, skill));
+    const siblings = armSkills[arm].filter((skill) => skill !== owner && !consulted(arm, skill));
 
     return [
       {

@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import { mkdtempSync, readdirSync, readFileSync, rmSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, test } from 'node:test';
+import { fileURLToPath } from 'node:url';
 
 import { muirTestEach } from '@muirjs/madrox-node-test';
 
@@ -152,6 +154,39 @@ test('under tpp-consult-only a TPP-named case leaves tddux-green ungraded, since
   ]);
 });
 
+test('under green-consults-tpp a TPP-named case grades tddux-green quiet, since only tpp-consult-only records a pass through it', () => {
+  assert.deepEqual(graderNames(`${root}/consult-tpp-named-gct`, 'green-consults-tpp', { ...oneAsk, stem: 'tpp-1', group: 'tpp-named' }), [
+    'sibling-quiet-tddux-coach',
+    'sibling-quiet-tddux-green',
+    'sibling-quiet-tddux-red',
+    'sibling-quiet-tddux-refactor',
+    'skill-fired',
+  ]);
+});
+
+test('a scaffold script for files at the top level makes no folder', () => {
+  assert.equal(
+    scaffoldScript({ 'package.json': '{}\n' }),
+    [
+      '#!/usr/bin/env bash',
+      '# The shared template repo for the routing-green twins: a small Node.js project tested with node:test.',
+      'set -euo pipefail',
+      '',
+      "cat > package.json <<'EOF'",
+      '{}',
+      'EOF',
+      '',
+    ].join('\n'),
+  );
+});
+
+test('every twin scaffold script is executable', { skip: process.platform === 'win32' ? 'Windows keeps no execute bit' : false }, () => {
+  const dir = `${root}/scaffold-mode`;
+  writeArmSuites(dir, 'full-fold', [oneAsk], 'routing-x');
+
+  assert.equal(statSync(`${dir}/routing-x-ws/routing-x-ws-generic-1/scaffold.sh`).mode & 0o777, 0o755);
+});
+
 test('the scaffold script makes each folder once, then writes each template file by a quoted heredoc', () => {
   assert.equal(
     scaffoldScript({ 'package.json': '{}\n', 'src/a.js': 'a\n', 'src/b.js': 'b\n' }),
@@ -229,6 +264,13 @@ test('a near-miss case with no expected skill only grades the green owner quiet,
     'tags: [near-miss, avoid-tddux-green]',
     ['sibling-quiet-tddux-green'],
   ]);
+});
+
+test('a near-miss ask that carries a twin still gets no twin case', () => {
+  const dir = `${root}/near-twin-given`;
+  writeArmSuites(dir, 'baseline', [oneAsk, { ...nearMiss, twin: 'what should I test next in test/cart.test.js?\n' }], 'routing-green-baseline');
+
+  assert.deepEqual(readdirSync(`${dir}/routing-green-baseline-ws`).sort(), ['routing-green-baseline-ws-generic-1', 'suite.json']);
 });
 
 test('a near-miss case gets no twin in the scaffolded suite', () => {
@@ -399,6 +441,20 @@ test('the generator writes the committed routing-tddux-green suites byte for byt
   assert.deepEqual(
     [greenSuite, `${greenSuite}-ws`].map((suite) => firstDifference(`${generated}/${suite}`, `${committed}/${suite}`)),
     ['', ''],
+  );
+});
+
+test('run as a script, the generator writes the committed pair under the eval repository and prints each case count', () => {
+  const repo = `${root}/script`;
+  const { status, stdout, stderr } = spawnSync(process.execPath, [fileURLToPath(new URL('green-asks.ts', import.meta.url))], {
+    encoding: 'utf8',
+    env: { ...process.env, _TDDUX_INTERNAL_EVAL_REPO: repo },
+  });
+  const committed = join(import.meta.dirname, '..', '..', 'evals', 'tddux');
+
+  assert.deepEqual(
+    [status, stdout, stderr, [greenSuite, `${greenSuite}-ws`].map((suite) => firstDifference(`${repo}/evals/tddux/${suite}`, `${committed}/${suite}`))],
+    [0, 'routing-tddux-green: 19 cases\nrouting-tddux-green-ws: 15 cases\n', '', ['', '']],
   );
 });
 

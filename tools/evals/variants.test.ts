@@ -210,6 +210,25 @@ muirTestEach([
   ]);
 });
 
+test('a tddux-tpp that holds the line as its first frontmatter line gives no pairing problem', () => {
+  assert.deepEqual(pairingProblems([tppPath], greenTpp, greenTpp.replace('---\n', '---\nuser-invocable: false\n')), []);
+});
+
+const pairingProblem = 'tpp-consult-only: skills/tddux-tpp/SKILL.md must be green-consults-tpp\'s plus one "user-invocable: false" frontmatter line';
+
+test('a tddux-tpp that holds the line above its frontmatter or right after its closing marker gives one pairing problem', () => {
+  assert.deepEqual(
+    [`user-invocable: false\n${greenTpp}`, greenTpp.replace('---\n\n', '---\nuser-invocable: false\n\n')].map((consult) => pairingProblems([tppPath], greenTpp, consult)),
+    [[pairingProblem], [pairingProblem]],
+  );
+});
+
+test('after an empty frontmatter the line is in the body, even above a later --- rule', () => {
+  const green = '---\n---\n\nBody.\n\n---\n';
+
+  assert.deepEqual(pairingProblems([tppPath], green, green.replace('---\n---\n', '---\n---\nuser-invocable: false\n')), [pairingProblem]);
+});
+
 test('three valid variant branches beside the baseline at HEAD give no problem', () => {
   assert.deepEqual(refProblems(variantRepo('valid')), []);
 });
@@ -229,11 +248,52 @@ test('a variant branch missing a skill folder of its arm gives that problem', ()
   assert.deepEqual(refProblems(repo), ['full-fold: skills/tddux-green/SKILL.md: missing']);
 });
 
+test('a skill folder without a SKILL.md counts as missing', () => {
+  const repo = variantRepo('no-skill-file');
+  changeBranch(repo, 'full-fold', () => {
+    rmSync(`${repo}/plugins/tddux/skills/tddux-green/SKILL.md`);
+    put(`${repo}/plugins/tddux/skills/tddux-green/references/notes.md`, 'notes\n');
+  });
+
+  assert.deepEqual(refProblems(repo), ['full-fold: skills/tddux-green/SKILL.md: missing']);
+});
+
+test('a skills folder that holds no skill folder, only a file, gives every skill of the arm as missing', () => {
+  const repo = variantRepo('no-skill-folders');
+  changeBranch(repo, 'full-fold', () => {
+    rmSync(`${repo}/plugins/tddux/skills`, { recursive: true });
+    put(`${repo}/plugins/tddux/skills/SKILL.md`, skillText('Not for tddux-coach.'));
+  });
+
+  assert.deepEqual(
+    refProblems(repo),
+    armSkills['full-fold'].map((skill) => `full-fold: skills/${skill}/SKILL.md: missing`),
+  );
+});
+
+test('tpp-consult-only on the same tree as green-consults-tpp gives the pairing problem once, beside the shared tree', () => {
+  const repo = variantRepo('same-pair');
+  git(repo, ['branch', '-q', '-f', 'spike/v0.1.2-tpp-consult-only', 'spike/v0.1.2-green-consults-tpp']);
+
+  assert.deepEqual(refProblems(repo), [
+    'tpp-consult-only: skills/tddux-tpp/SKILL.md: user-invocable must be false',
+    pairingProblem,
+    'green-consults-tpp and tpp-consult-only have the same plugin tree',
+  ]);
+});
+
 test('a variant branch that does not exist gives one problem naming it', () => {
   const repo = variantRepo('no-branch');
   git(repo, ['branch', '-q', '-D', 'spike/v0.1.2-full-fold']);
 
   assert.deepEqual(refProblems(repo), ['full-fold: spike/v0.1.2-full-fold names no commit']);
+});
+
+test('without the tpp-consult-only branch the pairing is not checked', () => {
+  const repo = variantRepo('no-consult-branch');
+  git(repo, ['branch', '-q', '-D', 'spike/v0.1.2-tpp-consult-only']);
+
+  assert.deepEqual(refProblems(repo), ['tpp-consult-only: spike/v0.1.2-tpp-consult-only names no commit']);
 });
 
 test('tpp-consult-only that also changes another file than green-consults-tpp gives that pairing problem', () => {
@@ -248,6 +308,13 @@ test('two arms with the same plugin tree give one problem naming both', () => {
   git(repo, ['reset', '-q', '--hard', 'spike/v0.1.2-full-fold']);
 
   assert.deepEqual(refProblems(repo), ['baseline and full-fold have the same plugin tree']);
+});
+
+test('two arms next to each other in the arm order with the same plugin tree give one problem naming both', () => {
+  const repo = variantRepo('same-tree-next');
+  git(repo, ['reset', '-q', '--hard', 'spike/v0.1.2-green-consults-tpp']);
+
+  assert.deepEqual(refProblems(repo), ['baseline and green-consults-tpp have the same plugin tree']);
 });
 
 let sharedRepo: string | undefined;

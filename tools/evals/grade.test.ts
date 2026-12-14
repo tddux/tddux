@@ -14,6 +14,7 @@ import {
   readGrader,
   readGraders,
   readRecordedGraders,
+  recordedCaseVersion,
   runEvidence,
   sessionTranscripts,
   traceEvidence,
@@ -164,6 +165,13 @@ test('readRecordedGraders reads the recorded case path, refuses one the recorded
   );
   assert.deepEqual(readRecordedGraders(caseDir, 'old-s/old-s-02', `${tree}+none`), []);
   assert.throws(() => readRecordedGraders(caseDir, 's/s-01', `${tree}+none`), { message: `s/s-01 is not in the recorded cases tree ${tree}` });
+});
+
+test('recordedCaseVersion refuses a case path it cannot place and a case its recorded tree does not hold', () => {
+  assert.throws(() => recordedCaseVersion(`${root}/no-evals/s/c`, 's/c', 'none+none'), {
+    message: `${root}/no-evals/s/c: cannot read the case from the cases tree none+none`,
+  });
+  assert.throws(() => recordedCaseVersion(`${root}/evals/tddux/s/c`, 's/c', 'none+none'), { message: 's/c is not in the recorded cases tree none+none' });
 });
 
 const regexDef: GraderDef = {
