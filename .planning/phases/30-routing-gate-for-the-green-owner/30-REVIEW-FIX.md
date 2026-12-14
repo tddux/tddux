@@ -109,3 +109,66 @@ test pins the underscore and link forms for both kinds.
 _Fixed: 2026-12-14T05:10:54Z_
 _Fixer: Claude (gsd-code-fixer)_
 _Iteration: 1_
+
+## Security audit follow-ups
+
+Two follow-ups from the security audit of the fixes above, made test-first on the main checkout from e407eef2.
+Cycles 6 to 11 in 30-REVIEW-FIX-CYCLE-LOG.md.
+
+### T-30-10: the hand-off floors were loosened by WR-02
+
+**Commit:** 2c55ddf2
+
+WR-02 made both floors (`handoffFloor`, `handbackFloor`) count every Markdown file in a skill folder. In 0.1.1 they
+counted SKILL.md only, so moving a required hand-off into a reference file failed the gate; after WR-02 it passed,
+which loosens an existing floor. Now each floor counts the skill's SKILL.md only, and the edge check (every slug found
+must be an allowed edge of its kind) still reads every Markdown file of the skill. A row below its floor says which
+file it counted: "0 hand-back(s) found in SKILL.md; floor 1".
+
+The shipped tree meets both floors counted over SKILL.md only (tddux-red's "Hand off forward to tddux-tpp." and
+tddux-tpp's "hand back to tddux-red" both sit in SKILL.md), so the stop condition did not apply.
+
+An evasion entry edited one file only, so a move could not be written as one. A text entry may now carry `also`, a
+second text edit applied in the same gate run; the runner applies the edits in order, restores them last-applied
+first in its `finally`, verifies each file by checksum, and reports a missed `also` anchor as a BAD TEST naming that
+file. `parseEvasions` refuses an `also` that is not a text edit with a string `file`, a string or RegExp `find` and a
+string `repl`.
+
+EDG4 (surface table) rewords tddux-tpp's "hand back to tddux-red" in SKILL.md to "return to tddux-red" and adds
+"Inside tddux-red's loop, hand back to tddux-red." to tddux-tpp's transformations reference. Measured:
+`--only EDG4` prints "[CAUGHT  ] EDG4 (closed) -- hand-back -- tddux-tpp"; with handoffs.ts from e407eef2 in a probe
+copy (scratchpad folder sec-30, probe-edg4-old-handoffs), `--only EDG4` prints "[EVADED  ] EDG4 (closed) -- gate
+exit 0, expected a FAIL line containing "hand-back -- tddux-tpp"" and exits 1.
+
+### T-30-11: the hand-back wording limit had no ceiling entry
+
+**Commit:** 7d4bb844
+
+M11f records CEILING for the hand-back counterpart of M11c: "At an impasse, it hands the test back to tddux-coach."
+added before tddux-tpp's "## Decision procedure", beside the shipped hand-back. Reason as recorded: "The hand-back
+rule reads one phrase shape, "hand back to <slug>" or "hands it back to <slug>", so a hand-back worded another way is
+not read while the shipped phrase stays. EDG3, M11d and M11e close the demonstrated wordings, not the axis." Measured:
+`--only M11f` prints "[CEILING ] M11f (untracked) -- gate exit 0 (EVADES, unclosable by construction)".
+
+M11f sits in the surface table, after EDG4, not in attack-entries.ts: adding it there took that file to 510 lines and
+failed workspace-layout.test.ts ("a split checker file stays under 500"). The `handBacksIn` unit test for wordings
+outside the shape now includes this wording.
+
+### Verification (measured on the main checkout at 7d4bb844)
+
+- `node .claude/skills/tddux-red-workspace/tools/check-rgr-routing.ts`: exit 0, 229 rows (229 PASS, 0 FAIL), "SUMMARY:
+  RGR-ROUTING GREEN -- 13 corpus cases exhaustive and at-most-one over 3 step-1 procedures, ...". Same row count as
+  at e407eef2.
+- `node .claude/skills/tddux-red-workspace/tools/check-rgr-routing.evasions.ts`: exit 0,
+  "entries: 66 (55 caught, 0 OPEN work, 11 unclosable ceilings)",
+  "SUMMARY: EVASIONS GREEN -- 55 CAUGHT, 0 OPEN, 11 unclosable CEILING, 0 unexplained" (0 OPEN, 0 EVADED, 0 VERDICT,
+  0 BAD TEST lines).
+- `node --test` over routing-gate/*.test.ts, lib/routing/*.test.ts, evasions/*.test.ts, check-rgr-routing*.test.ts,
+  workspace-layout.test.ts (all in .claude/skills/tddux-red-workspace/tools), tools/evals/guard-controls.test.ts,
+  tools/evals/step-skills.test.ts, tools/evals/check-skills.test.ts and
+  .claude/skills/tddux-refactor-workspace/tools/check-hygiene.test.ts: tests 669, pass 669, fail 0.
+- `tsc -p .claude/skills/tddux-red-workspace/tsconfig.tools.json --noEmit`: exit 0. `tsc -p tools/evals/tsconfig.json
+  --noEmit`: exit 0.
+- `git diff --quiet e407eef2 -- plugins/tddux`: exit 0.
+- Not run (per the brief): Stryker, `claude`, and any full `npm run check`. The new `also` branches in run.ts and
+  shape.ts have unit tests but no mutation run.
