@@ -4,7 +4,7 @@ import { test } from 'node:test';
 
 import { formatLine } from '../lib/report.ts';
 import { buildContext, type GateContext, readContext, skillFile } from './context.ts';
-import { forwardHandoffs, forwardHandoffsIn, handoffFloor, nextSkill } from './handoffs.ts';
+import { allowedEdges, forwardHandoffs, handBacks, forwardHandoffsIn, handbackFloor, handBacksIn, handoffFloor } from './handoffs.ts';
 
 const repoRoot = path.resolve(import.meta.dirname, '..', '..', '..', '..', '..');
 
@@ -17,8 +17,14 @@ const shipped = {
   [skillFile('tddux-refactor')]: 'No handoff sentence here; the red you hand forward is elsewhere.',
 };
 
-test('the next skill in the loop for each skill', () => {
-  assert.deepEqual(nextSkill, { 'tddux-red': 'tddux-tpp', 'tddux-tpp': 'tddux-refactor', 'tddux-refactor': 'tddux-red' });
+test('the allowed edges are the three forward steps of the loop and the two hand-backs from tddux-tpp', () => {
+  assert.deepEqual(allowedEdges, [
+    { from: 'tddux-red', to: 'tddux-tpp', kind: 'forward' },
+    { from: 'tddux-tpp', to: 'tddux-refactor', kind: 'forward' },
+    { from: 'tddux-refactor', to: 'tddux-red', kind: 'forward' },
+    { from: 'tddux-tpp', to: 'tddux-red', kind: 'handback' },
+    { from: 'tddux-tpp', to: 'tddux-refactor', kind: 'handback' },
+  ]);
 });
 
 test('forwardHandoffsIn reads both phrase shapes across a line wrap and in any case, in order', () => {
@@ -35,8 +41,20 @@ test('forwardHandoffsIn reads both phrase shapes across a line wrap and in any c
   );
 });
 
+test('handBacksIn reads both phrase shapes across a line wrap and in any case, in order', () => {
+  assert.deepEqual(handBacksIn('Hand back to tddux-red.\nIt hands it\nback to TDDUX-REFACTOR.'), ['tddux-red', 'tddux-refactor']);
+});
+
+test('hand-back wordings outside the phrase shape are not read', () => {
+  assert.deepEqual(handBacksIn('It hands back an impasse. It hands the hard test back to tddux-red.'), []);
+});
+
 test('the handoff floor holds the handoffs each skill carries today', () => {
   assert.deepEqual(handoffFloor, { 'tddux-red': 1, 'tddux-tpp': 0, 'tddux-refactor': 0 });
+});
+
+test('the hand-back floor holds the hand-backs each skill carries today', () => {
+  assert.deepEqual(handbackFloor, { 'tddux-red': 0, 'tddux-tpp': 1, 'tddux-refactor': 0 });
 });
 
 test('the shipped wording passes, and a skill whose floor is 0 passes with no handoff', () => {
@@ -92,4 +110,67 @@ test('the real tree passes: tddux-red hands forward to tddux-tpp', () => {
     '  [PASS] [cls-01] forward handoff -- tddux-tpp -- no forward handoff carried today (floor 0), so nothing to hold',
     '  [PASS] [cls-01] forward handoff -- tddux-refactor -- no forward handoff carried today (floor 0), so nothing to hold',
   ]);
+});
+
+test('a forward handoff to a hand-back-only target fails the forward row', () => {
+  assert.equal(
+    forwardHandoffs(fixture({ ...shipped, [skillFile('tddux-tpp')]: 'Then it hands forward to tddux-red.' })).map(formatLine)[2],
+    '  [FAIL] [cls-01] forward handoff -- tddux-tpp -- hands forward to [tddux-red]; expected only tddux-refactor',
+  );
+});
+
+const shippedHandBack = {
+  [skillFile('tddux-red')]: 'Hand off forward to tddux-tpp.',
+  [skillFile('tddux-tpp')]: 'Inside the loop, hand back to tddux-red.',
+  [skillFile('tddux-refactor')]: 'No hand-back sentence here.',
+};
+
+test('a hand-back to a forward-only target fails the hand-back row', () => {
+  assert.equal(
+    handBacks(fixture({ ...shippedHandBack, [skillFile('tddux-red')]: 'When stuck, hand back to tddux-tpp.' })).map(formatLine)[1],
+    '  [FAIL] [cls-01] hand-back -- tddux-red -- hands back to [tddux-tpp]; allowed none',
+  );
+});
+
+test('a hand-back outside the allowed edges fails with the label, even beside an allowed one', () => {
+  assert.equal(
+    handBacks(fixture({ ...shippedHandBack, [skillFile('tddux-tpp')]: 'Hand back to tddux-red. Or it hands it back to tddux-tpp.' })).map(formatLine)[2],
+    '  [FAIL] [cls-01] hand-back -- tddux-tpp -- hands back to [tddux-red, tddux-tpp]; allowed only [tddux-red, tddux-refactor]',
+  );
+});
+
+test('a skill whose hand-back floor is 0 passes with no hand-back', () => {
+  assert.deepEqual(handBacks(fixture(shippedHandBack)).map(formatLine), [
+    '[cls-01] hand-back -- each skill hands back only along an allowed hand-back edge',
+    '  [PASS] [cls-01] hand-back -- tddux-red -- no hand-back carried today (floor 0), so nothing to hold',
+    '  [PASS] [cls-01] hand-back -- tddux-tpp -- hands back to [tddux-red]',
+    '  [PASS] [cls-01] hand-back -- tddux-refactor -- no hand-back carried today (floor 0), so nothing to hold',
+    '',
+  ]);
+});
+
+test('a skill that loses the hand-back it carries today fails below its floor', () => {
+  assert.equal(
+    handBacks(fixture({ ...shippedHandBack, [skillFile('tddux-tpp')]: 'Inside the loop, return the hard test to tddux-red.' })).map(formatLine)[2],
+    '  [FAIL] [cls-01] hand-back -- tddux-tpp -- 0 hand-back(s) found; floor 1',
+  );
+});
+
+test('a hand-back slug in capitals is read lowercased and passes', () => {
+  assert.equal(
+    handBacks(fixture({ ...shippedHandBack, [skillFile('tddux-tpp')]: 'Hand back to TDDUX-RED.' })).map(formatLine)[2],
+    '  [PASS] [cls-01] hand-back -- tddux-tpp -- hands back to [tddux-red]',
+  );
+});
+
+test('the real tree passes: tddux-tpp hands back to tddux-red', () => {
+  const result = readContext(repoRoot);
+
+  assert.ok(result.ok);
+  assert.deepEqual(
+    handBacks(result.context)
+      .map(formatLine)
+      .filter((line) => line.includes('hand-back -- tddux-tpp')),
+    ['  [PASS] [cls-01] hand-back -- tddux-tpp -- hands back to [tddux-red]'],
+  );
 });
