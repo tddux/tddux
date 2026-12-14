@@ -179,6 +179,16 @@ test("a hand-back in one of the skill's reference files is read with its SKILL.m
   );
 });
 
+test('a hand-back phrase split across two Markdown files of one skill is not read as an edge', () => {
+  const split = { [skillFile('tddux-tpp')]: 'Inside the loop, hand back to tddux-red. At an impasse it hands back' };
+  const more = { 'plugins/tddux/skills/tddux-tpp/references/transformations.md': 'to tddux-coach for an explanation.' };
+
+  assert.equal(
+    handBacks(fixture({ ...shippedHandBack, ...split }, more)).map(formatLine)[2],
+    '  [PASS] [cls-01] hand-back -- tddux-tpp -- hands back to [tddux-red]',
+  );
+});
+
 test("a handoff that sits only in a reference file does not count toward the skill's floor", () => {
   const moved = {
     [skillFile('tddux-red')]: '6. Pass the test on.',

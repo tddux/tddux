@@ -63,12 +63,10 @@ export const forwardHandoffsIn = (text: string): string[] => slugsIn(phrases.for
 
 export const handBacksIn = (text: string): string[] => slugsIn(phrases.handback, text);
 
-// Every Markdown file in the skill's folder, its SKILL.md and its references alike, in path order.
-const skillText = (context: GateContext, skill: SkillName): string =>
-  [...context.markdown]
-    .filter(([rel]) => rel.startsWith(`plugins/tddux/skills/${skill}/`))
-    .map(([, body]) => body)
-    .join("\n\n");
+// The slugs in every Markdown file in the skill's folder, its SKILL.md and its references alike, in path order. Each
+// file is read on its own, so a phrase never spans two files.
+const skillSlugs = (phrase: RegExp, context: GateContext, skill: SkillName): string[] =>
+  [...context.markdown].filter(([rel]) => rel.startsWith(`plugins/tddux/skills/${skill}/`)).flatMap(([, body]) => slugsIn(phrase, body));
 
 function detail(kind: EdgeKind, found: readonly string[], allowed: readonly string[], floor: number, counted: number): string {
   const { verb, noun } = wording[kind];
@@ -106,7 +104,7 @@ function handoffRows(kind: EdgeKind, context: GateContext): ReportLine[] {
 
       const allowed: readonly string[] = targetsOf(skill, kind);
       const floor = floors[kind][skill];
-      const found = slugsIn(phrases[kind], skillText(context, skill));
+      const found = skillSlugs(phrases[kind], context, skill);
       const counted = slugsIn(phrases[kind], skillMd).length;
       const pass = found.every((slug) => allowed.includes(slug)) && counted >= floor;
 
