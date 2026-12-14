@@ -14,16 +14,13 @@ function tokenPair(first: AskClass, a: string, second: AskClass, b: string): str
   return outer.includes(inner) ? [`${[first.id, second.id].toSorted().join(" and ")}: "${inner}" sits inside "${outer}"`] : [];
 }
 
-// A blank token is reported as a registry error instead, so it is never compared.
+// A blank token is the ask-class registry check's to report, so it is never compared.
 const tokensOf = (askClass: AskClass): string[] => askClass.matchTokens.map((token) => flatten(token).toLowerCase()).filter((token) => token !== "");
 
 export function tokenCollisions(classes: readonly AskClass[]): string[] {
-  return [
-    ...classes.filter(({ matchTokens }) => matchTokens.length === 0 || matchTokens.some((t) => t.trim() === "")).map(({ id }) => `"${id}" has a blank token or none`),
-    ...classes.flatMap((first, i) =>
-      classes.slice(i + 1).flatMap((second) => tokensOf(first).flatMap((a) => tokensOf(second).flatMap((b) => tokenPair(first, a, second, b)))),
-    ),
-  ];
+  return classes.flatMap((first, i) =>
+    classes.slice(i + 1).flatMap((second) => tokensOf(first).flatMap((a) => tokensOf(second).flatMap((b) => tokenPair(first, a, second, b)))),
+  );
 }
 
 // A class whose token sits in a sentence other classes cover, without covering it itself. A sentence no class covers

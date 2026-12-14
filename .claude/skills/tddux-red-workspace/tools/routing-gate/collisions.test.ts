@@ -37,12 +37,8 @@ test('tokens that share words without one inside the other do not collide', () =
   assert.deepEqual(tokenCollisions([askClass('make-pass', 'make a failing test pass'), askClass('just-finished', 'just finished making a test pass')]), []);
 });
 
-test('a class with no token is a registry error, not a pass', () => {
-  assert.deepEqual(tokenCollisions([askClass('empty'), askClass('shape', 'how to structure')]), ['"empty" has a blank token or none']);
-});
-
-test('a blank token is a registry error and sits inside no other token', () => {
-  assert.deepEqual(tokenCollisions([askClass('blank', 'tidy', ' \n'), askClass('shape', 'how to structure')]), ['"blank" has a blank token or none']);
+test('a blank token sits inside no other token', () => {
+  assert.deepEqual(tokenCollisions([askClass('blank', 'tidy', ' \n'), askClass('shape', 'how to structure')]), []);
 });
 
 test('a class token inside a seam sentence covered only by other classes is a collision', () => {
