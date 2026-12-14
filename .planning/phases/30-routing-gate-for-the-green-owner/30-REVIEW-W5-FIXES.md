@@ -24,7 +24,8 @@ from fee65dec. Cycles are logged in 30-REVIEW-W5-CYCLE-LOG.md. W below is .claud
 | B3 | 7ce97213 | fix(evasions): undo a folder operation only after it applied |
 | R4 | 9ca65c2b | refactor(routing): move the sentence route reading beside the branch parse |
 | R3 | 685d378e | refactor(evasions): split the entry tables by gate rule family |
-| B1 | none | STOPPED: the fail-closed rule fails the shipped tree (see B1 below) |
+| B1 | none (first pass) | STOPPED: the fail-closed rule as written fails the shipped tree (see B1 below) |
+| B1 | 28157f6b | fix(routing): leave a lettered reference outside "is (x)" unresolved (second pass, see "B1, second pass") |
 
 Every commit's author and committer email is the public gmail (measured: `git log --format='%ae %ce'
 fee65dec..HEAD` prints only that address).
@@ -113,6 +114,48 @@ committed): the same rule with the literal range form "(x) through (y)" set asid
 
 Setting the range form aside is an exception to the rule as the brief wrote it, so it is Lars's or the orchestrating
 session's call, not this fixer's.
+
+## B1, second pass
+
+The orchestrating session's decision (Claude's call, not Lars's): do not set aside the general "(x) through (y)" form,
+since "goes to (a) through (b)" would then pass; exempt only a sentence the routing parser already reads as the
+residual-branch marker (`residualMarkerRe`); every other lettered reference that is not "is (x)" (any case) leaves the
+sentence unresolved and UNCOVERED.
+
+- routeOf (W/lib/routing/branches.ts): a sentence that names no slug is unresolved (`{ branchId, unread }`) when a
+  lettered "(x)" (any case) is left after removing every "is (x)" and the sentence does not match `residualMarkerRe`;
+  "is (x)" reads case-insensitively. `isDangling` became `isUnresolved`, true for both the dangling and the unread
+  kinds; coverage.ts treats both as routing nowhere a class can own (UNCOVERED), and drift.ts reports the unread kind
+  as `UNREAD <class> (#1x names (y) in a form other than "is (y)")` rather than a DANGLING message that would be wrong.
+- One existing drift test pinned the old fallback ("is what this (a) covers" credited to its own branch); it now
+  expects the unread kind, as the decision requires.
+- New tests (coverage.test.ts): the review's probe fails refactor-step1 coverage; "goes to (a) through (b)" in a
+  non-residual sentence fails it too; the three shipped residual sentences still pass. New tests (drift.test.ts):
+  four wordings ("is what this (a) covers", "goes to (a)", "belongs to (a) through (d)", "Is (A) too") are unread or
+  dangling; "Is (a)" reads as "is (a)"; an unread reference fails its drift row with the UNREAD message.
+- Evasion entry CLS7 (ask-class-entries.ts, caught, expect "ask-class coverage -- refactor-step1") adds the review's
+  probe sentence after "is (a)." at the end of tddux-refactor branch (d).
+
+Measured:
+
+- The shipped tree with the new routeOf: gate exit 0, 229 rows, 0 FAIL.
+- The five new coverage and drift tests that assert new behaviour, run against f949a11a's routing code in a probe copy:
+  `# fail 5` (the residual pin passes there too, as expected).
+- CLS7 depends on the fix: with f949a11a's routing code in a probe copy, `--only CLS7` prints
+  `[EVADED  ] CLS7 (closed) -- gate exit 0, expected a FAIL line containing "ask-class coverage -- refactor-step1"`
+  (exit 1); on 28157f6b it prints `[CAUGHT  ] CLS7 (closed) -- ask-class coverage -- refactor-step1`.
+
+## Done means, after B1
+
+Measured on 28157f6b:
+
+- `node W/check-rgr-routing.ts`: exit 0, 229 rows, 0 FAIL.
+- `node W/check-rgr-routing.evasions.ts`: exit 0, "entries: 67 (56 caught, 0 OPEN work, 11 unclosable ceilings)",
+  "SUMMARY: EVASIONS GREEN -- 56 CAUGHT, 0 OPEN, 11 unclosable CEILING, 0 unexplained" (the 67/56/11 the brief
+  expected).
+- `node --test` over the full set the brief names: exit 0, tests 734, pass 734, fail 0.
+- Both tsc gates: exit 0.
+- `git diff --quiet fee65dec -- plugins/tddux`: exit 0.
 
 ## Done means
 
