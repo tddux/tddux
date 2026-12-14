@@ -44,6 +44,8 @@ export const roleSentences: ReadonlyMap<string, readonly string[]> = new Map<str
 
 const prefix = "[cls-05] ask-class coverage --";
 
+const label = (surfaceId: string): string => `${prefix} ${surfaceId}`;
+
 const shownWords = 8;
 
 // The flattened text's first eight words, with " ..." when more follow.
@@ -53,35 +55,57 @@ export const firstWords = (text: string): string => {
   return words.length > shownWords ? `${words.slice(0, shownWords).join(" ")} ...` : words.join(" ");
 };
 
-function destinationSentences(context: GateContext, surfaceId: string): string[] {
-  const surface = context.routerSurfaces.find((s) => s.id === surfaceId);
-  const parsed = surface === undefined ? undefined : parsedOf(context, surface);
-  const branches = parsed?.ok ? parsed.branches : [];
+type SentenceRead = { readonly ok: true; readonly sentences: readonly string[] } | { readonly ok: false; readonly why: string };
 
-  return branches.flatMap((branch) => sentenceChunks(branch.conditionText).map((chunk) => flatten(chunk.text))).filter((sentence) => destinationsIn(sentence).length > 0);
+function destinationSentences(context: GateContext, surfaceId: string): SentenceRead {
+  const surface = context.routerSurfaces.find((s) => s.id === surfaceId);
+
+  if (surface === undefined) {
+    return { ok: false, why: `the surface ${surfaceId} is not declared` };
+  }
+
+  const parsed = parsedOf(context, surface);
+
+  if (!parsed.ok) {
+    return { ok: false, why: `${surface.file}: ${parsed.why}` };
+  }
+
+  return {
+    ok: true,
+    sentences: parsed.branches.flatMap((branch) => sentenceChunks(branch.conditionText).map((chunk) => flatten(chunk.text))).filter((sentence) => destinationsIn(sentence).length > 0),
+  };
 }
 
 // UNCOVERED: a destination sentence no class covers and the ledger does not list. STALE: a listed sentence that
 // matches no such sentence on its surface.
 function surfaceRow(context: GateContext, surfaceId: string, ledger: ReadonlyMap<string, readonly string[]>): ReportLine {
-  const sentences = destinationSentences(context, surfaceId);
+  const read = destinationSentences(context, surfaceId);
+
+  if (!read.ok) {
+    return row(false, label(surfaceId), read.why);
+  }
+
+  const sentences = read.sentences;
   const listed = ledger.get(surfaceId) ?? [];
   const unclassed = sentences.filter((sentence) => !askClasses.some((askClass) => covers({ conditionText: sentence }, askClass)));
   const findings = [
     ...unclassed.filter((sentence) => !listed.includes(sentence)).map((sentence) => `UNCOVERED "${firstWords(sentence)}"`),
     ...listed.filter((sentence) => !unclassed.includes(sentence)).map((sentence) => `STALE "${firstWords(sentence)}"`),
   ];
-  const label = `${prefix} ${surfaceId}`;
 
   return findings.length === 0
-    ? row(true, label, `${String(sentences.length)} destination sentences, ${String(listed.length)} role sentences`)
-    : row(false, label, findings.join("; "));
+    ? row(true, label(surfaceId), `${String(sentences.length)} destination sentences, ${String(listed.length)} role sentences`)
+    : row(false, label(surfaceId), findings.join("; "));
 }
 
 export function askCoverage(context: GateContext, ledger: ReadonlyMap<string, readonly string[]> = roleSentences): ReportLine[] {
+  const checked = [...omits.keys(), sourceSurface];
+  const unread = [...ledger.keys()].filter((surfaceId) => !checked.includes(surfaceId));
+
   return [
     text(`${prefix} every sentence naming a destination is covered by a registered ask class or is a listed role sentence`),
-    ...[...omits.keys(), sourceSurface].map((surfaceId) => surfaceRow(context, surfaceId, ledger)),
+    ...checked.map((surfaceId) => surfaceRow(context, surfaceId, ledger)),
+    ...unread.map((surfaceId) => row(false, label(surfaceId), "the role-sentence ledger names a surface this check does not read")),
     text(""),
   ];
 }

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import { formatLine } from '../lib/report.ts';
-import type { GateContext } from './context.ts';
+import { buildContext, type GateContext } from './context.ts';
 import { editSurface, realGateContext } from './context-edits.ts';
 import { askCoverage, firstWords, roleSentences } from './coverage.ts';
 
@@ -68,5 +68,79 @@ test('the role-sentence ledger lists the measured sentences per surface', () => 
       ['tpp-narrative', 2],
       ['laws-classify', 3],
     ],
+  );
+});
+
+test('a surface with no destination-affirming sentence passes its row', () => {
+  const context = editSurface(realGateContext(), 'beck-seam', /Each of the three beats[\s\S]*?(?=Anything outside those)/, '');
+
+  assert.equal(rowOf(context, 'beck-seam'), `  [PASS] ${label} beck-seam -- 0 destination sentences, 0 role sentences`);
+});
+
+test('a sentence covered by two classes passes', () => {
+  const context = editSurface(
+    realGateContext(),
+    'beck-seam',
+    /Anything outside those/,
+    'An ask to clean up this function and tidy this test file belongs to tddux-refactor. Anything outside those',
+  );
+
+  assert.equal(rowOf(context, 'beck-seam'), `  [PASS] ${label} beck-seam -- 7 destination sentences, 0 role sentences`);
+});
+
+test('a line break inside a sentence does not hide it', () => {
+  const context = editSurface(realGateContext(), 'beck-seam', /Anything outside those/, `${renameAsk.replace(' variable', '\nvariable')} Anything outside those`);
+
+  assert.equal(rowOf(context, 'beck-seam'), `  [FAIL] ${label} beck-seam -- UNCOVERED "An ask to rename a variable belongs to ..."`);
+});
+
+const redRole = 'The red step (choose and write the next failing test) is tddux-red.';
+
+test('a role sentence listed for another surface does not exempt this one', () => {
+  const ledger = new Map(roleSentences)
+    .set(
+      'red-narrative',
+      (roleSentences.get('red-narrative') ?? []).filter((sentence) => sentence !== redRole),
+    )
+    .set('tpp-narrative', [...(roleSentences.get('tpp-narrative') ?? []), redRole]);
+  const context = realGateContext();
+
+  assert.deepEqual(
+    [ledgerRow(context, ledger, 'red-narrative'), ledgerRow(context, ledger, 'tpp-narrative')],
+    [
+      `  [FAIL] ${label} red-narrative -- UNCOVERED "The red step (choose and write the next ..."`,
+      `  [FAIL] ${label} tpp-narrative -- STALE "The red step (choose and write the next ..."`,
+    ],
+  );
+});
+
+test('a ledger surface outside the checked surfaces fails', () => {
+  const ledger = new Map(roleSentences).set('no-such-surface', ['The blue step is tddux-red.']);
+
+  assert.equal(ledgerRow(realGateContext(), ledger, 'no-such-surface'), `  [FAIL] ${label} no-such-surface -- the role-sentence ledger names a surface this check does not read`);
+});
+
+test('a surface that does not parse fails its row with the reason', () => {
+  const context = editSurface(realGateContext(), 'beck-seam', /^## The seam across the three steps/, '## The seam');
+
+  assert.equal(
+    rowOf(context, 'beck-seam'),
+    `  [FAIL] ${label} beck-seam -- plugins/tddux/references/red-green-refactor.md: heading absent -- no "## The seam across the three steps" line in this file`,
+  );
+});
+
+test('a checked surface the gate does not declare fails its row', () => {
+  const real = realGateContext();
+  const context = buildContext({ ...real, surfaces: real.surfaces.filter((surface) => surface.id !== 'red-narrative') });
+
+  assert.equal(rowOf(context, 'red-narrative'), `  [FAIL] ${label} red-narrative -- the surface red-narrative is not declared`);
+});
+
+test('a changed role sentence fails both as stale and as uncovered', () => {
+  const context = editSurface(realGateContext(), 'red-narrative', /\(choose and write/, '(pick and write');
+
+  assert.equal(
+    rowOf(context, 'red-narrative'),
+    `  [FAIL] ${label} red-narrative -- UNCOVERED "The red step (pick and write the next ..."; STALE "The red step (choose and write the next ..."`,
   );
 });
