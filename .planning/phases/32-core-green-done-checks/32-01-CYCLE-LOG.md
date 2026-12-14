@@ -38,3 +38,12 @@ BASE: 6cda7328a41bca28428cdcc3317c7899c794bf12 (recorded 2026-12-14T17:22:23Z)
 7 | loop-text: tddux-green keeps the done-step sentence /when\s+a\s+done\s+check\s+fails\s+after\s+the\s+change/g exactly once | red: # fail 1 / Expected values to be strictly equal: | green: Doing-section stop list gains the failed done check clause naming the check | refactor: none
 8 | loop-text: tddux-green keeps the done-step sentence /once\s+the\s+change\s+is\s+undone\s+as\s+the\s+undo\s+paragraph\s+says/g exactly once | red: # fail 1 / Expected values to be strictly equal: | green: the stop-list clause stops only once the change is undone as the undo paragraph says | refactor: none
 9 | loop-text: tddux-green keeps the done-step sentence /as\s+soon\s+as\s+the\s+module\s+runs\s+and\s+the\s+done\s+checks\s+pass/g exactly once | red: # fail 1 / Expected values to be strictly equal: | green: loop paragraph writes the GREEN line as soon as the module runs and the done checks pass | refactor: GREEN paragraph says step 8 runs the done checks before the line; Reference material bullet names the done checks (text the task lists, on a passing suite)
+
+### Task 2
+
+Before the cycles, on a passing suite (refactor of the test fixture): the fixture's Doing paragraph (`doingText`) gained the run-output clause; the whole check-skills.test.ts ran unchanged (117 tests, fail 0).
+
+10 | check-skills: a doing section without the run-output rule gives one problem | red: # fail 1 / Expected values to be strictly deep-equal: | green: check-skills.ts `runOutputRule` beside `undoRule`, matched in the Doing section only, whitespace folded and lower case | refactor: header comment lists the rule
+test-after | check-skills: the run-output rule wrapped across lines and in another case gives no problem | the folded, lower-case match accepts the clause split over two indented lines with a capital letter
+test-after | check-skills: the run-output rule outside the doing section gives one problem | the clause only after the Decision procedure still gives the problem
+11 | check-skills: the shipped step skills keep the runner's summary lines and first failure line whole | red: # fail 1 / Expected values to be strictly deep-equal: | green: the run sentence in tddux-red, tddux-green and tddux-refactor ends "so the runner's summary lines and its first failure line reach you whole -- no `head`, `tail`, `grep` or other filter cuts them" | refactor: tddux-green's line re-wrapped so `first failure line` sits on one line

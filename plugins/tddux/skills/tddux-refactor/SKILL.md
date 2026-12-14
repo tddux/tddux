@@ -67,7 +67,8 @@ characterization tests step 5 writes for an untested target. Do not commit unles
 
 Run the tests with the project's own test command, found in the package scripts or the runner config,
 as one plain command -- no pipe, no redirect, no chained `cd`, and never watch mode, which does not
-exit -- so the runner's own summary reaches you whole. Run them before the first refactoring and
+exit -- so the runner's summary lines and its first failure line reach you whole -- no `head`, `tail`,
+`grep` or other filter cuts them. Run them before the first refactoring and
 confirm every test passes, then again after each refactoring. When a refactoring turns a test red,
 undo that refactoring by reversing your own edits and stop; never undo through git (`checkout`,
 `restore`, `stash`, `reset`), which also discards the developer's uncommitted work. Never install a

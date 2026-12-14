@@ -60,8 +60,8 @@ new test exercises, so a test that was already failing is seen before any code c
 candidate changes another module, run that module's tests before applying it too. After the change,
 run the new test alone again, then the tests of every module you ran before the change, so a change
 that turns another test red is seen. Run each as one plain command -- no pipe, no redirect, no chained
-`cd`, and never watch mode, which does not exit -- so the runner's own summary reaches you whole. The
-change passes when every test in those module runs passes, and step 8 then runs the done checks.
+`cd`, and never watch mode, which does not exit -- so the runner's summary lines and its
+first failure line reach you whole -- no `head`, `tail`, `grep` or other filter cuts them. The change passes when every test in those module runs passes, and step 8 then runs the done checks.
 
 Undoing a change means reversing your own edits and running the same module tests again. When a test
 that passed before the change is still red after that, compare the code with your edits, reverse any
