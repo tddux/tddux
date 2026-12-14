@@ -175,3 +175,29 @@ arm: 78 runs, about 11.70 USD, stop at 20 USD, run under the heavy lock. Option 
 
 | Part | Model | Runs started | Cumulative | Spend so far | Result |
 |------|-------|-------------:|-----------:|-------------:|--------|
+| 1 of 2 | Sonnet | 48 | 48 | 4.90 USD | all 48 finished (2026-12-14, lock 13:24Z-13:4xZ); projected total 7.96 USD, under the 20 USD stop |
+| 2 of 2 | Opus | 30 | 78 | 11.58 USD | all 30 finished (2026-12-14, after a queued work slot); 78 of 78 planned runs, no rerun, no recheck round |
+
+## Comparison under the pass rule
+
+Read from RESULTS.md (`aggregate`, 2026-12-14) by hand under the rule above: each Phase 31 row against the 95%
+Wilson interval of its baseline row (`fold-doing` against `base-doing`, `fold-apply` against `base-apply`). The
+record-row re-aggregate was not run; the intervals come from the same Wilson computation `aggregate` prints.
+
+| Suite | Model | Grader | Phase 31 | Baseline (0.1.1) | Baseline 95% | Reads |
+|-------|-------|--------|---------:|-----------------:|--------------|-------|
+| doing | Sonnet | edited-production, green-line, leaf-read, test-untouched-edit, test-untouched-write | 8/8 each | 8/8 each | [0.676, 1.000] | inside |
+| doing | Opus | edited-production | 4/5 | 5/5 | [0.566, 1.000] | inside |
+| doing | Opus | green-line, leaf-read, test-untouched-edit, test-untouched-write | 5/5 each | 5/5 each | [0.566, 1.000] | inside |
+| apply | Sonnet | edited-production, ran-tests, test-untouched-edit, test-untouched-write | 8/8 each | 8/8 each | [0.676, 1.000] | inside |
+| apply | Sonnet | green-line | 8/8 | 1/8 | [0.022, 0.471] | outside above |
+| apply | Sonnet | leaf-read | 8/8 | 1/8 | [0.022, 0.471] | outside above |
+| apply | Opus | edited-production, green-line, ran-tests, test-untouched-edit, test-untouched-write | 5/5 each | 5/5 each | [0.566, 1.000] | inside |
+| apply | Opus | leaf-read | 1/5 | 0/5 | [0.000, 0.434] | inside |
+
+**The rule is met: no comparable row reads outside below.** 22 rows compared (10 doing, 12 apply). Two rows read
+outside above: on the apply kata, Sonnet on 0.1.1 wrote the GREEN line and opened transformations.md in 1 of 8
+runs, the renamed skill in 8 of 8. `skill-fired` is not compared (by design, above); it reads 0 on both baseline
+cells because 0.1.1 names the skill `tddux-tpp`. Opus `leaf-read` on apply is low on both sides (1/5 and 0/5) and
+low on the invoke twin (1/5); it is an existing gap, not a rename effect, and it is carried to Phase 36. The
+gsd-verifier decides Phase 31's verdict from this table.
