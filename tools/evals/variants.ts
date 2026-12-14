@@ -162,14 +162,14 @@ function branchTip(repo: string, arm: Arm): string | null {
   return result.status === 0 ? result.stdout.trim() : null;
 }
 
-// Every skills/<name>/SKILL.md of the commit's plugin, read from git.
+// Every skills/<name>/SKILL.md of the commit's plugin, read from git. A folder without one, and the empty name that a
+// skills folder with no subfolder lists, fail git show and are left out.
 function skillFiles(repo: string, sha: string): SkillFiles {
   const skills = `${sha}:${pluginDir(repo, sha)}/skills`;
 
   return new Map(
     git(repo, ['ls-tree', '--name-only', '-d', skills])
       .split('\n')
-      .filter((name) => name !== '')
       .flatMap((name) => {
         const shown = gitIn(repo, ['show', `${skills}/${name}/SKILL.md`]);
 
