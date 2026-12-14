@@ -126,8 +126,16 @@ edits and seams go through it (Phase 33); the kinds (Phase 34); the wider done c
 in two here, and Phase 31 in two again after the fold (Lars 2026-12-14, "1-4: OK"), because each would plan past about
 ten plans.
 
-**Every phase** starts with `/gsd-spec-phase <N> --auto`, then `/gsd-discuss-phase <N> --analyze --auto`, and closes
-with verify -> `/gsd-code-review` -> secure -> validate -> extract learnings (AGENTS.md). A high-impact question that is
+**Every phase** starts with spec (`/gsd-spec-phase <N> --auto`), discuss (`/gsd-discuss-phase <N> --analyze --auto`)
+or both, chosen per phase (Lars 2026-12-14; AGENTS.md), and closes with verify -> `/gsd-code-review` -> secure ->
+validate -> extract learnings (AGENTS.md). The choices (Claude's, 2026-12-14): 30 both (done); 31 discuss (what is
+fixed by its criteria; the rename sweep, preservation check and suite renames are how-choices); 31.1 spec and discuss
+(the endless-path and rewind criteria need falsifiable acceptance, and the rewind's wording is a how-choice); 32 spec
+and discuss ("behaviour beyond the test" and "a fake left at the goal's end" need checkable definitions; where the
+done step lives is a how-choice); 33 spec and discuss (the route is a design on paper: skip budget and loop ending need
+acceptance, per-runner skip mechanics are how); 34 discuss (the eleven kinds are a fixed list; leaf content and oracle
+review are how); 35 spec ("the fast suite when it is cheap" needs a checkable rule; how is small); 36 discuss (EVAL-01
+and EVAL-02 fix what; case design and counts are how); 37 discuss (release docs follow the earlier phases). A high-impact question that is
 not high-confidence goes to the `oracle` agent before it is decided (AGENTS.md). Every shipped `SKILL.md` or reference
 change passes the instruction-file review: the thermos bug and quality reviewers and the plugin-dev skill-reviewer. No
 metered eval run starts without Lars's yes. A phase may close below mutation score 100; the milestone ends with every

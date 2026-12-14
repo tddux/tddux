@@ -33,3 +33,7 @@ Continue through the entire milestone".
 | UTC | Call (Claude's unless quoted) | Evidence |
 |-----|------|----------|
 | 2026-12-14T01:42Z | AFK run contract written; starting at Phase 30 discuss (spec committed 181223dc) | Lars's AFK instruction above |
+| 2026-12-14T01:43Z | Pushed gsd/v0.1.2 to origin (new remote branch) so CI can run mutation for gate changes | afk-run step 6: pushes not gated |
+| 2026-12-14T01:58Z | Phase 30 discuss (--analyze --auto): 12 decisions, none in the trap quadrant (repository tooling, reversible, research-backed); CONTEXT 17500e3b | 30-CONTEXT.md |
+| 2026-12-14T01:44Z | Correction: the two rows above carry hand-typed times (01:43Z, 01:58Z); the clock read 01:44Z when they were written. Rows from here are stamped from `date -u` | `date -u` at 01:44Z |
+| 2026-12-14T01:52Z | Lars: "Decide whether to use /gsd-spec-phase <phase-number> --auto or /gsd-discuss-phase <phase-number> --analyze --auto for each phase", then "...and/or". Per-phase choice recorded in ROADMAP.md (Every phase paragraph) and the rule in AGENTS.md: 30 both (done), 31 discuss, 31.1 both, 32 both, 33 both, 34 discuss, 35 spec, 36 discuss, 37 discuss | Lars's messages |
