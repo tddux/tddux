@@ -14,6 +14,7 @@ export function skillFoldersIn(root: string): string[] {
   const skills = join(root, 'plugins', 'tddux', 'skills');
 
   try {
+    // Stryker disable next-line MethodExpression: on Linux Node.js lists a folder through libuv's scandir, which sorts the names (folders made out of name order still came back sorted in CI), and NTFS lists them in name order, so the sort changes nothing a test can see
     return readdirSync(skills)
       .filter((name) => existsSync(join(skills, name, 'SKILL.md')))
       .sort();
