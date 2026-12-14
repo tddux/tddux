@@ -11,8 +11,10 @@ run starts and nothing is spent until Lars chooses an option below in his own wo
 
 - Phase 31 tree: `645dc7d7489cfece93516355783fbbb58af28737`, the base of plan 31-06. Its four `tddux-green` files
   match `tddux@0.1.1` once the slug is mapped: `node tools/evals/parity-0-1-1.ts` on this commit printed
-  `parity-0-1-1: OK - 4 files match tddux@0.1.1 (slug mapped, SKILL.md lines 3-16 free)` (exit 0). If a later
-  commit changes anything under `plugins/tddux` before the run, the four Phase 31 cells move to that commit.
+  `parity-0-1-1: OK - 4 files match tddux@0.1.1 (slug mapped, SKILL.md lines 3-16 free)` (exit 0). The four Phase 31
+  cells stay at this commit even when later phases change `plugins/tddux` (Phase 31.1 changes `tddux-green` and the
+  green graders), so the run measures the rename alone; run it from a worktree at this run set's commit (see
+  `## Hazard: the cases tree`).
 - Baseline tree: `tddux@0.1.1` = `d8d0def58ac82b597258be25ebe037fc38acc7ab`, where the skill is `tddux-tpp`.
 - No run of these suites exists on 0.1.1 itself. Their last full run is `leaf-read-23.1.2` (ref `1276444a`, an
   lz-era tree from before the tddux rename and the 0.1.1 changes), Sonnet 8 and Opus 5 runs a cell. Its RESULTS.md
