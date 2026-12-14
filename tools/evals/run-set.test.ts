@@ -343,7 +343,9 @@ function planError(repo: string, dir: string): string | null {
   }
 }
 
-test('every committed run set plans, through the alias table where it was recorded under the old names, except tpp-turns-22.1', () => {
+// split-29's arm suites were removed after the fold decision (Phase 31 D-11); its results stay readable as files and the
+// set is never planned again (D-17).
+test('every committed run set plans, through the alias table where it was recorded under the old names, except tpp-turns-22.1 and split-29', () => {
   const repo = join(import.meta.dirname, '..', '..').replaceAll('\\', '/');
   const results = `${repo}/evals/results`;
   const failed = readdirSync(results)
@@ -355,8 +357,11 @@ test('every committed run set plans, through the alias table where it was record
     });
 
   assert.deepEqual(
-    failed.map(({ name, error }) => [name, /^suite trigger-\S+-turns10: expected one folder with a suite\.json under .*, found 0$/.test(error)]),
-    [['tpp-turns-22.1', true]],
+    failed.map(({ name, error }) => [name, /^suite (trigger-\S+-turns10|routing-green-baseline): expected one folder with a suite\.json under .*, found 0$/.test(error)]),
+    [
+      ['split-29', true],
+      ['tpp-turns-22.1', true],
+    ],
   );
 });
 
