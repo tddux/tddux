@@ -1,8 +1,8 @@
 // Skill-contract check: each doing skill (tddux-red, tddux-green, tddux-refactor) has a `## Doing the step` section before its
 // `## Decision procedure`, every report line its examples show passes the committed line graders under
 // evals/**/graders/, its `## Two modes` Explain-mode bullet carries the hand-off phrase, its Doing section points to that
-// bullet and repeats neither the phrase nor "is or means" (in any case), and neither its SKILL.md nor its references
-// keep the advise-only stance; tddux-coach exists, links the doing skills' references in place, and holds only ASCII,
+// bullet and repeats neither the phrase nor "is or means" (in any case), its Doing section keeps the runner's summary
+// lines and first failure line whole, and neither its SKILL.md nor its references keep the advise-only stance; tddux-coach exists, links the doing skills' references in place, and holds only ASCII,
 // the public contact and short quotes; every
 // skill's description fits the skill listing, no skill has a when_to_use key (trigger text belongs in the
 // description), and the tddux-refactor and tddux-coach descriptions carry the hand-off phrase. A full run (no skill
@@ -58,6 +58,10 @@ const stancePhrases = [
 // A doing SKILL.md that tells the agent to undo must also forbid undoing through git, which discards the developer's
 // uncommitted work. Matched like the stance phrases.
 const undoRule = 'never undo through git';
+
+// Each doing skill's Doing section keeps a test run's evidence whole, so a filter never hides a failing run; the same
+// clause in all three keeps the copies from drifting apart. Matched like the stance phrases, in the Doing section only.
+const runOutputRule = "the runner's summary lines and its first failure line reach you whole -- no `head`, `tail`, `grep` or other filter cuts them";
 
 type Kind = 'red' | 'green' | 'refactor';
 
@@ -399,6 +403,10 @@ function checkDoingSkill(repo: string, spec: DoingSkill, graders: ReadonlyMap<st
 
   if (!section.includes(next)) {
     problems.push(`${path}: ${doingHeading} does not name the next skill ${next}`);
+  }
+
+  if (!foldSpace(section).toLowerCase().includes(runOutputRule)) {
+    problems.push(`${path}: ${doingHeading} lacks "${runOutputRule}"`);
   }
 
   checkHandOff(path, text, section, problems);

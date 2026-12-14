@@ -82,7 +82,8 @@ function beside the test to stay short; in a project the test imports it.
 
 Run the new test with the project's own test command, found in the package scripts or the runner
 config, narrowed to that one test, as one plain command -- no pipe, no redirect, no chained `cd`, and
-never watch mode, which does not exit -- so the runner's own summary reaches you whole. The mechanics
+never watch mode, which does not exit -- so the runner's summary lines and its first failure line reach
+you whole -- no `head`, `tail`, `grep` or other filter cuts them. The mechanics
 reference shows how to narrow the command. Never install a dependency to get a run; that changes the
 project beyond the test. A compile, import or collection error is a prerequisite to clear, not the
 red. With no shell tool, still write the test, and report the run as not run in the line.

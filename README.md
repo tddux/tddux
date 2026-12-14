@@ -142,7 +142,11 @@ steps than the test asks for.
   transformation's name, adding `-- deviation: chose <move> over <move> because <reason>`
   when it picked a lower-priority transformation on purpose. When only a low-priority
   transformation fits, it says why it was unavoidable, or, inside the cycle, hands back to
-  `tddux-red` for a simpler test.
+  `tddux-red` for a simpler test. Before that line it runs five done checks from the
+  plugin's shared `references/green-done.md`: the count comes from the runner's own
+  summaries, no test was changed, no table memorizes the tests' own inputs, the change adds
+  no behavior the tests do not take, and no refactoring is mixed in. A check that fails
+  stops the step: it undoes the change, writes no GREEN line and names the check.
 - **What it will not do:** edit the failing test, which is the specification, or install
   a dependency to get a test run. When its change turns another test red and the next
   candidate does not fix that, it undoes the change and stops.

@@ -1,7 +1,37 @@
 # The end of a green step
 
-Scope: how tddux-green ends a green step that changed code. tddux-red's loop lists these lines in its closing
-message, and tddux-refactor reads the latest one before it undoes a green change that broke a test.
+Scope: how tddux-green ends a green step that changed code: the done checks it runs on the change, then the GREEN
+line. tddux-red's loop lists these lines in its closing message, and tddux-refactor reads the latest one before it
+undoes a green change that broke a test.
+
+## The done checks
+
+A green step that changed code runs these checks after its module runs and before its GREEN line, in the order
+below. The first check that fails stops the step: undo the change as tddux-green's undo paragraph says, write no
+GREEN line, and name the check in the stop sentence. A step that changed no code runs none of them. With no shell
+tool the tests did not run: the first check has no count to read, the line takes its no-shell form, and the other
+checks read the change and the tests as written.
+
+1. **Real count.** `<n>` is the number of tests that passed in the module runs after the change, read from the
+   runner's own summaries and added together: never counted by hand, and never from a filtered or narrowed run. A
+   skipped test is never counted, and a run with any failing test gets no GREEN line.
+2. **No test changed.** The step stops when any edit it made in this reply touched a test file: a test deleted,
+   skipped, commented out or edited, an assertion removed, or an expected value replaced with what the code
+   returns. Judge it from the step's own edits, never from `git diff` or `git status`, which also show the
+   developer's own uncommitted changes.
+3. **No memorizing table.** The step stops when the production code holds a table, a map or a chain of branches
+   keyed by the tests' own literal inputs, standing in for a rule. Ask: would a new input of the same kind, in no
+   test, get a wrong answer only because the code matches literal inputs? A separate branch for a case that is
+   truly distinct, whose shared form with the others is not clear yet, is allowed. So is a hard-coded result that
+   a test passes only through its literal input, when the general form is not clear yet: it is a legitimate green
+   for that one test, but tddux-red's loop does not reach its goal while one still stands.
+4. **No unasked behavior.** The step stops when the change adds a branch, case, parameter, output or error path
+   that no test in the module runs takes. Judge it by reading the change against the tests that ran; no coverage
+   tool is run or installed for it.
+5. **No refactoring.** The step stops when the change carries an edit that the transformation named in the GREEN
+   line does not need (when one change applies two transformations, an edit neither of them needs): a rename, an
+   extraction, a move, a reordering or a reformat of code the change does not otherwise touch. Mess the
+   transformation itself leaves may stay; tidying it is the refactor step's.
 
 ## The GREEN line
 
@@ -23,8 +53,7 @@ With no shell tool the tests did not run, and the line says so:
 - The transformation leaves label a transformation `#N` in places; that label is its position on the list, never
   part of a move.
 - `<test name>` is the test's full name as the runner prints it.
-- `<n>` is the number of tests that passed in the module runs after the change, from the runner's own summaries,
-  added together. A skipped test is never counted, and a run with any failing test gets no GREEN line.
+- `<n>` is the real count the first done check reads.
 - The line is plain text on a line of its own, with no list marker, bold or code block.
 
 ## The deviation clause

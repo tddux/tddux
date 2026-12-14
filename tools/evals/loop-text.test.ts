@@ -29,6 +29,20 @@ muirTestEach(loopSentences)('%s keeps the loop sentence %s exactly once', (name,
   assert.equal(countMatches(skillText(name), pattern), 1);
 });
 
+// The done step: tddux-green runs green-done.md's done checks before every GREEN line, and a failed check undoes the
+// change and stops with no GREEN line. Each sentence must stay in tddux-green exactly once.
+const doneStepSentences: readonly RegExp[] = [
+  /Before\s+every\s+GREEN\s+line,\s+run\s+its\s+done\s+checks/g,
+  /when\s+one\s+fails,\s+undo\s+the\s+change/g,
+  /when\s+a\s+done\s+check\s+fails\s+after\s+the\s+change/g,
+  /once\s+the\s+change\s+is\s+undone\s+as\s+the\s+undo\s+paragraph\s+says/g,
+  /as\s+soon\s+as\s+the\s+module\s+runs\s+and\s+the\s+done\s+checks\s+pass/g,
+];
+
+muirTestEach(doneStepSentences)('tddux-green keeps the done-step sentence %s exactly once', (pattern) => {
+  assert.equal(countMatches(skillText('tddux-green'), pattern), 1);
+});
+
 test('tddux-green steps 6 and 7(b) each say they end the GREEN line with the deviation clause', () => {
   const text = skillText('tddux-green');
 

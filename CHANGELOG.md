@@ -14,6 +14,14 @@ change, and the new description changes when it loads. Saved prompts, instructio
 `tddux-tpp` need `tddux-green` instead, and anything that reads the GREEN line needs its new form. No alias command
 is kept.
 
+### Added
+
+- **Done checks before every GREEN line**: `tddux-green` runs five checks from the plugin's shared
+  `references/green-done.md` after its test runs and before its GREEN line: the count comes from the runner's own
+  summaries, no test was changed, no table memorizes the tests' own inputs, no behavior goes beyond what the tests
+  take, and no refactoring is mixed into the green. The first check that fails stops the step: it undoes the change,
+  writes no GREEN line and names the check.
+
 ### Changed
 
 - **`tddux-tpp` is now `tddux-green`** (`/tddux:tddux-green`): the skill that makes the one failing test pass, picking
@@ -27,6 +35,8 @@ is kept.
   where the move is the transformation's name as the list writes it. The deviation clause reads
   `-- deviation: chose <move> over <move> because <reason>` in plain words. The line is defined once, in the
   plugin's shared `references/green-done.md`, which `tddux-red` and `tddux-refactor` also point to.
+- **Test runs keep the runner's output whole**: `tddux-red`, `tddux-green` and `tddux-refactor` each run tests so that
+  the runner's summary lines and first failure line reach them whole, with no `head`, `tail`, `grep` or other filter.
 
 ### Removed
 

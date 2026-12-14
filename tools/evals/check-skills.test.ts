@@ -59,6 +59,7 @@ const explainBulletText = [
   '  which one fits the code, goes to the explaining skill.',
 ].join('\n');
 const pointerText = 'An ask to explain goes where the Explain-mode bullet above sends it.';
+const runOutputText = "Run the tests so the runner's summary lines and its first failure line reach you whole -- no `head`, `tail`, `grep` or other filter cuts them.";
 
 function doingText(skill: DoingSkill, lines: readonly string[] = skill.lines): string {
   return [
@@ -69,7 +70,7 @@ function doingText(skill: DoingSkill, lines: readonly string[] = skill.lines): s
     '',
     '## Doing the step',
     '',
-    `Do the step and report it. ${pointerText} For advice only, see tddux-coach. Then ${skill.next} takes the next step.`,
+    `Do the step and report it. ${pointerText} For advice only, see tddux-coach. Then ${skill.next} takes the next step. ${runOutputText}`,
     '',
     '```text',
     ...lines,
@@ -192,6 +193,27 @@ test('a doing skill with two doing sections gives one problem', () => {
   assert.deepEqual(problems, ['plugins/tddux/skills/tddux-red/SKILL.md: 2 ## Doing the step sections, expected one']);
 });
 
+const runOutputRule = "the runner's summary lines and its first failure line reach you whole -- no `head`, `tail`, `grep` or other filter cuts them";
+
+test('a doing section without the run-output rule gives one problem', () => {
+  const problems = problemsWith([doingText(red).replace(` ${runOutputText}`, ''), procedureText]);
+
+  assert.deepEqual(problems, [`plugins/tddux/skills/tddux-red/SKILL.md: ## Doing the step lacks "${runOutputRule}"`]);
+});
+
+test('the run-output rule wrapped across lines and in another case gives no problem', () => {
+  const wrapped = "The Runner's summary lines and its first failure line\n  reach you whole -- no `head`, `tail`, `grep` or other filter cuts them.";
+  const problems = problemsWith([doingText(red).replace(` ${runOutputText}`, `\n${wrapped}`), procedureText]);
+
+  assert.deepEqual(problems, []);
+});
+
+test('the run-output rule outside the doing section gives one problem', () => {
+  const problems = problemsWith([doingText(red).replace(` ${runOutputText}`, ''), procedureText, runOutputText, '']);
+
+  assert.deepEqual(problems, [`plugins/tddux/skills/tddux-red/SKILL.md: ## Doing the step lacks "${runOutputRule}"`]);
+});
+
 test('a doing skill without a decision procedure heading gives one problem', () => {
   const problems = problemsWith([doingText(red), '## Old decision procedure', '']);
 
@@ -270,6 +292,13 @@ test('the shipped skills state the hand-off once, point to it, and carry it in t
   const handOff = lintSkills(repo).problems.filter((problem) => /Explain-mode|hand-off/.test(problem));
 
   assert.deepEqual(handOff, []);
+});
+
+test("the shipped step skills keep the runner's summary lines and first failure line whole", () => {
+  const repo = join(import.meta.dirname, '..', '..').replaceAll('\\', '/');
+  const runOutput = lintSkills(repo).problems.filter((problem) => problem.includes(runOutputRule));
+
+  assert.deepEqual(runOutput, []);
 });
 
 function withoutHandOff(name: string): (repo: string) => void {
