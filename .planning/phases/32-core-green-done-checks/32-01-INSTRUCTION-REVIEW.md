@@ -6,7 +6,8 @@ reviewers:
   - thermos-experimental:claude-thermo-nuclear-reviewer (opus, medium)
   - thermos-experimental:claude-thermo-nuclear-code-quality-reviewer (opus, medium)
   - plugin-dev:skill-reviewer
-status: fix-round-dispatched
+status: fixed
+fix_round_merged: b1ab486a (fast-forward); tools/evals full check under the heavy lock 18:33Z-18:40Z: 1320 tests, 1319 pass, 0 fail, 1 skipped (execute bit on Windows)
 date: 2026-12-14
 ---
 
