@@ -1,19 +1,26 @@
 // Ask-class drift: every restatement of the router names the ask classes the seam in red-green-refactor.md names,
 // minus the ones it declares it leaves out. Routing facts are compared, never bytes: the words around an ask may
 // change, its tokens may not, and a dropped or added ask fails. Repository-only; nothing here ships with the plugin.
-import { type ClassRoute, isDangling } from "../lib/routing/branches.ts";
+import { type ClassRoute, isUnresolved } from "../lib/routing/branches.ts";
 import type { RoutingSurface } from "../lib/routing/surfaces.ts";
 import { type ReportLine, row, text } from "../lib/report.ts";
 import { askClasses, classMap, omits, registryProblems, sourceSurface } from "./ask-classes.ts";
 import { type GateContext, parsedOf, surfaceBranches } from "./context.ts";
 
-const danglingFinding = (id: string, route: ClassRoute | undefined, surfaceId?: string): string[] =>
-  isDangling(route)
-    ? [`DANGLING ${id} (${surfaceId === undefined ? "" : `${surfaceId} `}#${route.branchId} says is (${route.dangling}), and no branch 1${route.dangling} exists)`]
-    : [];
+function unresolvedFinding(id: string, route: ClassRoute | undefined, surfaceId?: string): string[] {
+  if (!isUnresolved(route)) {
+    return [];
+  }
+
+  const where = `${surfaceId === undefined ? "" : `${surfaceId} `}#${route.branchId}`;
+
+  return "dangling" in route
+    ? [`DANGLING ${id} (${where} says is (${route.dangling}), and no branch 1${route.dangling} exists)`]
+    : [`UNREAD ${id} (${where} names (${route.unread}) in a form other than "is (${route.unread})")`];
+}
 
 // DANGLING: the sentence holding the class points at a lettered branch its surface lacks, so it has no owner to
-// compare. MISSING: the seam has the class and the copy neither has nor omits it. EXTRA: the copy has a class the
+// compare. UNREAD: it names a lettered branch other than as "is (x)", so the gate cannot tell where it routes. MISSING: the seam has the class and the copy neither has nor omits it. EXTRA: the copy has a class the
 // seam lacks or one it declares it omits. OWNER: both have it and route it to different skills.
 function driftOf(source: ReadonlyMap<string, ClassRoute>, copy: ReadonlyMap<string, ClassRoute>, omitted: readonly string[]): string[] {
   return askClasses.flatMap(({ id }) => {
@@ -21,8 +28,8 @@ function driftOf(source: ReadonlyMap<string, ClassRoute>, copy: ReadonlyMap<stri
     const inCopy = copy.get(id);
     const left = omitted.includes(id);
 
-    if (isDangling(inSource) || isDangling(inCopy)) {
-      return [...danglingFinding(id, inSource, sourceSurface), ...danglingFinding(id, inCopy)];
+    if (isUnresolved(inSource) || isUnresolved(inCopy)) {
+      return [...unresolvedFinding(id, inSource, sourceSurface), ...unresolvedFinding(id, inCopy)];
     }
 
     if (inCopy === undefined) {

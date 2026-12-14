@@ -329,15 +329,41 @@ test('a sentence that names no skill but says is (x) takes lettered branch 1x as
 });
 
 test('a skill-less sentence without a branch reference takes its own branch as its owner', () => {
-  const owners = [
-    'Tidy code: that is tddux-refactor. Also how it reads as a test.',
-    'Tidy code: that is tddux-refactor. How it reads as a test is what this (a) covers.',
-  ].map((conditionText) => classOwner([lettered('1a', 'Asking what test comes next.', ['tddux-red']), lettered('1d', conditionText, ['tddux-refactor', 'tddux-tpp'])], testItself));
+  const owner = classOwner(
+    [lettered('1a', 'Asking what test comes next.', ['tddux-red']), lettered('1d', 'Tidy code: that is tddux-refactor. Also how it reads as a test.', ['tddux-refactor', 'tddux-tpp'])],
+    testItself,
+  );
+
+  assert.deepEqual(owner, { branchId: '1d', owner: 'tddux-refactor>tddux-tpp' });
+});
+
+test('a skill-less sentence that names a lettered branch other than as "is (x)" is unread, whatever its wording or case', () => {
+  const owners = ['is what this (a) covers', 'goes to (a)', 'belongs to (a) through (d)', 'Is (A) too'].map((ref) =>
+    classOwner([lettered('1a', 'Asking what test comes next.', ['tddux-red']), lettered('1d', `Tidy code: tddux-refactor. How it reads as a test ${ref}.`, ['tddux-refactor'])], testItself),
+  );
 
   assert.deepEqual(owners, [
-    { branchId: '1d', owner: 'tddux-refactor>tddux-tpp' },
-    { branchId: '1d', owner: 'tddux-refactor>tddux-tpp' },
+    { branchId: '1d', unread: 'a' },
+    { branchId: '1d', unread: 'a' },
+    { branchId: '1d', unread: 'a' },
+    { branchId: '1d', dangling: 'A' },
   ]);
+});
+
+test('an "is (x)" back-reference reads in any case', () => {
+  assert.deepEqual(
+    classOwner([lettered('1a', 'Asking what test comes next.', ['tddux-red']), lettered('1d', 'Tidy code: tddux-refactor. How it reads as a test Is (a).', ['tddux-refactor'])], testItself),
+    { branchId: '1d', owner: 'tddux-red' },
+  );
+});
+
+test('an unread back-reference in the copy fails its drift row and names the reference', () => {
+  const unreadCopy = procedure('Asking what test comes next goes to (b).', 'Asking to make a failing test pass: that is tddux-tpp.');
+
+  assert.equal(
+    rowOf(fixture(unreadCopy), 'tpp-step1'),
+    '  [FAIL] [cls-05] ask-class drift -- tpp-step1 matches beck-seam -- copy.md: UNREAD next-test (#1a names (b) in a form other than "is (b)")',
+  );
 });
 
 test('a back-reference takes every skill of the branch it names, in order', () => {

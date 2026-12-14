@@ -156,4 +156,15 @@ export const askClassEvasions: readonly Evasion[] = [
       "does not judge how much more than that class the sentence claims, so a catch-all naming the " +
       "token's owner passes.",
   },
+  {
+    id: "CLS7",
+    tracker: "closed",
+    what: "a branch sentence that sends its ask to another lettered branch in words other than \"is (x)\"",
+    claim: "[cls-05] ask-class coverage -- a lettered reference outside the \"is (x)\" form leaves its sentence unresolved",
+    file: refactor,
+    find: "      is (a).",
+    repl: "      is (a). An ask to clean up this function goes to (b) when it lives in a test file.",
+    verdict: "caught",
+    expect: "ask-class coverage -- refactor-step1",
+  },
 ];

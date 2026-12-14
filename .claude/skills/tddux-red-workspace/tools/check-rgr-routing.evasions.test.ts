@@ -699,6 +699,16 @@ const records: readonly Expected[] = [
     claim: '[cls-05] ask-class coverage -- OWNER MATCH ceiling',
   },
   {
+    id: 'CLS7',
+    tracker: 'closed',
+    verdict: 'caught',
+    label: 'ask-class coverage -- refactor-step1',
+    removed: 13,
+    added: 88,
+    what: 'a branch sentence that sends its ask to another lettered branch in words other than "is (x)"',
+    claim: '[cls-05] ask-class coverage -- a lettered reference outside the "is (x)" form leaves its sentence unresolved',
+  },
+  {
     id: 'DIR1',
     tracker: 'closed',
     verdict: 'caught',
@@ -729,7 +739,7 @@ const order = [
   ...['M18a', 'M18b', 'F1', 'M12'],
   ...['M7b', 'M10', 'M10b'],
   ...['M14b', 'F2', 'F6'],
-  ...['COV1', 'COV2', 'COV3', 'COL1', 'COL2', 'M16', 'M16b', 'M16c', 'M16d', 'CLS5', 'CLS6', 'CLS6b'],
+  ...['COV1', 'COV2', 'COV3', 'COL1', 'COL2', 'M16', 'M16b', 'M16c', 'M16d', 'CLS5', 'CLS6', 'CLS6b', 'CLS7'],
   ...['EDG1', 'EDG2', 'EDG3', 'EDG4', 'M11f', 'M11', 'M11b', 'M11c', 'M11d', 'M11e'],
   ...['DIR1', 'DIR2'],
 ];
@@ -748,7 +758,7 @@ const expected: readonly Expected[] = order.map(recordOf);
 
 const header = [
   'rgr-routing EVASION suite -- each recorded evasion applied against the real gate',
-  '  entries: 66 (55 caught, 0 OPEN work, 11 unclosable ceilings)',
+  '  entries: 67 (56 caught, 0 OPEN work, 11 unclosable ceilings)',
   '',
   '  baseline gate: exit 0 (verified before any mutation)\n',
 ];
@@ -833,7 +843,7 @@ test('--list prints each entry with its id, open record, verdict and what, and r
       [
         'rgr-routing evasion suite -- recorded reproductions\n',
         ...expected.map((entry) => `  ${entry.id.padEnd(5)} ${entry.tracker.padEnd(9)} ${entry.verdict.padEnd(10)}  ${entry.what}`),
-        '\n66 entries -- 55 caught, 0 open, 11 ceiling.\n',
+        '\n67 entries -- 56 caught, 0 open, 11 ceiling.\n',
       ].join('\n'),
       1,
       refusedLine,
@@ -877,7 +887,7 @@ test('a gate that never fails turns each caught entry into an EVADED report nami
   assert.deepEqual(
     [outcome, lines, errors],
     [
-      { exitCode: 1, failures: 55, tally: '0 CAUGHT, 0 OPEN, 11 unclosable CEILING' },
+      { exitCode: 1, failures: 56, tally: '0 CAUGHT, 0 OPEN, 11 unclosable CEILING' },
       [
         ...header,
         ...expected.flatMap((entry) =>
@@ -892,7 +902,7 @@ test('a gate that never fails turns each caught entry into an EVADED report nami
         '',
         '  final gate after all restores: exit 0',
         '',
-        'SUMMARY: EVASIONS RED -- 55 problem(s); 0 CAUGHT, 0 OPEN, 11 unclosable CEILING',
+        'SUMMARY: EVASIONS RED -- 56 problem(s); 0 CAUGHT, 0 OPEN, 11 unclosable CEILING',
       ],
       [],
     ],
@@ -917,7 +927,7 @@ test('the real suite prints each entry verdict line against the real gate, ends 
         '',
         '  final gate after all restores: exit 0',
         '',
-        'SUMMARY: EVASIONS GREEN -- 55 CAUGHT, 0 OPEN, 11 unclosable CEILING, 0 unexplained\n',
+        'SUMMARY: EVASIONS GREEN -- 56 CAUGHT, 0 OPEN, 11 unclosable CEILING, 0 unexplained\n',
       ].join('\n'),
       '',
       [],

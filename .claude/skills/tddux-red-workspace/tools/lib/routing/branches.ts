@@ -101,15 +101,24 @@ interface DanglingRef {
   readonly dangling: string;
 }
 
-export type ClassRoute = Routed | DanglingRef;
+// A sentence that names a lettered branch (x) in any form but "is (x)", which the gate cannot read as a route.
+interface UnreadRef {
+  readonly branchId: string;
+  readonly unread: string;
+}
 
-export const isDangling = (route: ClassRoute | undefined): route is DanglingRef => route !== undefined && "dangling" in route;
+export type ClassRoute = Routed | DanglingRef | UnreadRef;
+
+export const isUnresolved = (route: ClassRoute | undefined): route is DanglingRef | UnreadRef => route !== undefined && !("owner" in route);
 
 export type OwnerBranch = Pick<RoutingBranch, "branchId" | "conditionText" | "destinations">;
 
-// Where a sentence of `branch` routes: the skills it names; for a sentence that names none but says "is (x)",
-// lettered branch 1x's skills, or a dangling reference when the surface has no branch 1x; otherwise its branch's
-// skills.
+const isRef = /\bis \(([a-z])\)/gi;
+
+// Where a sentence of `branch` routes: the skills it names; for a sentence that names none, unresolved when it names a
+// lettered branch other than as "is (x)" (the residual marker excepted, which names the branches it excludes); for
+// "is (x)", lettered branch 1x's skills, or a dangling reference when the surface has no branch 1x; otherwise its
+// branch's skills.
 export function routeOf(branches: readonly OwnerBranch[], branch: OwnerBranch, sentence: string): ClassRoute {
   const branchId = branch.branchId;
   const named = destinationsIn(sentence);
@@ -118,7 +127,13 @@ export function routeOf(branches: readonly OwnerBranch[], branch: OwnerBranch, s
     return { branchId, owner: named.join(">") };
   }
 
-  const letter = /\bis \(([a-z])\)/.exec(sentence)?.[1];
+  const unread = /\(([a-z])\)/i.exec(sentence.replace(isRef, ""))?.[1];
+
+  if (unread !== undefined && !residualMarkerRe.test(sentence)) {
+    return { branchId, unread };
+  }
+
+  const letter = new RegExp(isRef.source, "i").exec(sentence)?.[1];
 
   if (letter === undefined) {
     return { branchId, owner: branch.destinations.join(">") };

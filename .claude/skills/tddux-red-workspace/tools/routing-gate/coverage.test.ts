@@ -100,6 +100,25 @@ test('a branch sentence that says "is (x)" for a branch the surface does not hav
   assert.equal(rowOf(context, 'refactor-step1'), `  [FAIL] ${label} refactor-step1 -- UNCOVERED "A rename is (z)."`);
 });
 
+test('a branch sentence that sends its ask to a lettered branch in words other than "is (x)" is uncovered', () => {
+  const context = editSurface(realGateContext(), 'refactor-step1', /is \(a\)\./, 'is (a). An ask to clean up this function goes to (b) when it lives in a test file.');
+
+  assert.equal(rowOf(context, 'refactor-step1'), `  [FAIL] ${label} refactor-step1 -- UNCOVERED "An ask to clean up this function goes ..."`);
+});
+
+test('a branch sentence outside the residual marker that names a range of lettered branches is uncovered', () => {
+  const context = editSurface(realGateContext(), 'refactor-step1', /is \(a\)\./, 'is (a). An ask to clean up this function goes to (a) through (b).');
+
+  assert.equal(rowOf(context, 'refactor-step1'), `  [FAIL] ${label} refactor-step1 -- UNCOVERED "An ask to clean up this function goes ..."`);
+});
+
+test('the residual-marker sentence that names lettered branches routes nowhere, so its surface row still passes', () => {
+  assert.deepEqual(
+    ['red-step1', 'tpp-step1', 'refactor-step1'].map((surfaceId) => rowOf(realGateContext(), surfaceId)),
+    ['red-step1', 'tpp-step1', 'refactor-step1'].map((surfaceId) => `  [PASS] ${label} ${surfaceId} -- 6 destination sentences, 0 role sentences`),
+  );
+});
+
 const redRole = 'The red step (choose and write the next failing test) is tddux-red.';
 
 test('a role sentence listed for another surface does not exempt this one', () => {

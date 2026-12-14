@@ -12,7 +12,7 @@ test('the ask-class entries, in order, each well formed and editing a step skill
       parseEvasions(askClassEvasions).problems,
       askClassEvasions.filter((e) => ![red, refactor, beck].includes(e.file)).map((e) => e.id),
     ],
-    [['COV1', 'COV2', 'COV3', 'COL1', 'COL2', 'M16', 'M16b', 'M16c', 'M16d', 'CLS5', 'CLS6', 'CLS6b'], [], []],
+    [['COV1', 'COV2', 'COV3', 'COL1', 'COL2', 'M16', 'M16b', 'M16c', 'M16d', 'CLS5', 'CLS6', 'CLS6b', 'CLS7'], [], []],
   );
 });
 

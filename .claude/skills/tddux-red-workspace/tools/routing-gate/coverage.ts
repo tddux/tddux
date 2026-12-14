@@ -4,7 +4,7 @@
 // the seam, never the raw section. A catch-all that holds a class token and names that class's owner still passes.
 // Repository-only; nothing here ships with the plugin.
 import { type ReportLine, row, text } from "../lib/report.ts";
-import { isDangling, routeOf, type RoutingBranch } from "../lib/routing/branches.ts";
+import { isUnresolved, routeOf, type RoutingBranch } from "../lib/routing/branches.ts";
 import { covers } from "../lib/routing/case-routing.ts";
 import { firstWords, sentenceChunks } from "../lib/routing/regions.ts";
 import { type AskClass, askClasses, classOwner, classSurfaces, roleSentences, sourceSurface } from "./ask-classes.ts";
@@ -24,7 +24,7 @@ function seamOwners(context: GateContext, classes: readonly AskClass[]): Readonl
     classes.flatMap((askClass) => {
       const route = classOwner(branches, askClass);
 
-      return route === null || isDangling(route) ? [] : [[askClass.id, route.owner] as const];
+      return route === null || isUnresolved(route) ? [] : [[askClass.id, route.owner] as const];
     }),
   );
 }
@@ -35,7 +35,7 @@ const coveredBy = (sentence: string, owner: string | null, classes: readonly Ask
 
 interface RoutedSentence {
   readonly sentence: string;
-  // null for an "is (x)" the surface has no branch for: it routes, but nowhere a class can own.
+  // null for a lettered reference routeOf cannot resolve: it routes, but nowhere a class can own.
   readonly owner: string | null;
 }
 
@@ -45,7 +45,7 @@ function routedSentences(branches: readonly RoutingBranch[]): RoutedSentence[] {
     sentenceChunks(branch.conditionText).flatMap((chunk): RoutedSentence[] => {
       const route = routeOf(branches, branch, chunk.text);
 
-      if (isDangling(route)) {
+      if (isUnresolved(route)) {
         return [{ sentence: chunk.text, owner: null }];
       }
 
