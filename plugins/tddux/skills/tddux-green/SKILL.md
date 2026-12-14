@@ -94,19 +94,20 @@ in view. A stopped step ends with one sentence naming why it stopped and what is
 report line of its own. Inside tddux-red's loop that sentence also names the part of the goal still
 missing and any skip the loop added that is still in place.
 
-End every completed step that changed code with one report line,
-`GREEN: <number> (<transformation>) -- <test name> passes; <n> tests green`, or with no shell tool
-`GREEN: <number> (<transformation>) -- <test name> passes: not run (no shell tool)`, using the number
-and name from references/transformations.md (the list step 4 reads), the test's full name as the
-runner prints it, and the count from the module runs' summaries. `<n> tests green` means every
-test of the module runs passed, so a run with any failing test gets no GREEN line. When the change is not the highest-priority transformation that works
-(step 6 moved the pick), add `-- deviation: <reason>`. When it replaces the not-implemented stand-in tddux-red
-created, or combines two transformations, name the highest-numbered one the change needs:
+End every completed step that changed code with one GREEN line in the form
+`${CLAUDE_PLUGIN_ROOT}/references/green-done.md` defines: the move is the transformation's name as
+references/transformations.md (the list step 4 reads) writes it, with no number and no parentheses, then
+the test's full name as the runner prints it, then the count from the module runs' summaries.
+`<n> tests green` means every test of the module runs passed, so a run with any failing test gets no
+GREEN line. When the change is not the highest-priority transformation that works, because step 6
+moved the pick or step 7(b) took a low-priority one, add the deviation clause, naming both
+transformations and the reason in plain words. When the change replaces the not-implemented stand-in
+tddux-red created, or combines two transformations, name the lower-priority one the change needs:
 
 ```text
-GREEN: 5 (statement -> statements) -- records the order in the audit log before returning it passes; 4 tests green
-GREEN: 10 (if -> while) -- sums every item in the cart passes; 4 tests green -- deviation: chosen over 9 (statement -> tail-recursion) because JavaScript has no reliable tail-call optimization
-GREEN: 3 (constant -> constant+) -- greets a guest with no name passes: not run (no shell tool)
+GREEN: statement -> statements -- records the order in the audit log before returning it passes; 4 tests green
+GREEN: if -> while -- sums every item in the cart passes; 4 tests green -- deviation: chose if -> while over statement -> tail-recursion because JavaScript has no reliable tail-call optimization
+GREEN: constant -> constant+ -- greets a guest with no name passes: not run (no shell tool)
 ```
 
 A reply that changes no code -- advice only, a hand-off to a sibling skill, or branch (e) -- ends with
@@ -121,8 +122,8 @@ next through the Skill tool (unless it is already loaded in this reply) and foll
 refactor step, in the same reply and without asking; it returns to tddux-red for the next test. A step
 that stopped and reported ends the loop; when this step stops, its last message lists the loop's
 report lines first, as tddux-red says, then the stop sentence. Write the GREEN line exactly in the form
-shown above, as plain text on a line of its own, with no list marker, bold or code block, inside the
-loop as well. The reply ends on the last report line, followed only by a stopped step's one sentence:
+green-done.md defines and the examples above show, as plain text on a line of its own, with no list
+marker, bold or code block, inside the loop as well. The reply ends on the last report line, followed only by a stopped step's one sentence:
 a next step the answer names goes before the report lines, and no summary, recap or offer comes after
 them.
 
@@ -197,27 +198,28 @@ skill in this loop owns it; say so plainly and answer directly.
 3. Enumerate the candidate minimal changes that would make the red test pass.
 4. Open references/transformations.md with the Read tool before you rank, once in each reply, and
    classify and map each candidate to the canonical 14-item list there as a behavior change (specific ->
-   generic). Take each candidate's number and name from that list, not from memory or from this
-   skill's examples; the GREEN line reports them.
+   generic). Take each candidate's name from that list, not from memory or from this skill's
+   examples; the GREEN line reports it.
 5. Pick the highest-priority (lowest-numbered) available transformation, and NAME it with the
-   number and name step 4 took from the list.
+   name step 4 took from the list.
 6. Apply the TS/JS overlay when it changes the pick: prefer `(if -> while)` and
    `(variable -> assignment)` above the recursion transformations, because JS/TS lacks
    reliable tail-call optimization -- a heuristic with a stated reason, not a contradiction of the
    canonical list. The same holds in any language without reliable tail-call optimization, such as
-   Java, Python, C# and Go. State this whenever it changes the pick.
+   Java, Python, C# and Go. State this whenever it changes the pick, and end the GREEN line with the
+   deviation clause for it.
 7. Impasse check. If the only transformation that passes is low-priority
    (`(expression -> function)` or `(case)`, the two that add new structure rather than grow
    existing code): (a) inside tddux-red's loop, hand back to tddux-red, which sets the hard test aside
    (skipped, and kept on the test list) and poses a simpler test that a higher-priority
    transformation passes, and later hands the hard test back if it still fails; (b) outside that
    loop, or when tddux-red says the test already hit an impasse once and this step reaches the same
-   impasse again, take the low-priority transformation and say in the
-   reason why it was unavoidable, and when a structure-only refactoring would have opened a
-   higher-priority path, name it for the refactor step that follows on the green bar. You never edit
+   impasse again, take the low-priority transformation, end the GREEN line with the deviation clause,
+   and say in its reason why it was unavoidable, and when a structure-only refactoring would have
+   opened a higher-priority path, name it for the refactor step that follows on the green bar. You never edit
    the test or refactor on a red bar here. Word Wrap is the classic illustration of this impasse.
 8. Apply the change, run the tests as "Doing the step" says, and end with its GREEN line, adding the
-   deviation clause when step 6 moved the pick.
+   deviation clause when step 6 moved the pick or step 7(b) took a low-priority transformation.
 
 ## TPP is a heuristic, not a law
 

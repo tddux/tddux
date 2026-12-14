@@ -27,13 +27,24 @@ muirTestEach(loopSentences)('%s keeps the loop sentence %s exactly once', (name,
   assert.equal(countMatches(skillText(name), pattern), 1);
 });
 
+// The GREEN line rules tddux-green states: the move for a combined change and the two places a deviation clause comes from.
+const greenLineSentences: ReadonlyArray<[string, RegExp]> = [
+  ['tddux-green', /combines\s+two\s+transformations,\s+name\s+the\s+lower-priority\s+one/g],
+  ['tddux-green', /changes\s+the\s+pick,\s+and\s+end\s+the\s+GREEN\s+line\s+with\s+the\s+deviation\s+clause/g],
+  ['tddux-green', /take\s+the\s+low-priority\s+transformation,\s+end\s+the\s+GREEN\s+line\s+with\s+the\s+deviation\s+clause/g],
+];
+
+muirTestEach(greenLineSentences)('%s states the GREEN line rule %s exactly once', (name, pattern) => {
+  assert.equal(countMatches(skillText(name), pattern), 1);
+});
+
 const graders = readGraders(new URL('evals/tddux-apply/apply-loop/apply-loop-conjured', root).pathname.replace(/^\/([A-Za-z]:)/, '$1'));
 const verdicts = (lastMessage: string): Record<string, boolean> =>
   Object.fromEntries(gradeRun(graders, { calls: [], lastMessage }).map((v) => [v.name, v.passed]));
 
 // Example lines from the shipped skills; the tests below check each line against the skill that ships it.
 const red = 'RED: applyDiscount should take ten percent off a total -- fails: AssertionError, expected 90, received NaN';
-const green = 'GREEN: 5 (statement -> statements) -- records the order in the audit log before returning it passes; 4 tests green';
+const green = 'GREEN: statement -> statements -- records the order in the audit log before returning it passes; 4 tests green';
 const refactor = 'REFACTOR: Extract Function (x2) -- tests green';
 
 test('tddux-red ships the RED example line', () => {

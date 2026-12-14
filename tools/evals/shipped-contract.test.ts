@@ -9,6 +9,7 @@ import { z } from 'zod';
 
 import { evalRepo } from './cases.ts';
 import { parseJson } from './guards.ts';
+import { scannedFiles } from './shipped-text.ts';
 
 const marketplaceSchema = z.object({ plugins: z.array(z.object({ name: z.string(), description: z.string() })) });
 const pluginManifestSchema = z.object({ description: z.string() });
@@ -74,6 +75,59 @@ muirTestEach(['README.md', 'plugins/tddux/README.md', 'plugins/tddux/.claude-plu
     assert.ok(!stray.includes('coach'), `${path} mentions coaching without naming tddux-coach`);
   },
 );
+
+const greenReference = 'plugins/tddux/references/green-done.md';
+const transformationNames = [
+  ...readFileSync(join(skills, 'tddux-green', 'references', 'transformations.md'), 'utf8').matchAll(/^\d+\. `\((.+?)\)`/gm),
+].map(([, name]) => String(name));
+const shippedMarkdown = scannedFiles(repo, ['plugins/tddux']).files.filter((file) => file.endsWith('.md'));
+const greenLines = shippedMarkdown.flatMap((file) =>
+  readFileSync(join(repo, file), 'utf8')
+    .split(/\r?\n/)
+    .filter((line) => line.includes('GREEN: '))
+    .map((line) => ({ file, line })),
+);
+const exampleLine = /^GREEN: (.+?) -- .+ passes(; \d+ tests green|: not run \(no shell tool\))( -- deviation: .+)?$/;
+
+test('every GREEN line in the shipped plugin names a listed transformation, with no number or parentheses, and is ASCII', () => {
+  const problems = greenLines.flatMap(({ file, line }) => {
+    const moves = line
+      .split('GREEN: ')
+      .slice(1)
+      .map((rest) => rest.split(' -- ', 1).join(''));
+    const badMoves = moves.filter((move) => !transformationNames.includes(move) && !(move === '<move>' && file === greenReference));
+    const badForm = line.startsWith('GREEN: ') && !exampleLine.test(line) ? ['not the GREEN line form'] : [];
+    const notAscii = /^[\x20-\x7e]*$/.test(line) ? [] : ['not ASCII'];
+
+    return [...badMoves.map((move) => `move "${move}" is not a listed transformation`), ...badForm, ...notAscii].map(
+      (problem) => `${file}: ${problem}: ${line}`,
+    );
+  });
+
+  assert.ok(greenLines.length > 0, 'no GREEN line found in the shipped plugin');
+  assert.deepEqual(problems, []);
+});
+
+test('every deviation clause on a GREEN line names two listed transformations and holds no digit', () => {
+  const clauses = greenLines.filter(({ line }) => line.includes('-- deviation:'));
+  const problems = clauses.flatMap(({ file, line }) => {
+    const clause = line.slice(line.indexOf('-- deviation:'));
+    const names = /^-- deviation: chose (.+?) over (.+?) because /.exec(clause)?.slice(1) ?? [];
+    const badNames = names.length === 2 && names.every((name) => transformationNames.includes(name)) ? [] : ['does not name two listed transformations'];
+    const digits = /\d/.test(clause) ? ['holds a digit'] : [];
+
+    return [...badNames, ...digits].map((problem) => `${file}: the deviation clause ${problem}: ${line}`);
+  });
+
+  assert.ok(clauses.length > 0, 'no GREEN line in the shipped plugin carries a deviation clause');
+  assert.deepEqual(problems, []);
+});
+
+test('exactly one file under plugins/tddux holds the GREEN line template', () => {
+  const holders = shippedMarkdown.filter((file) => readFileSync(join(repo, file), 'utf8').includes('GREEN: <move> --'));
+
+  assert.deepEqual(holders, [greenReference]);
+});
 
 test('the version lives in plugin.json only', () => {
   assert.ok(folded('plugins/tddux/.claude-plugin/plugin.json').includes('"version": "0.1.1"'));
