@@ -19,25 +19,26 @@ test('the exemption map names tddux-coach once, with its reason', () => {
 const shippedList = ['tddux-red', 'tddux-tpp', 'tddux-refactor'];
 const shippedFolders = ['tddux-coach', 'tddux-red', 'tddux-refactor', 'tddux-tpp'];
 const coach = new Set(['tddux-coach']);
+const step = 'step-skill folder';
 
 test('a list that matches the folders minus the exemptions has no finding', () => {
-  assert.deepEqual(skillListFindings('skillNames', shippedList, shippedFolders, coach), []);
+  assert.deepEqual(skillListFindings('skillNames', shippedList, shippedFolders, coach, step), []);
 });
 
 test('a list entry with no folder is reported', () => {
-  assert.deepEqual(skillListFindings('skillNames', [...shippedList, 'tddux-gone'], shippedFolders, coach), [
+  assert.deepEqual(skillListFindings('skillNames', [...shippedList, 'tddux-gone'], shippedFolders, coach, step), [
     'skillNames names tddux-gone, which is not a step-skill folder',
   ]);
 });
 
 test('a step-skill folder the list lacks is reported', () => {
-  assert.deepEqual(skillListFindings('skillNames', shippedList, [...shippedFolders, 'tddux-blue'], coach), [
+  assert.deepEqual(skillListFindings('skillNames', shippedList, [...shippedFolders, 'tddux-blue'], coach, step), [
     'skillNames lacks the step-skill folder tddux-blue',
   ]);
 });
 
 test('an exempt folder in the list is reported', () => {
-  assert.deepEqual(skillListFindings('skillNames', [...shippedList, 'tddux-coach'], shippedFolders, coach), [
+  assert.deepEqual(skillListFindings('skillNames', [...shippedList, 'tddux-coach'], shippedFolders, coach, step), [
     'skillNames names tddux-coach, which is not a step-skill folder',
   ]);
 });
@@ -60,11 +61,11 @@ test('a folder without a SKILL.md is not a step skill', () => {
 });
 
 test('the list and the folders compare as sets, in any order', () => {
-  assert.deepEqual(skillListFindings('skillNames', shippedList.toReversed(), shippedFolders.toReversed(), coach), []);
+  assert.deepEqual(skillListFindings('skillNames', shippedList.toReversed(), shippedFolders.toReversed(), coach, step), []);
 });
 
 test('the findings in each group come out sorted', () => {
-  assert.deepEqual(skillListFindings('skillNames', ['tddux-zed', 'tddux-ash'], ['tddux-yew', 'tddux-elm'], coach), [
+  assert.deepEqual(skillListFindings('skillNames', ['tddux-zed', 'tddux-ash'], ['tddux-yew', 'tddux-elm'], coach, step), [
     'skillNames lacks the step-skill folder tddux-elm',
     'skillNames lacks the step-skill folder tddux-yew',
     'skillNames names tddux-ash, which is not a step-skill folder',
@@ -76,7 +77,7 @@ test('an unreadable skills folder reads as no folders, so every list entry is re
   const folders = skillFoldersIn(join(scratch, 'no-plugins'));
 
   assert.deepEqual(folders, []);
-  assert.deepEqual(skillListFindings('skillNames', shippedList, folders, coach), [
+  assert.deepEqual(skillListFindings('skillNames', shippedList, folders, coach, step), [
     'skillNames names tddux-red, which is not a step-skill folder',
     'skillNames names tddux-refactor, which is not a step-skill folder',
     'skillNames names tddux-tpp, which is not a step-skill folder',

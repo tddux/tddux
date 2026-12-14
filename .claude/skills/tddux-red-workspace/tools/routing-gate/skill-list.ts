@@ -7,7 +7,7 @@ import { type GateContext } from "./context.ts";
 
 export function skillList(context: GateContext): ReportLine[] {
   const exempt = [...stepSkillExemptions.keys()];
-  const findings = skillListFindings("skillNames", skillNames, context.skillFolders, new Set(exempt));
+  const findings = skillListFindings("skillNames", skillNames, context.skillFolders, new Set(exempt), "step-skill folder");
   const detail =
     findings.length === 0 ? `skillNames (${skillNames.join(", ")}) matches the skill folders less the exempt ${exempt.join(", ")}` : findings.join("; ");
 

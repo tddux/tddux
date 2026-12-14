@@ -322,7 +322,7 @@ export function lintSkills(repo: string, only?: readonly string[]): SkillReport 
   if (only === undefined) {
     const doingNames = doingSkills.map(({ skill }) => skill);
 
-    problems.push(...skillListFindings('doingSkills', doingNames, skillFoldersIn(repo), new Set(stepSkillExemptions.keys())));
+    problems.push(...skillListFindings('doingSkills', doingNames, skillFoldersIn(repo), new Set(stepSkillExemptions.keys()), 'step-skill folder'));
   }
 
   return {

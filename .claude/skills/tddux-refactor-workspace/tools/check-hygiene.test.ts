@@ -265,7 +265,7 @@ test('missing anchors fail the scan floor; the plugin-wide reference was the onl
         belowFloor('verbatim', base.verbatim - 2),
       ].join('; ') + ` -- ${totals(base.wide - 4, base.verbatim - 2)}`,
     ),
-    row(false, skillTreesLabel, 'hygieneSkillTrees names tddux-refactor, which is not a step-skill folder'),
+    row(false, skillTreesLabel, 'hygieneSkillTrees names tddux-refactor, which is not a skill folder'),
   ]);
 });
 
@@ -276,7 +276,7 @@ test('a copy with a skill folder the scan list lacks fails the skill-trees row',
   mkdirSync(dirname(skillMd));
   writeFileSync(skillMd, '# tddux-blue\n');
 
-  assert.deepEqual(failing(checkHygiene(copy).lines), [row(false, skillTreesLabel, 'hygieneSkillTrees lacks the step-skill folder tddux-blue')]);
+  assert.deepEqual(failing(checkHygiene(copy).lines), [row(false, skillTreesLabel, 'hygieneSkillTrees lacks the skill folder tddux-blue')]);
 });
 
 test('a copy with a renamed skill folder fails the skill-trees row naming both names', () => {
@@ -291,7 +291,7 @@ test('a copy with a renamed skill folder fails the skill-trees row naming both n
     row(
       false,
       skillTreesLabel,
-      'hygieneSkillTrees lacks the step-skill folder tddux-guide; hygieneSkillTrees names tddux-coach, which is not a step-skill folder',
+      'hygieneSkillTrees lacks the skill folder tddux-guide; hygieneSkillTrees names tddux-coach, which is not a skill folder',
     ),
   ]);
 });

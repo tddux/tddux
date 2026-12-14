@@ -24,14 +24,21 @@ export function skillFoldersIn(root: string): string[] {
 
 const absentFrom = (names: readonly string[], set: ReadonlySet<string>): string[] => names.filter((name) => !set.has(name)).sort();
 
-// The list's set against the step-skill folders (the folders minus the exempt ones): first each folder the list lacks,
-// then each list entry that is no step-skill folder, each group sorted. Order in either input does not matter.
-export function skillListFindings(listName: string, list: readonly string[], folders: readonly string[], exempt: ReadonlySet<string>): string[] {
+// The list's set against the folders minus the exempt ones: first each folder the list lacks, then each list entry
+// that is no such folder, each group sorted, each naming the folders by `noun` (such as "step-skill folder"). Order in
+// either input does not matter.
+export function skillListFindings(
+  listName: string,
+  list: readonly string[],
+  folders: readonly string[],
+  exempt: ReadonlySet<string>,
+  noun: string,
+): string[] {
   const steps = new Set(folders.filter((name) => !exempt.has(name)));
   const listed = new Set(list);
 
   return [
-    ...absentFrom([...steps], listed).map((name) => `${listName} lacks the step-skill folder ${name}`),
-    ...absentFrom(list, steps).map((name) => `${listName} names ${name}, which is not a step-skill folder`),
+    ...absentFrom([...steps], listed).map((name) => `${listName} lacks the ${noun} ${name}`),
+    ...absentFrom(list, steps).map((name) => `${listName} names ${name}, which is not a ${noun}`),
   ];
 }
