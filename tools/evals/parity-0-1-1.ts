@@ -26,12 +26,49 @@ export const parityRules: ParityRules = {
   free: { file: 'SKILL.md', first: 3, last: 16 },
 };
 
-export function compareTrees(oldFiles: ReadonlyMap<string, string>, newFiles: ReadonlyMap<string, string>, rules: ParityRules): string[] {
-  return [...newFiles].flatMap(([file, text]) => {
-    const oldLines = (oldFiles.get(file) ?? '').replaceAll(rules.token.from, rules.token.to).split('\n');
+function quoted(line: string | undefined): string {
+  return line === undefined ? '(no line)' : `"${line}"`;
+}
 
-    return text.split('\n').flatMap((line, index) => (line === oldLines[index] ? [] : [`${file}:${String(index + 1)}: 0.1.1 "${oldLines[index]}", now "${line}"`]));
-  });
+// Pairs the lines in order, up to the longer side; newStart is the index of newLines[0] in its file, so the problem
+// names the file's line.
+function lineProblems(file: string, oldLines: readonly string[], newLines: readonly string[], newStart: number): string[] {
+  return Array.from({ length: Math.max(oldLines.length, newLines.length) }, (_, index) => index).flatMap((index) =>
+    oldLines[index] === newLines[index] ? [] : [`${file}:${String(newStart + index + 1)}: 0.1.1 ${quoted(oldLines[index])}, now ${quoted(newLines[index])}`],
+  );
+}
+
+function lines(text: string): string[] {
+  return text.replaceAll('\r\n', '\n').split('\n');
+}
+
+function fileProblems(file: string, oldText: string, newText: string, rules: ParityRules): string[] {
+  const oldLines = lines(oldText.replaceAll(rules.token.from, rules.token.to));
+  const newLines = lines(newText);
+
+  if (file !== rules.free.file) {
+    return lineProblems(file, oldLines, newLines, 0);
+  }
+
+  // The lines after the free region are aligned from the end, so a longer or shorter description shifts nothing.
+  const head = rules.free.first - 1;
+  const oldTail = oldLines.slice(rules.free.last);
+  const tailStart = newLines.length - oldTail.length;
+
+  return [...lineProblems(file, oldLines.slice(0, head), newLines.slice(0, head), 0), ...lineProblems(file, oldTail, newLines.slice(tailStart), tailStart)];
+}
+
+export function compareTrees(oldFiles: ReadonlyMap<string, string>, newFiles: ReadonlyMap<string, string>, rules: ParityRules): string[] {
+  const missing = [...oldFiles.keys()].filter((file) => !newFiles.has(file)).map((file) => `${file}: in ${rules.release}, missing now`);
+
+  return [
+    ...missing,
+    ...[...newFiles].flatMap(([file, text]) => {
+      const oldText = oldFiles.get(file);
+
+      return oldText === undefined ? [`${file}: not in ${rules.release}`] : fileProblems(file, oldText, text, rules);
+    }),
+  ];
 }
 
 // The old folder's files at the release, by folder-relative path; the bytes stay untrimmed.

@@ -77,13 +77,20 @@ function run(repo: string): Run {
   return { status, stdout, stderr };
 }
 
+// A SKILL.md whose lines 3 on hold the description lines given, then the closing marker and a body.
+function skillFile(slug: string, description: readonly string[], body = 'Run the tests.'): string {
+  return ['---', `name: ${slug}`, ...description, '---', '', `# ${slug}: Green step`, '', body, ''].join('\n');
+}
+
+const oldDescription = ['description: >-', ...Array.from({ length: 13 }, (_, i) => `  old description line ${String(i + 1)}`)];
+
 test('a renamed tree that matches 0.1.1 after the token map has no difference', () => {
   const oldFiles = new Map([
-    ['SKILL.md', `---\nname: ${oldSlug}\n---\n\n# ${oldSlug}: Green step\n\nRun /tddux:${oldSlug} now.\n`],
+    ['SKILL.md', skillFile(oldSlug, oldDescription, `Run /tddux:${oldSlug} now.`)],
     ['references/notes.md', `See skills/${oldSlug}/SKILL.md.\n`],
   ]);
   const newFiles = new Map([
-    ['SKILL.md', `---\nname: ${newSlug}\n---\n\n# ${newSlug}: Green step\n\nRun /tddux:${newSlug} now.\n`],
+    ['SKILL.md', skillFile(newSlug, oldDescription, `Run /tddux:${newSlug} now.`)],
     ['references/notes.md', `See skills/${newSlug}/SKILL.md.\n`],
   ]);
 
@@ -91,10 +98,80 @@ test('a renamed tree that matches 0.1.1 after the token map has no difference', 
 });
 
 test('a changed body line is a difference with its file, line and both texts', () => {
-  const oldFiles = new Map([['SKILL.md', `---\nname: ${oldSlug}\n---\n\nPick the simplest change.\nRun the tests.\n`]]);
-  const newFiles = new Map([['SKILL.md', `---\nname: ${newSlug}\n---\n\nPick the smallest change.\nRun the tests.\n`]]);
+  const oldFiles = new Map([['references/notes.md', `# Notes on ${oldSlug}\n\nRead this.\n\nPick the simplest change.\nRun the tests.\n`]]);
+  const newFiles = new Map([['references/notes.md', `# Notes on ${newSlug}\n\nRead this.\n\nPick the smallest change.\nRun the tests.\n`]]);
 
-  assert.deepEqual(compareTrees(oldFiles, newFiles, parityRules), ['SKILL.md:5: 0.1.1 "Pick the simplest change.", now "Pick the smallest change."']);
+  assert.deepEqual(compareTrees(oldFiles, newFiles, parityRules), [
+    'references/notes.md:5: 0.1.1 "Pick the simplest change.", now "Pick the smallest change."',
+  ]);
+});
+
+test('a change inside the 0.1.1 description lines is free, even when the description grows', () => {
+  const newDescription = ['description: >-', ...Array.from({ length: 17 }, (_, i) => `  new description line ${String(i + 1)}`)];
+  const oldFiles = new Map([['SKILL.md', skillFile(oldSlug, oldDescription)]]);
+
+  assert.deepEqual(compareTrees(oldFiles, new Map([['SKILL.md', skillFile(newSlug, newDescription)]]), parityRules), []);
+  assert.deepEqual(compareTrees(oldFiles, new Map([['SKILL.md', skillFile(newSlug, newDescription, 'Run every test.')]]), parityRules), [
+    'SKILL.md:25: 0.1.1 "Run the tests.", now "Run every test."',
+  ]);
+});
+
+test('a change on the name line next to the free region is still a difference', () => {
+  const oldFiles = new Map([['SKILL.md', skillFile(oldSlug, oldDescription)]]);
+  const newFiles = new Map([['SKILL.md', skillFile(newSlug, oldDescription).replace(`name: ${newSlug}`, `name: ${newSlug}-step`)]]);
+
+  assert.deepEqual(compareTrees(oldFiles, newFiles, parityRules), [`SKILL.md:2: 0.1.1 "name: ${newSlug}", now "name: ${newSlug}-step"`]);
+});
+
+test('a file missing now fails by name', () => {
+  const oldFiles = new Map([
+    ['references/w.md', 'Same.\n'],
+    ['references/x.md', 'Gone.\n'],
+  ]);
+
+  assert.deepEqual(compareTrees(oldFiles, new Map([['references/w.md', 'Same.\n']]), parityRules), ['references/x.md: in tddux@0.1.1, missing now']);
+});
+
+test('a file not in 0.1.1 fails by name', () => {
+  const newFiles = new Map([
+    ['references/w.md', 'Same.\n'],
+    ['references/y.md', 'New.\n'],
+  ]);
+
+  assert.deepEqual(compareTrees(new Map([['references/w.md', 'Same.\n']]), newFiles, parityRules), ['references/y.md: not in tddux@0.1.1']);
+});
+
+test('CRLF line endings in the renamed tree are not a difference', () => {
+  const oldFiles = new Map([
+    ['SKILL.md', skillFile(oldSlug, oldDescription)],
+    ['references/w.md', 'One.\nTwo.\n'],
+  ]);
+  const newFiles = new Map([
+    ['SKILL.md', skillFile(newSlug, oldDescription).replaceAll('\n', '\r\n')],
+    ['references/w.md', 'One.\r\nTwo.\r\n'],
+  ]);
+
+  assert.deepEqual(compareTrees(oldFiles, newFiles, parityRules), []);
+});
+
+test('CRLF line endings in the 0.1.1 tree are not a difference', () => {
+  const oldFiles = new Map([['references/w.md', 'One.\r\nTwo.\r\n']]);
+
+  assert.deepEqual(compareTrees(oldFiles, new Map([['references/w.md', 'One.\nTwo.\n']]), parityRules), []);
+});
+
+test('a file that loses its final newline is a difference', () => {
+  const oldFiles = new Map([['references/w.md', 'One.\nTwo.\n']]);
+
+  assert.deepEqual(compareTrees(oldFiles, new Map([['references/w.md', 'One.\nTwo.']]), parityRules), ['references/w.md:3: 0.1.1 "", now (no line)']);
+});
+
+test('a line added at the end is a difference', () => {
+  const oldFiles = new Map([['references/w.md', 'One.\nTwo.']]);
+
+  assert.deepEqual(compareTrees(oldFiles, new Map([['references/w.md', 'One.\nTwo.\nThree.']]), parityRules), [
+    'references/w.md:3: 0.1.1 (no line), now "Three."',
+  ]);
 });
 
 test('the CLI prints the OK line and exits 0 on a matching fixture repository', () => {
