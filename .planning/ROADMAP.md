@@ -266,7 +266,7 @@ Plans:
   1. A checked state table of red, green and refactor has no endless path, and each test gets at most one preparation and one expectation hand-back.
   2. Every green ends with `GREEN: <move> -- <test> passes; <n> tests green`, where the move is a green kind's name or, for a green that makes the code handle more cases, the transformation's name with no rank number; a deviation from the preferred transformation names the skipped one and the reason in plain words; the form is defined once, in a shared plugin reference.
   3. `tddux-green`'s TPP procedure has a rewind exit: when an earlier test was passed with a low-priority transformation and the code heads to a poor result, it rewinds to that test and passes it again with a higher-priority transformation.
-  4. The graders of the renamed TPP suites read the new GREEN line form, and their fixtures pass.
+  4. The graders of the renamed TPP doing suites read the new GREEN line form and reject the numbered one, and their fixtures pass. The apply suites move to Phase 36 (31.1 D-19; Lars, 2026-12-14, "1-3: OK").
 
 **Plans**: 3 plans
 
@@ -349,6 +349,7 @@ Plans:
   2. Graders fail a session that weakens a test through Bash or a `.skip`, compare the reported count with a re-run of the tests after each session, and include a hidden-input case that fails a memorized fake.
   3. The results headline substance-only numbers, with Pass@k and Pass^k per suite and model.
   4. Each metered run starts only after Lars's yes on its exact run count and cost.
+  5. New `-v3` apply suites for the green step read the new GREEN line form and reject the numbered one, beside the SHA-pinned `-v2` records (deferred from Phase 31.1, D-19).
 
 **Plans**: TBD
 
