@@ -26,6 +26,7 @@ const run = (texts: Readonly<Record<string, string>>): string[] =>
       corpusShown: '',
       corpusProblems: [],
       markdown: new Map(),
+      skillFolders: [],
       cases: [],
       surfaces: [surface, { ...surface, id: 'other-step1', file: 'other.md' }, { ...surface, id: 'narrative', heading: 'Narrative', parseMode: 'sentences' }],
       texts: new Map(Object.entries(texts)),

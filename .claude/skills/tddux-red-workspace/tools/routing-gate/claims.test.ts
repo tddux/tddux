@@ -29,6 +29,7 @@ const fixture = (procedure: string, prose: string): GateContext =>
     corpusShown: '',
     corpusProblems: [],
     markdown: new Map(),
+    skillFolders: [],
     cases: [],
     surfaces: [step1, narrative, modes],
     texts: new Map([

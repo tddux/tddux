@@ -23,7 +23,7 @@ const modes: RoutingSurface = { ...step1, id: 'fixture-modes', heading: 'Two mod
 const gone: RoutingSurface = { ...step1, id: 'gone-step1', file: 'gone.md' };
 
 const fixture = (text: string, surfaces: readonly RoutingSurface[] = [step1, modes, gone]): GateContext =>
-  buildContext({ corpusShown: '', corpusProblems: [], markdown: new Map(), cases: [], surfaces, texts: new Map([['fixture.md', text]]) });
+  buildContext({ corpusShown: '', corpusProblems: [], markdown: new Map(), skillFolders: [], cases: [], surfaces, texts: new Map([['fixture.md', text]]) });
 
 const doc = (lead: string, branchA: string, item2: string, modesText: string): string =>
   `## Decision procedure\n\n1. ${lead}\n   a. ${branchA}\n   b. That is tddux-tpp.\n2. ${item2}\n\n## Two modes\n\n- Doing mode: ${modesText}\n`;
@@ -54,6 +54,7 @@ test('step-1 lead-in: a clean lead-in, a lead-in without letters, and an unreach
     corpusShown: '',
     corpusProblems: [],
     markdown: new Map(),
+    skillFolders: [],
     cases: [],
     surfaces: [step1, { ...step1, id: 'blob-step1', file: 'blob.md' }, gone],
     texts: new Map([
@@ -99,6 +100,7 @@ const skills = (red: string, tpp: string, refactor: string): GateContext =>
     corpusShown: '',
     corpusProblems: [],
     markdown: new Map(),
+    skillFolders: [],
     cases: [],
     surfaces: [],
     texts: new Map([
@@ -152,6 +154,7 @@ test('step-1 heading region: prose before item 1 naming no skill or step passes;
     corpusShown: '',
     corpusProblems: [],
     markdown: new Map(),
+    skillFolders: [],
     cases: [],
     surfaces: [
       step1,

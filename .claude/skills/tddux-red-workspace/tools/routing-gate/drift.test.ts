@@ -239,6 +239,7 @@ const fixture = (copy: string): GateContext =>
     corpusShown: '',
     corpusProblems: [],
     markdown: new Map(),
+    skillFolders: [],
     cases: [],
     surfaces: [tableSurface, seamSurface],
     texts: new Map([
@@ -365,6 +366,7 @@ test('a dangling back-reference fails the copy row, and in the source fails ever
     corpusShown: '',
     corpusProblems: [],
     markdown: new Map(),
+    skillFolders: [],
     cases: [],
     surfaces: [tableSurface, letteredSeam],
     texts: new Map([
@@ -436,6 +438,7 @@ test('a router surface without an omission list fails', () => {
     corpusShown: '',
     corpusProblems: [],
     markdown: new Map(),
+    skillFolders: [],
     cases: [],
     surfaces: [stray, seamSurface],
     texts: new Map([
@@ -457,6 +460,7 @@ test('an absent or unparsed source fails every copy row, and an unparsed copy fa
       corpusShown: '',
       corpusProblems: [],
       markdown: new Map(),
+      skillFolders: [],
       cases: [],
       surfaces,
       texts: new Map([

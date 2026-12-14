@@ -41,6 +41,7 @@ const editable = buildContext({
   corpusShown: '',
   corpusProblems: [],
   markdown: new Map(),
+  skillFolders: [],
   cases: [],
   surfaces: editSurfaces,
   texts: new Map([['skill.md', '# Skill\n\nwrite the test first\n\n## Steps\n\nwrite the test first, then run it\n']]),

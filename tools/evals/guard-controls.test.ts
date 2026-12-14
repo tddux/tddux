@@ -44,6 +44,7 @@ function evasionRun(t: { after: (fn: () => void) => void }, edits: Readonly<Reco
   cpSync(join(repo, 'plugins', 'tddux'), join(root, 'plugins', 'tddux'), { recursive: true });
   cpSync(join(repo, tools), join(root, tools), { recursive: true });
   cpSync(join(repo, 'tools', 'evals', 'is-main.ts'), join(root, 'tools', 'evals', 'is-main.ts'));
+  cpSync(join(repo, 'tools', 'evals', 'step-skills.ts'), join(root, 'tools', 'evals', 'step-skills.ts'));
   writeFileSync(join(root, 'tools', 'evals', 'package.json'), '{"type":"module"}\n');
   Object.entries(edits).forEach(([table, edit]) => {
     writeFileSync(join(root, table), edit(readFileSync(join(repo, table), 'utf8').replaceAll('\r\n', '\n')));

@@ -14,6 +14,7 @@ const fixture = (red: string, tpp: string, refactor: string): GateContext =>
     corpusShown: '',
     corpusProblems: [],
     markdown: new Map(),
+    skillFolders: [],
     cases: [],
     surfaces: [],
     texts: new Map([

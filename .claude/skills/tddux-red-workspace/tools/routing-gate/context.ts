@@ -12,6 +12,7 @@ import type { RoutingCase } from "../lib/routing/case-routing.ts";
 import { parseCorpus } from "../lib/routing/corpus.ts";
 import { type RoutingSurface, routingSurfaces } from "../lib/routing/surfaces.ts";
 import { text, type ReportLine } from "../lib/report.ts";
+import { skillFoldersIn } from "../../../../../tools/evals/step-skills.ts";
 
 export interface GateInputs {
   // The corpus path as the header prints it, relative to the repository root.
@@ -25,6 +26,8 @@ export interface GateInputs {
   // Every `.md` file under plugins/tddux, repository-relative path (forward slashes) to its text, for the rules that
   // read the whole plugin rather than the declared surfaces.
   readonly markdown: ReadonlyMap<string, string>;
+  // The folder names under plugins/tddux/skills that hold a SKILL.md, sorted; none when the folder cannot be listed.
+  readonly skillFolders: readonly string[];
 }
 
 export interface GateContext extends GateInputs {
@@ -55,7 +58,7 @@ export function parsedOf(context: GateContext, surface: RoutingSurface): ParseRe
 }
 
 export function buildContext(inputs: GateInputs): GateContext {
-  const { corpusShown, cases, corpusProblems, surfaces, texts, markdown } = inputs;
+  const { corpusShown, cases, corpusProblems, surfaces, texts, markdown, skillFolders } = inputs;
 
   return {
     corpusShown,
@@ -64,6 +67,7 @@ export function buildContext(inputs: GateInputs): GateContext {
     surfaces,
     texts,
     markdown,
+    skillFolders,
     step1Surfaces: surfaces.filter((s) => s.kind === "router" && s.parseMode === "lettered"),
     routerSurfaces: surfaces.filter((s) => s.kind === "router"),
     parsed: new Map(surfaces.map((s) => [s.id, parseRoutingBranches(textOf(inputs, s.file), s)] as const)),
@@ -106,7 +110,10 @@ export function readContext(repoRoot: string): ContextResult {
 
   const { cases, problems } = parseCorpus(corpus.value);
 
-  return { ok: true, context: buildContext({ corpusShown, cases, corpusProblems: problems, surfaces: routingSurfaces, texts, markdown }) };
+  return {
+    ok: true,
+    context: buildContext({ corpusShown, cases, corpusProblems: problems, surfaces: routingSurfaces, texts, markdown, skillFolders: skillFoldersIn(repoRoot) }),
+  };
 }
 
 export function header(context: GateContext): ReportLine[] {
