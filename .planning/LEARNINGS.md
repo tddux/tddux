@@ -1472,11 +1472,13 @@ The Unreleased entry first said only the name changed; the new description chang
 **Context:** review WR-02, fixed after 31.1-03 merged.
 **Source:** 31-REVIEW.md
 
-## phase-31 lessons The refactor workspace's npm check does not run check-hygiene.test.ts
-A plugin file added in Phase 31.1 broke four hygiene tests that only CI's Evals check ran; every local "refactor
-check green" report missed it.
+## phase-31 lessons Adding a plugin file needs the refactor workspace check, which holds the hygiene scope floor
+A plugin file added in Phase 31.1 broke four hygiene tests; CI's Evals check caught it because no local run of the
+refactor workspace check followed the new file. (Corrected 2026-12-14: an earlier version said that check does not
+run check-hygiene.test.ts; it has since 6fe522cb.)
 
-**Context:** fixed by raising the scope floor to 201/198 (f49395a8); briefs now name the test.
+**Context:** fixed by raising the scope floor to 201/198 (f49395a8); a plan that adds a shipped file runs the
+refactor workspace check.
 **Source:** CI run on 01ee1e05; 31-VALIDATION.md (allowed checks list)
 
 ## phase-31 lessons A new test file can trip the repo's own old-name check
