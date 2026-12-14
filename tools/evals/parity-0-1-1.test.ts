@@ -142,6 +142,22 @@ test('a SKILL.md without a description is a difference', () => {
   assert.deepEqual(compareTrees(oldFiles, new Map([['SKILL.md', skillFile(newSlug, [])]]), parityRules), ['SKILL.md:3: no description']);
 });
 
+test('a SKILL.md shorter than the 0.1.1 tail reports each missing line at its real line number', () => {
+  const oldFiles = new Map([['SKILL.md', skillFile(oldSlug, oldDescription)]]);
+
+  assert.deepEqual(compareTrees(oldFiles, new Map([['SKILL.md', 'short\n']]), parityRules), [
+    'SKILL.md:1: 0.1.1 "---", now "short"',
+    `SKILL.md:2: 0.1.1 "name: ${newSlug}", now ""`,
+    'SKILL.md:3: no description',
+    'SKILL.md:3: 0.1.1 "---", now (no line)',
+    'SKILL.md:4: 0.1.1 "", now (no line)',
+    `SKILL.md:5: 0.1.1 "# ${newSlug}: Green step", now (no line)`,
+    'SKILL.md:6: 0.1.1 "", now (no line)',
+    'SKILL.md:7: 0.1.1 "Run the tests.", now (no line)',
+    'SKILL.md:8: 0.1.1 "", now (no line)',
+  ]);
+});
+
 test('a change on the name line next to the free region is still a difference', () => {
   const oldFiles = new Map([['SKILL.md', skillFile(oldSlug, oldDescription)]]);
   const newFiles = new Map([['SKILL.md', skillFile(newSlug, oldDescription).replace(`name: ${newSlug}`, `name: ${newSlug}-step`)]]);

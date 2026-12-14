@@ -50,10 +50,11 @@ function fileProblems(file: string, oldText: string, newText: string, rules: Par
     return lineProblems(file, oldLines, newLines, 0);
   }
 
-  // The lines after the free region are aligned from the end, so a longer or shorter description shifts nothing.
+  // The lines after the free region are aligned from the end, so a longer or shorter description shifts nothing; a file
+  // too short for the tail starts it right after the head.
   const head = rules.free.first - 1;
   const oldTail = oldLines.slice(rules.free.last);
-  const tailStart = newLines.length - oldTail.length;
+  const tailStart = Math.max(head, newLines.length - oldTail.length);
 
   return [
     ...lineProblems(file, oldLines.slice(0, head), newLines.slice(0, head), 0),
