@@ -2,20 +2,20 @@
 gsd_state_version: "1.0"
 milestone: v0.2.0
 milestone_name: tddux-green skill (Phases 29-37, with 31.1)
-current_phase: 31
-current_phase_name: Fold rename
+current_phase: 31.1
+current_phase_name: Green owner behaviours
 status: executing
-stopped_at: Phase 31 plan 31-06 at its blocking checkpoint (EVAL-03 option and spend, Lars); run set and FINDINGS committed (d3f18636, 4083d1b0, 8b78a06d); CI mutation round on 645dc7d7 running; Phase 31.1 may start
+stopped_at: Phase 31.1 plan 31.1-03 D-17 review, waiting on Lars's GRN-05 ruling (keep, narrow or remove the rewind); Phase 31 complete
 last_updated: "2026-12-14T10:40:00.000Z"
 last_activity: 2026-12-14
-last_activity_desc: "Phase 30 complete; Phase 31 context, research, patterns and 6 plans committed"
+last_activity_desc: "Phase 31 complete; Phase 31.1 plans merged, rewind review waits on Lars (GRN-05)"
 state_head: 3dc9989c
 progress:
   total_phases: 10
-  completed_phases: 2
+  completed_phases: 3
   total_plans: 18
-  completed_plans: 12
-  percent: 20
+  completed_plans: 17
+  percent: 30
 ---
 
 # Project State
@@ -30,7 +30,9 @@ See: .planning/PROJECT.md (updated 2026-12-14 -- milestone relabelled v0.2.0 aft
 
 ## Current Position
 
-Phase: 31 (Fold rename) -- EXECUTING, 6 plans in 4 waves (third of 10 phases in v0.2.0; Phases 29 and 30 complete)
+Phase: 31.1 (Green owner behaviours) -- EXECUTING, 3 plans merged (31.1-01 19adfea0, 31.1-02 01ee1e05, 31.1-03 3b7eee7c); 31.1-03's D-17 review waits on Lars's GRN-05 ruling (keep, narrow or remove the rewind; 31.1-03-D17-REVIEW.md)
+Phase 31: COMPLETE 2026-12-14 -- VERIFICATION passed 6/6, REVIEW resolved (8 fixed), SECURITY verified 16/16, VALIDATION nyquist_compliant (retired-names.test.ts), LEARNINGS written; EVAL-03 Phase 31 half met (78 runs, 11.58 USD); mutation: 151 of 176 survivors killed, 15 marked equivalent (f9a983fe), CI to confirm 100
+Phase 31 history:
 Wave 1 merged: 31-02 ff f948848e (routing-tddux-green pair, six arm suites removed; check-cases 36 suites / 239 cases), 31-01 merge 85691d4c (names.ts rename list), split-29 test exception d78a899d; cycle logs accepted (31-01 3 reds, 31-02 1 red); gate 229 PASS.
 Wave 2 merged: 31-03 ff f24418f7 (rename commit c93d9087, BREAKING: /tddux:tddux-green replaces /tddux:tddux-tpp); on the merged tree gate GREEN 229 PASS, check-skills OK, check-cases 36 suites / 239 cases / 115 graders, plugin validate passed; 63 untracked iteration-1 and tools files moved into tddux-green-workspace (still ignored). Full tools/evals check in CI run 49284091893: success. D-09 review of the rename: 31-03-D09-REVIEW.md, fixes cd375ecd.
 Wave 3 merged: 31-05 ff d87ea440 (description leads with make-pass, surface ids green-*), 31-04 merge ceca7e78 (parity-0-1-1 OK, 4 files); D-09 review of the description: 31-05-D09-REVIEW.md, fix 8fa77822 (regressions excluded, description 1460 chars). Gate GREEN, evasions 56/0/11, red workspace check GREEN.

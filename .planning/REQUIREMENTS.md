@@ -49,27 +49,27 @@ user-invocable: false on tddux-tpp and making the release 0.2.0 would be accepta
   The metered run waits for Lars's spend approval; the unmetered preparation does not [Q1, Q6]
 - [x] **SPLIT-02**: The split decision is recorded with its evidence, the flip rule, the command decision (keep
   `/tddux:tddux-tpp` or `user-invocable: false`) and the release label it implies (0.1.2 or 0.2.0) [Q1, Q3, Q7]
-- [ ] **SPLIT-03**: The three step-skill descriptions fit the 1,536-character cap with `tddux-green` named in the
+- [x] **SPLIT-03**: The three step-skill descriptions fit the 1,536-character cap with `tddux-green` named in the
   sibling exclusions; `tddux-green`'s description carries the generic "minimal change makes a failing test pass"
   claim and the TPP-named triggers (PITFALLS 4; restated 2026-12-14 for the full fold)
 
 ### Routing gate first (GATE)
 
-- [ ] **GATE-01**: The ask-class registry fails on an unregistered ask class in routing text (IR-13 reverse check),
+- [x] **GATE-01**: The ask-class registry fails on an unregistered ask class in routing text (IR-13 reverse check),
   and a token-collision check fails when two skills claim the same trigger token
-- [ ] **GATE-02**: `skillNames`, `doingSkills` and the hygiene scan trees are checked both ways against the folders
+- [x] **GATE-02**: `skillNames`, `doingSkills` and the hygiene scan trees are checked both ways against the folders
   under `plugins/tddux/skills/`, so a new or renamed skill tree cannot sit outside the ASCII, email-allowlist and
   no-verbatim scans, and a removed one cannot linger in them
-- [ ] **GATE-03**: The one-forward-hand-off table becomes a set of allowed edges among `tddux-red`, `tddux-green` and
+- [x] **GATE-03**: The one-forward-hand-off table becomes a set of allowed edges among `tddux-red`, `tddux-green` and
   `tddux-refactor`, including hand-backs (impasse, preparation, superseded expectation), and the gate reads the
   hand-back phrase (restated 2026-12-14: no green-to-TPP consult edge after the full fold)
-- [ ] **GATE-04**: Every new gate rule has evasion fixtures and scores mutation 100 in CI
+- [x] **GATE-04**: Every new gate rule has evasion fixtures and scores mutation 100 in CI
 
 ### Green owner and routing (GRN)
 
-- [ ] **GRN-01**: `tddux-green` (the renamed `tddux-tpp`, SPLIT-02) owns branch (b) of every router copy, the seam,
+- [x] **GRN-01**: `tddux-green` (the renamed `tddux-tpp`, SPLIT-02) owns branch (b) of every router copy, the seam,
   the corpus and the hand-off tables; `tddux-red`'s loop hands each RED to it
-- [ ] **GRN-02**: `tddux-tpp` is renamed `tddux-green`, and its TPP procedure and references move unchanged except
+- [x] **GRN-02**: `tddux-tpp` is renamed `tddux-green`, and its TPP procedure and references move unchanged except
   for the skill's name, paths and routing lines, checked against 0.1.1 at the end of Phase 31 [Q4] (restated
   2026-12-14 for the full fold; the check is a Phase 31 gate, not a standing one: later phases change the skill on
   purpose, and EVAL-03's release re-run measures those changes)
@@ -168,13 +168,13 @@ Which phases cover which requirements. Updated during roadmap creation.
 |-------------|-------|--------|
 | SPLIT-01 | Phase 29 | Complete |
 | SPLIT-02 | Phase 29 | Complete |
-| SPLIT-03 | Phase 31 | Pending |
-| GATE-01 | Phase 30 | Pending |
-| GATE-02 | Phase 30 | Pending |
-| GATE-03 | Phase 30 | Pending |
-| GATE-04 | Phase 30 | Pending |
-| GRN-01 | Phase 31 | Pending |
-| GRN-02 | Phase 31 | Pending |
+| SPLIT-03 | Phase 31 | Complete |
+| GATE-01 | Phase 30 | Complete |
+| GATE-02 | Phase 30 | Complete |
+| GATE-03 | Phase 30 | Complete |
+| GATE-04 | Phase 30 | Complete |
+| GRN-01 | Phase 31 | Complete |
+| GRN-02 | Phase 31 | Complete |
 | GRN-03 | Phase 31.1 | Pending |
 | GRN-04 | Phase 31.1 | Pending |
 | GRN-05 | Phase 31.1 | Pending |
