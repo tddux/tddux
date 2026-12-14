@@ -195,7 +195,7 @@ test('a missing plugin-root file fails the scan floor and the scope floor on bot
 test('the checked-out tree holds at least the floor of files in each scan set', () => {
   const { counts } = checkHygiene(repo);
 
-  assert.deepEqual(scopeFloor, { wide: 200, verbatim: 197 });
+  assert.deepEqual(scopeFloor, { wide: 201, verbatim: 198 });
   assert.ok(counts.wide >= scopeFloor.wide && counts.verbatim >= scopeFloor.verbatim, `wide ${String(counts.wide)} / verbatim ${String(counts.verbatim)}`);
 });
 
@@ -244,7 +244,7 @@ test('a scope-floor folder that holds no file fails on both sets', () => {
   ]);
 });
 
-test('missing anchors fail the scan floor; the plugin-wide reference was the only file in its scope-floor folder', () => {
+test('missing anchors fail the scan floor; removing both plugin-wide references empties their scope-floor folder', () => {
   const base = checkHygiene(repo).counts;
   const copy = scannedCopy();
 
@@ -252,6 +252,7 @@ test('missing anchors fail the scan floor; the plugin-wide reference was the onl
   rmSync(join(copy, 'plugins', 'tddux', '.claude-plugin', 'plugin.json'));
   rmSync(join(copy, 'plugins', 'tddux', 'skills', 'tddux-refactor', 'SKILL.md'));
   rmSync(join(copy, 'plugins', 'tddux', 'references', 'red-green-refactor.md'));
+  rmSync(join(copy, 'plugins', 'tddux', 'references', 'green-done.md'));
 
   assert.deepEqual(failing(checkHygiene(copy).lines), [
     row(false, anchorLabel, 'missing: SKILL.md, plugin.json, marketplace.json, plugins/tddux/references/red-green-refactor.md'),
@@ -260,10 +261,10 @@ test('missing anchors fail the scan floor; the plugin-wide reference was the onl
       scopeLabel,
       [
         'wideTargets reaches no file under plugins/tddux/references',
-        belowFloor('wide', base.wide - 4),
+        belowFloor('wide', base.wide - 5),
         'verbatimTargets reaches no file under plugins/tddux/references',
-        belowFloor('verbatim', base.verbatim - 2),
-      ].join('; ') + ` -- ${totals(base.wide - 4, base.verbatim - 2)}`,
+        belowFloor('verbatim', base.verbatim - 3),
+      ].join('; ') + ` -- ${totals(base.wide - 5, base.verbatim - 3)}`,
     ),
     row(false, skillTreesLabel, 'hygieneSkillTrees names tddux-refactor, which is not a skill folder'),
   ]);
