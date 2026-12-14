@@ -31,10 +31,11 @@ export function skillListFindings(
   listName: string,
   list: readonly string[],
   folders: readonly string[],
-  exempt: ReadonlySet<string>,
+  exempt: Iterable<string>,
   noun: string,
 ): string[] {
-  const steps = new Set(folders.filter((name) => !exempt.has(name)));
+  const skipped = new Set(exempt);
+  const steps = new Set(folders.filter((name) => !skipped.has(name)));
   const listed = new Set(list);
 
   return [

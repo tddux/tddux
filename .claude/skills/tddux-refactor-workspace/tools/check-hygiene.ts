@@ -93,7 +93,7 @@ export function checkHygiene(repoRoot: string): HygieneResult {
   const scopeTotals = `wide ${String(wideTargets.length)} / verbatim ${String(verbatimTargets.length)}`;
   // Every skill folder is scanned, so the hygiene list takes no exemption; the exemption map is for the routing and
   // doing lists.
-  const treeFindings = skillListFindings('hygieneSkillTrees', hygieneSkillTrees, skillFoldersIn(repoRoot), new Set(), 'skill folder');
+  const treeFindings = skillListFindings('hygieneSkillTrees', hygieneSkillTrees, skillFoldersIn(repoRoot), [], 'skill folder');
 
   const nonAscii = wideTargets.flatMap((file) => {
     const at = fs.readFileSync(file).findIndex((byte) => byte > 0x7f);

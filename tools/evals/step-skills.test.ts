@@ -18,7 +18,7 @@ test('the exemption map names tddux-coach once, with its reason', () => {
 
 const shippedList = ['tddux-red', 'tddux-tpp', 'tddux-refactor'];
 const shippedFolders = ['tddux-coach', 'tddux-red', 'tddux-refactor', 'tddux-tpp'];
-const coach = new Set(['tddux-coach']);
+const coach = ['tddux-coach'];
 const step = 'step-skill folder';
 
 test('a list that matches the folders minus the exemptions has no finding', () => {
