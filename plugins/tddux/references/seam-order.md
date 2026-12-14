@@ -1,15 +1,14 @@
 # Seam order
 
-Scope: the order of preference a preparatory refactoring follows when it makes a seam, a place where a test can
-replace or watch a dependency without editing the code it tests. tddux-green names a preparation when the code is
-not open to the change a failing test needs, the No refactoring check in green-done.md keeps such an edit out of a
-green step, and tddux-refactor makes the preparation before the test comes back.
+Scope: the order of preference among seams, places where a test can replace or watch a dependency without editing
+the code it tests. tddux-green opens it when a failing test needs a seam before it can pass.
 
 ## The order of preference
 
-Take the first level the code and its test conventions support; a module mock only when no earlier level fits. A
-level counts as supported when the code already offers it or the existing tests already use it for this kind of
-dependency.
+Take the first level the code and its test conventions support. A level counts as supported when the codebase
+already uses it for this kind of dependency, in production code or its tests; a preparation may add it to the code
+under test. Only levels 3 and 6 change production code, so a preparatory refactoring makes them; the other levels
+need no production change.
 
 1. **The real thing.** No seam: the test uses the real dependency when it is fast and gives the same result on
    every run.

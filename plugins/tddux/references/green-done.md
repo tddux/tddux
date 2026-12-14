@@ -45,9 +45,12 @@ read the change and the tests as written.
    Mess the transformation itself leaves may stay; tidying it is the refactor step's. A new parameter, factory,
    injection point, collaborator or seam that opens the code to the change, and that the new test does not itself
    call or pass, is a structure-only edit even when the change needs it: a preparatory refactoring makes it before
-   the green, in the order `${CLAUDE_PLUGIN_ROOT}/references/seam-order.md` gives. Code the named transformation
-   writes itself is not such an edit, such as the accumulator function of a tail recursion or the function an
-   `expression -> function` change calls.
+   the green. For a seam or collaborator, the order is in `${CLAUDE_PLUGIN_ROOT}/references/seam-order.md`. A
+   parameter the new test passes, such as the argument a `constant -> scalar` change returns, is not one. Code the
+   named transformation writes itself is not such an edit, such as the accumulator function of a tail recursion or
+   the function an `expression -> function` change calls, when it is written in the same module and called
+   directly, never passed in, injected, imported from a new module or put behind a new object. A collaborator or
+   seam is never exempt.
 
 ## The GREEN line
 

@@ -92,15 +92,21 @@ muirTestEach(expectationSentences)('%s keeps the expectation sentence %s exactly
 
 // The open check: when a structure-only edit must come first, tddux-green makes no edit and names the preparation.
 const notOpenSentences: ReadonlyArray<[string, RegExp]> = [
+  ['tddux-green', /at\s+least\s+one\s+is\s+dropped\s+by\s+done\s+check\s+5\s+alone/g],
   ['tddux-green', /dropped\s+by\s+done\s+check\s+5\s+alone/g],
+  ['tddux-green', /the\s+code\s+is\s+open\s+even\s+when\s+check\s+5\s+dropped\s+a\s+higher-priority\s+one/g],
   ['tddux-green', /go\s+to\s+the\s+not-open\s+paragraph\s+of\s+"Doing\s+the\s+step"\s+before\s+any\s+production\s+edit/g],
   ['tddux-green', /make\s+no\s+production\s+edit\s+and\s+write\s+no\s+GREEN\s+line/g],
   ['tddux-green', /hand\s+back\s+to\s+tddux-red,\s+naming\s+the\s+preparatory\s+refactoring\s+by\s+its\s+catalog\s+name/g],
-  ['tddux-green', /Outside\s+it,\s+stop\s+with\s+one\s+sentence\s+naming\s+the\s+preparation\s+and\s+the\s+test/g],
-  ['tddux-green', /Never\s+skip,\s+edit\s+or\s+delete\s+the\s+test\s+to\s+get\s+past\s+it/g],
+  ['tddux-green', /Outside\s+tddux-red's\s+loop,\s+stop\s+with\s+one\s+sentence\s+naming\s+the\s+preparation\s+and\s+the\s+test/g],
+  ['tddux-green', /seam-order\.md`\s+with\s+the\s+Read\s+tool\s+in\s+either\s+case/g],
+  ['tddux-green', /stop,\s+inside\s+the\s+loop\s+as\s+well,\s+naming\s+the\s+level\s+and\s+the\s+test/g],
+  ['tddux-green', /Never\s+skip,\s+edit\s+or\s+delete\s+the\s+test/g],
+  ['tddux-green', /A\s+test\s+is\s+prepared\s+once\s+at\s+most/g],
   ['tddux-green', /already\s+prepared\s+once/g],
   ['tddux-green', /naming\s+the\s+refactoring\s+still\s+needed\s+and\s+the\s+test/g],
-  ['tddux-green', /is\s+still\s+not\s+open\s+after\s+a\s+preparation\s+\(the\s+not-open\s+paragraph\s+says\s+what\s+to\s+name\);/g],
+  ['tddux-green', /When\s+step\s+8's\s+done\s+check\s+5\s+fails\s+on\s+an\s+edit\s+a\s+preparation\s+would\s+make,\s+undo\s+the\s+change/g],
+  ['tddux-green', /is\s+still\s+not\s+open\s+after\s+a\s+preparation/g],
 ];
 
 muirTestEach(notOpenSentences)('%s keeps the not-open sentence %s exactly once', (name, pattern) => {

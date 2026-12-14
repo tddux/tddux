@@ -73,6 +73,9 @@ const doneCheckPhrases = [
   'a new parameter, factory, injection point, collaborator or seam that opens the code to the change',
   'is a structure-only edit even when the change needs it',
   'code the named transformation writes itself is not such an edit',
+  'written in the same module and called directly, never passed in, injected, imported from a new module or put behind a new object',
+  'a collaborator or seam is never exempt',
+  'such as the argument a `constant -> scalar` change returns',
 ];
 
 muirTestEach(doingSkills)('the doing skill %s forbids installing a dependency to get a test run', (skill) => {
@@ -208,7 +211,7 @@ muirTestEach([
   assert.ok(doneChecks.includes(phrase), `${phrase} is missing from the done checks section`);
 });
 
-test('the seam order of preference lives in exactly one shipped file, in order', () => {
+test('a whole copy of the seven-level seam order sits in no shipped file but seam-order.md', () => {
   const order =
     /the real thing[\s\S]*?the framework's injection point[\s\S]*?a parameter or factory with default dependencies[\s\S]*?interception at a protocol boundary[\s\S]*?runner globals[\s\S]*?refactor to a seam[\s\S]*?a module mock/;
   const holders = shippedMarkdown.filter((file) => order.test(folded(file).toLowerCase()));
@@ -230,11 +233,13 @@ test("the worked example's accumulator function stays legal under the No refacto
   assert.deepEqual([example.includes('function ofAcc('), doneChecks.includes('the accumulator function of a tail recursion')], [true, true]);
 });
 
-test('seam-order.md takes the first level the code supports and a module mock last', () => {
+test('seam-order.md takes the first level the codebase supports and says which levels a preparation makes', () => {
   const text = folded('plugins/tddux/references/seam-order.md').toLowerCase();
-  const missing = ['take the first level the code and its test conventions support', 'a module mock only when no earlier level fits'].filter(
-    (phrase) => !text.includes(phrase),
-  );
+  const missing = [
+    'take the first level the code and its test conventions support',
+    'the codebase already uses it for this kind of dependency, in production code or its tests',
+    'only levels 3 and 6 change production code, so a preparatory refactoring makes them',
+  ].filter((phrase) => !text.includes(phrase));
 
   assert.deepEqual(missing, []);
 });
