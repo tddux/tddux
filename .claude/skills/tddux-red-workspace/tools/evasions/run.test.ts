@@ -166,6 +166,14 @@ test('rule 2: an entry with further `edits` has every file mutated while the gat
   );
 });
 
+test('rule 2: two edits to one file are undone last first, so the file is restored byte for byte', (t) => {
+  const root = copyRoot(t);
+  const gate = fakeGate(() => green);
+  const { lines } = drive({ entries: [{ ...caughtX1, edits: [{ file: 'x1.md', find: 'text', repl: 'words' }] }], stayGreen: [], root, runGate: gate.runGate });
+
+  assert.deepEqual([readFileSync(join(root, 'x1.md'), 'utf8'), lines.filter((line) => line.includes('[RESTORE'))], ['x1.md old text\n', []]);
+});
+
 test('rule 1: a further edit whose anchor does not match is a BAD TEST naming its file, and the first edit is undone', (t) => {
   const root = copyRoot(t);
   const gate = fakeGate(() => green);
