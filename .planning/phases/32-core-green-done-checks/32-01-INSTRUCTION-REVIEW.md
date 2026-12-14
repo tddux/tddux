@@ -57,3 +57,37 @@ reviewer. Triage is Claude's; verified against the files at 809bfa29 where marke
 
 One gsd-executor in a worktree applies F1-F20 test-first, runs the red workspace check and the evals test files, and
 returns; the orchestrator merges, reruns the checks and records the result below.
+
+## Fix round result
+
+Applied in the worktree branch `worktree-agent-aeaf071af0c4dbc22`, cycles R1-R21 in 32-01-CYCLE-LOG.md ("Review fix
+round"); F15 and F17-F19 test-after on a green suite.
+
+| Fix | Commit | Note |
+|-----|--------|------|
+| F1 | 99e6962f | Step 4 keeps its transformations.md sentence (the leaf-read `tppOpenStep` pin) and adds the green-done.md Read as a second sentence; step 8 reads no file between the last run and the GREEN line. New pin: the Read sits in step 4 and nowhere else. |
+| F2 | 048e2ea8 | Check 1 wording as written; "filtered or narrowed run" pin replaced by the single-test-run and filter-cut phrase, plus a no-summary pin. |
+| F3 | 048e2ea8 | |
+| F4 | 048e2ea8 | |
+| F5 | 048e2ea8 | Keeps the term "hard-coded result" (tddux-red's goal sentence in 32-02 points to it) and adds "(Fake It): a constant that does not look at the input"; "A branch on the test's literal input is never such a result." |
+| F6 | 048e2ea8 | In fibonacci Step 2 the untaken `return 1` is not the pre-change result (`0`); it is the fall-through return TypeScript requires, which F7 exempts. F6 and F7 together cover the worked example. |
+| F7 | 048e2ea8 | |
+| F8 | 048e2ea8 | |
+| F9 | 8e3a2f14 | |
+| F10 | 8e3a2f14 | The two undo rows become "when a done check fails (step 8);" and "when one fails, stop as that reference says"; the procedure phrase is pinned to green-done.md's done checks only. |
+| F11 | 048e2ea8 | |
+| F12 | 048e2ea8 | |
+| F13 | 088ee3a5 | To end the sentence at "reach you whole." the `head`/`tail`/`grep` ban moved into the "no pipe, no redirect" list. `runOutputRule` now requires the filter ban, watch mode, the whole-output clause and the quieter-reporter rerun (stronger than before). |
+| F14 | 048e2ea8 | Pinned in both files, with "impasse route" absent from both. |
+| F15 | c25240c8 | tddux-green's undo, stop-list, GREEN and loop paragraphs and steps 4 and 8; tddux-refactor's green-undo paragraph. Lines outside the listed spots (description, example lines, older text) left as they are. |
+| F16 | c25240c8 | Pinned in loop-text. |
+| F17 | 148aac31 | The replaced row is "write the GREEN line as soon as the module runs and the done checks pass", which also holds the dropped done-step row's fact. |
+| F18 | 148aac31 | One `fold()`; `folded(path)` and the lower-case done-checks text are built from it; `foldedLower` removed. |
+| F19 | 148aac31 | |
+| F20 | 048e2ea8 | |
+
+Checks in the worktree, each exit 0: red workspace `npm run check` (LOOP-TABLE 55 states; RGR-ROUTING GREEN, 229
+`[PASS]` rows and 0 `[FAIL]` when run alone; EVASIONS 56 CAUGHT, 0 OPEN, 11 CEILING); `node --test` on loop-text,
+shipped-contract, leaf-read-text and check-skills tests (229 tests, 0 fail); `check-skills: OK - 4 skills, 9 example
+lines, 6 grader definitions`; `check-names: OK (3752 files)`; refactor workspace `npm run check` (hygiene wide 201 /
+verbatim 198); provenance and citations 197 files. The full tools/evals `npm run check` is the orchestrator's.
