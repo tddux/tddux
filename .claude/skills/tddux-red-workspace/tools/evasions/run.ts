@@ -3,10 +3,11 @@
 // with the plugin.
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { readFileSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { cpSync, existsSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
 
-import { type CheckedEvasion, countOf, type Evasion, type Mutation, parseEvasions, refusal } from "./shape.ts";
+import { hashTree } from "../plugin-tree.ts";
+import { type CheckedEvasion, countOf, type Edit, type Evasion, type FolderMutation, type Mutation, parseEvasions, refusal } from "./shape.ts";
 
 const gatePath = join(import.meta.dirname, "..", "check-rgr-routing.ts");
 
@@ -48,7 +49,7 @@ export function spawnGate(copyRoot: string): GateRun {
   }
 }
 
-type Applied = { readonly landed: false } | { readonly landed: true; readonly result: GateRun; readonly restored: boolean };
+type Applied = { readonly landed: false; readonly problem: string } | { readonly landed: true; readonly result: GateRun; readonly restored: boolean };
 
 function sha(file: string): string {
   return createHash("sha256").update(readFileSync(file)).digest("hex");
@@ -62,7 +63,7 @@ function applyMutation(copyRoot: string, entry: Mutation, runGate: () => GateRun
 
   // RULE 1 -- a non-applying anchor is a BAD TEST, never a pass.
   if (mutated === original) {
-    return { landed: false };
+    return { landed: false, problem: `anchor did not match ${entry.file}` };
   }
 
   let result: GateRun;
@@ -76,6 +77,55 @@ function applyMutation(copyRoot: string, entry: Mutation, runGate: () => GateRun
   }
 
   return { landed: true, result, restored: sha(target) === before };
+}
+
+interface FolderOp {
+  readonly apply: (source: string, target: string) => void;
+  readonly undo: (source: string, target: string) => void;
+}
+
+// Each folder operation, from a source skill folder to its sibling target, and the move that takes it back.
+const folderOps: Readonly<Record<FolderMutation["op"], FolderOp>> = {
+  "copy-skill": {
+    apply: (source, target) => cpSync(source, target, { recursive: true }),
+    undo: (_source, target) => rmSync(target, { recursive: true }),
+  },
+  "rename-skill": {
+    apply: (source, target) => renameSync(source, target),
+    undo: (source, target) => renameSync(target, source),
+  },
+};
+
+function applyFolder(copyRoot: string, entry: FolderMutation, runGate: () => GateRun): Applied {
+  const source = join(copyRoot, ...entry.file.split("/"));
+  const target = join(dirname(source), entry.to);
+
+  // RULE 1 -- the source folder must exist and the target must not, or nothing lands; undoing an operation onto an
+  // existing target would delete or overwrite it.
+  if (statSync(source, { throwIfNoEntry: false })?.isDirectory() !== true || existsSync(target)) {
+    return { landed: false, problem: `folder ${entry.file} is missing or its sibling ${entry.to} exists` };
+  }
+
+  const skills = dirname(source);
+  const before = hashTree(skills);
+  const { apply, undo } = folderOps[entry.op];
+  let result: GateRun;
+
+  try {
+    apply(source, target);
+    result = runGate();
+  } finally {
+    undo(source, target);
+  }
+
+  // RULE 2 -- the skills tree hashes path by path as it did before the operation.
+  const after = hashTree(skills);
+
+  return { landed: true, result, restored: after.size === before.size && [...before].every(([rel, hash]) => after.get(rel) === hash) };
+}
+
+function applyEdit(copyRoot: string, entry: Edit, runGate: () => GateRun): Applied {
+  return "op" in entry ? applyFolder(copyRoot, entry, runGate) : applyMutation(copyRoot, entry, runGate);
 }
 
 function failLinesOf(out: string): string[] {
@@ -140,10 +190,10 @@ function judgeStayGreen(ev: Mutation, result: GateRun): Outcome {
   return failOutcome([`  [FALSE + ] ${ev.id} -- gate exit ${result.code}; ${ev.what}`, ...failLinesOf(result.out).map((line) => `             ${line.trim()}`)]);
 }
 
-function visitOutcomes<TEntry extends Mutation>(applied: Applied, entry: TEntry, label: string, judge: (entry: TEntry, result: GateRun) => Outcome): readonly Outcome[] {
+function visitOutcomes<TEntry extends Edit>(applied: Applied, entry: TEntry, label: string, judge: (entry: TEntry, result: GateRun) => Outcome): readonly Outcome[] {
   // RULE 1 -- a non-applying anchor is a BAD TEST, never a pass.
   if (!applied.landed) {
-    return [failOutcome([`  [BAD TEST] ${label} -- anchor did not match ${entry.file}; this entry proves NOTHING until its anchor is repaired`])];
+    return [failOutcome([`  [BAD TEST] ${label} -- ${applied.problem}; this entry proves NOTHING until its anchor is repaired`])];
   }
 
   const restore = applied.restored ? [] : [failOutcome([`  [RESTORE ] ${entry.id} -- FILE NOT RESTORED, investigate immediately`])];
@@ -196,8 +246,8 @@ export function runEvasions(options: RunOptions): RunOutcome {
   print("  baseline gate: exit 0 (verified before any mutation)\n");
 
   // Each visit prints its lines as soon as it is judged, so a long run shows progress.
-  const visit = <TEntry extends Mutation>(entry: TEntry, label: string, judge: (entry: TEntry, result: GateRun) => Outcome): readonly Outcome[] => {
-    const outcomes = visitOutcomes(applyMutation(copyRoot, entry, runGate), entry, label, judge);
+  const visit = <TEntry extends Edit>(entry: TEntry, label: string, judge: (entry: TEntry, result: GateRun) => Outcome): readonly Outcome[] => {
+    const outcomes = visitOutcomes(applyEdit(copyRoot, entry, runGate), entry, label, judge);
 
     outcomes.forEach((outcome) => outcome.lines.forEach((line) => print(line)));
 

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { copyFileSync, cpSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
+import { copyFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { test } from 'node:test';
@@ -16,20 +16,21 @@ import { corpus } from './evasions/targets.ts';
 const repoRoot = resolve(import.meta.dirname, '..', '..', '..', '..');
 const suite = join(import.meta.dirname, 'check-rgr-routing.evasions.ts');
 
-interface Expected {
+interface Listed {
   readonly id: string;
   readonly tracker: string;
   readonly verdict: 'caught' | 'ceiling';
   readonly label: string;
-  readonly removed: number;
-  readonly added: number;
   readonly what: string;
   readonly claim: string;
 }
 
+type Expected = (Listed & { readonly removed: number; readonly added: number }) | (Listed & { readonly op: 'copy-skill' | 'rename-skill'; readonly to: string });
+
 // Each entry as the suite prints it and as it edits its file, written out here rather than read from the tables, so a
 // change to any field of either table fails a leg below. `label` is a caught entry's expected FAIL label or a ceiling
-// entry's reason; `removed` and `added` count the characters the entry's edit takes out of its file and puts in.
+// entry's reason; `removed` and `added` count the characters a text entry's edit takes out of its file and puts in, and
+// `op` and `to` are a folder entry's operation and target.
 const expected: readonly Expected[] = [
   {
     id: 'E1',
@@ -571,11 +572,21 @@ const expected: readonly Expected[] = [
     what: "a catch-all seam sentence that holds a class token and names that class's owner",
     claim: '[cls-05] ask-class coverage -- OWNER MATCH ceiling',
   },
+  {
+    id: 'DIR1',
+    tracker: 'closed',
+    verdict: 'caught',
+    label: 'skill list -- skillNames',
+    op: 'copy-skill',
+    to: 'tddux-blue',
+    what: 'add a skill folder that no routing skill list names',
+    claim: '[cls-01] skill list -- the routing skill list names every step-skill folder',
+  },
 ];
 
 const header = [
   'rgr-routing EVASION suite -- each recorded evasion applied against the real gate',
-  '  entries: 53 (43 caught, 0 OPEN work, 10 unclosable ceilings)',
+  '  entries: 54 (44 caught, 0 OPEN work, 10 unclosable ceilings)',
   '',
   '  baseline gate: exit 0 (verified before any mutation)\n',
 ];
@@ -598,15 +609,22 @@ test('the shipped table has no shape problem and no repeated id', () => {
   assert.deepEqual([parseEvasions(evasions).problems, ids.filter((id, index) => ids.indexOf(id) !== index)], [[], []]);
 });
 
-test('each entry takes out of its tracked file, and puts in, the characters it was written for', () => {
+// A folder entry's source holds a SKILL.md in the tracked tree and its target is absent there.
+test('each entry takes out of its tracked file, and puts in, the characters it was written for, or copies or renames the folder it was written for', () => {
   assert.deepEqual(
     evasions.map((entry) => {
-      const original = readFileSync(join(repoRoot, ...entry.file.split('/')), 'utf8');
+      const source = join(repoRoot, ...entry.file.split('/'));
+
+      if ('op' in entry) {
+        return [entry.id, entry.op, entry.to, existsSync(join(source, 'SKILL.md')), existsSync(join(dirname(source), entry.to))];
+      }
+
+      const original = readFileSync(source, 'utf8');
       const removed = original.length - original.replace(entry.find, '').length;
 
       return [entry.id, removed, original.replace(entry.find, entry.repl).length - original.length + removed];
     }),
-    expected.map((entry) => [entry.id, entry.removed, entry.added]),
+    expected.map((entry) => ('op' in entry ? [entry.id, entry.op, entry.to, true, false] : [entry.id, entry.removed, entry.added])),
   );
 });
 
@@ -623,7 +641,7 @@ test('--list prints each entry with its id, open record, verdict and what, and r
       [
         'rgr-routing evasion suite -- recorded reproductions\n',
         ...expected.map((entry) => `  ${entry.id.padEnd(5)} ${entry.tracker.padEnd(9)} ${entry.verdict.padEnd(10)}  ${entry.what}`),
-        '\n53 entries -- 43 caught, 0 open, 10 ceiling.\n',
+        '\n54 entries -- 44 caught, 0 open, 10 ceiling.\n',
       ].join('\n'),
       1,
       refusedLine,
@@ -667,7 +685,7 @@ test('a gate that never fails turns each caught entry into an EVADED report nami
   assert.deepEqual(
     [outcome, lines, errors],
     [
-      { exitCode: 1, failures: 43, tally: '0 CAUGHT, 0 OPEN, 10 unclosable CEILING' },
+      { exitCode: 1, failures: 44, tally: '0 CAUGHT, 0 OPEN, 10 unclosable CEILING' },
       [
         ...header,
         ...expected.flatMap((entry) =>
@@ -682,7 +700,7 @@ test('a gate that never fails turns each caught entry into an EVADED report nami
         '',
         '  final gate after all restores: exit 0',
         '',
-        'SUMMARY: EVASIONS RED -- 43 problem(s); 0 CAUGHT, 0 OPEN, 10 unclosable CEILING',
+        'SUMMARY: EVASIONS RED -- 44 problem(s); 0 CAUGHT, 0 OPEN, 10 unclosable CEILING',
       ],
       [],
     ],
@@ -707,7 +725,7 @@ test('the real suite prints each entry verdict line against the real gate, ends 
         '',
         '  final gate after all restores: exit 0',
         '',
-        'SUMMARY: EVASIONS GREEN -- 43 CAUGHT, 0 OPEN, 10 unclosable CEILING, 0 unexplained\n',
+        'SUMMARY: EVASIONS GREEN -- 44 CAUGHT, 0 OPEN, 10 unclosable CEILING, 0 unexplained\n',
       ].join('\n'),
       '',
       [],

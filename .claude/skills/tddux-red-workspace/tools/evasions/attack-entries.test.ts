@@ -3,19 +3,19 @@ import { test } from 'node:test';
 
 import { attackEvasions } from './attack-entries.ts';
 import { parseEvasions } from './shape.ts';
-import { beck, corpus, red, refactor, tpp } from './targets.ts';
+import { beck, coachFolder, corpus, red, refactor, refactorFolder, tpp } from './targets.ts';
 
-test('the attack entries, in order, each well formed and editing a target file', () => {
+test('the attack entries, in order, each well formed and editing a target file or folder', () => {
   assert.deepEqual(
     [
       attackEvasions.map((e) => e.id),
       parseEvasions(attackEvasions).problems,
-      attackEvasions.filter((e) => ![red, tpp, refactor, beck, corpus].includes(e.file)).map((e) => e.id),
+      attackEvasions.filter((e) => ![red, tpp, refactor, beck, corpus, coachFolder, refactorFolder].includes(e.file)).map((e) => e.id),
     ],
     [
       [
         'F1', 'F2', 'F3', 'F4', 'F4c', 'F4b', 'F5', 'F5b', 'F5c', 'F6', 'F7', 'M16', 'M16b', 'M16c', 'M16d', 'E5', 'M2b', 'M12', 'M8b',
-        'M8c', 'M10', 'M10b', 'M11', 'M11b', 'M11c', 'M11d', 'M9', 'PIN1', 'PIN2', 'PIN3', 'PIN4', 'CLS5', 'CLS6', 'CLS6b',
+        'M8c', 'M10', 'M10b', 'M11', 'M11b', 'M11c', 'M11d', 'M9', 'PIN1', 'PIN2', 'PIN3', 'PIN4', 'CLS5', 'CLS6', 'CLS6b', 'DIR1',
       ],
       [],
       [],
@@ -26,8 +26,8 @@ test('the attack entries, in order, each well formed and editing a target file',
 function findOf(id: string): string | RegExp {
   const entry = attackEvasions.find((e) => e.id === id);
 
-  if (entry === undefined) {
-    throw new Error(`no attack entry ${id}`);
+  if (entry === undefined || 'op' in entry) {
+    throw new Error(`no text attack entry ${id}`);
   }
 
   return entry.find;

@@ -1,7 +1,8 @@
 // The evasion entry shape and the checks that run before any gate does. The rules the comments number are the nine
 // hard rules in check-rgr-routing.evasions.ts. Repository-only; nothing here ships with the plugin.
 //
-// `find` may be a string (literal, safest) or a RegExp. `verdict` is what the gate must produce on the
+// A text entry carries `find` and `repl`; `find` may be a string (literal, safest) or a RegExp. A folder entry carries
+// `op` and `to` instead and copies or renames one skill folder. `verdict` is what the gate must produce on the
 // entry: "caught", "open" or "ceiling" (rules 6-8). A caught entry carries `expect`, the substring
 // that must appear in a FAIL line. An open or ceiling entry carries `ceiling`, the reason the gate
 // cannot catch it.
@@ -9,41 +10,49 @@ import { isRecord } from "../lib/guards.ts";
 
 export const verdicts = ["caught", "open", "ceiling"] as const;
 
-export interface Mutation {
+interface Target {
   readonly id: string;
   readonly what: string;
   readonly file: string;
+}
+
+// A text edit: `find` replaced by `repl` in the file `file` names.
+export interface Mutation extends Target {
   readonly find: string | RegExp;
   readonly repl: string;
 }
 
-interface EvasionRecord extends Mutation {
-  // The tracker record the entry came from ("closed", "untracked" or a tracker id); the verdict is its status.
-  readonly tracker: string;
-  readonly claim: string;
+// A folder edit: the skill folder `file` names is copied or renamed to its sibling `to`.
+export interface FolderMutation extends Target {
+  readonly op: "copy-skill" | "rename-skill";
+  readonly to: string;
 }
+
+export type Edit = Mutation | FolderMutation;
+
+// The tracker record the entry came from ("closed", "untracked" or a tracker id); the verdict is its status.
+type EvasionRecord = Edit & { readonly tracker: string; readonly claim: string };
 
 // The verdict fields are loose on purpose: an edited copy runs without a type check, so parseEvasions is what
 // rejects a bad entry at run time.
-export interface Evasion extends EvasionRecord {
+export type Evasion = EvasionRecord & {
   readonly verdict: string;
   readonly expect?: string;
   readonly ceiling?: string;
-}
+};
 
-export type CheckedEvasion =
-  | (EvasionRecord & { readonly verdict: "caught"; readonly expect: string })
-  | (EvasionRecord & { readonly verdict: "ceiling" | "open"; readonly ceiling: string });
+export type CheckedEvasion = EvasionRecord &
+  ({ readonly verdict: "caught"; readonly expect: string } | { readonly verdict: "ceiling" | "open"; readonly ceiling: string });
 
 export interface ParsedEvasions {
   readonly checked: readonly CheckedEvasion[];
   readonly problems: readonly string[];
 }
 
-type TextFields = Omit<EvasionRecord, "find">;
+type TextFields = Target & { readonly tracker: string; readonly claim: string };
 
 // The entry's text fields when each is a string, or the name of the first that is not.
-function textFields({ id, what, file, repl, tracker, claim }: Readonly<Record<string, unknown>>): TextFields | keyof TextFields {
+function textFields({ id, what, file, tracker, claim }: Readonly<Record<string, unknown>>): TextFields | keyof TextFields {
   if (typeof id !== "string") {
     return "id";
   }
@@ -56,10 +65,6 @@ function textFields({ id, what, file, repl, tracker, claim }: Readonly<Record<st
     return "file";
   }
 
-  if (typeof repl !== "string") {
-    return "repl";
-  }
-
   if (typeof tracker !== "string") {
     return "tracker";
   }
@@ -68,13 +73,50 @@ function textFields({ id, what, file, repl, tracker, claim }: Readonly<Record<st
     return "claim";
   }
 
-  return { id, what, file, repl, tracker, claim };
+  return { id, what, file, tracker, claim };
+}
+
+// The patterns refuse parent segments, absolute paths, backslashes and nested folders by construction.
+const skillFolder = /^plugins\/tddux\/skills\/[a-z][a-z0-9-]*$/;
+const folderName = /^[a-z][a-z0-9-]*$/;
+
+type EditFields = Omit<Mutation, keyof Target> | Omit<FolderMutation, keyof Target>;
+
+// The edit an entry makes, or the problem that rejects it.
+function editOf(fields: Readonly<Record<string, unknown>>, { id: name, file }: Target): EditFields | string {
+  const { find, repl, op, to } = fields;
+
+  if ("op" in fields) {
+    if (op !== "copy-skill" && op !== "rename-skill") {
+      return `${name} -- \`op\` ${String(JSON.stringify(op))} is not one of copy-skill, rename-skill`;
+    }
+
+    if (!skillFolder.test(file)) {
+      return `${name} -- \`file\` ${JSON.stringify(file)} is not one folder directly under plugins/tddux/skills`;
+    }
+
+    if (typeof to !== "string" || !folderName.test(to) || file.endsWith(`/${to}`)) {
+      return `${name} -- \`to\` ${String(JSON.stringify(to))} is not a bare folder name other than the source folder's`;
+    }
+
+    return { op, to };
+  }
+
+  if (typeof repl !== "string") {
+    return `${name} -- \`repl\` is not a string`;
+  }
+
+  if (typeof find !== "string" && !(find instanceof RegExp)) {
+    return `${name} -- \`find\` is neither a string nor a RegExp`;
+  }
+
+  return { find, repl };
 }
 
 // One entry in its checked form, or the problem that rejects it.
 function parseEntry(entry: unknown): CheckedEvasion | string {
   const fields: Readonly<Record<string, unknown>> = isRecord(entry) ? entry : {};
-  const { find, verdict, expect, ceiling } = fields;
+  const { verdict, expect, ceiling } = fields;
   const name = String(fields["id"]);
 
   if (verdict !== "caught" && verdict !== "open" && verdict !== "ceiling") {
@@ -87,11 +129,13 @@ function parseEntry(entry: unknown): CheckedEvasion | string {
     return `${name} -- \`${texts}\` is not a string`;
   }
 
-  if (typeof find !== "string" && !(find instanceof RegExp)) {
-    return `${name} -- \`find\` is neither a string nor a RegExp`;
+  const edit = editOf(fields, texts);
+
+  if (typeof edit === "string") {
+    return edit;
   }
 
-  const record = { ...texts, find };
+  const record = { ...texts, ...edit };
 
   if (verdict === "caught") {
     if (typeof expect !== "string") {

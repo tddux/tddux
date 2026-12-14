@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 
+import { hashTree } from '../plugin-tree.ts';
 import { type GateRun, gateRunOf, runEvasions } from './run.ts';
 import type { Evasion, Mutation } from './shape.ts';
 
@@ -362,6 +363,131 @@ test('a gate that is red after all restores fails as ERROR', (t) => {
 
     assert.deepEqual([lines.slice(4, -4), gate.calls()], [visited, 3]);
   });
+});
+
+const skills = join('plugins', 'tddux', 'skills');
+const folderEntry: Evasion = { ...base, id: 'D1', file: 'plugins/tddux/skills/src', op: 'copy-skill', to: 'dst', verdict: 'ceiling', ceiling: 'reason d' };
+
+// A copy root holding two skill folders, src with a SKILL.md and a nested file, and other.
+function skillsRoot(t: { after: (fn: () => void) => void }): string {
+  const root = copyRoot(t);
+
+  mkdirSync(join(root, skills, 'src', 'references'), { recursive: true });
+  mkdirSync(join(root, skills, 'other'), { recursive: true });
+  writeFileSync(join(root, skills, 'src', 'SKILL.md'), 'src skill\n');
+  writeFileSync(join(root, skills, 'src', 'references', 'leaf.md'), 'leaf\n');
+  writeFileSync(join(root, skills, 'other', 'SKILL.md'), 'other skill\n');
+
+  return root;
+}
+
+test('a copied skill folder is present while the gate runs and gone after, with the tree restored', (t) => {
+  const root = skillsRoot(t);
+  const before = hashTree(join(root, skills));
+  const seen: string[] = [];
+  const gate = fakeGate(() => {
+    seen.push(readdirSync(join(root, skills)).sort().join(','));
+
+    return green;
+  });
+  const { outcome } = drive({ entries: [folderEntry], stayGreen: [], root, runGate: gate.runGate });
+
+  assert.deepEqual(
+    [outcome.exitCode, seen, readFileSync(join(root, skills, 'src', 'SKILL.md'), 'utf8'), hashTree(join(root, skills))],
+    [0, ['other,src', 'dst,other,src', 'other,src'], 'src skill\n', before],
+  );
+});
+
+(
+  [
+    ['returns', () => green],
+    [
+      'throws',
+      () => {
+        throw new Error('gate crashed');
+      },
+    ],
+  ] satisfies readonly [string, () => GateRun][]
+).forEach(([name, onEntry]) => {
+  test(`a renamed skill folder is restored to its name after the gate ${name}`, (t) => {
+    const root = skillsRoot(t);
+    const before = hashTree(join(root, skills));
+    const seen: string[] = [];
+    const gate = fakeGate((call) => {
+      seen.push(readdirSync(join(root, skills)).sort().join(','));
+
+      return call === 1 ? onEntry() : green;
+    });
+
+    try {
+      drive({ entries: [{ ...folderEntry, op: 'rename-skill' }], stayGreen: [], root, runGate: gate.runGate });
+    } catch {
+      // A throwing gate ends the run; the folder must be back all the same.
+    }
+
+    assert.deepEqual([seen.slice(0, 2), hashTree(join(root, skills))], [['other,src', 'dst,other'], before]);
+  });
+});
+
+test('rule 1: a folder entry whose source is missing does not land and is a BAD TEST', (t) => {
+  const root = skillsRoot(t);
+  const gate = fakeGate(() => green);
+  const { outcome, lines } = drive({ entries: [{ ...folderEntry, file: 'plugins/tddux/skills/gone' }], stayGreen: [], root, runGate: gate.runGate });
+
+  assert.deepEqual(
+    [outcome.failures, lines[4], gate.calls(), readdirSync(join(root, skills)).sort()],
+    [
+      1,
+      '  [BAD TEST] D1 (closed) -- folder plugins/tddux/skills/gone is missing or its sibling dst exists; this entry proves NOTHING until its anchor is repaired',
+      2,
+      ['other', 'src'],
+    ],
+  );
+});
+
+test('rule 1: a folder entry whose target exists does not land and leaves the target as it was', (t) => {
+  const root = skillsRoot(t);
+  const before = hashTree(join(root, skills));
+  const gate = fakeGate(() => green);
+  const { outcome, lines } = drive({ entries: [{ ...folderEntry, to: 'other' }], stayGreen: [], root, runGate: gate.runGate });
+
+  assert.deepEqual(
+    [outcome.failures, lines[4], gate.calls(), hashTree(join(root, skills))],
+    [
+      1,
+      '  [BAD TEST] D1 (closed) -- folder plugins/tddux/skills/src is missing or its sibling other exists; this entry proves NOTHING until its anchor is repaired',
+      2,
+      before,
+    ],
+  );
+});
+
+test('rule 2: a folder entry whose skills tree does not hash as before after the undo is a RESTORE failure', (t) => {
+  const root = skillsRoot(t);
+  const gate = fakeGate((call) => {
+    if (call === 1) {
+      writeFileSync(join(root, skills, 'dst', 'stray.md'), 'stray\n');
+    }
+
+    return green;
+  });
+  const { outcome, lines } = drive({ entries: [{ ...folderEntry, op: 'rename-skill' }], stayGreen: [], root, runGate: gate.runGate });
+
+  assert.deepEqual([outcome.failures, lines.filter((line) => line.includes('[RESTORE ]'))], [1, ['  [RESTORE ] D1 -- FILE NOT RESTORED, investigate immediately']]);
+});
+
+test('rule 2: a folder entry whose undo brings back a changed file is a RESTORE failure', (t) => {
+  const root = skillsRoot(t);
+  const gate = fakeGate((call) => {
+    if (call === 1) {
+      writeFileSync(join(root, skills, 'dst', 'SKILL.md'), 'changed\n');
+    }
+
+    return green;
+  });
+  const { outcome, lines } = drive({ entries: [{ ...folderEntry, op: 'rename-skill' }], stayGreen: [], root, runGate: gate.runGate });
+
+  assert.deepEqual([outcome.failures, lines.filter((line) => line.includes('[RESTORE ]'))], [1, ['  [RESTORE ] D1 -- FILE NOT RESTORED, investigate immediately']]);
 });
 
 test('a gate that exits non-zero reports its status and its stdout followed by its stderr', () => {

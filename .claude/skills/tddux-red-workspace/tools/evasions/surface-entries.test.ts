@@ -19,8 +19,8 @@ test('the surface entries, in order, each well formed and editing a skill or the
 function findOf(id: string): string | RegExp {
   const entry = surfaceEvasions.find((e) => e.id === id);
 
-  if (entry === undefined) {
-    throw new Error(`no surface entry ${id}`);
+  if (entry === undefined || 'op' in entry) {
+    throw new Error(`no text surface entry ${id}`);
   }
 
   return entry.find;

@@ -1,7 +1,8 @@
-// The evasion entries on mode gates, descriptions, intros, later steps, the corpus and the pins clause.
+// The evasion entries on mode gates, descriptions, intros, later steps, the corpus, the pins clause and the skill
+// folders.
 // Repository-only; nothing here ships with the plugin.
 import type { Evasion } from "./shape.ts";
-import { beck, corpus, red, refactor, tpp } from "./targets.ts";
+import { beck, coachFolder, corpus, red, refactor, tpp } from "./targets.ts";
 
 export const attackEvasions: readonly Evasion[] = [
   // -- caught or ceiling: mode gates, descriptions, intros, later steps and the corpus -------------
@@ -456,5 +457,18 @@ export const attackEvasions: readonly Evasion[] = [
       "A sentence is covered by a class whose tokens it holds and whose seam owner it names; the rule " +
       "does not judge how much more than that class the sentence claims, so a catch-all naming the " +
       "token's owner passes.",
+  },
+
+  // -- closed: the skill-list row, by folder operations on the copied skills folder.
+  {
+    id: "DIR1",
+    tracker: "closed",
+    what: "add a skill folder that no routing skill list names",
+    claim: "[cls-01] skill list -- the routing skill list names every step-skill folder",
+    file: coachFolder,
+    op: "copy-skill",
+    to: "tddux-blue",
+    verdict: "caught",
+    expect: "skill list -- skillNames",
   },
 ];

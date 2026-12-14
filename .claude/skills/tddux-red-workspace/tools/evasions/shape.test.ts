@@ -57,6 +57,70 @@ shapeCases.forEach(([name, entry, problem]) => {
   });
 });
 
+const folder = { id: 'D1', tracker: 'closed', what: 'probe what', claim: 'probe claim', file: 'plugins/tddux/skills/tddux-coach', op: 'copy-skill', to: 'tddux-blue' };
+
+test('a folder entry copies or renames one skill folder', () => {
+  assert.deepEqual(
+    parseEvasions([
+      { ...folder, verdict: 'caught', expect: 'label' },
+      { ...folder, id: 'D2', op: 'rename-skill', verdict: 'ceiling', ceiling: 'reason' },
+    ]),
+    {
+      checked: [
+        { ...folder, verdict: 'caught', expect: 'label' },
+        { ...folder, id: 'D2', op: 'rename-skill', verdict: 'ceiling', ceiling: 'reason' },
+      ],
+      problems: [],
+    },
+  );
+});
+
+test('a folder entry outside the skills folder is refused', () => {
+  assert.deepEqual(
+    parseEvasions(['plugins/tddux/references', 'plugins/tddux/skills/../x', 'plugins/tddux/skills/a/b'].map((file) => ({ ...folder, file, verdict: 'caught', expect: 'label' })))
+      .problems,
+    [
+      'D1 -- `file` "plugins/tddux/references" is not one folder directly under plugins/tddux/skills',
+      'D1 -- `file` "plugins/tddux/skills/../x" is not one folder directly under plugins/tddux/skills',
+      'D1 -- `file` "plugins/tddux/skills/a/b" is not one folder directly under plugins/tddux/skills',
+    ],
+  );
+});
+
+test('a folder entry whose path does not start at plugins/tddux/skills, or uses backslashes, is refused', () => {
+  assert.deepEqual(
+    parseEvasions(['D:/repo/plugins/tddux/skills/a', 'plugins\\tddux\\skills\\a'].map((file) => ({ ...folder, file, verdict: 'caught', expect: 'label' }))).problems,
+    [
+      'D1 -- `file` "D:/repo/plugins/tddux/skills/a" is not one folder directly under plugins/tddux/skills',
+      'D1 -- `file` "plugins\\\\tddux\\\\skills\\\\a" is not one folder directly under plugins/tddux/skills',
+    ],
+  );
+});
+
+test('a folder entry whose target is not a bare folder name is refused', () => {
+  assert.deepEqual(
+    parseEvasions(['../x', 'a/b', 'A', 'tddux-coach'].map((to) => ({ ...folder, to, verdict: 'caught', expect: 'label' }))).problems,
+    [
+      'D1 -- `to` "../x" is not a bare folder name other than the source folder\'s',
+      'D1 -- `to` "a/b" is not a bare folder name other than the source folder\'s',
+      'D1 -- `to` "A" is not a bare folder name other than the source folder\'s',
+      'D1 -- `to` "tddux-coach" is not a bare folder name other than the source folder\'s',
+    ],
+  );
+});
+
+test('a folder entry with an unknown operation is refused', () => {
+  assert.deepEqual(parseEvasions([{ ...folder, op: 'delete-skill', verdict: 'caught', expect: 'label' }]).problems, [
+    'D1 -- `op` "delete-skill" is not one of copy-skill, rename-skill',
+  ]);
+});
+
+test('a folder entry with no target is refused', () => {
+  assert.deepEqual(parseEvasions([{ ...folder, to: undefined, verdict: 'caught', expect: 'label' }]).problems, [
+    'D1 -- `to` undefined is not a bare folder name other than the source folder\'s',
+  ]);
+});
+
 test('refusal is empty for a well-formed table with no --only or an --only naming an entry or a stay-green entry', () => {
   const entries: Evasion[] = [{ ...base, verdict: 'caught', expect: 'label' }];
   const stay = [{ id: 'S1', what: 'w', file: 'f.md', find: 'a', repl: 'b' }];
