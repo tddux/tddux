@@ -265,7 +265,7 @@ Plans:
 
   1. A checked state table of red, green and refactor has no endless path, and each test gets at most one preparation and one expectation hand-back.
   2. Every green ends with `GREEN: <move> -- <test> passes; <n> tests green`, where the move is a green kind's name or, for a green that makes the code handle more cases, the transformation's name with no rank number; a deviation from the preferred transformation names the skipped one and the reason in plain words; the form is defined once, in a shared plugin reference.
-  3. `tddux-green`'s TPP procedure has a rewind exit: when an earlier test was passed with a low-priority transformation and the code heads to a poor result, it rewinds to that test and passes it again with a higher-priority transformation.
+  3. ~~`tddux-green`'s TPP procedure has a rewind exit~~ Dropped 2026-12-14 (Lars, "1-2: OK"): GRN-05 was built in 31.1-03 and removed again (917b9391); see REQUIREMENTS.md.
   4. The graders of the renamed TPP doing suites read the new GREEN line form and reject the numbered one, and their fixtures pass. The apply suites move to Phase 36 (31.1 D-19; Lars, 2026-12-14, "1-3: OK").
 
 **Plans**: 3 plans
@@ -276,7 +276,7 @@ Plans:
 - [x] 31.1-02-PLAN.md -- Tracer: the GREEN line without rank numbers, defined once in plugins/tddux/references/green-done.md; the three step skills point to it; the green doing graders and their fixture reject the numbered form (GRN-04); orchestrator's D-17 review
 
 **Wave 2** *(blocked on Wave 1 completion)*
-- [ ] 31.1-03-PLAN.md -- Tracer: the rewind exit in tddux-green and tddux-red's loop, the raised hand-back floor, the rewind pins, check-skills' no-git rule for rewind words, README and CHANGELOG (GRN-05); orchestrator's D-17 review
+- [x] 31.1-03-PLAN.md -- (built, then removed by Lars's 2026-12-14 ruling, 917b9391) Tracer: the rewind exit in tddux-green and tddux-red's loop, the raised hand-back floor, the rewind pins, check-skills' no-git rule for rewind words, README and CHANGELOG (GRN-05); orchestrator's D-17 review
 
 ### Phase 32: Core green-done checks
 

@@ -20,7 +20,9 @@ step skills keep the runner's summary and first failure line whole.
   edits expected values when a request changes asserted behaviour, naming no request sentence and never stopping.
 - `tddux-red`, `tddux-green` and `tddux-refactor` each say "one plain command, no pipe ... the runner's own summary
   reaches you whole"; none names the first failure line.
-- The loop state table (`.claude/skills/tddux-red-workspace/tools/loop-table/`) has no expectation hand-back edge.
+- The loop state table (`.claude/skills/tddux-red-workspace/tools/loop-table/`) already models the expectation
+  hand-back (31.1-01: `green -> expectation-hand-back` with the `expectation` once flag, then `red` or `stopped`), as
+  the contract the skills' text must follow; no skill text takes that route yet.
 
 ## Requirements
 
@@ -64,11 +66,11 @@ step skills keep the runner's summary and first failure line whole.
    - Current: undone as a failed candidate; red step 5 edits without a named sentence.
    - Target: as stated, with a one-way "expectation handed back once" flag.
    - Acceptance: pins in both skills; the routing gate sees the hand-back edge and stays GREEN; evasions 0 OPEN.
-8. **Loop table**: the state table models the expectation hand-back with its once-flag.
-   - Current: no such edge.
-   - Target: the exhaustive check stays GREEN (no cycle, no dead end, every edge used), with a seeded self-test for
-     the new route.
-   - Acceptance: red workspace `npm run check` GREEN.
+8. **Loop table**: the skills' expectation hand-back matches the route the state table already models.
+   - Current: the table has the route and its once flag (31.1-01); no skill text takes it.
+   - Target: the hand-back text in `tddux-green` and `tddux-red` follows the table's edges (once per test, then red or
+     stopped); the table changes only if the text needs an edge it lacks, and the exhaustive check stays GREEN.
+   - Acceptance: red workspace `npm run check` GREEN, including LOOP-TABLE.
 9. **Whole run output (DONE-03)**: red, green and refactor each say that a test run keeps the runner's summary lines
    and first failure line whole in the tool result: no `head`, `tail`, `grep` or other filter, pipe or redirect.
    - Current: "summary ... whole" only.
@@ -80,7 +82,7 @@ step skills keep the runner's summary and first failure line whole.
 **In scope:**
 - The done-check section of `green-done.md` and the done step in `tddux-green`.
 - The expectation hand-back in `tddux-green` and the named-sentence rule in `tddux-red`.
-- The loop-table edge and its self-test; routing-gate data for the new hand-back.
+- Matching the hand-back text to the loop table's existing route; routing-gate data for the new hand-back.
 - The run-output wording in the three step skills; pins for every requirement; README/CHANGELOG lines.
 
 **Out of scope:**
@@ -88,7 +90,7 @@ step skills keep the runner's summary and first failure line whole.
 - Green kinds and their report slot -- Phase 34.
 - The preparatory refactoring route -- Phase 33.
 - New eval graders and metered runs for weakened tests, false counts and memorized fakes -- Phase 36.
-- The rewind exit -- Phase 31.1, waiting on Lars's GRN-05 ruling.
+- The rewind exit -- dropped (Lars, 2026-12-14, GRN-05); no rewind text or loop-table route to build on.
 
 ## Constraints
 
@@ -110,7 +112,7 @@ step skills keep the runner's summary and first failure line whole.
 - [ ] Unasked behaviour and a structure-only edit each stop the step.
 - [ ] The expectation hand-back names both tests, happens once per test, and red edits only with a quoted request
       sentence, otherwise stops.
-- [ ] Loop table GREEN with the new route and its self-test; gate 0 FAIL; evasions 0 OPEN.
+- [ ] Loop table GREEN and the hand-back text follows its expectation route; gate 0 FAIL; evasions 0 OPEN.
 - [ ] All three step skills name the summary lines and the first failure line as kept whole; one test pins it.
 
 ## Edge Coverage

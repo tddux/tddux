@@ -83,6 +83,9 @@ user-invocable: false on tddux-tpp and making the release 0.2.0 would be accepta
 - [ ] **GRN-05**: `tddux-green`'s TPP procedure gains a rewind exit: when an earlier test was passed with a low-priority
   transformation and the code now heads to a poor result, it rewinds to that test and passes it again with a
   higher-priority transformation, same test (Martin, Transformation Priority and Sorting; Lars 2026-12-13 "1-3: OK")
+  **Dropped 2026-12-14** (Lars, "1-2: OK" on removing it): built in 31.1-03 (3b7eee7c), then removed (917b9391)
+  after the D-17 review and the oracle found that going back pays only where the priority order was skipped, which
+  `tddux-green` never does. Not shipped.
 
 ### Green-done checks (DONE)
 
@@ -177,7 +180,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | GRN-02 | Phase 31 | Complete |
 | GRN-03 | Phase 31.1 | Pending |
 | GRN-04 | Phase 31.1 | Pending |
-| GRN-05 | Phase 31.1 | Pending |
+| GRN-05 | Phase 31.1 | Dropped (Lars 2026-12-14) |
 | DONE-01 | Phase 32 | Pending |
 | DONE-02 | Phase 32 | Pending |
 | DONE-03 | Phase 32 | Pending |
@@ -199,7 +202,8 @@ SPLIT-03 sits in Phase 31, not Phase 29: the spike drafts and length-checks the 
 the shipped descriptions change only behind the routing gate (Phase 30), with the green owner they name.
 
 **Coverage:**
-- v0.2.0 requirements: 28 total (GRN-05 added 2026-12-13; ten restated 2026-12-14 for the full fold)
+- v0.2.0 requirements: 28 total, 27 active (GRN-05 added 2026-12-13, dropped 2026-12-14; ten restated 2026-12-14 for
+  the full fold)
 - Mapped to phases: 28
 - Unmapped: 0
 

@@ -5,16 +5,16 @@ milestone_name: tddux-green skill (Phases 29-37, with 31.1)
 current_phase: 31.1
 current_phase_name: Green owner behaviours
 status: executing
-stopped_at: Phase 31.1 plan 31.1-03 D-17 review, waiting on Lars's GRN-05 ruling (keep, narrow or remove the rewind); Phase 31 complete
-last_updated: "2026-12-14T10:40:00.000Z"
+stopped_at: Phase 31.1 all plans done (rewind removed per Lars, 917b9391); 31.1 post-chain next (verify, review, secure, validate, learnings); Phase 32 SPEC written
+last_updated: "2026-12-14T16:40:00.000Z"
 last_activity: 2026-12-14
-last_activity_desc: "Phase 31 complete; Phase 31.1 plans merged, rewind review waits on Lars (GRN-05)"
+last_activity_desc: "GRN-05 dropped by Lars; rewind removed (917b9391); 31.1 ready for verification"
 state_head: 3dc9989c
 progress:
   total_phases: 10
   completed_phases: 3
   total_plans: 18
-  completed_plans: 17
+  completed_plans: 18
   percent: 30
 ---
 
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-14 -- milestone relabelled v0.2.0 aft
 
 ## Current Position
 
-Phase: 31.1 (Green owner behaviours) -- EXECUTING, 3 plans merged (31.1-01 19adfea0, 31.1-02 01ee1e05, 31.1-03 3b7eee7c); 31.1-03's D-17 review waits on Lars's GRN-05 ruling (keep, narrow or remove the rewind; 31.1-03-D17-REVIEW.md)
+Phase: 31.1 (Green owner behaviours) -- EXECUTING, 3 plans done (31.1-01 19adfea0, 31.1-02 01ee1e05, 31.1-03 3b7eee7c then removed in 917b9391: Lars 2026-12-14 "1-2: OK" dropped GRN-05, the rewind); next: 31.1 verify -> code review -> secure -> validate -> learnings. Phase 32 SPEC 65ca913d (spec then discuss).
 Phase 31: COMPLETE 2026-12-14 -- VERIFICATION passed 6/6, REVIEW resolved (8 fixed), SECURITY verified 16/16, VALIDATION nyquist_compliant (retired-names.test.ts), LEARNINGS written; EVAL-03 Phase 31 half met (78 runs, 11.58 USD); mutation: 151 of 176 survivors killed, 15 marked equivalent (f9a983fe), CI to confirm 100
 Phase 31 history:
 Wave 1 merged: 31-02 ff f948848e (routing-tddux-green pair, six arm suites removed; check-cases 36 suites / 239 cases), 31-01 merge 85691d4c (names.ts rename list), split-29 test exception d78a899d; cycle logs accepted (31-01 3 reds, 31-02 1 red); gate 229 PASS.
