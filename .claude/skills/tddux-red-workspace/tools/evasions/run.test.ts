@@ -209,6 +209,22 @@ test('rule 2: a file that does not read back to the same bytes is a RESTORE fail
   );
 });
 
+test('rule 2: an edit restored after a later anchor missed, but not to the same bytes, is a RESTORE failure before the BAD TEST', (t) => {
+  const root = copyRoot(t, { 'x1.md': Buffer.from([0x6f, 0x6c, 0x64, 0xff, 0x0a]) });
+  const { outcome, lines } = drive({ entries: [{ ...caughtX1, edits: [{ file: 'x2.md', find: 'absent', repl: 'moved' }] }], stayGreen: [], root, runGate: fakeGate(() => green).runGate });
+
+  assert.deepEqual(
+    [outcome.failures, lines.slice(4, 6)],
+    [
+      2,
+      [
+        '  [RESTORE ] X1 -- FILE NOT RESTORED, investigate immediately',
+        '  [BAD TEST] X1 (closed) -- anchor did not match x2.md; this entry proves NOTHING until its anchor is repaired',
+      ],
+    ],
+  );
+});
+
 (
   [
     ['red on other checks', { code: 1, out: '  [FAIL] other -- detail\n' }, ' (gate WAS red, but on other checks: 1 failure(s))'],

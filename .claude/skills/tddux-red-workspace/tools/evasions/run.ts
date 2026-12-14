@@ -61,7 +61,8 @@ export function spawnGate(copyRoot: string): GateRun {
   }
 }
 
-type Applied = { readonly landed: false; readonly problem: string } | { readonly landed: true; readonly result: GateRun; readonly restored: boolean };
+// `restored` says whether every edit applied was undone to the same bytes, also when a later anchor missed.
+type Applied = { readonly restored: boolean } & ({ readonly landed: false; readonly problem: string } | { readonly landed: true; readonly result: GateRun });
 
 function sha(file: string): string {
   return createHash("sha256").update(readFileSync(file)).digest("hex");
@@ -82,7 +83,7 @@ function applyMutation(copyRoot: string, edits: readonly TextEdit[], runGate: ()
 
       // RULE 1 -- a non-applying anchor is a BAD TEST, never a pass.
       if (mutated === original) {
-        return { landed: false, problem: `anchor did not match ${edit.file}` };
+        return { landed: false, problem: `anchor did not match ${edit.file}`, restored: restoreAll() };
       }
 
       restores.unshift(() => {
@@ -126,7 +127,7 @@ function applyFolder(copyRoot: string, entry: FolderMutation, runGate: () => Gat
   // RULE 1 -- the source folder must exist and the target must not, or nothing lands; undoing an operation onto an
   // existing target would delete or overwrite it.
   if (statSync(source, { throwIfNoEntry: false })?.isDirectory() !== true || existsSync(target)) {
-    return { landed: false, problem: `folder ${entry.file} is missing or its sibling ${entry.to} exists` };
+    return { landed: false, problem: `folder ${entry.file} is missing or its sibling ${entry.to} exists`, restored: true };
   }
 
   const skills = dirname(source);
@@ -214,12 +215,12 @@ function judgeStayGreen(ev: TextEdits, result: GateRun): Outcome {
 }
 
 function visitOutcomes<TEntry extends CheckedEdit>(applied: Applied, entry: TEntry, label: string, judge: (entry: TEntry, result: GateRun) => Outcome): readonly Outcome[] {
+  const restore = applied.restored ? [] : [failOutcome([`  [RESTORE ] ${entry.id} -- FILE NOT RESTORED, investigate immediately`])];
+
   // RULE 1 -- a non-applying anchor is a BAD TEST, never a pass.
   if (!applied.landed) {
-    return [failOutcome([`  [BAD TEST] ${label} -- ${applied.problem}; this entry proves NOTHING until its anchor is repaired`])];
+    return [...restore, failOutcome([`  [BAD TEST] ${label} -- ${applied.problem}; this entry proves NOTHING until its anchor is repaired`])];
   }
-
-  const restore = applied.restored ? [] : [failOutcome([`  [RESTORE ] ${entry.id} -- FILE NOT RESTORED, investigate immediately`])];
 
   return [judge(entry, applied.result), ...restore];
 }
