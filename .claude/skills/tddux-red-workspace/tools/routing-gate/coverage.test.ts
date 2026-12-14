@@ -13,10 +13,10 @@ const label = '[cls-05] ask-class coverage --';
 
 test('the real tree passes every coverage row', () => {
   assert.deepEqual(lines(realGateContext()), [
-    `${label} every sentence naming a destination is covered by a registered ask class or is a listed role sentence`,
-    `  [PASS] ${label} red-step1 -- 4 destination sentences, 0 role sentences`,
-    `  [PASS] ${label} tpp-step1 -- 4 destination sentences, 0 role sentences`,
-    `  [PASS] ${label} refactor-step1 -- 4 destination sentences, 0 role sentences`,
+    `${label} every branch sentence that routes to a destination is covered by a registered ask class or is a listed role sentence`,
+    `  [PASS] ${label} red-step1 -- 6 destination sentences, 0 role sentences`,
+    `  [PASS] ${label} tpp-step1 -- 6 destination sentences, 0 role sentences`,
+    `  [PASS] ${label} refactor-step1 -- 6 destination sentences, 0 role sentences`,
     `  [PASS] ${label} red-narrative -- 6 destination sentences, 2 role sentences`,
     `  [PASS] ${label} refactor-narrative -- 6 destination sentences, 2 role sentences`,
     `  [PASS] ${label} tpp-narrative -- 6 destination sentences, 2 role sentences`,
@@ -86,6 +86,18 @@ test('a line break inside a sentence does not hide it', () => {
   const context = editSurface(realGateContext(), 'beck-seam', /Anything outside those/, `${renameAsk.replace(' variable', '\nvariable')} Anything outside those`);
 
   assert.equal(rowOf(context, 'beck-seam'), `  [FAIL] ${label} beck-seam -- UNCOVERED "An ask to rename a variable belongs to ..."`);
+});
+
+test('a branch sentence that names no slug routes to its branch and must be covered', () => {
+  const context = editSurface(realGateContext(), 'refactor-step1', /is \(a\)\./, 'is (a). An ask to rename a variable belongs here too.');
+
+  assert.equal(rowOf(context, 'refactor-step1'), `  [FAIL] ${label} refactor-step1 -- UNCOVERED "An ask to rename a variable belongs here ..."`);
+});
+
+test('a branch sentence that says "is (x)" for a branch the surface does not have is uncovered', () => {
+  const context = editSurface(realGateContext(), 'refactor-step1', /is \(a\)\./, 'is (a). A rename is (z).');
+
+  assert.equal(rowOf(context, 'refactor-step1'), `  [FAIL] ${label} refactor-step1 -- UNCOVERED "A rename is (z)."`);
 });
 
 const redRole = 'The red step (choose and write the next failing test) is tddux-red.';

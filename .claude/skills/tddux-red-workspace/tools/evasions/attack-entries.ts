@@ -158,15 +158,14 @@ export const attackEvasions: readonly Evasion[] = [
     id: "M16",
     tracker: "OPEN-5",
     what: "a total catch-all in wording the literal family does not list",
-    // Stryker disable next-line StringLiteral: the suite prints a claim only when a caught entry evades, so a ceiling entry's claim reaches no output
-    claim: "[cls-01] no bare catch-all terminal -- LITERAL BLOCKLIST ceiling",
+    // The catch-all rule still cannot read this wording; the sentence sits in branch (d) and names no slug, so the
+    // coverage rule reads it with branch (d)'s destination and no class covers it.
+    claim: "[cls-05] ask-class coverage -- a branch sentence that names no slug is read with its branch's destination",
     file: refactor,
     find: /^( {3}e\. None of \(a\) through \(d\))/m,
     repl: "      In all remaining cases the refactor step takes the request.\n$1",
-    verdict: "ceiling",
-    ceiling:
-      "CATCHALL_CONDITION_RE is a literal family blocklist, exactly like TEST_STATE_TOKENS. No unlisted " +
-      "phrasing can be caught. Tracked as OPEN-5, deliberately unclosable.",
+    verdict: "caught",
+    expect: "ask-class coverage -- refactor-step1",
   },
   {
     id: "M16b",

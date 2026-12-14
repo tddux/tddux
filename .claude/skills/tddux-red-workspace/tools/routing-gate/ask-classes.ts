@@ -87,34 +87,35 @@ export const isDangling = (route: ClassRoute | undefined): route is DanglingRef 
 
 type OwnerBranch = Pick<RoutingBranch, "branchId" | "conditionText" | "destinations">;
 
-// The first sentence, in branch order, that holds the class decides its owner: the skills that sentence names; for
-// a sentence that names none but says "is (x)", lettered branch 1x's skills, or a dangling reference when the surface
-// has no branch 1x; otherwise its branch's skills.
-export function classOwner(branches: readonly OwnerBranch[], askClass: AskClass): ClassRoute | null {
-  const hit = branches
-    .flatMap((branch) => sentenceChunks(branch.conditionText).map((chunk) => ({ branch, sentence: chunk.text })))
-    .find(({ sentence }) => covers({ conditionText: sentence }, askClass));
-
-  if (hit === undefined) {
-    return null;
-  }
-
-  const branchId = hit.branch.branchId;
-  const named = destinationsIn(hit.sentence);
+// Where a sentence of `branch` routes: the skills it names; for a sentence that names none but says "is (x)",
+// lettered branch 1x's skills, or a dangling reference when the surface has no branch 1x; otherwise its branch's
+// skills.
+export function routeOf(branches: readonly OwnerBranch[], branch: OwnerBranch, sentence: string): ClassRoute {
+  const branchId = branch.branchId;
+  const named = destinationsIn(sentence);
 
   if (named.length > 0) {
     return { branchId, owner: named.join(">") };
   }
 
-  const letter = /\bis \(([a-z])\)/.exec(hit.sentence)?.[1];
+  const letter = /\bis \(([a-z])\)/.exec(sentence)?.[1];
 
   if (letter === undefined) {
-    return { branchId, owner: hit.branch.destinations.join(">") };
+    return { branchId, owner: branch.destinations.join(">") };
   }
 
-  const target = branches.find((branch) => branch.branchId === `1${letter}`);
+  const target = branches.find((b) => b.branchId === `1${letter}`);
 
   return target === undefined ? { branchId, dangling: letter } : { branchId, owner: target.destinations.join(">") };
+}
+
+// The first sentence, in branch order, that holds the class decides its owner, routed as `routeOf` says.
+export function classOwner(branches: readonly OwnerBranch[], askClass: AskClass): ClassRoute | null {
+  const hit = branches
+    .flatMap((branch) => sentenceChunks(branch.conditionText).map((chunk) => ({ branch, sentence: chunk.text })))
+    .find(({ sentence }) => covers({ conditionText: sentence }, askClass));
+
+  return hit === undefined ? null : routeOf(branches, hit.branch, hit.sentence);
 }
 
 export function classMap(branches: readonly OwnerBranch[]): ReadonlyMap<string, ClassRoute> {

@@ -270,6 +270,17 @@ export const surfaceEvasions: readonly Evasion[] = [
     expect: "ask-class coverage -- red-narrative",
   },
   {
+    id: "COV3",
+    tracker: "closed",
+    what: "add a sentence routing an ask no class covers inside a step-1 branch, naming no slug",
+    claim: "[cls-05] ask-class coverage -- a branch sentence that names no slug is read with its branch's destination",
+    file: refactor,
+    find: "      is (a).",
+    repl: "      is (a). An ask to rename a variable belongs here too.",
+    verdict: "caught",
+    expect: "ask-class coverage -- refactor-step1",
+  },
+  {
     id: "COL1",
     tracker: "closed",
     what: "put one token of a multi-token class owned elsewhere into the seam's refactor-step sentence",

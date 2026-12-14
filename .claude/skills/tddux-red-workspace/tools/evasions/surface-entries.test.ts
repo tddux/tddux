@@ -15,7 +15,7 @@ test('the surface entries, in order, each well formed and editing a skill or the
     [
       [
         'E1', 'E2', 'E7', 'E3', 'E4', 'E6', 'M6', 'M17', 'M17b', 'M1', 'M18a', 'M18b', 'M7b', 'M5', 'M14', 'M14b', 'M4', 'M2', 'M19',
-        'COV1', 'COV2', 'COL1', 'COL2', 'EDG1', 'EDG2',
+        'COV1', 'COV2', 'COV3', 'COL1', 'COL2', 'EDG1', 'EDG2',
       ],
       [],
       [],

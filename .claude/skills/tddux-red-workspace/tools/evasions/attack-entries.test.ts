@@ -63,7 +63,6 @@ test('the ceiling entries are the literal-phrase and coverage-scope records, eac
     [
       ['F4b', true],
       ['F5c', true],
-      ['M16', true],
       ['M16c', true],
       ['M16d', true],
       ['E5', true],
