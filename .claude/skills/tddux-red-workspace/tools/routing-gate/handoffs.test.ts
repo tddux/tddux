@@ -88,8 +88,8 @@ test('a handoff naming any skill but the next one fails with the label, even bes
   ).map(formatLine);
 
   assert.deepEqual(lines.slice(1, 4), [
-    '  [FAIL] [cls-01] forward handoff -- tddux-red -- hands forward to [tddux-refactor]; expected only tddux-tpp',
-    '  [FAIL] [cls-01] forward handoff -- tddux-tpp -- hands forward to [tddux-refactor, tddux-tpp]; expected only tddux-refactor',
+    '  [FAIL] [cls-01] forward handoff -- tddux-red -- hands forward to [tddux-refactor]; allowed only [tddux-tpp]',
+    '  [FAIL] [cls-01] forward handoff -- tddux-tpp -- hands forward to [tddux-refactor, tddux-tpp]; allowed only [tddux-refactor]',
     '  [PASS] [cls-01] forward handoff -- tddux-refactor -- hands forward to [tddux-red]',
   ]);
 });
@@ -115,7 +115,7 @@ test('the real tree passes: tddux-red hands forward to tddux-tpp', () => {
 test('a forward handoff to a hand-back-only target fails the forward row', () => {
   assert.equal(
     forwardHandoffs(fixture({ ...shipped, [skillFile('tddux-tpp')]: 'Then it hands forward to tddux-red.' })).map(formatLine)[2],
-    '  [FAIL] [cls-01] forward handoff -- tddux-tpp -- hands forward to [tddux-red]; expected only tddux-refactor',
+    '  [FAIL] [cls-01] forward handoff -- tddux-tpp -- hands forward to [tddux-red]; allowed only [tddux-refactor]',
   );
 });
 

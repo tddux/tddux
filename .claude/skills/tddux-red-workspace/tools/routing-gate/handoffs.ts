@@ -12,9 +12,11 @@ import { type GateContext, skillFile, textOf } from "./context.ts";
 
 export type EdgeKind = "forward" | "handback";
 
+type SkillName = (typeof skillNames)[number];
+
 export interface Edge {
-  readonly from: (typeof skillNames)[number];
-  readonly to: (typeof skillNames)[number];
+  readonly from: SkillName;
+  readonly to: SkillName;
   readonly kind: EdgeKind;
 }
 
@@ -26,92 +28,76 @@ export const allowedEdges: readonly Edge[] = [
   { from: "tddux-tpp", to: "tddux-refactor", kind: "handback" },
 ];
 
-const targetsOf = (skill: (typeof skillNames)[number], kind: EdgeKind): string[] =>
+const targetsOf = (skill: SkillName, kind: EdgeKind): SkillName[] =>
   allowedEdges.filter((edge) => edge.from === skill && edge.kind === kind).map((edge) => edge.to);
 
-// The forward handoffs each SKILL.md carried when measured on the shipped tree. More is fine; fewer fails, so deleting
-// or rewording a handoff a skill has today turns the row red.
-export const handoffFloor: Readonly<Record<(typeof skillNames)[number], number>> = {
-  "tddux-red": 1,
-  "tddux-tpp": 0,
-  "tddux-refactor": 0,
+// The handoffs of each kind each SKILL.md carried when measured on the shipped tree. More is fine; fewer fails, so
+// deleting or rewording a handoff a skill has today turns the row red.
+const floors: Readonly<Record<EdgeKind, Readonly<Record<SkillName, number>>>> = {
+  forward: { "tddux-red": 1, "tddux-tpp": 0, "tddux-refactor": 0 },
+  handback: { "tddux-red": 0, "tddux-tpp": 1, "tddux-refactor": 0 },
 };
 
-// The hand-backs each SKILL.md carried when measured on the shipped tree. More is fine; fewer fails, so deleting or
-// rewording a hand-back a skill has today turns the row red.
-export const handbackFloor: Readonly<Record<(typeof skillNames)[number], number>> = {
-  "tddux-red": 0,
-  "tddux-tpp": 1,
-  "tddux-refactor": 0,
+export const handoffFloor = floors.forward;
+
+export const handbackFloor = floors.handback;
+
+const phrases: Readonly<Record<EdgeKind, RegExp>> = {
+  forward: /\bhands? (?:off )?forward to (tddux-[a-z]+)/gi,
+  handback: /\bhands? (?:it )?back to (tddux-[a-z]+)/gi,
 };
 
-const forwardHandoffRe = /\bhands? (?:off )?forward to (tddux-[a-z]+)/gi;
-
-const handBackRe = /\bhands? (?:it )?back to (tddux-[a-z]+)/gi;
+// How each kind's rows word the handoff, its count and its absence.
+const wording: Readonly<Record<EdgeKind, { readonly verb: string; readonly noun: string; readonly rule: string }>> = {
+  forward: { verb: "hands forward to", noun: "forward handoff", rule: "each skill hands forward to the next skill in the loop" },
+  handback: { verb: "hands back to", noun: "hand-back", rule: "each skill hands back only along an allowed hand-back edge" },
+};
 
 // The slug each match of `phrase` in `text` names, in order, lowercased, read over whitespace-flattened text.
 const slugsIn = (phrase: RegExp, text: string): string[] => [...flatten(text).matchAll(phrase)].map((m) => String(m[1]).toLowerCase());
 
-export const forwardHandoffsIn = (text: string): string[] => slugsIn(forwardHandoffRe, text);
+export const forwardHandoffsIn = (text: string): string[] => slugsIn(phrases.forward, text);
 
-export const handBacksIn = (text: string): string[] => slugsIn(handBackRe, text);
+export const handBacksIn = (text: string): string[] => slugsIn(phrases.handback, text);
 
-function handoffDetail(found: readonly string[], wrong: readonly string[], expected: string, floor: number): string {
+function detail(kind: EdgeKind, found: readonly string[], allowed: readonly string[], floor: number): string {
+  const { verb, noun } = wording[kind];
+
   if (found.length < floor) {
-    return `${String(found.length)} forward handoff(s) found; floor ${String(floor)}`;
+    return `${String(found.length)} ${noun}(s) found; floor ${String(floor)}`;
   }
 
   if (found.length === 0) {
-    return "no forward handoff carried today (floor 0), so nothing to hold";
+    return `no ${noun} carried today (floor 0), so nothing to hold`;
   }
 
-  return wrong.length === 0 ? `hands forward to [${found.join(", ")}]` : `hands forward to [${found.join(", ")}]; expected only ${expected}`;
+  const listed = `${verb} [${found.join(", ")}]`;
+
+  if (found.every((slug) => allowed.includes(slug))) {
+    return listed;
+  }
+
+  return allowed.length === 0 ? `${listed}; allowed none` : `${listed}; allowed only [${allowed.join(", ")}]`;
 }
 
-export function forwardHandoffs(context: GateContext): ReportLine[] {
-  return [
-    text("[cls-01] forward handoff -- each skill hands forward to the next skill in the loop"),
-    ...skillNames.map((skill) => {
-      const expected = targetsOf(skill, "forward");
-      const floor = handoffFloor[skill];
-      const found = forwardHandoffsIn(textOf(context, skillFile(skill)));
-      const wrong = found.filter((slug) => !expected.includes(slug));
+function handoffRows(kind: EdgeKind, context: GateContext): ReportLine[] {
+  const { noun, rule } = wording[kind];
+  const label = `[cls-01] ${noun}`;
 
-      return row(wrong.length === 0 && found.length >= floor, `[cls-01] forward handoff -- ${skill}`, handoffDetail(found, wrong, expected.join(", "), floor));
+  return [
+    text(`${label} -- ${rule}`),
+    ...skillNames.map((skill) => {
+      const allowed: readonly string[] = targetsOf(skill, kind);
+      const floor = floors[kind][skill];
+      const found = slugsIn(phrases[kind], textOf(context, skillFile(skill)));
+      const pass = found.every((slug) => allowed.includes(slug)) && found.length >= floor;
+
+      return row(pass, `${label} -- ${skill}`, detail(kind, found, allowed, floor));
     }),
     text(""),
   ];
 }
 
-function handBackDetail(found: readonly string[], wrong: readonly string[], allowed: readonly string[], floor: number): string {
-  if (found.length < floor) {
-    return `${String(found.length)} hand-back(s) found; floor ${String(floor)}`;
-  }
+export const forwardHandoffs = (context: GateContext): ReportLine[] => handoffRows("forward", context);
 
-  if (found.length === 0) {
-    return "no hand-back carried today (floor 0), so nothing to hold";
-  }
-
-  const detail = `hands back to [${found.join(", ")}]`;
-
-  if (wrong.length === 0) {
-    return detail;
-  }
-
-  return allowed.length === 0 ? `${detail}; allowed none` : `${detail}; allowed only [${allowed.join(", ")}]`;
-}
-
-export function handBacks(context: GateContext): ReportLine[] {
-  return [
-    text("[cls-01] hand-back -- each skill hands back only along an allowed hand-back edge"),
-    ...skillNames.map((skill) => {
-      const allowed = targetsOf(skill, "handback");
-      const found = handBacksIn(textOf(context, skillFile(skill)));
-      const wrong = found.filter((slug) => !allowed.includes(slug));
-      const floor = handbackFloor[skill];
-
-      return row(wrong.length === 0 && found.length >= floor, `[cls-01] hand-back -- ${skill}`, handBackDetail(found, wrong, allowed, floor));
-    }),
-    text(""),
-  ];
-}
+export const handBacks = (context: GateContext): ReportLine[] => handoffRows("handback", context);
