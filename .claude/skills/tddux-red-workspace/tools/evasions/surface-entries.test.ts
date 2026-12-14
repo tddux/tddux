@@ -12,7 +12,21 @@ test('the surface entries, in order, each well formed and editing a skill or the
       parseEvasions(surfaceEvasions).problems,
       surfaceEvasions.filter((e) => ![red, tpp, refactor, beck].includes(e.file)).map((e) => e.id),
     ],
-    [['E1', 'E2', 'E7', 'E3', 'E4', 'E6', 'M6', 'M17', 'M17b', 'M1', 'M18a', 'M18b', 'M7b', 'M5', 'M14', 'M14b', 'M4', 'M2', 'M19'], [], []],
+    [
+      [
+        'E1', 'E2', 'E7', 'E3', 'E4', 'E6', 'M6', 'M17', 'M17b', 'M1', 'M18a', 'M18b', 'M7b', 'M5', 'M14', 'M14b', 'M4', 'M2', 'M19',
+        'COV1', 'COV2', 'COL1', 'COL2', 'EDG1', 'EDG2',
+      ],
+      [],
+      [],
+    ],
+  );
+});
+
+test('the one ceiling entry is the one-token collision record, with its reason', () => {
+  assert.deepEqual(
+    surfaceEvasions.filter((e) => e.verdict === 'ceiling').map((e) => [e.id, typeof e.ceiling === 'string' && e.ceiling.length > 0]),
+    [['COL2', true]],
   );
 });
 

@@ -2,7 +2,7 @@
 // folders.
 // Repository-only; nothing here ships with the plugin.
 import type { Evasion } from "./shape.ts";
-import { beck, coachFolder, corpus, red, refactor, tpp } from "./targets.ts";
+import { beck, coachFolder, corpus, red, refactor, refactorFolder, tpp } from "./targets.ts";
 
 export const attackEvasions: readonly Evasion[] = [
   // -- caught or ceiling: mode gates, descriptions, intros, later steps and the corpus -------------
@@ -468,6 +468,17 @@ export const attackEvasions: readonly Evasion[] = [
     file: coachFolder,
     op: "copy-skill",
     to: "tddux-blue",
+    verdict: "caught",
+    expect: "skill list -- skillNames",
+  },
+  {
+    id: "DIR2",
+    tracker: "closed",
+    what: "rename a step-skill folder so the routing skill list names a folder that is gone",
+    claim: "[cls-01] skill list -- the routing skill list names nothing but step-skill folders",
+    file: refactorFolder,
+    op: "rename-skill",
+    to: "tddux-tidy",
     verdict: "caught",
     expect: "skill list -- skillNames",
   },

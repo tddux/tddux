@@ -1,5 +1,6 @@
 // The evasion entries on per-surface quantification, the regions outside the parsed branch list, the folded
-// descriptions, and routing destinations and residuals. Repository-only; nothing here ships with the plugin.
+// descriptions, routing destinations and residuals, ask-class coverage, token collisions and the two hand-off kinds.
+// Repository-only; nothing here ships with the plugin.
 import type { Evasion } from "./shape.ts";
 import { beck, red, refactor, tpp } from "./targets.ts";
 
@@ -243,5 +244,76 @@ export const surfaceEvasions: readonly Evasion[] = [
       "   f. None of (a) through (d)",
     verdict: "caught",
     expect: "no self-claiming branch -- red-step1",
+  },
+
+  // -- closed, with one ceiling: ask-class coverage, token collision and the two hand-off kinds ---
+  {
+    id: "COV1",
+    tracker: "closed",
+    what: "add a seam sentence that routes an ask no registered class covers",
+    claim: "[cls-05] ask-class coverage -- every sentence naming a destination is covered by a registered ask class",
+    file: beck,
+    find: "step, and that step is tddux-red. Anything outside those",
+    repl: "step, and that step is tddux-red. An ask to rename a variable belongs to tddux-refactor. Anything outside those",
+    verdict: "caught",
+    expect: "ask-class coverage -- beck-seam",
+  },
+  {
+    id: "COV2",
+    tracker: "closed",
+    what: "reword a listed role sentence on a narrative surface",
+    claim: "[cls-05] ask-class coverage -- a listed role sentence is matched word for word",
+    file: red,
+    find: "The red step (choose and write the next failing test) is tddux-red.",
+    repl: "The red step (pick and write the next failing test) is tddux-red.",
+    verdict: "caught",
+    expect: "ask-class coverage -- red-narrative",
+  },
+  {
+    id: "COL1",
+    tracker: "closed",
+    what: "put one token of a multi-token class owned elsewhere into the seam's refactor-step sentence",
+    claim: "[cls-05] token collision -- no class token sits in a seam sentence only other classes cover",
+    file: beck,
+    find: "clean up this function, tidy this test file, de-duplicate this module -- or saying",
+    repl: "clean up this function, decide how to structure this module, tidy this test file, de-duplicate this module -- or saying",
+    verdict: "caught",
+    expect: "token collision -- beck-seam sentences",
+  },
+  {
+    id: "COL2",
+    tracker: "untracked",
+    what: "put the trigger of a one-token class owned elsewhere into the seam's refactor-step sentence",
+    // Stryker disable next-line StringLiteral: the suite prints a claim only when a caught entry evades, so a ceiling entry's claim reaches no output
+    claim: "[cls-05] token collision -- ONE-TOKEN CLASS ceiling",
+    file: beck,
+    find: "clean up this function, tidy this test file, de-duplicate this module -- or saying",
+    repl: "clean up this function, decide how to name it, tidy this test file, de-duplicate this module -- or saying",
+    verdict: "ceiling",
+    ceiling:
+      "The seam-sentence collision check reads a partial hit of a class with more than one token only: a " +
+      "one-token class whose token appears covers the sentence itself, so it is never another class's token there.",
+  },
+  {
+    id: "EDG1",
+    tracker: "closed",
+    what: "point tddux-tpp's impasse hand-back at a skill outside its allowed hand-back edges",
+    claim: "[cls-01] hand-back -- a skill hands back only along an allowed hand-back edge",
+    file: tpp,
+    find: "(a) inside tddux-red's loop, hand back to tddux-red, which sets the hard test aside",
+    repl: "(a) inside tddux-red's loop, hand back to tddux-tpp, which sets the hard test aside",
+    verdict: "caught",
+    expect: "hand-back -- tddux-tpp",
+  },
+  {
+    id: "EDG2",
+    tracker: "closed",
+    what: "add a forward hand-off from tddux-tpp to tddux-red, a target it may only hand back to",
+    claim: "[cls-01] forward handoff -- a skill hands forward only along an allowed forward edge",
+    file: tpp,
+    find: "## Decision procedure",
+    repl: "Then it hands forward to tddux-red.\n\n## Decision procedure",
+    verdict: "caught",
+    expect: "forward handoff -- tddux-tpp",
   },
 ];

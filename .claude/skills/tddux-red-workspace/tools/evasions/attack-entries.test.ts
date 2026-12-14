@@ -15,7 +15,7 @@ test('the attack entries, in order, each well formed and editing a target file o
     [
       [
         'F1', 'F2', 'F3', 'F4', 'F4c', 'F4b', 'F5', 'F5b', 'F5c', 'F6', 'F7', 'M16', 'M16b', 'M16c', 'M16d', 'E5', 'M2b', 'M12', 'M8b',
-        'M8c', 'M10', 'M10b', 'M11', 'M11b', 'M11c', 'M11d', 'M9', 'PIN1', 'PIN2', 'PIN3', 'PIN4', 'CLS5', 'CLS6', 'CLS6b', 'DIR1',
+        'M8c', 'M10', 'M10b', 'M11', 'M11b', 'M11c', 'M11d', 'M9', 'PIN1', 'PIN2', 'PIN3', 'PIN4', 'CLS5', 'CLS6', 'CLS6b', 'DIR1', 'DIR2',
       ],
       [],
       [],
