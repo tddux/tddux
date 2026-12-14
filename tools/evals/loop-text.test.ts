@@ -39,21 +39,44 @@ muirTestEach(loopSentences)('%s keeps the loop sentence %s exactly once', (name,
 const expectationSentences: ReadonlyArray<[string, RegExp]> = [
   ['tddux-red', /only\s+when\s+a\s+sentence\s+of\s+the\s+request\s+supersedes/g],
   ['tddux-red', /quote\s+that\s+sentence\s+in\s+the\s+reply/g],
-  ['tddux-red', /no\s+sentence\s+of\s+the\s+request\s+supersedes\s+it\s+\(step\s+5\)/g],
-  ['tddux-red', /When\s+tddux-green\s+hands\s+back\s+an\s+expectation/g],
+  ['tddux-red', /no\s+sentence\s+of\s+the\s+request\s+supersedes\s+it\s+\(step\s+5\)/g],  ['tddux-red', /When\s+tddux-green\s+hands\s+back\s+an\s+expectation/g],
   ['tddux-red', /give\s+both\s+tests\s+to\s+tddux-green/g],
   ['tddux-red', /expectation\s+was\s+handed\s+back\s+once/g],
-  ['tddux-green', /hand\s+back\s+to\s+tddux-red,\s+naming\s+both\s+tests\s+and\s+their\s+conflicting\s+expected\s+values/g],
+  [
+    'tddux-green',
+    /hand\s+back\s+to\s+tddux-red,\s+naming\s+the\s+new\s+test\s+and\s+every\s+earlier\s+test\s+that\s+run\s+contradicts,\s+with\s+their\s+conflicting\s+expected\s+values/g,
+  ],
   ['tddux-green', /do\s+not\s+try\s+the\s+next\s+candidate/g],
-  ['tddux-green', /changes\s+only\s+in\s+the\s+red\s+step,\s+against\s+the\s+request/g],
+  ['tddux-green', /The\s+first\s+run\s+that\s+shows\s+a\s+contradiction\s+ends\s+the\s+try:\s+undo\s+the\s+change\s+and\s+do\s+not\s+try\s+the\s+next\s+candidate/g],
+  [
+    'tddux-green',
+    /says\s+that\s+only\s+the\s+red\s+step\s+may\s+change\s+an\s+earlier\s+test's\s+expected\s+value,\s+and\s+only\s+when\s+a\s+sentence\s+of\s+the\s+request\s+backs\s+the\s+change/g,
+  ],
   ['tddux-green', /expectation\s+was\s+handed\s+back\s+once/g],
-  ['tddux-green', /Never\s+edit\s+either\s+test\s+yourself/g],
-  ['tddux-green', /both\s+are\s+new\s+tests\s+for\s+this\s+step/g],
-  ['tddux-green', /an\s+earlier\s+test\s+that\s+the\s+new\s+test\s+contradicts,\s+outside\s+tddux-red's\s+loop/g],
+  [
+    'tddux-green',
+    /hand-back\s+happens\s+once\s+for\s+the\s+cycle's\s+new\s+test:\s+when\s+tddux-red\s+hands\s+that\s+test\s+over\s+saying\s+its\s+expectation\s+was\s+handed\s+back\s+once/g,
+  ],
+  ['tddux-green', /a\s+broken\s+test\s+like\s+any\s+other\.\s+Never\s+edit\s+any\s+of\s+these\s+tests\s+yourself/g],
+  ['tddux-green', /hands\s+over\s+each\s+earlier\s+test\s+it\s+changed\s+together\s+with\s+the\s+new\s+test:\s+each\s+is\s+a\s+new\s+test\s+for\s+this\s+step/g],
+  [
+    'tddux-green',
+    /when\s+a\s+change\s+turns\s+red\s+earlier\s+tests\s+that\s+the\s+new\s+test\s+contradicts,\s+outside\s+tddux-red's\s+loop\s+\(the\s+exception\s+paragraph\s+says\s+what\s+to\s+name\)/g,
+  ],
+  ['tddux-green', /new\s+test\s+for\s+this\s+step:\s+before\s+the\s+change,\s+run\s+each\s+one\s+alone\s+and\s+confirm\s+it\s+is\s+red/g],
 ];
 
 muirTestEach(expectationSentences)('%s keeps the expectation sentence %s exactly once', (name, pattern) => {
   assert.equal(countMatches(skillText(name), pattern), 1);
+});
+
+test('tddux-green states the contradiction exception after the two-candidate rule and before the git and install bans', () => {
+  const text = skillText('tddux-green').replace(/\s+/g, ' ');
+  const anchors = ['try the next candidate from step 3 once', 'One case is the exception to trying the next candidate', 'Never undo through git', 'Never install a dependency'];
+  const positions = anchors.map((anchor) => text.indexOf(anchor));
+
+  assert.ok(positions.every((position) => position >= 0), `missing anchor: ${String(anchors[positions.indexOf(-1)])}`);
+  assert.deepEqual(positions, [...positions].sort((a, b) => a - b));
 });
 
 test('tddux-green steps 6 and 7(b) each say they end the GREEN line with the deviation clause', () => {
