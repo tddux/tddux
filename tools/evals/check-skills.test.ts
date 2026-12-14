@@ -300,11 +300,15 @@ test('the shipped skills state the hand-off once, point to it, and carry it in t
   assert.deepEqual(handOff, []);
 });
 
+// The run-output problems of a repository, and a missing Doing section, which skips the run-output check.
+function runOutputProblems(repo: string): readonly string[] {
+  return lintSkills(repo).problems.filter((problem) => problem.includes(runOutputRule) || problem.endsWith(': no ## Doing the step section'));
+}
+
 test("the shipped step skills keep the runner's summary lines and first failure line whole", () => {
   const repo = join(import.meta.dirname, '..', '..').replaceAll('\\', '/');
-  const runOutput = lintSkills(repo).problems.filter((problem) => problem.includes(runOutputRule));
 
-  assert.deepEqual(runOutput, []);
+  assert.deepEqual(runOutputProblems(repo), []);
 });
 
 function withoutHandOff(name: string): (repo: string) => void {
