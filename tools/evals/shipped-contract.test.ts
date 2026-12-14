@@ -164,9 +164,12 @@ test('green-done.md lists the five done checks in order', () => {
   assert.deepEqual(names, ['Real count', 'No test changed', 'No memorizing table', 'No unasked behavior', 'No refactoring']);
 });
 
-test("the memorizing-table check allows a hard-coded result for one test and holds it back from the loop's goal", () => {
+test("the memorizing-table check allows a hard-coded result for one test and leaves the loop's goal to tddux-red", () => {
   assert.deepEqual(
-    ['a legitimate green for that one test', "tddux-red's loop does not reach its goal while one still stands"].filter((phrase) => !doneChecks.includes(phrase)),
+    [
+      ...['a legitimate green for that one test', "tddux-red's loop says how long one may stand"].filter((phrase) => !doneChecks.includes(phrase)),
+      ...['reach its goal', 'reaches its goal'].filter((phrase) => doneChecks.includes(phrase)),
+    ],
     [],
   );
 });

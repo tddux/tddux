@@ -21,6 +21,10 @@ is kept.
   summaries, no test was changed, no table memorizes the tests' own inputs, no behavior goes beyond what the tests
   take, and no refactoring is mixed into the green. The first check that fails stops the step: it undoes the change,
   tries no other candidate, writes no GREEN line and names the check.
+- **Expectation hand-back**: when the change that passes the new test turns an earlier test red because the two
+  tests expect different results for the same case, `tddux-green` undoes it and, inside `tddux-red`'s loop, hands both
+  tests back to `tddux-red`, once per test; outside the loop it stops and names both. `tddux-red` changes the earlier
+  expected value only when it quotes the request sentence that replaces the old behavior, and stops otherwise.
 
 ### Changed
 
@@ -38,6 +42,9 @@ is kept.
 - **Test runs keep the runner's output whole**: `tddux-red`, `tddux-green` and `tddux-refactor` each run tests so that
   the runner's summary lines and first failure line reach them whole, with no `head`, `tail`, `grep` or other filter.
   When the tool output is still cut, they run again with the runner's own quieter reporter.
+- **`tddux-red`'s loop ends only without a hard-coded result**: the loop does not reach its goal while a hard-coded
+  result (a constant that does not look at the input) still stands; it writes a further example that drives the
+  result out.
 
 ### Removed
 

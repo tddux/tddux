@@ -30,8 +30,8 @@ read the change and the tests as written.
    itself lists, such as each Roman numeral symbol's value, is not a memorizing table. A separate branch for a case
    that is truly distinct, whose shared form with the others is not clear yet, is allowed. So is a hard-coded result
    (Fake It): a constant that does not look at the input, when the general form is not clear yet. It is a
-   legitimate green for that one test, but tddux-red's loop does not reach its goal while one still stands. A branch
-   on the test's literal input is never such a result.
+   legitimate green for that one test, and tddux-red's loop says how long one may stand. A branch on the test's
+   literal input is never such a result.
 4. **No unasked behavior.** The step stops when the change adds a branch, case, parameter, output or error path
    that no test in the module runs takes. The result the code returned before the change, kept on a branch the
    tests no longer take, is not added behavior. Nor is a branch or return the compiler or type checker requires.

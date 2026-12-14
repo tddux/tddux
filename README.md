@@ -92,7 +92,9 @@ the right reason.
   throws a not-implemented error, so the test fails inside the code under test. It ends
   with one line, `RED: <test name> -- fails: <reason>`. Asked for a behavior rather than a
   single test, it hands the red test to `tddux-green` and keeps the cycle going until every test
-  the goal needs passes.
+  the goal needs passes. It changes an earlier test's expected value only when it can quote
+  the request sentence that replaces the old behavior, and otherwise stops; the cycle is not
+  done while a hard-coded result (a constant that does not look at the input) still stands.
 - **What it will not do:** edit production code itself beyond that stand-in (in the cycle,
   `tddux-green` makes the production change), or install a dependency to get a test run. A
   request that limits it to advice ("just suggest") gets the recommendation with no edits.
@@ -150,7 +152,10 @@ steps than the test asks for.
   and names the check.
 - **What it will not do:** edit the failing test, which is the specification, or install
   a dependency to get a test run. When its change turns another test red and the next
-  candidate does not fix that, it undoes the change and stops.
+  candidate does not fix that, it undoes the change and stops. When the other test expects a
+  different result than the new test for the same case, it undoes the change without trying
+  another; inside the cycle it hands both tests back to `tddux-red`, once per test, and
+  outside it stops and names both. It never edits either test.
 - **Explaining:** to have the transformations and their priority ordering explained, use
   `tddux-coach`.
 
