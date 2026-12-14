@@ -172,11 +172,22 @@ test("the memorizing-table check allows a hard-coded result for one test and lea
   assert.deepEqual(forbidden, [], 'the done checks state the loop goal');
 });
 
-test('the memorizing-table check defines a hard-coded result as tddux-red does, and a constant the requirement gives is not one', () => {
+// tddux-red's loop paragraph restates the definition on purpose; both copies carry the same core, so neither drifts alone.
+test('the memorizing-table check defines a hard-coded result as tddux-red does, and a constant the request gives is not one', () => {
+  const red = folded(join('plugins', 'tddux', 'skills', 'tddux-red', 'SKILL.md')).toLowerCase();
+  const shared = [
+    'a further example of the requested behavior would get',
+    'a constant the request itself gives, such as a base case or a behavior that is constant, is not',
+  ];
   const missing = [
-    'so a further example of the requested behavior would get it wrong',
-    'a constant the requirement itself gives, such as a base case or a behavior that is constant, is not a hard-coded result',
-  ].filter((phrase) => !doneChecks.includes(phrase));
+    ...shared.flatMap((phrase) => [
+      ...(doneChecks.includes(phrase) ? [] : [`${greenReference}: ${phrase}`]),
+      ...(red.includes(phrase) ? [] : [`tddux-red: ${phrase}`]),
+    ]),
+    ...['so a further example of the requested behavior would get it wrong', 'is constant, is not a hard-coded result']
+      .filter((phrase) => !doneChecks.includes(phrase))
+      .map((phrase) => `${greenReference}: ${phrase}`),
+  ];
 
   assert.deepEqual(missing, []);
 });
