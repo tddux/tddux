@@ -1,7 +1,7 @@
 // Parity check: every file of the green-step skill folder as released in tddux@0.1.1 against the renamed folder in the
 // working tree, after the normalization held in parityRules (the slug, which also covers the command and the paths, and
-// the 0.1.1 SKILL.md description lines as a free region). Any other difference, a file missing now or a file not in the
-// release fails by file and line. Repository-only; nothing here ships with the plugin.
+// the 0.1.1 SKILL.md description lines as a free region, which may hold the description and nothing else). Any other
+// difference, a file missing now or a file not in the release fails by file and line. Repository-only; nothing here ships with the plugin.
 //
 //   node tools/evals/parity-0-1-1.ts   prints one line per difference and exits 1, or the OK line and exits 0; a release
 //                                       that does not resolve or a missing renamed folder prints the usage line and exits 2
@@ -55,7 +55,22 @@ function fileProblems(file: string, oldText: string, newText: string, rules: Par
   const oldTail = oldLines.slice(rules.free.last);
   const tailStart = newLines.length - oldTail.length;
 
-  return [...lineProblems(file, oldLines.slice(0, head), newLines.slice(0, head), 0), ...lineProblems(file, oldTail, newLines.slice(tailStart), tailStart)];
+  return [
+    ...lineProblems(file, oldLines.slice(0, head), newLines.slice(0, head), 0),
+    ...descriptionProblems(file, newLines.slice(head, tailStart), head),
+    ...lineProblems(file, oldTail, newLines.slice(tailStart), tailStart),
+  ];
+}
+
+// The free region holds the description scalar only: its key line, then indented continuation lines.
+function descriptionProblems(file: string, free: readonly string[], start: number): string[] {
+  if (free.length === 0) {
+    return [`${file}:${String(start + 1)}: no description`];
+  }
+
+  return free.flatMap((line, index) =>
+    (index === 0 ? /^description: / : /^ {2}\S/).test(line) ? [] : [`${file}:${String(start + index + 1)}: not part of the description, "${line}"`],
+  );
 }
 
 export function compareTrees(oldFiles: ReadonlyMap<string, string>, newFiles: ReadonlyMap<string, string>, rules: ParityRules): string[] {
