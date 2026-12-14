@@ -15,12 +15,12 @@ const entry = path.join(import.meta.dirname, 'check-rgr-routing.ts');
 const repoRoot = repoRootFrom(undefined, import.meta.dirname);
 const corpus = path.join('.claude', 'skills', 'tddux-red-workspace', 'tools', 'rgr-cases.json');
 
-test('the rule families pass on the real tree with 215 rows, the header first', () => {
+test('the rule families pass on the real tree with 216 rows, the header first', () => {
   const lines = runGate(realGateContext());
 
   assert.deepEqual(
     [lines.map(formatLine).filter((line) => line.startsWith('  [FAIL]')), rowLabels(lines).length, formatLine(lines[0] ?? { kind: 'text', text: '' })],
-    [[], 215, 'RGR routing gate (exhaustive + at-most-one + single-axis over a parsed routing table)'],
+    [[], 216, 'RGR routing gate (exhaustive + at-most-one + single-axis over a parsed routing table)'],
   );
 });
 
