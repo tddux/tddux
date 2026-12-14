@@ -130,7 +130,7 @@ change passes the instruction-file review: the thermos bug and quality reviewers
 metered eval run starts without Lars's yes. A phase may close below mutation score 100; the milestone ends with every
 mutation config at 100 in CI and merges to `main` through one PR after a `/lars-review` round.
 
-- [ ] **Phase 29: Split decision** - Trigger-split spike on three packaged variants (unmetered preparation first, the metered run on Lars's yes) and the recorded decision
+- [x] **Phase 29: Split decision** - Trigger-split spike on three packaged variants (unmetered preparation first, the metered run on Lars's yes) and the recorded decision
 - [ ] **Phase 30: Routing gate for a fourth step skill** - Gate checks that see a new skill, a new ask class, a shared trigger token and the hand-back edges, before any routing text changes
 - [ ] **Phase 31: Green owner and routing** - The chosen green owner takes branch (b) everywhere, runs TPP for generalizations, writes a GREEN line, and the loop always ends
 - [ ] **Phase 32: Core green-done checks** - An always-run done step against false passes, weakened tests and leftover fakes; earlier expectations go back to red; runner output kept whole
@@ -306,7 +306,7 @@ Plans:
 
 | Phase | Milestone | Plans Complete | Status | Completed |
 | ----- | --------- | -------------- | ------ | --------- |
-| 29. Split decision | v0.1.2 | 7/7 | In Progress | - |
+| 29. Split decision | v0.1.2 | 7/7 | Complete | 2026-12-14 |
 | 30. Routing gate for a fourth step skill | v0.1.2 | 0/0 | Not started | - |
 | 31. Green owner and routing | v0.1.2 | 0/0 | Not started | - |
 | 32. Core green-done checks | v0.1.2 | 0/0 | Not started | - |

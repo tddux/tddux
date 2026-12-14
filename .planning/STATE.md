@@ -4,18 +4,18 @@ milestone: v0.1.2
 milestone_name: tddux-green skill (Phases 29-37)
 current_phase: 29
 current_phase_name: Split decision
-status: ready_to_execute
-stopped_at: Phase 29 planned (7 plans, 7 waves, plan check passed) -- next is /gsd-execute-phase 29 (AFK run)
-last_updated: "2026-12-13T14:01:37.748Z"
-last_activity: 2026-12-13
-last_activity_desc: "Phase 29 planned: 7 plans; paid run approved by Lars (resumable), Sonnet first, tpp-consult-only deferred to a judged stage 2"
+status: phase_complete
+stopped_at: Phase 29 complete (verify, review, secure, validate, learnings) -- roadmap changes for the full fold wait on Lars, then /gsd-spec-phase 30 --auto
+last_updated: "2026-12-14T01:30:00.000Z"
+last_activity: 2026-12-14
+last_activity_desc: "Phase 29 complete: Lars ruled full fold (0.2.0); security 26/26 closed; Nyquist-compliant; learnings extracted"
 state_head: e69e281dac957d8f865f72eb5befac904e546092
 progress:
   total_phases: 9
-  completed_phases: 0
+  completed_phases: 1
   total_plans: 7
-  completed_plans: 0
-  percent: 0
+  completed_plans: 7
+  percent: 11
 ---
 
 # Project State
@@ -30,10 +30,10 @@ See: .planning/PROJECT.md (updated 2026-12-13 -- started milestone v0.1.2)
 
 ## Current Position
 
-Phase: 29 (Split decision) -- READY TO EXECUTE (first of 9 phases in v0.1.2, Phases 29-37)
-Plan: 7 of 7 (29-07 done at f0c5ec79: Lars ruled full fold, 0.2.0; next: Phase 29 post-execution chain, verify -> code review -> secure -> validate -> learnings)
-Status: Ready to execute; the paid spike run is approved by Lars (2026-12-13 11:18Z, resumable; see 29-AFK-LOG.md)
-Last activity: 2026-12-13 -- Roadmap approved (Phases 29-37, 27 requirements; backlog 999.5 promoted). Milestone v0.1.2 started on branch `gsd/v0.1.2` (tddux@0.1.1 shipped and archived;
+Phase: 29 (Split decision) -- COMPLETE (first of 9 phases in v0.1.2, Phases 29-37); next is Phase 30
+Plan: 7 of 7 (Lars ruled full fold, 0.2.0, at f0c5ec79; verify passed, code review fixed, security 26/26 closed, Nyquist-compliant, learnings at b676734b)
+Status: Phase complete; the roadmap and requirement changes the full fold implies wait on Lars (milestone label, Phase 31 split, requirement restatements)
+Last activity: 2026-12-14 -- Phase 29 post-execution chain finished. Milestone v0.1.2 on branch `gsd/v0.1.2` (tddux@0.1.1 shipped and archived;
 its phases are under `.planning/milestones/tddux@0.1.1-phases/`)
 
 ## Performance Metrics
