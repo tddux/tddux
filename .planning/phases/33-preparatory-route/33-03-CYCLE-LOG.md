@@ -88,3 +88,7 @@ walk | Word Wrap | consistent: yes | the worked example poses "a different, simp
 Task 2 checks: loop-text + shipped-contract + leaf-read-text `# tests 207`, `# fail 0`; check-skills line identical to
 BASE; loop-table line identical to BASE; routing gate, evasions and hygiene output byte-identical to BASE. Lines:
 tddux-red 360, tddux-refactor 340, tddux-green 285.
+
+### Task 3
+
+test-after | README.md and CHANGELOG.md (no new test) | read by shipped-contract + identity (`# tests 115`, `# fail 0`), `check-names: OK (3774 files)` (BASE 3773; +1 is this cycle log, a new file, not a changed rule) and the hygiene check (output byte-identical to BASE: README and CHANGELOG sit in both scan sets)
