@@ -51,7 +51,9 @@ const expectationSentences: ReadonlyArray<[string, RegExp]> = [
   ['tddux-red', /quote\s+that\s+sentence\s+in\s+the\s+reply/g],
   ['tddux-red', /no\s+sentence\s+of\s+the\s+request\s+supersedes\s+it\s+\(step\s+5\)/g],
   ['tddux-red', /any\s+file\s+it\s+already\s+changed\s+and\s+any\s+earlier\s+test\s+whose\s+expected\s+value\s+it\s+changed/g],
-  ['tddux-red', /with\s+the\s+expected\s+value\s+each\s+one\s+asserts,\s+and\s+ask\s+the\s+developer\s+which\s+expectation\s+holds/g],  ['tddux-red', /When\s+tddux-green\s+hands\s+back\s+an\s+expectation/g],
+  ['tddux-red', /with\s+the\s+expected\s+value\s+each\s+one\s+asserts,\s+and\s+ask\s+the\s+developer\s+which\s+expectation\s+holds/g],
+  // The bare opening, apart from the full sentence below, so a second sentence that starts the same way fails.
+  ['tddux-red', /When\s+tddux-green\s+hands\s+back\s+an\s+expectation/g],
   ['tddux-red', /When\s+tddux-green\s+hands\s+back\s+an\s+expectation[^.]*apply\s+step\s+5's\s+expected-value\s+rule\s+to\s+each\s+earlier\s+test\s+it\s+names/g],
   [
     'tddux-red',
