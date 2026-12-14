@@ -335,13 +335,46 @@ const expected: readonly Expected[] = [
   },
   {
     id: 'M16',
+    tracker: 'OPEN-5',
+    verdict: 'ceiling',
+    label:
+      'CATCHALL_CONDITION_RE is a literal family blocklist, exactly like TEST_STATE_TOKENS. No unlisted phrasing can be caught. Tracked as OPEN-5, deliberately unclosable.',
+    removed: 29,
+    added: 95,
+    what: 'a total catch-all in wording the literal family does not list',
+    claim: '[cls-01] no bare catch-all terminal -- LITERAL BLOCKLIST ceiling',
+  },
+  {
+    id: 'M16b',
     tracker: 'closed',
     verdict: 'caught',
     label: 'ask-class coverage -- refactor-step1',
     removed: 29,
     added: 123,
-    what: 'a total catch-all in wording the literal family does not list',
+    what: 'the same catch-all inside a lettered branch, naming its destination slug',
     claim: '[cls-05] ask-class coverage -- a sentence naming a destination is covered by a registered ask class',
+  },
+  {
+    id: 'M16c',
+    tracker: 'untracked',
+    verdict: 'ceiling',
+    label:
+      "The ask-class coverage rule reads step 1's parsed branches only; item 1's lead-in is read for test-state words and the tie-break rules, never for a destination.",
+    removed: 38,
+    added: 129,
+    what: "the slug-naming catch-all in item 1's lead-in, after the first-match rule",
+    claim: '[cls-05] ask-class coverage -- PARSED BRANCHES ceiling',
+  },
+  {
+    id: 'M16d',
+    tracker: 'untracked',
+    verdict: 'ceiling',
+    label:
+      'The ask-class coverage rule reads step 1 only; step 2 onward is no declared routing surface, and no rule that reads the whole file judges this wording.',
+    removed: 81,
+    added: 118,
+    what: 'a catch-all that names its destination slug, appended to step 2 of the decision procedure',
+    claim: '[cls-05] ask-class coverage -- PARSED BRANCHES ceiling',
   },
   {
     id: 'E5',
@@ -527,11 +560,22 @@ const expected: readonly Expected[] = [
     what: 'a seam sentence holds a class token and routes the ask to a skill other than that class owner',
     claim: "[cls-05] ask-class coverage -- a covering class's seam owner is the destination the sentence names",
   },
+  {
+    id: 'CLS6b',
+    tracker: 'untracked',
+    verdict: 'ceiling',
+    label:
+      "A sentence is covered by a class whose tokens it holds and whose seam owner it names; the rule does not judge how much more than that class the sentence claims, so a catch-all naming the token's owner passes.",
+    removed: 35,
+    added: 88,
+    what: "a catch-all seam sentence that holds a class token and names that class's owner",
+    claim: '[cls-05] ask-class coverage -- OWNER MATCH ceiling',
+  },
 ];
 
 const header = [
   'rgr-routing EVASION suite -- each recorded evasion applied against the real gate',
-  '  entries: 49 (43 caught, 0 OPEN work, 6 unclosable ceilings)',
+  '  entries: 53 (43 caught, 0 OPEN work, 10 unclosable ceilings)',
   '',
   '  baseline gate: exit 0 (verified before any mutation)\n',
 ];
@@ -579,7 +623,7 @@ test('--list prints each entry with its id, open record, verdict and what, and r
       [
         'rgr-routing evasion suite -- recorded reproductions\n',
         ...expected.map((entry) => `  ${entry.id.padEnd(5)} ${entry.tracker.padEnd(9)} ${entry.verdict.padEnd(10)}  ${entry.what}`),
-        '\n49 entries -- 43 caught, 0 open, 6 ceiling.\n',
+        '\n53 entries -- 43 caught, 0 open, 10 ceiling.\n',
       ].join('\n'),
       1,
       refusedLine,
@@ -623,7 +667,7 @@ test('a gate that never fails turns each caught entry into an EVADED report nami
   assert.deepEqual(
     [outcome, lines, errors],
     [
-      { exitCode: 1, failures: 43, tally: '0 CAUGHT, 0 OPEN, 6 unclosable CEILING' },
+      { exitCode: 1, failures: 43, tally: '0 CAUGHT, 0 OPEN, 10 unclosable CEILING' },
       [
         ...header,
         ...expected.flatMap((entry) =>
@@ -638,7 +682,7 @@ test('a gate that never fails turns each caught entry into an EVADED report nami
         '',
         '  final gate after all restores: exit 0',
         '',
-        'SUMMARY: EVASIONS RED -- 43 problem(s); 0 CAUGHT, 0 OPEN, 6 unclosable CEILING',
+        'SUMMARY: EVASIONS RED -- 43 problem(s); 0 CAUGHT, 0 OPEN, 10 unclosable CEILING',
       ],
       [],
     ],
@@ -663,7 +707,7 @@ test('the real suite prints each entry verdict line against the real gate, ends 
         '',
         '  final gate after all restores: exit 0',
         '',
-        'SUMMARY: EVASIONS GREEN -- 43 CAUGHT, 0 OPEN, 6 unclosable CEILING, 0 unexplained\n',
+        'SUMMARY: EVASIONS GREEN -- 43 CAUGHT, 0 OPEN, 10 unclosable CEILING, 0 unexplained\n',
       ].join('\n'),
       '',
       [],

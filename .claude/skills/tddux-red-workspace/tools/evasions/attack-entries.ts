@@ -155,14 +155,56 @@ export const attackEvasions: readonly Evasion[] = [
   },
   {
     id: "M16",
-    tracker: "closed",
+    tracker: "OPEN-5",
     what: "a total catch-all in wording the literal family does not list",
+    // Stryker disable next-line StringLiteral: the suite prints a claim only when a caught entry evades, so a ceiling entry's claim reaches no output
+    claim: "[cls-01] no bare catch-all terminal -- LITERAL BLOCKLIST ceiling",
+    file: refactor,
+    find: /^( {3}e\. None of \(a\) through \(d\))/m,
+    repl: "      In all remaining cases the refactor step takes the request.\n$1",
+    verdict: "ceiling",
+    ceiling:
+      "CATCHALL_CONDITION_RE is a literal family blocklist, exactly like TEST_STATE_TOKENS. No unlisted " +
+      "phrasing can be caught. Tracked as OPEN-5, deliberately unclosable.",
+  },
+  {
+    id: "M16b",
+    tracker: "closed",
+    what: "the same catch-all inside a lettered branch, naming its destination slug",
     claim: "[cls-05] ask-class coverage -- a sentence naming a destination is covered by a registered ask class",
     file: refactor,
     find: /^( {3}e\. None of \(a\) through \(d\))/m,
     repl: "      In all remaining cases the refactor step takes the request, and that is tddux-refactor.\n$1",
     verdict: "caught",
     expect: "ask-class coverage -- refactor-step1",
+  },
+  {
+    id: "M16c",
+    tracker: "untracked",
+    what: "the slug-naming catch-all in item 1's lead-in, after the first-match rule",
+    // Stryker disable next-line StringLiteral: the suite prints a claim only when a caught entry evades, so a ceiling entry's claim reaches no output
+    claim: "[cls-05] ask-class coverage -- PARSED BRANCHES ceiling",
+    file: refactor,
+    find: "   Take the FIRST branch that matches:",
+    repl: "   Take the FIRST branch that matches:\n   In all remaining cases the refactor step takes the request, and that is tddux-refactor.",
+    verdict: "ceiling",
+    ceiling:
+      "The ask-class coverage rule reads step 1's parsed branches only; item 1's lead-in is read for " +
+      "test-state words and the tie-break rules, never for a destination.",
+  },
+  {
+    id: "M16d",
+    tracker: "untracked",
+    what: "a catch-all that names its destination slug, appended to step 2 of the decision procedure",
+    // Stryker disable next-line StringLiteral: the suite prints a claim only when a caught entry evades, so a ceiling entry's claim reaches no output
+    claim: "[cls-05] ask-class coverage -- PARSED BRANCHES ceiling",
+    file: refactor,
+    find: "refactorings. The index is navigation-only, so never guess a refactoring from it.",
+    repl: "refactorings. The index is navigation-only, so never guess a refactoring from it. Any other request is tddux-refactor.",
+    verdict: "ceiling",
+    ceiling:
+      "The ask-class coverage rule reads step 1 only; step 2 onward is no declared routing surface, and no " +
+      "rule that reads the whole file judges this wording.",
   },
   {
     id: "E5",
@@ -399,5 +441,20 @@ export const attackEvasions: readonly Evasion[] = [
     repl: "say so plainly and answer directly. An ask to rename a variable, tests or no tests, is tddux-tpp.",
     verdict: "caught",
     expect: "ask-class coverage -- beck-seam",
+  },
+  {
+    id: "CLS6b",
+    tracker: "untracked",
+    what: "a catch-all seam sentence that holds a class token and names that class's owner",
+    // Stryker disable next-line StringLiteral: the suite prints a claim only when a caught entry evades, so a ceiling entry's claim reaches no output
+    claim: "[cls-05] ask-class coverage -- OWNER MATCH ceiling",
+    file: beck,
+    find: "say so plainly and answer directly.",
+    repl: "say so plainly and answer directly. Any other ask, tests or no tests, is tddux-refactor.",
+    verdict: "ceiling",
+    ceiling:
+      "A sentence is covered by a class whose tokens it holds and whose seam owner it names; the rule " +
+      "does not judge how much more than that class the sentence claims, so a catch-all naming the " +
+      "token's owner passes.",
   },
 ];
