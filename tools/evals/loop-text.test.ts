@@ -33,9 +33,8 @@ muirTestEach(loopSentences)('%s keeps the loop sentence %s exactly once', (name,
 // change and stops with no GREEN line. Each sentence must stay in tddux-green exactly once.
 const doneStepSentences: readonly RegExp[] = [
   /Before\s+every\s+GREEN\s+line,\s+run\s+its\s+done\s+checks/g,
-  /when\s+one\s+fails,\s+undo\s+the\s+change/g,
-  /when\s+a\s+done\s+check\s+fails\s+after\s+the\s+change/g,
-  /once\s+the\s+change\s+is\s+undone\s+as\s+the\s+undo\s+paragraph\s+says/g,
+  /when\s+one\s+fails,\s+stop\s+as\s+that\s+reference\s+says/g,
+  /when\s+a\s+done\s+check\s+fails\s+\(step\s+8\);/g,
   /as\s+soon\s+as\s+the\s+module\s+runs\s+and\s+the\s+done\s+checks\s+pass/g,
 ];
 

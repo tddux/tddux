@@ -146,7 +146,8 @@ steps than the test asks for.
   plugin's shared `references/green-done.md`: the count comes from the runner's own
   summaries, no test was changed, no table memorizes the tests' own inputs, the change adds
   no behavior the tests do not take, and no refactoring is mixed in. A check that fails
-  stops the step: it undoes the change, writes no GREEN line and names the check.
+  stops the step: it undoes the change, tries no other candidate, writes no GREEN line
+  and names the check.
 - **What it will not do:** edit the failing test, which is the specification, or install
   a dependency to get a test run. When its change turns another test red and the next
   candidate does not fix that, it undoes the change and stops.

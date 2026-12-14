@@ -127,9 +127,10 @@ const doneChecksSection =
 const doneChecks = foldedLower(doneChecksSection);
 const shippedMarkdown = scannedFiles(repo, ['plugins/tddux']).files.filter((file) => file.endsWith('.md'));
 
-// Each done check's key phrase, so a skill that restates a check fails here.
+// Each done check's key phrase and the failed-check procedure, so a skill that restates either fails here.
 const doneCheckPhrases = [
   'runs these checks after the module test runs that follow the change',
+  "undo the change by reversing the step's own edits and running the module tests again, try no other candidate, write no green line, and name the failed check by its bold name in the stop sentence",
   "the sum of the passed counts the runner's own summary prints for each module run after the change",
   'never from the run of the new test alone, and never from output a filter cut',
   'the check fails when a module run shows no summary to read',

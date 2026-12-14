@@ -20,7 +20,7 @@ is kept.
   `references/green-done.md` after its test runs and before its GREEN line: the count comes from the runner's own
   summaries, no test was changed, no table memorizes the tests' own inputs, no behavior goes beyond what the tests
   take, and no refactoring is mixed into the green. The first check that fails stops the step: it undoes the change,
-  writes no GREEN line and names the check.
+  tries no other candidate, writes no GREEN line and names the check.
 
 ### Changed
 

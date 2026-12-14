@@ -88,9 +88,7 @@ passes before any change (a false green, which the tddux-red skill owns); when a
 before is now failing after an unrelated change (a regression to diagnose, never to pass with a
 special case for its input); when a test other than the new one fails before the change (the
 paragraph above says what the stop sentence names); when two candidates in turn failed, or an undo
-left a test red (the undo paragraph says what to name); when a done check fails after the change
-(step 8), once the change is undone as the undo paragraph says, naming that check in the stop
-sentence; or when code that does not compile is already in view. A stopped step ends with one sentence naming why it stopped and what is needed, and no
+left a test red (the undo paragraph says what to name); when a done check fails (step 8); or when code that does not compile is already in view. A stopped step ends with one sentence naming why it stopped and what is needed, and no
 report line of its own. Inside tddux-red's loop that sentence also names the part of the goal still
 missing and any skip the loop added that is still in place.
 
@@ -220,8 +218,7 @@ skill in this loop owns it; say so plainly and answer directly.
 8. Apply the change and run the tests as "Doing the step" says. Then open
    `${CLAUDE_PLUGIN_ROOT}/references/green-done.md` with the Read tool once in each reply, before you
    write the first GREEN line. Before every GREEN line, run its done checks on the change, in order;
-   when one fails, undo the change as the undo paragraph says, write no GREEN line and stop as "Doing
-   the step" says, naming the check. When every check passes, end with the GREEN line in its form,
+   when one fails, stop as that reference says. When every check passes, end with the GREEN line in its form,
    adding the deviation clause only in the two cases steps 6 and 7(b) name.
 
 ## TPP is a heuristic, not a law
