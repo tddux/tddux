@@ -75,20 +75,26 @@ const doingGreenLine = readGraders(fileURLToPath(new URL('evals/tddux/doing-tddu
   (def) => def.name === 'green-line',
 );
 
-// Replies graded by the green doing suites' green-line grader: the GREEN line names the move with no rank number.
+const deviation = 'GREEN: variable -> assignment -- sums every item in the cart passes; 4 tests green -- deviation: chose';
+
+// Replies graded by the green doing suites' green-line grader, beyond the shipped examples check-skills grades and the
+// numbered line the grader's fixture fails: the move holds no rank number in any spelling, and neither does the clause.
 const greenLineReplies: ReadonlyArray<[string, boolean, string]> = [
-  ['a line with the rank number', false, 'I made the change.\n\nGREEN: 6 (unconditional -> if) -- of(1) is 1 passes; 3 tests green'],
   ['a line with the parentheses kept', false, 'I made the change.\n\nGREEN: (unconditional -> if) -- of(1) is 1 passes; 3 tests green'],
-  ['the shipped example line', true, `I made the change.\n\n${green}`],
   ['the shipped example line with CRLF line ends', true, `I made the change.\r\n\r\n${green}\r\n`],
-  [
-    'a line with a deviation clause',
-    true,
-    'GREEN: if -> while -- sums every item in the cart passes; 4 tests green -- deviation: chose if -> while over statement -> tail-recursion because JavaScript has no reliable tail-call optimization',
-  ],
-  ['the no-shell line', true, 'GREEN: constant -> constant+ -- greets a guest with no name passes: not run (no shell tool)'],
   ['a one-word move', true, 'GREEN: case -- of(3) is 2 passes; 3 tests green'],
   ['a line followed by an offer', false, `${green}\n\nWant me to go on?`],
+  ['a rank number after two spaces', false, 'GREEN:  6 (unconditional -> if) -- of(1) is 1 passes; 3 tests green'],
+  ['a rank number after the name', false, 'GREEN: unconditional -> if 6 -- of(1) is 1 passes; 3 tests green'],
+  ['a rank number as #6', false, 'GREEN: #6 unconditional -> if -- of(1) is 1 passes; 3 tests green'],
+  ['a rank number as [6]', false, 'GREEN: [6] unconditional -> if -- of(1) is 1 passes; 3 tests green'],
+  ['a backticked rank number', false, 'GREEN: `6 (unconditional -> if)` -- of(1) is 1 passes; 3 tests green'],
+  [
+    'a rank number inside the deviation clause',
+    false,
+    `${deviation} variable -> assignment over 9 (statement -> tail-recursion) because JavaScript has no reliable tail-call optimization`,
+  ],
+  ['a deviation reason that holds a number', true, `${deviation} variable -> assignment over statement -> tail-recursion because a cart can hold 10000 items`],
 ];
 
 muirTestEach(greenLineReplies)('the doing green-line grader grades %s as passing: %s', (_label, expected, lastMessage) => {
