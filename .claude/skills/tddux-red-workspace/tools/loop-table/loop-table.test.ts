@@ -44,7 +44,7 @@ function stepsBeforeGreen(from: State): Set<Step> {
 }
 
 test('a test that passes on its own run after a preparation stops: done is out of reach until the test goes through green', () => {
-  const reached = stepsBeforeGreen({ step: 'preparation', counters: { ...start.counters, preparation: 1 } });
+  const reached = stepsBeforeGreen({ step: 'preparation', counters: { ...start.counters, preparation: 1 }, skip: 0, aside: 0 });
 
   assert.deepEqual([reached.has('done'), reached.has('stopped')], [false, true]);
 });
