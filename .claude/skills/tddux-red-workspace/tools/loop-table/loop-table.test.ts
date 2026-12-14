@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import { childStart, findings, start, successors, type State } from './check-loop-table.ts';
-import { loopTable, routes, type Step } from './loop-table.ts';
+import { loopTable, routes, type Edge, type LoopTable, type Step } from './loop-table.ts';
 
 // The states a walk along the given steps passes through, from the given start of one test's red; it stops at the
 // first step no successor of the current state has.
@@ -79,8 +79,25 @@ test('each route is entered from green only by edges that carry its once flag, a
       ],
       [['green', 'expectation-hand-back', undefined]],
       [['green', 'impasse-set-aside', 'free']],
+      [['green', 'impasse-refused', 'spent']],
     ],
   );
+});
+
+test('an impasse hand-back with the budget spent goes back to green at most once, and then green takes the low-priority transformation', () => {
+  assert.deepEqual(
+    [walk(['green', 'impasse-refused', 'green', 'impasse-refused'], childStart), walk(['green', 'impasse-refused', 'green', 'refactor', 'done'], childStart)],
+    [
+      ['red', 'green', 'impasse-refused', 'green'],
+      ['red', 'green', 'impasse-refused', 'green', 'refactor', 'done'],
+    ],
+  );
+});
+
+test('the committed table whose spent-budget impasse edge keeps its budget guard but loses its once flag gives a cycle through impasse-refused', () => {
+  const seeded: LoopTable = { edges: loopTable.edges.map((edge): Edge => (edge.once === 'refused-impasse' ? { from: edge.from, to: edge.to, budget: 'spent' } : edge)) };
+
+  assert.equal(findings(seeded).includes('cycle: red -> green -> impasse-refused -> green'), true);
 });
 
 test('every edge into red or prepared-red leaves a step that only a once edge enters', () => {

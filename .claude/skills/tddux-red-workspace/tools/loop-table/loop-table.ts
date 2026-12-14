@@ -10,10 +10,10 @@
 // once. The tests handed over together after an expectation hand-back are set aside and brought back together, and
 // count as one set-aside.
 
-export const steps = ['red', 'green', 'refactor', 'impasse-set-aside', 'preparation', 'unwritten-preparation', 'prepared-red', 'expectation-hand-back', 'done', 'stopped'] as const;
+export const steps = ['red', 'green', 'refactor', 'impasse-set-aside', 'preparation', 'unwritten-preparation', 'prepared-red', 'expectation-hand-back', 'impasse-refused', 'done', 'stopped'] as const;
 export type Step = (typeof steps)[number];
 
-export const routes = ['preparation', 'expectation', 'impasse'] as const;
+export const routes = ['preparation', 'expectation', 'impasse', 'refused-impasse'] as const;
 export type Route = (typeof routes)[number];
 
 export const terminalSteps = ['done', 'stopped'] as const satisfies readonly Step[];
@@ -46,9 +46,15 @@ export const loopTable: LoopTable = {
     { from: 'green', to: 'refactor' },
     // Two candidates failed, an earlier test was red, or an undo left a test red.
     { from: 'green', to: 'stopped' },
-    // Impasse: green hands back, and red skips the test and writes a simpler test first. With the budget spent there
-    // is no hand-back: green takes the low-priority transformation, the green -> refactor edge.
+    // Impasse: green hands back, and red skips the test and writes a simpler test first. With the budget spent green
+    // takes the low-priority transformation, the green -> refactor edge.
     { from: 'green', to: 'impasse-set-aside', once: 'impasse', budget: 'free', setAside: 'take' },
+    // An impasse hand-back with the budget spent anyway: red sets nothing aside and hands the test to green again,
+    // saying the budget is spent. Once per test: green then takes the low-priority transformation.
+    { from: 'green', to: 'impasse-refused', once: 'refused-impasse', budget: 'spent' },
+    { from: 'impasse-refused', to: 'green' },
+    // The red step stops.
+    { from: 'impasse-refused', to: 'stopped' },
     // The skip is removed after the simpler test's cycle, and the hard test runs alone again.
     { from: 'impasse-set-aside', to: 'red', setAside: 'restore' },
     // A simpler test's step stopped.

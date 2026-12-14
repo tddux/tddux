@@ -106,6 +106,12 @@ Downstream agents MUST read `33-SPEC.md` before planning or implementing. Requir
   that phrase too, so tddux-green takes the low-priority transformation instead of handing back. Rejected: tddux-green
   hands back and tddux-red refuses it, which adds a round trip and an edge for the same result. Both sides of the
   phrase land in the same plan (D-19).
+  Overridden in part by instruction review fix G12 (commit 0bfab308), kept by the orchestrator's ruling on code
+  review finding WR-01 (Claude's ruling, 2026-12-15, not Lars's): tddux-red ships the refusal as a fallback ("An
+  impasse hand-back for a test with its skip budget spent sets nothing aside: hand the test to tddux-green again,
+  saying that the skip budget is spent"). The loop table models it as the `refused-impasse` route, a once edge
+  `green -> impasse-refused` on a spent budget, so the round trip happens at most once per test and tddux-green then
+  takes the low-priority transformation.
 - **D-09:** Undo instead of a second skip (Claude's reading under Lars's PREP-02 ruling, as the SPEC states): on a
   preparation hand-back with the budget spent, tddux-red reverses its own edits of this cycle by hand (the test it
   wrote, and any expected values it changed after an expectation hand-back), keeps the test on the test list, loads

@@ -20,7 +20,7 @@ export interface State {
   readonly aside: SetAsideCount;
 }
 
-export const start: State = { step: 'red', counters: { preparation: 0, expectation: 0, impasse: 0 }, skip: 0, aside: 0 };
+export const start: State = { step: 'red', counters: { preparation: 0, expectation: 0, impasse: 0, 'refused-impasse': 0 }, skip: 0, aside: 0 };
 
 // The same red with one other test set aside: this test is a simpler test written while that one waits.
 export const childStart: State = { ...start, aside: 1 };

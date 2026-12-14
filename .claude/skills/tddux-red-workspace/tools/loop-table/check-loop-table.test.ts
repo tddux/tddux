@@ -182,7 +182,7 @@ test('the committed table with the free guard removed from the preparation edge 
 test('the committed table gives no finding, and the GREEN summary says test-list growth is outside the model', () => {
   assert.deepEqual(
     [findings(loopTable), summary(loopTable)],
-    [[], ['SUMMARY: LOOP-TABLE GREEN -- 81 states reachable from one test\'s red, with no other test set aside or with one, no cycle, no dead end, no second set-aside, every edge used; test-list growth is outside the model', 0]],
+    [[], ['SUMMARY: LOOP-TABLE GREEN -- 149 states reachable from one test\'s red, with no other test set aside or with one, no cycle, no dead end, no second set-aside, every edge used; test-list growth is outside the model', 0]],
   );
 });
 
