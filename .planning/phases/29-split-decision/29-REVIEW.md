@@ -187,6 +187,25 @@ plans paid runs once the set is run for real. `aggregate.ts` restricts `--allow-
 plan from stub results.
 **Fix:** Filter `!run.stub` in `expansionKeys`, or refuse `--expand` together with `--allow-stub`.
 
+## Disposition (orchestrator, 2026-12-14)
+
+WR-01, WR-02 and WR-03 are fixed (b9b16f7a, a46321e2, 53028005; 29-REVIEW-FIX.md). The orchestrator re-ran the
+checks: tsc clean, 112 of 112 tests in the four touched test files, first-skill.ts on split-29 at 666 planned, 0
+unfinished, 0 stale, and aggregate exit 0 with RESULTS.md unchanged.
+
+The info items stay open; none changes a phase 29 number or blocks a merge:
+
+- IN-01, IN-02, IN-07: tidiness in eval tools; left for the next change to those files (the owner's Array-method rule
+  applies then).
+- IN-03, IN-04: generator output is guarded by the drift tests on this platform; no template today hits the edge
+  cases.
+- IN-05: variants.ts errors surface as a stack trace or a misleading pairing line, never a wrong pass; the variant
+  spike is finished.
+- IN-06: the old-name scan is a hygiene guard on ASCII Markdown and TypeScript; no NUL or UTF-16 file is tracked in its
+  scope.
+- IN-08: a paid run needs Lars's approval, which stops a stub-planned expansion before it spends; worth fixing before
+  the next metered eval that uses --expand.
+
 ---
 
 _Reviewed: 2026-12-13T23:09:49Z_
