@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { test } from 'node:test';
+import { pathToFileURL } from 'node:url';
 
 import { findings, start, successors, summary } from './check-loop-table.ts';
 import { loopTable, routes, type LoopTable, type Route } from './loop-table.ts';
@@ -73,4 +74,31 @@ test('the CLI on the committed table exits 0 and ends on the GREEN summary', () 
   const { status, stdout } = spawnSync(process.execPath, [entry], { encoding: 'utf8' });
 
   assert.deepEqual([status, stdout.trimEnd().split(/\r?\n/).at(-1)?.startsWith('SUMMARY: LOOP-TABLE GREEN')], [0, true]);
+});
+
+test('a dead end reached with two routes taken names the state with the routes comma-separated', () => {
+  const table: LoopTable = { edges: [{ from: 'red', to: 'preparation', once: 'preparation' }, { from: 'preparation', to: 'green', once: 'impasse' }] };
+
+  assert.deepEqual(findings(table), ['dead end: green[preparation,impasse] has no edge out']);
+});
+
+test('a dead end reached along two paths is reported once', () => {
+  const table: LoopTable = { edges: [{ from: 'red', to: 'green' }, { from: 'red', to: 'refactor' }, { from: 'green', to: 'refactor' }] };
+
+  assert.deepEqual(findings(table), ['dead end: refactor has no edge out']);
+});
+
+test('the CLI on a table with a cycle prints the finding row, ends on the RED summary and exits 1', () => {
+  // An --import hook hands the checker, for its own import of loop-table.ts, the committed table plus refactor -> red.
+  const table = JSON.stringify(pathToFileURL(path.join(import.meta.dirname, 'loop-table.ts')).href);
+  const seeded = `import { loopTable as committed } from ${table}; export * from ${table}; export const loopTable = { edges: [...committed.edges, { from: 'refactor', to: 'red' }] };`;
+  const hook = `import { registerHooks } from 'node:module'; registerHooks({ resolve: (specifier, context, next) => specifier === './loop-table.ts' && context.parentURL.endsWith('/check-loop-table.ts') ? { url: ${JSON.stringify(`data:text/javascript,${encodeURIComponent(seeded)}`)}, shortCircuit: true } : next(specifier, context) });`;
+  const { status, stdout } = spawnSync(process.execPath, ['--import', `data:text/javascript,${encodeURIComponent(hook)}`, entry], { encoding: 'utf8' });
+  const lines = stdout.trimEnd().split(/\r?\n/);
+  const expected = findings({ edges: [...loopTable.edges, { from: 'refactor', to: 'red' }] });
+
+  assert.deepEqual(
+    [status, lines.slice(0, -1).every((line, index) => line.includes(expected[index] ?? '-')), lines.length - 1, lines.at(-1)],
+    [1, true, expected.length, `SUMMARY: LOOP-TABLE RED -- ${String(expected.length)} finding(s)`],
+  );
 });

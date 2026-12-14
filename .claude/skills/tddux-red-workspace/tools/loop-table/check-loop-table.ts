@@ -102,6 +102,7 @@ export function summary(table: LoopTable): [string, number] {
   return [`SUMMARY: LOOP-TABLE RED -- ${String(count)} finding(s)`, 1];
 }
 
+// Stryker disable next-line ConditionalExpression: forced true, the block also runs on import in the test process, where the committed table prints only the GREEN line and sets exit code 0, which no test can tell apart
 if (isMain(import.meta.main, import.meta.filename)) {
   const [summaryLine, exitCode] = summary(loopTable);
 
