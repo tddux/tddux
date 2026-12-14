@@ -207,11 +207,11 @@ Plans:
   4. Each new gate rule has evasion fixtures that the evasion suite records as caught, and the Workspace mutation CI workflow reports score 100 for the changed gate code.
   5. The gate still passes on the shipped 0.1.1 routing text, and no shipped routing text changes in this phase.
 
-**Plans**: 5 plans
+**Plans**: 1/5 plans executed
 
 Plans:
 **Wave 1**
-- [ ] 30-01-PLAN.md -- Tracer: tools/evals/step-skills.ts reads the skill folders; the required GateInputs.skillFolders field; the gate's skill-list row checks skillNames both ways (three commits)
+- [x] 30-01-PLAN.md -- Tracer: tools/evals/step-skills.ts reads the skill folders; the required GateInputs.skillFolders field; the gate's skill-list row checks skillNames both ways (three commits)
 
 **Wave 2** *(blocked on Wave 1 completion)*
 - [ ] 30-02-PLAN.md -- doingSkills and the hygiene scan list checked against the folders both ways; tddux-coach joins the hygiene scan (floor 200/197)
@@ -348,7 +348,7 @@ Plans:
 | Phase | Milestone | Plans Complete | Status | Completed |
 | ----- | --------- | -------------- | ------ | --------- |
 | 29. Split decision | v0.2.0 | 7/7 | Complete | 2026-12-14 |
-| 30. Routing gate for the green owner | v0.2.0 | 0/0 | Not started | - |
+| 30. Routing gate for the green owner | v0.2.0 | 1/5 | In Progress | - |
 | 31. Fold rename | v0.2.0 | 0/0 | Not started | - |
 | 31.1. Green owner behaviours | v0.2.0 | 0/0 | Not started | - |
 | 32. Core green-done checks | v0.2.0 | 0/0 | Not started | - |

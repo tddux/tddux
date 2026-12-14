@@ -5,7 +5,7 @@ milestone_name: tddux-green skill (Phases 29-37, with 31.1)
 current_phase: 30
 current_phase_name: Routing gate for the green owner
 status: executing
-stopped_at: Phase 30 planned (5 plans, 4 waves, 31fb6d17) -- next is /gsd-execute-phase 30
+stopped_at: Phase 30 plan 30-01 executed and merged (3ffb8ed5) -- next is wave 2 (30-02, 30-03)
 last_updated: "2026-12-14T02:48:26.758Z"
 last_activity: 2026-12-14
 last_activity_desc: "Phase 30 planned: spec, context, research, patterns and 5 plans; plan check 0 blockers, warning fixed"
@@ -31,8 +31,8 @@ See: .planning/PROJECT.md (updated 2026-12-14 -- milestone relabelled v0.2.0 aft
 ## Current Position
 
 Phase: 30 (Routing gate for the green owner) -- READY TO EXECUTE (second of 10 phases in v0.2.0; Phase 29 complete)
-Plan: 0 of 5 (waves: 30-01; 30-02 + 30-03; 30-04; 30-05)
-Status: Ready to execute; plans 31fb6d17, plan check 0 blockers (30-01 split into three tasks on its warning)
+Plan: 1 of 5 (waves: 30-01 done; 30-02 + 30-03; 30-04; 30-05)
+Status: Executing; 30-01 merged at 3ffb8ed5 (gate 216 rows, 0 FAIL; cycle log accepted, 13 single-failure runs for 12 reds)
 Last activity: 2026-12-14 -- Phase 30 spec, context, research, patterns and plans committed. Milestone v0.2.0 on branch `gsd/v0.1.2` (tddux@0.1.1 shipped and archived;
 its phases are under `.planning/milestones/tddux@0.1.1-phases/`)
 
