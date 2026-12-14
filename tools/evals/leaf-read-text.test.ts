@@ -18,10 +18,6 @@ const readSentences: ReadonlyArray<[string, RegExp]> = [
   ['tddux-green', new RegExp(tppOpenStep.source, 'g')],
   ['tddux-green', /not\s+from\s+memory\s+or\s+from\s+this\s+skill's\s+examples/g],
   ['tddux-green', /references[/]transformations\.md\s+\(the\s+list\s+step\s+4\s+reads\)/g],
-  [
-    'tddux-green',
-    /open\s+`\$\{CLAUDE_PLUGIN_ROOT\}[/]references[/]green-done\.md`\s+with\s+the\s+Read\s+tool\s+once\s+in\s+each\s+reply,\s+and\s+drop\s+a\s+candidate\s+its\s+done\s+checks\s+2\s+to\s+5\s+would\s+fail/g,
-  ],
   ['tddux-refactor', /pick\s+the\s+refactoring\s+and\s+open\s+its\s+catalog\s+leaf\s+with\s+the\s+Read\s+tool/g],
   ['tddux-refactor', /OPEN\s+the\s+candidate\s+refactoring's\s+leaf\s+with\s+the\s+Read\s+tool/g],
   ['tddux-refactor', /open\s+its\s+catalog\s+leaf\s+with\s+the\s+Read\s+tool\s+before\s+its\s+step-4\s+verdict/g],
@@ -34,23 +30,25 @@ muirTestEach(readSentences)('%s keeps the read sentence %s exactly once', (name,
   assert.equal(countMatches(skillText(name), pattern), 1);
 });
 
-// tddux-green reads green-done.md once, at step 4 beside the transformation list, so no Read comes between the last
-// test run and the GREEN line.
-test('tddux-green opens green-done.md with the Read tool in step 4, beside transformations.md, and nowhere else', () => {
-  const text = skillText('tddux-green');
-  const step4 = /^4\. [\s\S]*?(?=^5\. )/m.exec(text)?.[0] ?? '';
-  const greenDoneRead = /open\s+`\$\{CLAUDE_PLUGIN_ROOT\}[/]references[/]green-done\.md`\s+with\s+the\s+Read\s+tool/gi;
-
-  assert.deepEqual(
-    [countMatches(step4, new RegExp(tppOpenStep.source, 'g')), countMatches(step4, greenDoneRead), countMatches(text, greenDoneRead)],
-    [1, 1, 1],
-  );
-});
-
 // tddux-green's Decision procedure section, up to the next `## ` heading.
 function decisionProcedure(text: string): string {
   return text.split(/^(?=## )/m).find((part) => part.startsWith('## Decision procedure')) ?? '';
 }
+
+// tddux-green reads green-done.md once, at step 4 beside the transformation list, so no Read comes between the last
+// test run and the GREEN line.
+test('tddux-green opens green-done.md with the Read tool in step 4, beside transformations.md, and nowhere else', () => {
+  const text = skillText('tddux-green');
+  const step4 = /^4\. [\s\S]*?(?=^5\. )/m.exec(decisionProcedure(text))?.[0] ?? '';
+  const greenDoneRead = /open\s+`\$\{CLAUDE_PLUGIN_ROOT\}[/]references[/]green-done\.md`\s+with\s+the\s+Read\s+tool/gi;
+  const greenDoneSentence =
+    /open\s+`\$\{CLAUDE_PLUGIN_ROOT\}[/]references[/]green-done\.md`\s+with\s+the\s+Read\s+tool\s+once\s+in\s+each\s+reply,\s+and\s+drop\s+a\s+candidate\s+its\s+done\s+checks\s+2\s+to\s+5\s+would\s+fail/g;
+
+  assert.deepEqual(
+    [countMatches(step4, new RegExp(tppOpenStep.source, 'g')), countMatches(step4, greenDoneSentence), countMatches(text, greenDoneRead)],
+    [1, 1, 1],
+  );
+});
 
 test('tddux-green step 8 reads no file between the last run and the GREEN line', () => {
   const step8 = /^8\. [\s\S]*/m.exec(decisionProcedure(skillText('tddux-green')))?.[0] ?? '';
