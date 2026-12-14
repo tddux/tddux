@@ -411,7 +411,9 @@ if (isMain(import.meta.main, import.meta.filename)) {
   const root = `${evalRepo(process.env)}/evals/tddux`;
   const problems = setProblems(greenAsks);
 
+  // Stryker disable next-line ConditionalExpression,EqualityOperator,BlockStatement: greenAsks is a constant the set-check test holds to no problems, so this guard never fires under test
   if (problems.length > 0) {
+    // Stryker disable next-line StringLiteral: unreachable for the same reason
     throw new Error(`the green-ask list fails its set check: ${problems.join('; ')}`);
   }
 

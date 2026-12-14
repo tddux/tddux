@@ -200,8 +200,10 @@ function selected(tags: readonly string[], name: string, select: SuiteSelect): b
 // The generation of the skill names a run set was recorded under: the oldest any suite or case named in run-set.json
 // holds, or, for a run set that selects only suites whose names hold no skill token, any of its run folders' case names.
 export function recordedGeneration(runSet: RunSet): number {
+  // Stryker disable next-line ArrayDeclaration: an extra name without a skill token has the newest generation, which never lowers the minimum
   const listed = runSet.cells.flatMap(({ suites }) => suites.flatMap(({ suite, cases }) => [suite, ...(cases ?? [])]));
   const modelDirs = runSet.cells.flatMap(({ arm, models }) => Object.keys(models).map((model) => `${runSet.dir}/${arm}/${model}`));
+  // Stryker disable next-line ArrayDeclaration: same reason as above
   const folders = modelDirs.flatMap((dir) => (existsSync(dir) ? readdirSync(dir) : []));
 
   return Math.min(renames.length, ...[...listed, ...folders].map((name) => generationOf(name)));

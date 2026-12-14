@@ -31,6 +31,7 @@ export function skillCalls(traceText: string): string[] {
     .flatMap((call) => {
       const parsed = skillInputSchema.safeParse(call.input);
 
+      // Stryker disable next-line Regex: for a plugin name of word characters and dashes the first match starts at 0 with or without the anchor
       return parsed.success ? [parsed.data.skill.replace(/^[\w-]+:/, '')] : [];
     });
 }
@@ -98,6 +99,7 @@ function unfinishedStatus(runDir: string): Status {
   const state = runState(runDir);
   const refused = `${runDir}/raw/refused.txt`;
 
+  // Stryker disable next-line Regex: an unanchored match lies inside the text, which then does not start with the limit wording either way
   if (existsSync(refused) && limitStopped(readFileSync(refused, 'utf8').replace(/^exit [^:]*: /, ''))) {
     return 'limit';
   }
@@ -315,11 +317,14 @@ export function summarize(rows: readonly Row[]): Summary {
       const ofPair = cases.filter(({ arm, model }) => `${arm}\n${model}` === pair);
       const [first] = ofPair;
       const done = ofPair.filter(complete);
+      // Stryker disable next-line ConditionalExpression: an unfinished row has a null outcome and avoid, so counting it changes no count
       const counted = ofPair.flatMap((one) => one.rows).filter((run) => run.status === 'done' && !run.stale);
       const count = (match: (run: Row) => boolean): number => counted.filter(match).length;
 
       return {
+        // Stryker disable next-line StringLiteral: every pair comes from a case, so first is never undefined
         arm: first?.arm ?? '',
+        // Stryker disable next-line StringLiteral: same reason
         model: first?.model ?? '',
         outcomes: {
           pass: count((run) => run.outcome === 'pass'),

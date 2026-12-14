@@ -429,6 +429,7 @@ export function assertOneCaseVersion(recorded: readonly RecordedRun[]): void {
 
     const caseName = ({ run }: RecordedRun): string => `${run.recorded.suite}/${run.recorded.case}`;
     const caseVersion = (row: RecordedRun): string =>
+      // Stryker disable next-line StringLiteral: the label only has to differ from a recorded version (two object ids joined by a colon)
       row.casesTree === null ? 'working tree' : recordedCaseVersion(row.run.caseInfo.dir, caseName(row), row.casesTree);
     const mixed = unique(armRows.map(caseName))
       .map((name) => ({ name, versions: unique(armRows.filter((row) => caseName(row) === name).map(caseVersion)) }))

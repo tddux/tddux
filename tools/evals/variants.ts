@@ -79,6 +79,7 @@ export function pairingProblems(changed: readonly string[], green: string, consu
   const tpp = skillPath('tddux-tpp');
   const lines = consult.split('\n');
   const at = lines.indexOf('user-invocable: false');
+  // Stryker disable next-line EqualityOperator: at indexes the user-invocable line and the right side a --- line, so they are never equal
   const added = at > 0 && at < lines.indexOf('---', 1) && lines.filter((_line, index) => index !== at).join('\n') === green;
 
   return [
