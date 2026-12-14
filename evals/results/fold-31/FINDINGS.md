@@ -168,7 +168,8 @@ commit changes `evals/tddux` or `evals/tddux-apply`, or run from a worktree at t
 
 ## Ruling
 
-Pending. Lars has not chosen an option or approved any spend. His reply goes here verbatim, with its date.
+Lars, 2026-12-14: "1-3: OK", where item 1 was Claude's recommendation of option (a), the same-day `tddux@0.1.1`
+arm: 78 runs, about 11.70 USD, stop at 20 USD, run under the heavy lock. Option (a) is approved with that spend.
 
 ## Part log
 
