@@ -1,19 +1,21 @@
 ---
 name: tddux-green
 description: >-
-  This skill should be used during red-green-refactor TDD to apply the next code
-  transformation by Transformation Priority Premise (TPP) priority, run the tests, and name the
-  transformation it applied. Use it when the ask is which minimal
-  change makes a failing (red) test pass, and when the user mentions TPP, transformation
-  priority, the transformation priority
-  list, or the next transformation. To explain a transformation or the ordering, use tddux-coach.
-  Do not use it to choose or write the next
-  failing test, or to judge whether a test is a good test -- that is the red step; use tddux-red
-  instead. Do not use it to clean up, tidy, restructure, or de-duplicate working code without
-  changing what it does -- that is the refactor step; use tddux-refactor instead. An ask to add a new
-  behavior or change what working code does starts at tddux-red, which writes the failing test, and
-  comes back here once that test is red. Do not use it for generic write-a-function, write-code, or
-  plain refactoring requests that are not about choosing the next transformation during TDD.
+  This skill should be used for the green step of red-green-refactor TDD: make the one failing
+  (red) test pass with the simplest change that is enough, changing production code only and
+  leaving the failing test as written, then run the tests and name the transformation it applied.
+  Use it whenever a developer asks to make a failing test pass, get a red test green, fix the code
+  so a test passes, or find the minimal change that turns the bar green, even when they never say
+  TDD or green. It picks that change by Transformation Priority Premise (TPP) priority, and it
+  takes an ask to make a failing test pass that names TPP, transformation priority, the
+  transformation priority list, or the next transformation. To explain TPP, the transformation
+  ordering, or what a transformation means, or to walk someone through the cycle while they make
+  the edits, use tddux-coach. Do not use it to choose or write the next failing test, or to judge
+  whether a test is a good test -- that is the red step; use tddux-red instead. Do not use it to
+  clean up, tidy, restructure, or de-duplicate working code without changing what it does --
+  that is the refactor step; use tddux-refactor instead. An ask to add a new behavior or change
+  what working code does starts at tddux-red, which writes the failing test, and comes back here
+  once that test is red.
 ---
 
 # tddux-green: Green step by Transformation Priority Premise

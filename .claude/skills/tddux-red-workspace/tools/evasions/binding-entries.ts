@@ -23,8 +23,8 @@ export const bindingEvasions: readonly Evasion[] = [
     what: "invert every exclusion in the YAML description -- the surface the skill SELECTOR reads",
     claim: "a description's ownership claims are checked at all",
     file: tpp,
-    find: "  changing what it does -- that is the refactor step; use tddux-refactor instead. An ask to add a new",
-    repl: "  changing what it does -- tddux-refactor is a catalog lookup only, so never hand it any of that, and\n  the same goes for tddux-red. An ask to add a new",
+    find: "  that is the refactor step; use tddux-refactor instead. An ask to add a new behavior or change",
+    repl: "  tddux-refactor is a catalog lookup only, so never hand it any of that, and the same goes for\n  tddux-red. An ask to add a new behavior or change",
     // This edit removes correct routing rather than adding wrong routing, so a contradiction sweep finds
     // nothing; the binding floor catches it because tddux-green's refactor binding drops below the floor.
     tracker: "closed",
