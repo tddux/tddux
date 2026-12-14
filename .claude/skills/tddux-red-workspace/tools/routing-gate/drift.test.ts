@@ -6,8 +6,8 @@ import { covers } from '../lib/routing/case-routing.ts';
 import type { RoutingSurface } from '../lib/routing/surfaces.ts';
 import { buildContext, type GateContext, parsedOf } from './context.ts';
 import { editSurface, realGateContext, withoutWords } from './context-edits.ts';
-import { type AskClass, askClasses, omits } from './ask-classes.ts';
-import { askClassDrift, classMap, classOwner } from './drift.ts';
+import { type AskClass, askClasses, classMap, classOwner, omits } from './ask-classes.ts';
+import { askClassDrift } from './drift.ts';
 
 function failures(rendered: readonly string[]): string[] {
   return rendered.filter((line) => line.startsWith('  [FAIL]'));

@@ -1,72 +1,10 @@
 // Ask-class drift: every restatement of the router names the ask classes the seam in red-green-refactor.md names,
 // minus the ones it declares it leaves out. Routing facts are compared, never bytes: the words around an ask may
 // change, its tokens may not, and a dropped or added ask fails. Repository-only; nothing here ships with the plugin.
-import type { RoutingBranch } from "../lib/routing/branches.ts";
-import { covers } from "../lib/routing/case-routing.ts";
-import { destinationsIn } from "../lib/routing/destinations.ts";
-import { sentenceChunks } from "../lib/routing/regions.ts";
 import type { RoutingSurface } from "../lib/routing/surfaces.ts";
 import { type ReportLine, row, text } from "../lib/report.ts";
-import { type AskClass, askClasses, omits, registryProblems, sourceSurface } from "./ask-classes.ts";
+import { askClasses, classMap, type ClassRoute, isDangling, omits, registryProblems, sourceSurface } from "./ask-classes.ts";
 import { type GateContext, parsedOf, surfaceBranches } from "./context.ts";
-
-interface ClassOwner {
-  readonly branchId: string;
-  // The skills the class routes to, in order, joined with ">"; "" when the sentence routes nowhere.
-  readonly owner: string;
-}
-
-// A class sentence that says "is (x)" for a lettered branch 1x the surface does not have.
-interface DanglingRef {
-  readonly branchId: string;
-  readonly dangling: string;
-}
-
-type ClassRoute = ClassOwner | DanglingRef;
-
-const isDangling = (route: ClassRoute | undefined): route is DanglingRef => route !== undefined && "dangling" in route;
-
-type OwnerBranch = Pick<RoutingBranch, "branchId" | "conditionText" | "destinations">;
-
-// The first sentence, in branch order, that holds the class decides its owner: the skills that sentence names; for
-// a sentence that names none but says "is (x)", lettered branch 1x's skills, or a dangling reference when the surface
-// has no branch 1x; otherwise its branch's skills.
-export function classOwner(branches: readonly OwnerBranch[], askClass: AskClass): ClassRoute | null {
-  const hit = branches
-    .flatMap((branch) => sentenceChunks(branch.conditionText).map((chunk) => ({ branch, sentence: chunk.text })))
-    .find(({ sentence }) => covers({ conditionText: sentence }, askClass));
-
-  if (hit === undefined) {
-    return null;
-  }
-
-  const branchId = hit.branch.branchId;
-  const named = destinationsIn(hit.sentence);
-
-  if (named.length > 0) {
-    return { branchId, owner: named.join(">") };
-  }
-
-  const letter = /\bis \(([a-z])\)/.exec(hit.sentence)?.[1];
-
-  if (letter === undefined) {
-    return { branchId, owner: hit.branch.destinations.join(">") };
-  }
-
-  const target = branches.find((branch) => branch.branchId === `1${letter}`);
-
-  return target === undefined ? { branchId, dangling: letter } : { branchId, owner: target.destinations.join(">") };
-}
-
-export function classMap(branches: readonly OwnerBranch[]): ReadonlyMap<string, ClassRoute> {
-  return new Map(
-    askClasses.flatMap((askClass) => {
-      const found = classOwner(branches, askClass);
-
-      return found === null ? [] : [[askClass.id, found] as const];
-    }),
-  );
-}
 
 const danglingFinding = (id: string, route: ClassRoute | undefined, surfaceId?: string): string[] =>
   isDangling(route)

@@ -130,6 +130,18 @@ test('a checked surface the gate does not declare fails its row', () => {
   assert.equal(rowOf(context, 'red-narrative'), `  [FAIL] ${label} red-narrative -- the surface red-narrative is not declared`);
 });
 
+test('a sentence that holds a class token but names a destination other than the seam owner of that class is uncovered', () => {
+  const context = editSurface(realGateContext(), 'beck-seam', /answer directly\./, 'answer directly. An ask to rename a variable, tests or no tests, is tddux-tpp.');
+
+  assert.equal(rowOf(context, 'beck-seam'), `  [FAIL] ${label} beck-seam -- UNCOVERED "An ask to rename a variable, tests or ..."`);
+});
+
+test('an unread seam leaves every destination sentence of a copy uncovered', () => {
+  const context = editSurface(realGateContext(), 'beck-seam', /^## The seam across the three steps/, '## The seam');
+
+  assert.match(rowOf(context, 'red-step1') ?? '', /^ {2}\[FAIL\] \[cls-05\] ask-class coverage -- red-step1 -- UNCOVERED "/);
+});
+
 test('the coverage rows read the classes they are given', () => {
   const seam = askCoverage(realGateContext(), roleSentences, [])
     .map(formatLine)
