@@ -9,6 +9,15 @@ export interface Chunk {
 
 export const flatten = (s: string | null): string => (s ?? "").replace(/\s+/g, " ").trim();
 
+const shownWords = 8;
+
+// The flattened text's first eight words, with " ..." when more follow.
+export const firstWords = (text: string): string => {
+  const words = flatten(text).split(" ");
+
+  return words.length > shownWords ? `${words.slice(0, shownWords).join(" ")} ...` : words.join(" ");
+};
+
 export const escapeRegExp = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 // The folded YAML block scalar under the first `<key>:` line, its lines trimmed and joined with single spaces. null

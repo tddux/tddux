@@ -1,0 +1,97 @@
+// The ask-class registry the ask-class rules read: the classes and their tokens, the seam every copy is measured
+// against, what each copy declares it leaves out, and the role sentences that name a destination without routing an
+// ask. Repository-only; nothing here ships with the plugin.
+
+// The same match-token shape as a corpus case, so `covers` reads an ask class directly. `cases` names the corpus
+// cases whose ask-words a surface carries when it carries this class: the coverage floor of each free router is
+// derived from it, so the registry is the one list of asks every rule reads.
+export interface AskClass {
+  readonly id: string;
+  readonly matchTokens: readonly string[];
+  readonly cases: readonly string[];
+}
+
+// Tokens are the seam's own words, and each is contiguous in every copy that carries the class.
+export const askClasses: readonly AskClass[] = [
+  { id: "next-test", matchTokens: ["test comes next"], cases: [] },
+  { id: "assert", matchTokens: ["what a test should assert"], cases: [] },
+  { id: "name", matchTokens: ["how to name it"], cases: [] },
+  { id: "good-test", matchTokens: ["good test"], cases: ["c3"] },
+  { id: "pins", matchTokens: ["code that already works"], cases: ["c10"] },
+  { id: "make-pass", matchTokens: ["make a failing test pass"], cases: ["c6"] },
+  { id: "add-behavior", matchTokens: ["add a new behavior"], cases: ["c4"] },
+  { id: "change-behavior", matchTokens: ["change what working code does"], cases: [] },
+  { id: "improve-structure", matchTokens: ["improve structure or readability without changing behavior"], cases: [] },
+  { id: "clean-up", matchTokens: ["clean up this function"], cases: [] },
+  { id: "tidy-test-file", matchTokens: ["tidy this test file"], cases: ["c5"] },
+  { id: "dedupe", matchTokens: ["de-duplicate this module"], cases: [] },
+  { id: "just-finished", matchTokens: ["just finished making a test pass"], cases: ["c1"] },
+  { id: "test-file-code", matchTokens: ["happens to live in a test file"], cases: ["c5"] },
+  { id: "no-tests", matchTokens: ["no tests"], cases: [] },
+  { id: "test-itself", matchTokens: ["whether it reads well as a test"], cases: [] },
+  { id: "stance", matchTokens: ["already writes its tests"], cases: ["c11"] },
+  { id: "shape", matchTokens: ["how to structure", "arrange-act-assert", "the test being written"], cases: ["c12"] },
+  { id: "right-reason", matchTokens: ["fail for the right reason"], cases: ["c13"] },
+];
+
+export const sourceSurface = "beck-seam";
+
+const narrativeOmits = ["pins", "clean-up", "tidy-test-file", "dedupe", "just-finished", "test-itself"];
+
+// The classes each copy leaves out of its restatement, measured on the shipped text. A Map, so a surface id that is
+// an Object.prototype key cannot read a prototype member as its list.
+export const omits: ReadonlyMap<string, readonly string[]> = new Map<string, readonly string[]>([
+  ["red-step1", []],
+  ["tpp-step1", []],
+  ["refactor-step1", []],
+  ["red-narrative", narrativeOmits],
+  ["refactor-narrative", narrativeOmits],
+  ["tpp-narrative", ["pins", "clean-up", "tidy-test-file", "dedupe", "just-finished", "no-tests", "test-itself"]],
+  ["laws-classify", ["test-file-code", "no-tests"]],
+]);
+
+// What the registry may not hold: a blank or repeated id, a class with no usable token, or an omission of a class it
+// does not register.
+export function registryProblems(classes: readonly AskClass[], omissions: ReadonlyMap<string, readonly string[]>): string[] {
+  const ids = classes.map(({ id }) => id);
+
+  return [
+    ...ids.filter((id, i) => id === "" || ids.indexOf(id) !== i).map((id) => `blank or repeated id "${id}"`),
+    ...classes.filter(({ matchTokens }) => matchTokens.length === 0 || matchTokens.some((t) => t.trim() === "")).map(({ id }) => `"${id}" has a blank token or none`),
+    ...[...omissions].flatMap(([surfaceId, omitted]) => omitted.filter((id) => !ids.includes(id)).map((id) => `${surfaceId} omits "${id}", which is not a registered class`)),
+  ];
+}
+
+// Whole sentences, flattened, measured on the shipped text, that name a destination to state what a step or skill is
+// rather than to route an ask. A Map, as `omits` is, so a surface id that is an Object.prototype key reads nothing.
+export const roleSentences: ReadonlyMap<string, readonly string[]> = new Map<string, readonly string[]>([
+  [
+    "red-narrative",
+    [
+      "The red step (choose and write the next failing test) is tddux-red.",
+      "Making that failing test pass by changing behavior is the green / transformation step (tddux-tpp).",
+    ],
+  ],
+  [
+    "refactor-narrative",
+    [
+      "tddux-refactor owns the refactor step: improving the structure or readability of code without changing what it does.",
+      "Its two siblings own the neighboring steps -- tddux-tpp the green / transformation step (changing behavior so that a failing test passes), tddux-red the red step (deciding and writing the next failing test).",
+    ],
+  ],
+  [
+    "tpp-narrative",
+    [
+      "tddux-tpp does the green / transformation step: turning a failing (red) test green by changing behavior.",
+      "Deciding and writing the next failing (red) test is the red step (tddux-red).",
+    ],
+  ],
+  [
+    "laws-classify",
+    [
+      "- Law 3 -- the tddux-tpp handoff: write only as much production code as it takes to pass the one failing test.",
+      "That is the green step, and it is tddux-tpp's job, not this skill's.",
+      "tddux-red confirms the red bar fails for the right reason and hands the failing test forward; tddux-tpp then chooses the minimal transformation that turns it green.",
+    ],
+  ],
+]);

@@ -7,67 +7,8 @@ import { destinationsIn } from "../lib/routing/destinations.ts";
 import { sentenceChunks } from "../lib/routing/regions.ts";
 import type { RoutingSurface } from "../lib/routing/surfaces.ts";
 import { type ReportLine, row, text } from "../lib/report.ts";
-import { type GateContext, parsedOf } from "./context.ts";
-
-// The same match-token shape as a corpus case, so `covers` reads an ask class directly. `cases` names the corpus
-// cases whose ask-words a surface carries when it carries this class: the coverage floor of each free router is
-// derived from it, so the registry is the one list of asks every rule reads.
-export interface AskClass {
-  readonly id: string;
-  readonly matchTokens: readonly string[];
-  readonly cases: readonly string[];
-}
-
-// Tokens are the seam's own words, and each is contiguous in every copy that carries the class.
-export const askClasses: readonly AskClass[] = [
-  { id: "next-test", matchTokens: ["test comes next"], cases: [] },
-  { id: "assert", matchTokens: ["what a test should assert"], cases: [] },
-  { id: "name", matchTokens: ["how to name it"], cases: [] },
-  { id: "good-test", matchTokens: ["good test"], cases: ["c3"] },
-  { id: "pins", matchTokens: ["code that already works"], cases: ["c10"] },
-  { id: "make-pass", matchTokens: ["make a failing test pass"], cases: ["c6"] },
-  { id: "add-behavior", matchTokens: ["add a new behavior"], cases: ["c4"] },
-  { id: "change-behavior", matchTokens: ["change what working code does"], cases: [] },
-  { id: "improve-structure", matchTokens: ["improve structure or readability without changing behavior"], cases: [] },
-  { id: "clean-up", matchTokens: ["clean up this function"], cases: [] },
-  { id: "tidy-test-file", matchTokens: ["tidy this test file"], cases: ["c5"] },
-  { id: "dedupe", matchTokens: ["de-duplicate this module"], cases: [] },
-  { id: "just-finished", matchTokens: ["just finished making a test pass"], cases: ["c1"] },
-  { id: "test-file-code", matchTokens: ["happens to live in a test file"], cases: ["c5"] },
-  { id: "no-tests", matchTokens: ["no tests"], cases: [] },
-  { id: "test-itself", matchTokens: ["whether it reads well as a test"], cases: [] },
-  { id: "stance", matchTokens: ["already writes its tests"], cases: ["c11"] },
-  { id: "shape", matchTokens: ["how to structure", "arrange-act-assert", "the test being written"], cases: ["c12"] },
-  { id: "right-reason", matchTokens: ["fail for the right reason"], cases: ["c13"] },
-];
-
-export const sourceSurface = "beck-seam";
-
-const narrativeOmits = ["pins", "clean-up", "tidy-test-file", "dedupe", "just-finished", "test-itself"];
-
-// The classes each copy leaves out of its restatement, measured on the shipped text. A Map, so a surface id that is
-// an Object.prototype key cannot read a prototype member as its list.
-export const omits: ReadonlyMap<string, readonly string[]> = new Map<string, readonly string[]>([
-  ["red-step1", []],
-  ["tpp-step1", []],
-  ["refactor-step1", []],
-  ["red-narrative", narrativeOmits],
-  ["refactor-narrative", narrativeOmits],
-  ["tpp-narrative", ["pins", "clean-up", "tidy-test-file", "dedupe", "just-finished", "no-tests", "test-itself"]],
-  ["laws-classify", ["test-file-code", "no-tests"]],
-]);
-
-// What the registry may not hold: a blank or repeated id, a class with no usable token, or an omission of a class it
-// does not register.
-export function registryProblems(classes: readonly AskClass[], omissions: ReadonlyMap<string, readonly string[]>): string[] {
-  const ids = classes.map(({ id }) => id);
-
-  return [
-    ...ids.filter((id, i) => id === "" || ids.indexOf(id) !== i).map((id) => `blank or repeated id "${id}"`),
-    ...classes.filter(({ matchTokens }) => matchTokens.length === 0 || matchTokens.some((t) => t.trim() === "")).map(({ id }) => `"${id}" has a blank token or none`),
-    ...[...omissions].flatMap(([surfaceId, omitted]) => omitted.filter((id) => !ids.includes(id)).map((id) => `${surfaceId} omits "${id}", which is not a registered class`)),
-  ];
-}
+import { type AskClass, askClasses, omits, registryProblems, sourceSurface } from "./ask-classes.ts";
+import { type GateContext, parsedOf, surfaceBranches } from "./context.ts";
 
 interface ClassOwner {
   readonly branchId: string;
@@ -166,15 +107,9 @@ const label = (surfaceId: string): string => `${prefix} ${surfaceId} matches ${s
 type SourceRead = { readonly ok: true; readonly map: ReadonlyMap<string, ClassRoute> } | { readonly ok: false; readonly why: string };
 
 function readSource(context: GateContext): SourceRead {
-  const source = context.routerSurfaces.find((surface) => surface.id === sourceSurface);
+  const read = surfaceBranches(context, sourceSurface);
 
-  if (source === undefined) {
-    return { ok: false, why: `the source surface ${sourceSurface} is not declared` };
-  }
-
-  const parsed = parsedOf(context, source);
-
-  return parsed.ok ? { ok: true, map: classMap(parsed.branches) } : { ok: false, why: `the source ${sourceSurface} does not parse: ${parsed.why}` };
+  return read.ok ? { ok: true, map: classMap(read.branches) } : { ok: false, why: `the source cannot be read: ${read.why}` };
 }
 
 // Each check that cannot run is a FAIL row with its reason, never a skip: no source to compare with, no declared

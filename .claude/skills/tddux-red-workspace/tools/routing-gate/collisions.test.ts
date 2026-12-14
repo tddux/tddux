@@ -2,10 +2,10 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import { formatLine } from '../lib/report.ts';
+import { type AskClass, askClasses } from './ask-classes.ts';
 import { askClassCollisions, sentenceCollisions, tokenCollisions } from './collisions.ts';
 import type { GateContext } from './context.ts';
 import { editSurface, realGateContext } from './context-edits.ts';
-import { type AskClass, askClasses } from './drift.ts';
 
 const askClass = (id: string, ...matchTokens: string[]): AskClass => ({ id, matchTokens, cases: [] });
 

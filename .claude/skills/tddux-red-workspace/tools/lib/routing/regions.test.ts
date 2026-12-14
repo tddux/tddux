@@ -2,10 +2,17 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { keysOnTestState } from "./vocabulary.ts";
-import { flatten, foldedBlock, foldedDescription, introBody, letteredChunks, numberedItem, sentenceChunks, step1LeadIn, step1Preamble } from "./regions.ts";
+import { firstWords, flatten, foldedBlock, foldedDescription, introBody, letteredChunks, numberedItem, sentenceChunks, step1LeadIn, step1Preamble } from "./regions.ts";
 
 test("flatten collapses every whitespace run to one space and trims; null is empty", () => {
   assert.deepEqual([flatten("  a\n\t b  c \n"), flatten(null)], ["a b c", ""]);
+});
+
+test("firstWords keeps the first eight words and marks a cut", () => {
+  assert.deepEqual(
+    [firstWords("one two three four five six seven eight nine"), firstWords("one  two\n three four five six seven eight")],
+    ["one two three four five six seven eight ...", "one two three four five six seven eight"],
+  );
 });
 
 test("foldedDescription returns null rather than throwing when the key is absent", () => {

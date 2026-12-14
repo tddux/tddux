@@ -2,9 +2,10 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import { formatLine } from '../lib/report.ts';
+import { roleSentences } from './ask-classes.ts';
 import { buildContext, type GateContext } from './context.ts';
 import { editSurface, realGateContext } from './context-edits.ts';
-import { askCoverage, firstWords, roleSentences } from './coverage.ts';
+import { askCoverage } from './coverage.ts';
 
 const lines = (context: GateContext): string[] => askCoverage(context).map(formatLine);
 
@@ -35,13 +36,6 @@ test('a seam sentence that names a destination no class covers fails the seam ro
   const seam = rowOf(withRenameAsk(realGateContext()), 'beck-seam') ?? '';
 
   assert.ok(seam.startsWith(`  [FAIL] ${label} beck-seam -- UNCOVERED "An ask to rename a variable belongs to `), seam);
-});
-
-test('firstWords keeps the first eight words and marks a cut', () => {
-  assert.deepEqual(
-    [firstWords('one two three four five six seven eight nine'), firstWords('one  two\n three four five six seven eight')],
-    ['one two three four five six seven eight ...', 'one two three four five six seven eight'],
-  );
 });
 
 test('an uncovered finding quotes the first words of its sentence, not the whole sentence', () => {

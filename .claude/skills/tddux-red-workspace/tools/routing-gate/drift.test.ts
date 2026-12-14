@@ -6,7 +6,8 @@ import { covers } from '../lib/routing/case-routing.ts';
 import type { RoutingSurface } from '../lib/routing/surfaces.ts';
 import { buildContext, type GateContext, parsedOf } from './context.ts';
 import { editSurface, realGateContext, withoutWords } from './context-edits.ts';
-import { type AskClass, askClasses, askClassDrift, classMap, classOwner, omits, registryProblems } from './drift.ts';
+import { type AskClass, askClasses, omits } from './ask-classes.ts';
+import { askClassDrift, classMap, classOwner } from './drift.ts';
 
 function failures(rendered: readonly string[]): string[] {
   return rendered.filter((line) => line.startsWith('  [FAIL]'));
@@ -480,11 +481,11 @@ test('an absent or unparsed source fails every copy row, and an unparsed copy fa
       registryRowOf(contextOf([tableSurface, seamSurface], '', copy)),
     ],
     [
-      '  [FAIL] [cls-05] ask-class drift -- tpp-step1 matches beck-seam -- copy.md: the source surface beck-seam is not declared',
-      '  [FAIL] [cls-05] ask-class drift -- tpp-step1 matches beck-seam -- copy.md: the source beck-seam does not parse: surface text is empty -- unreadable file or empty document, so heading "Seam" is unreachable',
+      '  [FAIL] [cls-05] ask-class drift -- tpp-step1 matches beck-seam -- copy.md: the source cannot be read: the surface beck-seam is not declared',
+      '  [FAIL] [cls-05] ask-class drift -- tpp-step1 matches beck-seam -- copy.md: the source cannot be read: seam.md: surface text is empty -- unreadable file or empty document, so heading "Seam" is unreachable',
       '  [FAIL] [cls-05] ask-class drift -- tpp-step1 matches beck-seam -- copy.md: heading absent -- no "## Decision procedure" line in this file',
-      `  [FAIL] ${registry} -- the source surface beck-seam is not declared`,
-      `  [FAIL] ${registry} -- the source beck-seam does not parse: surface text is empty -- unreadable file or empty document, so heading "Seam" is unreachable`,
+      `  [FAIL] ${registry} -- the source cannot be read: the surface beck-seam is not declared`,
+      `  [FAIL] ${registry} -- the source cannot be read: seam.md: surface text is empty -- unreadable file or empty document, so heading "Seam" is unreachable`,
     ],
   );
 });
@@ -502,29 +503,6 @@ test('an omission that names no registered class fails the registry row, and eve
       [`  [FAIL] ${registry} -- red-step1 omits "made-up", which is not a registered class; red-step1 omits "other", which is not a registered class`],
       [
         `  [FAIL] ${registry} -- beck-seam lacks [dedupe]; red-step1 omits "made-up", which is not a registered class; red-step1 omits "other", which is not a registered class`,
-      ],
-    ],
-  );
-});
-
-test('the ask-class registry has unique ids and usable tokens, and every omission names a registered class', () => {
-  const broken: readonly AskClass[] = [
-    { id: 'pins', matchTokens: ['code that already works'], cases: [] },
-    { id: '', matchTokens: ['test comes next'], cases: [] },
-    { id: 'tokenless', matchTokens: [], cases: [] },
-    { id: 'blank', matchTokens: ['good test', ' '], cases: [] },
-  ];
-
-  assert.deepEqual(
-    [registryProblems(askClasses, omits), registryProblems([...askClasses, ...broken], new Map([['red-step1', ['shape', 'made-up']]]))],
-    [
-      [],
-      [
-        'blank or repeated id "pins"',
-        'blank or repeated id ""',
-        '"tokenless" has a blank token or none',
-        '"blank" has a blank token or none',
-        'red-step1 omits "made-up", which is not a registered class',
       ],
     ],
   );

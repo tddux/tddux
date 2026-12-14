@@ -2,10 +2,9 @@
 // sentence that only other classes cover. Repository-only; nothing here ships with the plugin.
 import { type ReportLine, row, text } from "../lib/report.ts";
 import { covers } from "../lib/routing/case-routing.ts";
-import { flatten } from "../lib/routing/regions.ts";
-import type { GateContext } from "./context.ts";
-import { branchSentences, firstWords } from "./coverage.ts";
-import { type AskClass, askClasses, sourceSurface } from "./drift.ts";
+import { firstWords, flatten } from "../lib/routing/regions.ts";
+import { type AskClass, askClasses, sourceSurface } from "./ask-classes.ts";
+import { type GateContext, surfaceSentences } from "./context.ts";
 
 // The finding when the shorter token sits inside the longer one, ids sorted so the registry order cannot change it.
 function tokenPair(first: AskClass, a: string, second: AskClass, b: string): string[] {
@@ -55,7 +54,7 @@ const findingsRow = (name: string, findings: readonly string[], passDetail: stri
   findings.length === 0 ? row(true, `${prefix} ${name}`, passDetail) : row(false, `${prefix} ${name}`, findings.join("; "));
 
 export function askClassCollisions(context: GateContext, classes: readonly AskClass[] = askClasses): ReportLine[] {
-  const read = branchSentences(context, sourceSurface);
+  const read = surfaceSentences(context, sourceSurface);
   const seamName = `${sourceSurface} sentences`;
 
   return [

@@ -6,7 +6,8 @@
 import fs from "node:fs";
 import path from "node:path";
 
-import { type ParseResult, parseRoutingBranches } from "../lib/routing/branches.ts";
+import { type ParseResult, parseRoutingBranches, type RoutingBranch } from "../lib/routing/branches.ts";
+import { sentenceChunks } from "../lib/routing/regions.ts";
 import { readJson, readOrEmpty } from "../lib/guards.ts";
 import type { RoutingCase } from "../lib/routing/case-routing.ts";
 import { parseCorpus } from "../lib/routing/corpus.ts";
@@ -55,6 +56,31 @@ export function parsedOf(context: GateContext, surface: RoutingSurface): ParseRe
   }
 
   return parsed;
+}
+
+export type BranchRead = { readonly ok: true; readonly branches: readonly RoutingBranch[] } | { readonly ok: false; readonly why: string };
+
+// The parsed branches of the router surface with this id; a surface that is not declared or does not parse is a
+// reason to fail, never an empty list.
+export function surfaceBranches(context: GateContext, surfaceId: string): BranchRead {
+  const surface = context.routerSurfaces.find((s) => s.id === surfaceId);
+
+  if (surface === undefined) {
+    return { ok: false, why: `the surface ${surfaceId} is not declared` };
+  }
+
+  const parsed = parsedOf(context, surface);
+
+  return parsed.ok ? { ok: true, branches: parsed.branches } : { ok: false, why: `${surface.file}: ${parsed.why}` };
+}
+
+export type SentenceRead = { readonly ok: true; readonly sentences: readonly string[] } | { readonly ok: false; readonly why: string };
+
+// The flattened sentences of the surface's parsed branches, never its raw section.
+export function surfaceSentences(context: GateContext, surfaceId: string): SentenceRead {
+  const read = surfaceBranches(context, surfaceId);
+
+  return read.ok ? { ok: true, sentences: read.branches.flatMap((branch) => sentenceChunks(branch.conditionText).map((chunk) => chunk.text)) } : read;
 }
 
 export function buildContext(inputs: GateInputs): GateContext {
