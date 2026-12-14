@@ -37,7 +37,7 @@ findings:
   info: 5
   total: 8
   necessity: 2
-status: issues_found
+status: resolved
 ---
 
 # Phase 31: Code Review Report
@@ -114,8 +114,8 @@ TDD". This changes when the skill fires, which a consumer upgrading to 0.2.0 nee
 saying TDD, TPP or green, and no longer excludes generic coding requests by name; a test that broke after an unrelated
 change, or several failing tests at once, is left as a regression to diagnose." Then drop "only its name, its command
 and the routing text that names it change" from the lead paragraph.
-**Fix status:** open, not part of this fix round. Another plan edits CHANGELOG.md, so the orchestrator applies this
-fix after that plan merges.
+**Fix status:** fixed in 9629edf9 by the orchestrator after 31.1-03 merged: the lead paragraph says the description
+changed, and a Changed entry says when the skill now loads (checked against the 0.1.1 and current descriptions).
 
 ### WR-03: The e2e suites are half-renamed: live `trackSkills` say `tddux-green`, their grading rubrics still say `tddux-tpp`
 
