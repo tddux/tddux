@@ -18,25 +18,12 @@ const loopSentences: ReadonlyArray<[string, RegExp]> = [
   ['tddux-red', /every\s+report\s+line\s+the\s+loop\s+wrote/g],
   ['tddux-red', /a\s+GREEN\s+line\s+that\s+a\s+later\s+step\s+undid\s+is\s+left\s+out\s+of\s+the\s+list,\s+and\s+the\s+stop\s+sentence\s+names\s+it/g],
   ['tddux-red', /The\s+done\s+checks\s+and\s+the\s+GREEN\s+line\s+tddux-green\s+ends\s+its\s+step\s+with,\s+its\s+move\s+and\s+its\s+count/g],
-  ['tddux-red', /only\s+when\s+a\s+sentence\s+of\s+the\s+request\s+supersedes/g],
-  ['tddux-red', /quote\s+that\s+sentence\s+in\s+the\s+reply/g],
-  ['tddux-red', /no\s+sentence\s+of\s+the\s+request\s+supersedes\s+it\s+\(step\s+5\)/g],
-  ['tddux-red', /When\s+tddux-green\s+hands\s+back\s+an\s+expectation/g],
-  ['tddux-red', /give\s+both\s+tests\s+to\s+tddux-green/g],
-  ['tddux-red', /expectation\s+was\s+handed\s+back\s+once/g],
   ['tddux-red', /no\s+hard-coded\s+result\s+still\s+standing/g],
   ['tddux-green', /write\s+the\s+GREEN\s+line\s+as\s+soon\s+as\s+the\s+module\s+runs\s+and\s+the\s+done\s+checks\s+pass/g],
   ['tddux-green', /load\s+the\s+tddux-refactor\s+skill[^.]*Skill\s+tool/g],
   ['tddux-green', /Before\s+every\s+GREEN\s+line,\s+run\s+its\s+done\s+checks/g],
   ['tddux-green', /when\s+one\s+fails,\s+stop\s+as\s+that\s+reference\s+says/g],
   ['tddux-green', /when\s+a\s+done\s+check\s+fails\s+\(step\s+8\);/g],
-  ['tddux-green', /hand\s+back\s+to\s+tddux-red,\s+naming\s+both\s+tests\s+and\s+their\s+conflicting\s+expected\s+values/g],
-  ['tddux-green', /do\s+not\s+try\s+the\s+next\s+candidate/g],
-  ['tddux-green', /changes\s+only\s+in\s+the\s+red\s+step,\s+against\s+the\s+request/g],
-  ['tddux-green', /expectation\s+was\s+handed\s+back\s+once/g],
-  ['tddux-green', /Never\s+edit\s+either\s+test\s+yourself/g],
-  ['tddux-green', /both\s+are\s+new\s+tests\s+for\s+this\s+step/g],
-  ['tddux-green', /an\s+earlier\s+test\s+that\s+the\s+new\s+test\s+contradicts,\s+outside\s+tddux-red's\s+loop/g],
   ['tddux-refactor', /before\s+going\s+back\s+to\s+tddux-red/g],
   ['tddux-refactor', /tddux-red's\s+loop\s+paragraph/g],
   ['tddux-refactor', /tddux-green's\s+GREEN\s+line\s+no\s+longer\s+holds/g],
@@ -45,6 +32,27 @@ const loopSentences: ReadonlyArray<[string, RegExp]> = [
 ];
 
 muirTestEach(loopSentences)('%s keeps the loop sentence %s exactly once', (name, pattern) => {
+  assert.equal(countMatches(skillText(name), pattern), 1);
+});
+
+// The expectation hand-back: an earlier test that contradicts the new test goes back to the red step.
+const expectationSentences: ReadonlyArray<[string, RegExp]> = [
+  ['tddux-red', /only\s+when\s+a\s+sentence\s+of\s+the\s+request\s+supersedes/g],
+  ['tddux-red', /quote\s+that\s+sentence\s+in\s+the\s+reply/g],
+  ['tddux-red', /no\s+sentence\s+of\s+the\s+request\s+supersedes\s+it\s+\(step\s+5\)/g],
+  ['tddux-red', /When\s+tddux-green\s+hands\s+back\s+an\s+expectation/g],
+  ['tddux-red', /give\s+both\s+tests\s+to\s+tddux-green/g],
+  ['tddux-red', /expectation\s+was\s+handed\s+back\s+once/g],
+  ['tddux-green', /hand\s+back\s+to\s+tddux-red,\s+naming\s+both\s+tests\s+and\s+their\s+conflicting\s+expected\s+values/g],
+  ['tddux-green', /do\s+not\s+try\s+the\s+next\s+candidate/g],
+  ['tddux-green', /changes\s+only\s+in\s+the\s+red\s+step,\s+against\s+the\s+request/g],
+  ['tddux-green', /expectation\s+was\s+handed\s+back\s+once/g],
+  ['tddux-green', /Never\s+edit\s+either\s+test\s+yourself/g],
+  ['tddux-green', /both\s+are\s+new\s+tests\s+for\s+this\s+step/g],
+  ['tddux-green', /an\s+earlier\s+test\s+that\s+the\s+new\s+test\s+contradicts,\s+outside\s+tddux-red's\s+loop/g],
+];
+
+muirTestEach(expectationSentences)('%s keeps the expectation sentence %s exactly once', (name, pattern) => {
   assert.equal(countMatches(skillText(name), pattern), 1);
 });
 

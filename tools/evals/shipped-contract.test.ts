@@ -165,13 +165,11 @@ test('green-done.md lists the five done checks in order', () => {
 });
 
 test("the memorizing-table check allows a hard-coded result for one test and leaves the loop's goal to tddux-red", () => {
-  assert.deepEqual(
-    [
-      ...['a legitimate green for that one test', "tddux-red's loop says how long one may stand"].filter((phrase) => !doneChecks.includes(phrase)),
-      ...['reach its goal', 'reaches its goal'].filter((phrase) => doneChecks.includes(phrase)),
-    ],
-    [],
-  );
+  const missing = ['a legitimate green for that one test', "tddux-red's loop says how long one may stand"].filter((phrase) => !doneChecks.includes(phrase));
+  const forbidden = ['reach its goal', 'reaches its goal'].filter((phrase) => doneChecks.includes(phrase));
+
+  assert.deepEqual(missing, [], 'the done checks lost a required phrase');
+  assert.deepEqual(forbidden, [], 'the done checks state the loop goal');
 });
 
 muirTestEach(doingSkills)('the step skill %s names the GREEN line reference', (skill) => {
