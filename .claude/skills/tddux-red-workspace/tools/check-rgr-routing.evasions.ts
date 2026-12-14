@@ -42,14 +42,34 @@ import { copyFileSync, cpSync, mkdirSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 
-import { attackEvasions } from "./evasions/attack-entries.ts";
+import { askClassEvasions } from "./evasions/ask-class-entries.ts";
+import { bindingEvasions } from "./evasions/binding-entries.ts";
+import { citationEvasions } from "./evasions/citation-entries.ts";
+import { claimEvasions } from "./evasions/claim-entries.ts";
+import { descriptionEvasions } from "./evasions/description-entries.ts";
+import { exhaustiveEvasions } from "./evasions/exhaustive-entries.ts";
+import { handoffEvasions } from "./evasions/handoff-entries.ts";
+import { modeGateEvasions } from "./evasions/mode-gate-entries.ts";
+import { proseRegionEvasions } from "./evasions/prose-region-entries.ts";
 import { runEvasions, spawnGate } from "./evasions/run.ts";
 import { type Evasion, listLines, type Mutation, refusal } from "./evasions/shape.ts";
-import { surfaceEvasions } from "./evasions/surface-entries.ts";
+import { skillFolderEvasions } from "./evasions/skill-folder-entries.ts";
 import { corpus } from "./evasions/targets.ts";
 import { isMain } from "../../../../tools/evals/is-main.ts";
 
-export const evasions: readonly Evasion[] = [...surfaceEvasions, ...attackEvasions];
+// One table per gate rule family; this list fixes the order the suite lists and runs them in.
+export const evasions: readonly Evasion[] = [
+  ...exhaustiveEvasions,
+  ...claimEvasions,
+  ...proseRegionEvasions,
+  ...descriptionEvasions,
+  ...modeGateEvasions,
+  ...citationEvasions,
+  ...bindingEvasions,
+  ...askClassEvasions,
+  ...handoffEvasions,
+  ...skillFolderEvasions,
+];
 
 // Rule 9. Each entry is { id, what, file, find, repl }, applied like an evasion; `find: /$/` appends
 // to the end of the file, in a section no surface reads. None is recorded at present.

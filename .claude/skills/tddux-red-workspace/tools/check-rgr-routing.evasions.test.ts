@@ -7,10 +7,18 @@ import { test } from 'node:test';
 import { pathToFileURL } from 'node:url';
 
 import { evasions, stayGreen } from './check-rgr-routing.evasions.ts';
-import { attackEvasions } from './evasions/attack-entries.ts';
+import { askClassEvasions } from './evasions/ask-class-entries.ts';
+import { bindingEvasions } from './evasions/binding-entries.ts';
+import { citationEvasions } from './evasions/citation-entries.ts';
+import { claimEvasions } from './evasions/claim-entries.ts';
+import { descriptionEvasions } from './evasions/description-entries.ts';
+import { exhaustiveEvasions } from './evasions/exhaustive-entries.ts';
+import { handoffEvasions } from './evasions/handoff-entries.ts';
+import { modeGateEvasions } from './evasions/mode-gate-entries.ts';
+import { proseRegionEvasions } from './evasions/prose-region-entries.ts';
 import { runEvasions } from './evasions/run.ts';
 import { parseEvasions } from './evasions/shape.ts';
-import { surfaceEvasions } from './evasions/surface-entries.ts';
+import { skillFolderEvasions } from './evasions/skill-folder-entries.ts';
 import { corpus } from './evasions/targets.ts';
 
 const repoRoot = resolve(import.meta.dirname, '..', '..', '..', '..');
@@ -33,10 +41,11 @@ interface Counts {
 type Expected = (Listed & Counts & { readonly edits?: readonly Counts[] }) | (Listed & { readonly op: 'copy-skill' | 'rename-skill'; readonly to: string });
 
 // Each entry as the suite prints it and as it edits its file, written out here rather than read from the tables, so a
-// change to any field of either table fails a leg below. `label` is a caught entry's expected FAIL label or a ceiling
+// change to any field of any table fails a leg below. `label` is a caught entry's expected FAIL label or a ceiling
 // entry's reason; `removed` and `added` count the characters a text entry's edit takes out of its file and puts in,
-// `edits` counts the same for each further edit, and `op` and `to` are a folder entry's operation and target.
-const expected: readonly Expected[] = [
+// `edits` counts the same for each further edit, and `op` and `to` are a folder entry's operation and target. `order`
+// below says the order the suite prints them in.
+const records: readonly Expected[] = [
   {
     id: 'E1',
     tracker: 'closed',
@@ -711,6 +720,32 @@ const expected: readonly Expected[] = [
   },
 ];
 
+// The rule-family tables in the order check-rgr-routing.evasions.ts joins them, each table's entries in its own order.
+const order = [
+  ...['E1', 'E7', 'M5', 'M14', 'M4', 'M2', 'M2b', 'M9', 'PIN1', 'PIN2', 'PIN3', 'PIN4'],
+  ...['E2', 'M19', 'F3', 'F4', 'F4c', 'F4b'],
+  ...['E3', 'E4', 'E6', 'M6', 'F5', 'F5b', 'F5c', 'F7', 'E5', 'M8b', 'M8c'],
+  ...['M17', 'M17b', 'M1'],
+  ...['M18a', 'M18b', 'F1', 'M12'],
+  ...['M7b', 'M10', 'M10b'],
+  ...['M14b', 'F2', 'F6'],
+  ...['COV1', 'COV2', 'COV3', 'COL1', 'COL2', 'M16', 'M16b', 'M16c', 'M16d', 'CLS5', 'CLS6', 'CLS6b'],
+  ...['EDG1', 'EDG2', 'EDG3', 'EDG4', 'M11f', 'M11', 'M11b', 'M11c', 'M11d', 'M11e'],
+  ...['DIR1', 'DIR2'],
+];
+
+const recordOf = (id: string): Expected => {
+  const record = records.find((entry) => entry.id === id);
+
+  if (record === undefined) {
+    throw new Error(`no expected record for ${id}`);
+  }
+
+  return record;
+};
+
+const expected: readonly Expected[] = order.map(recordOf);
+
 const header = [
   'rgr-routing EVASION suite -- each recorded evasion applied against the real gate',
   '  entries: 66 (55 caught, 0 OPEN work, 11 unclosable ceilings)',
@@ -726,8 +761,32 @@ function runSuite(args: readonly string[], env: Readonly<Record<string, string>>
   return spawnSync(process.execPath, [suite, ...args], { encoding: 'utf8', env: { ...process.env, ...env } });
 }
 
-test('the suite runs the surface entries, then the attack entries, and no stay-green entry', () => {
-  assert.deepEqual([evasions, stayGreen], [[...surfaceEvasions, ...attackEvasions], []]);
+test('the suite runs the rule-family tables in order, and no stay-green entry', () => {
+  assert.deepEqual(
+    [evasions, stayGreen],
+    [
+      [
+        ...exhaustiveEvasions,
+        ...claimEvasions,
+        ...proseRegionEvasions,
+        ...descriptionEvasions,
+        ...modeGateEvasions,
+        ...citationEvasions,
+        ...bindingEvasions,
+        ...askClassEvasions,
+        ...handoffEvasions,
+        ...skillFolderEvasions,
+      ],
+      [],
+    ],
+  );
+});
+
+test('the expected records are one per entry, so the order list names each record once', () => {
+  assert.deepEqual(
+    records.map(({ id }) => id).sort(),
+    [...order].sort(),
+  );
 });
 
 test('the shipped table has no shape problem and no repeated id', () => {

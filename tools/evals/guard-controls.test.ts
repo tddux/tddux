@@ -8,8 +8,8 @@ import { test } from 'node:test';
 const repo = join(import.meta.dirname, '..', '..');
 const tools = '.claude/skills/tddux-red-workspace/tools';
 const evasions = `${tools}/check-rgr-routing.evasions.ts`;
-const surfaceTable = `${tools}/evasions/surface-entries.ts`;
-const attackTable = `${tools}/evasions/attack-entries.ts`;
+const m14Table = `${tools}/evasions/exhaustive-entries.ts`;
+const e5Table = `${tools}/evasions/prose-region-entries.ts`;
 const m14Caught = 'verdict: "caught",\n    expect: "non-step-1 router -- beck-seam routes c6",';
 const e5Ceiling = 'verdict: "ceiling",\n    ceiling:\n      "TEST_STATE_TOKENS is a literal';
 
@@ -64,21 +64,21 @@ test('the staged evasion copy reads green on an unchanged entry', (t) => {
 });
 
 test('a caught entry recorded as open fails and names the entry', (t) => {
-  const result = evasionRun(t, { [surfaceTable]: m14Open }, ['--only', 'M14']);
+  const result = evasionRun(t, { [m14Table]: m14Open }, ['--only', 'M14']);
 
   assert.equal(result.code, 1, result.out);
   assert.match(result.out, /\[VERDICT \] M14 /);
 });
 
 test('a ceiling entry recorded as caught fails and names the entry', (t) => {
-  const result = evasionRun(t, { [attackTable]: e5Caught }, ['--only', 'E5']);
+  const result = evasionRun(t, { [e5Table]: e5Caught }, ['--only', 'E5']);
 
   assert.equal(result.code, 1, result.out);
   assert.match(result.out, /\[EVADED {2}\] E5 /);
 });
 
 test('a net-zero swap of two verdicts (M14 and E5) fails on both entries', (t) => {
-  const result = evasionRun(t, { [surfaceTable]: m14Open, [attackTable]: e5Caught }, []);
+  const result = evasionRun(t, { [m14Table]: m14Open, [e5Table]: e5Caught }, []);
 
   assert.equal(result.code, 1, result.out);
   assert.match(result.out, /\[VERDICT \] M14 /);
@@ -86,14 +86,14 @@ test('a net-zero swap of two verdicts (M14 and E5) fails on both entries', (t) =
 });
 
 test('an entry without a verdict fails before anything runs', (t) => {
-  const result = evasionRun(t, { [surfaceTable]: (text) => swap(text, m14Caught, 'expect: "beck-seam",') }, ['--only', 'M14']);
+  const result = evasionRun(t, { [m14Table]: (text) => swap(text, m14Caught, 'expect: "beck-seam",') }, ['--only', 'M14']);
 
   assert.equal(result.code, 1, result.out);
   assert.match(result.out, /\[SHAPE {3}\] M14 /);
 });
 
 test('a caught entry with an empty `expect` label fails before anything runs', (t) => {
-  const result = evasionRun(t, { [surfaceTable]: (text) => swap(text, m14Caught, 'verdict: "caught",\n    expect: "",') }, ['--only', 'M14']);
+  const result = evasionRun(t, { [m14Table]: (text) => swap(text, m14Caught, 'verdict: "caught",\n    expect: "",') }, ['--only', 'M14']);
 
   assert.equal(result.code, 1, result.out);
   assert.match(result.out, /\[SHAPE {3}\] M14 -- a caught entry needs a non-empty `expect` label/);
