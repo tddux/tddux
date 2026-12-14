@@ -2,18 +2,18 @@
 gsd_state_version: "1.0"
 milestone: v0.2.0
 milestone_name: tddux-green skill (Phases 29-37, with 31.1)
-current_phase: 29
-current_phase_name: Split decision
-status: phase_complete
-stopped_at: Phase 29 complete; roadmap restated for the full fold -- next is /gsd-spec-phase 30 --auto
-last_updated: "2026-12-14T01:30:00.000Z"
+current_phase: 30
+current_phase_name: Routing gate for the green owner
+status: executing
+stopped_at: Phase 30 planned (5 plans, 4 waves, 31fb6d17) -- next is /gsd-execute-phase 30
+last_updated: "2026-12-14T02:48:26.758Z"
 last_activity: 2026-12-14
-last_activity_desc: "Phase 29 complete: Lars ruled full fold (0.2.0); security 26/26 closed; Nyquist-compliant; learnings extracted"
-state_head: e69e281dac957d8f865f72eb5befac904e546092
+last_activity_desc: "Phase 30 planned: spec, context, research, patterns and 5 plans; plan check 0 blockers, warning fixed"
+state_head: 31fb6d17ad70ba45791a0be0a070c583fc4f8a2a
 progress:
   total_phases: 10
   completed_phases: 1
-  total_plans: 7
+  total_plans: 12
   completed_plans: 7
   percent: 10
 ---
@@ -30,10 +30,10 @@ See: .planning/PROJECT.md (updated 2026-12-14 -- milestone relabelled v0.2.0 aft
 
 ## Current Position
 
-Phase: 29 (Split decision) -- COMPLETE (first of 10 phases in v0.2.0, Phases 29-37 with 31.1); next is Phase 30
-Plan: 7 of 7 (Lars ruled full fold, 0.2.0, at f0c5ec79; verify passed, code review fixed, security 26/26 closed, Nyquist-compliant, learnings at b676734b)
-Status: Phase complete; roadmap and requirements restated for the full fold (Lars 2026-12-14, "1-4: OK", "1: OK"); next is /gsd-spec-phase 30 --auto
-Last activity: 2026-12-14 -- Phase 29 post-execution chain finished; roadmap restated for the full fold. Milestone v0.2.0 on branch `gsd/v0.1.2` (tddux@0.1.1 shipped and archived;
+Phase: 30 (Routing gate for the green owner) -- READY TO EXECUTE (second of 10 phases in v0.2.0; Phase 29 complete)
+Plan: 0 of 5 (waves: 30-01; 30-02 + 30-03; 30-04; 30-05)
+Status: Ready to execute; plans 31fb6d17, plan check 0 blockers (30-01 split into three tasks on its warning)
+Last activity: 2026-12-14 -- Phase 30 spec, context, research, patterns and plans committed. Milestone v0.2.0 on branch `gsd/v0.1.2` (tddux@0.1.1 shipped and archived;
 its phases are under `.planning/milestones/tddux@0.1.1-phases/`)
 
 ## Performance Metrics
