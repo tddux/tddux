@@ -253,12 +253,21 @@ const preparatoryEntrySentences: ReadonlyArray<[string, RegExp]> = [
   ['tddux-refactor', /A\s+preparatory\s+refactoring\s+that\s+tddux-red\s+names\s+inside\s+its\s+loop\s+is\s+branch\s+\(d\)\s+too/g],
   ['tddux-refactor', /apply\s+only\s+the\s+refactorings\s+tddux-red\s+named,\s+with\s+no\s+other\s+tidying/g],
   ['tddux-refactor', /step\s+4's\s+net-cost\s+verdict\s+still\s+applies\s+to\s+a\s+pattern-directed\s+preparation/g],
-  ['tddux-refactor', /In\s+the\s+first\s+run,\s+a\s+test\s+the\s+runner\s+reports\s+as\s+skipped\s+is\s+not\s+a\s+failure/g],
+  ['tddux-refactor', /A\s+test\s+set\s+aside\s+stays\s+skipped\s+through\s+the\s+preparation,\s+as\s+the\s+stop\s+list\s+below\s+allows/g],
   ['tddux-refactor', /The\s+after-GREEN\s+check\s+below\s+does\s+not\s+apply/g],
   ['tddux-refactor', /After\s+the\s+REFACTOR\s+line,\s+return\s+to\s+tddux-red\s+for\s+that\s+test,\s+not\s+for\s+the\s+next\s+test/g],
   ['tddux-refactor', /tddux-red's\s+set-aside\s+paragraph/g],
-  ['tddux-refactor', /in\s+the\s+preparatory\s+entry\s+only,\s+a\s+skipped\s+test\s+is\s+not\s+a\s+failing\s+one/g],
+  [
+    'tddux-refactor',
+    /a\s+refactoring\s+needs\s+every\s+test\s+passing\s+to\s+prove\s+it\s+kept\s+the\s+behavior\s+\(a\s+test\s+the\s+runner\s+reports\s+as\s+skipped\s+is\s+not\s+a\s+failing\s+one\);/g,
+  ],
 ];
+
+test('tddux-refactor never counts a skipped test as failing in one entry only', () => {
+  const text = skillText('tddux-refactor');
+
+  assert.deepEqual([countMatches(text, /preparatory\s+entry\s+only/g), countMatches(text, /reports\s+as\s+skipped\s+is\s+not\s+a\s+failure/g)], [0, 0]);
+});
 
 muirTestEach(preparatoryEntrySentences)('%s keeps the preparatory-entry sentence %s exactly once', (name, pattern) => {
   assert.equal(countMatches(skillText(name), pattern), 1);
