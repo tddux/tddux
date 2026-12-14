@@ -89,3 +89,45 @@ Task 2 checks: shipped-contract, loop-text, leaf-read-text `# fail 0`; check-hyg
 Docs (no cycle: shipped prose the pins above do not read): README "What tddux-green does" gains the not-open sentence in "Does the green step" and the seam sentence at the end of "What it will not do"; CHANGELOG Unreleased Added gains the Preparatory route and Seam order bullets after Expectation hand-back. Neither lists the seven levels (`rg -i -c 'interception at a protocol boundary' README.md CHANGELOG.md` exits 1).
 
 Task 3 checks: evasions `SUMMARY: EVASIONS GREEN -- 57 CAUGHT, 0 OPEN, 11 unclosable CEILING, 0 unexplained` (CAUGHT BASE + 1, OPEN, CEILING, unexplained as BASE); routing gate SUMMARY as BASE, 229 rows, the tddux-green hand-back row as BASE; shipped-contract, loop-text, identity `# fail 0`; hygiene GREEN 202 / 199; `check-names: OK (3771 files)` (BASE 3769: seam-order.md and this log); `tsc -p .claude/skills/tddux-red-workspace/tsconfig.tools.json` exit 0, no output; loop table as BASE and `git diff --quiet BASE -- .claude/skills/tddux-red-workspace/tools/loop-table` exit 0.
+
+## Fix round
+
+From 33-02-INSTRUCTION-REVIEW.md, on worktree branch worktree-agent-a1b2d885b287daffc from 206cd6ef. Baselines at
+206cd6ef, each run once: routing gate SUMMARY as Task 3, `[PASS]` 229, `[FAIL]` 0; evasions 57 CAUGHT, 0 OPEN, 11
+CEILING, 0 unexplained; check-skills as BASE; check-provenance and check-citations 198 files; hygiene 202 / 199;
+`node --test` loop-text 78, shipped-contract 58, leaf-read-text 27, identity 54, handoffs 25, context-edits 10,
+evasions suite 8, handoff-entries 2, check-hygiene 19 tests, each `# fail 0`.
+
+F1, F2, F7 and F8 went test-first; the other fixes are wording, pinned in the same run where a pin fits.
+
+fix-1 (F1, F11) | shipped-contract: `doneCheckPhrases` rows `written in the same module and called directly, never passed in, injected, imported from a new module or put behind a new object`, `a collaborator or seam is never exempt` and `` such as the argument a `constant -> scalar` change returns `` | red: `# fail 3` (tests 33, 34, 35, each "Expected values to be strictly deep-equal") | green: done check 5 gains "A parameter the new test passes, such as the argument a `constant -> scalar` change returns, is not one." and the exemption ends ", when it is written in the same module and called directly, never passed in, injected, imported from a new module or put behind a new object. A collaborator or seam is never exempt."; `# fail 0` (61 tests) | refactor: none
+test-after (F10) | the same edit makes the seam-order pointer conditional: "For a seam or collaborator, the order is in `.../seam-order.md`."; the pointer test still lists green-done.md and tddux-green
+fix-2 (F7) | loop-text: `at least one is dropped by done check 5 alone` and `the code is open even when check 5 dropped a higher-priority one` exactly once | red: `# fail 1` each (tests 42 and 44 of the one run below) | green: step 4 reads "When no candidate that passes the new test is left and at least one is dropped by done check 5 alone, because it needs a structure-only edit first, the code is not open to the change: ... When a candidate is left, the code is open even when check 5 dropped a higher-priority one: rank what is left, and step 7 decides a low-priority pick." | refactor: none
+fix-3 (F4) | loop-text: `Outside tddux-red's loop, stop with one sentence naming the preparation and the test` and `` seam-order.md` with the Read tool in either case `` | red: tests 48 and 49 | green: the not-open paragraph puts the outside stop right after the hand-back and the seam lookup after both branches | refactor: none
+fix-4 (F2) | loop-text: `stop, inside the loop as well, naming the level and the test`; shipped-contract: seam-order.md holds `only levels 3 and 6 change production code, so a preparatory refactoring makes them` | red: loop-text test 50; shipped-contract test 48 (`# fail 1`, the folded phrase test) | green: the paragraph takes the first level the codebase supports, names one a preparatory refactoring makes, and stops naming the level and the test when it needs no production change; seam-order.md gains "Only levels 3 and 6 change production code, so a preparatory refactoring makes them; the other levels need no production change."; the stop list gains "or needs a seam level that changes only the test" | refactor: the stop list rewrapped to the wrap width
+fix-5 (F8) | loop-text: `When step 8's done check 5 fails on an edit a preparation would make, undo the change` | red: test 55 | green: the paragraph ends "When step 8's done check 5 fails on an edit a preparation would make, undo the change as green-done.md says, then take this paragraph's route instead of the done-check stop."; green-done.md's undo rule unchanged | refactor: none
+loop-text red run for fix-2..fix-5: one run, `# tests 84`, `# fail 6` (42, 44, 48, 49, 50, 55), each "Expected values to be strictly equal: 0 !== 1"; after the text, `# fail 0`
+test-after (F3) | shipped-contract's folded phrase test also holds `the codebase already uses it for this kind of dependency, in production code or its tests` (red in the same run as fix-4); seam-order.md defines supported that way and adds "a preparation may add it to the code under test"
+test-after (F6) | the paragraph opens "When step 4 finds the code not open to the change, make no production edit and write no GREEN line."; the order test's anchor `When step 4 finds the code not open to the change` still matches
+test-after (F14) | not-open pins re-cut to the obligations: `A test is prepared once at most`, `Never skip, edit or delete the test`, the outside stop, the hand-back, no production edit and no GREEN line; the stop-list pin drops `(the not-open paragraph says what to name);` and keeps `is still not open after a preparation`; 9 not-open pins -> 15
+test-after (F12) | seam-order.md's rule paragraph drops "; a module mock only when no earlier level fits" (level 7 keeps it) and Scope says what the file holds and that tddux-green opens it
+test-after (F15) | the order test is renamed "a whole copy of the seven-level seam order sits in no shipped file but seam-order.md"; the phrase test drops `a module mock only when no earlier level fits`, which the order test's last level already covers, and holds the rule phrases above
+test-after (F9) | Reference material lists `${CLAUDE_PLUGIN_ROOT}/references/seam-order.md`; the pointer test counts files, so it still lists green-done.md and tddux-green
+test-after (F13) | handoffs.test.ts builds tddux-green's fixtures with `handBackSentences(greenFloor)` and the under-floor ones from `greenFloor - 1`; the expected rows interpolate the floor; `handbackFloor` keeps its one literal pin; 25 tests `# fail 0`
+test-after (F5) | README says it once, in the green-step bullet ("a new parameter, collaborator or seam that the new test does not call or pass"), and drops the What-it-will-not-do sentence; CHANGELOG reads "a seam or collaborator that the new test does not call or pass never enters a green"
+
+Walk of fibonacci-worked-example.md against step 4 and done check 5 as they now stand: Step 1 open, check 5 pass
+(`n` is a parameter the new test passes); Step 2 open, pass (the returned argument is the `constant -> scalar`
+example); Step 3 open, pass (calls the existing function); Step 4 open, pass (`ofAcc` is written in the same module
+and called directly by `of`, never passed in, injected, imported or put behind an object); Step 5 open, pass (rewrites
+`ofAcc`'s body; a local is no parameter or seam); Word Wrap open, pass (the `expression -> function` function is
+written in place and called directly, so the only passing candidate needs no structure-only edit and step 7's impasse
+runs as shipped).
+
+Fix round checks: routing gate SUMMARY as baseline, `[PASS]` 229, `[FAIL]` 0 (no rows added); evasions 57 CAUGHT, 0
+OPEN, 11 CEILING, 0 unexplained (unchanged: EDG5's find string is still in the text); hand-back floor 3; check-skills
+as baseline; check-provenance and check-citations 198 files; hygiene GREEN 202 / 199; `node --test` loop-text 84
+(+6 pins: 9 not-open pins -> 15), shipped-contract 61 (+3 done-check rows; the phrase test folded, not removed),
+leaf-read-text 27, identity 54, handoffs 25, context-edits 10, evasions suite 8, handoff-entries 2, check-hygiene 19,
+each `# fail 0`; `tsc -p tools/evals/tsconfig.json` and `tsc -p .claude/skills/tddux-red-workspace/tsconfig.tools.json`
+exit 0, no output; tddux-green 285 lines.
