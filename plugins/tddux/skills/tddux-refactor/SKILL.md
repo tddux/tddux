@@ -76,6 +76,20 @@ undo that refactoring by reversing your own edits and stop; never undo through g
 dependency to get a run; that changes the project beyond the refactor step. With no shell tool,
 still make the change, and report the run as not run in the line.
 
+tddux-red also loads this skill inside its loop for a preparation: it names a preparatory refactoring
+that opens the code to the change one test needs, a test it has set aside or will write again. That
+is the preparatory entry. Open the named refactoring's catalog leaf with the Read tool and apply only
+the refactorings tddux-red named, with no other tidying; the smell scan of steps 2 and 3 is skipped,
+since the hand-over names the refactoring, and step 4's net-cost verdict still applies to a
+pattern-directed preparation: when it declines, write `REFACTOR: none -- <why>` and return. In the
+first run, a test the runner reports as skipped is not a failure. When the preparation makes a seam
+or a collaborator, open `${CLAUDE_PLUGIN_ROOT}/references/seam-order.md` with the Read tool and make
+the level tddux-red named, a level the order says a preparatory refactoring makes. The after-GREEN
+check below does not apply, since no GREEN line comes before a preparation. A preparation that turns
+a test red is undone and stops as any refactoring does, and the stop sentence names the skip still in
+place. After the REFACTOR line, return to tddux-red for that test, not for the next test, as
+tddux-red's set-aside paragraph says.
+
 Inside tddux-red's loop, check one case before any stop: a test that fails in the first run right after
 tddux-green's GREEN line may be that green change breaking a module tddux-green did not run. That line
 names tddux-green's move (form: `${CLAUDE_PLUGIN_ROOT}/references/green-done.md`). Undo tddux-green's
@@ -86,8 +100,9 @@ may make. When the failure remains, it was red before: put tddux-green's change 
 any test that fails before the first refactoring.
 
 Stop and report instead of acting when no test command can be found; when a test fails before the
-first refactoring, because a refactoring needs every test passing to prove it kept the behavior; when
-a refactoring turned a test red and was undone; or before changing an exported or public-API symbol
+first refactoring, because a refactoring needs every test passing to prove it kept the behavior (in
+the preparatory entry only, a skipped test is not a failing one); when a refactoring turned a test
+red and was undone; or before changing an exported or public-API symbol
 whose consumers the local tests do not cover (step 5). A target with no tests is not a stop: step 5
 pins it with characterization tests first. A stopped step ends with one sentence naming why it
 stopped, what is needed, and any refactorings it already applied and kept green, and no REFACTOR line
@@ -165,7 +180,8 @@ directly.
    ask is owned whole by its primary ask, and the secondary ask is named as a next step in the
    answer rather than routed as a second hop. The refactor step that the tddux-green skill hands over
    inside tddux-red's loop, after its GREEN line, is branch (d), whatever the loop's original request
-   asked for.
+   asked for. A preparatory refactoring that tddux-red names inside its loop is branch (d) too, done
+   through the preparatory entry in "Doing the step".
    a. Asking which test to write next -- what test comes next, what a test should assert, how to
       name it, how to structure the test being written (arrange-act-assert or given-when-then),
       whether this test fails or will fail for the right reason, how to fit a new test to the way

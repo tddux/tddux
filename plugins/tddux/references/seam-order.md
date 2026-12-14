@@ -1,7 +1,8 @@
 # Seam order
 
 Scope: the order of preference among seams, places where a test can replace or watch a dependency without editing
-the code it tests. tddux-green opens it when a failing test needs a seam before it can pass.
+the code it tests. tddux-green opens it when a failing test needs a seam before it can pass, and
+tddux-refactor when it makes that seam as a preparation.
 
 ## The order of preference
 

@@ -219,10 +219,10 @@ test('a whole copy of the seven-level seam order sits in no shipped file but sea
   assert.deepEqual(holders, ['plugins/tddux/references/seam-order.md']);
 });
 
-test('tddux-green and green-done.md, and no other shipped file, point to seam-order.md', () => {
+test("tddux-green, green-done.md and tddux-refactor's preparatory entry, and no other shipped file, point to seam-order.md", () => {
   const holders = shippedMarkdown.filter((file) => folded(file).includes('references/seam-order.md'));
 
-  assert.deepEqual(holders, [greenReference, 'plugins/tddux/skills/tddux-green/SKILL.md']);
+  assert.deepEqual(holders, [greenReference, 'plugins/tddux/skills/tddux-green/SKILL.md', 'plugins/tddux/skills/tddux-refactor/SKILL.md']);
 });
 
 // The worked example's tail recursion writes an accumulator function no test calls; both files are read so neither

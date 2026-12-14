@@ -92,8 +92,9 @@ red. With no shell tool, still write the test, and report the run as not run in 
 Stop and report instead of acting when no test command can be found, when the red would need a
 second behavior, when a seam is needed first (making it is the refactor step's work, for the
 tddux-refactor skill), when an earlier test's expected value would change and no sentence of the
-request supersedes it (step 5), or when a right-reason check meets a defect it cannot clear or may
-not touch (above). A stopped step ends with one sentence naming why it stopped, what is needed, and
+request supersedes it (step 5), when a test passes on its own run right after a preparation or the
+edits to reverse are no longer in the conversation (the set-aside paragraph says what to name), or
+when a right-reason check meets a defect it cannot clear or may not touch (above). A stopped step ends with one sentence naming why it stopped, what is needed, and
 any file it already changed and any earlier test whose expected value it changed, and no report line
 of its own.
 
@@ -125,9 +126,9 @@ behavior: after each RED line, load the tddux-green skill through the Skill tool
 loaded in this reply) and follow it for the green step, saying the test belongs to tddux-red's loop;
 after its GREEN line, follow the tddux-refactor skill for the refactor step, loading it the same way;
 after its REFACTOR line, write the next test. Write one test per red step: each red step writes and
-runs one test, and the next test waits until that test's cycle has ended, at its REFACTOR line, or
-at its PIN line when the test pinned behavior that already worked, or when an impasse hand-back has it
-skipped. Keep going until every test the goal needs passes. End the loop only when the goal is met or
+runs one test, and the next test waits until that test's cycle has ended, at its REFACTOR line (not
+a preparation's), or at its PIN line when the test pinned behavior that already worked, or when an
+impasse hand-back has it skipped. Keep going until every test the goal needs passes. End the loop only when the goal is met or
 a step stopped and reported; never end it after a GREEN line, and, when no step stopped, never end it
 by naming part of the goal as not done. When tddux-green hands back an impasse, mark the hard test
 skipped with the runner's own skip, keep it on the test list, and write a simpler test first. Once the
@@ -136,7 +137,8 @@ now, report its PIN line and go on; when it fails, report its RED line and hand 
 saying that it already hit an impasse once, and, when its expectation was handed back, that too;
 tddux-green ranks the transformations again, and if it reaches the same impasse it takes the
 low-priority transformation (its step 7(b)) instead of handing back. A test that has been skipped
-once is never skipped again. When tddux-green hands back an expectation -- the new test contradicts
+once is never skipped again. When tddux-green hands back a preparation, the set-aside paragraph below
+says what to do. When tddux-green hands back an expectation -- the new test contradicts
 what earlier tests expect -- apply step 5's expected-value rule to each earlier test it names. Run
 each test whose expected value step 5 changed alone and report its RED line, then give the new test
 and each earlier test whose expected value changed to tddux-green, saying that the expectation was
@@ -167,6 +169,22 @@ left out of the list, and the stop sentence names it; when the goal is met, the 
 is written once, as the last line of that list. That message is often all the caller sees, as in a
 non-interactive run or for a parent agent, so the list holds whether the goal was met or a step
 stopped.
+
+The loop sets a test aside in two cases, an impasse and a preparation. When tddux-green hands back a
+preparation -- the code is not open to the change the test needs, and the hand-back names the
+preparatory refactoring -- mark the test skipped with the runner's own skip, keep it on the test
+list, and load the tddux-refactor skill through the Skill tool, naming the preparatory refactoring and
+any seam level the hand-back names, and saying that it prepares the code for the test set aside.
+Right after its REFACTOR line, remove the skip and run the test alone, as for a new test: when it
+fails, report its RED line and hand it to tddux-green, saying that it was already prepared once, and
+passing on any impasse or expectation hand-back it already carries; when it passes, write no PIN
+line: undo the preparation by reversing tddux-refactor's edits by hand, run the test, and stop,
+naming the refactoring and the test, saying that the test is red again after the undo and that the
+refactoring changed behavior or the test checks structure, and naming any skip still in place. The
+undone REFACTOR line is left out of the closing list, and the stop sentence names it. Never undo
+through git (`checkout`, `restore`, `stash`, `reset`), which also discards the developer's
+uncommitted work. When the edits to reverse are no longer in the conversation, as after a
+compaction, stop and report instead of reconstructing them.
 
 ## RED vs the green step (tddux-green) and the refactor step (tddux-refactor)
 

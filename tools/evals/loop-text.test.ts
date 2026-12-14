@@ -190,6 +190,66 @@ test('tddux-green and green-done.md each say when step 7(b) takes a low-priority
   );
 });
 
+// The set-aside paragraph: the impasse and preparation routes, the skip budget, the undo and the stop after a pass.
+const setAsideSentences: ReadonlyArray<[string, RegExp]> = [
+  ['tddux-red', /The\s+loop\s+sets\s+a\s+test\s+aside\s+in\s+two\s+cases,\s+an\s+impasse\s+and\s+a\s+preparation/g],
+  ['tddux-red', /the\s+set-aside\s+paragraph\s+below\s+says\s+what\s+to\s+do/g],
+  [
+    'tddux-red',
+    /mark\s+the\s+test\s+skipped\s+with\s+the\s+runner's\s+own\s+skip,\s+keep\s+it\s+on\s+the\s+test\s+list,\s+and\s+load\s+the\s+tddux-refactor\s+skill\s+through\s+the\s+Skill\s+tool/g,
+  ],
+  ['tddux-red', /Right\s+after\s+its\s+REFACTOR\s+line,\s+remove\s+the\s+skip\s+and\s+run\s+the\s+test\s+alone/g],
+  ['tddux-red', /saying\s+that\s+it\s+was\s+already\s+prepared\s+once,\s+and\s+passing\s+on\s+any\s+impasse\s+or\s+expectation\s+hand-back/g],
+  ['tddux-red', /write\s+no\s+PIN\s+line/g],
+  ['tddux-red', /Never\s+undo\s+through\s+git/g],
+  ['tddux-red', /undo\s+the\s+preparation\s+by\s+reversing\s+tddux-refactor's\s+edits\s+by\s+hand/g],
+  ['tddux-red', /saying\s+that\s+the\s+test\s+is\s+red\s+again\s+after\s+the\s+undo/g],
+  ['tddux-red', /The\s+undone\s+REFACTOR\s+line\s+is\s+left\s+out\s+of\s+the\s+closing\s+list,\s+and\s+the\s+stop\s+sentence\s+names\s+it/g],
+  ['tddux-red', /stop\s+and\s+report\s+instead\s+of\s+reconstructing\s+them/g],
+  ['tddux-red', /at\s+its\s+REFACTOR\s+line\s+\(not\s+a\s+preparation's\)/g],
+  ['tddux-red', /when\s+a\s+test\s+passes\s+on\s+its\s+own\s+run\s+right\s+after\s+a\s+preparation/g],
+];
+
+muirTestEach(setAsideSentences)('%s keeps the set-aside sentence %s exactly once', (name, pattern) => {
+  assert.equal(countMatches(skillText(name), pattern), 1);
+});
+
+// The preparatory entry: tddux-refactor makes only the named preparation and returns to tddux-red for that test.
+const preparatoryEntrySentences: ReadonlyArray<[string, RegExp]> = [
+  ['tddux-refactor', /That\s+is\s+the\s+preparatory\s+entry/g],
+  ['tddux-refactor', /A\s+preparatory\s+refactoring\s+that\s+tddux-red\s+names\s+inside\s+its\s+loop\s+is\s+branch\s+\(d\)\s+too/g],
+  ['tddux-refactor', /apply\s+only\s+the\s+refactorings\s+tddux-red\s+named,\s+with\s+no\s+other\s+tidying/g],
+  ['tddux-refactor', /step\s+4's\s+net-cost\s+verdict\s+still\s+applies\s+to\s+a\s+pattern-directed\s+preparation/g],
+  ['tddux-refactor', /In\s+the\s+first\s+run,\s+a\s+test\s+the\s+runner\s+reports\s+as\s+skipped\s+is\s+not\s+a\s+failure/g],
+  ['tddux-refactor', /The\s+after-GREEN\s+check\s+below\s+does\s+not\s+apply/g],
+  ['tddux-refactor', /After\s+the\s+REFACTOR\s+line,\s+return\s+to\s+tddux-red\s+for\s+that\s+test,\s+not\s+for\s+the\s+next\s+test/g],
+  ['tddux-refactor', /tddux-red's\s+set-aside\s+paragraph/g],
+  ['tddux-refactor', /in\s+the\s+preparatory\s+entry\s+only,\s+a\s+skipped\s+test\s+is\s+not\s+a\s+failing\s+one/g],
+];
+
+muirTestEach(preparatoryEntrySentences)('%s keeps the preparatory-entry sentence %s exactly once', (name, pattern) => {
+  assert.equal(countMatches(skillText(name), pattern), 1);
+});
+
+test('tddux-refactor states the preparatory entry before the after-GREEN check and step 1 makes it branch (d)', () => {
+  const text = skillText('tddux-refactor').replace(/\s+/g, ' ');
+  const anchors = ['That is the preparatory entry', "Inside tddux-red's loop, check one case before any stop", 'A preparatory refactoring that tddux-red names inside its loop'];
+  const positions = anchors.map((anchor) => text.indexOf(anchor));
+
+  assert.ok(positions.every((position) => position >= 0), `missing anchor: ${String(anchors[positions.indexOf(-1)])}`);
+  assert.deepEqual(positions, [...positions].sort((a, b) => a - b));
+});
+
+const paragraphsOf = (text: string): string[] => text.split(/\n\s*\n/);
+
+test('tddux-red writes the set-aside paragraph right after the loop paragraph', () => {
+  const paragraphs = paragraphsOf(skillText('tddux-red'));
+  const loop = paragraphs.findIndex((paragraph) => paragraph.startsWith('The request sets where you stop.'));
+
+  assert.ok(loop >= 0, 'missing the loop paragraph');
+  assert.equal(paragraphs[loop + 1]?.startsWith('The loop sets a test aside') ?? false, true);
+});
+
 const graders = readGraders(new URL('evals/tddux-apply/apply-loop/apply-loop-conjured', root).pathname.replace(/^\/([A-Za-z]:)/, '$1'));
 const verdicts = (lastMessage: string): Record<string, boolean> =>
   Object.fromEntries(gradeRun(graders, { calls: [], lastMessage }).map((v) => [v.name, v.passed]));
