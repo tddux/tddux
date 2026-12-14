@@ -207,7 +207,21 @@ Plans:
   4. Each new gate rule has evasion fixtures that the evasion suite records as caught, and the Workspace mutation CI workflow reports score 100 for the changed gate code.
   5. The gate still passes on the shipped 0.1.1 routing text, and no shipped routing text changes in this phase.
 
-**Plans**: TBD
+**Plans**: 5 plans
+
+Plans:
+**Wave 1**
+- [ ] 30-01-PLAN.md -- Tracer: tools/evals/step-skills.ts reads the skill folders; the required GateInputs.skillFolders field; the gate's skill-list row checks skillNames both ways (three commits)
+
+**Wave 2** *(blocked on Wave 1 completion)*
+- [ ] 30-02-PLAN.md -- doingSkills and the hygiene scan list checked against the folders both ways; tddux-coach joins the hygiene scan (floor 200/197)
+- [ ] 30-03-PLAN.md -- Allowed-edge set with forward and hand-back kinds, the hand-back phrase and handbackFloor; orchestrator's thermos-claude review
+
+**Wave 3** *(blocked on Wave 2 completion)*
+- [ ] 30-04-PLAN.md -- Reverse coverage check with the role-sentence ledger, and the two token-collision checks; orchestrator's thermos-claude review
+
+**Wave 4** *(blocked on Wave 3 completion)*
+- [ ] 30-05-PLAN.md -- Folder-operation evasion kind and eight evasion entries, ending at a locally green tree; orchestrator pushes and closes forced mutation CI at 100
 
 ### Phase 31: Fold rename
 
