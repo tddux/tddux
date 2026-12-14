@@ -45,6 +45,16 @@ test('handBacksIn reads both phrase shapes across a line wrap and in any case, i
   assert.deepEqual(handBacksIn('Hand back to tddux-red.\nIt hands it\nback to TDDUX-REFACTOR.'), ['tddux-red', 'tddux-refactor']);
 });
 
+test('a slug wrapped in backticks or asterisks is read for both kinds', () => {
+  assert.deepEqual(
+    [handBacksIn('hand back to `tddux-refactor` or hand back to **tddux-red**.'), forwardHandoffsIn('Hand off forward to `tddux-tpp`, hands forward to *tddux-red*.')],
+    [
+      ['tddux-refactor', 'tddux-red'],
+      ['tddux-tpp', 'tddux-red'],
+    ],
+  );
+});
+
 test('hand-back wordings outside the phrase shape are not read', () => {
   assert.deepEqual(handBacksIn('It hands back an impasse. It hands the hard test back to tddux-red.'), []);
 });

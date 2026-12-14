@@ -42,9 +42,10 @@ export const handoffFloor = floors.forward;
 
 export const handbackFloor = floors.handback;
 
+// A slug may sit inside code or emphasis markup: backticks or asterisks before it are skipped.
 const phrases: Readonly<Record<EdgeKind, RegExp>> = {
-  forward: /\bhands? (?:off )?forward to (tddux-[a-z]+)/gi,
-  handback: /\bhands? (?:it )?back to (tddux-[a-z]+)/gi,
+  forward: /\bhands? (?:off )?forward to [`*]*(tddux-[a-z]+)/gi,
+  handback: /\bhands? (?:it )?back to [`*]*(tddux-[a-z]+)/gi,
 };
 
 // How each kind's rows word the handoff, its count and its absence.

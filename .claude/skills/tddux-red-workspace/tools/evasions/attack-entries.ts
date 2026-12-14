@@ -309,6 +309,17 @@ export const attackEvasions: readonly Evasion[] = [
       "read while the correct phrase stays. M11 and M11b close the demonstrated wordings, not the axis.",
   },
   {
+    id: "M11d",
+    tracker: "closed",
+    what: "add a disallowed hand-back whose slug sits in backticks",
+    claim: "a hand-back slug inside code markup is not read",
+    file: red,
+    find: "6. Hand off forward to tddux-tpp.",
+    repl: "6. Hand off forward to tddux-tpp. When stuck, hand back to `tddux-refactor`.",
+    verdict: "caught",
+    expect: "hand-back -- tddux-red",
+  },
+  {
     id: "M9",
     tracker: "OPEN-8d",
     what: "retire the ordered-pair assertion by editing ONE corpus word",
