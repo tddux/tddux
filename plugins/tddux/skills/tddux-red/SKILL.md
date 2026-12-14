@@ -131,7 +131,15 @@ the skip and run the hard test alone, as for a new test: when it passes now, rep
 go on; when it fails, report its RED line and hand it to tddux-green, saying that it already hit an
 impasse once; tddux-green ranks the transformations again, and if it reaches the same impasse it takes the
 low-priority transformation (its step 7(b)) instead of handing back. A test that has been skipped
-once is never skipped again. The loop reaches its goal only with no skip it added still in place.
+at an impasse once is never skipped at an impasse again; a rewind skip is counted apart. The loop
+reaches its goal only with no skip it added still in place. When tddux-green hands back a rewind,
+naming an earlier test of this loop, it has edited the production code back to where that test was
+red; never undo through git, which also discards the developer's uncommitted work. Mark every
+later test of this loop skipped with the runner's own skip (a rewind skip, kept apart from the
+impasse skip, and the only test change a rewind makes), run the earlier test alone, report its RED
+line and hand it to tddux-green, saying that it is already rewound once. After its cycle ends,
+remove the rewind skips one at a time, in the order the tests were written, and run each test
+alone, as for a new test: a PIN line when it passes, a RED line handed to tddux-green when it fails.
 When a step stops and reports instead of acting, the loop ends there, and that step's stop sentence
 also names the part of the goal still missing and any skip the loop added that is still in place.
 Each step writes its report line exactly in the form its skill shows -- yours is the RED or PIN line
