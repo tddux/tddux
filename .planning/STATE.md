@@ -4,8 +4,8 @@ milestone: v0.2.0
 milestone_name: tddux-green skill (Phases 29-37, with 31.1)
 current_phase: 31
 current_phase_name: Fold rename
-status: planned
-stopped_at: Phase 30 complete (verify, review, secure, validate, mutation 100 on its own code, learnings); Phase 31 planned in 6 plans (3dc9989c) -- next is /gsd-execute-phase 31
+status: executing
+stopped_at: Phase 31 wave 1 merged (31-01, 31-02); next is wave 2, plan 31-03
 last_updated: "2026-12-14T10:40:00.000Z"
 last_activity: 2026-12-14
 last_activity_desc: "Phase 30 complete; Phase 31 context, research, patterns and 6 plans committed"
@@ -30,7 +30,8 @@ See: .planning/PROJECT.md (updated 2026-12-14 -- milestone relabelled v0.2.0 aft
 
 ## Current Position
 
-Phase: 31 (Fold rename) -- PLANNED, 6 plans in 4 waves (third of 10 phases in v0.2.0; Phases 29 and 30 complete)
+Phase: 31 (Fold rename) -- EXECUTING, 6 plans in 4 waves (third of 10 phases in v0.2.0; Phases 29 and 30 complete)
+Wave 1 merged: 31-02 ff f948848e (routing-tddux-green pair, six arm suites removed; check-cases 36 suites / 239 cases), 31-01 merge 85691d4c (names.ts rename list), split-29 test exception d78a899d; cycle logs accepted (31-01 3 reds, 31-02 1 red); gate 229 PASS. Next: wave 2, plan 31-03 (atomic rename)
 Phase 30: COMPLETE 2026-12-14 -- VERIFICATION human_needed (narrowings N1-N6 and D-13 ledger for Lars at the review gate), REVIEW fixed (IN-01, IN-03 open), SECURITY verified threats_open 0, VALIDATION validated, Workspace mutation 100 on run 49258130292 (062e500b), LEARNINGS written; Phase 29 eval-tool survivors owed by the milestone
 Plan: 5 of 5 (waves: 30-01 done; 30-02 + 30-03 done, reviewed and fixed; 30-04 done, reviewed and fixed; 30-05 done)
 Wave 4: gate 229 rows 0 FAIL; evasions 61 entries, 50 caught / 0 open / 11 ceiling; 659 tests pass; 30-05 cycle log accepted (10 runs for 9 reds)

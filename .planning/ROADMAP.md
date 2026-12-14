@@ -241,8 +241,8 @@ Plans:
 
 Plans:
 **Wave 1**
-- [ ] 31-01-PLAN.md -- names.ts as a list of rename generations; run-set.ts spells a recorded run set at its own generation (D-17)
-- [ ] 31-02-PLAN.md -- The full-fold pair becomes routing-tddux-green; the six other split-spike arm suites are removed (D-11)
+- [x] 31-01-PLAN.md -- names.ts as a list of rename generations; run-set.ts spells a recorded run set at its own generation (D-17)
+- [x] 31-02-PLAN.md -- The full-fold pair becomes routing-tddux-green; the six other split-spike arm suites are removed (D-11)
 
 **Wave 2** *(blocked on Wave 1 completion)*
 - [ ] 31-03-PLAN.md -- Tracer: the atomic rename commit (skill, workspace and suite moves, live text, second names generation, gate data, guards, READMEs, CHANGELOG entry); orchestrator's full tools/evals check and D-09 review
@@ -365,7 +365,7 @@ Plans:
 | ----- | --------- | -------------- | ------ | --------- |
 | 29. Split decision | v0.2.0 | 7/7 | Complete | 2026-12-14 |
 | 30. Routing gate for the green owner | v0.2.0 | 5/5 | Complete | 2026-12-14 |
-| 31. Fold rename | v0.2.0 | 0/6 | Planned | - |
+| 31. Fold rename | v0.2.0 | 2/6 | In Progress | - |
 | 31.1. Green owner behaviours | v0.2.0 | 0/0 | Not started | - |
 | 32. Core green-done checks | v0.2.0 | 0/0 | Not started | - |
 | 33. Preparatory route | v0.2.0 | 0/0 | Not started | - |
