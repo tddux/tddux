@@ -65,7 +65,7 @@ routes.forEach((route) => {
 test('the committed table gives no finding, and the GREEN summary says test-list growth is outside the model', () => {
   assert.deepEqual(
     [findings(loopTable), summary(loopTable)],
-    [[], ['SUMMARY: LOOP-TABLE GREEN -- 52 states reachable from one test\'s red, no cycle, no dead end, every edge used; test-list growth is outside the model', 0]],
+    [[], ['SUMMARY: LOOP-TABLE GREEN -- 55 states reachable from one test\'s red, no cycle, no dead end, every edge used; test-list growth is outside the model', 0]],
   );
 });
 

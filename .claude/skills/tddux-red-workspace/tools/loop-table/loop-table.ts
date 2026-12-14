@@ -6,7 +6,7 @@
 // or green must carry a once flag. The model follows one test: the tests the loop adds (a simpler test after an
 // impasse) are outside it, bounded by the goal's test list.
 
-export const steps = ['red', 'green', 'refactor', 'impasse-set-aside', 'preparation', 'expectation-hand-back', 'done', 'stopped'] as const;
+export const steps = ['red', 'green', 'refactor', 'impasse-set-aside', 'preparation', 'prepared-red', 'expectation-hand-back', 'done', 'stopped'] as const;
 export type Step = (typeof steps)[number];
 
 export const routes = ['preparation', 'expectation', 'impasse'] as const;
@@ -45,10 +45,14 @@ export const loopTable: LoopTable = {
     { from: 'impasse-set-aside', to: 'stopped' },
     // Preparatory refactoring: the code is not open to the change the test needs.
     { from: 'green', to: 'preparation', once: 'preparation' },
-    // The preparation is done on a green bar and the test returns.
-    { from: 'preparation', to: 'red' },
-    // The preparation turned a test red, or the test now passes as a pin after it.
+    // The preparation is done on a green bar and the test returns to red.
+    { from: 'preparation', to: 'prepared-red' },
+    // The preparation turned a test red.
     { from: 'preparation', to: 'stopped' },
+    // The returned test still fails: its RED line hands it forward.
+    { from: 'prepared-red', to: 'green' },
+    // The returned test now passes as a pin after the preparation, or the red step stops.
+    { from: 'prepared-red', to: 'stopped' },
     // An earlier test's expectation must change before this test can pass.
     { from: 'green', to: 'expectation-hand-back', once: 'expectation' },
     // The earlier expectation is updated against a named sentence of the request.
