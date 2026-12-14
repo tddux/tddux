@@ -92,12 +92,13 @@ function avoidOutcome(calls: readonly string[], avoid: string): 'pass' | 'fail' 
   return calls[0] === avoid ? 'fail' : 'pass';
 }
 
-// A run stopped by a usage limit is unfinished and restarted later, never counted as failed.
+// A run stopped by a usage limit is unfinished and restarted later, never counted as failed. A refusal sits in raw/,
+// which makes an unfinished run died.
 function unfinishedStatus(runDir: string): Status {
   const state = runState(runDir);
   const refused = `${runDir}/raw/refused.txt`;
 
-  if (state === 'died' && existsSync(refused) && limitStopped(readFileSync(refused, 'utf8').replace(/^exit [^:]*: /, ''))) {
+  if (existsSync(refused) && limitStopped(readFileSync(refused, 'utf8').replace(/^exit [^:]*: /, ''))) {
     return 'limit';
   }
 
