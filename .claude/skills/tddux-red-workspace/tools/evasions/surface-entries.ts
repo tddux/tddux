@@ -354,4 +354,19 @@ export const surfaceEvasions: readonly Evasion[] = [
     verdict: "caught",
     expect: "hand-back -- tddux-tpp",
   },
+  {
+    id: "M11f",
+    tracker: "untracked",
+    what: "add a disallowed hand-back worded outside the phrase the hand-back rule reads, keeping the shipped one",
+    // Stryker disable next-line StringLiteral: the suite prints a claim only when a caught entry evades, so a ceiling entry's claim reaches no output
+    claim: "[cls-01] hand-back -- LITERAL PHRASE ceiling",
+    file: tpp,
+    find: "## Decision procedure",
+    repl: "At an impasse, it hands the test back to tddux-coach.\n\n## Decision procedure",
+    verdict: "ceiling",
+    ceiling:
+      "The hand-back rule reads one phrase shape, \"hand back to <slug>\" or \"hands it back to <slug>\", so a " +
+      "hand-back worded another way is not read while the shipped phrase stays. EDG3, M11d and M11e close the " +
+      "demonstrated wordings, not the axis.",
+  },
 ];

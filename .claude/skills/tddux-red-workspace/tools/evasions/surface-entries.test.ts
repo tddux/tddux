@@ -17,7 +17,7 @@ test('the surface entries, in order, each well formed and editing a skill, a ski
     [
       [
         'E1', 'E2', 'E7', 'E3', 'E4', 'E6', 'M6', 'M17', 'M17b', 'M1', 'M18a', 'M18b', 'M7b', 'M5', 'M14', 'M14b', 'M4', 'M2', 'M19',
-        'COV1', 'COV2', 'COV3', 'COL1', 'COL2', 'EDG1', 'EDG2', 'EDG3', 'EDG4',
+        'COV1', 'COV2', 'COV3', 'COL1', 'COL2', 'EDG1', 'EDG2', 'EDG3', 'EDG4', 'M11f',
       ],
       [],
       [],
@@ -25,10 +25,13 @@ test('the surface entries, in order, each well formed and editing a skill, a ski
   );
 });
 
-test('the one ceiling entry is the one-token collision record, with its reason', () => {
+test('the ceiling entries are the one-token collision and hand-back literal-phrase records, each with its reason', () => {
   assert.deepEqual(
     surfaceEvasions.filter((e) => e.verdict === 'ceiling').map((e) => [e.id, typeof e.ceiling === 'string' && e.ceiling.length > 0]),
-    [['COL2', true]],
+    [
+      ['COL2', true],
+      ['M11f', true],
+    ],
   );
 });
 

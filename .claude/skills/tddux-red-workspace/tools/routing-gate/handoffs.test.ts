@@ -78,7 +78,7 @@ test('a slug in underscore emphasis or as Markdown link text is read for both ki
 });
 
 test('hand-back wordings outside the phrase shape are not read', () => {
-  assert.deepEqual(handBacksIn('It hands back an impasse. It hands the hard test back to tddux-red.'), []);
+  assert.deepEqual(handBacksIn('It hands back an impasse. It hands the hard test back to tddux-red. It hands the test back to tddux-coach.'), []);
 });
 
 test('the handoff floor holds the handoffs each skill carries today', () => {
