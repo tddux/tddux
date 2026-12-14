@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { fileURLToPath } from 'node:url';
 
 import { muirTestEach } from '@muirjs/madrox-node-test';
 
@@ -68,6 +69,31 @@ test('a closing list of the shipped example lines in step order passes loop-line
 
 test('a closing list with the REFACTOR line before the GREEN line fails loop-lines', () => {
   assert.equal(verdicts(`${red}\n${refactor}\n${green}`)['loop-lines'], false);
+});
+
+const doingGreenLine = readGraders(fileURLToPath(new URL('evals/tddux/doing-tddux-green/doing-tddux-green-00', root))).filter(
+  (def) => def.name === 'green-line',
+);
+
+// Replies graded by the green doing suites' green-line grader: the GREEN line names the move with no rank number.
+const greenLineReplies: ReadonlyArray<[string, boolean, string]> = [
+  ['a line with the rank number', false, 'I made the change.\n\nGREEN: 6 (unconditional -> if) -- of(1) is 1 passes; 3 tests green'],
+  ['a line with the parentheses kept', false, 'I made the change.\n\nGREEN: (unconditional -> if) -- of(1) is 1 passes; 3 tests green'],
+  ['the shipped example line', true, `I made the change.\n\n${green}`],
+  ['the shipped example line with CRLF line ends', true, `I made the change.\r\n\r\n${green}\r\n`],
+  [
+    'a line with a deviation clause',
+    true,
+    'GREEN: if -> while -- sums every item in the cart passes; 4 tests green -- deviation: chose if -> while over statement -> tail-recursion because JavaScript has no reliable tail-call optimization',
+  ],
+  ['the no-shell line', true, 'GREEN: constant -> constant+ -- greets a guest with no name passes: not run (no shell tool)'],
+  ['a one-word move', true, 'GREEN: case -- of(3) is 2 passes; 3 tests green'],
+  ['a line followed by an offer', false, `${green}\n\nWant me to go on?`],
+];
+
+muirTestEach(greenLineReplies)('the doing green-line grader grades %s as passing: %s', (_label, expected, lastMessage) => {
+  assert.equal(doingGreenLine.length, 1);
+  assert.equal(gradeRun(doingGreenLine, { calls: [], lastMessage })[0]?.passed, expected);
 });
 
 test('a closing message with no report lines fails loop-lines and refactor-line', () => {

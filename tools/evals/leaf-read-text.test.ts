@@ -36,6 +36,8 @@ const absentText: ReadonlyArray<[string, RegExp]> = [
   ['tddux-green', /literal\s+1\s+with\s+the\s+parameter\s+n/g],
   ['tddux-green', /GREEN:\s+6\s+\(unconditional\s+->\s+if\)/g],
   ['tddux-green', /GREEN:\s+4\s+\(constant\s+->\s+scalar\)/g],
+  ['tddux-green', /GREEN:\s+unconditional\s+->\s+if\b/g],
+  ['tddux-green', /GREEN:\s+constant\s+->\s+scalar\b/g],
   ['tddux-green', /trims?\s+the/g],
 ];
 
