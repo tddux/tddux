@@ -299,7 +299,7 @@ export function applyDiscount(total: number, percent: number): number {
   them): [references/vitest-typescript-mechanics.md](references/vitest-typescript-mechanics.md)
 - The red-green-refactor loop this skill's red step opens, and who owns which rule in it (plugin-wide
   reference, shared with tddux-refactor): `${CLAUDE_PLUGIN_ROOT}/references/red-green-refactor.md`
-- The GREEN line tddux-green ends its step with, its move and its count:
+- The done checks and the GREEN line tddux-green ends its step with, its move and its count:
   `${CLAUDE_PLUGIN_ROOT}/references/green-done.md`
 - Adaptive testing-stance router -- navigation index (detection signals + route table); open a
   leaf to act: [references/testing-stance/README.md](references/testing-stance/README.md)

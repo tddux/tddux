@@ -72,9 +72,9 @@ other than your change, without asking the developer to fix or skip it. When the
 test, or the new test is still red after it, undo the change, then try the next candidate from step 3
 once. When that one does not pass every test either, undo it the same way, so the code is as it was
 before the step, and stop, naming the transformations you tried. Never undo through git (`checkout`,
-`restore`, `stash`, `reset`), which also discards the developer's uncommitted work. Never install a dependency to get a run; that changes
-the project beyond the green step. With no shell tool, still make the change, and report the run as
-not run in the line.
+`restore`, `stash`, `reset`), which also discards the developer's uncommitted work. Never install a
+dependency to get a run; that changes the project beyond the green step. With no shell tool, still
+make the change, and report the run as not run in the line.
 
 The new test is the one tddux-red handed over, or the one the developer asked you to make pass. When any
 other test fails in the run before the change, it was red before this step. Change no code, write no
@@ -90,17 +90,19 @@ passes before any change (a false green, which the tddux-red skill owns); when a
 before is now failing after an unrelated change (a regression to diagnose, never to pass with a
 special case for its input); when a test other than the new one fails before the change (the
 paragraph above says what the stop sentence names); when two candidates in turn failed, or an undo
-left a test red (the undo paragraph says what to name); when a done check fails (step 8); or when code that does not compile is already in view. A stopped step ends with one sentence naming why it stopped and what is needed, and no
-report line of its own. Inside tddux-red's loop that sentence also names the part of the goal still
-missing and any skip the loop added that is still in place.
+left a test red (the undo paragraph says what to name); when a done check fails (step 8); or when code
+that does not compile is already in view. A stopped step ends with one sentence naming why it stopped
+and what is needed, and no report line of its own. Inside tddux-red's loop that sentence also names
+the part of the goal still missing and any skip the loop added that is still in place.
 
 End every completed step that changed code with one GREEN line in the form
 `${CLAUDE_PLUGIN_ROOT}/references/green-done.md` defines, naming the transformation from
 references/transformations.md (the list step 4 reads); step 4 opens green-done.md too, and step 8
-runs its done checks before you write the line. Add its deviation clause only when the change is not the transformation TPP prefers: a
-language overlay moved the pick (step 6), or only a low-priority transformation passes and step 7(b)
-takes it (outside tddux-red's loop, or on the test's second impasse). When the change replaces the not-implemented stand-in tddux-red
-created, or combines two transformations, name the lower-priority one the change needs:
+runs its done checks before you write the line. Add its deviation clause only when the change is not
+the transformation TPP prefers: a language overlay moved the pick (step 6), or only a low-priority
+transformation passes and step 7(b) takes it (outside tddux-red's loop, or on the test's second
+impasse). When the change replaces the not-implemented stand-in tddux-red created, or combines two
+transformations, name the lower-priority one the change needs:
 
 ```text
 GREEN: statement -> statements -- records the order in the audit log before returning it passes; 4 tests green
@@ -115,15 +117,14 @@ Where you stop depends on whether the test came from tddux-red's loop, which tdd
 for a behavior, a test list or a test-first bug fix. Outside it, a request to make a failing test
 pass is done at its GREEN line, which is the last line of the reply. Inside it, write the GREEN line
 as soon as the module runs and the done checks pass (with no shell tool, as soon as the change is made
-and the checks pass), in every cycle
-and before the refactor step starts; it is not the last line of the reply: load the tddux-refactor skill
-next through the Skill tool (unless it is already loaded in this reply) and follow it for the
-refactor step, in the same reply and without asking; it returns to tddux-red for the next test. A step
-that stopped and reported ends the loop; when this step stops, its last message lists the loop's
-report lines first, as tddux-red says, then the stop sentence. Write the GREEN line exactly in the form
-green-done.md defines, inside the loop as well. The reply ends on the last report line, followed only
-by a stopped step's one sentence: a next step the answer names goes before the report lines, and no
-summary, recap or offer comes after them.
+and the checks pass), in every cycle and before the refactor step starts; it is not the last line of
+the reply: load the tddux-refactor skill next through the Skill tool (unless it is already loaded in
+this reply) and follow it for the refactor step, in the same reply and without asking; it returns to
+tddux-red for the next test. A step that stopped and reported ends the loop; when this step stops,
+its last message lists the loop's report lines first, as tddux-red says, then the stop sentence.
+Write the GREEN line exactly in the form green-done.md defines, inside the loop as well. The reply
+ends on the last report line, followed only by a stopped step's one sentence: a next step the answer
+names goes before the report lines, and no summary, recap or offer comes after them.
 
 ## Transformations vs refactorings
 
@@ -198,8 +199,8 @@ skill in this loop owns it; say so plainly and answer directly.
    classify and map each candidate to the canonical 14-item list there as a behavior change (specific ->
    generic). Take each candidate's name from that list, not from memory or from this skill's
    examples; the GREEN line reports it. In the same step, open
-   `${CLAUDE_PLUGIN_ROOT}/references/green-done.md` with the Read tool once in each reply, and drop a
-   candidate its done checks 2 to 5 would fail.
+   `${CLAUDE_PLUGIN_ROOT}/references/green-done.md` with the Read tool once in each reply, and drop
+   a candidate its done checks 2 to 5 would fail.
 5. Pick the highest-priority available transformation (nearer the top of the list), and NAME it
    with the name step 4 took from the list.
 6. Apply the TS/JS overlay when it changes the pick: prefer `(if -> while)` and
@@ -221,8 +222,9 @@ skill in this loop owns it; say so plainly and answer directly.
    the classic illustration of this impasse.
 8. Apply the change and run the tests as "Doing the step" says. Read no file between the last run
    and the GREEN line: green-done.md is already open from step 4. Before every GREEN line, run its
-   done checks on the change, in order; when one fails, stop as that reference says. When every check passes, end with the GREEN line in its form,
-   adding the deviation clause only in the two cases steps 6 and 7(b) name.
+   done checks on the change, in order; when one fails, stop as that reference says. When every
+   check passes, end with the GREEN line in its form, adding the deviation clause only in the two
+   cases steps 6 and 7(b) name.
 
 ## TPP is a heuristic, not a law
 

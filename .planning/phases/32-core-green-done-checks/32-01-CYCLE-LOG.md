@@ -101,3 +101,9 @@ R19 | check-skills: a doing section whose report lines pass their graders gives 
 R20 | check-skills: the shipped step skills keep the runner's summary lines and first failure line whole | red: fail 1 / Expected values to be strictly deep-equal: (red after R19's green, as the shipped text still held the old sentence) | green: the run sentence in tddux-red, tddux-green and tddux-refactor ends at "reach you whole." and adds the quieter-reporter rerun | refactor: none
 
 Docs on the passing suite: CHANGELOG's run-output bullet names the quieter-reporter rerun.
+
+### Pointer and rewrap (F16, F15)
+
+R21 | loop-text: tddux-red keeps the loop sentence /The\s+done\s+checks\s+and\s+the\s+GREEN\s+line\s+tddux-green\s+ends\s+its\s+step\s+with,\s+its\s+move\s+and\s+its\s+count/g exactly once | red: fail 1 / Expected values to be strictly equal: | green: tddux-red's reference bullet for green-done.md names the done checks | refactor: none
+
+F15, test-after on a green suite (a pure rewrap, no word changed): tddux-green's undo paragraph, stop list, GREEN paragraph, loop paragraph and steps 4 and 8, and tddux-refactor's green-undo paragraph, rewrapped to each file's width. The four evals test files and the red workspace check passed after it.
