@@ -50,6 +50,9 @@ export const omits: ReadonlyMap<string, readonly string[]> = new Map<string, rea
   ["laws-classify", ["test-file-code", "no-tests"]],
 ]);
 
+// Every surface that carries ask classes: each copy with an omission list, then the seam.
+export const classSurfaces: readonly string[] = [...omits.keys(), sourceSurface];
+
 // What the registry may not hold: a blank or repeated id, a class with no usable token, or an omission of a class it
 // does not register.
 export function registryProblems(classes: readonly AskClass[], omissions: ReadonlyMap<string, readonly string[]>): string[] {

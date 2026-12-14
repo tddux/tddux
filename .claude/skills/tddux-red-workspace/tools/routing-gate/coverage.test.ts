@@ -130,6 +130,14 @@ test('a checked surface the gate does not declare fails its row', () => {
   assert.equal(rowOf(context, 'red-narrative'), `  [FAIL] ${label} red-narrative -- the surface red-narrative is not declared`);
 });
 
+test('the coverage rows read the classes they are given', () => {
+  const seam = askCoverage(realGateContext(), roleSentences, [])
+    .map(formatLine)
+    .find((line) => line.includes(`${label} beck-seam -- `));
+
+  assert.match(seam ?? '', /^ {2}\[FAIL\] \[cls-05\] ask-class coverage -- beck-seam -- UNCOVERED "/);
+});
+
 test('a changed role sentence fails both as stale and as uncovered', () => {
   const context = editSurface(realGateContext(), 'red-narrative', /\(choose and write/, '(pick and write');
 
