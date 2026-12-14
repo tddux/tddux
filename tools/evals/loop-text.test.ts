@@ -60,8 +60,6 @@ const expectationSentences: ReadonlyArray<[string, RegExp]> = [
     /give\s+the\s+new\s+test\s+and\s+each\s+earlier\s+test\s+whose\s+expected\s+value\s+changed\s+to\s+tddux-green,\s+saying\s+that\s+the\s+expectation\s+was\s+handed\s+back\s+once/g,
   ],
   ['tddux-red', /expectation\s+was\s+handed\s+back\s+once/g],
-  ['tddux-red', /impasse\s+after\s+an\s+expectation\s+hand-back,\s+set\s+aside\s+every\s+test\s+handed\s+over\s+together[^.]*bring\s+them\s+back\s+together/g],
-  ['tddux-red', /saying\s+that\s+it\s+already\s+hit\s+an\s+impasse\s+once,\s+and,\s+when\s+its\s+expectation\s+was\s+handed\s+back,\s+that\s+too/g],
   [
     'tddux-green',
     /hand\s+back\s+to\s+tddux-red,\s+naming\s+the\s+new\s+test\s+and\s+every\s+earlier\s+test\s+that\s+run\s+contradicts,\s+with\s+their\s+conflicting\s+expected\s+values/g,
@@ -191,10 +189,9 @@ test('tddux-green and green-done.md each say when step 7(b) takes a low-priority
   );
 });
 
-// The set-aside paragraph: the impasse and preparation routes, the skip budget, the undo and the stop after a pass.
+// "Setting a test aside": the impasse and preparation routes, the skip budget, the undo and the stop after a pass.
 const setAsideSentences: ReadonlyArray<[string, RegExp]> = [
   ['tddux-red', /The\s+loop\s+sets\s+a\s+test\s+aside\s+in\s+two\s+cases,\s+an\s+impasse\s+and\s+a\s+preparation/g],
-  ['tddux-red', /the\s+set-aside\s+paragraph\s+below\s+says\s+what\s+to\s+do/g],
   [
     'tddux-red',
     /mark\s+the\s+test\s+skipped\s+with\s+the\s+runner's\s+own\s+skip,\s+keep\s+it\s+on\s+the\s+test\s+list,\s+and\s+load\s+the\s+tddux-refactor\s+skill\s+through\s+the\s+Skill\s+tool/g,
@@ -216,7 +213,7 @@ const setAsideSentences: ReadonlyArray<[string, RegExp]> = [
   ['tddux-red', /The\s+skip\s+budget\s+allows\s+one\s+set-aside\s+at\s+a\s+time\s+and\s+one\s+per\s+test/g],
   ['tddux-red', /a\s+group\s+handed\s+over\s+together\s+counts\s+as\s+one\s+set-aside/g],
   ['tddux-red', /a\s+test\s+set\s+aside\s+once,\s+by\s+an\s+impasse\s+or\s+a\s+preparation,\s+is\s+never\s+set\s+aside\s+again/g],
-  ['tddux-red', /When\s+tddux-green\s+hands\s+back\s+an\s+impasse\s+or\s+a\s+preparation,\s+the\s+set-aside\s+paragraph\s+below\s+says\s+what\s+to\s+do/g],
+  ['tddux-red', /When\s+tddux-green\s+hands\s+back\s+an\s+impasse\s+or\s+a\s+preparation,\s+"Setting\s+a\s+test\s+aside"\s+below\s+says\s+what\s+to\s+do/g],
   ['tddux-green', /or\s+says\s+the\s+skip\s+budget\s+is\s+spent,\s+take\s+the\s+low-priority\s+transformation/g],
   ['tddux-red', /set\s+nothing\s+aside:\s+undo\s+your\s+own\s+edits\s+of\s+this\s+cycle\s+by\s+reversing\s+them\s+by\s+hand/g],
   ['tddux-red', /make\s+those\s+edits\s+again\s+and\s+run\s+the\s+test\s+alone\s+as\s+a\s+new\s+test/g],
@@ -256,7 +253,7 @@ const preparatoryEntrySentences: ReadonlyArray<[string, RegExp]> = [
   ['tddux-refactor', /A\s+test\s+set\s+aside\s+stays\s+skipped\s+through\s+the\s+preparation,\s+as\s+the\s+stop\s+list\s+below\s+allows/g],
   ['tddux-refactor', /The\s+after-GREEN\s+check\s+below\s+does\s+not\s+apply/g],
   ['tddux-refactor', /After\s+the\s+REFACTOR\s+line,\s+return\s+to\s+tddux-red\s+for\s+that\s+test,\s+not\s+for\s+the\s+next\s+test/g],
-  ['tddux-refactor', /tddux-red's\s+set-aside\s+paragraph/g],
+  ['tddux-refactor', /tddux-red's\s+"Setting\s+a\s+test\s+aside"/g],
   [
     'tddux-refactor',
     /a\s+refactoring\s+needs\s+every\s+test\s+passing\s+to\s+prove\s+it\s+kept\s+the\s+behavior\s+\(a\s+test\s+the\s+runner\s+reports\s+as\s+skipped\s+is\s+not\s+a\s+failing\s+one\);/g,
@@ -282,30 +279,36 @@ test('tddux-refactor states the preparatory entry before the after-GREEN check a
   assert.deepEqual(positions, [...positions].sort((a, b) => a - b));
 });
 
-const paragraphsOf = (text: string): string[] => text.split(/\n\s*\n/);
-
-test('tddux-red writes the set-aside paragraph right after the loop paragraph', () => {
-  const paragraphs = paragraphsOf(skillText('tddux-red'));
-  const loop = paragraphs.findIndex((paragraph) => paragraph.startsWith('The request sets where you stop.'));
-
-  assert.ok(loop >= 0, 'missing the loop paragraph');
-  assert.equal(paragraphs[loop + 1]?.startsWith('The loop sets a test aside') ?? false, true);
+test('tddux-red and tddux-refactor name the set-aside rules by their heading only', () => {
+  assert.deepEqual(
+    ['tddux-red', 'tddux-refactor'].map((name) => countMatches(skillText(name), /set-aside\s+paragraph/g)),
+    [0, 0],
+  );
 });
 
-test('the impasse sentences live in the set-aside paragraph, not the loop paragraph', () => {
-  const paragraphs = paragraphsOf(skillText('tddux-red'));
-  const setAside = paragraphs.find((paragraph) => paragraph.startsWith('The loop sets a test aside')) ?? '';
-  const loop = paragraphs.find((paragraph) => paragraph.startsWith('The request sets where you stop.')) ?? '';
+test('tddux-red\'s "Setting a test aside" comes right after the loop paragraph and holds the impasse sentences, each once', () => {
+  const text = skillText('tddux-red');
+  const parts = text.split(/^(?=#{2,3} )/m);
+  const at = parts.findIndex((part) => /^### Setting a test aside\r?\n/.test(part));
+  const setAside = parts[at] ?? '';
+  const doing = parts[at - 1] ?? '';
+  const loop = doing.trimEnd().split(/\r?\n\s*\r?\n/).at(-1) ?? '';
   const impasse = [
     /saying\s+that\s+it\s+already\s+hit\s+an\s+impasse\s+once,\s+and,\s+when\s+its\s+expectation\s+was\s+handed\s+back,\s+that\s+too/g,
     /impasse\s+after\s+an\s+expectation\s+hand-back,\s+set\s+aside\s+every\s+test\s+handed\s+over\s+together[^.]*bring\s+them\s+back\s+together/g,
   ];
 
+  assert.ok(at > 0, 'missing the "Setting a test aside" heading');
   assert.deepEqual(
-    impasse.map((pattern) => [countMatches(setAside, pattern), countMatches(loop, pattern)]),
+    [doing.startsWith('## Doing the step'), loop.startsWith('The request sets where you stop.'), parts[at + 1]?.startsWith('## RED vs') ?? false],
+    [true, true, true],
+  );
+  assert.equal(setAside.replace(/^.*\r?\n\s*/, '').startsWith('The loop sets a test aside'), true);
+  assert.deepEqual(
+    impasse.map((pattern) => [countMatches(text, pattern), countMatches(setAside, pattern)]),
     [
-      [1, 0],
-      [1, 0],
+      [1, 1],
+      [1, 1],
     ],
   );
 });

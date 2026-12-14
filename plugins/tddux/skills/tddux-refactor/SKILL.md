@@ -88,7 +88,7 @@ tool and make the level tddux-red named, a level the order says a preparatory re
 after-GREEN check below does not apply, since no GREEN line comes before a preparation. A preparation
 that turns a test red is undone and stops as any refactoring does, and the stop sentence names the
 skip still in place. After the REFACTOR line, return to tddux-red for that test, not for the next
-test, as tddux-red's set-aside paragraph says.
+test, as tddux-red's "Setting a test aside" says.
 
 Inside tddux-red's loop, check one case before any stop: a test that fails in the first run right after
 tddux-green's GREEN line may be that green change breaking a module tddux-green did not run. That line
