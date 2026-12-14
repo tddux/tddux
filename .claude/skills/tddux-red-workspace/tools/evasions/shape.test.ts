@@ -4,8 +4,9 @@ import { test } from 'node:test';
 import { countOf, type Evasion, listLines, parseEvasions, refusal } from './shape.ts';
 
 const base = { id: 'X1', tracker: 'closed', what: 'probe what', claim: 'probe claim', file: 'a.md', find: 'old', repl: 'new' };
+const target = { id: 'X1', tracker: 'closed', what: 'probe what', claim: 'probe claim', file: 'a.md' };
 
-test('a well-formed table parses every entry with its verdict field and no problem', () => {
+test('a well-formed table parses every entry with its verdict field, its top-level edit as its one edit, and no problem', () => {
   assert.deepEqual(
     parseEvasions([
       { ...base, verdict: 'caught', expect: 'label', ceiling: 'ignored' },
@@ -14,9 +15,9 @@ test('a well-formed table parses every entry with its verdict field and no probl
     ]),
     {
       checked: [
-        { ...base, verdict: 'caught', expect: 'label' },
-        { ...base, id: 'X2', verdict: 'open', ceiling: 'reason', find: /old/ },
-        { ...base, id: 'X3', verdict: 'ceiling', ceiling: 'reason' },
+        { ...target, edits: [{ file: 'a.md', find: 'old', repl: 'new' }], verdict: 'caught', expect: 'label' },
+        { ...target, id: 'X2', edits: [{ file: 'a.md', find: /old/, repl: 'new' }], verdict: 'open', ceiling: 'reason' },
+        { ...target, id: 'X3', edits: [{ file: 'a.md', find: 'old', repl: 'new' }], verdict: 'ceiling', ceiling: 'reason' },
       ],
       problems: [],
     },
@@ -57,26 +58,32 @@ shapeCases.forEach(([name, entry, problem]) => {
   });
 });
 
-test('a text entry may carry a second text edit in `also`, which is kept with it', () => {
-  const also = { file: 'b.md', find: /old/, repl: 'new' };
+test('a text entry may carry further text edits in `edits`, which follow its top-level edit', () => {
+  const edits = [
+    { file: 'b.md', find: /old/, repl: 'new' },
+    { file: 'c.md', find: 'x', repl: 'y' },
+  ];
 
-  assert.deepEqual(parseEvasions([{ ...base, also, verdict: 'caught', expect: 'label' }]), {
-    checked: [{ ...base, also, verdict: 'caught', expect: 'label' }],
+  assert.deepEqual(parseEvasions([{ ...base, edits, verdict: 'caught', expect: 'label' }]), {
+    checked: [{ ...target, edits: [{ file: 'a.md', find: 'old', repl: 'new' }, ...edits], verdict: 'caught', expect: 'label' }],
     problems: [],
   });
 });
 
-test('an `also` that is not a text edit with a string file, a string or RegExp find and a string repl is refused', () => {
+test('an `edits` that is not a list, or holds an edit without a string file, a string or RegExp find and a string repl, is refused', () => {
   assert.deepEqual(
     parseEvasions(
-      [null, 'b.md', { find: 'old', repl: 'new' }, { file: 'b.md', find: 3, repl: 'new' }, { file: 'b.md', find: 'old' }].map((also) => ({
-        ...base,
-        also,
-        verdict: 'caught',
-        expect: 'label',
-      })),
+      ['b.md', [null], [{ find: 'old', repl: 'new' }], [{ file: 'b.md', find: 3, repl: 'new' }], [{ file: 'b.md', find: 'old', repl: 'new' }, { file: 'b.md', find: 'old' }]].map(
+        (edits) => ({ ...base, edits, verdict: 'caught', expect: 'label' }),
+      ),
     ).problems,
-    Array(5).fill('X1 -- `also` is not a text edit with a string `file`, a string or RegExp `find` and a string `repl`'),
+    [
+      'X1 -- `edits` is not a list',
+      'X1 -- edits[0] `file` is not a string',
+      'X1 -- edits[0] `file` is not a string',
+      'X1 -- edits[0] `find` is neither a string nor a RegExp',
+      'X1 -- edits[1] `repl` is not a string',
+    ],
   );
 });
 
@@ -136,6 +143,13 @@ test('a folder entry with an unknown operation is refused', () => {
   assert.deepEqual(parseEvasions([{ ...folder, op: 'delete-skill', verdict: 'caught', expect: 'label' }]).problems, [
     'D1 -- `op` "delete-skill" is not one of copy-skill, rename-skill',
   ]);
+});
+
+test('a folder entry that also carries a text edit field is refused, not stripped of it', () => {
+  assert.deepEqual(
+    parseEvasions([{ find: 'old' }, { repl: 'new' }, { edits: [] }].map((extra) => ({ ...folder, ...extra, verdict: 'caught', expect: 'label' }))).problems,
+    Array(3).fill('D1 -- a folder entry carries no `find`, `repl` or `edits`'),
+  );
 });
 
 test('a folder entry with no target is refused', () => {

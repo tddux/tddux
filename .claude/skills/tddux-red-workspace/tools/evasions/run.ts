@@ -7,7 +7,19 @@ import { cpSync, existsSync, readFileSync, renameSync, rmSync, statSync, writeFi
 import { dirname, join } from "node:path";
 
 import { hashTree } from "../plugin-tree.ts";
-import { type CheckedEvasion, countOf, type Edit, type Evasion, type FolderMutation, type Mutation, parseEvasions, refusal } from "./shape.ts";
+import {
+  type CheckedEdit,
+  type CheckedEvasion,
+  countOf,
+  type Evasion,
+  type FolderMutation,
+  type Mutation,
+  parseEvasions,
+  refusal,
+  type TextEdit,
+  type TextEdits,
+  textEditsOf,
+} from "./shape.ts";
 
 const gatePath = join(import.meta.dirname, "..", "check-rgr-routing.ts");
 
@@ -55,7 +67,7 @@ function sha(file: string): string {
   return createHash("sha256").update(readFileSync(file)).digest("hex");
 }
 
-function applyMutation(copyRoot: string, entry: Mutation, runGate: () => GateRun): Applied {
+function applyMutation(copyRoot: string, edits: readonly TextEdit[], runGate: () => GateRun): Applied {
   // Each restore writes one file back and says whether it hashes as before; the last edit applied is undone first.
   const restores: (() => boolean)[] = [];
   let missed: string | undefined;
@@ -63,7 +75,7 @@ function applyMutation(copyRoot: string, entry: Mutation, runGate: () => GateRun
   let restored = false;
 
   try {
-    for (const edit of entry.also === undefined ? [entry] : [entry, entry.also]) {
+    for (const edit of edits) {
       const target = join(copyRoot, ...edit.file.split("/"));
       const before = sha(target);
       const original = readFileSync(target, "utf8");
@@ -141,8 +153,8 @@ function applyFolder(copyRoot: string, entry: FolderMutation, runGate: () => Gat
   return { landed: true, result, restored: after.size === before.size && [...before].every(([rel, hash]) => after.get(rel) === hash) };
 }
 
-function applyEdit(copyRoot: string, entry: Edit, runGate: () => GateRun): Applied {
-  return "op" in entry ? applyFolder(copyRoot, entry, runGate) : applyMutation(copyRoot, entry, runGate);
+function applyEdit(copyRoot: string, entry: CheckedEdit, runGate: () => GateRun): Applied {
+  return "op" in entry ? applyFolder(copyRoot, entry, runGate) : applyMutation(copyRoot, entry.edits, runGate);
 }
 
 function failLinesOf(out: string): string[] {
@@ -199,7 +211,7 @@ function judgeEntry(ev: CheckedEvasion, result: GateRun): Outcome {
   };
 }
 
-function judgeStayGreen(ev: Mutation, result: GateRun): Outcome {
+function judgeStayGreen(ev: TextEdits, result: GateRun): Outcome {
   if (result.code === 0) {
     return { kind: "green", lines: [`  [GREEN   ] ${ev.id} -- gate stays at exit 0`] };
   }
@@ -207,7 +219,7 @@ function judgeStayGreen(ev: Mutation, result: GateRun): Outcome {
   return failOutcome([`  [FALSE + ] ${ev.id} -- gate exit ${result.code}; ${ev.what}`, ...failLinesOf(result.out).map((line) => `             ${line.trim()}`)]);
 }
 
-function visitOutcomes<TEntry extends Edit>(applied: Applied, entry: TEntry, label: string, judge: (entry: TEntry, result: GateRun) => Outcome): readonly Outcome[] {
+function visitOutcomes<TEntry extends CheckedEdit>(applied: Applied, entry: TEntry, label: string, judge: (entry: TEntry, result: GateRun) => Outcome): readonly Outcome[] {
   // RULE 1 -- a non-applying anchor is a BAD TEST, never a pass.
   if (!applied.landed) {
     return [failOutcome([`  [BAD TEST] ${label} -- ${applied.problem}; this entry proves NOTHING until its anchor is repaired`])];
@@ -263,7 +275,7 @@ export function runEvasions(options: RunOptions): RunOutcome {
   print("  baseline gate: exit 0 (verified before any mutation)\n");
 
   // Each visit prints its lines as soon as it is judged, so a long run shows progress.
-  const visit = <TEntry extends Edit>(entry: TEntry, label: string, judge: (entry: TEntry, result: GateRun) => Outcome): readonly Outcome[] => {
+  const visit = <TEntry extends CheckedEdit>(entry: TEntry, label: string, judge: (entry: TEntry, result: GateRun) => Outcome): readonly Outcome[] => {
     const outcomes = visitOutcomes(applyEdit(copyRoot, entry, runGate), entry, label, judge);
 
     outcomes.forEach((outcome) => outcome.lines.forEach((line) => print(line)));
@@ -272,7 +284,7 @@ export function runEvasions(options: RunOptions): RunOutcome {
   };
   const visited = [
     ...entries.filter((ev) => visits(ev.id)).flatMap((ev) => visit(ev, `${ev.id} (${ev.tracker})`, judgeEntry)),
-    ...options.stayGreen.filter((ev) => visits(ev.id)).flatMap((ev) => visit(ev, ev.id, judgeStayGreen)),
+    ...options.stayGreen.filter((ev) => visits(ev.id)).flatMap((ev) => visit({ id: ev.id, what: ev.what, file: ev.file, edits: textEditsOf(ev) }, ev.id, judgeStayGreen)),
   ];
 
   // The tree must be exactly as we found it.

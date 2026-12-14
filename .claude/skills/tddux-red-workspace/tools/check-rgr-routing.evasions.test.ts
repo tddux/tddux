@@ -30,12 +30,12 @@ interface Counts {
   readonly added: number;
 }
 
-type Expected = (Listed & Counts & { readonly also?: Counts }) | (Listed & { readonly op: 'copy-skill' | 'rename-skill'; readonly to: string });
+type Expected = (Listed & Counts & { readonly edits?: readonly Counts[] }) | (Listed & { readonly op: 'copy-skill' | 'rename-skill'; readonly to: string });
 
 // Each entry as the suite prints it and as it edits its file, written out here rather than read from the tables, so a
 // change to any field of either table fails a leg below. `label` is a caught entry's expected FAIL label or a ceiling
 // entry's reason; `removed` and `added` count the characters a text entry's edit takes out of its file and puts in,
-// `also` counts the same for its second edit, and `op` and `to` are a folder entry's operation and target.
+// `edits` counts the same for each further edit, and `op` and `to` are a folder entry's operation and target.
 const expected: readonly Expected[] = [
   {
     id: 'E1',
@@ -315,7 +315,7 @@ const expected: readonly Expected[] = [
     label: 'hand-back -- tddux-tpp',
     removed: 54,
     added: 51,
-    also: { removed: 64, added: 113 },
+    edits: [{ removed: 64, added: 113 }],
     what: "move tddux-tpp's hand-back sentence out of its SKILL.md into one of its reference files",
     claim: "[cls-01] hand-back -- a skill's SKILL.md keeps the hand-backs it carries today",
   },
@@ -753,10 +753,10 @@ test('each entry takes out of its tracked file, and puts in, the characters it w
         return [removed, original.replace(find, repl).length - original.length + removed];
       };
 
-      return [entry.id, ...counts(entry), ...(entry.also === undefined ? [] : counts(entry.also))];
+      return [entry.id, ...counts(entry), ...(entry.edits ?? []).flatMap(counts)];
     }),
     expected.map((entry) =>
-      'op' in entry ? [entry.id, entry.op, entry.to, true, false] : [entry.id, entry.removed, entry.added, ...(entry.also === undefined ? [] : [entry.also.removed, entry.also.added])],
+      'op' in entry ? [entry.id, entry.op, entry.to, true, false] : [entry.id, entry.removed, entry.added, ...(entry.edits ?? []).flatMap(({ removed, added }) => [removed, added])],
     ),
   );
 });

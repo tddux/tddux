@@ -145,7 +145,7 @@ test('rule 2: the gate sees the mutated file, and the file is restored byte for 
   assert.deepEqual([seen, readFileSync(join(root, 'x1.md'), 'utf8')], [['x1.md old text\n', 'x1.md new text\n', 'x1.md old text\n'], 'x1.md old text\n']);
 });
 
-test('rule 2: an entry with an `also` edit has both files mutated while the gate runs, and both restored after', (t) => {
+test('rule 2: an entry with further `edits` has every file mutated while the gate runs, and every one restored after', (t) => {
   const root = copyRoot(t);
   const seen: string[][] = [];
   const read = () => ['x1.md', 'x2.md'].map((name) => readFileSync(join(root, name), 'utf8'));
@@ -155,7 +155,7 @@ test('rule 2: an entry with an `also` edit has both files mutated while the gate
     return green;
   });
 
-  drive({ entries: [{ ...caughtX1, also: { file: 'x2.md', find: 'old', repl: 'moved' } }], stayGreen: [], root, runGate: gate.runGate });
+  drive({ entries: [{ ...caughtX1, edits: [{ file: 'x2.md', find: 'old', repl: 'moved' }] }], stayGreen: [], root, runGate: gate.runGate });
 
   assert.deepEqual(
     [seen[1], read()],
@@ -166,10 +166,10 @@ test('rule 2: an entry with an `also` edit has both files mutated while the gate
   );
 });
 
-test('rule 1: an `also` anchor that does not match is a BAD TEST naming its file, and the first edit is undone', (t) => {
+test('rule 1: a further edit whose anchor does not match is a BAD TEST naming its file, and the first edit is undone', (t) => {
   const root = copyRoot(t);
   const gate = fakeGate(() => green);
-  const { lines } = drive({ entries: [{ ...caughtX1, also: { file: 'x2.md', find: 'absent', repl: 'moved' } }], stayGreen: [], root, runGate: gate.runGate });
+  const { lines } = drive({ entries: [{ ...caughtX1, edits: [{ file: 'x2.md', find: 'absent', repl: 'moved' }] }], stayGreen: [], root, runGate: gate.runGate });
 
   assert.deepEqual(
     [lines[4], gate.calls(), readFileSync(join(root, 'x1.md'), 'utf8')],
@@ -398,7 +398,17 @@ test('a gate that is red after all restores fails as ERROR', (t) => {
 });
 
 const skills = join('plugins', 'tddux', 'skills');
-const folderEntry: Evasion = { ...base, id: 'D1', file: 'plugins/tddux/skills/src', op: 'copy-skill', to: 'dst', verdict: 'ceiling', ceiling: 'reason d' };
+const folderEntry: Evasion = {
+  id: 'D1',
+  tracker: 'closed',
+  what: 'probe what',
+  claim: 'probe claim',
+  file: 'plugins/tddux/skills/src',
+  op: 'copy-skill',
+  to: 'dst',
+  verdict: 'ceiling',
+  ceiling: 'reason d',
+};
 
 // A copy root holding two skill folders, src with a SKILL.md and a nested file, and other.
 function skillsRoot(t: { after: (fn: () => void) => void }): string {

@@ -1,9 +1,9 @@
 // The evasion entry shape and the checks that run before any gate does. The rules the comments number are the nine
 // hard rules in check-rgr-routing.evasions.ts. Repository-only; nothing here ships with the plugin.
 //
-// A text entry carries `find` and `repl`; `find` may be a string (literal, safest) or a RegExp. It may also carry
-// `also`, a second text edit with its own `file`, applied in the same gate run. A folder entry carries
-// `op` and `to` instead and copies or renames one skill folder. `verdict` is what the gate must produce on the
+// A text entry carries `find` and `repl` for its `file`; `find` may be a string (literal, safest) or a RegExp. It may
+// also carry `edits`, further text edits, each with its own `file`, applied after the first in the same gate run. A
+// folder entry carries `op` and `to` instead and copies or renames one skill folder. `verdict` is what the gate must produce on the
 // entry: "caught", "open" or "ceiling" (rules 6-8). A caught entry carries `expect`, the substring
 // that must appear in a FAIL line. An open or ceiling entry carries `ceiling`, the reason the gate
 // cannot catch it.
@@ -24,9 +24,10 @@ export interface TextEdit {
   readonly repl: string;
 }
 
-// A text edit, and optionally a second one, `also`, applied with it, so an entry can move text between two files.
+// A text entry as written: its first edit at the top level, and any further ones in `edits`, so an entry can move text
+// between files.
 export interface Mutation extends Target, TextEdit {
-  readonly also?: TextEdit;
+  readonly edits?: readonly TextEdit[];
 }
 
 // A folder edit: the skill folder `file` names is copied or renamed to its sibling `to`.
@@ -37,8 +38,22 @@ export interface FolderMutation extends Target {
 
 export type Edit = Mutation | FolderMutation;
 
-// The tracker record the entry came from ("closed", "untracked" or a tracker id); the verdict is its status.
-type EvasionRecord = Edit & { readonly tracker: string; readonly claim: string };
+// A text entry as the runner applies it: every edit in one list, the top-level one first.
+export interface TextEdits extends Target {
+  readonly edits: readonly TextEdit[];
+}
+
+export type CheckedEdit = TextEdits | FolderMutation;
+
+export const textEditsOf = ({ file, find, repl, edits = [] }: Mutation): TextEdit[] => [{ file, find, repl }, ...edits];
+
+interface Provenance {
+  // The tracker record the entry came from ("closed", "untracked" or a tracker id); the verdict is its status.
+  readonly tracker: string;
+  readonly claim: string;
+}
+
+type EvasionRecord = Edit & Provenance;
 
 // The verdict fields are loose on purpose: an edited copy runs without a type check, so parseEvasions is what
 // rejects a bad entry at run time.
@@ -48,7 +63,8 @@ export type Evasion = EvasionRecord & {
   readonly ceiling?: string;
 };
 
-export type CheckedEvasion = EvasionRecord &
+export type CheckedEvasion = CheckedEdit &
+  Provenance &
   ({ readonly verdict: "caught"; readonly expect: string } | { readonly verdict: "ceiling" | "open"; readonly ceiling: string });
 
 export interface ParsedEvasions {
@@ -56,7 +72,7 @@ export interface ParsedEvasions {
   readonly problems: readonly string[];
 }
 
-type TextFields = Target & { readonly tracker: string; readonly claim: string };
+type TextFields = Target & Provenance;
 
 // The entry's text fields when each is a string, or the name of the first that is not.
 function textFields({ id, what, file, tracker, claim }: Readonly<Record<string, unknown>>): TextFields | keyof TextFields {
@@ -87,17 +103,36 @@ function textFields({ id, what, file, tracker, claim }: Readonly<Record<string, 
 const skillFolder = /^plugins\/tddux\/skills\/[a-z][a-z0-9-]*$/;
 const folderName = /^[a-z][a-z0-9-]*$/;
 
-function isTextEdit(value: unknown): value is TextEdit {
-  return isRecord(value) && typeof value["file"] === "string" && (typeof value["find"] === "string" || value["find"] instanceof RegExp) && typeof value["repl"] === "string";
+// One text edit in its checked form, or the problem that rejects it; `where` names the edit in the problem.
+function textEditOf(edit: unknown, where: string): TextEdit | string {
+  const { file, find, repl } = isRecord(edit) ? edit : {};
+
+  if (typeof file !== "string") {
+    return `${where}\`file\` is not a string`;
+  }
+
+  if (typeof repl !== "string") {
+    return `${where}\`repl\` is not a string`;
+  }
+
+  if (typeof find !== "string" && !(find instanceof RegExp)) {
+    return `${where}\`find\` is neither a string nor a RegExp`;
+  }
+
+  return { file, find, repl };
 }
 
-type EditFields =Omit<Mutation, keyof Target> | Omit<FolderMutation, keyof Target>;
+type EditFields = Omit<TextEdits, keyof Target> | Omit<FolderMutation, keyof Target>;
 
 // The edit an entry makes, or the problem that rejects it.
 function editOf(fields: Readonly<Record<string, unknown>>, { id: name, file }: Target): EditFields | string {
-  const { find, repl, op, to } = fields;
+  const { op, to } = fields;
 
   if ("op" in fields) {
+    if ("find" in fields || "repl" in fields || "edits" in fields) {
+      return `${name} -- a folder entry carries no \`find\`, \`repl\` or \`edits\``;
+    }
+
     if (op !== "copy-skill" && op !== "rename-skill") {
       return `${name} -- \`op\` ${String(JSON.stringify(op))} is not one of copy-skill, rename-skill`;
     }
@@ -113,25 +148,21 @@ function editOf(fields: Readonly<Record<string, unknown>>, { id: name, file }: T
     return { op, to };
   }
 
-  if (typeof repl !== "string") {
-    return `${name} -- \`repl\` is not a string`;
+  const { edits = [] } = fields;
+
+  if (!Array.isArray(edits)) {
+    return `${name} -- \`edits\` is not a list`;
   }
 
-  if (typeof find !== "string" && !(find instanceof RegExp)) {
-    return `${name} -- \`find\` is neither a string nor a RegExp`;
+  const listed: unknown[] = [{ file, find: fields["find"], repl: fields["repl"] }, ...edits];
+  const checked = listed.map((edit, index) => textEditOf(edit, index === 0 ? "" : `edits[${String(index - 1)}] `));
+  const problem = checked.find((edit) => typeof edit === "string");
+
+  if (problem !== undefined) {
+    return `${name} -- ${problem}`;
   }
 
-  if ("also" in fields) {
-    const { also } = fields;
-
-    if (!isTextEdit(also)) {
-      return `${name} -- \`also\` is not a text edit with a string \`file\`, a string or RegExp \`find\` and a string \`repl\``;
-    }
-
-    return { find, repl, also };
-  }
-
-  return { find, repl };
+  return { edits: checked.filter((edit) => typeof edit !== "string") };
 }
 
 // One entry in its checked form, or the problem that rejects it.

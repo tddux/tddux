@@ -346,11 +346,13 @@ export const surfaceEvasions: readonly Evasion[] = [
     file: tpp,
     find: "inside tddux-red's loop, hand back to tddux-red, which",
     repl: "inside tddux-red's loop, return to tddux-red, which",
-    also: {
-      file: tppTransformations,
-      find: "must be rewritten -- breaking the tight red/green/refactor loop.",
-      repl: "must be rewritten -- breaking the tight red/green/refactor loop. Inside tddux-red's loop, hand back to tddux-red.",
-    },
+    edits: [
+      {
+        file: tppTransformations,
+        find: "must be rewritten -- breaking the tight red/green/refactor loop.",
+        repl: "must be rewritten -- breaking the tight red/green/refactor loop. Inside tddux-red's loop, hand back to tddux-red.",
+      },
+    ],
     verdict: "caught",
     expect: "hand-back -- tddux-tpp",
   },

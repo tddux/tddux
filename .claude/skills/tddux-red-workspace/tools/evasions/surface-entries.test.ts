@@ -11,7 +11,7 @@ test('the surface entries, in order, each well formed and editing a skill, a ski
       surfaceEvasions.map((e) => e.id),
       parseEvasions(surfaceEvasions).problems,
       surfaceEvasions
-        .filter((e) => ![e.file, ...('also' in e && e.also !== undefined ? [e.also.file] : [])].every((file) => [red, tpp, refactor, beck, tppTransformations].includes(file)))
+        .filter((e) => ![e.file, ...('edits' in e ? (e.edits ?? []).map((edit) => edit.file) : [])].every((file) => [red, tpp, refactor, beck, tppTransformations].includes(file)))
         .map((e) => e.id),
     ],
     [
