@@ -55,8 +55,8 @@ file:line references are at that commit. Range af438d10..HEAD: 35 commits, one m
 ## Residuals (outside the register)
 
 - T-32-01 pin coverage: check 2's list of edit kinds ("a test deleted, skipped, commented out or edited, an assertion
-  removed") and its "never judge it from `git diff` or `git status`" sentence had no pin. Handed to
-  /gsd-validate-phase 32.
+  removed") and its "never judge it from `git diff` or `git status`" sentence had no pin. Closed by
+  /gsd-validate-phase 32 (c17b9fdc), which also pinned four other stop conditions.
 - IN-01 (deferred to the milestone review in 32-REVIEW-FIX.md): the hand-back floor counts any hand-back phrase,
   including one to tddux-refactor or a negated one; the loop-text pin on the expectation sentence covers it today.
 - T-32-07's plan text says the one handoffs.ts change is the floor. HEAD also carries the F11 change that removes

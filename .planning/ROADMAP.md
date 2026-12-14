@@ -145,7 +145,7 @@ mutation config at 100 in CI and merges to `main` through one PR after a `/lars-
 - [x] **Phase 30: Routing gate for the green owner** - Gate checks that see a renamed or removed skill, a new ask class, a shared trigger token and the hand-back edges, before any routing text changes
 - [x] **Phase 31: Fold rename** - `tddux-tpp` becomes `tddux-green` with its TPP procedure unchanged, takes branch (b) everywhere, and re-runs the TPP suites at their 0.1.1 numbers
 - [x] **Phase 31.1: Green owner behaviours** - One GREEN line form for every green and a loop that always ends (the rewind exit was dropped, Lars 2026-12-14)
-- [ ] **Phase 32: Core green-done checks** - An always-run done step against false passes, weakened tests and leftover fakes; earlier expectations go back to red; runner output kept whole
+- [x] **Phase 32: Core green-done checks** - An always-run done step against false passes, weakened tests and leftover fakes; earlier expectations go back to red; runner output kept whole
 - [ ] **Phase 33: Preparatory route** - Code that is not open to the change gets a preparatory refactoring on a green bar, one set-aside test per cycle, seams introduced only here
 - [ ] **Phase 34: Green kinds and strategy** - Strategy by confidence and one own-words, oracle-reviewed leaf per green kind TPP has no transformation for
 - [ ] **Phase 35: Wider green-done checks** - Neighbouring specs and the project's own type check, lint and formatter before a green counts as done
@@ -293,10 +293,10 @@ Plans:
 
 Plans:
 **Wave 1**
-- [ ] 32-01-PLAN.md -- Tracer: the done step in tddux-green, its five checks defined once in plugins/tddux/references/green-done.md (real count first, then test, table, behavior and refactoring), the whole-run-output rule in all three step skills held by check-skills, pins, README and CHANGELOG (DONE-01, DONE-03); orchestrator's instruction-file review
+- [x] 32-01-PLAN.md -- Tracer: the done step in tddux-green, its five checks defined once in plugins/tddux/references/green-done.md (real count first, then test, table, behavior and refactoring), the whole-run-output rule in all three step skills held by check-skills, pins, README and CHANGELOG (DONE-01, DONE-03); orchestrator's instruction-file review
 
 **Wave 2** *(blocked on Wave 1 completion)*
-- [ ] 32-02-PLAN.md -- Tracer: the expectation hand-back from tddux-green to tddux-red once per test with the hand-back floor raised to 2, tddux-red's quoted-sentence rule and stop, the literal-input goal rule, pins, README and CHANGELOG (DONE-02, DONE-01 goal part); orchestrator's instruction-file review
+- [x] 32-02-PLAN.md -- Tracer: the expectation hand-back from tddux-green to tddux-red once per test with the hand-back floor raised to 2, tddux-red's quoted-sentence rule and stop, the literal-input goal rule, pins, README and CHANGELOG (DONE-02, DONE-01 goal part); orchestrator's instruction-file review
 
 **Notes**: Lars's 2026-12-13 ruling ("1-3: OK") that DONE-01 and DONE-03 reach `tddux-tpp` through one pointer line no longer applies after the full fold: the done step lives in `tddux-green` itself, which every green ask reaches.
 
@@ -384,7 +384,7 @@ Plans:
 | 30. Routing gate for the green owner | v0.2.0 | 5/5 | Complete | 2026-12-14 |
 | 31. Fold rename | v0.2.0 | 6/6 | Complete | 2026-12-14 |
 | 31.1. Green owner behaviours | v0.2.0 | 3/3 | Complete | 2026-12-14 |
-| 32. Core green-done checks | v0.2.0 | 0/0 | Not started | - |
+| 32. Core green-done checks | v0.2.0 | 2/2 | Complete | 2026-12-14 |
 | 33. Preparatory route | v0.2.0 | 0/0 | Not started | - |
 | 34. Green kinds and strategy | v0.2.0 | 0/0 | Not started | - |
 | 35. Wider green-done checks | v0.2.0 | 0/0 | Not started | - |

@@ -89,13 +89,13 @@ user-invocable: false on tddux-tpp and making the release 0.2.0 would be accepta
 
 ### Green-done checks (DONE)
 
-- [ ] **DONE-01**: An always-run done step, from one shared plugin reference, checks: all tests pass for real, counted
+- [x] **DONE-01**: An always-run done step, from one shared plugin reference, checks: all tests pass for real, counted
   from the runner's own summary [GD-1]; no test weakened, skipped, commented out or deleted [GD-3]; no fake left at
   the goal's end and no input-memorizing table [GD-4]; no behaviour beyond the test [GD-5]; no refactoring in the green
   [GD-6]
-- [ ] **DONE-02**: A green that would change an earlier test's expected value hands back to the red step, which may
+- [x] **DONE-02**: A green that would change an earlier test's expected value hands back to the red step, which may
   update it only against a named request sentence that supersedes the old behaviour; green never edits it [GD-7]
-- [ ] **DONE-03**: Every step skill's test runs keep the runner's summary lines and first failure line whole in the
+- [x] **DONE-03**: Every step skill's test runs keep the runner's summary lines and first failure line whole in the
   tool result: no `head`, `tail` or other filter that cuts them (from Lars's user-scope test-first rule)
 - [ ] **DONE-04**: The run scope is chosen by cost: every spec that imports a changed module, then the fast suite when
   cheap [GD-2]
@@ -181,9 +181,9 @@ Which phases cover which requirements. Updated during roadmap creation.
 | GRN-03 | Phase 31.1 | Complete |
 | GRN-04 | Phase 31.1 | Complete (the green-kind names in the move slot arrive with Phase 34) |
 | GRN-05 | Phase 31.1 | Dropped (Lars 2026-12-14) |
-| DONE-01 | Phase 32 | Pending |
-| DONE-02 | Phase 32 | Pending |
-| DONE-03 | Phase 32 | Pending |
+| DONE-01 | Phase 32 | Complete (run-time behaviour measured in Phase 36) |
+| DONE-02 | Phase 32 | Complete (run-time behaviour measured in Phase 36) |
+| DONE-03 | Phase 32 | Complete |
 | DONE-04 | Phase 35 | Pending |
 | DONE-05 | Phase 35 | Pending |
 | PREP-01 | Phase 33 | Pending |
