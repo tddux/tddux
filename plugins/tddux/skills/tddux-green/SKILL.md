@@ -60,9 +60,8 @@ new test exercises, so a test that was already failing is seen before any code c
 candidate changes another module, run that module's tests before applying it too. After the change,
 run the new test alone again, then the tests of every module you ran before the change, so a change
 that turns another test red is seen. Run each as one plain command -- no pipe, no redirect, no chained
-`cd`, and never watch mode, which does not exit -- so the runner's own summary reaches you whole, and
-read the count from the module runs' summaries, added together. The step is done when every test in
-those module runs passes.
+`cd`, and never watch mode, which does not exit -- so the runner's own summary reaches you whole. The
+change passes when every test in those module runs passes, and step 8 then runs the done checks.
 
 Undoing a change means reversing your own edits and running the same module tests again. When a test
 that passed before the change is still red after that, compare the code with your edits, reverse any
@@ -89,15 +88,16 @@ passes before any change (a false green, which the tddux-red skill owns); when a
 before is now failing after an unrelated change (a regression to diagnose, never to pass with a
 special case for its input); when a test other than the new one fails before the change (the
 paragraph above says what the stop sentence names); when two candidates in turn failed, or an undo
-left a test red (the undo paragraph says what to name); or when code that does not compile is already
-in view. A stopped step ends with one sentence naming why it stopped and what is needed, and no
+left a test red (the undo paragraph says what to name); when a done check fails after the change
+(step 8), once the change is undone as the undo paragraph says, naming that check in the stop
+sentence; or when code that does not compile is already in view. A stopped step ends with one sentence naming why it stopped and what is needed, and no
 report line of its own. Inside tddux-red's loop that sentence also names the part of the goal still
 missing and any skip the loop added that is still in place.
 
 End every completed step that changed code with one GREEN line in the form
 `${CLAUDE_PLUGIN_ROOT}/references/green-done.md` defines, naming the transformation from
-references/transformations.md (the list step 4 reads); step 8 opens that reference before you write
-the line. Add its deviation clause only when the change is not the transformation TPP prefers: a
+references/transformations.md (the list step 4 reads); step 8 opens that reference and runs its done
+checks before you write the line. Add its deviation clause only when the change is not the transformation TPP prefers: a
 language overlay moved the pick (step 6), or only a low-priority transformation passes and the
 impasse route takes it (step 7(b)). When the change replaces the not-implemented stand-in tddux-red
 created, or combines two transformations, name the lower-priority one the change needs:
@@ -114,7 +114,8 @@ no GREEN line of its own; a sibling that acts ends with its own line.
 Where you stop depends on whether the test came from tddux-red's loop, which tddux-red starts and keeps
 for a behavior, a test list or a test-first bug fix. Outside it, a request to make a failing test
 pass is done at its GREEN line, which is the last line of the reply. Inside it, write the GREEN line
-as soon as the module runs pass (with no shell tool, as soon as the change is made), in every cycle
+as soon as the module runs and the done checks pass (with no shell tool, as soon as the change is made
+and the checks pass), in every cycle
 and before the refactor step starts; it is not the last line of the reply: load the tddux-refactor skill
 next through the Skill tool (unless it is already loaded in this reply) and follow it for the
 refactor step, in the same reply and without asking; it returns to tddux-red for the next test. A step
@@ -218,8 +219,10 @@ skill in this loop owns it; say so plainly and answer directly.
    the classic illustration of this impasse.
 8. Apply the change and run the tests as "Doing the step" says. Then open
    `${CLAUDE_PLUGIN_ROOT}/references/green-done.md` with the Read tool once in each reply, before you
-   write the first GREEN line, and end with the GREEN line in its form, adding the deviation clause
-   only in the two cases steps 6 and 7(b) name.
+   write the first GREEN line. Before every GREEN line, run its done checks on the change, in order;
+   when one fails, undo the change as the undo paragraph says, write no GREEN line and stop as "Doing
+   the step" says, naming the check. When every check passes, end with the GREEN line in its form,
+   adding the deviation clause only in the two cases steps 6 and 7(b) name.
 
 ## TPP is a heuristic, not a law
 
@@ -237,5 +240,6 @@ clause. Do not frame any transformation as mandatory.
   [references/fibonacci-worked-example.md](references/fibonacci-worked-example.md)
 - Paired functional/imperative TypeScript plus TCO-safe recursion guidance:
   [references/typescript-and-tco.md](references/typescript-and-tco.md)
-- The GREEN line's form, its move, its count and the deviation clause (plugin-wide reference):
+- The done checks, then the GREEN line's form, its move, its count and the deviation clause
+  (plugin-wide reference):
   `${CLAUDE_PLUGIN_ROOT}/references/green-done.md`

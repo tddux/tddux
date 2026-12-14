@@ -1,7 +1,20 @@
 # The end of a green step
 
-Scope: how tddux-green ends a green step that changed code. tddux-red's loop lists these lines in its closing
-message, and tddux-refactor reads the latest one before it undoes a green change that broke a test.
+Scope: how tddux-green ends a green step that changed code: the done checks it runs on the change, then the GREEN
+line. tddux-red's loop lists these lines in its closing message, and tddux-refactor reads the latest one before it
+undoes a green change that broke a test.
+
+## The done checks
+
+A green step that changed code runs these checks after its module runs and before its GREEN line, in the order
+below. The first check that fails stops the step: undo the change as tddux-green's undo paragraph says, write no
+GREEN line, and name the check in the stop sentence. A step that changed no code runs none of them. With no shell
+tool the tests did not run: the first check has no count to read, the line takes its no-shell form, and the other
+checks read the change and the tests as written.
+
+1. **Real count.** `<n>` is the number of tests that passed in the module runs after the change, read from the
+   runner's own summaries and added together: never counted by hand, and never from a filtered or narrowed run. A
+   skipped test is never counted, and a run with any failing test gets no GREEN line.
 
 ## The GREEN line
 
@@ -23,8 +36,7 @@ With no shell tool the tests did not run, and the line says so:
 - The transformation leaves label a transformation `#N` in places; that label is its position on the list, never
   part of a move.
 - `<test name>` is the test's full name as the runner prints it.
-- `<n>` is the number of tests that passed in the module runs after the change, from the runner's own summaries,
-  added together. A skipped test is never counted, and a run with any failing test gets no GREEN line.
+- `<n>` is the real count the first done check reads.
 - The line is plain text on a line of its own, with no list marker, bold or code block.
 
 ## The deviation clause

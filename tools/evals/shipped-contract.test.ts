@@ -106,10 +106,35 @@ test('every GREEN example line names a listed transformation as its move, and so
 });
 
 test('exactly one file under plugins/tddux holds the GREEN line template', () => {
-  const shippedMarkdown = scannedFiles(repo, ['plugins/tddux']).files.filter((file) => file.endsWith('.md'));
   const holders = shippedMarkdown.filter((file) => readFileSync(join(repo, file), 'utf8').includes('GREEN: <move> --'));
 
   assert.deepEqual(holders, [greenReference]);
+});
+
+test('green-done.md holds the done checks once, above the GREEN line', () => {
+  const headings = readFileSync(join(repo, greenReference), 'utf8')
+    .split(/\r?\n/)
+    .filter((line) => line === '## The done checks' || line === '## The GREEN line');
+
+  assert.deepEqual(headings, ['## The done checks', '## The GREEN line']);
+});
+
+const foldedLower = (text: string): string => text.replace(/\s+/g, ' ').toLowerCase();
+const doneChecks = foldedLower(
+  readFileSync(join(repo, greenReference), 'utf8')
+    .split(/^(?=## )/m)
+    .find((part) => part.startsWith('## The done checks')) ?? '',
+);
+const shippedMarkdown = scannedFiles(repo, ['plugins/tddux']).files.filter((file) => file.endsWith('.md'));
+
+// Each done check's key phrase, so a skill that restates a check fails here.
+const doneCheckPhrases = ['added together', 'never from a filtered or narrowed run', 'a skipped test is never counted'];
+
+muirTestEach(doneCheckPhrases)('%s lives only in the done checks of green-done.md', (phrase) => {
+  const holders = shippedMarkdown.filter((file) => foldedLower(readFileSync(join(repo, file), 'utf8')).includes(phrase));
+
+  assert.deepEqual(holders, [greenReference]);
+  assert.ok(doneChecks.includes(phrase), `${phrase} is outside the done checks section`);
 });
 
 muirTestEach(doingSkills)('the step skill %s names the GREEN line reference', (skill) => {
