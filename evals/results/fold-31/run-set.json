@@ -1,0 +1,100 @@
+{
+  "cells": [
+    {
+      "arm": "fold-doing",
+      "ref": "645dc7d7489cfece93516355783fbbb58af28737",
+      "models": {
+        "claude-sonnet-5-5": 8,
+        "claude-opus-5-5": 5
+      },
+      "suites": [
+        {
+          "suite": "doing-tddux-green",
+          "cases": [
+            "doing-tddux-green-01"
+          ]
+        }
+      ]
+    },
+    {
+      "arm": "fold-doing-invoke",
+      "ref": "645dc7d7489cfece93516355783fbbb58af28737",
+      "models": {
+        "claude-sonnet-5-5": 8,
+        "claude-opus-5-5": 5
+      },
+      "suites": [
+        {
+          "suite": "doing-tddux-green-invoke",
+          "cases": [
+            "doing-tddux-green-invoke-01"
+          ]
+        }
+      ]
+    },
+    {
+      "arm": "fold-apply",
+      "ref": "645dc7d7489cfece93516355783fbbb58af28737",
+      "models": {
+        "claude-sonnet-5-5": 8,
+        "claude-opus-5-5": 5
+      },
+      "suites": [
+        {
+          "suite": "apply-tddux-green-v2",
+          "cases": [
+            "apply-tddux-green-v2-conjured"
+          ]
+        }
+      ]
+    },
+    {
+      "arm": "fold-apply-invoke",
+      "ref": "645dc7d7489cfece93516355783fbbb58af28737",
+      "models": {
+        "claude-sonnet-5-5": 8,
+        "claude-opus-5-5": 5
+      },
+      "suites": [
+        {
+          "suite": "apply-tddux-green-v2-invoke",
+          "cases": [
+            "apply-tddux-green-v2-invoke-conjured"
+          ]
+        }
+      ]
+    },
+    {
+      "arm": "base-doing",
+      "ref": "d8d0def58ac82b597258be25ebe037fc38acc7ab",
+      "models": {
+        "claude-sonnet-5-5": 8,
+        "claude-opus-5-5": 5
+      },
+      "suites": [
+        {
+          "suite": "doing-tddux-green",
+          "cases": [
+            "doing-tddux-green-01"
+          ]
+        }
+      ]
+    },
+    {
+      "arm": "base-apply",
+      "ref": "d8d0def58ac82b597258be25ebe037fc38acc7ab",
+      "models": {
+        "claude-sonnet-5-5": 8,
+        "claude-opus-5-5": 5
+      },
+      "suites": [
+        {
+          "suite": "apply-tddux-green-v2",
+          "cases": [
+            "apply-tddux-green-v2-conjured"
+          ]
+        }
+      ]
+    }
+  ]
+}
