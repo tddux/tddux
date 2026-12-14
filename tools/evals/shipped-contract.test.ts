@@ -192,6 +192,19 @@ test('the memorizing-table check defines a hard-coded result as tddux-red does, 
   assert.deepEqual(missing, []);
 });
 
+// The stop conditions the key phrases above leave open: what counts as a test edit and where to judge it from, and
+// the other checks' own lists.
+muirTestEach([
+  'any edit it made touched test code: a test deleted, skipped, commented out or edited, an assertion removed, or an expected value replaced',
+  'never judge it from `git diff` or `git status`',
+  'a run with any failing test gets no green line',
+  'would a new input of the same kind, in no test, get a wrong answer only because the code matches literal inputs?',
+  'no coverage tool is run or installed for it',
+  'a rename, an extraction, a move, a reordering or a reformat of code the change does not otherwise touch',
+])('the done checks hold the stop condition "%s"', (phrase) => {
+  assert.ok(doneChecks.includes(phrase), `${phrase} is missing from the done checks section`);
+});
+
 test("green-done.md's scope says tddux-red's loop reads what a hard-coded result is from the memorizing-table check", () => {
   const scope = fold(readFileSync(join(repo, greenReference), 'utf8').split(/^## /m)[0] ?? '');
 
