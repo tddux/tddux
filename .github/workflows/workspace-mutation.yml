@@ -33,7 +33,7 @@ jobs:
       fail-fast: false
       matrix:
         # Every run is a full run, so no incremental cache. An empty `mutate` runs the config's own list.
-        # Each src row of either workspace mutates the files its `mutate` names, subfolders of tools/ get their own row as they appear, and a rest row's single-level patterns never reach a subfolder. Each workspace's tools/workspace-layout.test.ts fails when one of its sources is in no row or in two.
+        # Each src row of either workspace mutates the files its `mutate` names, subfolders of tools/ get their own row (or rows, when one outgrows the timeout) as they appear, and a rest row's single-level patterns never reach a subfolder. Each workspace's tools/workspace-layout.test.ts fails when one of its sources is in no row or in two.
         include:
           - workspace: tddux-red-workspace
             config: src
@@ -58,7 +58,12 @@ jobs:
           - workspace: tddux-red-workspace
             config: src
             shard: gate
-            mutate: 'tools/routing-gate/*.ts,!**/*.test.ts'
+            mutate: 'tools/routing-gate/*.ts,!**/*.test.ts,!tools/routing-gate/descriptions.ts,!tools/routing-gate/drift.ts,!tools/routing-gate/exhaustive.ts,!tools/routing-gate/floors.ts,!tools/routing-gate/handoffs.ts,!tools/routing-gate/intro.ts,!tools/routing-gate/mode-gates.ts,!tools/routing-gate/single-axis.ts,!tools/routing-gate/skill-list.ts,!tools/routing-gate/tie-break.ts'
+          # The routing gate is split in two by line count: one row of all of it passed the job timeout.
+          - workspace: tddux-red-workspace
+            config: src
+            shard: gate-rules
+            mutate: 'tools/routing-gate/descriptions.ts,tools/routing-gate/drift.ts,tools/routing-gate/exhaustive.ts,tools/routing-gate/floors.ts,tools/routing-gate/handoffs.ts,tools/routing-gate/intro.ts,tools/routing-gate/mode-gates.ts,tools/routing-gate/single-axis.ts,tools/routing-gate/skill-list.ts,tools/routing-gate/tie-break.ts'
           - workspace: tddux-red-workspace
             config: src
             shard: evasions
