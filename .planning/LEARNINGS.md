@@ -2187,3 +2187,100 @@ Decision-log rows stamped by hand disagreed with `date -u`.
 
 **Impact:** rows are now stamped from `date -u` first.
 **Source:** AFK-LOG-v0.2.0.md
+
+## phase-31.1 decisions The loop is modelled as a TypeScript table with an exhaustive path check, not TLA+
+One test's cycle is a list of edges with once flags per route; the check explores every reachable state and fails on a
+cycle, a dead end or an unused edge. It runs in the red workspace check and is mutated in CI.
+
+**Rationale:** one toolchain, a check every agent can run, and a contract later phases write their text against.
+**Source:** 31.1-CONTEXT.md (D-01..D-03), 31.1-01-SUMMARY.md
+
+## phase-31.1 decisions The GREEN line names the move without a rank number, defined once in green-done.md
+The three step skills point to `plugins/tddux/references/green-done.md`; the doing graders reject the numbered form.
+
+**Rationale:** one owner per rule; a rank number invited a second list to drift against.
+**Source:** 31.1-02-SUMMARY.md, 31.1-02-D17-REVIEW.md
+
+## phase-31.1 decisions The rewind exit was built, then dropped
+Lars, "1-2: OK" (2026-12-14), on removing it after the oracle found that backing up pays only where the priority order
+was skipped, which tddux-green never does. Removed in 917b9391; GRN-05 dropped.
+
+**Rationale:** a rule that fires only where the books show no gain adds text and risk for nothing.
+**Source:** 31.1-03-D17-REVIEW.md, REQUIREMENTS.md (GRN-05)
+
+## phase-31.1 decisions A test that passes after a preparation stops the loop
+WR-02 added a `prepared-red` step so the table cannot reach done through a plain pass after a preparation, as
+requirement PREP says.
+
+**Rationale:** the table is the contract Phase 33 writes its text against; it must give one answer.
+**Source:** 31.1-REVIEW.md (WR-02), 31.1-REVIEW-FIX.md
+
+## phase-31.1 lessons Ask the oracle about a borrowed rule's condition, not only its shape
+The rewind's target and retry were settled from the source before planning, but not the condition under which the
+source's rewind paid off; that came out only in the instruction review, after the build.
+
+**Context:** a full plan was built and reverted.
+**Source:** 31.1-03-D17-REVIEW.md
+
+## phase-31.1 lessons A greedy pattern plus a lookahead after a common word lets a forbidden form through
+The green-line grader checked the deviation clause in a lookahead placed after "passes", which a reason could also
+contain; the rank-number form passed. Anchoring the lookahead right after `GREEN: ` fixed it.
+
+**Context:** reproduced by probe rows before the fix.
+**Source:** 31.1-REVIEW.md (WR-01), 31.1-REVIEW-FIX.md
+
+## phase-31.1 lessons A table that adds a route also needs its exits checked against the research
+The once flags made every path end, yet `preparation -> red -> done` allowed an outcome the research forbids.
+
+**Context:** ending is not the same as ending in the right state.
+**Source:** 31.1-REVIEW.md (WR-02)
+
+## phase-31.1 lessons A CLI's exit code needs a test that runs the CLI on a failing input
+`process.exitCode = exitCode` could be deleted with every test green; a seeded failing table run through the CLI now
+catches it.
+
+**Context:** mutation score 91.95 before the fix.
+**Source:** 31.1-SECURITY.md (Residuals), 31.1-VALIDATION.md
+
+## phase-31.1 lessons Old message files in a shared scratchpad get committed by mistake
+Two agents committed with a stale message file of the same name and had to amend.
+
+**Context:** briefs now ask for a fresh, uniquely named message file.
+**Source:** 31.1-REVIEW-FIX.md, 31.1-VALIDATION.md process notes
+
+## phase-31.1 patterns Revert a built feature by reverting its commits, and hand-edit only the mixed docs commit
+`git revert --no-commit` on the code and test commits, then Edit on the docs commit that also carried kept text.
+
+**When to use:** removing one feature whose docs commit also holds another plan's text.
+**Source:** 917b9391
+
+## phase-31.1 patterns Seed a failing table through a resolve hook instead of a fixture file
+A data-URL `--import` hook hands the checker a table with one extra edge, so no fixture lands in the Stryker mutate
+glob or trips the workspace layout test.
+
+**When to use:** testing a CLI against a variant of committed data.
+**Source:** 0abdf74c
+
+## phase-31.1 patterns Measure counts at the plan's start, never pin them in the plan
+A parallel fix changed the loop-table count from 52 to 55 and made both Phase 32 plans' literals stale.
+
+**When to use:** any plan that runs while other work lands on the branch.
+**Source:** Phase 32 plan check, 6cda7328
+
+## phase-31.1 surprises The instruction review overturned a requirement Lars had approved
+GRN-05 came from his 2026-12-13 ruling; the review and the oracle showed it fired only where it gains nothing.
+
+**Impact:** escalated, dropped by his ruling.
+**Source:** 31.1-03-D17-REVIEW.md
+
+## phase-31.1 surprises The refactor workspace check did run the hygiene test
+A Phase 31 lesson said otherwise; the planner disproved it (6fe522cb added it in Phase 26).
+
+**Impact:** lesson corrected in c40352c8.
+**Source:** 32-01-PLAN.md planner notes
+
+## phase-31.1 surprises The full tools/evals check was run once without the heavy lock
+The lock was free and nobody waited, so nothing collided.
+
+**Impact:** later runs took the lock with peer notices.
+**Source:** AFK-LOG-v0.2.0.md

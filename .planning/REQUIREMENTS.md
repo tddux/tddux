@@ -73,10 +73,10 @@ user-invocable: false on tddux-tpp and making the release 0.2.0 would be accepta
   for the skill's name, paths and routing lines, checked against 0.1.1 at the end of Phase 31 [Q4] (restated
   2026-12-14 for the full fold; the check is a Phase 31 gate, not a standing one: later phases change the skill on
   purpose, and EVAL-03's release re-run measures those changes)
-- [ ] **GRN-03**: One-way flags stop every loop: one preparation per test, one expectation hand-back per test; a
+- [x] **GRN-03**: One-way flags stop every loop: one preparation per test, one expectation hand-back per test; a
   state table of red, green and refactor is checked for an endless path (PITFALLS 5; restated 2026-12-14: no
   green/TPP ping-pong flag after the full fold)
-- [ ] **GRN-04**: Every green writes `GREEN: <move> -- <test> passes; <n> tests green`, where the move is a green
+- [x] **GRN-04**: Every green writes `GREEN: <move> -- <test> passes; <n> tests green`, where the move is a green
   kind's name or, for a green that makes the code handle more cases, the transformation's name with no rank number;
   a deviation from the preferred transformation names the skipped one and the reason in plain words; the form lives
   in one shared reference [GD-10] (restated 2026-12-14, Lars "1: OK": one form, no TPP rank numbers)
@@ -178,8 +178,8 @@ Which phases cover which requirements. Updated during roadmap creation.
 | GATE-04 | Phase 30 | Complete |
 | GRN-01 | Phase 31 | Complete |
 | GRN-02 | Phase 31 | Complete |
-| GRN-03 | Phase 31.1 | Pending |
-| GRN-04 | Phase 31.1 | Pending |
+| GRN-03 | Phase 31.1 | Complete |
+| GRN-04 | Phase 31.1 | Complete (the green-kind names in the move slot arrive with Phase 34) |
 | GRN-05 | Phase 31.1 | Dropped (Lars 2026-12-14) |
 | DONE-01 | Phase 32 | Pending |
 | DONE-02 | Phase 32 | Pending |

@@ -144,7 +144,7 @@ mutation config at 100 in CI and merges to `main` through one PR after a `/lars-
 - [x] **Phase 29: Split decision** - Trigger-split spike on three packaged variants (unmetered preparation first, the metered run on Lars's yes) and the recorded decision
 - [x] **Phase 30: Routing gate for the green owner** - Gate checks that see a renamed or removed skill, a new ask class, a shared trigger token and the hand-back edges, before any routing text changes
 - [x] **Phase 31: Fold rename** - `tddux-tpp` becomes `tddux-green` with its TPP procedure unchanged, takes branch (b) everywhere, and re-runs the TPP suites at their 0.1.1 numbers
-- [ ] **Phase 31.1: Green owner behaviours** - One GREEN line form for every green, a loop that always ends, and TPP's rewind exit
+- [x] **Phase 31.1: Green owner behaviours** - One GREEN line form for every green and a loop that always ends (the rewind exit was dropped, Lars 2026-12-14)
 - [ ] **Phase 32: Core green-done checks** - An always-run done step against false passes, weakened tests and leftover fakes; earlier expectations go back to red; runner output kept whole
 - [ ] **Phase 33: Preparatory route** - Code that is not open to the change gets a preparatory refactoring on a green bar, one set-aside test per cycle, seams introduced only here
 - [ ] **Phase 34: Green kinds and strategy** - Strategy by confidence and one own-words, oracle-reviewed leaf per green kind TPP has no transformation for
@@ -383,7 +383,7 @@ Plans:
 | 29. Split decision | v0.2.0 | 7/7 | Complete | 2026-12-14 |
 | 30. Routing gate for the green owner | v0.2.0 | 5/5 | Complete | 2026-12-14 |
 | 31. Fold rename | v0.2.0 | 6/6 | Complete | 2026-12-14 |
-| 31.1. Green owner behaviours | v0.2.0 | 0/3 | Planned | - |
+| 31.1. Green owner behaviours | v0.2.0 | 3/3 | Complete | 2026-12-14 |
 | 32. Core green-done checks | v0.2.0 | 0/0 | Not started | - |
 | 33. Preparatory route | v0.2.0 | 0/0 | Not started | - |
 | 34. Green kinds and strategy | v0.2.0 | 0/0 | Not started | - |
