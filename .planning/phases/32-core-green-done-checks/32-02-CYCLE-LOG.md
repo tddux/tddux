@@ -72,3 +72,110 @@ one new file); red workspace `npm run check` exit 0 (1025 tests); refactor works
 tests, every SUMMARY GREEN); `node --test tools/check-hygiene.test.ts` 19 pass. tddux-red holds none of undo, undoing,
 undone, revert, roll back, and no `hand(s) (it) back to tddux-` phrase (both `rg -c` exit 1).
 
+## Review fix round
+
+Fixes F1-F13 from 32-02-INSTRUCTION-REVIEW.md, in a worktree from `7ee5579c`. Same format and run rules as above.
+Red workspace `npm run check` at `7ee5579c`: exit 0.
+
+test-after | loop-text `expectationSentences` table (F12 move) and shipped-contract memorizing-table test with separate
+`missing` / `forbidden` assertions (F13) | pure moves on a green suite: the 13 expectation patterns leave
+`loopSentences` unchanged into their own table with a one-line comment; loop-text + shipped-contract 95 pass, 0 fail
+R1 | handoffs.test.ts 'the report names each hand-back target once, while the floor counts every hand-back phrase'
+(F11: two hand-back sentences list `[tddux-red]` and PASS; the two merged into one sentence FAIL at floor 2); with it,
+the earlier tests whose expected values the fix's sentence "dedupe the slugs in the gate's report detail" replaces:
+five `[tddux-red, tddux-red]` -> `[tddux-red]`, `[tddux-red, tddux-red, tddux-coach]` -> `[tddux-red, tddux-coach]`,
+and the forward `[tddux-green, tddux-green]` -> `[tddux-green]` (title "lists that skill once") | red: `# fail 1` /
+`+ '... hands back to [tddux-red, tddux-red]'` `- '... hands back to [tddux-red]'` | green: handoffs.ts `detail` lists
+`[...new Set(found)]`; the floor comment says a floor counts phrase occurrences, so merging tddux-green's two
+hand-backs turns its row red (floor stays 2) | refactor: none. handoffs + context-edits 35 pass; routing gate 229
+`[PASS]`, 0 `[FAIL]`, same SUMMARY, tddux-green row `hands back to [tddux-red]`
+
+tddux-green (each red: `# fail 1`, `expected: 1` `actual: 0` unless noted; each green: loop-text whole file exit 0).
+A bare pin stays beside the anchor that adds its condition, so no exactly-once count is given up (F12).
+
+G1 | loop-text 'tddux-green states the contradiction exception after the two-candidate rule and before the git and
+install bans' (F8) | red: `# fail 1` / `error: 'missing anchor: One case is the exception to trying the next
+candidate'` | green: the two-candidate rule joins the undo paragraph; the contradiction case becomes its own paragraph
+opening "One case is the exception to trying the next candidate."; the git, install and no-shell sentences follow as
+the last paragraph | refactor: none
+G2 | expectation pin `hand back to tddux-red, naming the new test and every earlier test that run contradicts, with
+their conflicting expected values` (F3, R2; replaces "naming both tests ...") | green: the trigger reads "earlier
+tests"; the hand-back names the new test and every earlier test that run contradicts; the outside stop names "the same
+tests and values" | refactor: none
+G3 | expectation pin `The first run that shows a contradiction ends the try: undo the change and do not try the next
+candidate` (R2, F12 anchor; the bare `do not try the next candidate` stays) | green: that sentence replaces "The first
+time this happens for a test, undo the change and do not try the next candidate:" | refactor: none
+G4 | expectation pin `says that only the red step may change an earlier test's expected value, and only when a
+sentence of the request backs the change` (F9; replaces "changes only in the red step, against the request") | green:
+the outside stop sentence's clause | refactor: none
+G5 | expectation pin `hand-back happens once for the cycle's new test: when tddux-red hands that test over saying its
+expectation was handed back once` (F4, R1; the bare `expectation was handed back once` stays, exactly once) | green:
+"The hand-back happens once for the cycle's new test: ... an earlier test its change turns red is a broken test like
+any other." replaces the per-test sentence | refactor: none
+G6 | expectation pin `a broken test like any other. Never edit any of these tests yourself` (F3: several tests;
+replaces `Never edit either test yourself`) | green: "Never edit any of these tests yourself." | refactor: none
+G7 | expectation pin `hands over each earlier test it changed together with the new test: each is a new test for this
+step` (F3; replaces `both are new tests for this step`) | green: the new-test paragraph | refactor: none
+G8 | expectation pin `new test for this step: before the change, run each one alone and confirm it is red` (F9) |
+green: that clause; the GREEN-line naming becomes its own sentence | refactor: none
+G9 | expectation pin `when a change turns red earlier tests that the new test contradicts, outside tddux-red's loop
+(the exception paragraph says what to name)` (F3, F8; replaces the "an earlier test ..." anchor) | green: the stop
+list clause | refactor: rewrap the exception and new-test paragraphs (text unchanged); loop-text, shipped-contract,
+check-skills, leaf-read-text 247 pass, 0 fail. Red workspace `npm run check` exit 0 (1026 tests), routing gate 229
+`[PASS]`, EVASIONS 56/0/11/0, LOOP-TABLE 55 states.
+
+tddux-red and green-done.md (same red and green form as above):
+
+R2 | expectation pin `with the expected value each one asserts, and ask the developer which expectation holds` (F6,
+F12 pin of the no-sentence ask) | green: step 5's no-sentence half: "With no such sentence for a test, leave its
+expected value as it is and stop: name it and the new test that contradicts it, with the expected value each one
+asserts, and ask the developer which expectation holds." | refactor: none
+R3 | expectation pin `any file it already changed and any earlier test whose expected value it changed` (F6) | green:
+the Doing stop sentence names any earlier test whose expected value the step changed | refactor: none
+R4 | loop-text 'tddux-red tells the reply to quote a request sentence in step 5 only' (F7: `\bquote\b` once) | red:
+`expected: 1` `actual: 2` | green: the loop paragraph drops its copy of the quote rule and points to step 5 | refactor:
+none
+R5 | expectation pin `When tddux-green hands back an expectation[^.]*apply step 5's expected-value rule to each earlier
+test it names` (F9 pointer, F3) | green: that clause | refactor: none
+R6 | expectation pin `give the new test and each earlier test whose expected value changed to tddux-green, saying that
+the expectation was handed back once` (F3; replaces `give both tests to tddux-green`) | green: "Run each test whose
+expected value step 5 changed alone and report its RED line, then give ..." | refactor: none
+R7 | expectation pin `saying that it already hit an impasse once, and, when its expectation was handed back, that too`
+(F4: the flag rides the impasse return) | green: that clause | refactor: none
+R8 | loop-text 'the once-only expectation rule lives in tddux-green, and tddux-red only passes the flag on' (F4, R1:
+`hand-back happens once|handed back once at most` counts green 1, red 0) | red: `+ 1` `- 0` (red's count) | green:
+"A test's expectation is handed back once at most." removed from tddux-red | refactor: none
+R9 | expectation pin `impasse after an expectation hand-back, set aside every test handed over together[^.]*bring them
+back together` (F5) | green: that sentence in the loop paragraph | refactor: none
+R10 | loop pin `no hard-coded result still standing: a constant that a further example of the requested behavior would
+get wrong (the No memorizing table check in green-done.md` (F1; the bare `no hard-coded result still standing` stays) |
+green: the goal sentence's inline definition, pointer kept ("says more") | refactor: none
+R11 | loop pin `A constant the request itself gives, such as a base case or a behavior that is constant, is not one`
+(F1) | green: that sentence | refactor: none
+R12 | loop pin `the test list's order stands; before the loop reports its goal met with one still standing, the next
+test is a further example that drives it out` (F2) | green: "A hard-coded result may stand while the loop goes on, and
+the test list's order stands; before ..." replaces "while one stands, the next test is ..." | refactor: none
+R13 | loop-text 'tddux-red step 5 says the green step may still meet an earlier test that contradicts the new one'
+(F7: new sentence once, `never meets an old test` zero) | red: `+ 0,` `- 1,` (the new sentence's count) | green: "The
+edited tests are part of the red you hand forward. An earlier test you did not edit may still contradict the new test;
+the green step then hands it back as an expectation." The pin's first run after the change failed on `an` vs `An`
+(the sentence opens with it); the pin was anchored to the sentence start and passed | refactor: rewrap step 5 and its
+reference links (the broken wrap F7 names)
+R14 | loop pin `its move and its count, and what a hard-coded result is` (F10) | green: the Reference material bullet
+for green-done.md gains "and what a hard-coded result is (the No memorizing table check)" | refactor: rewrap the loop
+paragraph (text unchanged)
+GD1 | shipped-contract 'the memorizing-table check defines a hard-coded result as tddux-red does, and a constant the
+requirement gives is not one' (F1 align) | red: `+ [ 'so a further example of the requested behavior would get it
+wrong', 'a constant the requirement itself gives, ...' ]` `- []` | green: check 3 gains both clauses | refactor: none
+GD2 | shipped-contract "green-done.md's scope says tddux-red's loop reads what a hard-coded result is from the
+memorizing-table check" (F10) | red: `# fail 1`, the scope paragraph printed without the sentence | green: the Scope
+paragraph's last sentence | refactor: none. loop-text, shipped-contract, check-skills, leaf-read-text 261 pass, 0 fail
+
+Docs (no test): README "What tddux-red does" and "What tddux-green does" bullets; CHANGELOG Added "Expectation
+hand-back" and Changed loop-goal bullets follow F1, F2, F3, F5 and F6.
+
+After the fix round: red workspace `npm run check` exit 0 (1026 tests, 0 fail; LOOP-TABLE GREEN 55 states;
+RGR-ROUTING GREEN, 229 `[PASS]`, 0 `[FAIL]`, same SUMMARY; EVASIONS GREEN 56/0/11/0; RED-SAMPLES GREEN);
+check-skills OK 4/9/6; check-names OK (3755 files); provenance and citations 197 files each; refactor workspace
+`npm run check` exit 0 (479 tests; hygiene GREEN 201/198; every SUMMARY GREEN). The loop table was not touched.
+

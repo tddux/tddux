@@ -57,3 +57,26 @@ None.
 One gsd-executor in a worktree applies F1-F13 test-first, updates any pin the wording moves (never weaker), and runs
 the red and refactor workspace checks and the changed evals tests; the orchestrator merges and runs the full evals
 check under the heavy lock.
+
+## Fix round result
+
+Applied in a worktree from `7ee5579c`; cycles under "Review fix round" in 32-02-CYCLE-LOG.md.
+
+| Fix | Commit | What changed |
+|-----|--------|--------------|
+| F1 | c2df7772, ae292786 | tddux-red's goal sentence defines the hard-coded result inline (a constant a further example of the requested behavior would get wrong; a constant the request gives is not one) and keeps the pointer; green-done.md check 3 says the same; README and CHANGELOG follow |
+| F2 | c2df7772, ae292786 | a hard-coded result may stand while the loop goes on and the test list keeps its order; the further example comes before the goal is reported met |
+| F3 | 9080c11d, c2df7772, ae292786 | tddux-green names the new test and every earlier test that run contradicts; tddux-red applies step 5's rule to each and hands them on together |
+| F4 | 9080c11d, c2df7772 | the once-only rule is stated once, in tddux-green, keyed to the cycle's new test; tddux-red drops its own rule and passes the flag on, the impasse return included |
+| F5 | c2df7772, ae292786 | an impasse after an expectation hand-back sets aside every test handed over together, and they come back together |
+| F6 | c2df7772, ae292786 | the no-sentence stop names the tests and their expected values and asks which expectation holds; a stop names any earlier test whose expected value it changed |
+| F7 | c2df7772 | the quote rule lives in step 5 only (pinned: one `quote` in tddux-red); the false "never meets an old test" sentence is replaced and step 5 rewrapped |
+| F8 | 9080c11d | the contradiction case is its own paragraph after the two-candidate rule, opening as the exception; the git and install bans come last (order pinned) |
+| F9 | 9080c11d, c2df7772 | "only the red step may change an earlier test's expected value, and only when a sentence of the request backs the change"; red's pointer names step 5's expected-value rule; green runs each handed-over test alone and confirms it is red |
+| F10 | c2df7772 | tddux-red's Reference material bullet and green-done.md's Scope name what a hard-coded result is |
+| F11 | e33c21fe | floor stays 2; the report detail names each target once; the floor comment says merging the two hand-back sentences turns the row red (pinned) |
+| F12 | f1dc50c7, 9080c11d, c2df7772 | expectation pins in their own table with a comment; anchors with their condition sit beside the bare fragments (no exactly-once count given up); the no-sentence ask is pinned |
+| F13 | f1dc50c7 | the memorizing-table test asserts `missing` and `forbidden` separately |
+
+Counts unchanged: loop table 55 states (not touched), routing gate 229 `[PASS]` 0 `[FAIL]`, evasions 56/0/11/0,
+hygiene 201/198, provenance and citations 197 files. Not run here: the full tools/evals `npm run check`.
