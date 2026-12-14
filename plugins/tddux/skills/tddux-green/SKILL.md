@@ -68,32 +68,44 @@ those module runs passes, and step 8 then runs the done checks.
 Undoing a change means reversing your own edits and running the same module tests again. When a test
 that passed before the change is still red after that, compare the code with your edits, reverse any
 that remain, and run them again; when it is still red, stop and report that it broke for a reason
-other than your change, without asking the developer to fix or skip it. When the change broke a
-test, or the new test is still red after it, undo the change, then try the next candidate from step 3
-once. When that one does not pass every test either, undo it the same way, so the code is as it was
-before the step, and stop, naming the transformations you tried. Never undo through git (`checkout`,
-`restore`, `stash`, `reset`), which also discards the developer's uncommitted work. Never install a
-dependency to get a run; that changes the project beyond the green step. With no shell tool, still
-make the change, and report the run as not run in the line.
+other than your change, without asking the developer to fix or skip it. When the change passes the
+new test but turns red an earlier test that expects a different result for the same input or case,
+the two tests contradict each other and no candidate can pass both. The first time this happens for a
+test, undo the change and do not try the next candidate: inside tddux-red's loop, hand back to
+tddux-red, naming both tests and their conflicting expected values; outside it, stop, and the stop
+sentence names both tests and says that the earlier test's expected value changes only in the red
+step, against the request. A test that tddux-red hands over saying its expectation was handed back
+once is not handed back again: a test its change turns red is then a broken test like any other.
+Never edit either test yourself. When the change broke a test, or the new test is still red after it,
+undo the change, then try the next candidate from step 3 once. When that one does not pass every test
+either, undo it the same way, so the code is as it was before the step, and stop, naming the
+transformations you tried. Never undo through git (`checkout`, `restore`, `stash`, `reset`), which
+also discards the developer's uncommitted work. Never install a dependency to get a run; that changes
+the project beyond the green step. With no shell tool, still make the change, and report the run as
+not run in the line.
 
-The new test is the one tddux-red handed over, or the one the developer asked you to make pass. When any
-other test fails in the run before the change, it was red before this step. Change no code, write no
-GREEN line, and stop. In the stop sentence, name each failing test as the runner prints it and say
-what the developer needs to do: get that test passing first (fix the test, or the code it checks), or
-mark it skipped with the test framework's own skip, so the runner reports it as skipped.
-Never delete, comment out, skip or edit that test yourself, and never report a count that leaves a
-failing test out: a green bar that hides a failing test says the code works when it does not. Inside
-tddux-red's loop this stop ends the loop.
+The new test is the one tddux-red handed over, or the one the developer asked you to make pass. After
+an expectation hand-back, tddux-red hands over the earlier test it changed together with the new
+test: both are new tests for this step, red before the change, and the GREEN line names the new test
+the cycle began with. When any other test fails in the run before the change, it was red before this
+step. Change no code, write no GREEN line, and stop. In the stop sentence, name each failing test as
+the runner prints it and say what the developer needs to do: get that test passing first (fix the
+test, or the code it checks), or mark it skipped with the test framework's own skip, so the runner
+reports it as skipped. Never delete, comment out, skip or edit that test yourself, and never report a
+count that leaves a failing test out: a green bar that hides a failing test says the code works when
+it does not. Inside tddux-red's loop this stop ends the loop.
 
 Stop and report instead of acting when no test command can be found; when the new test already
 passes before any change (a false green, which the tddux-red skill owns); when a test that passed
 before is now failing after an unrelated change (a regression to diagnose, never to pass with a
 special case for its input); when a test other than the new one fails before the change (the
 paragraph above says what the stop sentence names); when two candidates in turn failed, or an undo
-left a test red (the undo paragraph says what to name); when a done check fails (step 8); or when code
-that does not compile is already in view. A stopped step ends with one sentence naming why it stopped
-and what is needed, and no report line of its own. Inside tddux-red's loop that sentence also names
-the part of the goal still missing and any skip the loop added that is still in place.
+left a test red (the undo paragraph says what to name); when a change turns red an earlier test that
+the new test contradicts, outside tddux-red's loop (the undo paragraph says what to name); when a done
+check fails (step 8); or when code that does not compile is already in view. A stopped step ends with
+one sentence naming why it stopped and what is needed, and no report line of its own. Inside
+tddux-red's loop that sentence also names the part of the goal still missing and any skip the loop
+added that is still in place.
 
 End every completed step that changed code with one GREEN line in the form
 `${CLAUDE_PLUGIN_ROOT}/references/green-done.md` defines, naming the transformation from
