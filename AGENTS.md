@@ -84,6 +84,11 @@ Lars, 2026-11-29: "Every milestone should receive a /lars-review round before be
 security review"
 
 - Before a milestone closes and merges, run a `/lars-review` round over the milestone's changes.
-- Its code review uses `/thermos` and `/open-code-review:delegate-review`; its security review uses
-  `/security-review` and `/security-audit:security-audit`.
+- Its code review uses `/thermos-experimental:thermos-claude` and `/open-code-review:delegate-review`; its security
+  review uses `/security-review` and `/security-audit:security-audit`.
+- Lars, 2026-12-14: "Use the experimental /thermos-claude instead of /thermos for /lars-review rounds and anywhere
+  else you would use /thermos". So every review that would run `/thermos` or its two agent types runs
+  `/thermos-experimental:thermos-claude` or its agent types (`thermos-experimental:claude-thermo-nuclear-reviewer`,
+  `thermos-experimental:claude-thermo-nuclear-code-quality-reviewer`) instead, including the instruction-file review
+  of `SKILL.md` and reference changes.
 - Resolve or record every finding before the milestone closes.
