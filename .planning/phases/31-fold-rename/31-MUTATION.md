@@ -8,7 +8,7 @@ Survivors and no-coverage mutants by file (counts from the failed-job logs; one 
 
 | File | Mutants | Changed in Phase 31? | Owner |
 |------|--------:|----------------------|-------|
-| tools/evals/green-asks.ts | 28 | yes (31-05 surface ids) | Phase 31 |
+| tools/evals/green-asks.ts | 28 | yes (31-02 suites and the 31-03 rename) | Phase 31 |
 | tools/evals/run-set.ts | 2 (lines 203, 205) | yes (31-01 recordedGeneration) | Phase 31 |
 | tools/evals/names.ts | 2 (lines 35, 43) | yes (31-01 renames list) | Phase 31 |
 | tools/evals/check-names.ts | 1 (line 138) | yes (31-01) | Phase 31 |

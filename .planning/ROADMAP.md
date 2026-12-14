@@ -252,7 +252,7 @@ Plans:
 - [x] 31-05-PLAN.md -- tddux-green's description leads with the make-pass ask (SPLIT-03); surface ids tpp-* renamed green-*; orchestrator's D-09 review
 
 **Wave 4** *(blocked on Wave 3 completion)*
-- [ ] 31-06-PLAN.md -- EVAL-03 run set and findings prepared; decision checkpoint for Lars on the baseline and the spend (not autonomous)
+- [x] 31-06-PLAN.md -- EVAL-03 run set and findings prepared; decision checkpoint for Lars on the baseline and the spend (not autonomous)
 
 **Notes**: The 0.1.1 skill-list guard (`tools/evals/identity.test.ts`, which reads the skill folders as the one list) fails until the README, the plugin README and the CHANGELOG name `tddux-green`, so those entries land here; DOC-01 (Phase 37) finishes the descriptions. Phase 31 changes names and routing only; new green behaviour waits for Phase 31.1, so a parity miss points at the rename (Lars 2026-12-14, "1-4: OK").
 
