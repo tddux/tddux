@@ -97,6 +97,12 @@ test('a renamed tree that matches 0.1.1 after the token map has no difference', 
   assert.deepEqual(compareTrees(oldFiles, newFiles, parityRules), []);
 });
 
+test('the token map reads the 0.1.1 slug tddux-tpp as tddux-green', () => {
+  const oldFiles = new Map([['references/notes.md', 'Run /tddux:tddux-tpp in skills/tddux-tpp.\n']]);
+
+  assert.deepEqual(compareTrees(oldFiles, new Map([['references/notes.md', 'Run /tddux:tddux-green in skills/tddux-green.\n']]), parityRules), []);
+});
+
 test('a changed body line is a difference with its file, line and both texts', () => {
   const oldFiles = new Map([['references/notes.md', `# Notes on ${oldSlug}\n\nRead this.\n\nPick the simplest change.\nRun the tests.\n`]]);
   const newFiles = new Map([['references/notes.md', `# Notes on ${newSlug}\n\nRead this.\n\nPick the smallest change.\nRun the tests.\n`]]);
@@ -245,6 +251,12 @@ test('the CLI prints each difference and exits 1', () => {
     stdout: 'references/notes.md:1: 0.1.1 "One.", now "One!"\nreferences/notes.md:2: 0.1.1 "Two.", now "Two?"\n',
     stderr: '',
   });
+});
+
+test('the CLI prints a single difference and exits 1', () => {
+  const repo = fixtureRepo({ 'references/notes.md': 'One.\nTwo.\n' }, { 'references/notes.md': 'One.\nTwo?\n' });
+
+  assert.deepEqual(run(repo), { status: 1, stdout: 'references/notes.md:2: 0.1.1 "Two.", now "Two?"\n', stderr: '' });
 });
 
 test('the CLI prints the usage line and exits 2 when the release tag is missing', () => {
