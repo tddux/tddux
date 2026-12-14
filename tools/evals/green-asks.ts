@@ -1,10 +1,10 @@
-// The green-ask case set of the split spike (phase 29): one source list of short green requests, each with a twin
-// phrased against a named file in a shared template repo, written as two plugin-eval suites per arm,
-// routing-green-<arm> and routing-green-<arm>-ws. The prompts are the same in every arm; only the graders differ, by
-// the skill each arm expects to own the ask. A test compares the generator's output with the committed suites byte for
-// byte. Repository-only; nothing here ships with the plugin.
+// The green routing pair: one source list of short green requests, each with a twin phrased against a named file in a
+// shared template repo, written from the full-fold arm as two plugin-eval suites, routing-tddux-green and
+// routing-tddux-green-ws, whose graders expect tddux-green to own every green ask. The arm list stays for the variant
+// check of the split spike, which writes each arm's suites under routing-green-<arm>. A test compares the generator's
+// output with the committed pair byte for byte. Repository-only; nothing here ships with the plugin.
 //
-//   node tools/evals/green-asks.ts      regenerates the eight suites under evals/tddux
+//   node tools/evals/green-asks.ts      regenerates the green routing pair under evals/tddux
 import { writeFileSync } from 'node:fs';
 import { evalRepo } from './cases.ts';
 import { isMain } from './is-main.ts';
@@ -13,6 +13,8 @@ import { triggerSettings, writeSuite, type PortedCase } from './port-cases.ts';
 export const arms = ['baseline', 'green-consults-tpp', 'tpp-consult-only', 'full-fold'] as const;
 
 export type Arm = (typeof arms)[number];
+
+export const greenSuite = 'routing-tddux-green';
 
 const separate = ['tddux-coach', 'tddux-green', 'tddux-red', 'tddux-refactor', 'tddux-tpp'] as const;
 
@@ -327,8 +329,8 @@ function consulted(arm: Arm, owner: string, skill: string): boolean {
   return (consultArm && owner === 'tddux-green' && skill === 'tddux-tpp') || (arm === 'tpp-consult-only' && owner === 'tddux-tpp' && skill === 'tddux-green');
 }
 
-function suiteName(arm: Arm, twin: boolean): string {
-  return `routing-green-${arm}${twin ? '-ws' : ''}`;
+function suiteName(suite: string, twin: boolean): string {
+  return `${suite}${twin ? '-ws' : ''}`;
 }
 
 // The skill that owns a plain make-pass ask in the arm: the one a near-miss ask must not reach first.
@@ -342,18 +344,18 @@ function quiet(skill: string): { readonly name: string; readonly skill: string; 
 
 // A near-miss ask grades its expected sibling fired, when it has one, and the arm's green owner quiet. The group is
 // plain asks only, so it never gets a twin case.
-function nearMissCase(arm: Arm, ask: GreenAsk): PortedCase {
+function nearMissCase(arm: Arm, ask: GreenAsk, suite: string): PortedCase {
   const avoid = greenOwner(arm);
 
   return {
-    name: `${suiteName(arm, false)}-${ask.stem}`,
+    name: `${suiteName(suite, false)}-${ask.stem}`,
     tags: [ask.group, ...(ask.owner === undefined ? [] : [`owner-${ask.owner}`]), `avoid-${avoid}`],
     body: ask.prompt,
     graders: [...(ask.owner === undefined ? [] : [{ name: 'skill-fired', skill: ask.owner, quiet: false }]), quiet(avoid)],
   };
 }
 
-function armCases(arm: Arm, asks: readonly GreenAsk[], twin: boolean): PortedCase[] {
+function armCases(arm: Arm, asks: readonly GreenAsk[], twin: boolean, suite: string): PortedCase[] {
   return asks.flatMap((ask) => {
     const body = twin ? ask.twin : ask.prompt;
 
@@ -362,7 +364,7 @@ function armCases(arm: Arm, asks: readonly GreenAsk[], twin: boolean): PortedCas
     }
 
     if (ask.group === 'near-miss') {
-      return [nearMissCase(arm, ask)];
+      return [nearMissCase(arm, ask, suite)];
     }
 
     const owner = expectedOwner(arm, ask.group);
@@ -370,7 +372,7 @@ function armCases(arm: Arm, asks: readonly GreenAsk[], twin: boolean): PortedCas
 
     return [
       {
-        name: `${suiteName(arm, twin)}-${ask.stem}`,
+        name: `${suiteName(suite, twin)}-${ask.stem}`,
         tags: [ask.group, `owner-${owner}`, ...(ask.kind === null ? [] : [ask.kind]), ...(twin ? ['twin'] : [])],
         body,
         graders: [{ name: 'skill-fired', skill: owner, quiet: false }, ...siblings.map(quiet)],
@@ -393,10 +395,10 @@ export function scaffoldScript(files: Readonly<Record<string, string>>): string 
   ].join('\n');
 }
 
-export function writeArmSuites(root: string, arm: Arm, asks: readonly GreenAsk[]): void {
-  writeSuite(`${root}/${suiteName(arm, false)}`, { backend: 'plugin-eval', ablation: 'none', skill: null }, armCases(arm, asks, false), triggerSettings);
-  const twins = `${root}/${suiteName(arm, true)}`;
-  const twinCases = armCases(arm, asks, true);
+export function writeArmSuites(root: string, arm: Arm, asks: readonly GreenAsk[], suite = `routing-green-${arm}`): void {
+  writeSuite(`${root}/${suiteName(suite, false)}`, { backend: 'plugin-eval', ablation: 'none', skill: null }, armCases(arm, asks, false, suite), triggerSettings);
+  const twins = `${root}/${suiteName(suite, true)}`;
+  const twinCases = armCases(arm, asks, true, suite);
   writeSuite(twins, { backend: 'plugin-eval', ablation: 'none', scaffold: true, skill: null }, twinCases, triggerSettings);
 
   for (const twin of twinCases) {
@@ -414,9 +416,7 @@ if (isMain(import.meta.main, import.meta.filename)) {
     throw new Error(`the green-ask list fails its set check: ${problems.join('; ')}`);
   }
 
-  for (const arm of arms) {
-    writeArmSuites(root, arm, greenAsks);
-    console.log(`routing-green-${arm}: ${String(armCases(arm, greenAsks, false).length)} cases`);
-    console.log(`routing-green-${arm}-ws: ${String(armCases(arm, greenAsks, true).length)} cases`);
-  }
+  writeArmSuites(root, 'full-fold', greenAsks, greenSuite);
+  console.log(`${greenSuite}: ${String(armCases('full-fold', greenAsks, false, greenSuite).length)} cases`);
+  console.log(`${greenSuite}-ws: ${String(armCases('full-fold', greenAsks, true, greenSuite).length)} cases`);
 }

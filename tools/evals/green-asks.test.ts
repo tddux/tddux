@@ -13,6 +13,7 @@ import {
   expectedOwner,
   greenAsks,
   greenKinds,
+  greenSuite,
   scaffoldScript,
   setProblems,
   template,
@@ -92,6 +93,17 @@ test('every twin case scaffolds the shared template repo', () => {
   writeArmSuites(dir, 'tpp-consult-only', [oneAsk]);
 
   assert.equal(readFileSync(`${dir}/routing-green-tpp-consult-only-ws/routing-green-tpp-consult-only-ws-generic-1/scaffold.sh`, 'utf8'), scaffoldScript(template));
+});
+
+test('a suite name given to writeArmSuites names both suite folders and every case in them', () => {
+  const dir = `${root}/suite-name`;
+  writeArmSuites(dir, 'full-fold', [oneAsk], 'routing-x');
+  const written = files(dir);
+
+  assert.deepEqual(
+    [[...new Set(Object.keys(written).map((path) => path.split('/').slice(0, 2).join('/')))].sort(), written['routing-x-ws/routing-x-ws-generic-1/case.yaml']?.split('\n')[1]],
+    [['routing-x-ws/routing-x-ws-generic-1', 'routing-x-ws/suite.json', 'routing-x/routing-x-generic-1', 'routing-x/suite.json'], 'name: routing-x-ws-generic-1'],
+  );
 });
 
 const named = (skill: string): string => `"skill"\\s*:\\s*"(?:[\\w-]+:)?${skill}"`;
@@ -379,13 +391,13 @@ function files(dir: string): Record<string, string> {
   return Object.fromEntries(paths.sort().map((path) => [path.replaceAll('\\', '/'), readFileSync(`${dir}/${path}`, 'utf8')]));
 }
 
-muirTestEach([...arms])('the generator writes the committed routing-green-%s suites byte for byte', (arm) => {
-  const generated = `${root}/drift-${arm}`;
-  writeArmSuites(generated, arm, greenAsks);
+test('the generator writes the committed routing-tddux-green suites byte for byte', () => {
+  const generated = `${root}/drift`;
+  writeArmSuites(generated, 'full-fold', greenAsks, greenSuite);
   const committed = join(import.meta.dirname, '..', '..', 'evals', 'tddux');
 
   assert.deepEqual(
-    [`routing-green-${arm}`, `routing-green-${arm}-ws`].map((suite) => firstDifference(`${generated}/${suite}`, `${committed}/${suite}`)),
+    [greenSuite, `${greenSuite}-ws`].map((suite) => firstDifference(`${generated}/${suite}`, `${committed}/${suite}`)),
     ['', ''],
   );
 });
