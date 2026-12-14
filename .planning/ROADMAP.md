@@ -313,7 +313,19 @@ Plans:
   4. A collaborator or seam is introduced only through this route, never inside a green, in this order of preference: the real thing; the framework's injection point; a parameter or factory with default dependencies; interception at a protocol boundary; runner globals; refactor to a seam; a module mock last.
   5. The state table, extended with the preparation and skip flags, still has no endless path.
 
-**Plans**: TBD
+**Plans**: 3 plans
+
+Plans:
+**Wave 1**
+- [ ] 33-01-PLAN.md -- Tracer: the loop table's shared skip budget (skip and aside counts, free and spent guards, take and restore), the second start with another test set aside, the `unwritten-preparation` undo route, and the two-set-asides and set-aside-twice findings (PREP-02, PREP-03); repository-only, no instruction-file review
+
+**Wave 2** *(blocked on Wave 1 completion)*
+- [ ] 33-02-PLAN.md -- Tracer: tddux-green's open check at step 4 and the not-open paragraph (the preparation hand-back to tddux-red once per test, the outside-loop stop), the hand-back floor raised to 3 with an evasion entry, done check 5's seam and collaborator words, the new plugins/tddux/references/seam-order.md with the hygiene floor raised, pins, README and CHANGELOG (PREP-01, PREP-04); orchestrator's instruction-file review
+
+**Wave 3** *(blocked on Wave 2 completion)*
+- [ ] 33-03-PLAN.md -- Tracer: tddux-red's set-aside paragraph (the preparation route, the skip budget across both routes, the spent-budget undo, the stop after a pass), tddux-refactor's preparatory entry, the skip-budget phrase in tddux-green's step 7(b), pins, README and CHANGELOG (PREP-01, PREP-02, PREP-03, PREP-04); orchestrator's instruction-file review
+
+**Notes**: Lars, 2026-12-14: "You should delegate heavy work to CI while keeping targeted runs local". Executors run only targeted checks; the whole-suite gate is CI's `Evals check` workflow on the pushed merge.
 **Research flag**: needs deeper research during planning (SUMMARY Phase 4). The route is a design on paper; the skip budget and loop termination need the state table. The skip budget is the book-backed default (ORACLE-tdd-by-example sec. 7), which Lars confirmed with "1-5: OK" (2026-12-13, REQUIREMENTS.md header, item 3).
 
 ### Phase 34: Green kinds and strategy
