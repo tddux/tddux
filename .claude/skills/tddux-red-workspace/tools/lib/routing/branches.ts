@@ -127,7 +127,8 @@ export function routeOf(branches: readonly OwnerBranch[], branch: OwnerBranch, s
     return { branchId, owner: named.join(">") };
   }
 
-  const unread = /\(([a-z])\)/i.exec(sentence.replace(isRef, ""))?.[1];
+  // A space, not "", so "(is (a)b)" cannot close up into a lettered reference "(b)".
+  const unread = /\(([a-z])\)/i.exec(sentence.replace(isRef, " "))?.[1];
 
   if (unread !== undefined && !residualMarkerRe.test(sentence)) {
     return { branchId, unread };

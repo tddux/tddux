@@ -357,6 +357,13 @@ test('an "is (x)" back-reference reads in any case', () => {
   );
 });
 
+test('removing an "is (x)" reference never joins the text around it into a lettered reference', () => {
+  assert.deepEqual(
+    classOwner([lettered('1a', 'Asking what test comes next.', ['tddux-red']), lettered('1d', 'Tidy code: tddux-refactor. How it reads as a test (is (a)b).', ['tddux-refactor'])], testItself),
+    { branchId: '1d', owner: 'tddux-red' },
+  );
+});
+
 test('an unread back-reference in the copy fails its drift row and names the reference', () => {
   const unreadCopy = procedure('Asking what test comes next goes to (b).', 'Asking to make a failing test pass: that is tddux-tpp.');
 
