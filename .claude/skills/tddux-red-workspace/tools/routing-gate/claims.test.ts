@@ -28,11 +28,10 @@ const fixture = (procedure: string, prose: string): GateContext =>
   buildContext({
     corpusShown: '',
     corpusProblems: [],
-    markdown: new Map(),
     skillFolders: [],
     cases: [],
     surfaces: [step1, narrative, modes],
-    texts: new Map([
+    markdown: new Map([
       [
         'fixture.md',
         `## Decision procedure\n\n1. Lead.\n${procedure}\n\n## Narrative\n\n${prose}\n\n## Two modes\n\n- Doing mode: otherwise handle it here.\n`,
@@ -125,14 +124,14 @@ test('refactoring ask: the real tree passes, and the four refactorings added to 
   assert.ok(result.ok);
 
   const file = skillFile('tddux-red');
-  const source = result.context.texts.get(file) ?? '';
+  const source = result.context.markdown.get(file) ?? '';
   const find = '(each such test is a pin): that is the red step, and the red step\n      is tddux-red.';
 
   assert.ok(source.includes(find));
 
   const edited = buildContext({
     ...result.context,
-    texts: new Map(result.context.texts).set(
+    markdown: new Map(result.context.markdown).set(
       file,
       source.replace(
         find,

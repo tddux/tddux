@@ -8,7 +8,7 @@ import { allowedEdges, forwardHandoffs, handBacks, forwardHandoffsIn, handbackFl
 
 const repoRoot = path.resolve(import.meta.dirname, '..', '..', '..', '..', '..');
 
-// The texts are both the surface files and the plugin's Markdown; `more` adds Markdown files no surface reads.
+// The plugin's Markdown; `more` adds files beside the skill files.
 const fixture = (texts: Readonly<Record<string, string>>, more: Readonly<Record<string, string>> = {}): GateContext =>
   buildContext({
     corpusShown: '',
@@ -17,7 +17,6 @@ const fixture = (texts: Readonly<Record<string, string>>, more: Readonly<Record<
     skillFolders: [],
     cases: [],
     surfaces: [],
-    texts: new Map(Object.entries(texts)),
   });
 
 const shipped = {

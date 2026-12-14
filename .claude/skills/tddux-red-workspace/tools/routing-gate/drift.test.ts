@@ -238,12 +238,10 @@ const procedure = (...branches: string[]): string =>
 const fixture = (copy: string): GateContext =>
   buildContext({
     corpusShown: '',
-    corpusProblems: [],
-    markdown: new Map(),
-    skillFolders: [],
+    corpusProblems: [],    skillFolders: [],
     cases: [],
     surfaces: [tableSurface, seamSurface],
-    texts: new Map([
+    markdown: new Map([
       ['seam.md', seam],
       ['copy.md', copy],
     ]),
@@ -365,12 +363,10 @@ test('a dangling back-reference fails the copy row, and in the source fails ever
   const letteredSeam = { ...seamSurface, parseMode: 'lettered' as const };
   const context = buildContext({
     corpusShown: '',
-    corpusProblems: [],
-    markdown: new Map(),
-    skillFolders: [],
+    corpusProblems: [],    skillFolders: [],
     cases: [],
     surfaces: [tableSurface, letteredSeam],
-    texts: new Map([
+    markdown: new Map([
       ['seam.md', procedure('Asking what test comes next is (f).', 'Asking to make a failing test pass: that is tddux-tpp.').replace('## Decision procedure', '## Seam')],
       ['copy.md', procedure('Asking what test comes next: that is tddux-red.', 'Asking to make a failing test pass: that is tddux-tpp.')],
     ]),
@@ -437,12 +433,10 @@ test('a router surface without an omission list fails', () => {
   const stray: RoutingSurface = { ...tableSurface, id: 'stray-step1' };
   const context = buildContext({
     corpusShown: '',
-    corpusProblems: [],
-    markdown: new Map(),
-    skillFolders: [],
+    corpusProblems: [],    skillFolders: [],
     cases: [],
     surfaces: [stray, seamSurface],
-    texts: new Map([
+    markdown: new Map([
       ['seam.md', seam],
       ['copy.md', procedure('Asking what test comes next: that is tddux-red.')],
     ]),
@@ -459,12 +453,10 @@ test('an absent or unparsed source fails every copy row, and an unparsed copy fa
   const contextOf = (surfaces: readonly RoutingSurface[], seamText: string, copyText: string): GateContext =>
     buildContext({
       corpusShown: '',
-      corpusProblems: [],
-      markdown: new Map(),
-      skillFolders: [],
+      corpusProblems: [],      skillFolders: [],
       cases: [],
       surfaces,
-      texts: new Map([
+      markdown: new Map([
         ['seam.md', seamText],
         ['copy.md', copyText],
       ]),

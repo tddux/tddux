@@ -18,7 +18,7 @@ test('the real tree passes the skill list row', () => {
 });
 
 const fixture = (skillFolders: readonly string[]): GateContext =>
-  buildContext({ corpusShown: '', corpusProblems: [], markdown: new Map(), skillFolders, cases: [], surfaces: [], texts: new Map() });
+  buildContext({ corpusShown: '', corpusProblems: [], markdown: new Map(), skillFolders, cases: [], surfaces: [] });
 
 const rowOf = (context: GateContext): string[] => skillList(context).map(formatLine).filter((line) => line.includes(label));
 

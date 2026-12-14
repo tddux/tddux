@@ -110,7 +110,7 @@ test('corpusFloorReasons names every broken claim, in order', () => {
 });
 
 test('the corpus floor row names the counts and the two pinned cases, or the reasons', () => {
-  const context = (cases: readonly RoutingCase[]) => buildContext({ corpusShown: '', corpusProblems: [], markdown: new Map(), skillFolders: [], cases, surfaces: routingSurfaces, texts: new Map() });
+  const context = (cases: readonly RoutingCase[]) => buildContext({ corpusShown: '', corpusProblems: [], markdown: new Map(), skillFolders: [], cases, surfaces: routingSurfaces });
 
   assert.deepEqual(
     [corpusFloor(context(fixtureCases)).map(formatLine), corpusFloor(context([])).map(formatLine)[0]?.slice(0, 60)],
@@ -147,7 +147,7 @@ test('corpusFloorReasons lists every offending case of a reason, and a lettered 
 });
 
 test('a corpus parse problem fails the corpus floor row ahead of the shape reasons', () => {
-  const context = buildContext({ corpusShown: '', corpusProblems: ['case "a" has no string expectedOwner'], markdown: new Map(), skillFolders: [], cases: fixtureCases, surfaces: routingSurfaces, texts: new Map() });
+  const context = buildContext({ corpusShown: '', corpusProblems: ['case "a" has no string expectedOwner'], markdown: new Map(), skillFolders: [], cases: fixtureCases, surfaces: routingSurfaces });
 
   assert.deepEqual(corpusFloor(context).map(formatLine), [
     '  [FAIL] [cls] corpus floor -- cases loaded with non-empty matchTokens, declared shape intact, over a non-empty surface list -- case "a" has no string expectedOwner',
@@ -156,14 +156,14 @@ test('a corpus parse problem fails the corpus floor row ahead of the shape reaso
 });
 
 test('a failing corpus floor row joins its reasons', () => {
-  assert.deepEqual(corpusFloor(buildContext({ corpusShown: '', corpusProblems: [], markdown: new Map(), skillFolders: [], cases: [], surfaces: [], texts: new Map() })).map(formatLine), [
+  assert.deepEqual(corpusFloor(buildContext({ corpusShown: '', corpusProblems: [], markdown: new Map(), skillFolders: [], cases: [], surfaces: [] })).map(formatLine), [
     "  [FAIL] [cls] corpus floor -- cases loaded with non-empty matchTokens, declared shape intact, over a non-empty surface list -- corpus carries zero cases; surface list is empty; expected 3 step-1 router surfaces, found 0; expected exactly 1 no-owner case (the declared residual), found 0; expected exactly 1 ordered two-hop case, found 0 -- the ordered-pair arm of owns() is untested without it",
     '',
   ]);
 });
 
 test('the scan floor prints one row per surface, with the branch count or the reason', () => {
-  const context = buildContext({ corpusShown: '', corpusProblems: [], markdown: new Map(), skillFolders: [], cases: [], surfaces: [router, modeGate], texts: new Map([['fixture/coach.md', pristine.replace('## Two modes', '## Moved')]]) });
+  const context = buildContext({ corpusShown: '', corpusProblems: [], markdown: new Map([['fixture/coach.md', pristine.replace('## Two modes', '## Moved')]]), skillFolders: [], cases: [], surfaces: [router, modeGate] });
 
   assert.deepEqual(scanFloor(context).map(formatLine), [
     '[cls] scan floor -- every declared surface parses to at least one branch',

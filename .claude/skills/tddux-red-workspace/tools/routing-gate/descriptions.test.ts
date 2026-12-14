@@ -12,12 +12,10 @@ const words = (length: number): string => 'a'.repeat(length);
 const fixture = (red: string, tpp: string, refactor: string): GateContext =>
   buildContext({
     corpusShown: '',
-    corpusProblems: [],
-    markdown: new Map(),
-    skillFolders: [],
+    corpusProblems: [],    skillFolders: [],
     cases: [],
     surfaces: [],
-    texts: new Map([
+    markdown: new Map([
       [skillFile('tddux-red'), red],
       [skillFile('tddux-tpp'), tpp],
       [skillFile('tddux-refactor'), refactor],

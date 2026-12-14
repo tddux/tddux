@@ -49,7 +49,7 @@ test('the skill and reference paths are repository-relative', () => {
 });
 
 test('buildContext derives the step-1 and router lists and parses every surface', () => {
-  const context = buildContext({ corpusShown: 'c.json', cases: [], corpusProblems: [], surfaces: routingSurfaces, texts: new Map(), markdown: new Map(), skillFolders: [] });
+  const context = buildContext({ corpusShown: 'c.json', cases: [], corpusProblems: [], surfaces: routingSurfaces, markdown: new Map(), skillFolders: [] });
 
   assert.deepEqual(
     [context.step1Surfaces.map((s) => s.id), context.routerSurfaces.length, context.parsed.size, context.parsed.get('red-step1')?.ok],
@@ -63,16 +63,16 @@ test('a lettered mode gate is not a step-1 procedure', () => {
   assert.ok(surface !== undefined);
 
   const letteredGate: RoutingSurface = { ...surface, id: 'lettered-gate', kind: 'mode-gate' };
-  const context = buildContext({ corpusShown: 'c.json', cases: [], corpusProblems: [], surfaces: [letteredGate], texts: new Map(), markdown: new Map(), skillFolders: [] });
+  const context = buildContext({ corpusShown: 'c.json', cases: [], corpusProblems: [], surfaces: [letteredGate], markdown: new Map(), skillFolders: [] });
 
   assert.deepEqual([context.step1Surfaces, context.routerSurfaces], [[], []]);
 });
 
 test('textOf reads an absent file as empty, parsedOf returns a declared surface parse, and throws on an undeclared one', () => {
   const surface: RoutingSurface = { id: 'extra', file: 'x.md', heading: 'H', kind: 'router', owner: 'tddux-red', parseMode: 'lettered', variantScope: 'all' };
-  const texts = new Map([['x.md', '## H\n\n1. Lead.\n   a. that is tddux-red\n']]);
-  const declared = buildContext({ corpusShown: '', cases: [], corpusProblems: [], surfaces: [surface], texts, markdown: new Map(), skillFolders: [] });
-  const undeclared = buildContext({ corpusShown: '', cases: [], corpusProblems: [], surfaces: [], texts, markdown: new Map(), skillFolders: [] });
+  const markdown = new Map([['x.md', '## H\n\n1. Lead.\n   a. that is tddux-red\n']]);
+  const declared = buildContext({ corpusShown: '', cases: [], corpusProblems: [], surfaces: [surface], markdown, skillFolders: [] });
+  const undeclared = buildContext({ corpusShown: '', cases: [], corpusProblems: [], surfaces: [], markdown, skillFolders: [] });
 
   assert.deepEqual([textOf(declared, 'missing.md'), parsedOf(declared, surface).branches.map((b) => b.destinations)], ['', [['tddux-red']]]);
   assert.throws(() => parsedOf(undeclared, surface), { message: "surface extra is not one of the gate's declared surfaces" });
@@ -83,8 +83,8 @@ test('readContext on the real tree loads the corpus and every surface file', () 
 
   assert.ok(result.ok);
   assert.deepEqual(
-    [result.context.cases.length, result.context.corpusShown, result.context.texts.size, [...result.context.texts.values()].every((t) => t.length > 0)],
-    [13, corpusShown, 5, true],
+    [result.context.cases.length, result.context.corpusShown, routingSurfaces.every((s) => textOf(result.context, s.file).length > 0)],
+    [13, corpusShown, true],
   );
 });
 
@@ -102,7 +102,10 @@ test('readContext reads a missing surface file as empty', (t) => {
   const result = readContext(scratch(t, '{"cases": []}'));
 
   assert.ok(result.ok);
-  assert.deepEqual([...result.context.texts.values()], ['', '', '', '', '']);
+  assert.deepEqual(
+    routingSurfaces.map((s) => textOf(result.context, s.file)),
+    routingSurfaces.map(() => ''),
+  );
 });
 
 test('readContext reads every plugin .md file, sorted, with forward-slash paths; none when the plugin folder is missing', (t) => {
@@ -170,7 +173,7 @@ test('readContext returns the error line when the corpus is missing', (t) => {
 });
 
 test('header prints the surface split and the corpus source', () => {
-  const context = buildContext({ corpusShown: 'here.json', cases: parseCorpus({ cases: [{}, {}] }).cases, corpusProblems: [], surfaces: routingSurfaces, texts: new Map(), markdown: new Map(), skillFolders: [] });
+  const context = buildContext({ corpusShown: 'here.json', cases: parseCorpus({ cases: [{}, {}] }).cases, corpusProblems: [], surfaces: routingSurfaces, markdown: new Map(), skillFolders: [] });
 
   assert.deepEqual(header(context).map(formatLine), [
     'RGR routing gate (exhaustive + at-most-one + single-axis over a parsed routing table)',

@@ -36,7 +36,7 @@ const skillDoc = (description: string, intro: string, preItem1: string): string 
   `---\ndescription: >-\n  ${description}\n---\n\n# Title\n\n${intro}\n\n## Decision procedure\n\n${preItem1}\n1. Item one.\n`;
 
 function fixture(texts: Readonly<Record<string, string>>): GateContext {
-  return buildContext({ corpusShown: '', corpusProblems: [], markdown: new Map(), skillFolders: [], cases, surfaces: [], texts: new Map(Object.entries(texts)) });
+  return buildContext({ corpusShown: '', corpusProblems: [], markdown: new Map(Object.entries(texts)), skillFolders: [], cases, surfaces: [] });
 }
 
 test('sweepRegions reads the description, intro and pre-item-1 prose of each skill, then the reference intro', () => {

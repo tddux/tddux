@@ -23,7 +23,7 @@ const modes: RoutingSurface = { ...step1, id: 'fixture-modes', heading: 'Two mod
 const gone: RoutingSurface = { ...step1, id: 'gone-step1', file: 'gone.md' };
 
 const fixture = (text: string, surfaces: readonly RoutingSurface[] = [step1, modes, gone]): GateContext =>
-  buildContext({ corpusShown: '', corpusProblems: [], markdown: new Map(), skillFolders: [], cases: [], surfaces, texts: new Map([['fixture.md', text]]) });
+  buildContext({ corpusShown: '', corpusProblems: [], markdown: new Map([['fixture.md', text]]), skillFolders: [], cases: [], surfaces });
 
 const doc = (lead: string, branchA: string, item2: string, modesText: string): string =>
   `## Decision procedure\n\n1. ${lead}\n   a. ${branchA}\n   b. That is tddux-tpp.\n2. ${item2}\n\n## Two modes\n\n- Doing mode: ${modesText}\n`;
@@ -52,12 +52,10 @@ test('branch single-axis: each test-state-keyed branch is named with its tokens'
 test('step-1 lead-in: a clean lead-in, a lead-in without letters, and an unreachable one', () => {
   const unlettered = buildContext({
     corpusShown: '',
-    corpusProblems: [],
-    markdown: new Map(),
-    skillFolders: [],
+    corpusProblems: [],    skillFolders: [],
     cases: [],
     surfaces: [step1, { ...step1, id: 'blob-step1', file: 'blob.md' }, gone],
-    texts: new Map([
+    markdown: new Map([
       ['fixture.md', clean],
       ['blob.md', '## Decision procedure\n\n1. One prose blob, no letters.\n'],
     ]),
@@ -98,12 +96,10 @@ const skillDoc = (body: string): string => `---\ndescription: tests are green\n-
 const skills = (red: string, tpp: string, refactor: string): GateContext =>
   buildContext({
     corpusShown: '',
-    corpusProblems: [],
-    markdown: new Map(),
-    skillFolders: [],
+    corpusProblems: [],    skillFolders: [],
     cases: [],
     surfaces: [],
-    texts: new Map([
+    markdown: new Map([
       [skillFile('tddux-red'), red],
       [skillFile('tddux-tpp'), tpp],
       [skillFile('tddux-refactor'), refactor],
@@ -152,9 +148,7 @@ test('step-1 heading region: prose before item 1 naming no skill or step passes;
   const procedure = (preamble: string): string => `## Decision procedure\n\n${preamble}1. Classify.\n   a. That is tddux-red.\n2. Then hand to tddux-tpp.\n`;
   const context = buildContext({
     corpusShown: '',
-    corpusProblems: [],
-    markdown: new Map(),
-    skillFolders: [],
+    corpusProblems: [],    skillFolders: [],
     cases: [],
     surfaces: [
       step1,
@@ -164,7 +158,7 @@ test('step-1 heading region: prose before item 1 naming no skill or step passes;
       gone,
       modes,
     ],
-    texts: new Map([
+    markdown: new Map([
       ['fixture.md', procedure('Run these steps in order; a stepwise refactoring is a red stepping stone.\n\n')],
       ['routed.md', procedure('Test files belong to\nTDDUX-Refactor, and tddux-tpp too.\n\n')],
       ['stepped.md', procedure('Test files belong to the Refactor\n   step, and failing ones to the green step.\n\n')],

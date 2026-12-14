@@ -24,12 +24,10 @@ const run = (texts: Readonly<Record<string, string>>): string[] =>
   tieBreak(
     buildContext({
       corpusShown: '',
-      corpusProblems: [],
-      markdown: new Map(),
-      skillFolders: [],
+      corpusProblems: [],      skillFolders: [],
       cases: [],
       surfaces: [surface, { ...surface, id: 'other-step1', file: 'other.md' }, { ...surface, id: 'narrative', heading: 'Narrative', parseMode: 'sentences' }],
-      texts: new Map(Object.entries(texts)),
+      markdown: new Map(Object.entries(texts)),
     }),
   ).map(formatLine);
 

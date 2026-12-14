@@ -32,7 +32,7 @@ const cases: readonly RoutingCase[] = [
 ];
 
 const fixture = (texts: Record<string, string>, surfaces: readonly RoutingSurface[] = [step1('tddux-red'), step1('tddux-tpp'), step1('tddux-refactor')]): GateContext =>
-  buildContext({ corpusShown: '', corpusProblems: [], markdown: new Map(), skillFolders: [], cases, surfaces, texts: new Map(Object.entries(texts)) });
+  buildContext({ corpusShown: '', corpusProblems: [], markdown: new Map(Object.entries(texts)), skillFolders: [], cases, surfaces });
 
 const allRouting = {
   'tddux-red.md': procedure(redBranch, residual),
@@ -154,12 +154,10 @@ test('a pass names every branch it went through, a failure every token, and a no
   const claims = (owner: string): string => `Asking about argument parsing: that is ${owner}.`;
   const context = buildContext({
     corpusShown: '',
-    corpusProblems: [],
-    markdown: new Map(),
-    skillFolders: [],
+    corpusProblems: [],    skillFolders: [],
     cases: twoTokenCases,
     surfaces: [step1('tddux-red'), step1('tddux-tpp')],
-    texts: new Map([
+    markdown: new Map([
       ['tddux-red.md', procedure(redBranch, 'Asking what test comes next, again: tddux-red.', claims('tddux-red'), residual)],
       ['tddux-tpp.md', procedure(claims('tddux-tpp'), residual)],
     ]),

@@ -22,10 +22,8 @@ export interface GateInputs {
   // What the corpus parse found malformed; the corpus floor fails on any.
   readonly corpusProblems: readonly string[];
   readonly surfaces: readonly RoutingSurface[];
-  // Repository-relative path (forward slashes) to its text; "" when the file could not be read.
-  readonly texts: ReadonlyMap<string, string>;
-  // Every `.md` file under plugins/tddux, repository-relative path (forward slashes) to its text, for the rules that
-  // read the whole plugin rather than the declared surfaces.
+  // Every `.md` file under plugins/tddux, repository-relative path (forward slashes) to its text; "" when the file
+  // could not be read. Every rule reads its text here, the declared surfaces and the whole-plugin rules alike.
   readonly markdown: ReadonlyMap<string, string>;
   // The folder names under plugins/tddux/skills that hold a SKILL.md, sorted; none when the folder cannot be listed.
   readonly skillFolders: readonly string[];
@@ -46,7 +44,8 @@ export const refactorSkillFile = skillFile("tddux-refactor");
 
 export const beckReferenceFile = "plugins/tddux/references/red-green-refactor.md";
 
-export const textOf = (context: Pick<GateInputs, "texts">, rel: string): string => context.texts.get(rel) ?? "";
+// A file the plugin listing did not hold reads as "", like a file that could not be read.
+export const textOf = (context: Pick<GateInputs, "markdown">, rel: string): string => context.markdown.get(rel) ?? "";
 
 export function parsedOf(context: GateContext, surface: RoutingSurface): ParseResult {
   const parsed = context.parsed.get(surface.id);
@@ -84,14 +83,13 @@ export function surfaceSentences(context: GateContext, surfaceId: string): Sente
 }
 
 export function buildContext(inputs: GateInputs): GateContext {
-  const { corpusShown, cases, corpusProblems, surfaces, texts, markdown, skillFolders } = inputs;
+  const { corpusShown, cases, corpusProblems, surfaces, markdown, skillFolders } = inputs;
 
   return {
     corpusShown,
     cases,
     corpusProblems,
     surfaces,
-    texts,
     markdown,
     skillFolders,
     step1Surfaces: surfaces.filter((s) => s.kind === "router" && s.parseMode === "lettered"),
@@ -129,16 +127,13 @@ export function readContext(repoRoot: string): ContextResult {
     return { ok: false, message: `SUMMARY: RGR-ROUTING ERROR -- cannot read or parse ${corpusShown}: ${corpus.reason}` };
   }
 
-  const files = [...new Set(routingSurfaces.map((s) => s.file))];
-  const read = (rel: string) => [rel, readOrEmpty(path.join(repoRoot, ...rel.split("/")))] as const;
-  const texts = new Map(files.map(read));
-  const markdown = new Map(pluginMarkdownFiles(repoRoot).map(read));
+  const markdown = new Map(pluginMarkdownFiles(repoRoot).map((rel) => [rel, readOrEmpty(path.join(repoRoot, ...rel.split("/")))] as const));
 
   const { cases, problems } = parseCorpus(corpus.value);
 
   return {
     ok: true,
-    context: buildContext({ corpusShown, cases, corpusProblems: problems, surfaces: routingSurfaces, texts, markdown, skillFolders: skillFoldersIn(repoRoot) }),
+    context: buildContext({ corpusShown, cases, corpusProblems: problems, surfaces: routingSurfaces, markdown, skillFolders: skillFoldersIn(repoRoot) }),
   };
 }
 
