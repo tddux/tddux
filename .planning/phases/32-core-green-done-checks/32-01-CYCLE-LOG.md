@@ -47,3 +47,16 @@ Before the cycles, on a passing suite (refactor of the test fixture): the fixtur
 test-after | check-skills: the run-output rule wrapped across lines and in another case gives no problem | the folded, lower-case match accepts the clause split over two indented lines with a capital letter
 test-after | check-skills: the run-output rule outside the doing section gives one problem | the clause only after the Decision procedure still gives the problem
 11 | check-skills: the shipped step skills keep the runner's summary lines and first failure line whole | red: # fail 1 / Expected values to be strictly deep-equal: | green: the run sentence in tddux-red, tddux-green and tddux-refactor ends "so the runner's summary lines and its first failure line reach you whole -- no `head`, `tail`, `grep` or other filter cuts them" | refactor: tddux-green's line re-wrapped so `first failure line` sits on one line
+
+### Task 3
+
+Each new key phrase was absent from plugins/tddux at BASE (`rg -i -F -l <phrase> plugins/tddux` printed nothing).
+
+12 | shipped-contract: an expected value replaced with what the code returns lives only in the done checks of green-done.md | red: # fail 1 / Expected values to be strictly deep-equal: | green: check 2 (No test changed), judged from the step's own edits, never from `git diff` or `git status` | refactor: none
+13 | shipped-contract: keyed by the tests' own literal inputs lives only in the done checks of green-done.md | red: # fail 1 / Expected values to be strictly deep-equal: | green: check 3 (No memorizing table): the always-stop rule, the new-input question and the distinct-case branch | refactor: none
+14 | shipped-contract: the memorizing-table check allows a hard-coded result for one test and holds it back from the loop's goal | red: # fail 1 / Expected values to be strictly deep-equal: | green: check 3 adds the hard-coded result for one test and the loop-goal clause | refactor: none
+15 | shipped-contract: that no test in the module runs takes lives only in the done checks of green-done.md | red: # fail 1 / Expected values to be strictly deep-equal: | green: check 4 (No unasked behavior), judged by reading, no coverage tool | refactor: none
+16 | shipped-contract: green-done.md lists the five done checks in order | red: # fail 1 / Expected values to be strictly deep-equal: | green: check 5 (No refactoring) named, listing the structure-only edits | refactor: the done-check section is read once (`doneChecksSection`) and shared by the order test and the folded phrase tests
+17 | shipped-contract: an edit that the transformation named in the green line does not need lives only in the done checks of green-done.md | red: # fail 1 / Expected values to be strictly deep-equal: | green: check 5 stops on an edit the transformation named in the GREEN line does not need, or for a combined change, an edit neither transformation needs | refactor: none
+
+Docs on the passing suite: README's tddux-green bullet and CHANGELOG Unreleased (`### Added` done checks, last `### Changed` bullet the run-output rule).
