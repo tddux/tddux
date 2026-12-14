@@ -1,9 +1,9 @@
 // The ask-class registry the ask-class rules read: the classes and their tokens, the seam every copy is measured
 // against, what each copy declares it leaves out, the role sentences that name a destination without routing an ask,
-// and how a surface's branches route each class. Repository-only; nothing here ships with the plugin.
-import type { RoutingBranch } from "../lib/routing/branches.ts";
+// and which sentence of a surface's branches decides each class's route. Repository-only; nothing here ships with the
+// plugin.
+import { type ClassRoute, type OwnerBranch, routeOf } from "../lib/routing/branches.ts";
 import { covers } from "../lib/routing/case-routing.ts";
-import { destinationsIn } from "../lib/routing/destinations.ts";
 import { sentenceChunks } from "../lib/routing/regions.ts";
 
 // The same match-token shape as a corpus case, so `covers` reads an ask class directly. `cases` names the corpus
@@ -67,46 +67,6 @@ export function registryProblems(classes: readonly AskClass[], omissions: Readon
     ...classes.filter(({ matchTokens }) => matchTokens.length === 0 || matchTokens.some((t) => t.trim() === "")).map(({ id }) => `"${id}" has a blank token or none`),
     ...[...omissions].flatMap(([surfaceId, omitted]) => omitted.filter((id) => !ids.includes(id)).map((id) => `${surfaceId} omits "${id}", which is not a registered class`)),
   ];
-}
-
-interface ClassOwner {
-  readonly branchId: string;
-  // The skills the class routes to, in order, joined with ">"; "" when the sentence routes nowhere.
-  readonly owner: string;
-}
-
-// A class sentence that says "is (x)" for a lettered branch 1x the surface does not have.
-interface DanglingRef {
-  readonly branchId: string;
-  readonly dangling: string;
-}
-
-export type ClassRoute = ClassOwner | DanglingRef;
-
-export const isDangling = (route: ClassRoute | undefined): route is DanglingRef => route !== undefined && "dangling" in route;
-
-type OwnerBranch = Pick<RoutingBranch, "branchId" | "conditionText" | "destinations">;
-
-// Where a sentence of `branch` routes: the skills it names; for a sentence that names none but says "is (x)",
-// lettered branch 1x's skills, or a dangling reference when the surface has no branch 1x; otherwise its branch's
-// skills.
-export function routeOf(branches: readonly OwnerBranch[], branch: OwnerBranch, sentence: string): ClassRoute {
-  const branchId = branch.branchId;
-  const named = destinationsIn(sentence);
-
-  if (named.length > 0) {
-    return { branchId, owner: named.join(">") };
-  }
-
-  const letter = /\bis \(([a-z])\)/.exec(sentence)?.[1];
-
-  if (letter === undefined) {
-    return { branchId, owner: branch.destinations.join(">") };
-  }
-
-  const target = branches.find((b) => b.branchId === `1${letter}`);
-
-  return target === undefined ? { branchId, dangling: letter } : { branchId, owner: target.destinations.join(">") };
 }
 
 // The first sentence, in branch order, that holds the class decides its owner, routed as `routeOf` says.

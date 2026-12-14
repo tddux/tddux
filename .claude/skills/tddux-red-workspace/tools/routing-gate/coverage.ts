@@ -4,10 +4,10 @@
 // the seam, never the raw section. A catch-all that holds a class token and names that class's owner still passes.
 // Repository-only; nothing here ships with the plugin.
 import { type ReportLine, row, text } from "../lib/report.ts";
-import type { RoutingBranch } from "../lib/routing/branches.ts";
+import { isDangling, routeOf, type RoutingBranch } from "../lib/routing/branches.ts";
 import { covers } from "../lib/routing/case-routing.ts";
 import { firstWords, sentenceChunks } from "../lib/routing/regions.ts";
-import { type AskClass, askClasses, classOwner, classSurfaces, isDangling, roleSentences, routeOf, sourceSurface } from "./ask-classes.ts";
+import { type AskClass, askClasses, classOwner, classSurfaces, roleSentences, sourceSurface } from "./ask-classes.ts";
 import { type GateContext, surfaceBranches } from "./context.ts";
 
 const prefix = "[cls-05] ask-class coverage --";

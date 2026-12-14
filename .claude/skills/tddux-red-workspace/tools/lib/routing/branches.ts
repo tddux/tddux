@@ -3,7 +3,8 @@
 //
 // The heading is an input to the parse: a renamed heading makes the parse fail with a reason instead of passing.
 // Each branch is whitespace-flattened on its own, which makes a multi-word phrase wrap-proof without flattening the
-// file. These records describe what the authored text says, never whether a model routes correctly.
+// file. These records describe what the authored text says, never whether a model routes correctly. `routeOf` reads
+// where one sentence of a parsed branch sends its ask.
 import { sectionBody } from "../section-body.ts";
 import { destinationsIn } from "./destinations.ts";
 import { flatten, letteredChunks, sentenceChunks } from "./regions.ts";
@@ -87,3 +88,43 @@ export const parseRoutingBranches = (text: string | null, surface: RoutingSurfac
 
   return { ok: true, why: "", branches };
 };
+
+interface Routed {
+  readonly branchId: string;
+  // The skills the sentence routes to, in order, joined with ">"; "" when it routes nowhere.
+  readonly owner: string;
+}
+
+// A sentence that says "is (x)" for a lettered branch 1x the surface does not have.
+interface DanglingRef {
+  readonly branchId: string;
+  readonly dangling: string;
+}
+
+export type ClassRoute = Routed | DanglingRef;
+
+export const isDangling = (route: ClassRoute | undefined): route is DanglingRef => route !== undefined && "dangling" in route;
+
+export type OwnerBranch = Pick<RoutingBranch, "branchId" | "conditionText" | "destinations">;
+
+// Where a sentence of `branch` routes: the skills it names; for a sentence that names none but says "is (x)",
+// lettered branch 1x's skills, or a dangling reference when the surface has no branch 1x; otherwise its branch's
+// skills.
+export function routeOf(branches: readonly OwnerBranch[], branch: OwnerBranch, sentence: string): ClassRoute {
+  const branchId = branch.branchId;
+  const named = destinationsIn(sentence);
+
+  if (named.length > 0) {
+    return { branchId, owner: named.join(">") };
+  }
+
+  const letter = /\bis \(([a-z])\)/.exec(sentence)?.[1];
+
+  if (letter === undefined) {
+    return { branchId, owner: branch.destinations.join(">") };
+  }
+
+  const target = branches.find((b) => b.branchId === `1${letter}`);
+
+  return target === undefined ? { branchId, dangling: letter } : { branchId, owner: target.destinations.join(">") };
+}

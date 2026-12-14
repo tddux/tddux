@@ -1,9 +1,10 @@
 // Ask-class drift: every restatement of the router names the ask classes the seam in red-green-refactor.md names,
 // minus the ones it declares it leaves out. Routing facts are compared, never bytes: the words around an ask may
 // change, its tokens may not, and a dropped or added ask fails. Repository-only; nothing here ships with the plugin.
+import { type ClassRoute, isDangling } from "../lib/routing/branches.ts";
 import type { RoutingSurface } from "../lib/routing/surfaces.ts";
 import { type ReportLine, row, text } from "../lib/report.ts";
-import { askClasses, classMap, type ClassRoute, isDangling, omits, registryProblems, sourceSurface } from "./ask-classes.ts";
+import { askClasses, classMap, omits, registryProblems, sourceSurface } from "./ask-classes.ts";
 import { type GateContext, parsedOf, surfaceBranches } from "./context.ts";
 
 const danglingFinding = (id: string, route: ClassRoute | undefined, surfaceId?: string): string[] =>
