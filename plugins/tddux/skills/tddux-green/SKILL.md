@@ -98,8 +98,8 @@ End every completed step that changed code with one GREEN line in the form
 `${CLAUDE_PLUGIN_ROOT}/references/green-done.md` defines, naming the transformation from
 references/transformations.md (the list step 4 reads); step 8 opens that reference and runs its done
 checks before you write the line. Add its deviation clause only when the change is not the transformation TPP prefers: a
-language overlay moved the pick (step 6), or only a low-priority transformation passes and the
-impasse route takes it (step 7(b)). When the change replaces the not-implemented stand-in tddux-red
+language overlay moved the pick (step 6), or only a low-priority transformation passes and step 7(b)
+takes it (outside tddux-red's loop, or on the test's second impasse). When the change replaces the not-implemented stand-in tddux-red
 created, or combines two transformations, name the lower-priority one the change needs:
 
 ```text

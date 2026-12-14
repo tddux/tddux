@@ -62,6 +62,16 @@ test('tddux-green and green-done.md each say a combined change names the lower-p
   );
 });
 
+test('tddux-green and green-done.md each say when step 7(b) takes a low-priority transformation, and neither says "impasse route"', () => {
+  const reference = readFileSync(new URL(`${pluginRoot}/references/green-done.md`, root), 'utf8');
+  const takesIt = /step\s+7\(b\)\s+takes\s+it\s+\(outside\s+tddux-red's\s+loop,\s+or\s+on\s+the\s+test's\s+second\s+impasse\)/g;
+
+  assert.deepEqual(
+    [skillText('tddux-green'), reference].flatMap((text) => [countMatches(text, takesIt), countMatches(text, /impasse\s+route/g)]),
+    [1, 0, 1, 0],
+  );
+});
+
 const graders = readGraders(new URL('evals/tddux-apply/apply-loop/apply-loop-conjured', root).pathname.replace(/^\/([A-Za-z]:)/, '$1'));
 const verdicts = (lastMessage: string): Record<string, boolean> =>
   Object.fromEntries(gradeRun(graders, { calls: [], lastMessage }).map((v) => [v.name, v.passed]));

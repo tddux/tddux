@@ -129,13 +129,22 @@ const shippedMarkdown = scannedFiles(repo, ['plugins/tddux']).files.filter((file
 
 // Each done check's key phrase, so a skill that restates a check fails here.
 const doneCheckPhrases = [
-  'added together',
-  'never from a filtered or narrowed run',
+  'runs these checks after the module test runs that follow the change',
+  "the sum of the passed counts the runner's own summary prints for each module run after the change",
+  'never from the run of the new test alone, and never from output a filter cut',
+  'the check fails when a module run shows no summary to read',
   'a skipped test is never counted',
   'an expected value replaced with what the code returns',
+  'the edits tddux-red and tddux-refactor made earlier in the reply do not count',
+  'production code that shares a file with its tests',
   "keyed by the tests' own literal inputs",
+  'a hard-coded result (fake it): a constant that does not look at the input',
+  "a branch on the test's literal input is never such a result",
+  'a table of fixed values the requirement itself lists',
   'that no test in the module runs takes',
-  'an edit that the transformation named in the green line does not need',
+  'the result the code returned before the change, kept on a branch the tests no longer take, is not added behavior',
+  'nor is a branch or return the compiler or type checker requires',
+  'an edit that the transformation the step picked (the one its green line will name) does not need',
 ];
 
 muirTestEach(doneCheckPhrases)('%s lives only in the done checks of green-done.md', (phrase) => {
