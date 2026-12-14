@@ -70,9 +70,8 @@ function sha(file: string): string {
 function applyMutation(copyRoot: string, edits: readonly TextEdit[], runGate: () => GateRun): Applied {
   // Each restore writes one file back and says whether it hashes as before; the last edit applied is undone first.
   const restores: (() => boolean)[] = [];
-  let missed: string | undefined;
-  let result: GateRun | undefined;
-  let restored = false;
+  // Taking the restores out of the list makes a second call a no-op, so the finally undoes only what is still applied.
+  const restoreAll = (): boolean => restores.splice(0).map((restore) => restore()).every(Boolean);
 
   try {
     for (const edit of edits) {
@@ -83,8 +82,7 @@ function applyMutation(copyRoot: string, edits: readonly TextEdit[], runGate: ()
 
       // RULE 1 -- a non-applying anchor is a BAD TEST, never a pass.
       if (mutated === original) {
-        missed = edit.file;
-        break;
+        return { landed: false, problem: `anchor did not match ${edit.file}` };
       }
 
       restores.unshift(() => {
@@ -95,17 +93,13 @@ function applyMutation(copyRoot: string, edits: readonly TextEdit[], runGate: ()
       writeFileSync(target, mutated);
     }
 
-    result = missed === undefined ? runGate() : undefined;
+    const result = runGate();
+
+    return { landed: true, result, restored: restoreAll() };
   } finally {
     // RULE 2 -- restore in a finally, and verify.
-    restored = restores.map((restore) => restore()).every(Boolean);
+    restoreAll();
   }
-
-  if (result === undefined) {
-    return { landed: false, problem: `anchor did not match ${String(missed)}` };
-  }
-
-  return { landed: true, result, restored };
 }
 
 interface FolderOp {
