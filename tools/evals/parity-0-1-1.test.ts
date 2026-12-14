@@ -142,6 +142,16 @@ test('a frontmatter key inserted before the description is a difference', () => 
   ]);
 });
 
+test('a free line that holds the key or the indent but does not start with it is a difference', () => {
+  const oldFiles = new Map([['SKILL.md', skillFile(oldSlug, oldDescription)]]);
+  const newFiles = new Map([['SKILL.md', skillFile(newSlug, ['summary description: >-', 'text  indented'])]]);
+
+  assert.deepEqual(compareTrees(oldFiles, newFiles, parityRules), [
+    'SKILL.md:3: not part of the description, "summary description: >-"',
+    'SKILL.md:4: not part of the description, "text  indented"',
+  ]);
+});
+
 test('a SKILL.md without a description is a difference', () => {
   const oldFiles = new Map([['SKILL.md', skillFile(oldSlug, oldDescription)]]);
 
@@ -267,6 +277,25 @@ test('the CLI prints the usage line and exits 2 when the release tag is missing'
     stdout: '',
     stderr: `usage: node tools/evals/parity-0-1-1.ts\n  needs tddux@0.1.1 and plugins/tddux/skills/tddux-green in ${repo}\n`,
   });
+});
+
+test('the CLI fails with the git show command and its trimmed error when a release file cannot be shown', () => {
+  const repo = fixtureRepo({ 'SKILL.md': 'Same.\n' }, { 'SKILL.md': 'Same.\n' });
+  // A submodule entry whose commit the repository does not hold: ls-tree lists it, git show cannot show it.
+  const gitlink = `${parityRules.oldFolder}/vendor`;
+  git(repo, ['update-index', '--add', '--cacheinfo', `160000,${'1'.repeat(40)},${gitlink}`]);
+  git(repo, ['-c', 'user.name=tddux-eval', '-c', 'user.email=larsbrinknielsen@gmail.com', 'commit', '-q', '-m', 'gitlink']);
+  git(repo, ['tag', '-f', parityRules.release]);
+  const shown = spawnSync('git', ['-C', repo, 'show', `${parityRules.release}:${gitlink}`], { encoding: 'utf8', windowsHide: true });
+  const { status, stderr } = run(repo);
+  // The thrown message, then the line after it, which is the first stack frame only when the message ends trimmed.
+  const lines = stderr.split(/\r?\n/);
+  const thrown = lines.findIndex((line) => line.startsWith('Error: '));
+
+  assert.deepEqual(
+    [status, shown.status === 0, lines.slice(thrown, thrown + 2).map((line, index) => (index === 0 ? line : line.startsWith('    at ')))],
+    [1, false, [`Error: git show ${parityRules.release}:${gitlink} exited ${String(shown.status)}: ${shown.stderr.trim()}`, true]],
+  );
 });
 
 test('imported, not run, the check prints nothing and leaves the exit status alone', () => {
