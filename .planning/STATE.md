@@ -3,7 +3,7 @@ gsd_state_version: "1.0"
 milestone: v0.2.0
 milestone_name: tddux-green skill (Phases 29-37, with 31.1)
 current_phase: 33
-current_phase_name: TBD (next in ROADMAP)
+current_phase_name: Preparatory route
 status: executing
 stopped_at: Phase 32 complete; Phase 33 next (spec then discuss)
 last_updated: "2026-12-14T20:50:00.000Z"
