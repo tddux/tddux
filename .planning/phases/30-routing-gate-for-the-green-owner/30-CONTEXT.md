@@ -74,6 +74,24 @@ Criteria, Edge Coverage backstops and Prohibitions carry into the plans' `must_h
   new `tools/evals/step-skills.ts` falls under the Evals mutation config. Full runs go to CI (push the branch);
   a targeted local run only under the heavy lock. [auto]
 
+### Decisions after research (2026-12-14, 30-RESEARCH.md)
+
+- **D-13:** D-04 as scoped fails the shipped text: 9 role sentences in the three narratives and `laws-classify`
+  ("The red step (...) is tddux-red.") affirm a destination that no ask class covers; the seam and the three step-1
+  procedures have 0. The reverse check keeps D-04's scope and reads parsed branches, not raw sections (raw adds 11
+  false failures). The 9 sentences go in a measured role-sentence ledger per surface, built like `omits`; an entry
+  that no longer matches a sentence FAILs, so the ledger cannot go stale. Shipped text does not change (R6). [auto]
+  Trade-off: scoping R1 to the seam and step-1 procedures alone would be shorter but leaves the narratives unchecked.
+- **D-14:** D-06 check (b) stays as locked; it can fire only for a multi-token class (`shape` today), and that limit is
+  recorded as a ceiling entry in the evasion suite. Check (a) reads the registry only, so it is proved by node:test
+  over a fixture registry; R2's evasion entry trips (b). [auto]
+- **D-15:** The folder set reaches the gate as a required field on `GateInputs`, with every `buildContext` caller
+  updated in one unit. Each list is checked in its own checker: the gate cannot import `check-skills.ts` (its import
+  chain needs zod, which the workspace CI job does not install). The `skillNames` fixtures need a folder-operation
+  evasion kind; `doingSkills` and the hygiene list get node:test fixtures over temporary trees. [auto]
+- **D-16:** `coachSkill` in `check-skills.ts` stays literal, with a test tying it to the exemption map. Coach passes all
+  three hygiene checks on the shipped text, so under D-03 it joins the hygiene scan. [auto]
+
 ### Claude's Discretion
 
 Module and function names, the exact FAIL row wording, and test layout follow the surrounding code.
