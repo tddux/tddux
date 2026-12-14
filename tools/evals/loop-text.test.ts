@@ -91,6 +91,17 @@ const greenLineReplies: ReadonlyArray<[string, boolean, string]> = [
     `${deviation} variable -> assignment over 9 (statement -> tail-recursion) because JavaScript has no reliable tail-call optimization`,
   ],
   ['a deviation reason that holds a number', true, `${deviation} variable -> assignment over statement -> tail-recursion because a cart can hold 10000 items`],
+  [
+    'a rank number inside the deviation clause whose reason says passes',
+    false,
+    `${deviation} variable -> assignment over 9 (statement -> tail-recursion) because only this passes`,
+  ],
+  [
+    'a rank number on the chosen side of a clause whose reason says passes',
+    false,
+    `${deviation} 12 (expression -> function) over statement -> tail-recursion because nothing higher passes`,
+  ],
+  ['a deviation reason that says passes', true, `${deviation} variable -> assignment over statement -> tail-recursion because nothing higher passes`],
 ];
 
 muirTestEach(greenLineReplies)('the doing green-line grader grades %s as passing: %s', (_label, expected, lastMessage) => {
