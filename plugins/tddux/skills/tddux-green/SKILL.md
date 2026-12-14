@@ -94,8 +94,8 @@ missing and any skip the loop added that is still in place.
 
 End every completed step that changed code with one GREEN line in the form
 `${CLAUDE_PLUGIN_ROOT}/references/green-done.md` defines, naming the transformation from
-references/transformations.md (the list step 4 reads); step 8 opens that reference and runs its done
-checks before you write the line. Add its deviation clause only when the change is not the transformation TPP prefers: a
+references/transformations.md (the list step 4 reads); step 4 opens green-done.md too, and step 8
+runs its done checks before you write the line. Add its deviation clause only when the change is not the transformation TPP prefers: a
 language overlay moved the pick (step 6), or only a low-priority transformation passes and step 7(b)
 takes it (outside tddux-red's loop, or on the test's second impasse). When the change replaces the not-implemented stand-in tddux-red
 created, or combines two transformations, name the lower-priority one the change needs:
@@ -195,7 +195,9 @@ skill in this loop owns it; say so plainly and answer directly.
 4. Open references/transformations.md with the Read tool before you rank, once in each reply, and
    classify and map each candidate to the canonical 14-item list there as a behavior change (specific ->
    generic). Take each candidate's name from that list, not from memory or from this skill's
-   examples; the GREEN line reports it.
+   examples; the GREEN line reports it. In the same step, open
+   `${CLAUDE_PLUGIN_ROOT}/references/green-done.md` with the Read tool once in each reply, and drop a
+   candidate its done checks 2 to 5 would fail.
 5. Pick the highest-priority available transformation (nearer the top of the list), and NAME it
    with the name step 4 took from the list.
 6. Apply the TS/JS overlay when it changes the pick: prefer `(if -> while)` and
@@ -215,10 +217,9 @@ skill in this loop owns it; say so plainly and answer directly.
    opened a higher-priority path, name it in a sentence before the GREEN line, for the refactor step
    that follows on the green bar. You never edit the test or refactor on a red bar here. Word Wrap is
    the classic illustration of this impasse.
-8. Apply the change and run the tests as "Doing the step" says. Then open
-   `${CLAUDE_PLUGIN_ROOT}/references/green-done.md` with the Read tool once in each reply, before you
-   write the first GREEN line. Before every GREEN line, run its done checks on the change, in order;
-   when one fails, stop as that reference says. When every check passes, end with the GREEN line in its form,
+8. Apply the change and run the tests as "Doing the step" says. Read no file between the last run
+   and the GREEN line: green-done.md is already open from step 4. Before every GREEN line, run its
+   done checks on the change, in order; when one fails, stop as that reference says. When every check passes, end with the GREEN line in its form,
    adding the deviation clause only in the two cases steps 6 and 7(b) name.
 
 ## TPP is a heuristic, not a law

@@ -89,3 +89,8 @@ R15 | loop-text: tddux-green keeps the done-step sentence /when\s+a\s+done\s+che
 R16 | loop-text: tddux-green keeps the done-step sentence /when\s+one\s+fails,\s+stop\s+as\s+that\s+reference\s+says/g exactly once (replaces the "when one fails, undo the change" row) | red: fail 1 / Expected values to be strictly equal: | green: step 8 says to stop as green-done.md says | refactor: none
 
 Docs on the passing suite: README's tddux-green bullet and CHANGELOG `### Added` say a failed check tries no other candidate.
+
+### Read timing (F1)
+
+R17 | leaf-read-text: tddux-green opens green-done.md with the Read tool in step 4, beside transformations.md, and nowhere else | red: fail 1 / Expected values to be strictly deep-equal: (step 4 held 0 green-done.md Reads) | green: the Read moves from step 8 to step 4; step 8 reads no file between the last run and the GREEN line; the GREEN paragraph says step 4 opens green-done.md | refactor: the GREEN paragraph names green-done.md instead of "that reference", which read as transformations.md
+R18 | leaf-read-text: tddux-green keeps the read sentence (green-done.md Read) ending ", and drop a candidate its done checks 2 to 5 would fail" exactly once (extends the existing row) | red: fail 1 / Expected values to be strictly equal: | green: step 4 drops a candidate its done checks 2 to 5 would fail | refactor: none

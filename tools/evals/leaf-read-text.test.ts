@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 import { muirTestEach } from '@muirjs/madrox-node-test';
@@ -17,7 +18,10 @@ const readSentences: ReadonlyArray<[string, RegExp]> = [
   ['tddux-green', new RegExp(tppOpenStep.source, 'g')],
   ['tddux-green', /not\s+from\s+memory\s+or\s+from\s+this\s+skill's\s+examples/g],
   ['tddux-green', /references[/]transformations\.md\s+\(the\s+list\s+step\s+4\s+reads\)/g],
-  ['tddux-green', /open\s+`\$\{CLAUDE_PLUGIN_ROOT\}[/]references[/]green-done\.md`\s+with\s+the\s+Read\s+tool\s+once\s+in\s+each\s+reply/g],
+  [
+    'tddux-green',
+    /open\s+`\$\{CLAUDE_PLUGIN_ROOT\}[/]references[/]green-done\.md`\s+with\s+the\s+Read\s+tool\s+once\s+in\s+each\s+reply,\s+and\s+drop\s+a\s+candidate\s+its\s+done\s+checks\s+2\s+to\s+5\s+would\s+fail/g,
+  ],
   ['tddux-refactor', /pick\s+the\s+refactoring\s+and\s+open\s+its\s+catalog\s+leaf\s+with\s+the\s+Read\s+tool/g],
   ['tddux-refactor', /OPEN\s+the\s+candidate\s+refactoring's\s+leaf\s+with\s+the\s+Read\s+tool/g],
   ['tddux-refactor', /open\s+its\s+catalog\s+leaf\s+with\s+the\s+Read\s+tool\s+before\s+its\s+step-4\s+verdict/g],
@@ -28,6 +32,19 @@ const readSentences: ReadonlyArray<[string, RegExp]> = [
 
 muirTestEach(readSentences)('%s keeps the read sentence %s exactly once', (name, pattern) => {
   assert.equal(countMatches(skillText(name), pattern), 1);
+});
+
+// tddux-green reads green-done.md once, at step 4 beside the transformation list, so no Read comes between the last
+// test run and the GREEN line.
+test('tddux-green opens green-done.md with the Read tool in step 4, beside transformations.md, and nowhere else', () => {
+  const text = skillText('tddux-green');
+  const step4 = /^4\. [\s\S]*?(?=^5\. )/m.exec(text)?.[0] ?? '';
+  const greenDoneRead = /open\s+`\$\{CLAUDE_PLUGIN_ROOT\}[/]references[/]green-done\.md`\s+with\s+the\s+Read\s+tool/gi;
+
+  assert.deepEqual(
+    [countMatches(step4, new RegExp(tppOpenStep.source, 'g')), countMatches(step4, greenDoneRead), countMatches(text, greenDoneRead)],
+    [1, 1, 1],
+  );
 });
 
 // A revert guard: the retired example text that handed measured eval cases their answers. It does not catch a new
