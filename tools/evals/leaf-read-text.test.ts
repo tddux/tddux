@@ -47,6 +47,20 @@ test('tddux-green opens green-done.md with the Read tool in step 4, beside trans
   );
 });
 
+// tddux-green's Decision procedure section, up to the next `## ` heading.
+function decisionProcedure(text: string): string {
+  return text.split(/^(?=## )/m).find((part) => part.startsWith('## Decision procedure')) ?? '';
+}
+
+test('tddux-green step 8 reads no file between the last run and the GREEN line', () => {
+  const step8 = /^8\. [\s\S]*/m.exec(decisionProcedure(skillText('tddux-green')))?.[0] ?? '';
+
+  assert.equal(
+    countMatches(step8, /Read\s+no\s+file\s+between\s+the\s+last\s+run\s+and\s+the\s+GREEN\s+line:\s+green-done\.md\s+is\s+already\s+open\s+from\s+step\s+4/g),
+    1,
+  );
+});
+
 // A revert guard: the retired example text that handed measured eval cases their answers. It does not catch a new
 // example that does the same.
 const absentText: ReadonlyArray<[string, RegExp]> = [
