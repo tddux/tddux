@@ -10,7 +10,7 @@
 // once. The tests handed over together after an expectation hand-back are set aside and brought back together, and
 // count as one set-aside.
 
-export const steps = ['red', 'green', 'refactor', 'impasse-set-aside', 'preparation', 'prepared-red', 'expectation-hand-back', 'done', 'stopped'] as const;
+export const steps = ['red', 'green', 'refactor', 'impasse-set-aside', 'preparation', 'unwritten-preparation', 'prepared-red', 'expectation-hand-back', 'done', 'stopped'] as const;
 export type Step = (typeof steps)[number];
 
 export const routes = ['preparation', 'expectation', 'impasse'] as const;
@@ -53,12 +53,19 @@ export const loopTable: LoopTable = {
     { from: 'impasse-set-aside', to: 'red', setAside: 'restore' },
     // A simpler test's step stopped.
     { from: 'impasse-set-aside', to: 'stopped' },
-    // Preparatory refactoring: the code is not open to the change the test needs.
-    { from: 'green', to: 'preparation', once: 'preparation' },
-    // The preparation is done on a green bar and the test returns to red.
-    { from: 'preparation', to: 'prepared-red' },
-    // The preparation turned a test red.
+    // Preparatory refactoring: the code is not open to the change the test needs, and red skips the test while the
+    // code is prepared.
+    { from: 'green', to: 'preparation', once: 'preparation', budget: 'free', setAside: 'take' },
+    // The preparation is done on a green bar; the skip is removed right after the REFACTOR line and the test runs alone.
+    { from: 'preparation', to: 'prepared-red', setAside: 'restore' },
+    // The preparation turned a test red; the skip stays in place.
     { from: 'preparation', to: 'stopped' },
+    // Preparation with the budget spent: red reverses its own writing of the test instead of skipping it.
+    { from: 'green', to: 'unwritten-preparation', once: 'preparation', budget: 'spent' },
+    // After the REFACTOR line red writes the test again and runs it as a new test.
+    { from: 'unwritten-preparation', to: 'prepared-red' },
+    // The preparation turned a test red, or red's reversed edits are no longer in the conversation to write again.
+    { from: 'unwritten-preparation', to: 'stopped' },
     // The returned test still fails: its RED line hands it forward.
     { from: 'prepared-red', to: 'green' },
     // The returned test now passes as a pin after the preparation, or the red step stops.

@@ -120,6 +120,26 @@ test('a reachable state with two set-asides in place gives a finding that names 
   assert.deepEqual(findings(table), ['two set-asides in place: impasse-set-aside[impasse]{skip 1, aside 2}']);
 });
 
+test('a take on a test already set aside once gives a set-aside-twice finding that names the state', () => {
+  const table: LoopTable = {
+    edges: [
+      { from: 'red', to: 'green' },
+      { from: 'green', to: 'impasse-set-aside', once: 'impasse', budget: 'free', setAside: 'take' },
+      { from: 'impasse-set-aside', to: 'red', setAside: 'restore' },
+      { from: 'green', to: 'preparation', once: 'preparation', setAside: 'take' },
+      { from: 'preparation', to: 'prepared-red', setAside: 'restore' },
+      { from: 'prepared-red', to: 'green' },
+      { from: 'green', to: 'refactor' },
+      { from: 'refactor', to: 'done' },
+    ],
+  };
+
+  assert.deepEqual(findings(table), [
+    'two set-asides in place: preparation[preparation]{skip 1, aside 2}',
+    'a test set aside twice: preparation[preparation,impasse]{skip 2, aside 1}',
+  ]);
+});
+
 test('a table edge that fires in no reachable state gives an unused-edge finding', () => {
   assert.deepEqual(findings({ edges: [...plain.edges, { from: 'preparation', to: 'red' }] }), ['unused edge: preparation -> red']);
 });
@@ -150,10 +170,19 @@ test('the committed table with the free guard removed from the impasse edge give
   assert.equal(findings(unguarded('impasse')).some((finding) => finding.startsWith('two set-asides in place: ')), true);
 });
 
+test('the committed table with the free guard removed from the preparation edge gives a set-aside-twice finding and a two-set-asides finding', () => {
+  const seeded = findings(unguarded('preparation'));
+
+  assert.deepEqual(
+    [seeded.some((finding) => finding.startsWith('a test set aside twice: ')), seeded.some((finding) => finding.startsWith('two set-asides in place: '))],
+    [true, true],
+  );
+});
+
 test('the committed table gives no finding, and the GREEN summary says test-list growth is outside the model', () => {
   assert.deepEqual(
     [findings(loopTable), summary(loopTable)],
-    [[], ['SUMMARY: LOOP-TABLE GREEN -- 84 states reachable from one test\'s red, with no other test set aside or with one, no cycle, no dead end, no second set-aside, every edge used; test-list growth is outside the model', 0]],
+    [[], ['SUMMARY: LOOP-TABLE GREEN -- 81 states reachable from one test\'s red, with no other test set aside or with one, no cycle, no dead end, no second set-aside, every edge used; test-list growth is outside the model', 0]],
   );
 });
 

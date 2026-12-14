@@ -91,6 +91,8 @@ export interface Exploration {
   readonly deadEnds: readonly string[];
   // The key of each state a set-aside enters while another set-aside is already in place.
   readonly twoSetAsides: readonly string[];
+  // The key of each state a set-aside enters on a test already set aside once.
+  readonly setAsideTwice: readonly string[];
   readonly unusedEdges: readonly Edge[];
 }
 
@@ -101,6 +103,7 @@ export function explore(table: LoopTable): Exploration {
   const cycles = new Set<string>();
   const deadEnds = new Set<string>();
   const twoSetAsides = new Set<string>();
+  const setAsideTwice = new Set<string>();
   const usedEdges = new Set<Edge>();
   const search = (from: State): void => {
     const colour = new Map<string, 'grey' | 'black'>();
@@ -111,8 +114,16 @@ export function explore(table: LoopTable): Exploration {
 
       edges.forEach((edge) => {
         usedEdges.add(edge);
-        if (edge.setAside === 'take' && state.aside > 0) {
-          twoSetAsides.add(key(follow(edge, state)));
+        if (edge.setAside === 'take') {
+          const entered = key(follow(edge, state));
+
+          if (state.aside > 0) {
+            twoSetAsides.add(entered);
+          }
+
+          if (state.skip > 0) {
+            setAsideTwice.add(entered);
+          }
         }
       });
       colour.set(key(state), 'grey');
@@ -144,17 +155,19 @@ export function explore(table: LoopTable): Exploration {
     cycles: [...cycles],
     deadEnds: [...deadEnds],
     twoSetAsides: [...twoSetAsides],
+    setAsideTwice: [...setAsideTwice],
     unusedEdges: table.edges.filter((edge) => !usedEdges.has(edge)),
   };
 }
 
 export function findings(table: LoopTable): string[] {
-  const { cycles, deadEnds, twoSetAsides, unusedEdges } = explore(table);
+  const { cycles, deadEnds, twoSetAsides, setAsideTwice, unusedEdges } = explore(table);
 
   return [
     ...cycles.map((path) => `cycle: ${path}`),
     ...deadEnds.map((state) => `dead end: ${state} has no edge out`),
     ...twoSetAsides.map((state) => `two set-asides in place: ${state}`),
+    ...setAsideTwice.map((state) => `a test set aside twice: ${state}`),
     ...unusedEdges.map((edge) => `unused edge: ${edge.from} -> ${edge.to}`),
   ];
 }
