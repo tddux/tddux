@@ -1,0 +1,70 @@
+// Parity check: every file of the green-step skill folder as released in tddux@0.1.1 against the renamed folder in the
+// working tree, after the normalization held in parityRules (the slug, which also covers the command and the paths, and
+// the 0.1.1 SKILL.md description lines as a free region). Any other difference, a file missing now or a file not in the
+// release fails by file and line. Repository-only; nothing here ships with the plugin.
+//
+//   node tools/evals/parity-0-1-1.ts   prints one line per difference and exits 1, or the OK line and exits 0; a release
+//                                       that does not resolve or a missing renamed folder prints the usage line and exits 2
+import { readFileSync } from 'node:fs';
+import { evalRepo, treeFiles } from './cases.ts';
+import { isMain } from './is-main.ts';
+import { git, gitIn } from './stage.ts';
+
+export interface ParityRules {
+  readonly release: string;
+  readonly oldFolder: string;
+  readonly newFolder: string;
+  readonly token: { readonly from: string; readonly to: string };
+  readonly free: { readonly file: string; readonly first: number; readonly last: number };
+}
+
+export const parityRules: ParityRules = {
+  release: 'tddux@0.1.1',
+  oldFolder: 'plugins/tddux/skills/tddux-tpp',
+  newFolder: 'plugins/tddux/skills/tddux-green',
+  token: { from: 'tddux-tpp', to: 'tddux-green' },
+  free: { file: 'SKILL.md', first: 3, last: 16 },
+};
+
+export function compareTrees(oldFiles: ReadonlyMap<string, string>, newFiles: ReadonlyMap<string, string>, rules: ParityRules): string[] {
+  return [...newFiles].flatMap(([file, text]) => {
+    const oldLines = (oldFiles.get(file) ?? '').replaceAll(rules.token.from, rules.token.to).split('\n');
+
+    return text.split('\n').flatMap((line, index) => (line === oldLines[index] ? [] : [`${file}:${String(index + 1)}: 0.1.1 "${oldLines[index]}", now "${line}"`]));
+  });
+}
+
+// The old folder's files at the release, by folder-relative path; the bytes stay untrimmed.
+function releaseFiles(repo: string, rules: ParityRules): Map<string, string> {
+  const paths = git(repo, ['ls-tree', '-r', '--name-only', rules.release, '--', rules.oldFolder]).split('\n');
+
+  return new Map(paths.map((path) => [path.slice(rules.oldFolder.length + 1), gitIn(repo, ['show', `${rules.release}:${path}`]).stdout]));
+}
+
+function workingFiles(repo: string, rules: ParityRules): Map<string, string> {
+  return new Map(treeFiles(repo, rules.newFolder).map((path) => [path.slice(rules.newFolder.length + 1), readFileSync(`${repo}/${path}`, 'utf8')]));
+}
+
+if (isMain(import.meta.main, import.meta.filename)) {
+  const repo = evalRepo(process.env);
+  const newFiles = workingFiles(repo, parityRules);
+
+  if (gitIn(repo, ['rev-parse', '--verify', '--quiet', `${parityRules.release}^{commit}`]).status !== 0 || newFiles.size === 0) {
+    console.error(`usage: node tools/evals/parity-0-1-1.ts\n  needs ${parityRules.release} and ${parityRules.newFolder} in ${repo}`);
+    process.exitCode = 2;
+  } else {
+    const oldFiles = releaseFiles(repo, parityRules);
+    const problems = compareTrees(oldFiles, newFiles, parityRules);
+
+    if (problems.length > 0) {
+      problems.forEach((problem) => {
+        console.log(problem);
+      });
+      process.exitCode = 1;
+    } else {
+      console.log(
+        `parity-0-1-1: OK - ${String(oldFiles.size)} files match ${parityRules.release} (slug mapped, ${parityRules.free.file} lines ${String(parityRules.free.first)}-${String(parityRules.free.last)} free)`,
+      );
+    }
+  }
+}
