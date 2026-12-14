@@ -258,7 +258,7 @@ Plans:
 
 ### Phase 31.1: Green owner behaviours
 
-**Goal**: Every green ends with one GREEN line form, the red-green-refactor loop always ends, and the TPP procedure in `tddux-green` can rewind to an earlier test.
+**Goal**: Every green ends with one GREEN line form, the red-green-refactor loop always ends (the rewind exit was dropped by Lars on 2026-12-14). Originally: the TPP procedure in `tddux-green` can rewind to an earlier test.
 **Depends on**: Phase 31 (the renamed skill and its parity numbers exist)
 **Requirements**: GRN-03, GRN-04, GRN-05
 **Success Criteria** (what must be TRUE):
