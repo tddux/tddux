@@ -7,11 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-Renames the green-step skill. This is a breaking change: the `/tddux:tddux-tpp` command is removed, and
-`/tddux:tddux-green` replaces it. The skill does the same green step by the same procedure. Its name, its
-command, the routing text that names it and its description change, and the new description changes when it
-loads (see Changed). Saved prompts, instructions or settings that name `tddux-tpp` need `tddux-green` instead. No
-alias command is kept.
+Renames the green-step skill and changes its GREEN line. This is a breaking change: the `/tddux:tddux-tpp`
+command is removed, and `/tddux:tddux-green` replaces it. The skill does the same green step and ends it with the
+GREEN line in a new form (see Changed). Its name, its command, the routing text that names it and its description
+change, and the new description changes when it loads. Saved prompts, instructions or settings that name
+`tddux-tpp` need `tddux-green` instead, and anything that reads the GREEN line needs its new form. No alias command
+is kept.
 
 ### Changed
 
