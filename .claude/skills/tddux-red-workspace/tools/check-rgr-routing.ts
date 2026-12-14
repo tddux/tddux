@@ -2,7 +2,7 @@
 // with the plugin. Every assertion is derived from a parsed (condition -> destination) table rather than from token
 // presence: every corpus case lands on a named owner (exhaustive), no case is self-claimed by two step-1 procedures
 // (at-most-one), and no routing text keys on test state (single-axis), plus the floors, citation, intro, contradiction,
-// tie-break, description, skill-list, forward-handoff, step-binding, whole-skill, step-1 heading-region,
+// tie-break, description, skill-list, forward-handoff, hand-back, step-binding, whole-skill, step-1 heading-region,
 // refactoring-ask, doing-step and ask-class drift rules under routing-gate/.
 //
 // A GREEN result proves the authored classifier is exhaustive, disjoint and single-axis over the corpus; it does not
@@ -22,7 +22,7 @@ import { askClassDrift } from "./routing-gate/drift.ts";
 import { bindingFloorRows, stepBindings } from "./routing-gate/bindings.ts";
 import { atMostOne, exhaustive, nonStep1Routers } from "./routing-gate/exhaustive.ts";
 import { corpusFloor, scanFloor } from "./routing-gate/floors.ts";
-import { forwardHandoffs } from "./routing-gate/handoffs.ts";
+import { forwardHandoffs, handBacks } from "./routing-gate/handoffs.ts";
 import { introSingleAxis, introTwoHop } from "./routing-gate/intro.ts";
 import { modeGates } from "./routing-gate/mode-gates.ts";
 import { branchSingleAxis, step1LeadInAxis, step1PreambleRoutesNowhere, wholeSection, wholeSkill } from "./routing-gate/single-axis.ts";
@@ -53,6 +53,7 @@ export function runGate(context: GateContext): ReportLine[] {
     ...descriptionSingleAxis(context),
     ...skillList(context),
     ...forwardHandoffs(context),
+    ...handBacks(context),
     ...stepBindings(context),
     ...bindingFloorRows(context),
     ...wholeSkill(context),
