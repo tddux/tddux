@@ -25,12 +25,17 @@ interface Listed {
   readonly claim: string;
 }
 
-type Expected = (Listed & { readonly removed: number; readonly added: number }) | (Listed & { readonly op: 'copy-skill' | 'rename-skill'; readonly to: string });
+interface Counts {
+  readonly removed: number;
+  readonly added: number;
+}
+
+type Expected = (Listed & Counts & { readonly also?: Counts }) | (Listed & { readonly op: 'copy-skill' | 'rename-skill'; readonly to: string });
 
 // Each entry as the suite prints it and as it edits its file, written out here rather than read from the tables, so a
 // change to any field of either table fails a leg below. `label` is a caught entry's expected FAIL label or a ceiling
-// entry's reason; `removed` and `added` count the characters a text entry's edit takes out of its file and puts in, and
-// `op` and `to` are a folder entry's operation and target.
+// entry's reason; `removed` and `added` count the characters a text entry's edit takes out of its file and puts in,
+// `also` counts the same for its second edit, and `op` and `to` are a folder entry's operation and target.
 const expected: readonly Expected[] = [
   {
     id: 'E1',
@@ -302,6 +307,17 @@ const expected: readonly Expected[] = [
     added: 105,
     what: "add a hand-back outside tddux-tpp's allowed edges to one of its reference files",
     claim: "[cls-01] hand-back -- a skill's reference files are held to its allowed hand-back edges",
+  },
+  {
+    id: 'EDG4',
+    tracker: 'closed',
+    verdict: 'caught',
+    label: 'hand-back -- tddux-tpp',
+    removed: 54,
+    added: 51,
+    also: { removed: 64, added: 113 },
+    what: "move tddux-tpp's hand-back sentence out of its SKILL.md into one of its reference files",
+    claim: "[cls-01] hand-back -- a skill's SKILL.md keeps the hand-backs it carries today",
   },
   {
     id: 'F1',
@@ -686,7 +702,7 @@ const expected: readonly Expected[] = [
 
 const header = [
   'rgr-routing EVASION suite -- each recorded evasion applied against the real gate',
-  '  entries: 64 (54 caught, 0 OPEN work, 10 unclosable ceilings)',
+  '  entries: 65 (55 caught, 0 OPEN work, 10 unclosable ceilings)',
   '',
   '  baseline gate: exit 0 (verified before any mutation)\n',
 ];
@@ -719,12 +735,18 @@ test('each entry takes out of its tracked file, and puts in, the characters it w
         return [entry.id, entry.op, entry.to, existsSync(join(source, 'SKILL.md')), existsSync(join(dirname(source), entry.to))];
       }
 
-      const original = readFileSync(source, 'utf8');
-      const removed = original.length - original.replace(entry.find, '').length;
+      const counts = ({ file, find, repl }: { readonly file: string; readonly find: string | RegExp; readonly repl: string }): number[] => {
+        const original = readFileSync(join(repoRoot, ...file.split('/')), 'utf8');
+        const removed = original.length - original.replace(find, '').length;
 
-      return [entry.id, removed, original.replace(entry.find, entry.repl).length - original.length + removed];
+        return [removed, original.replace(find, repl).length - original.length + removed];
+      };
+
+      return [entry.id, ...counts(entry), ...(entry.also === undefined ? [] : counts(entry.also))];
     }),
-    expected.map((entry) => ('op' in entry ? [entry.id, entry.op, entry.to, true, false] : [entry.id, entry.removed, entry.added])),
+    expected.map((entry) =>
+      'op' in entry ? [entry.id, entry.op, entry.to, true, false] : [entry.id, entry.removed, entry.added, ...(entry.also === undefined ? [] : [entry.also.removed, entry.also.added])],
+    ),
   );
 });
 
@@ -741,7 +763,7 @@ test('--list prints each entry with its id, open record, verdict and what, and r
       [
         'rgr-routing evasion suite -- recorded reproductions\n',
         ...expected.map((entry) => `  ${entry.id.padEnd(5)} ${entry.tracker.padEnd(9)} ${entry.verdict.padEnd(10)}  ${entry.what}`),
-        '\n64 entries -- 54 caught, 0 open, 10 ceiling.\n',
+        '\n65 entries -- 55 caught, 0 open, 10 ceiling.\n',
       ].join('\n'),
       1,
       refusedLine,
@@ -785,7 +807,7 @@ test('a gate that never fails turns each caught entry into an EVADED report nami
   assert.deepEqual(
     [outcome, lines, errors],
     [
-      { exitCode: 1, failures: 54, tally: '0 CAUGHT, 0 OPEN, 10 unclosable CEILING' },
+      { exitCode: 1, failures: 55, tally: '0 CAUGHT, 0 OPEN, 10 unclosable CEILING' },
       [
         ...header,
         ...expected.flatMap((entry) =>
@@ -800,7 +822,7 @@ test('a gate that never fails turns each caught entry into an EVADED report nami
         '',
         '  final gate after all restores: exit 0',
         '',
-        'SUMMARY: EVASIONS RED -- 54 problem(s); 0 CAUGHT, 0 OPEN, 10 unclosable CEILING',
+        'SUMMARY: EVASIONS RED -- 55 problem(s); 0 CAUGHT, 0 OPEN, 10 unclosable CEILING',
       ],
       [],
     ],
@@ -825,7 +847,7 @@ test('the real suite prints each entry verdict line against the real gate, ends 
         '',
         '  final gate after all restores: exit 0',
         '',
-        'SUMMARY: EVASIONS GREEN -- 54 CAUGHT, 0 OPEN, 10 unclosable CEILING, 0 unexplained\n',
+        'SUMMARY: EVASIONS GREEN -- 55 CAUGHT, 0 OPEN, 10 unclosable CEILING, 0 unexplained\n',
       ].join('\n'),
       '',
       [],

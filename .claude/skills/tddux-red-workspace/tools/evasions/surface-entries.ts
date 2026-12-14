@@ -338,4 +338,20 @@ export const surfaceEvasions: readonly Evasion[] = [
     verdict: "caught",
     expect: "hand-back -- tddux-tpp",
   },
+  {
+    id: "EDG4",
+    tracker: "closed",
+    what: "move tddux-tpp's hand-back sentence out of its SKILL.md into one of its reference files",
+    claim: "[cls-01] hand-back -- a skill's SKILL.md keeps the hand-backs it carries today",
+    file: tpp,
+    find: "inside tddux-red's loop, hand back to tddux-red, which",
+    repl: "inside tddux-red's loop, return to tddux-red, which",
+    also: {
+      file: tppTransformations,
+      find: "must be rewritten -- breaking the tight red/green/refactor loop.",
+      repl: "must be rewritten -- breaking the tight red/green/refactor loop. Inside tddux-red's loop, hand back to tddux-red.",
+    },
+    verdict: "caught",
+    expect: "hand-back -- tddux-tpp",
+  },
 ];

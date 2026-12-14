@@ -57,6 +57,29 @@ shapeCases.forEach(([name, entry, problem]) => {
   });
 });
 
+test('a text entry may carry a second text edit in `also`, which is kept with it', () => {
+  const also = { file: 'b.md', find: /old/, repl: 'new' };
+
+  assert.deepEqual(parseEvasions([{ ...base, also, verdict: 'caught', expect: 'label' }]), {
+    checked: [{ ...base, also, verdict: 'caught', expect: 'label' }],
+    problems: [],
+  });
+});
+
+test('an `also` that is not a text edit with a string file, a string or RegExp find and a string repl is refused', () => {
+  assert.deepEqual(
+    parseEvasions(
+      [null, 'b.md', { find: 'old', repl: 'new' }, { file: 'b.md', find: 3, repl: 'new' }, { file: 'b.md', find: 'old' }].map((also) => ({
+        ...base,
+        also,
+        verdict: 'caught',
+        expect: 'label',
+      })),
+    ).problems,
+    Array(5).fill('X1 -- `also` is not a text edit with a string `file`, a string or RegExp `find` and a string `repl`'),
+  );
+});
+
 const folder = { id: 'D1', tracker: 'closed', what: 'probe what', claim: 'probe claim', file: 'plugins/tddux/skills/tddux-coach', op: 'copy-skill', to: 'tddux-blue' };
 
 test('a folder entry copies or renames one skill folder', () => {

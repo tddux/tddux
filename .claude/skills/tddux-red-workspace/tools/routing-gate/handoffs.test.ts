@@ -107,7 +107,7 @@ test('a skill that loses the handoff it carries today fails below its floor', ()
     }),
   ).map(formatLine);
 
-  assert.deepEqual(lines.slice(1, 2), ['  [FAIL] [cls-01] forward handoff -- tddux-red -- 0 forward handoff(s) found; floor 1']);
+  assert.deepEqual(lines.slice(1, 2), ['  [FAIL] [cls-01] forward handoff -- tddux-red -- 0 forward handoff(s) found in SKILL.md; floor 1']);
 });
 
 test('a handoff naming any skill but the next one fails with the label, even beside a correct one', () => {
@@ -180,6 +180,25 @@ test("a hand-back in one of the skill's reference files is read with its SKILL.m
   );
 });
 
+test("a handoff that sits only in a reference file does not count toward the skill's floor", () => {
+  const moved = {
+    [skillFile('tddux-red')]: '6. Pass the test on.',
+    [skillFile('tddux-tpp')]: 'Inside the loop, return the hard test.',
+  };
+  const more = {
+    'plugins/tddux/skills/tddux-red/references/three-laws-and-test-selection.md': 'Hand off forward to tddux-tpp.',
+    'plugins/tddux/skills/tddux-tpp/references/transformations.md': 'Inside the loop, hand back to tddux-red.',
+  };
+
+  assert.deepEqual(
+    [forwardHandoffs(fixture({ ...shippedHandBack, ...moved }, more)).map(formatLine)[1], handBacks(fixture({ ...shippedHandBack, ...moved }, more)).map(formatLine)[2]],
+    [
+      '  [FAIL] [cls-01] forward handoff -- tddux-red -- 0 forward handoff(s) found in SKILL.md; floor 1',
+      '  [FAIL] [cls-01] hand-back -- tddux-tpp -- 0 hand-back(s) found in SKILL.md; floor 1',
+    ],
+  );
+});
+
 test('a skill whose SKILL.md cannot be read fails its rows instead of passing at floor 0', () => {
   const { [skillFile('tddux-refactor')]: _gone, ...rest } = shippedHandBack;
 
@@ -205,7 +224,7 @@ test('a skill whose hand-back floor is 0 passes with no hand-back', () => {
 test('a skill that loses the hand-back it carries today fails below its floor', () => {
   assert.equal(
     handBacks(fixture({ ...shippedHandBack, [skillFile('tddux-tpp')]: 'Inside the loop, return the hard test to tddux-red.' })).map(formatLine)[2],
-    '  [FAIL] [cls-01] hand-back -- tddux-tpp -- 0 hand-back(s) found; floor 1',
+    '  [FAIL] [cls-01] hand-back -- tddux-tpp -- 0 hand-back(s) found in SKILL.md; floor 1',
   );
 });
 

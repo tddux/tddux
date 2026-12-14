@@ -1,7 +1,8 @@
 // The evasion entry shape and the checks that run before any gate does. The rules the comments number are the nine
 // hard rules in check-rgr-routing.evasions.ts. Repository-only; nothing here ships with the plugin.
 //
-// A text entry carries `find` and `repl`; `find` may be a string (literal, safest) or a RegExp. A folder entry carries
+// A text entry carries `find` and `repl`; `find` may be a string (literal, safest) or a RegExp. It may also carry
+// `also`, a second text edit with its own `file`, applied in the same gate run. A folder entry carries
 // `op` and `to` instead and copies or renames one skill folder. `verdict` is what the gate must produce on the
 // entry: "caught", "open" or "ceiling" (rules 6-8). A caught entry carries `expect`, the substring
 // that must appear in a FAIL line. An open or ceiling entry carries `ceiling`, the reason the gate
@@ -17,9 +18,15 @@ interface Target {
 }
 
 // A text edit: `find` replaced by `repl` in the file `file` names.
-export interface Mutation extends Target {
+export interface TextEdit {
+  readonly file: string;
   readonly find: string | RegExp;
   readonly repl: string;
+}
+
+// A text edit, and optionally a second one, `also`, applied with it, so an entry can move text between two files.
+export interface Mutation extends Target, TextEdit {
+  readonly also?: TextEdit;
 }
 
 // A folder edit: the skill folder `file` names is copied or renamed to its sibling `to`.
@@ -80,7 +87,11 @@ function textFields({ id, what, file, tracker, claim }: Readonly<Record<string, 
 const skillFolder = /^plugins\/tddux\/skills\/[a-z][a-z0-9-]*$/;
 const folderName = /^[a-z][a-z0-9-]*$/;
 
-type EditFields = Omit<Mutation, keyof Target> | Omit<FolderMutation, keyof Target>;
+function isTextEdit(value: unknown): value is TextEdit {
+  return isRecord(value) && typeof value["file"] === "string" && (typeof value["find"] === "string" || value["find"] instanceof RegExp) && typeof value["repl"] === "string";
+}
+
+type EditFields =Omit<Mutation, keyof Target> | Omit<FolderMutation, keyof Target>;
 
 // The edit an entry makes, or the problem that rejects it.
 function editOf(fields: Readonly<Record<string, unknown>>, { id: name, file }: Target): EditFields | string {
@@ -108,6 +119,16 @@ function editOf(fields: Readonly<Record<string, unknown>>, { id: name, file }: T
 
   if (typeof find !== "string" && !(find instanceof RegExp)) {
     return `${name} -- \`find\` is neither a string nor a RegExp`;
+  }
+
+  if ("also" in fields) {
+    const { also } = fields;
+
+    if (!isTextEdit(also)) {
+      return `${name} -- \`also\` is not a text edit with a string \`file\`, a string or RegExp \`find\` and a string \`repl\``;
+    }
+
+    return { find, repl, also };
   }
 
   return { find, repl };

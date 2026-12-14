@@ -4,7 +4,8 @@
 //
 // The rule reads two phrase shapes, each checked against the edges of its own kind: forward, "hand off forward to
 // <slug>" or "hands forward to <slug>"; hand-back, "hand back to <slug>" or "hands it back to <slug>". A handoff
-// worded any other way is not read. It reads every Markdown file in the skill's folder, references included.
+// worded any other way is not read. Every handoff found in the skill's folder, references included, must follow an
+// allowed edge; the floors count the skill's SKILL.md only, so moving a required handoff into a reference fails.
 import { flatten } from "../lib/routing/regions.ts";
 import { skillNames } from "../lib/routing/surfaces.ts";
 import { type ReportLine, row, text } from "../lib/report.ts";
@@ -31,7 +32,7 @@ export const allowedEdges: readonly Edge[] = [
 const targetsOf = (skill: SkillName, kind: EdgeKind): SkillName[] =>
   allowedEdges.filter((edge) => edge.from === skill && edge.kind === kind).map((edge) => edge.to);
 
-// The handoffs of each kind each skill folder carried when measured on the shipped tree. More is fine; fewer fails, so
+// The handoffs of each kind each SKILL.md carried when measured on the shipped tree. More is fine; fewer fails, so
 // deleting or rewording a handoff a skill has today turns the row red.
 const floors: Readonly<Record<EdgeKind, Readonly<Record<SkillName, number>>>> = {
   forward: { "tddux-red": 1, "tddux-tpp": 0, "tddux-refactor": 0 },
@@ -69,11 +70,11 @@ const skillText = (context: GateContext, skill: SkillName): string =>
     .map(([, body]) => body)
     .join("\n\n");
 
-function detail(kind: EdgeKind, found: readonly string[], allowed: readonly string[], floor: number): string {
+function detail(kind: EdgeKind, found: readonly string[], allowed: readonly string[], floor: number, counted: number): string {
   const { verb, noun } = wording[kind];
 
-  if (found.length < floor) {
-    return `${String(found.length)} ${noun}(s) found; floor ${String(floor)}`;
+  if (counted < floor) {
+    return `${String(counted)} ${noun}(s) found in SKILL.md; floor ${String(floor)}`;
   }
 
   if (found.length === 0) {
@@ -97,16 +98,19 @@ function handoffRows(kind: EdgeKind, context: GateContext): ReportLine[] {
     text(`${label} -- ${rule}`),
     ...skillNames.map((skill) => {
       // An unread SKILL.md would otherwise pass at floor 0 whatever the skill says.
-      if (!context.markdown.get(skillFile(skill))) {
+      const skillMd = context.markdown.get(skillFile(skill));
+
+      if (!skillMd) {
         return row(false, `${label} -- ${skill}`, `${skillFile(skill)} cannot be read`);
       }
 
       const allowed: readonly string[] = targetsOf(skill, kind);
       const floor = floors[kind][skill];
       const found = slugsIn(phrases[kind], skillText(context, skill));
-      const pass = found.every((slug) => allowed.includes(slug)) && found.length >= floor;
+      const counted = slugsIn(phrases[kind], skillMd).length;
+      const pass = found.every((slug) => allowed.includes(slug)) && counted >= floor;
 
-      return row(pass, `${label} -- ${skill}`, detail(kind, found, allowed, floor));
+      return row(pass, `${label} -- ${skill}`, detail(kind, found, allowed, floor, counted));
     }),
     text(""),
   ];

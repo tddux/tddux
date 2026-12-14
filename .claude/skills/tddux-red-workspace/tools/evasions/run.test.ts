@@ -145,6 +145,38 @@ test('rule 2: the gate sees the mutated file, and the file is restored byte for 
   assert.deepEqual([seen, readFileSync(join(root, 'x1.md'), 'utf8')], [['x1.md old text\n', 'x1.md new text\n', 'x1.md old text\n'], 'x1.md old text\n']);
 });
 
+test('rule 2: an entry with an `also` edit has both files mutated while the gate runs, and both restored after', (t) => {
+  const root = copyRoot(t);
+  const seen: string[][] = [];
+  const read = () => ['x1.md', 'x2.md'].map((name) => readFileSync(join(root, name), 'utf8'));
+  const gate = fakeGate(() => {
+    seen.push(read());
+
+    return green;
+  });
+
+  drive({ entries: [{ ...caughtX1, also: { file: 'x2.md', find: 'old', repl: 'moved' } }], stayGreen: [], root, runGate: gate.runGate });
+
+  assert.deepEqual(
+    [seen[1], read()],
+    [
+      ['x1.md new text\n', 'x2.md moved text\n'],
+      ['x1.md old text\n', 'x2.md old text\n'],
+    ],
+  );
+});
+
+test('rule 1: an `also` anchor that does not match is a BAD TEST naming its file, and the first edit is undone', (t) => {
+  const root = copyRoot(t);
+  const gate = fakeGate(() => green);
+  const { lines } = drive({ entries: [{ ...caughtX1, also: { file: 'x2.md', find: 'absent', repl: 'moved' } }], stayGreen: [], root, runGate: gate.runGate });
+
+  assert.deepEqual(
+    [lines[4], gate.calls(), readFileSync(join(root, 'x1.md'), 'utf8')],
+    ['  [BAD TEST] X1 (closed) -- anchor did not match x2.md; this entry proves NOTHING until its anchor is repaired', 2, 'x1.md old text\n'],
+  );
+});
+
 test('rule 2: the file is restored when the gate runner throws', (t) => {
   const root = copyRoot(t);
   const gate = fakeGate((call) => {

@@ -10,12 +10,14 @@ test('the surface entries, in order, each well formed and editing a skill, a ski
     [
       surfaceEvasions.map((e) => e.id),
       parseEvasions(surfaceEvasions).problems,
-      surfaceEvasions.filter((e) => ![red, tpp, refactor, beck, tppTransformations].includes(e.file)).map((e) => e.id),
+      surfaceEvasions
+        .filter((e) => ![e.file, ...('also' in e && e.also !== undefined ? [e.also.file] : [])].every((file) => [red, tpp, refactor, beck, tppTransformations].includes(file)))
+        .map((e) => e.id),
     ],
     [
       [
         'E1', 'E2', 'E7', 'E3', 'E4', 'E6', 'M6', 'M17', 'M17b', 'M1', 'M18a', 'M18b', 'M7b', 'M5', 'M14', 'M14b', 'M4', 'M2', 'M19',
-        'COV1', 'COV2', 'COV3', 'COL1', 'COL2', 'EDG1', 'EDG2', 'EDG3',
+        'COV1', 'COV2', 'COV3', 'COL1', 'COL2', 'EDG1', 'EDG2', 'EDG3', 'EDG4',
       ],
       [],
       [],
