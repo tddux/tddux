@@ -87,11 +87,24 @@ export function compareTrees(oldFiles: ReadonlyMap<string, string>, newFiles: Re
   ];
 }
 
-// The old folder's files at the release, by folder-relative path; the bytes stay untrimmed.
-function releaseFiles(repo: string, rules: ParityRules): Map<string, string> {
-  const paths = git(repo, ['ls-tree', '-r', '--name-only', rules.release, '--', rules.oldFolder]).split('\n');
+// A file's bytes at the release, untrimmed, or a throw when git cannot show it.
+function releaseText(repo: string, rules: ParityRules, path: string): string {
+  const result = gitIn(repo, ['show', `${rules.release}:${path}`]);
 
-  return new Map(paths.map((path) => [path.slice(rules.oldFolder.length + 1), gitIn(repo, ['show', `${rules.release}:${path}`]).stdout]));
+  if (result.status !== 0) {
+    throw new Error(`git show ${rules.release}:${path} exited ${String(result.status)}: ${result.stderr.trim()}`);
+  }
+
+  return result.stdout;
+}
+
+// The old folder's files at the release, by folder-relative path; -z keeps each name unquoted.
+function releaseFiles(repo: string, rules: ParityRules): Map<string, string> {
+  const paths = git(repo, ['ls-tree', '-r', '-z', '--name-only', rules.release, '--', rules.oldFolder])
+    .split('\0')
+    .filter((path) => path !== '');
+
+  return new Map(paths.map((path) => [path.slice(rules.oldFolder.length + 1), releaseText(repo, rules, path)]));
 }
 
 function workingFiles(repo: string, rules: ParityRules): Map<string, string> {

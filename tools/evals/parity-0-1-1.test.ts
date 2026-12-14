@@ -229,6 +229,14 @@ test('the CLI prints the OK line and exits 0 on a matching fixture repository', 
   });
 });
 
+test('the CLI reads a release file whose name git would quote', () => {
+  // A non-ASCII name, which git ls-tree C-quotes unless asked for raw bytes.
+  const name = `references/caf${String.fromCharCode(0xe9)}.md`;
+  const repo = fixtureRepo({ [name]: 'Notes.\n' }, { [name]: 'Notes.\n' });
+
+  assert.deepEqual(run(repo), { status: 0, stdout: 'parity-0-1-1: OK - 1 files match tddux@0.1.1 (slug mapped, SKILL.md lines 3-16 free)\n', stderr: '' });
+});
+
 test('the CLI prints each difference and exits 1', () => {
   const repo = fixtureRepo({ 'references/notes.md': 'One.\nTwo.\n' }, { 'references/notes.md': 'One!\nTwo?\n' });
 
