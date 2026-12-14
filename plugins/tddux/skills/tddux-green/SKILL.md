@@ -90,9 +90,10 @@ name, such as Parameterize Function, Change Function Declaration or Extract Func
 tddux-red has the code prepared on a green bar, then hands the test over again. Outside tddux-red's
 loop, stop with one sentence naming the preparation and the test. When the code needs a seam or a
 collaborator, open `${CLAUDE_PLUGIN_ROOT}/references/seam-order.md` with the Read tool in either case
-and take the first level of its order the codebase supports: name a level a preparatory refactoring
-makes with the preparation; a level that needs no production change means the test needs that change
-and no preparation does, so stop, inside the loop as well, naming the level and the test. Never skip,
+and take the first level of its order the codebase supports. Level 1 means no seam is needed. Name a
+level a preparatory refactoring makes with the preparation; a level that changes only the test (4, 5
+or 7, or 2 when the code already receives the dependency) means the test needs that change and no
+preparation does, so stop, inside the loop as well, naming the level and the test. Never skip,
 edit or delete the test to get past it. A test is prepared once at most: when tddux-red hands the test
 over saying it was already prepared once and the code is still not open, stop, naming the refactoring
 still needed and the test. When step 8's done check 5 fails on an edit a preparation would make, undo
@@ -122,7 +123,8 @@ left a test red (the undo paragraph says what to name); when a change turns red 
 the new test contradicts, outside tddux-red's loop (the exception paragraph says what to name); when
 the code is not open to the change outside tddux-red's loop, is still not open after a preparation,
 or needs a seam level that changes only the test (the not-open paragraph says what to name); when a
-done check fails (step 8); or when code that does not compile is already in view. A stopped step ends
+done check fails (step 8), other than check 5 on an edit a preparation would make; or when code that
+does not compile is already in view. A stopped step ends
 with one sentence naming why it stopped and what is needed, and no report line of its own. Inside
 tddux-red's loop that sentence also names the part of the goal still missing and any skip the loop
 added that is still in place.
@@ -132,9 +134,8 @@ End every completed step that changed code with one GREEN line in the form
 references/transformations.md (the list step 4 reads); step 4 opens green-done.md too, and step 8
 runs its done checks before you write the line. Add its deviation clause only when the change is not
 the transformation TPP prefers: a language overlay moved the pick (step 6), or only a low-priority
-transformation passes and step 7(b) takes it (outside tddux-red's loop, on the test's second
-impasse, or when tddux-red says the skip budget is spent). When the change replaces the not-implemented stand-in tddux-red created, or combines two
-transformations, name the lower-priority one the change needs:
+transformation passes and step 7(b) takes it. When the change replaces the not-implemented stand-in
+tddux-red created, or combines two transformations, name the lower-priority one the change needs:
 
 ```text
 GREEN: statement -> statements -- records the order in the audit log before returning it passes; 4 tests green
@@ -258,9 +259,10 @@ skill in this loop owns it; say so plainly and answer directly.
    the classic illustration of this impasse.
 8. Apply the change and run the tests as "Doing the step" says. Read no file between the last run
    and the GREEN line: green-done.md is already open from step 4. Before every GREEN line, run its
-   done checks on the change, in order; when one fails, stop as that reference says. When every
-   check passes, end with the GREEN line in its form, adding the deviation clause only in the two
-   cases steps 6 and 7(b) name.
+   done checks on the change, in order; when one fails, stop as that reference says, except that
+   check 5 failing on an edit a preparation would make takes the not-open route of "Doing the
+   step". When every check passes, end with the GREEN line in its form, adding the deviation
+   clause only in the two cases steps 6 and 7(b) name.
 
 ## TPP is a heuristic, not a law
 

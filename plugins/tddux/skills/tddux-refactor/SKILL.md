@@ -79,16 +79,17 @@ still make the change, and report the run as not run in the line.
 tddux-red also loads this skill inside its loop for a preparation: it names a preparatory refactoring
 that opens the code to the change one test needs, a test it has set aside or will write again. That
 is the preparatory entry. Open the named refactoring's catalog leaf with the Read tool and apply only
-the refactorings tddux-red named, with no other tidying; the smell scan of steps 2 and 3 is skipped,
-since the hand-over names the refactoring, and step 4's net-cost verdict still applies to a
-pattern-directed preparation: when it declines, write `REFACTOR: none -- <why>` and return. A test
-set aside stays skipped through the preparation, as the stop list below allows. When the preparation
-makes a seam or a collaborator, open `${CLAUDE_PLUGIN_ROOT}/references/seam-order.md` with the Read
-tool and make the level tddux-red named, a level the order says a preparatory refactoring makes. The
-after-GREEN check below does not apply, since no GREEN line comes before a preparation. A preparation
-that turns a test red is undone and stops as any refactoring does, and the stop sentence names the
-skip still in place. After the REFACTOR line, return to tddux-red for that test, not for the next
-test, as tddux-red's "Setting a test aside" says.
+the refactorings tddux-red named, with no other tidying; the smell scan of steps 2 and 3 and step 5's
+loop audit are skipped, since the hand-over names the refactoring (the audit waits for the refactor
+step after the test's GREEN line), and step 4's net-cost verdict still applies to a pattern-directed
+preparation: when it declines, write `REFACTOR: none -- <why>` and return. A test set aside stays
+skipped through the preparation, as the stop list below allows. When the preparation makes a seam or
+a collaborator, open `${CLAUDE_PLUGIN_ROOT}/references/seam-order.md` with the Read tool and make the
+level tddux-red named, a level the order says a preparatory refactoring makes. The after-GREEN check
+below does not apply, since no GREEN line comes before a preparation. A preparation that turns a test
+red is undone and stops as any refactoring does, and the stop sentence names the skip still in place
+or the test taken out to write again. After the REFACTOR line, return to tddux-red for that test, not
+for the next test, as tddux-red's "Setting a test aside" says.
 
 Inside tddux-red's loop, check one case before any stop: a test that fails in the first run right after
 tddux-green's GREEN line may be that green change breaking a module tddux-green did not run. That line
@@ -143,8 +144,8 @@ line of the reply; a sweep runs to its fixpoint first ("Whole-package / director
 loop, for a behavior, a test list or a test-first bug fix, is started and kept by the tddux-red skill,
 which holds the goal: inside it, apply the refactoring the code now invites, or none, and write the
 REFACTOR line (`none` when no refactoring earns its keep, as above; an undone refactoring is a stop,
-not `none`) before going back to tddux-red for the next test, in every cycle, in the same reply and
-without asking. Inside the loop your line ends the reply only when tddux-red's goal is met, as tddux-red
+not `none`) before going back to tddux-red for the next test (or for a test it set aside, which comes
+back first), in every cycle, in the same reply and without asking. Inside the loop your line ends the reply only when tddux-red's goal is met, as tddux-red
 defines it, and that last message then lists the loop's report lines as tddux-red's loop paragraph says,
 with your line written once, as the last line of that list. Write the REFACTOR line and any PIN
 lines exactly in the form shown above, as plain text on lines of their own, with no list marker, bold

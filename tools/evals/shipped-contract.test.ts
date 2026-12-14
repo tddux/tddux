@@ -207,6 +207,7 @@ muirTestEach([
   'would a new input of the same kind, in no test, get a wrong answer only because the code matches literal inputs?',
   'no coverage tool is run or installed for it',
   'a rename, an extraction, a move, a reordering or a reformat of code the change does not otherwise touch',
+  "when this check fails on an edit a preparation would make, tddux-green's not-open route takes the case",
 ])('the done checks hold the stop condition "%s"', (phrase) => {
   assert.ok(doneChecks.includes(phrase), `${phrase} is missing from the done checks section`);
 });
@@ -238,7 +239,9 @@ test('seam-order.md takes the first level the codebase supports and says which l
   const missing = [
     'take the first level the code and its test conventions support',
     'the codebase already uses it for this kind of dependency, in production code or its tests',
-    'only levels 3 and 6 change production code, so a preparatory refactoring makes them',
+    'a level the codebase already uses elsewhere',
+    'levels 3 and 6 change production code, and so does level 2 when the code under test does not yet receive the dependency through the injection point',
+    'level 1 needs no seam, and levels 4, 5 and 7, and level 2 when the code already receives the dependency, change only the test',
   ].filter((phrase) => !text.includes(phrase));
 
   assert.deepEqual(missing, []);

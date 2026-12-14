@@ -50,7 +50,8 @@ read the change and the tests as written.
    named transformation writes itself is not such an edit, such as the accumulator function of a tail recursion or
    the function an `expression -> function` change calls, when it is written in the same module and called
    directly, never passed in, injected, imported from a new module or put behind a new object. A collaborator or
-   seam is never exempt.
+   seam is never exempt. When this check fails on an edit a preparation would make, tddux-green's not-open route
+   takes the case after the undo, instead of the stop.
 
 ## The GREEN line
 

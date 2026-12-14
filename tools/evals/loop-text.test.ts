@@ -33,7 +33,8 @@ const loopSentences: ReadonlyArray<[string, RegExp]> = [
   ['tddux-green', /load\s+the\s+tddux-refactor\s+skill[^.]*Skill\s+tool/g],
   ['tddux-green', /Before\s+every\s+GREEN\s+line,\s+run\s+its\s+done\s+checks/g],
   ['tddux-green', /when\s+one\s+fails,\s+stop\s+as\s+that\s+reference\s+says/g],
-  ['tddux-green', /when\s+a\s+done\s+check\s+fails\s+\(step\s+8\);/g],
+  ['tddux-green', /except\s+that\s+check\s+5\s+failing\s+on\s+an\s+edit\s+a\s+preparation\s+would\s+make\s+takes\s+the\s+not-open\s+route/g],
+  ['tddux-green', /when\s+a\s+done\s+check\s+fails\s+\(step\s+8\),\s+other\s+than\s+check\s+5\s+on\s+an\s+edit\s+a\s+preparation\s+would\s+make;/g],
   ['tddux-refactor', /before\s+going\s+back\s+to\s+tddux-red/g],
   ['tddux-refactor', /tddux-red's\s+loop\s+paragraph/g],
   ['tddux-refactor', /tddux-green's\s+GREEN\s+line\s+no\s+longer\s+holds/g],
@@ -99,9 +100,10 @@ const notOpenSentences: ReadonlyArray<[string, RegExp]> = [
   ['tddux-green', /Outside\s+tddux-red's\s+loop,\s+stop\s+with\s+one\s+sentence\s+naming\s+the\s+preparation\s+and\s+the\s+test/g],
   ['tddux-green', /seam-order\.md`\s+with\s+the\s+Read\s+tool\s+in\s+either\s+case/g],
   ['tddux-green', /stop,\s+inside\s+the\s+loop\s+as\s+well,\s+naming\s+the\s+level\s+and\s+the\s+test/g],
+  ['tddux-green', /Level\s+1\s+means\s+no\s+seam\s+is\s+needed/g],
+  ['tddux-green', /a\s+level\s+that\s+changes\s+only\s+the\s+test\s+\(4,\s+5\s+or\s+7,\s+or\s+2\s+when\s+the\s+code\s+already\s+receives\s+the\s+dependency\)/g],
   ['tddux-green', /Never\s+skip,\s+edit\s+or\s+delete\s+the\s+test/g],
   ['tddux-green', /A\s+test\s+is\s+prepared\s+once\s+at\s+most/g],
-  ['tddux-green', /already\s+prepared\s+once/g],
   ['tddux-green', /naming\s+the\s+refactoring\s+still\s+needed\s+and\s+the\s+test/g],
   ['tddux-green', /When\s+step\s+8's\s+done\s+check\s+5\s+fails\s+on\s+an\s+edit\s+a\s+preparation\s+would\s+make,\s+undo\s+the\s+change/g],
   ['tddux-green', /is\s+still\s+not\s+open\s+after\s+a\s+preparation/g],
@@ -178,14 +180,14 @@ test('tddux-green and green-done.md each say a combined change names the lower-p
   );
 });
 
-test('tddux-green and green-done.md each say when step 7(b) takes a low-priority transformation, and neither says "impasse route"', () => {
+test('green-done.md says when step 7(b) takes a low-priority transformation, tddux-green leaves that to its step 7(b), and neither says "impasse route"', () => {
   const reference = readFileSync(new URL(`${pluginRoot}/references/green-done.md`, root), 'utf8');
   const takesIt =
     /step\s+7\(b\)\s+takes\s+it\s+\(outside\s+tddux-red's\s+loop,\s+on\s+the\s+test's\s+second\s+impasse,\s+or\s+when\s+tddux-red\s+says\s+the\s+skip\s+budget\s+is\s+spent\)/g;
 
   assert.deepEqual(
     [skillText('tddux-green'), reference].flatMap((text) => [countMatches(text, takesIt), countMatches(text, /impasse\s+route/g)]),
-    [1, 0, 1, 0],
+    [0, 0, 1, 0],
   );
 });
 
@@ -196,12 +198,32 @@ const setAsideSentences: ReadonlyArray<[string, RegExp]> = [
     'tddux-red',
     /mark\s+the\s+test\s+skipped\s+with\s+the\s+runner's\s+own\s+skip,\s+keep\s+it\s+on\s+the\s+test\s+list,\s+and\s+load\s+the\s+tddux-refactor\s+skill\s+through\s+the\s+Skill\s+tool/g,
   ],
-  ['tddux-red', /Right\s+after\s+its\s+REFACTOR\s+line,\s+remove\s+the\s+skip\s+and\s+run\s+the\s+test\s+alone/g],
+  ['tddux-red', /through\s+the\s+Skill\s+tool\s+\(unless\s+it\s+is\s+already\s+loaded\s+in\s+this\s+reply\),\s+naming\s+the\s+preparatory\s+refactoring/g],
+  ['tddux-red', /for\s+the\s+test\s+set\s+aside,\s+or\s+for\s+a\s+test\s+you\s+will\s+write\s+again/g],
+  ['tddux-red', /A\s+`REFACTOR:\s+none`\s+line\s+declines\s+the\s+preparation:\s+stop\s+at\s+once,\s+naming\s+the\s+declined\s+preparation\s+and\s+the\s+test/g],
+  ['tddux-red', /Right\s+after\s+any\s+other\s+REFACTOR\s+line,\s+remove\s+the\s+skip\s+and\s+run\s+the\s+test\s+alone/g],
   ['tddux-red', /saying\s+that\s+it\s+was\s+already\s+prepared\s+once,\s+and\s+passing\s+on\s+any\s+impasse\s+or\s+expectation\s+hand-back/g],
   ['tddux-red', /write\s+no\s+PIN\s+line/g],
   ['tddux-red', /Never\s+undo\s+through\s+git/g],
   ['tddux-red', /undo\s+the\s+preparation\s+by\s+reversing\s+tddux-refactor's\s+edits\s+by\s+hand/g],
-  ['tddux-red', /saying\s+that\s+the\s+test\s+is\s+red\s+again\s+after\s+the\s+undo/g],
+  ['tddux-red', /naming\s+the\s+refactoring,\s+the\s+test,\s+what\s+that\s+run\s+shows\s+and\s+any\s+skip\s+still\s+in\s+place/g],
+  ['tddux-red', /still\s+passing\s+means\s+the\s+undo\s+may\s+be\s+incomplete\s+or\s+the\s+pass\s+did\s+not\s+come\s+from\s+the\s+preparation/g],
+  ['tddux-red', /the\s+new\s+test\s+first\s+and\s+then\s+the\s+others\s+in\s+the\s+order\s+they\s+were\s+handed\s+over/g],
+  ['tddux-red', /hand\s+the\s+tests\s+that\s+still\s+fail\s+to\s+tddux-green\s+together/g],
+  ['tddux-red', /An\s+impasse\s+hand-back\s+for\s+a\s+test\s+with\s+its\s+skip\s+budget\s+spent\s+sets\s+nothing\s+aside/g],
+  [
+    'tddux-red',
+    /set\s+nothing\s+aside:\s+undo\s+by\s+hand\s+your\s+own\s+writing\s+of\s+this\s+test\s+and\s+any\s+expected\s+values\s+you\s+changed\s+for\s+it\s+after\s+an\s+expectation\s+hand-back,\s+whichever\s+cycle\s+made\s+them,\s+leaving\s+no\s+skip\s+on\s+it/g,
+  ],
+  ['tddux-red', /a\s+not-implemented\s+stand-in\s+you\s+created\s+stays/g],
+  ['tddux-red', /on\s+the\s+green\s+bar\s+the\s+undo\s+leaves/g],
+  ['tddux-red', /a\s+`none`\s+line\s+stops\s+as\s+above/g],
+  ['tddux-red', /naming\s+the\s+edits\s+not\s+reversed,\s+the\s+test,\s+and\s+any\s+skip\s+in\s+place\s+or\s+test\s+taken\s+out/g],
+  ['tddux-red', /write\s+the\s+next\s+test,\s+unless\s+a\s+test\s+set\s+aside\s+comes\s+back\s+first/g],
+  ['tddux-red', /any\s+skip\s+the\s+loop\s+added\s+that\s+is\s+still\s+in\s+place\s+or\s+test\s+it\s+took\s+out\s+to\s+write\s+again/g],
+  ['tddux-red', /"Setting\s+a\s+test\s+aside"\s+says\s+what\s+to\s+undo\s+and\s+what\s+to\s+name/g],
+  ['tddux-red', /when\s+a\s+test\s+passes\s+on\s+its\s+own\s+run\s+right\s+after\s+a\s+preparation,\s+a\s+preparation\s+is\s+declined,\s+or\s+the\s+edits/g],
+  ['tddux-red', /when\s+a\s+seam\s+is\s+needed\s+before\s+the\s+red\s+test\s+can\s+be\s+written/g],
   ['tddux-red', /The\s+undone\s+REFACTOR\s+line\s+is\s+left\s+out\s+of\s+the\s+closing\s+list,\s+and\s+the\s+stop\s+sentence\s+names\s+it/g],
   ['tddux-red', /stop\s+and\s+report\s+instead\s+of\s+reconstructing\s+them/g],
   ['tddux-red', /at\s+its\s+REFACTOR\s+line\s+\(not\s+a\s+preparation's\)/g],
@@ -215,25 +237,43 @@ const setAsideSentences: ReadonlyArray<[string, RegExp]> = [
   ['tddux-red', /a\s+test\s+set\s+aside\s+once,\s+by\s+an\s+impasse\s+or\s+a\s+preparation,\s+is\s+never\s+set\s+aside\s+again/g],
   ['tddux-red', /When\s+tddux-green\s+hands\s+back\s+an\s+impasse\s+or\s+a\s+preparation,\s+"Setting\s+a\s+test\s+aside"\s+below\s+says\s+what\s+to\s+do/g],
   ['tddux-green', /or\s+says\s+the\s+skip\s+budget\s+is\s+spent,\s+take\s+the\s+low-priority\s+transformation/g],
-  ['tddux-red', /set\s+nothing\s+aside:\s+undo\s+your\s+own\s+edits\s+of\s+this\s+cycle\s+by\s+reversing\s+them\s+by\s+hand/g],
   ['tddux-red', /make\s+those\s+edits\s+again\s+and\s+run\s+the\s+test\s+alone\s+as\s+a\s+new\s+test/g],
 ];
+
+test('tddux-red and tddux-green drop the wordings the set-aside fixes replaced', () => {
+  const red = skillText('tddux-red');
+
+  assert.deepEqual(
+    [
+      countMatches(red, /is\s+red\s+again\s+after\s+the\s+undo/g),
+      countMatches(red, /edits\s+of\s+this\s+cycle/g),
+      countMatches(red, /the\s+green\s+bar\s+that\s+leaves/g),
+      countMatches(skillText('tddux-green'), /needs\s+no\s+production\s+change/g),
+    ],
+    [0, 0, 0, 0],
+  );
+});
 
 muirTestEach(setAsideSentences)('%s keeps the set-aside sentence %s exactly once', (name, pattern) => {
   assert.equal(countMatches(skillText(name), pattern), 1);
 });
 
-test('tddux-red, tddux-green and green-done.md use one skip-budget phrase, and only tddux-red says when it is spent', () => {
+// The phrases tddux-red hands over and tddux-green acts on, counted in tddux-red, tddux-green and green-done.md.
+test('tddux-red, tddux-green and green-done.md share the hand-over phrases, and only tddux-red says when the skip budget is spent', () => {
   const texts = [skillText('tddux-red'), skillText('tddux-green'), readFileSync(new URL(`${pluginRoot}/references/green-done.md`, root), 'utf8')];
 
   assert.deepEqual(
     [
-      texts.map((text) => countMatches(text, /skip\s+budget\s+is\s+spent/g)),
-      texts.map((text) => countMatches(text, /already\s+set\s+aside\s+once,\s+or\s+another\s+test\s+is\s+set\s+aside\s+now/g)),
-    ],
+      /skip\s+budget\s+is\s+spent/g,
+      /already\s+set\s+aside\s+once,\s+or\s+another\s+test\s+is\s+set\s+aside\s+now/g,
+      /already\s+prepared\s+once/g,
+      /already\s+hit\s+an\s+impasse\s+once/g,
+    ].map((pattern) => texts.map((text) => countMatches(text, pattern))),
     [
-      [2, 2, 1],
+      [3, 1, 1],
       [1, 0, 0],
+      [1, 1, 0],
+      [1, 1, 0],
     ],
   );
 });
@@ -250,6 +290,10 @@ const preparatoryEntrySentences: ReadonlyArray<[string, RegExp]> = [
   ['tddux-refactor', /A\s+preparatory\s+refactoring\s+that\s+tddux-red\s+names\s+inside\s+its\s+loop\s+is\s+branch\s+\(d\)\s+too/g],
   ['tddux-refactor', /apply\s+only\s+the\s+refactorings\s+tddux-red\s+named,\s+with\s+no\s+other\s+tidying/g],
   ['tddux-refactor', /step\s+4's\s+net-cost\s+verdict\s+still\s+applies\s+to\s+a\s+pattern-directed\s+preparation/g],
+  ['tddux-refactor', /and\s+step\s+5's\s+loop\s+audit\s+are\s+skipped/g],
+  ['tddux-refactor', /the\s+audit\s+waits\s+for\s+the\s+refactor\s+step\s+after\s+the\s+test's\s+GREEN\s+line/g],
+  ['tddux-refactor', /names\s+the\s+skip\s+still\s+in\s+place\s+or\s+the\s+test\s+taken\s+out\s+to\s+write\s+again/g],
+  ['tddux-refactor', /before\s+going\s+back\s+to\s+tddux-red\s+for\s+the\s+next\s+test\s+\(or\s+for\s+a\s+test\s+it\s+set\s+aside,\s+which\s+comes\s+back\s+first\)/g],
   ['tddux-refactor', /A\s+test\s+set\s+aside\s+stays\s+skipped\s+through\s+the\s+preparation,\s+as\s+the\s+stop\s+list\s+below\s+allows/g],
   ['tddux-refactor', /The\s+after-GREEN\s+check\s+below\s+does\s+not\s+apply/g],
   ['tddux-refactor', /After\s+the\s+REFACTOR\s+line,\s+return\s+to\s+tddux-red\s+for\s+that\s+test,\s+not\s+for\s+the\s+next\s+test/g],
