@@ -6,7 +6,7 @@
 - [SHIPPED] **lz-tdd@0.0.2 lz-refactor Skill (Fowler + Kerievsky)** -- Phases 6-14 (shipped 2026-07-17)
 - [SHIPPED] **tddux@0.1.0 tddux-red Skill (RED phase)** -- Phases 15-23.2.1 (shipped 2026-12-09)
 - [SHIPPED] **tddux@0.1.1 Debt paydown** -- Phases 24-28.1 (shipped 2026-12-13)
-- [IN PROGRESS] **v0.1.2 tddux-green skill** -- Phases 29-37 (started 2026-12-13)
+- [IN PROGRESS] **v0.2.0 tddux-green skill** -- Phases 29-37 (started 2026-12-13 as v0.1.2; relabelled 2026-12-14)
 
 ## Phases
 
@@ -106,22 +106,25 @@ status note).
 
 </details>
 
-### [IN PROGRESS] v0.1.2 tddux-green skill (Phases 29-37)
+### [IN PROGRESS] v0.2.0 tddux-green skill (Phases 29-37)
 
 **Milestone Goal:** The green step covers the kinds of green the Transformation Priority Premise has no
 transformation for, and the step skills route between each other so each green request lands with the skill that can
 do it (backlog 999.5, promoted). Requirements are in `.planning/REQUIREMENTS.md`; the research is
 `.planning/research/SUMMARY.md`, where the `ORACLE-*.md` answers outrank the other research files (Lars 2026-12-13).
 
-**Release:** 0.1.2, or 0.2.0 if the split decision (SPLIT-02) removes or renames a user-facing command; Lars accepted
-either (PROJECT.md Key Decisions, 2026-12-13). The milestone label is `v0.1.2` either way.
+**Release:** 0.2.0. Lars ruled the full fold (29-DECISION.md, 2026-12-13): `tddux-tpp` folds into `tddux-green`;
+in Claude's reading of the ruling (recorded there), `/tddux:tddux-tpp` goes away, a breaking change. The milestone, its tag and its GitHub Release are `v0.2.0` (Lars
+2026-12-14, "1-4: OK"); the branch keeps the name `gsd/v0.1.2`.
 
 **Order:** the split decision first (Phase 29), because it changes every later file list; the routing gate before any
-routing text changes (Phase 30); the green owner's routing (Phase 31), then the anti-gaming done checks (Phase 32),
-both before any green kind is written; the preparatory route before the kinds, because condition edits and seams go
-through it (Phase 33); the kinds (Phase 34); the wider done checks (Phase 35); then the green evals (Phase 36) and TPP
-parity with the release docs (Phase 37). SUMMARY's routing-skeleton phase and its evals-and-docs phase are each split
-in two here, because each would plan past about ten plans.
+routing text changes (Phase 30); the fold rename with a TPP-parity re-run (Phase 31), so a regression in the moved TPP
+procedure shows before later phases build on it; the green owner's behaviours (Phase 31.1), then the anti-gaming done
+checks (Phase 32), both before any green kind is written; the preparatory route before the kinds, because condition
+edits and seams go through it (Phase 33); the kinds (Phase 34); the wider done checks (Phase 35); then the green evals
+(Phase 36) and the release docs (Phase 37). SUMMARY's routing-skeleton phase and its evals-and-docs phase are each split
+in two here, and Phase 31 in two again after the fold (Lars 2026-12-14, "1-4: OK"), because each would plan past about
+ten plans.
 
 **Every phase** starts with `/gsd-spec-phase <N> --auto`, then `/gsd-discuss-phase <N> --analyze --auto`, and closes
 with verify -> `/gsd-code-review` -> secure -> validate -> extract learnings (AGENTS.md). A high-impact question that is
@@ -131,14 +134,15 @@ metered eval run starts without Lars's yes. A phase may close below mutation sco
 mutation config at 100 in CI and merges to `main` through one PR after a `/lars-review` round.
 
 - [x] **Phase 29: Split decision** - Trigger-split spike on three packaged variants (unmetered preparation first, the metered run on Lars's yes) and the recorded decision
-- [ ] **Phase 30: Routing gate for a fourth step skill** - Gate checks that see a new skill, a new ask class, a shared trigger token and the hand-back edges, before any routing text changes
-- [ ] **Phase 31: Green owner and routing** - The chosen green owner takes branch (b) everywhere, runs TPP for generalizations, writes a GREEN line, and the loop always ends
+- [ ] **Phase 30: Routing gate for the green owner** - Gate checks that see a renamed or removed skill, a new ask class, a shared trigger token and the hand-back edges, before any routing text changes
+- [ ] **Phase 31: Fold rename** - `tddux-tpp` becomes `tddux-green` with its TPP procedure unchanged, takes branch (b) everywhere, and re-runs the TPP suites at their 0.1.1 numbers
+- [ ] **Phase 31.1: Green owner behaviours** - One GREEN line form for every green, a loop that always ends, and TPP's rewind exit
 - [ ] **Phase 32: Core green-done checks** - An always-run done step against false passes, weakened tests and leftover fakes; earlier expectations go back to red; runner output kept whole
 - [ ] **Phase 33: Preparatory route** - Code that is not open to the change gets a preparatory refactoring on a green bar, one set-aside test per cycle, seams introduced only here
 - [ ] **Phase 34: Green kinds and strategy** - Strategy by confidence and one own-words, oracle-reviewed leaf per green kind TPP has no transformation for
 - [ ] **Phase 35: Wider green-done checks** - Neighbouring specs and the project's own type check, lint and formatter before a green counts as done
 - [ ] **Phase 36: Green evals** - Doing, apply and routing suites per green kind on both models, with graders that catch weakened tests, false counts and memorized fakes
-- [ ] **Phase 37: TPP parity and release docs** - `tddux-tpp` keeps its 0.1.1 numbers; the README, CHANGELOG, coach pointers and manifests describe the green owner
+- [ ] **Phase 37: Release docs** - The README, CHANGELOG (with the migration from `/tddux:tddux-tpp`), coach pointers and manifests describe `tddux-green`; the TPP suites re-run on the release candidate
 
 ## Phase Details
 
@@ -182,56 +186,70 @@ Plans:
 **Spend**: Lars's "1-5: OK" (2026-12-13, REQUIREMENTS.md header) approved the unmetered preparation now; the metered spend is decided once the exact run count and cost are shown. A1 is approved subject to the spike confirming it.
 **Also raises**: the Core Value rewording (SUMMARY Q5) for Lars, with the oracle's answers on TPP-like guidance in other sources (`.planning/research/ORACLE-tpp-like-*.md`).
 
-### Phase 30: Routing gate for a fourth step skill
+### Phase 30: Routing gate for the green owner
 
-**Goal**: The routing gate can see a fourth step skill, a new ask class, a shared trigger token and every hand-back edge, so routing text changed in later phases fails the gate when it drifts instead of passing silently.
-**Depends on**: Phase 29 (GATE-03's edge set follows the SPLIT-02 decision; GATE-01 and GATE-02 do not depend on it and may start while Phase 29 waits for the metered run)
+**Goal**: The routing gate can see a renamed or removed step skill, a new ask class, a shared trigger token and every hand-back edge, so routing text changed in later phases fails the gate when it drifts instead of passing silently.
+**Depends on**: Phase 29 (the full fold sets the skill list and GATE-03's edge set)
 **Requirements**: GATE-01, GATE-02, GATE-03, GATE-04
 **Success Criteria** (what must be TRUE):
 
   1. Routing text that names an ask class missing from the registry fails the gate (the IR-13 reverse check), and two skills claiming the same trigger token fail the gate.
-  2. A skill folder under `plugins/tddux/skills/` that is missing from `skillNames`, `doingSkills` or the hygiene scan trees fails a check, so a new skill tree cannot sit outside the ASCII, email-allowlist and no-verbatim scans.
-  3. The gate reads hand-offs as a set of allowed edges -- the forward hand-offs, the impasse, preparation and superseded-expectation hand-backs, and the green-to-TPP consult when the split keeps it -- and reads the hand-back phrase; an edge outside the set fails.
+  2. The skill folders under `plugins/tddux/skills/` and `skillNames`, `doingSkills` and the hygiene scan trees must match both ways: a folder missing from a list fails a check, and so does a list entry with no folder, so a new or renamed skill tree cannot sit outside the ASCII, email-allowlist and no-verbatim scans, and a removed one cannot linger in them.
+  3. The gate reads hand-offs as a set of allowed edges -- the forward hand-offs and the impasse, preparation and superseded-expectation hand-backs among `tddux-red`, `tddux-green` and `tddux-refactor` -- and reads the hand-back phrase; an edge outside the set fails.
   4. Each new gate rule has evasion fixtures that the evasion suite records as caught, and the Workspace mutation CI workflow reports score 100 for the changed gate code.
   5. The gate still passes on the shipped 0.1.1 routing text, and no shipped routing text changes in this phase.
 
 **Plans**: TBD
 
-### Phase 31: Green owner and routing
+### Phase 31: Fold rename
 
-**Goal**: Every green request in the red-green-refactor loop reaches the green owner chosen in Phase 29, which runs TPP's measured procedure for generalizations, ends with a GREEN line and hands on through a loop that always ends.
-**Depends on**: Phase 30 (the gate sees the new routing text) and Phase 29 (SPLIT-02 names the owner)
-**Requirements**: SPLIT-03, GRN-01, GRN-02, GRN-03, GRN-04, GRN-05
+**Goal**: `tddux-tpp` becomes `tddux-green` with its TPP procedure unchanged, every green request reaches it, and the renamed TPP suites keep their 0.1.1 numbers before any later phase changes the skill.
+**Depends on**: Phase 30 (the gate sees the renamed skill and the new routing text) and Phase 29 (Lars ruled the full fold)
+**Requirements**: SPLIT-03, GRN-01, GRN-02, EVAL-03
 **Success Criteria** (what must be TRUE):
 
-  1. Branch (b) of every router copy, the seam, the routing corpus and the hand-off tables name the green owner, `tddux-red`'s loop hands each RED to it, and the routing gate passes on the new text.
-  2. The four step-skill descriptions fit the 1,536-character cap with `tddux-green` named in each sibling exclusion, and the generic "minimal change makes a failing test pass" claim has moved from `tddux-tpp` to the green owner.
-  3. A generalization green goes through TPP's measured procedure (by Skill load under the separate variants), and a check fails if `tddux-tpp`'s body outside its routing lines and its one pointer line to the shared green-done reference and its GRN-05 rewind step differs from 0.1.1.
-  4. A checked state table of red, green, tpp and refactor has no endless path: `tddux-tpp` never hands an ask from `tddux-green` back ("handed over by tddux-green"), and each test gets at most one preparation and one expectation hand-back.
-  5. A non-TPP green ends with `GREEN: <kind or move> -- <test> passes; <n> tests green`, a TPP green keeps its numbered line, and both forms are defined once, in a shared plugin reference.
-  6. `tddux-tpp`'s procedure has a rewind exit: when an earlier test was passed with a low-priority transformation and the code heads to a poor result, it rewinds to that test and passes it again with a higher-priority transformation.
+  1. `plugins/tddux/skills/tddux-tpp/` is gone and `plugins/tddux/skills/tddux-green/` holds the skill; `/tddux:tddux-green` replaces `/tddux:tddux-tpp`; the rename reaches the `names.ts` chain, the eval suite folders and every repository file that names the skill.
+  2. Branch (b) of every router copy, the seam, the routing corpus and the hand-off tables name `tddux-green`, `tddux-red`'s loop hands each RED to it, and the routing gate passes on the new text.
+  3. The three step-skill descriptions fit the 1,536-character cap with `tddux-green` named in each sibling exclusion; `tddux-green`'s description carries the generic make-pass claim and the TPP-named triggers.
+  4. At the end of this phase, a check fails if the TPP procedure and its references in `tddux-green` differ from 0.1.1's `tddux-tpp` except for the skill's name, paths and routing lines; it is a Phase 31 gate, not a standing check, because later phases change the skill on purpose.
+  5. The renamed `doing` and `apply` TPP suites re-run at or above their 0.1.1 numbers on Opus 5.5 and Sonnet 5.5; the metered re-run starts only after Lars's yes on its exact run count and cost.
+  6. The full-fold pair of `routing-green-*` suites from Phase 29 is the green routing suite under its new name; the other six arm suites are deleted, and `evals/results/split-29` keeps the evidence.
 
 **Plans**: TBD
-**Notes**: The 0.1.1 skill-list guard (`tools/evals/identity.test.ts`, which reads the skill folders as the one list) fails until the README, the plugin README and the CHANGELOG name `tddux-green`, so those entries land here; DOC-01 (Phase 37) finishes the descriptions. SPLIT-03 and GRN-02 are written for the separate variants; if SPLIT-02 picks "Full fold (rename)", `/gsd-spec-phase 31` restates them for one skill, the rename sweep (the `names.ts` chain, suite folders) lands here too, and the plan count is checked again against the ten-plan split rule.
+**Notes**: The 0.1.1 skill-list guard (`tools/evals/identity.test.ts`, which reads the skill folders as the one list) fails until the README, the plugin README and the CHANGELOG name `tddux-green`, so those entries land here; DOC-01 (Phase 37) finishes the descriptions. Phase 31 changes names and routing only; new green behaviour waits for Phase 31.1, so a parity miss points at the rename (Lars 2026-12-14, "1-4: OK").
+
+### Phase 31.1: Green owner behaviours
+
+**Goal**: Every green ends with one GREEN line form, the red-green-refactor loop always ends, and the TPP procedure in `tddux-green` can rewind to an earlier test.
+**Depends on**: Phase 31 (the renamed skill and its parity numbers exist)
+**Requirements**: GRN-03, GRN-04, GRN-05
+**Success Criteria** (what must be TRUE):
+
+  1. A checked state table of red, green and refactor has no endless path, and each test gets at most one preparation and one expectation hand-back.
+  2. Every green ends with `GREEN: <move> -- <test> passes; <n> tests green`, where the move is a green kind's name or, for a green that makes the code handle more cases, the transformation's name with no rank number; a deviation from the preferred transformation names the skipped one and the reason in plain words; the form is defined once, in a shared plugin reference.
+  3. `tddux-green`'s TPP procedure has a rewind exit: when an earlier test was passed with a low-priority transformation and the code heads to a poor result, it rewinds to that test and passes it again with a higher-priority transformation.
+  4. The graders of the renamed TPP suites read the new GREEN line form, and their fixtures pass.
+
+**Plans**: TBD
 
 ### Phase 32: Core green-done checks
 
 **Goal**: A green cannot be claimed with a false pass count, a weakened test, a fake left at the goal's end, unasked behaviour or a refactoring mixed in, and an earlier expected value changes only in the red step, against a named request sentence.
-**Depends on**: Phase 31 (the green owner and both GREEN line forms exist)
+**Depends on**: Phase 31.1 (the green owner and its GREEN line form exist)
 **Requirements**: DONE-01, DONE-02, DONE-03
 **Success Criteria** (what must be TRUE):
 
   1. Every green ends with a done step, read from one shared plugin reference, that counts passing tests from the runner's own summary and stops on a test weakened, skipped, commented out or deleted, on a fake left at the goal's end or an input-memorizing table, on behaviour beyond the test, and on a refactoring inside the green.
   2. A green that would change an earlier test's expected value hands back to the red step; the red step updates the value only when it names the request sentence that supersedes the old behaviour, and stops otherwise; the green never edits it.
-  3. In red, green, tpp and refactor alike, test runs keep the runner's summary lines and first failure line whole in the tool result: no `head`, `tail` or other filter cuts them.
+  3. In red, green and refactor alike, test runs keep the runner's summary lines and first failure line whole in the tool result: no `head`, `tail` or other filter cuts them.
 
 **Plans**: TBD
-**Settled 2026-12-13 (Lars, "1-3: OK")**: DONE-01 and DONE-03 reach `tddux-tpp` (for example a TPP-named ask that goes straight to it under A1) through one pointer line to the shared green-done reference, the only addition GRN-02 allows outside its routing lines.
+**Notes**: Lars's 2026-12-13 ruling ("1-3: OK") that DONE-01 and DONE-03 reach `tddux-tpp` through one pointer line no longer applies after the full fold: the done step lives in `tddux-green` itself, which every green ask reaches.
 
 ### Phase 33: Preparatory route
 
 **Goal**: When the code is not open to the change, the green step gets it opened by a preparatory refactoring on a green bar, with the new test set aside and restored, and the loop still ends.
-**Depends on**: Phase 32 (the done checks hold for every green the route produces; the Phase 31 state table takes the preparation flags)
+**Depends on**: Phase 32 (the done checks hold for every green the route produces; the Phase 31.1 state table takes the preparation flags)
 **Requirements**: PREP-01, PREP-02, PREP-03, PREP-04
 **Success Criteria** (what must be TRUE):
 
@@ -255,6 +273,7 @@ Plans:
   2. Each of the eleven kinds -- error paths, condition edits, reuse, mechanism or timing, data or config, whole first green, bounded I/O loop, no green to choose (a `PIN:`), two moves, fix one wrong detail in place, outside ruling versus pinned tests -- has one reference leaf in own words carrying the move name its GREEN line uses, and each leaf has passed oracle review.
   3. A whole first green is exempt from the impasse hand-back, and a fix in place counts as the retry.
   4. No leaf ranks kinds against each other or puts a TPP label on a non-TPP green.
+  5. `tddux-green`'s `SKILL.md`, which now holds both the TPP procedure and the strategy, stays under 500 lines, with the kinds in references; a check fails past the limit.
 
 **Plans**: TBD
 **Research flag**: needs deeper research during planning (SUMMARY Phase 5). GK-6 (mechanism or timing), GK-8 (data or config) and GK-10 (bounded I/O loop) have no oracle coverage, and *TDD by Example* does not cover config or data greens, editing an existing condition, tie-breaks, compile warnings or formatting. SUMMARY's other flag for this phase, that ST-1 cannot be checked against *TDD by Example*, is out of date: its addendum checked ST-1 against the book. The orchestrator runs the oracle review of each leaf (the executor cannot spawn agents).
@@ -287,34 +306,35 @@ Plans:
 
 **Plans**: TBD
 
-### Phase 37: TPP parity and release docs
+### Phase 37: Release docs
 
-**Goal**: The release keeps `tddux-tpp`'s measured numbers, and its README, CHANGELOG, coach pointers and manifests tell users which skill does the green step.
-**Depends on**: Phase 36 (the green owner's suite exists to take TPP's generic make-pass prompts)
-**Requirements**: EVAL-03, DOC-01
+**Goal**: The 0.2.0 release tells users that `tddux-green` does the green step and how to move off `/tddux:tddux-tpp`, and it still holds the TPP numbers measured in Phase 31.
+**Depends on**: Phase 36 (every green behaviour and its evals exist)
+**Requirements**: DOC-01, EVAL-03 (its release re-run)
 **Success Criteria** (what must be TRUE):
 
-  1. `doing-tddux-tpp` and `apply-tddux-tpp` re-run at or above their 0.1.1 numbers, after their generic make-pass prompts move to the green owner's suite or are reworded in TPP vocabulary; the metered re-run starts only after Lars's yes.
-  2. The README, CHANGELOG, `tddux-coach` pointers and manifests describe the green owner, under the version the Phase 29 record set (0.1.2 or 0.2.0).
+  1. The README, CHANGELOG, `tddux-coach` pointers and manifests describe `tddux-green` under version 0.2.0, and the CHANGELOG names the breaking change: `/tddux:tddux-tpp` is gone, use `/tddux:tddux-green`.
+  2. The renamed TPP suites re-run on the release candidate at or above their 0.1.1 numbers (EVAL-03), after Lars's yes on the exact run count and cost.
   3. Lars receives a list of his user-scope files that name `tddux:tddux-tpp` for the green step; none of those files is edited.
 
 **Plans**: TBD
 
 ## Progress
 
-**Execution Order:** Phases execute in numeric order: 29 -> 30 -> 31 -> 32 -> 33 -> 34 -> 35 -> 36 -> 37.
+**Execution Order:** Phases execute in numeric order: 29 -> 30 -> 31 -> 31.1 -> 32 -> 33 -> 34 -> 35 -> 36 -> 37.
 
 | Phase | Milestone | Plans Complete | Status | Completed |
 | ----- | --------- | -------------- | ------ | --------- |
-| 29. Split decision | v0.1.2 | 7/7 | Complete | 2026-12-14 |
-| 30. Routing gate for a fourth step skill | v0.1.2 | 0/0 | Not started | - |
-| 31. Green owner and routing | v0.1.2 | 0/0 | Not started | - |
-| 32. Core green-done checks | v0.1.2 | 0/0 | Not started | - |
-| 33. Preparatory route | v0.1.2 | 0/0 | Not started | - |
-| 34. Green kinds and strategy | v0.1.2 | 0/0 | Not started | - |
-| 35. Wider green-done checks | v0.1.2 | 0/0 | Not started | - |
-| 36. Green evals | v0.1.2 | 0/0 | Not started | - |
-| 37. TPP parity and release docs | v0.1.2 | 0/0 | Not started | - |
+| 29. Split decision | v0.2.0 | 7/7 | Complete | 2026-12-14 |
+| 30. Routing gate for the green owner | v0.2.0 | 0/0 | Not started | - |
+| 31. Fold rename | v0.2.0 | 0/0 | Not started | - |
+| 31.1. Green owner behaviours | v0.2.0 | 0/0 | Not started | - |
+| 32. Core green-done checks | v0.2.0 | 0/0 | Not started | - |
+| 33. Preparatory route | v0.2.0 | 0/0 | Not started | - |
+| 34. Green kinds and strategy | v0.2.0 | 0/0 | Not started | - |
+| 35. Wider green-done checks | v0.2.0 | 0/0 | Not started | - |
+| 36. Green evals | v0.2.0 | 0/0 | Not started | - |
+| 37. Release docs | v0.2.0 | 0/0 | Not started | - |
 
 ## Backlog
 

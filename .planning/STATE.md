@@ -1,39 +1,39 @@
 ---
 gsd_state_version: "1.0"
-milestone: v0.1.2
-milestone_name: tddux-green skill (Phases 29-37)
+milestone: v0.2.0
+milestone_name: tddux-green skill (Phases 29-37, with 31.1)
 current_phase: 29
 current_phase_name: Split decision
 status: phase_complete
-stopped_at: Phase 29 complete (verify, review, secure, validate, learnings) -- roadmap changes for the full fold wait on Lars, then /gsd-spec-phase 30 --auto
+stopped_at: Phase 29 complete; roadmap restated for the full fold -- next is /gsd-spec-phase 30 --auto
 last_updated: "2026-12-14T01:30:00.000Z"
 last_activity: 2026-12-14
 last_activity_desc: "Phase 29 complete: Lars ruled full fold (0.2.0); security 26/26 closed; Nyquist-compliant; learnings extracted"
 state_head: e69e281dac957d8f865f72eb5befac904e546092
 progress:
-  total_phases: 9
+  total_phases: 10
   completed_phases: 1
   total_plans: 7
   completed_plans: 7
-  percent: 11
+  percent: 10
 ---
 
 # Project State
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-12-13 -- started milestone v0.1.2)
+See: .planning/PROJECT.md (updated 2026-12-14 -- milestone relabelled v0.2.0 after the full fold)
 
-**Core value:** the green step makes the one failing test pass with the simplest sufficient production-code change and runs all the tests; the move follows confidence (Beck); `tddux-tpp` picks transformations that make code handle more cases by TPP's rough priority order, a simpler test first when one exists (Martin); no production code recognizing the test's inputs to fake a general rule; non-generalizing greens follow their own references; structure changes, including replacing a fake's constant on a green bar, are refactoring (blended Core Value, Lars 2026-12-13 "1: OK"; see PROJECT.md); explaining TPP lives in `tddux-coach`. tddux@0.1.0 shipped `tddux-red`, `tddux-tpp` and `tddux-refactor` as skills that do their step, plus `tddux-coach`.
-**Current focus:** v0.1.2 tddux-green skill -- Phase 29, Split decision
-**Milestone:** v0.1.2 (tddux-green skill) -- planning (started 2026-12-13)
+**Core value:** the green step makes the one failing test pass with the simplest sufficient production-code change and runs all the tests; the move follows confidence (Beck); `tddux-green` picks transformations that make code handle more cases by TPP's rough priority order, a simpler test first when one exists (Martin); no production code recognizing the test's inputs to fake a general rule; non-generalizing greens follow their own references; structure changes, including replacing a fake's constant on a green bar, are refactoring (blended Core Value, Lars 2026-12-13 "1: OK"; see PROJECT.md); explaining TPP lives in `tddux-coach`; `tddux-tpp` folds into `tddux-green` in v0.2.0 (Lars's full-fold ruling, 2026-12-13). tddux@0.1.0 shipped `tddux-red`, `tddux-tpp` and `tddux-refactor` as skills that do their step, plus `tddux-coach`.
+**Current focus:** v0.2.0 tddux-green skill -- Phase 30, Routing gate for the green owner
+**Milestone:** v0.2.0 (tddux-green skill; started 2026-12-13 as v0.1.2, relabelled 2026-12-14 after the full fold)
 
 ## Current Position
 
-Phase: 29 (Split decision) -- COMPLETE (first of 9 phases in v0.1.2, Phases 29-37); next is Phase 30
+Phase: 29 (Split decision) -- COMPLETE (first of 10 phases in v0.2.0, Phases 29-37 with 31.1); next is Phase 30
 Plan: 7 of 7 (Lars ruled full fold, 0.2.0, at f0c5ec79; verify passed, code review fixed, security 26/26 closed, Nyquist-compliant, learnings at b676734b)
-Status: Phase complete; the roadmap and requirement changes the full fold implies wait on Lars (milestone label, Phase 31 split, requirement restatements)
-Last activity: 2026-12-14 -- Phase 29 post-execution chain finished. Milestone v0.1.2 on branch `gsd/v0.1.2` (tddux@0.1.1 shipped and archived;
+Status: Phase complete; roadmap and requirements restated for the full fold (Lars 2026-12-14, "1-4: OK", "1: OK"); next is /gsd-spec-phase 30 --auto
+Last activity: 2026-12-14 -- Phase 29 post-execution chain finished; roadmap restated for the full fold. Milestone v0.2.0 on branch `gsd/v0.1.2` (tddux@0.1.1 shipped and archived;
 its phases are under `.planning/milestones/tddux@0.1.1-phases/`)
 
 ## Performance Metrics
