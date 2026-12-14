@@ -34,11 +34,11 @@ const targetsOf = (skill: SkillName, kind: EdgeKind): SkillName[] =>
 
 // The handoffs of each kind each SKILL.md carried when measured on the shipped tree. More is fine; fewer fails, so
 // deleting or rewording a handoff a skill has today turns the row red. A floor counts phrase occurrences, not
-// targets: tddux-green's two hand-backs to tddux-red (an impasse, a contradicted expectation) are two sentences, so
-// merging them into one turns its row red. The report detail names each target once.
+// targets: tddux-green's three hand-backs to tddux-red (an impasse, a contradicted expectation, a preparation) are
+// three sentences, so merging two of them into one turns its row red. The report detail names each target once.
 const floors: Readonly<Record<EdgeKind, Readonly<Record<SkillName, number>>>> = {
   forward: { "tddux-red": 1, "tddux-green": 0, "tddux-refactor": 0 },
-  handback: { "tddux-red": 0, "tddux-green": 2, "tddux-refactor": 0 },
+  handback: { "tddux-red": 0, "tddux-green": 3, "tddux-refactor": 0 },
 };
 
 export const handoffFloor = floors.forward;

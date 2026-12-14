@@ -90,6 +90,23 @@ muirTestEach(expectationSentences)('%s keeps the expectation sentence %s exactly
   assert.equal(countMatches(skillText(name), pattern), 1);
 });
 
+// The open check: when a structure-only edit must come first, tddux-green makes no edit and names the preparation.
+const notOpenSentences: ReadonlyArray<[string, RegExp]> = [
+  ['tddux-green', /dropped\s+by\s+done\s+check\s+5\s+alone/g],
+  ['tddux-green', /go\s+to\s+the\s+not-open\s+paragraph\s+of\s+"Doing\s+the\s+step"\s+before\s+any\s+production\s+edit/g],
+  ['tddux-green', /make\s+no\s+production\s+edit\s+and\s+write\s+no\s+GREEN\s+line/g],
+  ['tddux-green', /hand\s+back\s+to\s+tddux-red,\s+naming\s+the\s+preparatory\s+refactoring\s+by\s+its\s+catalog\s+name/g],
+  ['tddux-green', /Outside\s+it,\s+stop\s+with\s+one\s+sentence\s+naming\s+the\s+preparation\s+and\s+the\s+test/g],
+  ['tddux-green', /Never\s+skip,\s+edit\s+or\s+delete\s+the\s+test\s+to\s+get\s+past\s+it/g],
+  ['tddux-green', /already\s+prepared\s+once/g],
+  ['tddux-green', /naming\s+the\s+refactoring\s+still\s+needed\s+and\s+the\s+test/g],
+  ['tddux-green', /is\s+still\s+not\s+open\s+after\s+a\s+preparation\s+\(the\s+not-open\s+paragraph\s+says\s+what\s+to\s+name\);/g],
+];
+
+muirTestEach(notOpenSentences)('%s keeps the not-open sentence %s exactly once', (name, pattern) => {
+  assert.equal(countMatches(skillText(name), pattern), 1);
+});
+
 test('tddux-red tells the reply to quote a request sentence in step 5 only', () => {
   const text = skillText('tddux-red');
   const procedure = text.split(/^(?=## )/m).find((part) => part.startsWith('## Decision procedure')) ?? '';
@@ -121,6 +138,21 @@ test('tddux-green states the contradiction exception after the two-candidate rul
 
   assert.ok(positions.every((position) => position >= 0), `missing anchor: ${String(anchors[positions.indexOf(-1)])}`);
   assert.deepEqual(positions, [...positions].sort((a, b) => a - b));
+});
+
+test('tddux-green runs the open check in step 4, after the pre-change runs and before ranking, and states the not-open paragraph between the contradiction exception and the git ban', () => {
+  const text = skillText('tddux-green').replace(/\s+/g, ' ');
+  const orders = [
+    ['Still make the pre-change runs', 'dropped by done check 5 alone', '5. Pick the highest-priority'],
+    ['One case is the exception to trying the next candidate', 'When step 4 finds the code not open to the change', 'Never undo through git'],
+  ];
+
+  for (const anchors of orders) {
+    const positions = anchors.map((anchor) => text.indexOf(anchor));
+
+    assert.ok(positions.every((position) => position >= 0), `missing anchor: ${String(anchors[positions.indexOf(-1)])}`);
+    assert.deepEqual(positions, [...positions].sort((a, b) => a - b));
+  }
 });
 
 test('tddux-green steps 6 and 7(b) each say they end the GREEN line with the deviation clause', () => {

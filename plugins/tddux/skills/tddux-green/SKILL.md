@@ -84,6 +84,15 @@ the change. The hand-back happens once for the cycle's new test: when tddux-red 
 saying its expectation was handed back once, an earlier test its change turns red is a broken test
 like any other. Never edit any of these tests yourself.
 
+When step 4 finds the code not open to the change -- every candidate that passes the new test needs
+an edit that done check 5 counts as structure-only -- make no production edit and write no GREEN line.
+Inside tddux-red's loop, hand back to tddux-red, naming the preparatory refactoring by its catalog
+name, such as Parameterize Function, Change Function Declaration or Extract Function, and the test;
+tddux-red has the code prepared on a green bar, then hands the test over again. Outside it, stop
+with one sentence naming the preparation and the test. Never skip, edit or delete the test to get
+past it. A test is prepared once at most: when tddux-red hands the test over saying it was already
+prepared once and the code is still not open, stop, naming the refactoring still needed and the test.
+
 Never undo through git (`checkout`, `restore`, `stash`, `reset`), which also discards the developer's
 uncommitted work. Never install a dependency to get a run; that changes the project beyond the green
 step. With no shell tool, still make the change, and report the run as not run in the line.
@@ -105,9 +114,11 @@ before is now failing after an unrelated change (a regression to diagnose, never
 special case for its input); when a test other than the new one fails before the change (the
 paragraph above says what the stop sentence names); when two candidates in turn failed, or an undo
 left a test red (the undo paragraph says what to name); when a change turns red earlier tests that
-the new test contradicts, outside tddux-red's loop (the exception paragraph says what to name); when a
-done check fails (step 8); or when code that does not compile is already in view. A stopped step ends with
-one sentence naming why it stopped and what is needed, and no report line of its own. Inside
+the new test contradicts, outside tddux-red's loop (the exception paragraph says what to name); when
+the code is not open to the change outside tddux-red's loop, or is still not open after a preparation
+(the not-open paragraph says what to name); when a done check fails (step 8); or when code that does
+not compile is already in view. A stopped step ends with one sentence naming why it stopped and what
+is needed, and no report line of its own. Inside
 tddux-red's loop that sentence also names the part of the goal still missing and any skip the loop
 added that is still in place.
 
@@ -216,7 +227,9 @@ skill in this loop owns it; say so plainly and answer directly.
    generic). Take each candidate's name from that list, not from memory or from this skill's
    examples; the GREEN line reports it. In the same step, open
    `${CLAUDE_PLUGIN_ROOT}/references/green-done.md` with the Read tool once in each reply, and drop
-   a candidate its done checks 2 to 5 would fail.
+   a candidate its done checks 2 to 5 would fail. When every candidate that passes the new test is
+   dropped by done check 5 alone, because each needs a structure-only edit first, the code is not
+   open to the change: go to the not-open paragraph of "Doing the step" before any production edit.
 5. Pick the highest-priority available transformation (nearer the top of the list), and NAME it
    with the name step 4 took from the list.
 6. Apply the TS/JS overlay when it changes the pick: prefer `(if -> while)` and
