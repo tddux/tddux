@@ -91,7 +91,7 @@ test('editSurface on a skill SKILL.md changes what the hand-off rule reads', () 
     handBacks(context)
       .map(formatLine)
       .filter((line) => line.includes('hand-back -- tddux-green'));
-  const edited = editSurface(realGateContext(), 'tpp-step1', wordsPattern('hand back to tddux-red'), 'hand back to tddux-coach');
+  const edited = editSurface(realGateContext(), 'green-step1', wordsPattern('hand back to tddux-red'), 'hand back to tddux-coach');
 
   assert.deepEqual(tppHandBack(edited), ['  [FAIL] [cls-01] hand-back -- tddux-green -- hands back to [tddux-coach]; allowed only [tddux-red, tddux-refactor]']);
 });

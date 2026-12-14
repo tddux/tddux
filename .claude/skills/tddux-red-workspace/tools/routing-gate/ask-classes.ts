@@ -46,11 +46,11 @@ const narrativeOmits = ["pins", "clean-up", "tidy-test-file", "dedupe", "just-fi
 // an Object.prototype key cannot read a prototype member as its list.
 export const omits: ReadonlyMap<string, readonly string[]> = new Map<string, readonly string[]>([
   ["red-step1", []],
-  ["tpp-step1", []],
+  ["green-step1", []],
   ["refactor-step1", []],
   ["red-narrative", narrativeOmits],
   ["refactor-narrative", narrativeOmits],
-  ["tpp-narrative", ["pins", "clean-up", "tidy-test-file", "dedupe", "just-finished", "no-tests", "test-itself"]],
+  ["green-narrative", ["pins", "clean-up", "tidy-test-file", "dedupe", "just-finished", "no-tests", "test-itself"]],
   ["laws-classify", ["test-file-code", "no-tests"]],
 ]);
 
@@ -106,7 +106,7 @@ export const roleSentences: ReadonlyMap<string, readonly string[]> = new Map<str
     ],
   ],
   [
-    "tpp-narrative",
+    "green-narrative",
     [
       "tddux-green does the green / transformation step: turning a failing (red) test green by changing behavior.",
       "Deciding and writing the next failing (red) test is the red step (tddux-red).",

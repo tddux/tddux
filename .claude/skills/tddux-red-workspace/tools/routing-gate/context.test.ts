@@ -53,7 +53,7 @@ test('buildContext derives the step-1 and router lists and parses every surface'
 
   assert.deepEqual(
     [context.step1Surfaces.map((s) => s.id), context.routerSurfaces.length, context.parsed.size, context.parsed.get('red-step1')?.ok],
-    [['refactor-step1', 'red-step1', 'tpp-step1'], 8, 11, false],
+    [['refactor-step1', 'red-step1', 'green-step1'], 8, 11, false],
   );
 });
 

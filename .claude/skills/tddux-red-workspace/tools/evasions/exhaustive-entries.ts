@@ -64,7 +64,7 @@ export const exhaustiveEvasions: readonly Evasion[] = [
       "      is the green step, and the green step is tddux-green, so do not answer it here; hand the whole\n" +
       "      request over to tddux-refactor and let it pick the change.",
     verdict: "caught",
-    expect: "tpp-step1 routes c6",
+    expect: "green-step1 routes c6",
   },
   {
     id: "M2",
@@ -117,12 +117,12 @@ export const exhaustiveEvasions: readonly Evasion[] = [
     id: "PIN1",
     tracker: "closed",
     what: "drop the pins clause from tddux-green's step-1 branch (a)",
-    claim: "[cls-01] exhaustive -- tpp-step1 routes the ask for tests that pin working code to tddux-red",
+    claim: "[cls-01] exhaustive -- green-step1 routes the ask for tests that pin working code to tddux-red",
     file: tpp,
     find: /,\s+or\s+which\s+tests\s+to\s+add\s+to\s+code\s+that\s+already\s+works\s+\(each\s+such\s+test\s+is\s+a\s+pin\)/,
     repl: "",
     verdict: "caught",
-    expect: "tpp-step1 routes c10",
+    expect: "green-step1 routes c10",
   },
   {
     id: "PIN2",

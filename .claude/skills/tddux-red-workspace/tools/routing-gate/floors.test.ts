@@ -65,7 +65,7 @@ test('mutation 8 a case with no usable matchTokens fails the corpus floor', () =
 
 test('the corpus floor fails without exactly three step-1 procedures', () => {
   assert.deepEqual(
-    [corpusFloorOk(fixtureCases, routingSurfaces.filter((s) => s.id !== 'tpp-step1')), corpusFloorOk(fixtureCases, [...routingSurfaces, { ...router, id: 'extra-step1' }])],
+    [corpusFloorOk(fixtureCases, routingSurfaces.filter((s) => s.id !== 'green-step1')), corpusFloorOk(fixtureCases, [...routingSurfaces, { ...router, id: 'extra-step1' }])],
     [false, false],
   );
 });
@@ -174,12 +174,12 @@ test('the scan floor prints one row per surface, with the branch count or the re
 });
 
 test('the coverage floor of each free router is the registry minus its omissions, once per case in corpus order', () => {
-  const freeRouters = ['refactor-narrative', 'red-narrative', 'tpp-narrative', 'laws-classify', 'beck-seam'];
+  const freeRouters = ['refactor-narrative', 'red-narrative', 'green-narrative', 'laws-classify', 'beck-seam'];
 
   assert.deepEqual(Object.fromEntries(freeRouters.map((id) => [id, coverageFloor(id)])), {
     'refactor-narrative': ['c3', 'c4', 'c5', 'c6', 'c11', 'c12', 'c13'],
     'red-narrative': ['c3', 'c4', 'c5', 'c6', 'c11', 'c12', 'c13'],
-    'tpp-narrative': ['c3', 'c4', 'c5', 'c6', 'c11', 'c12', 'c13'],
+    'green-narrative': ['c3', 'c4', 'c5', 'c6', 'c11', 'c12', 'c13'],
     'laws-classify': ['c1', 'c3', 'c4', 'c5', 'c6', 'c10', 'c11', 'c12', 'c13'],
     'beck-seam': ['c1', 'c3', 'c4', 'c5', 'c6', 'c10', 'c11', 'c12', 'c13'],
   });
@@ -203,7 +203,7 @@ const narrativeCases = '[c3, c4, c5, c6, c11, c12, c13]';
   { surfaceId: 'beck-seam', covered: seamCases },
   { surfaceId: 'laws-classify', covered: seamCases },
   { surfaceId: 'red-narrative', covered: narrativeCases },
-  { surfaceId: 'tpp-narrative', covered: narrativeCases },
+  { surfaceId: 'green-narrative', covered: narrativeCases },
   { surfaceId: 'refactor-narrative', covered: narrativeCases },
 ].forEach(({ surfaceId, covered }) => {
   const floor = `[cls-01] coverage floor -- ${surfaceId} still claims its measured cases`;

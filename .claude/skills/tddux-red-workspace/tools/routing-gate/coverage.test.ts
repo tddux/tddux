@@ -15,11 +15,11 @@ test('the real tree passes every coverage row', () => {
   assert.deepEqual(lines(realGateContext()), [
     `${label} every branch sentence that routes to a destination is covered by a registered ask class or is a listed role sentence`,
     `  [PASS] ${label} red-step1 -- 6 destination sentences, 0 role sentences`,
-    `  [PASS] ${label} tpp-step1 -- 6 destination sentences, 0 role sentences`,
+    `  [PASS] ${label} green-step1 -- 6 destination sentences, 0 role sentences`,
     `  [PASS] ${label} refactor-step1 -- 6 destination sentences, 0 role sentences`,
     `  [PASS] ${label} red-narrative -- 6 destination sentences, 2 role sentences`,
     `  [PASS] ${label} refactor-narrative -- 6 destination sentences, 2 role sentences`,
-    `  [PASS] ${label} tpp-narrative -- 6 destination sentences, 2 role sentences`,
+    `  [PASS] ${label} green-narrative -- 6 destination sentences, 2 role sentences`,
     `  [PASS] ${label} laws-classify -- 8 destination sentences, 3 role sentences`,
     `  [PASS] ${label} beck-seam -- 6 destination sentences, 0 role sentences`,
     '',
@@ -59,7 +59,7 @@ test('the role-sentence ledger lists the measured sentences per surface', () => 
     [
       ['red-narrative', 2],
       ['refactor-narrative', 2],
-      ['tpp-narrative', 2],
+      ['green-narrative', 2],
       ['laws-classify', 3],
     ],
   );
@@ -114,8 +114,8 @@ test('a branch sentence outside the residual marker that names a range of letter
 
 test('the residual-marker sentence that names lettered branches routes nowhere, so its surface row still passes', () => {
   assert.deepEqual(
-    ['red-step1', 'tpp-step1', 'refactor-step1'].map((surfaceId) => rowOf(realGateContext(), surfaceId)),
-    ['red-step1', 'tpp-step1', 'refactor-step1'].map((surfaceId) => `  [PASS] ${label} ${surfaceId} -- 6 destination sentences, 0 role sentences`),
+    ['red-step1', 'green-step1', 'refactor-step1'].map((surfaceId) => rowOf(realGateContext(), surfaceId)),
+    ['red-step1', 'green-step1', 'refactor-step1'].map((surfaceId) => `  [PASS] ${label} ${surfaceId} -- 6 destination sentences, 0 role sentences`),
   );
 });
 
@@ -127,14 +127,14 @@ test('a role sentence listed for another surface does not exempt this one', () =
       'red-narrative',
       (roleSentences.get('red-narrative') ?? []).filter((sentence) => sentence !== redRole),
     )
-    .set('tpp-narrative', [...(roleSentences.get('tpp-narrative') ?? []), redRole]);
+    .set('green-narrative', [...(roleSentences.get('green-narrative') ?? []), redRole]);
   const context = realGateContext();
 
   assert.deepEqual(
-    [ledgerRow(context, ledger, 'red-narrative'), ledgerRow(context, ledger, 'tpp-narrative')],
+    [ledgerRow(context, ledger, 'red-narrative'), ledgerRow(context, ledger, 'green-narrative')],
     [
       `  [FAIL] ${label} red-narrative -- UNCOVERED "The red step (choose and write the next ..."`,
-      `  [FAIL] ${label} tpp-narrative -- STALE "The red step (choose and write the next ..."`,
+      `  [FAIL] ${label} green-narrative -- STALE "The red step (choose and write the next ..."`,
     ],
   );
 });

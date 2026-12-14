@@ -85,7 +85,7 @@ export const routingSurfaces: readonly RoutingSurface[] = [
     variantScope: "variant-a",
   },
   {
-    id: "tpp-step1",
+    id: "green-step1",
     file: "plugins/tddux/skills/tddux-green/SKILL.md",
     heading: "Decision procedure",
     kind: "router",
@@ -94,7 +94,7 @@ export const routingSurfaces: readonly RoutingSurface[] = [
     variantScope: "all",
   },
   {
-    id: "tpp-modes",
+    id: "green-modes",
     file: "plugins/tddux/skills/tddux-green/SKILL.md",
     heading: "Two modes",
     kind: "mode-gate",
@@ -103,7 +103,7 @@ export const routingSurfaces: readonly RoutingSurface[] = [
     variantScope: "all",
   },
   {
-    id: "tpp-narrative",
+    id: "green-narrative",
     file: "plugins/tddux/skills/tddux-green/SKILL.md",
     heading: "The green step vs the red step (tddux-red) and the refactor step (tddux-refactor)",
     kind: "router",

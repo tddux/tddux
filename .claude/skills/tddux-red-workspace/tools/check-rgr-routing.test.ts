@@ -25,7 +25,7 @@ test('the rule families pass on the real tree with 229 rows, the header first', 
 });
 
 test('replacing the structure ask with another ask on every surface that carries it, keeping its gloss, turns the gate red', () => {
-  const surfaces = ['beck-seam', 'red-step1', 'tpp-step1', 'refactor-step1', 'laws-classify', 'red-modes', 'red-narrative', 'tpp-narrative', 'refactor-narrative'];
+  const surfaces = ['beck-seam', 'red-step1', 'green-step1', 'refactor-step1', 'laws-classify', 'red-modes', 'red-narrative', 'green-narrative', 'refactor-narrative'];
   const context = surfaces.reduce(
     (edited, surfaceId) => editSurface(edited, surfaceId, /how\s+to\s+structure\s+the\s+test\s+being\s+written/, 'which assertion library to import'),
     realGateContext(),
@@ -36,10 +36,10 @@ test('replacing the structure ask with another ask on every surface that carries
       .map(formatLine)
       .filter((line) => line.startsWith('  [FAIL]')),
     [
-      ...['refactor-step1', 'red-step1', 'tpp-step1'].map(
+      ...['refactor-step1', 'red-step1', 'green-step1'].map(
         (table) => `  [FAIL] [cls-01] exhaustive -- ${table} routes c12 -- no branch on this surface routes it to tddux-red; tokens [how to structure | arrange-act-assert | the test being written]`,
       ),
-      ...['refactor-narrative', 'red-narrative', 'tpp-narrative', 'laws-classify', 'beck-seam'].map(
+      ...['refactor-narrative', 'red-narrative', 'green-narrative', 'laws-classify', 'beck-seam'].map(
         (surfaceId) =>
           `  [FAIL] [cls-01] coverage floor -- ${surfaceId} still claims its measured cases -- ask-words for [c12] have gone MISSING from this surface, which would silently exempt them from the routing assertion below`,
       ),
@@ -51,15 +51,15 @@ test('replacing the structure ask with another ask on every surface that carries
 });
 
 test('dropping only "being written" from the tpp step-1 table turns the gate red there', () => {
-  const context = editSurface(realGateContext(), 'tpp-step1', /\s+being\s+written(?=\s+\(arrange-act-assert)/, '');
+  const context = editSurface(realGateContext(), 'green-step1', /\s+being\s+written(?=\s+\(arrange-act-assert)/, '');
 
   assert.deepEqual(
     runGate(context)
       .map(formatLine)
       .filter((line) => line.startsWith('  [FAIL]')),
     [
-      '  [FAIL] [cls-01] exhaustive -- tpp-step1 routes c12 -- no branch on this surface routes it to tddux-red; tokens [how to structure | arrange-act-assert | the test being written]',
-      '  [FAIL] [cls-05] ask-class drift -- tpp-step1 matches beck-seam -- plugins/tddux/skills/tddux-green/SKILL.md: MISSING shape (beck-seam #s3 -> tddux-red)',
+      '  [FAIL] [cls-01] exhaustive -- green-step1 routes c12 -- no branch on this surface routes it to tddux-red; tokens [how to structure | arrange-act-assert | the test being written]',
+      '  [FAIL] [cls-05] ask-class drift -- green-step1 matches beck-seam -- plugins/tddux/skills/tddux-green/SKILL.md: MISSING shape (beck-seam #s3 -> tddux-red)',
     ],
   );
 });

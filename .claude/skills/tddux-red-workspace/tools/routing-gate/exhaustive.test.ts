@@ -56,7 +56,7 @@ test('the real tree passes exhaustive, non-step-1 and at-most-one with one row p
   );
 });
 
-['red-step1', 'tpp-step1', 'refactor-step1'].forEach((table) => {
+['red-step1', 'green-step1', 'refactor-step1'].forEach((table) => {
   casesById(realGateContext(), ['c11', 'c12', 'c13']).forEach(({ id, matchTokens }) => {
     test(`removing the ${id} ask from ${table} fails only its exhaustive row there`, () => {
       const context = realGateContext();

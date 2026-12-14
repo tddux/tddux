@@ -69,14 +69,14 @@ test('the family prints the admitted cases, the reasons, or the absent heading',
     corpusShown: '',
     corpusProblems: [],    skillFolders: [],
     cases,
-    surfaces: [gate, { ...gate, id: 'tpp-modes', owner: 'tddux-green' }, { ...gate, id: 'gone', file: 'gone.md' }],
+    surfaces: [gate, { ...gate, id: 'green-modes', owner: 'tddux-green' }, { ...gate, id: 'gone', file: 'gone.md' }],
     markdown: new Map([['fixture.md', `## Two modes\n\n${doing}\n${explain}\n`]]),
   });
 
   assert.deepEqual(modeGates(context).map(formatLine), [
     '[cls-03] mode gates -- each admits what its own skill owns and delegates the rest',
     `  [PASS] [cls-03] mode gate admission -- fixture-modes admits tddux-red's own cases and delegates -- admits [c2, c3] and delegates via "step 1 classifies the ask"`,
-    "  [FAIL] [cls-03] mode gate admission -- tpp-modes admits tddux-green's own cases and delegates -- coach clause does not admit [c6], which tddux-green OWNS -- the gate runs before step 1, so an ask it excludes never reaches the routing branches",
+    "  [FAIL] [cls-03] mode gate admission -- green-modes admits tddux-green's own cases and delegates -- coach clause does not admit [c6], which tddux-green OWNS -- the gate runs before step 1, so an ask it excludes never reaches the routing branches",
     '  [FAIL] [cls-03] mode gate admission -- gone -- heading "## Two modes" absent',
     '',
   ]);
