@@ -64,7 +64,7 @@ const oneAsk: GreenAsk = {
 
 test('an arm writes a base suite and a scaffolded twin suite, one case each for a one-ask list', () => {
   const dir = `${root}/one-ask`;
-  writeArmSuites(dir, 'baseline', [oneAsk]);
+  writeArmSuites(dir, 'baseline', [oneAsk], 'routing-green-baseline');
   const base = `${dir}/routing-green-baseline`;
   const twins = `${dir}/routing-green-baseline-ws`;
   const twin = `${twins}/routing-green-baseline-ws-generic-1`;
@@ -90,7 +90,7 @@ test('an arm writes a base suite and a scaffolded twin suite, one case each for 
 
 test('every twin case scaffolds the shared template repo', () => {
   const dir = `${root}/scaffold`;
-  writeArmSuites(dir, 'tpp-consult-only', [oneAsk]);
+  writeArmSuites(dir, 'tpp-consult-only', [oneAsk], 'routing-green-tpp-consult-only');
 
   assert.equal(readFileSync(`${dir}/routing-green-tpp-consult-only-ws/routing-green-tpp-consult-only-ws-generic-1/scaffold.sh`, 'utf8'), scaffoldScript(template));
 });
@@ -110,7 +110,7 @@ const named = (skill: string): string => `"skill"\\s*:\\s*"(?:[\\w-]+:)?${skill}
 
 test('a case grades its expected owner fired and every other skill of its arm quiet', () => {
   const dir = `${root}/graders`;
-  writeArmSuites(dir, 'baseline', [oneAsk]);
+  writeArmSuites(dir, 'baseline', [oneAsk], 'routing-green-baseline');
   const graders = readGraders(`${dir}/routing-green-baseline-ws/routing-green-baseline-ws-generic-1`);
 
   assert.deepEqual(
@@ -126,7 +126,7 @@ test('a case grades its expected owner fired and every other skill of its arm qu
 
 // The grader names of one case of the arm's base suite, written under dir.
 function graderNames(dir: string, arm: Arm, ask: GreenAsk): string[] {
-  writeArmSuites(dir, arm, [ask]);
+  writeArmSuites(dir, arm, [ask], `routing-green-${arm}`);
 
   return readGraders(`${dir}/routing-green-${arm}/routing-green-${arm}-${ask.stem}`).map(({ name }) => name);
 }
@@ -207,7 +207,7 @@ test('the set check names a group with fewer than two asks', () => {
 
 // The tags line and grader names of one base case, written under dir.
 function caseShape(dir: string, arm: Arm, ask: GreenAsk): [string, string[]] {
-  writeArmSuites(dir, arm, [ask]);
+  writeArmSuites(dir, arm, [ask], `routing-green-${arm}`);
   const folder = `${dir}/routing-green-${arm}/routing-green-${arm}-${ask.stem}`;
 
   return [readFileSync(`${folder}/prompt.md`, 'utf8').split('\n')[1] ?? '', readGraders(folder).map(({ name }) => name)];
@@ -233,7 +233,7 @@ test('a near-miss case with no expected skill only grades the green owner quiet,
 
 test('a near-miss case gets no twin in the scaffolded suite', () => {
   const dir = `${root}/near-twin`;
-  writeArmSuites(dir, 'baseline', [oneAsk, nearMiss]);
+  writeArmSuites(dir, 'baseline', [oneAsk, nearMiss], 'routing-green-baseline');
 
   assert.deepEqual(
     [readdirSync(`${dir}/routing-green-baseline`).sort(), readdirSync(`${dir}/routing-green-baseline-ws`).sort()],
@@ -303,7 +303,7 @@ muirTestEach([...arms])(
   'the %s arm holds one base case and one twin per ask, tagged with its D-08 owner, and one base case per near-miss ask',
   (arm) => {
     const dir = `${root}/full-${arm}`;
-    writeArmSuites(dir, arm, greenAsks);
+    writeArmSuites(dir, arm, greenAsks, `routing-green-${arm}`);
     const cases = writtenCases(dir, arm);
     const greenOwner = expectedOwner(arm, 'generic');
     const expected = greenAsks.flatMap((ask) => {
@@ -328,8 +328,8 @@ muirTestEach([...arms])(
 );
 
 test('reordering the source list changes no case and no expected owner', () => {
-  writeArmSuites(`${root}/order-forward`, 'tpp-consult-only', greenAsks);
-  writeArmSuites(`${root}/order-reversed`, 'tpp-consult-only', [...greenAsks].reverse());
+  writeArmSuites(`${root}/order-forward`, 'tpp-consult-only', greenAsks, 'routing-green-tpp-consult-only');
+  writeArmSuites(`${root}/order-reversed`, 'tpp-consult-only', [...greenAsks].reverse(), 'routing-green-tpp-consult-only');
 
   assert.deepEqual(
     [...writtenCases(`${root}/order-reversed`, 'tpp-consult-only')].sort(),
@@ -339,7 +339,7 @@ test('reordering the source list changes no case and no expected owner', () => {
 
 test('a base case and its twin share the stem under different names, and every arm gets the same prompts', () => {
   const bodies = arms.map((arm) => {
-    writeArmSuites(`${root}/same-${arm}`, arm, greenAsks);
+    writeArmSuites(`${root}/same-${arm}`, arm, greenAsks, `routing-green-${arm}`);
 
     return [...writtenCases(`${root}/same-${arm}`, arm)].map(([name, { body }]) => [name.replace(`routing-green-${arm}-`, ''), body]).sort();
   });
@@ -405,7 +405,7 @@ test('the generator writes the committed routing-tddux-green suites byte for byt
 test('a kind case carries its kind id as a tag after the group and owner tags', () => {
   const dir = `${root}/kind`;
   const kindAsk: GreenAsk = { ...oneAsk, stem: 'kind-gk01', group: 'kind', kind: 'gk-01' };
-  writeArmSuites(dir, 'full-fold', [kindAsk]);
+  writeArmSuites(dir, 'full-fold', [kindAsk], 'routing-green-full-fold');
 
   assert.equal(
     readFileSync(`${dir}/routing-green-full-fold/routing-green-full-fold-kind-gk01/prompt.md`, 'utf8').split('\n')[1],

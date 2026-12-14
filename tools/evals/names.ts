@@ -22,44 +22,21 @@ function respell(name: string, table: ReadonlyMap<string, string>): string {
   return name.replaceAll(tokens, (token) => table.get(token) ?? token);
 }
 
-interface Maps {
-  readonly forward: ReadonlyMap<string, string>;
-  readonly back: ReadonlyMap<string, string>;
-}
-
-const mapsByTable = new WeakMap<Table, Maps>();
-
-function mapsOf(table: Table): Maps {
-  const known = mapsByTable.get(table);
-
-  if (known !== undefined) {
-    return known;
-  }
-
-  const maps = {
-    forward: new Map(Object.entries(table)),
-    back: new Map(Object.entries(table).map(([old, next]) => [next, old])),
-  };
-  mapsByTable.set(table, maps);
-
-  return maps;
-}
-
 // A suite or case name spelled the current way: each generation's tokens replaced in turn, oldest first.
 export function currentName(name: string, list: Renames = renames): string {
-  return list.reduce((spelt, table) => respell(spelt, mapsOf(table).forward), name);
+  return list.reduce((spelt, table) => respell(spelt, new Map(Object.entries(table))), name);
 }
 
 // The generation a name was recorded in: the first whose old tokens it holds, or the list's length when it holds none.
 export function generationOf(name: string, list: Renames = renames): number {
-  const index = list.findIndex((table) => respell(name, mapsOf(table).forward) !== name);
+  const index = list.findIndex((table) => respell(name, new Map(Object.entries(table))) !== name);
 
   return index === -1 ? list.length : index;
 }
 
 // A current suite or case name spelled as a run set of the given generation recorded it.
 export function spelledAt(name: string, generation: number, list: Renames = renames): string {
-  return list.slice(generation).reduceRight((spelt, table) => respell(spelt, mapsOf(table).back), name);
+  return list.slice(generation).reduceRight((spelt, table) => respell(spelt, new Map(Object.entries(table).map(([old, next]) => [next, old]))), name);
 }
 
 // The oldest spelling of a current suite or case name.

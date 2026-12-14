@@ -225,10 +225,10 @@ test('a copy with one more reference leaf stays above the floor', () => {
 test('a scope-floor folder that holds no file fails on both sets', () => {
   const base = checkHygiene(repo).counts;
   const copy = scannedCopy();
-  const tppReferences = join(copy, 'plugins', 'tddux', 'skills', 'tddux-green', 'references');
-  const removed = readdirSync(tppReferences, { recursive: true }).filter((file) => String(file).endsWith('.md')).length;
+  const greenReferences = join(copy, 'plugins', 'tddux', 'skills', 'tddux-green', 'references');
+  const removed = readdirSync(greenReferences, { recursive: true }).filter((file) => String(file).endsWith('.md')).length;
 
-  rmSync(tppReferences, { recursive: true });
+  rmSync(greenReferences, { recursive: true });
 
   assert.deepEqual(failing(checkHygiene(copy).lines), [
     row(

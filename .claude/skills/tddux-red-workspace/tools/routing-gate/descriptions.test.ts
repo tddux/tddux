@@ -9,7 +9,7 @@ const doc = (description: string): string => `---\nname: x\ndescription: >-\n  $
 
 const words = (length: number): string => 'a'.repeat(length);
 
-const fixture = (red: string, tpp: string, refactor: string): GateContext =>
+const fixture = (red: string, green: string, refactor: string): GateContext =>
   buildContext({
     corpusShown: '',
     corpusProblems: [],    skillFolders: [],
@@ -17,7 +17,7 @@ const fixture = (red: string, tpp: string, refactor: string): GateContext =>
     surfaces: [],
     markdown: new Map([
       [skillFile('tddux-red'), red],
-      [skillFile('tddux-green'), tpp],
+      [skillFile('tddux-green'), green],
       [skillFile('tddux-refactor'), refactor],
     ]),
   });

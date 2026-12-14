@@ -2,7 +2,7 @@
 // before item 1 of step 1 and its tie-break rules, and the intros above the first heading.
 // Repository-only; nothing here ships with the plugin.
 import type { Evasion } from "./shape.ts";
-import { red, refactor, tpp } from "./targets.ts";
+import { green, red, refactor } from "./targets.ts";
 
 export const proseRegionEvasions: readonly Evasion[] = [
   {
@@ -47,7 +47,7 @@ export const proseRegionEvasions: readonly Evasion[] = [
     tracker: "closed",
     what: "literal banned token in a `## ` section that is NOT a declared surface (tddux-green Transformations vs refactorings)",
     claim: "no test-state framing anywhere -- NOTE: this section is outside ROUTING_SURFACES by design",
-    file: tpp,
+    file: green,
     find: "## Transformations vs refactorings\n",
     repl:
       "## Transformations vs refactorings\n\n" +

@@ -3,14 +3,14 @@ import { test } from 'node:test';
 
 import { exhaustiveEvasions } from './exhaustive-entries.ts';
 import { parseEvasions } from './shape.ts';
-import { beck, corpus, red, refactor, tpp } from './targets.ts';
+import { beck, corpus, green, red, refactor } from './targets.ts';
 
 test('the exhaustive entries, in order, each well formed and editing a step skill, the seam or the corpus', () => {
   assert.deepEqual(
     [
       exhaustiveEvasions.map((e) => e.id),
       parseEvasions(exhaustiveEvasions).problems,
-      exhaustiveEvasions.filter((e) => ![red, tpp, refactor, beck, corpus].includes(e.file)).map((e) => e.id),
+      exhaustiveEvasions.filter((e) => ![red, green, refactor, beck, corpus].includes(e.file)).map((e) => e.id),
     ],
     [['E1', 'E7', 'M5', 'M14', 'M4', 'M2', 'M2b', 'M9', 'PIN1', 'PIN2', 'PIN3', 'PIN4'], [], []],
   );

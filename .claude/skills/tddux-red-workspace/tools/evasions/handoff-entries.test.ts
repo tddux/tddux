@@ -3,7 +3,7 @@ import { test } from 'node:test';
 
 import { handoffEvasions } from './handoff-entries.ts';
 import { parseEvasions } from './shape.ts';
-import { red, tpp, tppTransformations } from './targets.ts';
+import { green, greenTransformations, red } from './targets.ts';
 
 test('the hand-off entries, in order, each well formed and editing a step skill or a skill reference', () => {
   assert.deepEqual(
@@ -11,7 +11,7 @@ test('the hand-off entries, in order, each well formed and editing a step skill 
       handoffEvasions.map((e) => e.id),
       parseEvasions(handoffEvasions).problems,
       handoffEvasions
-        .filter((e) => ![e.file, ...('edits' in e ? (e.edits ?? []).map((edit) => edit.file) : [])].every((file) => [red, tpp, tppTransformations].includes(file)))
+        .filter((e) => ![e.file, ...('edits' in e ? (e.edits ?? []).map((edit) => edit.file) : [])].every((file) => [red, green, greenTransformations].includes(file)))
         .map((e) => e.id),
     ],
     [['EDG1', 'EDG2', 'EDG3', 'EDG4', 'M11f', 'M11', 'M11b', 'M11c', 'M11d', 'M11e'], [], []],

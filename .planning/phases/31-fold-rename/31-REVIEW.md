@@ -92,6 +92,12 @@ const notDescription = free.flatMap((line, i) =>
 return [...headProblems, ...notDescription, ...tailProblems];
 ```
 Add a fixture test with an inserted `disable-model-invocation: true` line that must fail.
+**Fix status:** fixed in 2cb564ae. The free region must start with `description: ` and continue with lines indented
+two spaces; any other line is reported as "not part of the description", and an empty region as "no description".
+Three new fixture tests (a key inserted after the description, one inserted before it, no description at all) failed
+before the fix. The CLI fixture now carries a real description. A scratch run of the fixed `compareTrees` on the
+recorded tree 645dc7d7 still prints OK. Note: on today's tree the CLI already fails at HEAD (211 difference lines,
+215 after the fix), because Phase 31.1 changed the skill body; D-10 makes the CLI a one-time Phase 31 gate.
 
 ### WR-02: The Unreleased CHANGELOG entry says only the name, command and routing text changed, but the description was rewritten
 
@@ -108,6 +114,8 @@ TDD". This changes when the skill fires, which a consumer upgrading to 0.2.0 nee
 saying TDD, TPP or green, and no longer excludes generic coding requests by name; a test that broke after an unrelated
 change, or several failing tests at once, is left as a regression to diagnose." Then drop "only its name, its command
 and the routing text that names it change" from the lead paragraph.
+**Fix status:** open, not part of this fix round. Another plan edits CHANGELOG.md, so the orchestrator applies this
+fix after that plan merges.
 
 ### WR-03: The e2e suites are half-renamed: live `trackSkills` say `tddux-green`, their grading rubrics still say `tddux-tpp`
 
@@ -130,6 +138,14 @@ now live in one file and a record in the next.
 old name only in `*-RESULTS.md`/`RUN-GATE.md` narrative. If these files are to stay as records, add a note at the
 top of each one that the green skill is now `tddux-green`, and record that in the SUMMARY's table instead of
 "record".
+**Fix status:** fixed in d688ac6f. Every `tddux-tpp` in the three `targets.json` files named above, plus
+`e2e-red-radix-ng/targets.json` and the refactor workspace's `e2e-gilded-rose/targets.json` (constraint notes, discipline traps, `expected_family`, `judgment`, the DECLINE target)
+and in the red workspace `evals/evals.json` (`expected_output`, `expectations`) now reads `tddux-green`. No check pins
+these files' bytes: the workspace `check-evals.ts` scans them for ASCII and email tokens only, and no hash or test
+quotes their text, so none was a protected measurement record. The `*-RESULTS.md`, `RUN-GATE.md` and
+`E2E-FINDINGS.md` narratives keep the old name. Left alone: `.claude/skills/tddux-green-workspace/evals/evals.json`
+still has `"skill_name": "tddux-tpp"`; that workspace was moved bytes-unchanged under D-03 and this finding does not
+name it. The 31-03 SUMMARY table that classes these files as records is left as the record of that plan.
 
 ## Info
 
@@ -142,6 +158,8 @@ the last few lines, and the reported line numbers are 0 or negative (probe outpu
 false pass, but the report points at lines that do not exist.
 **Fix:** `const tailStart = Math.max(head, newLines.length - oldTail.length);`. The paired-to-longer-side logic then
 reports the missing tail lines as `(no line)` at real line numbers.
+**Fix status:** fixed in aecc5b78, as suggested. A fixture test with a one-line SKILL.md failed before the fix (lines
+-3 to 2) and now reports lines 1 to 8.
 
 ### IN-02: Release files are listed with unescaped `ls-tree` output and read with an unchecked `git show`
 
@@ -151,6 +169,8 @@ ignores the exit status, so such a path is read as an empty file. Today's four f
 not trigger, but the failure would show as line differences, not as a read error.
 **Fix:** Use `git(repo, ['ls-tree', '-r', '-z', '--name-only', ...]).split('\0')` and `git(...)` (the throwing
 variant) for `show`, keeping the untrimmed bytes with `gitIn` only after checking `status === 0`.
+**Fix status:** fixed in 25aba68b, as suggested. A CLI fixture test with a non-ASCII file name failed before the fix
+(a quoted "missing now" path plus a "not in tddux@0.1.1" path) and now prints the OK line.
 
 ### IN-03: Cargo-culted pattern: a WeakMap memo for two tables of at most four entries
 
@@ -162,6 +182,9 @@ nothing a caller can see. It is the reason for the two `names.ts` survivors at l
 test can observe it. This rests on judgment about cost, so Info.
 **Fix:** Build the maps inline (`new Map(Object.entries(table))` and its reverse) and delete `Maps`, `mapsByTable`
 and `mapsOf`. That also removes the two survivors without needing new tests.
+**Fix status:** fixed in 1b688d64. The maps are built inline; the names tests (check-names, run-set,
+aggregate-old-runs, apply-suites, identity: 267 pass) and `check-names` stay green. The 31-MUTATION.md row that lists
+the two survivors is left as the record of that run.
 
 ### IN-04: Generality without instantiation: `writeArmSuites`'s default suite name and its header comment describe a caller that does not exist
 
@@ -174,6 +197,8 @@ only production call passes `greenSuite` (`green-asks.ts:419`), and the suites t
 9620b690.
 **Fix:** Make `suite` a required parameter (tests pass `routing-green-${arm}` explicitly), and correct the header
 comment: the arm list stays for `variants.ts` and `first-skill.ts` to read.
+**Fix status:** fixed in d923d462. `suite` is required and the tests pass `routing-green-<arm>` explicitly. The header
+names only `variants.ts`, since `first-skill.ts` does not import the arm list.
 
 ### IN-05: Identifiers still say `tpp` for the renamed skill
 
@@ -185,6 +210,10 @@ comment: the arm list stays for `variants.ts` and `first-skill.ts` to read.
 (`tppHits`/`used_tpp` in `e2e-nx/transcript.ts` and `run-loop.ts` are a persisted meta schema and are rightly kept.)
 **Fix:** Rename to `greenSeamRe`, `greenSeamNegatives`, `green`, `greenSkillMd` and `greenReferences` in a
 `refactor` commit of their own.
+**Fix status:** fixed in 855e7cc3, which also renames `tppTransformations` to `greenTransformations`, every importer
+of the two `targets.ts` exports, and the routing-gate tests' local `tpp` path constants and fixture parameters. Test
+titles that say "the tpp step-1 table" and the `tddux-tpp` strings in the provenance pair are text, not identifiers,
+and stay.
 
 ---
 

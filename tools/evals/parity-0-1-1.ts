@@ -1,7 +1,7 @@
 // Parity check: every file of the green-step skill folder as released in tddux@0.1.1 against the renamed folder in the
 // working tree, after the normalization held in parityRules (the slug, which also covers the command and the paths, and
-// the 0.1.1 SKILL.md description lines as a free region). Any other difference, a file missing now or a file not in the
-// release fails by file and line. Repository-only; nothing here ships with the plugin.
+// the 0.1.1 SKILL.md description lines as a free region, which may hold the description and nothing else). Any other
+// difference, a file missing now or a file not in the release fails by file and line. Repository-only; nothing here ships with the plugin.
 //
 //   node tools/evals/parity-0-1-1.ts   prints one line per difference and exits 1, or the OK line and exits 0; a release
 //                                       that does not resolve or a missing renamed folder prints the usage line and exits 2
@@ -50,12 +50,28 @@ function fileProblems(file: string, oldText: string, newText: string, rules: Par
     return lineProblems(file, oldLines, newLines, 0);
   }
 
-  // The lines after the free region are aligned from the end, so a longer or shorter description shifts nothing.
+  // The lines after the free region are aligned from the end, so a longer or shorter description shifts nothing; a file
+  // too short for the tail starts it right after the head.
   const head = rules.free.first - 1;
   const oldTail = oldLines.slice(rules.free.last);
-  const tailStart = newLines.length - oldTail.length;
+  const tailStart = Math.max(head, newLines.length - oldTail.length);
 
-  return [...lineProblems(file, oldLines.slice(0, head), newLines.slice(0, head), 0), ...lineProblems(file, oldTail, newLines.slice(tailStart), tailStart)];
+  return [
+    ...lineProblems(file, oldLines.slice(0, head), newLines.slice(0, head), 0),
+    ...descriptionProblems(file, newLines.slice(head, tailStart), head),
+    ...lineProblems(file, oldTail, newLines.slice(tailStart), tailStart),
+  ];
+}
+
+// The free region holds the description scalar only: its key line, then indented continuation lines.
+function descriptionProblems(file: string, free: readonly string[], start: number): string[] {
+  if (free.length === 0) {
+    return [`${file}:${String(start + 1)}: no description`];
+  }
+
+  return free.flatMap((line, index) =>
+    (index === 0 ? /^description: / : /^ {2}\S/).test(line) ? [] : [`${file}:${String(start + index + 1)}: not part of the description, "${line}"`],
+  );
 }
 
 export function compareTrees(oldFiles: ReadonlyMap<string, string>, newFiles: ReadonlyMap<string, string>, rules: ParityRules): string[] {
@@ -71,11 +87,24 @@ export function compareTrees(oldFiles: ReadonlyMap<string, string>, newFiles: Re
   ];
 }
 
-// The old folder's files at the release, by folder-relative path; the bytes stay untrimmed.
-function releaseFiles(repo: string, rules: ParityRules): Map<string, string> {
-  const paths = git(repo, ['ls-tree', '-r', '--name-only', rules.release, '--', rules.oldFolder]).split('\n');
+// A file's bytes at the release, untrimmed, or a throw when git cannot show it.
+function releaseText(repo: string, rules: ParityRules, path: string): string {
+  const result = gitIn(repo, ['show', `${rules.release}:${path}`]);
 
-  return new Map(paths.map((path) => [path.slice(rules.oldFolder.length + 1), gitIn(repo, ['show', `${rules.release}:${path}`]).stdout]));
+  if (result.status !== 0) {
+    throw new Error(`git show ${rules.release}:${path} exited ${String(result.status)}: ${result.stderr.trim()}`);
+  }
+
+  return result.stdout;
+}
+
+// The old folder's files at the release, by folder-relative path; -z keeps each name unquoted.
+function releaseFiles(repo: string, rules: ParityRules): Map<string, string> {
+  const paths = git(repo, ['ls-tree', '-r', '-z', '--name-only', rules.release, '--', rules.oldFolder])
+    .split('\0')
+    .filter((path) => path !== '');
+
+  return new Map(paths.map((path) => [path.slice(rules.oldFolder.length + 1), releaseText(repo, rules, path)]));
 }
 
 function workingFiles(repo: string, rules: ParityRules): Map<string, string> {

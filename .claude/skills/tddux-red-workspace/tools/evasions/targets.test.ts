@@ -3,7 +3,7 @@ import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 
-import { beck, coachFolder, corpus, red, refactor, refactorFolder, tpp, tppTransformations } from './targets.ts';
+import { beck, coachFolder, corpus, red, refactor, refactorFolder, green, greenTransformations } from './targets.ts';
 
 const repoRoot = join(import.meta.dirname, '..', '..', '..', '..', '..');
 
@@ -17,7 +17,7 @@ test('each folder target names a skill folder that holds a SKILL.md in the repos
 });
 
 test('each target names its file, and each file exists in the repository', () => {
-  const targets = [corpus, red, tpp, refactor, beck, tppTransformations];
+  const targets = [corpus, red, green, refactor, beck, greenTransformations];
 
   assert.deepEqual(
     [targets, targets.filter((rel) => !existsSync(join(repoRoot, ...rel.split('/'))))],

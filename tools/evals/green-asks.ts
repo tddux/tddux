@@ -1,8 +1,8 @@
 // The green routing pair: one source list of short green requests, each with a twin phrased against a named file in a
 // shared template repo, written from the full-fold arm as two plugin-eval suites, routing-tddux-green and
-// routing-tddux-green-ws, whose graders expect tddux-green to own every green ask. The arm list stays for the variant
-// check of the split spike, which writes each arm's suites under routing-green-<arm>. A test compares the generator's
-// output with the committed pair byte for byte. Repository-only; nothing here ships with the plugin.
+// routing-tddux-green-ws, whose graders expect tddux-green to own every green ask. The arm list stays for variants.ts,
+// the variant check of the split spike, which reads each arm's skills. A test compares the generator's output with the
+// committed pair byte for byte. Repository-only; nothing here ships with the plugin.
 //
 //   node tools/evals/green-asks.ts      regenerates the green routing pair under evals/tddux
 import { writeFileSync } from 'node:fs';
@@ -395,7 +395,7 @@ export function scaffoldScript(files: Readonly<Record<string, string>>): string 
   ].join('\n');
 }
 
-export function writeArmSuites(root: string, arm: Arm, asks: readonly GreenAsk[], suite = `routing-green-${arm}`): void {
+export function writeArmSuites(root: string, arm: Arm, asks: readonly GreenAsk[], suite: string): void {
   writeSuite(`${root}/${suiteName(suite, false)}`, { backend: 'plugin-eval', ablation: 'none', skill: null }, armCases(arm, asks, false, suite), triggerSettings);
   const twins = `${root}/${suiteName(suite, true)}`;
   const twinCases = armCases(arm, asks, true, suite);

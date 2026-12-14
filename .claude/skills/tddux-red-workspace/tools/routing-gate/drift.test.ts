@@ -26,7 +26,7 @@ function withoutClass(context: GateContext, surfaceId: string, classId: string):
   return withoutWords(context, surfaceId, askClass.matchTokens);
 }
 
-const tpp = 'plugins/tddux/skills/tddux-green/SKILL.md';
+const green = 'plugins/tddux/skills/tddux-green/SKILL.md';
 const red = 'plugins/tddux/skills/tddux-red/SKILL.md';
 const refactor = 'plugins/tddux/skills/tddux-refactor/SKILL.md';
 const laws = 'plugins/tddux/skills/tddux-red/references/three-laws-and-test-selection.md';
@@ -78,7 +78,7 @@ test('the seam, each step-1 table, each narrative and the laws paragraph route t
 });
 
 test('removing arrange-act-assert, or the structure ask while its gloss stays, from the tpp step-1 table fails only that row with MISSING shape', () => {
-  const missingShape = [`  [FAIL] [cls-05] ask-class drift -- green-step1 matches beck-seam -- ${tpp}: MISSING shape (beck-seam #s3 -> tddux-red)`];
+  const missingShape = [`  [FAIL] [cls-05] ask-class drift -- green-step1 matches beck-seam -- ${green}: MISSING shape (beck-seam #s3 -> tddux-red)`];
 
   assert.deepEqual(
     [
@@ -104,8 +104,8 @@ test('removing the three asks from the seam fails each step-1 table, each narrat
     `  [FAIL] [cls-05] ask-class drift -- refactor-narrative matches beck-seam -- ${refactor}: ${extras('s4')}`,
     `  [FAIL] [cls-05] ask-class drift -- red-step1 matches beck-seam -- ${red}: ${extras('1a')}`,
     `  [FAIL] [cls-05] ask-class drift -- red-narrative matches beck-seam -- ${red}: ${extras('s5')}`,
-    `  [FAIL] [cls-05] ask-class drift -- green-step1 matches beck-seam -- ${tpp}: ${extras('1a')}`,
-    `  [FAIL] [cls-05] ask-class drift -- green-narrative matches beck-seam -- ${tpp}: ${extras('s7')}`,
+    `  [FAIL] [cls-05] ask-class drift -- green-step1 matches beck-seam -- ${green}: ${extras('1a')}`,
+    `  [FAIL] [cls-05] ask-class drift -- green-narrative matches beck-seam -- ${green}: ${extras('s7')}`,
     `  [FAIL] [cls-05] ask-class drift -- laws-classify matches beck-seam -- ${laws}: ${extras('s20')}`,
     `  [FAIL] ${registry} -- beck-seam lacks [stance, shape, right-reason]`,
   ]);
@@ -115,7 +115,7 @@ test('removing de-duplicate this module from the tpp step-1 table fails only the
   const context = editSurface(realGateContext(), 'green-step1', /,\s+de-duplicate\s+this\s+module(?=\s+--\s+or\s+saying)/, '');
 
   assert.deepEqual(failures(lines(context)), [
-    `  [FAIL] [cls-05] ask-class drift -- green-step1 matches beck-seam -- ${tpp}: MISSING dedupe (beck-seam #s6 -> tddux-refactor)`,
+    `  [FAIL] [cls-05] ask-class drift -- green-step1 matches beck-seam -- ${green}: MISSING dedupe (beck-seam #s6 -> tddux-refactor)`,
   ]);
 });
 
@@ -128,7 +128,7 @@ const removals: readonly { readonly surface: string; readonly askClass: string; 
   {
     surface: 'green-step1',
     askClass: 'clean-up',
-    row: `  [FAIL] [cls-05] ask-class drift -- green-step1 matches beck-seam -- ${tpp}: MISSING clean-up (beck-seam #s6 -> tddux-refactor)`,
+    row: `  [FAIL] [cls-05] ask-class drift -- green-step1 matches beck-seam -- ${green}: MISSING clean-up (beck-seam #s6 -> tddux-refactor)`,
   },
   {
     surface: 'refactor-step1',
@@ -143,7 +143,7 @@ const removals: readonly { readonly surface: string; readonly askClass: string; 
   {
     surface: 'green-narrative',
     askClass: 'make-pass',
-    row: `  [FAIL] [cls-05] ask-class drift -- green-narrative matches beck-seam -- ${tpp}: MISSING make-pass (beck-seam #s4 -> tddux-green)`,
+    row: `  [FAIL] [cls-05] ask-class drift -- green-narrative matches beck-seam -- ${green}: MISSING make-pass (beck-seam #s4 -> tddux-green)`,
   },
   {
     surface: 'refactor-narrative',
@@ -173,7 +173,7 @@ const removals: readonly { readonly surface: string; readonly askClass: string; 
   {
     surface: 'green-narrative',
     askClass: 'shape',
-    row: `  [FAIL] [cls-05] ask-class drift -- green-narrative matches beck-seam -- ${tpp}: MISSING shape (beck-seam #s3 -> tddux-red)`,
+    row: `  [FAIL] [cls-05] ask-class drift -- green-narrative matches beck-seam -- ${green}: MISSING shape (beck-seam #s3 -> tddux-red)`,
   },
   {
     surface: 'refactor-narrative',
@@ -200,7 +200,7 @@ test('adding tidy this test file to the tpp narrative fails only the green-narra
   );
 
   assert.deepEqual(failures(lines(context)), [
-    `  [FAIL] [cls-05] ask-class drift -- green-narrative matches beck-seam -- ${tpp}: EXTRA tidy-test-file (#s9 -> tddux-refactor)`,
+    `  [FAIL] [cls-05] ask-class drift -- green-narrative matches beck-seam -- ${green}: EXTRA tidy-test-file (#s9 -> tddux-refactor)`,
   ]);
 });
 
@@ -437,8 +437,8 @@ test('joining the seam sentence back at its semicolon fails each copy on the thr
     `  [FAIL] [cls-05] ask-class drift -- refactor-narrative matches beck-seam -- ${refactor}: OWNER test-file-code (#s7 -> tddux-refactor, ${joined}); OWNER no-tests (#s7 -> tddux-refactor, ${joined})`,
     `  [FAIL] [cls-05] ask-class drift -- red-step1 matches beck-seam -- ${red}: OWNER test-file-code (#1d -> tddux-refactor, ${joined}); OWNER no-tests (#1d -> tddux-refactor, ${joined}); OWNER test-itself (#1d -> tddux-red, ${joined})`,
     `  [FAIL] [cls-05] ask-class drift -- red-narrative matches beck-seam -- ${red}: OWNER test-file-code (#s8 -> tddux-refactor, ${joined}); OWNER no-tests (#s8 -> tddux-refactor, ${joined})`,
-    `  [FAIL] [cls-05] ask-class drift -- green-step1 matches beck-seam -- ${tpp}: OWNER test-file-code (#1d -> tddux-refactor, ${joined}); OWNER no-tests (#1d -> tddux-refactor, ${joined}); OWNER test-itself (#1d -> tddux-red, ${joined})`,
-    `  [FAIL] [cls-05] ask-class drift -- green-narrative matches beck-seam -- ${tpp}: OWNER test-file-code (#s9 -> tddux-refactor, ${joined})`,
+    `  [FAIL] [cls-05] ask-class drift -- green-step1 matches beck-seam -- ${green}: OWNER test-file-code (#1d -> tddux-refactor, ${joined}); OWNER no-tests (#1d -> tddux-refactor, ${joined}); OWNER test-itself (#1d -> tddux-red, ${joined})`,
+    `  [FAIL] [cls-05] ask-class drift -- green-narrative matches beck-seam -- ${green}: OWNER test-file-code (#s9 -> tddux-refactor, ${joined})`,
     `  [FAIL] [cls-05] ask-class drift -- laws-classify matches beck-seam -- ${laws}: OWNER test-itself (#s24 -> tddux-red, ${joined})`,
   ]);
 });
