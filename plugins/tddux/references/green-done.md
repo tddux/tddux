@@ -13,24 +13,33 @@ With no shell tool the tests did not run, and the line says so:
 
 `GREEN: <move> -- <test name> passes: not run (no shell tool)`
 
-- `<move>` names what the change did. For a change that makes the code handle more cases, it is the
-  transformation's name exactly as the transformation list
-  (`${CLAUDE_PLUGIN_ROOT}/skills/tddux-green/references/transformations.md`) writes it, without the number in front
-  and without the parentheses, for example `statement -> statements`, `if -> while` or `case`. A green step that
-  makes no transformation names its kind of change in the same place. The move ends at the first ` -- `.
-- When one change combines two transformations, or replaces the not-implemented stand-in the red step created, the
-  move names the lower-priority one the change needs.
+- `<move>` is the name of the transformation the change applied, exactly as the transformation list
+  (`skills/tddux-green/references/transformations.md`) writes it, without the number in front and without the
+  parentheses, for example `statement -> statements`, `if -> while` or `case`. The move ends at the first ` -- `.
+- The same slot will hold a kind of green change once kinds are listed; until then, every green that grows the code
+  names a transformation.
+- When one change applies two transformations, or replaces the not-implemented stand-in the red step created, the
+  move names the lower-priority transformation the change needs, the one further down the list.
+- The transformation leaves label a transformation `#N` in places; that label is its position on the list, never
+  part of a move.
 - `<test name>` is the test's full name as the runner prints it.
-- `<n>` is the count of passed tests from the runner's own summaries of the module runs, added together. A skipped
-  test is never counted as green, and a run with any failing test gets no GREEN line.
+- `<n>` is the number of tests that passed in the module runs after the change, from the runner's own summaries,
+  added together. A skipped test is never counted, and a run with any failing test gets no GREEN line.
 - The line is plain text on a line of its own, with no list marker, bold or code block.
 
 ## The deviation clause
 
-When the change is not the highest-priority transformation that works, the GREEN line ends, after the count, with:
+The clause goes at the end of the line, after `tests green`, or after `(no shell tool)` when the tests did not run:
 
 `-- deviation: chose <move> over <move> because <reason in plain words>`
 
-The first move is the one applied and the second the one it passed over, both named as `<move>` is, with no number.
-The reason says in plain words why. tddux-green writes the clause when a language overlay moves its pick and when it
-takes a low-priority transformation after an impasse.
+It is written only when the change is not the transformation TPP prefers, and only in these two cases:
+
+- A language overlay moved the pick (tddux-green's step 6). The first move is the one applied, the second the one
+  TPP prefers that the overlay passed over.
+- Only a low-priority transformation passes and the impasse route takes it (tddux-green's step 7(b)). The first
+  move is the low-priority one applied, the second the highest-priority transformation the test needed that does
+  not pass.
+
+Both moves are named as `<move>` is, with no number. The reason says in plain words why. A refactoring that would
+have opened a higher-priority path is named in a sentence before the GREEN line, never in the clause.

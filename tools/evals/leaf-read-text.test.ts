@@ -17,6 +17,7 @@ const readSentences: ReadonlyArray<[string, RegExp]> = [
   ['tddux-green', new RegExp(tppOpenStep.source, 'g')],
   ['tddux-green', /not\s+from\s+memory\s+or\s+from\s+this\s+skill's\s+examples/g],
   ['tddux-green', /references[/]transformations\.md\s+\(the\s+list\s+step\s+4\s+reads\)/g],
+  ['tddux-green', /open\s+`\$\{CLAUDE_PLUGIN_ROOT\}[/]references[/]green-done\.md`\s+with\s+the\s+Read\s+tool\s+once\s+in\s+each\s+reply/g],
   ['tddux-refactor', /pick\s+the\s+refactoring\s+and\s+open\s+its\s+catalog\s+leaf\s+with\s+the\s+Read\s+tool/g],
   ['tddux-refactor', /OPEN\s+the\s+candidate\s+refactoring's\s+leaf\s+with\s+the\s+Read\s+tool/g],
   ['tddux-refactor', /open\s+its\s+catalog\s+leaf\s+with\s+the\s+Read\s+tool\s+before\s+its\s+step-4\s+verdict/g],

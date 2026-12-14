@@ -28,15 +28,11 @@ muirTestEach(loopSentences)('%s keeps the loop sentence %s exactly once', (name,
   assert.equal(countMatches(skillText(name), pattern), 1);
 });
 
-// The GREEN line rules tddux-green states: the move for a combined change and the two places a deviation clause comes from.
-const greenLineSentences: ReadonlyArray<[string, RegExp]> = [
-  ['tddux-green', /combines\s+two\s+transformations,\s+name\s+the\s+lower-priority\s+one/g],
-  ['tddux-green', /changes\s+the\s+pick,\s+and\s+end\s+the\s+GREEN\s+line\s+with\s+the\s+deviation\s+clause/g],
-  ['tddux-green', /take\s+the\s+low-priority\s+transformation,\s+end\s+the\s+GREEN\s+line\s+with\s+the\s+deviation\s+clause/g],
-];
+test('tddux-green steps 6 and 7(b) each say they end the GREEN line with the deviation clause', () => {
+  const text = skillText('tddux-green');
 
-muirTestEach(greenLineSentences)('%s states the GREEN line rule %s exactly once', (name, pattern) => {
-  assert.equal(countMatches(skillText(name), pattern), 1);
+  assert.equal(countMatches(text, /changes\s+the\s+pick,\s+and\s+end\s+the\s+GREEN\s+line\s+with\s+the\s+deviation\s+clause/g), 1);
+  assert.equal(countMatches(text, /take\s+the\s+low-priority\s+transformation\s+and\s+end\s+the\s+GREEN\s+line\s+with\s+the\s+deviation\s+clause/g), 1);
 });
 
 const graders = readGraders(new URL('evals/tddux-apply/apply-loop/apply-loop-conjured', root).pathname.replace(/^\/([A-Za-z]:)/, '$1'));
