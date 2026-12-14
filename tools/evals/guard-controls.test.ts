@@ -11,7 +11,7 @@ const evasions = `${tools}/check-rgr-routing.evasions.ts`;
 const surfaceTable = `${tools}/evasions/surface-entries.ts`;
 const attackTable = `${tools}/evasions/attack-entries.ts`;
 const m14Caught = 'verdict: "caught",\n    expect: "non-step-1 router -- beck-seam routes c6",';
-const m16Ceiling = 'verdict: "ceiling",\n    ceiling:\n      "CATCHALL_CONDITION_RE is a literal';
+const e5Ceiling = 'verdict: "ceiling",\n    ceiling:\n      "TEST_STATE_TOKENS is a literal';
 
 interface Run {
   code: number | null;
@@ -54,8 +54,8 @@ function evasionRun(t: { after: (fn: () => void) => void }, edits: Readonly<Reco
 }
 
 const m14Open = (text: string): string => swap(text, m14Caught, 'verdict: "open",\n    ceiling: "probe",');
-const m16Caught = (text: string): string =>
-  swap(text, m16Ceiling, m16Ceiling.replace('verdict: "ceiling",', 'verdict: "caught",\n    expect: "beck-seam",'));
+const e5Caught = (text: string): string =>
+  swap(text, e5Ceiling, e5Ceiling.replace('verdict: "ceiling",', 'verdict: "caught",\n    expect: "beck-seam",'));
 
 test('the staged evasion copy reads green on an unchanged entry', (t) => {
   const result = evasionRun(t, {}, ['--only', 'M14']);
@@ -71,18 +71,18 @@ test('a caught entry recorded as open fails and names the entry', (t) => {
 });
 
 test('a ceiling entry recorded as caught fails and names the entry', (t) => {
-  const result = evasionRun(t, { [attackTable]: m16Caught }, ['--only', 'M16']);
+  const result = evasionRun(t, { [attackTable]: e5Caught }, ['--only', 'E5']);
 
   assert.equal(result.code, 1, result.out);
-  assert.match(result.out, /\[EVADED {2}\] M16 /);
+  assert.match(result.out, /\[EVADED {2}\] E5 /);
 });
 
-test('a net-zero swap of two verdicts (M14 and M16) fails on both entries', (t) => {
-  const result = evasionRun(t, { [surfaceTable]: m14Open, [attackTable]: m16Caught }, []);
+test('a net-zero swap of two verdicts (M14 and E5) fails on both entries', (t) => {
+  const result = evasionRun(t, { [surfaceTable]: m14Open, [attackTable]: e5Caught }, []);
 
   assert.equal(result.code, 1, result.out);
   assert.match(result.out, /\[VERDICT \] M14 /);
-  assert.match(result.out, /\[EVADED {2}\] M16 /);
+  assert.match(result.out, /\[EVADED {2}\] E5 /);
 });
 
 test('an entry without a verdict fails before anything runs', (t) => {

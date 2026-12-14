@@ -62,7 +62,6 @@ test('the ceiling entries are the literal-phrase records, each with its reason',
     [
       ['F4b', true],
       ['F5c', true],
-      ['M16', true],
       ['E5', true],
       ['M2b', true],
       ['M10b', true],

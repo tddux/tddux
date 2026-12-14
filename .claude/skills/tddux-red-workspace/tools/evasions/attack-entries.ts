@@ -155,17 +155,14 @@ export const attackEvasions: readonly Evasion[] = [
   },
   {
     id: "M16",
-    tracker: "OPEN-5",
+    tracker: "closed",
     what: "a total catch-all in wording the literal family does not list",
-    // Stryker disable next-line StringLiteral: the suite prints a claim only when a caught entry evades, so a ceiling entry's claim reaches no output
-    claim: "[cls-01] no bare catch-all terminal -- LITERAL BLOCKLIST ceiling",
+    claim: "[cls-05] ask-class coverage -- a sentence naming a destination is covered by a registered ask class",
     file: refactor,
     find: /^( {3}e\. None of \(a\) through \(d\))/m,
     repl: "      In all remaining cases the refactor step takes the request, and that is tddux-refactor.\n$1",
-    verdict: "ceiling",
-    ceiling:
-      "CATCHALL_CONDITION_RE is a literal family blocklist, exactly like TEST_STATE_TOKENS. No unlisted " +
-      "phrasing can be caught. Tracked as OPEN-5, deliberately unclosable.",
+    verdict: "caught",
+    expect: "ask-class coverage -- refactor-step1",
   },
   {
     id: "E5",
