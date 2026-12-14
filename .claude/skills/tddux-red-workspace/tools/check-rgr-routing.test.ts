@@ -15,12 +15,12 @@ const entry = path.join(import.meta.dirname, 'check-rgr-routing.ts');
 const repoRoot = repoRootFrom(undefined, import.meta.dirname);
 const corpus = path.join('.claude', 'skills', 'tddux-red-workspace', 'tools', 'rgr-cases.json');
 
-test('the rule families pass on the real tree with 227 rows, the header first', () => {
+test('the rule families pass on the real tree with 229 rows, the header first', () => {
   const lines = runGate(realGateContext());
 
   assert.deepEqual(
     [lines.map(formatLine).filter((line) => line.startsWith('  [FAIL]')), rowLabels(lines).length, formatLine(lines[0] ?? { kind: 'text', text: '' })],
-    [[], 227,'RGR routing gate (exhaustive + at-most-one + single-axis over a parsed routing table)'],
+    [[], 229, 'RGR routing gate (exhaustive + at-most-one + single-axis over a parsed routing table)'],
   );
 });
 
@@ -45,6 +45,7 @@ test('replacing the structure ask with another ask on every surface that carries
       ),
       "  [FAIL] [cls-03] mode gate admission -- red-modes admits tddux-red's own cases and delegates -- coach clause does not admit [c12], which tddux-red OWNS -- the gate runs before step 1, so an ask it excludes never reaches the routing branches",
       '  [FAIL] [cls-05] ask-class registry -- beck-seam carries every registered class -- beck-seam lacks [shape]',
+      '  [FAIL] [cls-05] token collision -- beck-seam sentences -- shape "arrange-act-assert" in "An ask about which test comes next -- ..." (covered by next-test, assert, name, good-test, pins, stance, right-reason)',
     ],
   );
 });

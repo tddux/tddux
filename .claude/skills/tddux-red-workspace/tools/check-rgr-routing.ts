@@ -3,7 +3,7 @@
 // presence: every corpus case lands on a named owner (exhaustive), no case is self-claimed by two step-1 procedures
 // (at-most-one), and no routing text keys on test state (single-axis), plus the floors, citation, intro, contradiction,
 // tie-break, description, skill-list, forward-handoff, hand-back, step-binding, whole-skill, step-1 heading-region,
-// refactoring-ask, doing-step, ask-class drift and ask-class coverage rules under routing-gate/.
+// refactoring-ask, doing-step, ask-class drift, ask-class coverage and token collision rules under routing-gate/.
 //
 // A GREEN result proves the authored classifier is exhaustive, disjoint and single-axis over the corpus; it does not
 // prove that a model routes correctly, which is the metered eval's claim. The phrase lists are literal, so a green
@@ -18,6 +18,7 @@ import { noBareCatchAll, noSelfClaim, refactoringAskStaysWithRefactor } from "./
 import { type GateContext, header, readContext, repoRootFrom } from "./routing-gate/context.ts";
 import { contradictions } from "./routing-gate/contradictions.ts";
 import { descriptionCap, descriptionCharCap, descriptionSingleAxis } from "./routing-gate/descriptions.ts";
+import { askClassCollisions } from "./routing-gate/collisions.ts";
 import { askCoverage } from "./routing-gate/coverage.ts";
 import { askClassDrift } from "./routing-gate/drift.ts";
 import { bindingFloorRows, stepBindings } from "./routing-gate/bindings.ts";
@@ -63,6 +64,7 @@ export function runGate(context: GateContext): ReportLine[] {
     ...doingStepActs(context),
     ...askClassDrift(context),
     ...askCoverage(context),
+    ...askClassCollisions(context),
   ];
 }
 

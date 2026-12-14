@@ -55,9 +55,11 @@ export const firstWords = (text: string): string => {
   return words.length > shownWords ? `${words.slice(0, shownWords).join(" ")} ...` : words.join(" ");
 };
 
-type SentenceRead = { readonly ok: true; readonly sentences: readonly string[] } | { readonly ok: false; readonly why: string };
+export type SentenceRead = { readonly ok: true; readonly sentences: readonly string[] } | { readonly ok: false; readonly why: string };
 
-function destinationSentences(context: GateContext, surfaceId: string): SentenceRead {
+// The flattened sentences of the surface's parsed branches, never its raw section; a surface that is not declared or
+// does not parse is a reason to fail, never an empty list.
+export function branchSentences(context: GateContext, surfaceId: string): SentenceRead {
   const surface = context.routerSurfaces.find((s) => s.id === surfaceId);
 
   if (surface === undefined) {
@@ -72,20 +74,20 @@ function destinationSentences(context: GateContext, surfaceId: string): Sentence
 
   return {
     ok: true,
-    sentences: parsed.branches.flatMap((branch) => sentenceChunks(branch.conditionText).map((chunk) => flatten(chunk.text))).filter((sentence) => destinationsIn(sentence).length > 0),
+    sentences: parsed.branches.flatMap((branch) => sentenceChunks(branch.conditionText).map((chunk) => flatten(chunk.text))),
   };
 }
 
 // UNCOVERED: a destination sentence no class covers and the ledger does not list. STALE: a listed sentence that
 // matches no such sentence on its surface.
 function surfaceRow(context: GateContext, surfaceId: string, ledger: ReadonlyMap<string, readonly string[]>): ReportLine {
-  const read = destinationSentences(context, surfaceId);
+  const read = branchSentences(context, surfaceId);
 
   if (!read.ok) {
     return row(false, label(surfaceId), read.why);
   }
 
-  const sentences = read.sentences;
+  const sentences = read.sentences.filter((sentence) => destinationsIn(sentence).length > 0);
   const listed = ledger.get(surfaceId) ?? [];
   const unclassed = sentences.filter((sentence) => !askClasses.some((askClass) => covers({ conditionText: sentence }, askClass)));
   const findings = [
