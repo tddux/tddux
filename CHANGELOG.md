@@ -9,16 +9,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 Renames the green-step skill. This is a breaking change: the `/tddux:tddux-tpp` command is removed, and
 `/tddux:tddux-green` replaces it. The skill does the same green step by the same procedure; only its name, its
-command and the routing text that names it change. Saved prompts or instructions that call `/tddux:tddux-tpp`
-need `/tddux:tddux-green` instead. No alias command is kept. The plugin manifest keeps its version until the
-release.
+command and the routing text that names it change. Saved prompts, instructions or settings that name
+`tddux-tpp` need `tddux-green` instead. No alias command is kept.
 
 ### Changed
 
 - **`tddux-tpp` is now `tddux-green`** (`/tddux:tddux-green`): the skill that makes the one failing test pass, picking
-  the transformation by the Transformation Priority Premise, under a name for the step it does.
-- **Routing names `tddux-green`**: `tddux-red`, `tddux-refactor`, `tddux-coach` and the shared cycle reference hand
-  the green step to `tddux-green`.
+  the transformation by the Transformation Priority Premise, under a name for the step it does. `tddux-red`,
+  `tddux-refactor` and `tddux-coach` hand the green step to it.
+
+### Removed
+
+- **`/tddux:tddux-tpp`**: use `/tddux:tddux-green`.
 
 ## [tddux@0.1.1] - 2026-12-13
 
