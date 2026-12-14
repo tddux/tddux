@@ -5,7 +5,8 @@
 // keep the advise-only stance; tddux-coach exists, links the doing skills' references in place, and holds only ASCII,
 // the public contact and short quotes; every
 // skill's description fits the skill listing, no skill has a when_to_use key (trigger text belongs in the
-// description), and the tddux-refactor and tddux-coach descriptions carry the hand-off phrase.
+// description), and the tddux-refactor and tddux-coach descriptions carry the hand-off phrase. A full run (no skill
+// named) also holds the doing list to the step-skill folders, both ways.
 // Names of people are check-citations.ts's job, from ATTRIBUTION.md.
 // Repository-only; nothing here ships with the plugin.
 //
@@ -18,6 +19,7 @@ import { emailShaped, graderKey, publicContact } from './check-cases.ts';
 import { gradeRun, readGraders, type GraderDef } from './grade.ts';
 import { errorMessage } from './guards.ts';
 import { isMain } from './is-main.ts';
+import { skillFoldersIn, skillListFindings, stepSkillExemptions } from './step-skills.ts';
 
 export interface SkillReport {
   readonly problems: readonly string[];
@@ -31,7 +33,7 @@ const procedureHeading = '## Decision procedure';
 const modesHeading = '## Two modes';
 // The one wording of the hand-off to tddux-coach: its Explain-mode bullet carries it, and its Doing section only points there.
 const handOffPhrase = 'as a definition rather than as which one fits the code';
-const coachSkill = 'tddux-coach';
+export const coachSkill = 'tddux-coach';
 const pluginRoot = 'plugins/tddux';
 // The skill listing truncates a description past this many characters.
 export const descriptionCap = 1536;
@@ -315,6 +317,12 @@ export function lintSkills(repo: string, only?: readonly string[]): SkillReport 
 
   if (withCoach) {
     checkCoach(repo, problems);
+  }
+
+  if (only === undefined) {
+    const doingNames = doingSkills.map(({ skill }) => skill);
+
+    problems.push(...skillListFindings('doingSkills', doingNames, skillFoldersIn(repo), new Set(stepSkillExemptions.keys())));
   }
 
   return {

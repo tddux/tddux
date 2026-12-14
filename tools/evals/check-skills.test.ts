@@ -1,13 +1,14 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, test } from 'node:test';
 
 import { muirTestEach } from '@muirjs/madrox-node-test';
 
-import { doingSection, exampleLines, explainBullet, lintSkills, skillDescription } from './check-skills.ts';
+import { coachSkill, doingSection, exampleLines, explainBullet, lintSkills, skillDescription } from './check-skills.ts';
+import { stepSkillExemptions } from './step-skills.ts';
 
 const root = mkdtempSync(join(tmpdir(), 'tddux-evals-check-skills-')).replaceAll('\\', '/');
 
@@ -823,7 +824,12 @@ test('the command line prints each problem on its own line and exits 1', () => {
 
   assert.deepEqual(script(repo), {
     status: 1,
-    stdout: 'plugins/tddux/skills/tddux-tpp/SKILL.md: missing\nplugins/tddux/skills/tddux-coach/SKILL.md: missing\n',
+    stdout: [
+      'plugins/tddux/skills/tddux-tpp/SKILL.md: missing',
+      'plugins/tddux/skills/tddux-coach/SKILL.md: missing',
+      'doingSkills names tddux-tpp, which is not a step-skill folder',
+      '',
+    ].join('\n'),
     stderr: '',
   });
 });
@@ -854,4 +860,59 @@ test('a grader the harness cannot read gives a problem naming it, never a skippe
     'evals/tddux/doing-x/doing-x-01/graders/red-line.md: grader type llm is not one the harness models (regex, tool_used)',
     'no red-line grader for backend plugin-eval',
   ]);
+});
+
+test('a full run reports a step-skill folder that doingSkills lacks', () => {
+  const problems = problemsAfter((repo) => {
+    put(skillPath(repo, 'tddux-blue'), skillText('tddux-blue', ['Does a step.', '']));
+  });
+
+  assert.deepEqual(problems, ['doingSkills lacks the step-skill folder tddux-blue']);
+});
+
+test('a full run reports a doingSkills entry whose folder was renamed', () => {
+  const problems = problemsAfter((repo) => {
+    renameSync(`${repo}/plugins/tddux/skills/tddux-refactor`, `${repo}/plugins/tddux/skills/tddux-tidy`);
+  });
+
+  assert.deepEqual(
+    ['doingSkills lacks the step-skill folder tddux-tidy', 'doingSkills names tddux-refactor, which is not a step-skill folder'].filter(
+      (finding) => !problems.includes(finding),
+    ),
+    [],
+  );
+});
+
+test('a run filtered to named skills does not compare the lists', () => {
+  const problems = problemsAfter(
+    (repo) => {
+      put(skillPath(repo, 'tddux-blue'), skillText('tddux-blue', ['Does a step.', '']));
+    },
+    ['tddux-red'],
+  );
+
+  assert.deepEqual(problems, []);
+});
+
+test('the doing list compares with the folders in any order', () => {
+  const problems = problemsAfter((repo) => {
+    const skills = `${repo}/plugins/tddux/skills`;
+    const names = ['tddux-tpp', 'tddux-refactor', 'tddux-red'];
+
+    names.forEach((name) => {
+      renameSync(`${skills}/${name}`, `${repo}/${name}`);
+    });
+    names.forEach((name) => {
+      renameSync(`${repo}/${name}`, `${skills}/${name}`);
+    });
+  });
+
+  assert.deepEqual(
+    problems.filter((problem) => problem.startsWith('doingSkills')),
+    [],
+  );
+});
+
+test('coachSkill is the one exemption the step-skill lists leave out', () => {
+  assert.deepEqual([...stepSkillExemptions.keys()], [coachSkill]);
 });
