@@ -289,7 +289,15 @@ Plans:
   2. A green that would change an earlier test's expected value hands back to the red step; the red step updates the value only when it names the request sentence that supersedes the old behaviour, and stops otherwise; the green never edits it.
   3. In red, green and refactor alike, test runs keep the runner's summary lines and first failure line whole in the tool result: no `head`, `tail` or other filter cuts them.
 
-**Plans**: TBD
+**Plans**: 2 plans
+
+Plans:
+**Wave 1**
+- [ ] 32-01-PLAN.md -- Tracer: the done step in tddux-green, its five checks defined once in plugins/tddux/references/green-done.md (real count first, then test, table, behavior and refactoring), the whole-run-output rule in all three step skills held by check-skills, pins, README and CHANGELOG (DONE-01, DONE-03); orchestrator's instruction-file review
+
+**Wave 2** *(blocked on Wave 1 completion)*
+- [ ] 32-02-PLAN.md -- Tracer: the expectation hand-back from tddux-green to tddux-red once per test with the hand-back floor raised to 2, tddux-red's quoted-sentence rule and stop, the literal-input goal rule, pins, README and CHANGELOG (DONE-02, DONE-01 goal part); orchestrator's instruction-file review
+
 **Notes**: Lars's 2026-12-13 ruling ("1-3: OK") that DONE-01 and DONE-03 reach `tddux-tpp` through one pointer line no longer applies after the full fold: the done step lives in `tddux-green` itself, which every green ask reaches.
 
 ### Phase 33: Preparatory route
