@@ -97,6 +97,13 @@ the right reason.
   and their expected values, and asks you which one holds. The cycle is not done while a
   hard-coded result still stands: a constant that a further example of the behavior would
   get wrong. A constant the request itself gives, such as a base case, does not count.
+  When `tddux-green` finds the code not open to the change a test needs, it sets that test
+  aside with the runner's own skip, has `tddux-refactor` make the named preparatory
+  refactoring on a green bar, and runs the test again right after. It sets at most one test
+  aside at a time, and each test once; with that budget spent it reverses its own edits for
+  the test instead of skipping it and makes them again after the preparation. A test that
+  passes right after a preparation stops the cycle with the preparation undone, since the
+  refactoring changed behavior or the test checks structure.
 - **What it will not do:** edit production code itself beyond that stand-in (in the cycle,
   `tddux-green` makes the production change), or install a dependency to get a test run. A
   request that limits it to advice ("just suggest") gets the recommendation with no edits.
@@ -201,7 +208,10 @@ pattern-directed refactorings.
   verdict on whether the pattern removes more than it adds; when it does not, the simpler
   form stays. Code with no tests gets characterization tests first. It ends with one line,
   `REFACTOR: <refactoring names> -- tests green`, or `REFACTOR: none -- <why>` when no
-  refactoring earns its keep.
+  refactoring earns its keep. In the cycle, `tddux-red` can also call it for a preparatory
+  refactoring that opens the code to the next change: it applies only the refactoring
+  named, counts the test set aside as skipped rather than failing, and returns to
+  `tddux-red` for that test.
 - **What it will not do:** change behavior, edit a test to make it pass, commit unless
   asked, or install a dependency to get a test run. A refactoring that turns a test red is
   undone by reversing its own edits, never through git, and the step stops. It also stops

@@ -31,7 +31,11 @@ is kept.
   extraction, a move, a new parameter, factory, injection point, collaborator or seam), `tddux-green` makes no edit.
   Inside `tddux-red`'s loop it hands the test back to `tddux-red` naming the preparatory refactoring, once per test;
   outside the loop it stops and names the refactoring and the test. The No refactoring done check names these edits,
-  so a seam or collaborator that the new test does not call or pass never enters a green.
+  so a seam or collaborator that the new test does not call or pass never enters a green. `tddux-red` sets the test
+  aside, has `tddux-refactor` make the preparation, and runs the test again right after; a test that passes right
+  after a preparation stops the loop with the preparation undone.
+- **Preparatory entry**: `tddux-refactor` takes a preparation `tddux-red` names inside its loop: it applies only the
+  named refactoring, counts a skipped test as no failure in its first run, and returns to `tddux-red` for that test.
 - **Seam order**: the plugin's new shared `references/seam-order.md` gives the order of preference a preparatory
   refactoring follows when it makes a seam, from the real dependency first to a module mock last.
 
@@ -55,6 +59,10 @@ is kept.
   result still stands: a constant that a further example of the requested behavior would get wrong. A constant the
   request itself gives, such as a base case, does not count. The test list keeps its order; before the goal is
   reported met, a further example drives out any hard-coded result still standing.
+- **Skip budget**: `tddux-red` sets at most one test aside at a time and each test once, across impasses and
+  preparations; with the budget spent it reverses its own test edits instead of skipping, and at an impasse
+  `tddux-green` takes the low-priority transformation.
+- **A test set aside at an impasse comes back after one simpler test**: right after that test's REFACTOR or PIN line.
 
 ### Removed
 
