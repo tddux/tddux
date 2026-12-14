@@ -2,7 +2,8 @@
 
 Scope: how tddux-green ends a green step that changed code: the done checks it runs on the change, then the GREEN
 line. tddux-red's loop lists these lines in its closing message, and tddux-refactor reads the latest one before it
-undoes a green change that broke a test.
+undoes a green change that broke a test. tddux-red's loop reads the No memorizing table check for what a hard-coded
+result is.
 
 ## The done checks
 
@@ -29,9 +30,11 @@ read the change and the tests as written.
    test, get a wrong answer only because the code matches literal inputs? A table of fixed values the requirement
    itself lists, such as each Roman numeral symbol's value, is not a memorizing table. A separate branch for a case
    that is truly distinct, whose shared form with the others is not clear yet, is allowed. So is a hard-coded result
-   (Fake It): a constant that does not look at the input, when the general form is not clear yet. It is a
-   legitimate green for that one test, and tddux-red's loop says how long one may stand. A branch on the test's
-   literal input is never such a result.
+   (Fake It): a constant that does not look at the input, when the general form is not clear yet, so a further
+   example of the requested behavior would get it wrong. It is a legitimate green for that one test, and
+   tddux-red's loop says how long one may stand. A constant the requirement itself gives, such as a base case or a
+   behavior that is constant, is not a hard-coded result: it is the rule. A branch on the test's literal input is
+   never such a result.
 4. **No unasked behavior.** The step stops when the change adds a branch, case, parameter, output or error path
    that no test in the module runs takes. The result the code returned before the change, kept on a branch the
    tests no longer take, is not added behavior. Nor is a branch or return the compiler or type checker requires.

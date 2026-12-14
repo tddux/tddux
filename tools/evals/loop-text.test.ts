@@ -19,6 +19,16 @@ const loopSentences: ReadonlyArray<[string, RegExp]> = [
   ['tddux-red', /a\s+GREEN\s+line\s+that\s+a\s+later\s+step\s+undid\s+is\s+left\s+out\s+of\s+the\s+list,\s+and\s+the\s+stop\s+sentence\s+names\s+it/g],
   ['tddux-red', /The\s+done\s+checks\s+and\s+the\s+GREEN\s+line\s+tddux-green\s+ends\s+its\s+step\s+with,\s+its\s+move\s+and\s+its\s+count/g],
   ['tddux-red', /no\s+hard-coded\s+result\s+still\s+standing/g],
+  ['tddux-red', /its\s+move\s+and\s+its\s+count,\s+and\s+what\s+a\s+hard-coded\s+result\s+is/g],
+  [
+    'tddux-red',
+    /no\s+hard-coded\s+result\s+still\s+standing:\s+a\s+constant\s+that\s+a\s+further\s+example\s+of\s+the\s+requested\s+behavior\s+would\s+get\s+wrong\s+\(the\s+No\s+memorizing\s+table\s+check\s+in\s+green-done\.md/g,
+  ],
+  [
+    'tddux-red',
+    /the\s+test\s+list's\s+order\s+stands;\s+before\s+the\s+loop\s+reports\s+its\s+goal\s+met\s+with\s+one\s+still\s+standing,\s+the\s+next\s+test\s+is\s+a\s+further\s+example\s+that\s+drives\s+it\s+out/g,
+  ],
+  ['tddux-red', /A\s+constant\s+the\s+request\s+itself\s+gives,\s+such\s+as\s+a\s+base\s+case\s+or\s+a\s+behavior\s+that\s+is\s+constant,\s+is\s+not\s+one/g],
   ['tddux-green', /write\s+the\s+GREEN\s+line\s+as\s+soon\s+as\s+the\s+module\s+runs\s+and\s+the\s+done\s+checks\s+pass/g],
   ['tddux-green', /load\s+the\s+tddux-refactor\s+skill[^.]*Skill\s+tool/g],
   ['tddux-green', /Before\s+every\s+GREEN\s+line,\s+run\s+its\s+done\s+checks/g],
@@ -39,9 +49,17 @@ muirTestEach(loopSentences)('%s keeps the loop sentence %s exactly once', (name,
 const expectationSentences: ReadonlyArray<[string, RegExp]> = [
   ['tddux-red', /only\s+when\s+a\s+sentence\s+of\s+the\s+request\s+supersedes/g],
   ['tddux-red', /quote\s+that\s+sentence\s+in\s+the\s+reply/g],
-  ['tddux-red', /no\s+sentence\s+of\s+the\s+request\s+supersedes\s+it\s+\(step\s+5\)/g],  ['tddux-red', /When\s+tddux-green\s+hands\s+back\s+an\s+expectation/g],
-  ['tddux-red', /give\s+both\s+tests\s+to\s+tddux-green/g],
+  ['tddux-red', /no\s+sentence\s+of\s+the\s+request\s+supersedes\s+it\s+\(step\s+5\)/g],
+  ['tddux-red', /any\s+file\s+it\s+already\s+changed\s+and\s+any\s+earlier\s+test\s+whose\s+expected\s+value\s+it\s+changed/g],
+  ['tddux-red', /with\s+the\s+expected\s+value\s+each\s+one\s+asserts,\s+and\s+ask\s+the\s+developer\s+which\s+expectation\s+holds/g],  ['tddux-red', /When\s+tddux-green\s+hands\s+back\s+an\s+expectation/g],
+  ['tddux-red', /When\s+tddux-green\s+hands\s+back\s+an\s+expectation[^.]*apply\s+step\s+5's\s+expected-value\s+rule\s+to\s+each\s+earlier\s+test\s+it\s+names/g],
+  [
+    'tddux-red',
+    /give\s+the\s+new\s+test\s+and\s+each\s+earlier\s+test\s+whose\s+expected\s+value\s+changed\s+to\s+tddux-green,\s+saying\s+that\s+the\s+expectation\s+was\s+handed\s+back\s+once/g,
+  ],
   ['tddux-red', /expectation\s+was\s+handed\s+back\s+once/g],
+  ['tddux-red', /impasse\s+after\s+an\s+expectation\s+hand-back,\s+set\s+aside\s+every\s+test\s+handed\s+over\s+together[^.]*bring\s+them\s+back\s+together/g],
+  ['tddux-red', /saying\s+that\s+it\s+already\s+hit\s+an\s+impasse\s+once,\s+and,\s+when\s+its\s+expectation\s+was\s+handed\s+back,\s+that\s+too/g],
   [
     'tddux-green',
     /hand\s+back\s+to\s+tddux-red,\s+naming\s+the\s+new\s+test\s+and\s+every\s+earlier\s+test\s+that\s+run\s+contradicts,\s+with\s+their\s+conflicting\s+expected\s+values/g,
@@ -68,6 +86,26 @@ const expectationSentences: ReadonlyArray<[string, RegExp]> = [
 
 muirTestEach(expectationSentences)('%s keeps the expectation sentence %s exactly once', (name, pattern) => {
   assert.equal(countMatches(skillText(name), pattern), 1);
+});
+
+test('tddux-red tells the reply to quote a request sentence in step 5 only', () => {
+  assert.equal(countMatches(skillText('tddux-red'), /\bquote\b/gi), 1);
+});
+
+test('tddux-red step 5 says the green step may still meet an earlier test that contradicts the new one', () => {
+  const text = skillText('tddux-red');
+
+  assert.deepEqual(
+    [countMatches(text, /An\s+earlier\s+test\s+you\s+did\s+not\s+edit\s+may\s+still\s+contradict\s+the\s+new\s+test/g), countMatches(text, /never\s+meets\s+an\s+old\s+test/g)],
+    [1, 0],
+  );
+});
+
+test('the once-only expectation rule lives in tddux-green, and tddux-red only passes the flag on', () => {
+  assert.deepEqual(
+    ['tddux-green', 'tddux-red'].map((name) => countMatches(skillText(name), /hand-back\s+happens\s+once|handed\s+back\s+once\s+at\s+most/g)),
+    [1, 0],
+  );
 });
 
 test('tddux-green states the contradiction exception after the two-candidate rule and before the git and install bans', () => {

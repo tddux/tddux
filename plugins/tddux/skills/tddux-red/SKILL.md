@@ -93,8 +93,9 @@ Stop and report instead of acting when no test command can be found, when the re
 second behavior, when a seam is needed first (making it is the refactor step's work, for the
 tddux-refactor skill), when an earlier test's expected value would change and no sentence of the
 request supersedes it (step 5), or when a right-reason check meets a defect it cannot clear or may
-not touch (above). A stopped step ends with one sentence naming why it stopped, what is needed and
-any file it already changed, and no report line of its own.
+not touch (above). A stopped step ends with one sentence naming why it stopped, what is needed, and
+any file it already changed and any earlier test whose expected value it changed, and no report line
+of its own.
 
 End every completed step that wrote or ran a test with one report line,
 `RED: <test name> -- fails: <reason>`, using the test's full name as the runner prints it:
@@ -128,22 +129,28 @@ runs one test, and the next test waits until that test's cycle has ended, at its
 at its PIN line when the test pinned behavior that already worked, or when an impasse hand-back has it
 skipped. Keep going until every test the goal needs passes. End the loop only when the goal is met or
 a step stopped and reported; never end it after a GREEN line, and, when no step stopped, never end it
-by naming part of the goal as not done. When tddux-green hands back an impasse, mark the hard test skipped with the runner's own
-skip, keep it on the test list, and write a simpler test first. Once the simpler tests pass, remove
-the skip and run the hard test alone, as for a new test: when it passes now, report its PIN line and
-go on; when it fails, report its RED line and hand it to tddux-green, saying that it already hit an
-impasse once; tddux-green ranks the transformations again, and if it reaches the same impasse it takes the
+by naming part of the goal as not done. When tddux-green hands back an impasse, mark the hard test
+skipped with the runner's own skip, keep it on the test list, and write a simpler test first. Once the
+simpler tests pass, remove the skip and run the hard test alone, as for a new test: when it passes
+now, report its PIN line and go on; when it fails, report its RED line and hand it to tddux-green,
+saying that it already hit an impasse once, and, when its expectation was handed back, that too;
+tddux-green ranks the transformations again, and if it reaches the same impasse it takes the
 low-priority transformation (its step 7(b)) instead of handing back. A test that has been skipped
 once is never skipped again. When tddux-green hands back an expectation -- the new test contradicts
-what an earlier test expects -- apply step 5 to that earlier test: when a sentence of the request
-supersedes its old behavior, quote that sentence, change the earlier test's expected value, run that
-test alone and report its RED line, then give both tests to tddux-green, saying that the expectation
-was handed back once; when no sentence does, stop and name both tests. A test's expectation is handed
-back once at most. The loop reaches its goal only with no skip it added still in place and no
-hard-coded result still standing (the No memorizing table check in green-done.md says what one is);
-while one stands, the next test is a further example that drives it out. When a step stops and
-reports instead of acting, the loop ends there, and that step's stop sentence also names the part of
-the goal still missing and any skip the loop added that is still in place.
+what earlier tests expect -- apply step 5's expected-value rule to each earlier test it names. Run
+each test whose expected value step 5 changed alone and report its RED line, then give the new test
+and each earlier test whose expected value changed to tddux-green, saying that the expectation was
+handed back once; when step 5 stops, the loop ends there. When tddux-green hands back an impasse after
+an expectation hand-back, set aside every test handed over together (the new test and each earlier
+test whose expected value changed) and later bring them back together. The loop reaches its goal only
+with no skip it added still in place and no hard-coded result still standing: a constant that a
+further example of the requested behavior would get wrong (the No memorizing table check in
+green-done.md says more). A constant the request itself gives, such as a base case or a behavior that
+is constant, is not one. A hard-coded result may stand while the loop goes on, and the test list's
+order stands; before the loop reports its goal met with one still standing, the next test is a
+further example that drives it out. When a step stops and reports instead of acting, the loop ends
+there, and that step's stop sentence also names the part of the goal still missing and any skip the
+loop added that is still in place.
 Each step writes its report line exactly in the form its skill shows -- yours is the RED or PIN line
 above -- as plain text on a line of its own, with no list marker, bold or code block, inside the loop
 as well. Inside the loop, each step writes its line as soon as its last run ends (with no shell tool,
@@ -245,16 +252,18 @@ reference leaf that carries the detail.
    use, is a valid but blunter red -- a real signal about missing behavior, not a broken test. A build,
    import, module-resolution or collection failure is a prerequisite to CLEAR, not the red you hand
    forward; a type-level red fails in the type check instead, as the mechanics reference describes.
-   Finish the assertion before the run: the test you hand forward states the expected
-   result, even when an earlier line already fails. When the request changes behavior existing tests
-   already assert, change each such test's expected result to the new behavior only when a sentence
-   of the request supersedes the behavior that test asserts, and quote that sentence in the reply;
-   with no such sentence, change no expected value and stop, naming the earlier test and the new test
-   that contradicts it. The edited tests are the red, so the green step never meets an old test
-   asserting the replaced behavior. A test meant
-   to drive new behavior that passes anyway is a false green, handled as "Doing the step" says.
+   Finish the assertion before the run: the test you hand forward states the expected result, even
+   when an earlier line already fails. When the request changes behavior existing tests already
+   assert, change each such test's expected result to the new behavior only when a sentence of the
+   request supersedes the behavior that test asserts, and quote that sentence in the reply. With no
+   such sentence for a test, leave its expected value as it is and stop: name it and the new test that
+   contradicts it, with the expected value each one asserts, and ask the developer which expectation
+   holds. The edited tests are part of the red you hand forward. An earlier test you did not edit may
+   still contradict the new test; the green step then hands it back as an expectation. A test meant to
+   drive new behavior that passes anyway is a false green, handled as "Doing the step" says.
    F.I.R.S.T. is the quality baseline. Run the new test alone and read where its failure originates.
-   The red-bar mechanics are in [references/vitest-typescript-mechanics.md](references/vitest-typescript-mechanics.md) and the
+   The red-bar mechanics are in
+   [references/vitest-typescript-mechanics.md](references/vitest-typescript-mechanics.md) and the
    F.I.R.S.T. baseline in
    [references/test-structure-and-assertions.md](references/test-structure-and-assertions.md).
 6. Hand off forward to tddux-green. Once the test is red for the right reason, making it pass is Law 3 --
@@ -310,7 +319,8 @@ export function applyDiscount(total: number, percent: number): number {
   them): [references/vitest-typescript-mechanics.md](references/vitest-typescript-mechanics.md)
 - The red-green-refactor loop this skill's red step opens, and who owns which rule in it (plugin-wide
   reference, shared with tddux-refactor): `${CLAUDE_PLUGIN_ROOT}/references/red-green-refactor.md`
-- The done checks and the GREEN line tddux-green ends its step with, its move and its count:
+- The done checks and the GREEN line tddux-green ends its step with, its move and its count, and what
+  a hard-coded result is (the No memorizing table check):
   `${CLAUDE_PLUGIN_ROOT}/references/green-done.md`
 - Adaptive testing-stance router -- navigation index (detection signals + route table); open a
   leaf to act: [references/testing-stance/README.md](references/testing-stance/README.md)

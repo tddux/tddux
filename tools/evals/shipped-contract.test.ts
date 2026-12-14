@@ -172,6 +172,21 @@ test("the memorizing-table check allows a hard-coded result for one test and lea
   assert.deepEqual(forbidden, [], 'the done checks state the loop goal');
 });
 
+test('the memorizing-table check defines a hard-coded result as tddux-red does, and a constant the requirement gives is not one', () => {
+  const missing = [
+    'so a further example of the requested behavior would get it wrong',
+    'a constant the requirement itself gives, such as a base case or a behavior that is constant, is not a hard-coded result',
+  ].filter((phrase) => !doneChecks.includes(phrase));
+
+  assert.deepEqual(missing, []);
+});
+
+test("green-done.md's scope says tddux-red's loop reads what a hard-coded result is from the memorizing-table check", () => {
+  const scope = fold(readFileSync(join(repo, greenReference), 'utf8').split(/^## /m)[0] ?? '');
+
+  assert.ok(scope.includes("tddux-red's loop reads the No memorizing table check for what a hard-coded result is"), scope);
+});
+
 muirTestEach(doingSkills)('the step skill %s names the GREEN line reference', (skill) => {
   assert.ok(folded(join('plugins', 'tddux', 'skills', skill, 'SKILL.md')).includes('${CLAUDE_PLUGIN_ROOT}/references/green-done.md'));
 });
