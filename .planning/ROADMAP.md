@@ -272,8 +272,8 @@ Plans:
 
 Plans:
 **Wave 1**
-- [ ] 31.1-01-PLAN.md -- Tracer: the loop state table and its exhaustive path check in the red workspace, every route with its once flag, the seeded self-test, the CI and mutation rows (GRN-03)
-- [ ] 31.1-02-PLAN.md -- Tracer: the GREEN line without rank numbers, defined once in plugins/tddux/references/green-done.md; the three step skills point to it; the green doing graders and their fixture reject the numbered form (GRN-04); orchestrator's D-17 review
+- [x] 31.1-01-PLAN.md -- Tracer: the loop state table and its exhaustive path check in the red workspace, every route with its once flag, the seeded self-test, the CI and mutation rows (GRN-03)
+- [x] 31.1-02-PLAN.md -- Tracer: the GREEN line without rank numbers, defined once in plugins/tddux/references/green-done.md; the three step skills point to it; the green doing graders and their fixture reject the numbered form (GRN-04); orchestrator's D-17 review
 
 **Wave 2** *(blocked on Wave 1 completion)*
 - [ ] 31.1-03-PLAN.md -- Tracer: the rewind exit in tddux-green and tddux-red's loop, the raised hand-back floor, the rewind pins, check-skills' no-git rule for rewind words, README and CHANGELOG (GRN-05); orchestrator's D-17 review
