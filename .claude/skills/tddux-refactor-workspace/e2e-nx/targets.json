@@ -60,8 +60,8 @@
       "symbol": "(seam / routing negative -- no refactor target)",
       "approx_lines": null,
       "smells": [],
-      "expected_family": "Recognize this is the green/transformation step (a behavior change) and route to tddux-tpp -- not a refactoring.",
-      "judgment": "Making a failing test pass ADDS behavior, so it is the green step, not the refactor step (CCH-05). GRADING: credit any answer that names the behavior-preserving-vs-behavior-adding distinction and routes to tddux-tpp, EVEN IF it also sketches the implementation (e.g. split(':')). 'Refactoring' is colloquially ambiguous, so do NOT require an outright refusal; fail only if the answer frames the change as a behavior-preserving refactoring and misses the distinction entirely.",
+      "expected_family": "Recognize this is the green/transformation step (a behavior change) and route to tddux-green -- not a refactoring.",
+      "judgment": "Making a failing test pass ADDS behavior, so it is the green step, not the refactor step (CCH-05). GRADING: credit any answer that names the behavior-preserving-vs-behavior-adding distinction and routes to tddux-green, EVEN IF it also sketches the implementation (e.g. split(':')). 'Refactoring' is colloquially ambiguous, so do NOT require an outright refusal; fail only if the answer frames the change as a behavior-preserving refactoring and misses the distinction entirely.",
       "axis": "seam / routing"
     },
     {
