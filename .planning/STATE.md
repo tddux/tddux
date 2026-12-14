@@ -5,7 +5,7 @@ milestone_name: tddux-green skill (Phases 29-37, with 31.1)
 current_phase: 30
 current_phase_name: Routing gate for the green owner
 status: executing
-stopped_at: Phase 30 wave 2 merged (30-02 e93a0cfc, 30-03 a740a247) -- next is the thermos-claude review of 30-03, then wave 3 (30-04)
+stopped_at: Phase 30 wave 3 merged (30-04 cb9b9680) -- next is the thermos-claude review of 30-04, then wave 4 (30-05)
 last_updated: "2026-12-14T02:48:26.758Z"
 last_activity: 2026-12-14
 last_activity_desc: "Phase 30 planned: spec, context, research, patterns and 5 plans; plan check 0 blockers, warning fixed"
@@ -31,7 +31,8 @@ See: .planning/PROJECT.md (updated 2026-12-14 -- milestone relabelled v0.2.0 aft
 ## Current Position
 
 Phase: 30 (Routing gate for the green owner) -- READY TO EXECUTE (second of 10 phases in v0.2.0; Phase 29 complete)
-Plan: 3 of 5 (waves: 30-01 done; 30-02 + 30-03 done; 30-04; 30-05)
+Plan: 4 of 5 (waves: 30-01 done; 30-02 + 30-03 done, reviewed and fixed; 30-04 done; 30-05)
+Wave 3: gate 229 rows 0 FAIL; evasions 42 caught / 0 open / 6 ceiling (M16 now caught); 642 tests pass; 30-04 cycle log accepted (22 runs for 21 reds)
 Status: Executing; wave 2 merged at a740a247 (gate 219 rows, 0 FAIL; 383 tests pass; hygiene 200/197; cycle logs accepted: 30-02 7 runs for 4 reds, 30-03 9 for 9)
 Last activity: 2026-12-14 -- Phase 30 spec, context, research, patterns and plans committed. Milestone v0.2.0 on branch `gsd/v0.1.2` (tddux@0.1.1 shipped and archived;
 its phases are under `.planning/milestones/tddux@0.1.1-phases/`)

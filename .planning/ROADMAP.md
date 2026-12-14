@@ -207,7 +207,7 @@ Plans:
   4. Each new gate rule has evasion fixtures that the evasion suite records as caught, and the Workspace mutation CI workflow reports score 100 for the changed gate code.
   5. The gate still passes on the shipped 0.1.1 routing text, and no shipped routing text changes in this phase.
 
-**Plans**: 3/5 plans executed
+**Plans**: 4/5 plans executed
 
 Plans:
 **Wave 1**
@@ -218,7 +218,7 @@ Plans:
 - [x] 30-03-PLAN.md -- Allowed-edge set with forward and hand-back kinds, the hand-back phrase and handbackFloor; orchestrator's thermos-claude review
 
 **Wave 3** *(blocked on Wave 2 completion)*
-- [ ] 30-04-PLAN.md -- Reverse coverage check with the role-sentence ledger, and the two token-collision checks; orchestrator's thermos-claude review
+- [x] 30-04-PLAN.md -- Reverse coverage check with the role-sentence ledger, and the two token-collision checks; orchestrator's thermos-claude review
 
 **Wave 4** *(blocked on Wave 3 completion)*
 - [ ] 30-05-PLAN.md -- Folder-operation evasion kind and eight evasion entries, ending at a locally green tree; orchestrator pushes and closes forced mutation CI at 100
@@ -348,7 +348,7 @@ Plans:
 | Phase | Milestone | Plans Complete | Status | Completed |
 | ----- | --------- | -------------- | ------ | --------- |
 | 29. Split decision | v0.2.0 | 7/7 | Complete | 2026-12-14 |
-| 30. Routing gate for the green owner | v0.2.0 | 3/5 | In Progress | - |
+| 30. Routing gate for the green owner | v0.2.0 | 4/5 | In Progress | - |
 | 31. Fold rename | v0.2.0 | 0/0 | Not started | - |
 | 31.1. Green owner behaviours | v0.2.0 | 0/0 | Not started | - |
 | 32. Core green-done checks | v0.2.0 | 0/0 | Not started | - |
