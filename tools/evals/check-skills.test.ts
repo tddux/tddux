@@ -389,6 +389,23 @@ test('a doing SKILL.md that says undo without forbidding git gives one problem',
   assert.deepEqual(problems, ['plugins/tddux/skills/tddux-green/SKILL.md: says undo but not "never undo through git"']);
 });
 
+muirTestEach(['rewind', 'rewinds', 'rewinding', 'rewound'])('a doing SKILL.md that says %s without forbidding git gives one problem', (word) => {
+  const problems = problemsAfter((repo) => {
+    put(skillPath(repo, 'tddux-green'), skillText('tddux-green', [doingText(tpp), procedureText, `When the code heads to a poor result, ${word} it.`, '']));
+  }, ['tddux-green']);
+
+  assert.deepEqual(problems, ['plugins/tddux/skills/tddux-green/SKILL.md: says undo but not "never undo through git"']);
+});
+
+test('a doing SKILL.md that says rewind and forbids undoing through git gives no problem', () => {
+  const problems = problemsAfter((repo) => {
+    const rule = 'When the code heads to a poor result, rewind it. Never undo through git.';
+    put(skillPath(repo, 'tddux-green'), skillText('tddux-green', [doingText(tpp), procedureText, rule, '']));
+  }, ['tddux-green']);
+
+  assert.deepEqual(problems, []);
+});
+
 test('a doing SKILL.md that says revert with git checkout and no ban gives one problem', () => {
   const problems = problemsAfter((repo) => {
     put(skillPath(repo, 'tddux-green'), skillText('tddux-green', [doingText(tpp), procedureText, 'Revert the change with git checkout.', '']));
