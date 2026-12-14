@@ -248,8 +248,8 @@ Plans:
 - [x] 31-03-PLAN.md -- Tracer: the atomic rename commit (skill, workspace and suite moves, live text, second names generation, gate data, guards, READMEs, CHANGELOG entry); orchestrator's full tools/evals check and D-09 review
 
 **Wave 3** *(blocked on Wave 2 completion)*
-- [ ] 31-04-PLAN.md -- Parity script against tddux@0.1.1 with fixture tests (GRN-02, D-10)
-- [ ] 31-05-PLAN.md -- tddux-green's description leads with the make-pass ask (SPLIT-03); surface ids tpp-* renamed green-*; orchestrator's D-09 review
+- [x] 31-04-PLAN.md -- Parity script against tddux@0.1.1 with fixture tests (GRN-02, D-10)
+- [x] 31-05-PLAN.md -- tddux-green's description leads with the make-pass ask (SPLIT-03); surface ids tpp-* renamed green-*; orchestrator's D-09 review
 
 **Wave 4** *(blocked on Wave 3 completion)*
 - [ ] 31-06-PLAN.md -- EVAL-03 run set and findings prepared; decision checkpoint for Lars on the baseline and the spend (not autonomous)
@@ -365,7 +365,7 @@ Plans:
 | ----- | --------- | -------------- | ------ | --------- |
 | 29. Split decision | v0.2.0 | 7/7 | Complete | 2026-12-14 |
 | 30. Routing gate for the green owner | v0.2.0 | 5/5 | Complete | 2026-12-14 |
-| 31. Fold rename | v0.2.0 | 3/6 | In Progress | - |
+| 31. Fold rename | v0.2.0 | 5/6 | In Progress | - |
 | 31.1. Green owner behaviours | v0.2.0 | 0/0 | Not started | - |
 | 32. Core green-done checks | v0.2.0 | 0/0 | Not started | - |
 | 33. Preparatory route | v0.2.0 | 0/0 | Not started | - |

@@ -5,7 +5,7 @@ milestone_name: tddux-green skill (Phases 29-37, with 31.1)
 current_phase: 31
 current_phase_name: Fold rename
 status: executing
-stopped_at: Phase 31 wave 2 merged (31-03 rename, c93d9087); D-09 review and CI evals check running; next is wave 3 (31-04, 31-05)
+stopped_at: Phase 31 wave 3 merged (31-04 parity, 31-05 description); D-09 reviews done; next is the CI mutation round, then wave 4 (31-06, checkpoint for Lars)
 last_updated: "2026-12-14T10:40:00.000Z"
 last_activity: 2026-12-14
 last_activity_desc: "Phase 30 complete; Phase 31 context, research, patterns and 6 plans committed"
@@ -32,7 +32,8 @@ See: .planning/PROJECT.md (updated 2026-12-14 -- milestone relabelled v0.2.0 aft
 
 Phase: 31 (Fold rename) -- EXECUTING, 6 plans in 4 waves (third of 10 phases in v0.2.0; Phases 29 and 30 complete)
 Wave 1 merged: 31-02 ff f948848e (routing-tddux-green pair, six arm suites removed; check-cases 36 suites / 239 cases), 31-01 merge 85691d4c (names.ts rename list), split-29 test exception d78a899d; cycle logs accepted (31-01 3 reds, 31-02 1 red); gate 229 PASS.
-Wave 2 merged: 31-03 ff f24418f7 (rename commit c93d9087, BREAKING: /tddux:tddux-green replaces /tddux:tddux-tpp); on the merged tree gate GREEN 229 PASS, check-skills OK, check-cases 36 suites / 239 cases / 115 graders, plugin validate passed; 63 untracked iteration-1 and tools files moved into tddux-green-workspace (still ignored). Full tools/evals check in CI run 49284091893.
+Wave 2 merged: 31-03 ff f24418f7 (rename commit c93d9087, BREAKING: /tddux:tddux-green replaces /tddux:tddux-tpp); on the merged tree gate GREEN 229 PASS, check-skills OK, check-cases 36 suites / 239 cases / 115 graders, plugin validate passed; 63 untracked iteration-1 and tools files moved into tddux-green-workspace (still ignored). Full tools/evals check in CI run 49284091893: success. D-09 review of the rename: 31-03-D09-REVIEW.md, fixes cd375ecd.
+Wave 3 merged: 31-05 ff d87ea440 (description leads with make-pass, surface ids green-*), 31-04 merge ceca7e78 (parity-0-1-1 OK, 4 files); D-09 review of the description: 31-05-D09-REVIEW.md, fix 8fa77822 (regressions excluded, description 1460 chars). Gate GREEN, evasions 56/0/11, red workspace check GREEN.
 Phase 30: COMPLETE 2026-12-14 -- VERIFICATION human_needed (narrowings N1-N6 and D-13 ledger for Lars at the review gate), REVIEW fixed (IN-01, IN-03 open), SECURITY verified threats_open 0, VALIDATION validated, Workspace mutation 100 on run 49258130292 (062e500b), LEARNINGS written; Phase 29 eval-tool survivors owed by the milestone
 Plan: 5 of 5 (waves: 30-01 done; 30-02 + 30-03 done, reviewed and fixed; 30-04 done, reviewed and fixed; 30-05 done)
 Wave 4: gate 229 rows 0 FAIL; evasions 61 entries, 50 caught / 0 open / 11 ceiling; 659 tests pass; 30-05 cycle log accepted (10 runs for 9 reds)
