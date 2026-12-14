@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 import { muirTestEach } from '@muirjs/madrox-node-test';
 
 import { readGraders, gradeRun } from './grade.ts';
-import { countMatches, skillText } from './shipped-text.ts';
+import { countMatches, pluginRoot, skillText } from './shipped-text.ts';
 
 const root = new URL('../../', import.meta.url);
 
@@ -33,6 +34,18 @@ test('tddux-green steps 6 and 7(b) each say they end the GREEN line with the dev
 
   assert.equal(countMatches(text, /changes\s+the\s+pick,\s+and\s+end\s+the\s+GREEN\s+line\s+with\s+the\s+deviation\s+clause/g), 1);
   assert.equal(countMatches(text, /take\s+the\s+low-priority\s+transformation\s+and\s+end\s+the\s+GREEN\s+line\s+with\s+the\s+deviation\s+clause/g), 1);
+});
+
+test('tddux-green and green-done.md each say a combined change names the lower-priority transformation', () => {
+  const reference = readFileSync(new URL(`${pluginRoot}/references/green-done.md`, root), 'utf8');
+
+  assert.deepEqual(
+    [
+      countMatches(skillText('tddux-green'), /combines\s+two\s+transformations,\s+name\s+the\s+lower-priority\s+one/g),
+      countMatches(reference, /one\s+change\s+applies\s+two\s+transformations[^.]*move\s+names\s+the\s+lower-priority\s+transformation/g),
+    ],
+    [1, 1],
+  );
 });
 
 const graders = readGraders(new URL('evals/tddux-apply/apply-loop/apply-loop-conjured', root).pathname.replace(/^\/([A-Za-z]:)/, '$1'));
