@@ -8,7 +8,9 @@ import { muirTestEach } from '@muirjs/madrox-node-test';
 import { z } from 'zod';
 
 import { evalRepo } from './cases.ts';
+import { doingSection, exampleLines } from './check-skills.ts';
 import { parseJson } from './guards.ts';
+import { scannedFiles } from './shipped-text.ts';
 
 const marketplaceSchema = z.object({ plugins: z.array(z.object({ name: z.string(), description: z.string() })) });
 const pluginManifestSchema = z.object({ description: z.string() });
@@ -74,6 +76,45 @@ muirTestEach(['README.md', 'plugins/tddux/README.md', 'plugins/tddux/.claude-plu
     assert.ok(!stray.includes('coach'), `${path} mentions coaching without naming tddux-coach`);
   },
 );
+
+const greenReference = 'plugins/tddux/references/green-done.md';
+const transformationNames = [
+  ...readFileSync(join(skills, 'tddux-green', 'references', 'transformations.md'), 'utf8').matchAll(/^\d+\. `\((.+?)\)`/gm),
+].map(([, name]) => String(name));
+const doingSkills = ['tddux-red', 'tddux-green', 'tddux-refactor'];
+
+// The GREEN example lines check-skills grades: the text-fenced report lines of each doing skill's Doing section. Their
+// form is the green-line graders' to check; this checks the names they carry.
+const greenExamples = doingSkills.flatMap((skill) =>
+  exampleLines(doingSection(readFileSync(join(skills, skill, 'SKILL.md'), 'utf8')) ?? '')
+    .filter((line) => line.startsWith('GREEN: '))
+    .map((line) => ({ skill, line })),
+);
+
+test('every GREEN example line names a listed transformation as its move, and so does its deviation clause', () => {
+  const problems = greenExamples.flatMap(({ skill, line }) => {
+    const move = line.slice('GREEN: '.length).split(' -- ', 1).join('');
+    const clause = /-- deviation: chose (.+?) over (.+?) because /.exec(line)?.slice(1);
+    const names = [move, ...(clause ?? [])].filter((name) => !transformationNames.includes(name));
+    const unparsed = line.includes('-- deviation:') && clause === undefined ? ['a deviation clause not in the form "chose X over Y because"'] : [];
+
+    return [...names.map((name) => `"${name}" is not a listed transformation`), ...unparsed].map((problem) => `${skill}: ${problem}: ${line}`);
+  });
+
+  assert.ok(greenExamples.some(({ line }) => line.includes('-- deviation:')), 'no GREEN example line carries a deviation clause');
+  assert.deepEqual(problems, []);
+});
+
+test('exactly one file under plugins/tddux holds the GREEN line template', () => {
+  const shippedMarkdown = scannedFiles(repo, ['plugins/tddux']).files.filter((file) => file.endsWith('.md'));
+  const holders = shippedMarkdown.filter((file) => readFileSync(join(repo, file), 'utf8').includes('GREEN: <move> --'));
+
+  assert.deepEqual(holders, [greenReference]);
+});
+
+muirTestEach(doingSkills)('the step skill %s names the GREEN line reference', (skill) => {
+  assert.ok(folded(join('plugins', 'tddux', 'skills', skill, 'SKILL.md')).includes('${CLAUDE_PLUGIN_ROOT}/references/green-done.md'));
+});
 
 test('the version lives in plugin.json only', () => {
   assert.ok(folded('plugins/tddux/.claude-plugin/plugin.json').includes('"version": "0.1.1"'));

@@ -17,6 +17,7 @@ const readSentences: ReadonlyArray<[string, RegExp]> = [
   ['tddux-green', new RegExp(tppOpenStep.source, 'g')],
   ['tddux-green', /not\s+from\s+memory\s+or\s+from\s+this\s+skill's\s+examples/g],
   ['tddux-green', /references[/]transformations\.md\s+\(the\s+list\s+step\s+4\s+reads\)/g],
+  ['tddux-green', /open\s+`\$\{CLAUDE_PLUGIN_ROOT\}[/]references[/]green-done\.md`\s+with\s+the\s+Read\s+tool\s+once\s+in\s+each\s+reply/g],
   ['tddux-refactor', /pick\s+the\s+refactoring\s+and\s+open\s+its\s+catalog\s+leaf\s+with\s+the\s+Read\s+tool/g],
   ['tddux-refactor', /OPEN\s+the\s+candidate\s+refactoring's\s+leaf\s+with\s+the\s+Read\s+tool/g],
   ['tddux-refactor', /open\s+its\s+catalog\s+leaf\s+with\s+the\s+Read\s+tool\s+before\s+its\s+step-4\s+verdict/g],
@@ -36,6 +37,8 @@ const absentText: ReadonlyArray<[string, RegExp]> = [
   ['tddux-green', /literal\s+1\s+with\s+the\s+parameter\s+n/g],
   ['tddux-green', /GREEN:\s+6\s+\(unconditional\s+->\s+if\)/g],
   ['tddux-green', /GREEN:\s+4\s+\(constant\s+->\s+scalar\)/g],
+  ['tddux-green', /GREEN:\s+unconditional\s+->\s+if\b/g],
+  ['tddux-green', /GREEN:\s+constant\s+->\s+scalar\b/g],
   ['tddux-green', /trims?\s+the/g],
 ];
 

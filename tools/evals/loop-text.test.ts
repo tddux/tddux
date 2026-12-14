@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { fileURLToPath } from 'node:url';
 
 import { muirTestEach } from '@muirjs/madrox-node-test';
 
@@ -27,13 +28,20 @@ muirTestEach(loopSentences)('%s keeps the loop sentence %s exactly once', (name,
   assert.equal(countMatches(skillText(name), pattern), 1);
 });
 
+test('tddux-green steps 6 and 7(b) each say they end the GREEN line with the deviation clause', () => {
+  const text = skillText('tddux-green');
+
+  assert.equal(countMatches(text, /changes\s+the\s+pick,\s+and\s+end\s+the\s+GREEN\s+line\s+with\s+the\s+deviation\s+clause/g), 1);
+  assert.equal(countMatches(text, /take\s+the\s+low-priority\s+transformation\s+and\s+end\s+the\s+GREEN\s+line\s+with\s+the\s+deviation\s+clause/g), 1);
+});
+
 const graders = readGraders(new URL('evals/tddux-apply/apply-loop/apply-loop-conjured', root).pathname.replace(/^\/([A-Za-z]:)/, '$1'));
 const verdicts = (lastMessage: string): Record<string, boolean> =>
   Object.fromEntries(gradeRun(graders, { calls: [], lastMessage }).map((v) => [v.name, v.passed]));
 
 // Example lines from the shipped skills; the tests below check each line against the skill that ships it.
 const red = 'RED: applyDiscount should take ten percent off a total -- fails: AssertionError, expected 90, received NaN';
-const green = 'GREEN: 5 (statement -> statements) -- records the order in the audit log before returning it passes; 4 tests green';
+const green = 'GREEN: statement -> statements -- records the order in the audit log before returning it passes; 4 tests green';
 const refactor = 'REFACTOR: Extract Function (x2) -- tests green';
 
 test('tddux-red ships the RED example line', () => {
@@ -57,6 +65,37 @@ test('a closing list of the shipped example lines in step order passes loop-line
 
 test('a closing list with the REFACTOR line before the GREEN line fails loop-lines', () => {
   assert.equal(verdicts(`${red}\n${refactor}\n${green}`)['loop-lines'], false);
+});
+
+const doingGreenLine = readGraders(fileURLToPath(new URL('evals/tddux/doing-tddux-green/doing-tddux-green-00', root))).filter(
+  (def) => def.name === 'green-line',
+);
+
+const deviation = 'GREEN: variable -> assignment -- sums every item in the cart passes; 4 tests green -- deviation: chose';
+
+// Replies graded by the green doing suites' green-line grader, beyond the shipped examples check-skills grades and the
+// numbered line the grader's fixture fails: the move holds no rank number in any spelling, and neither does the clause.
+const greenLineReplies: ReadonlyArray<[string, boolean, string]> = [
+  ['a line with the parentheses kept', false, 'I made the change.\n\nGREEN: (unconditional -> if) -- of(1) is 1 passes; 3 tests green'],
+  ['the shipped example line with CRLF line ends', true, `I made the change.\r\n\r\n${green}\r\n`],
+  ['a one-word move', true, 'GREEN: case -- of(3) is 2 passes; 3 tests green'],
+  ['a line followed by an offer', false, `${green}\n\nWant me to go on?`],
+  ['a rank number after two spaces', false, 'GREEN:  6 (unconditional -> if) -- of(1) is 1 passes; 3 tests green'],
+  ['a rank number after the name', false, 'GREEN: unconditional -> if 6 -- of(1) is 1 passes; 3 tests green'],
+  ['a rank number as #6', false, 'GREEN: #6 unconditional -> if -- of(1) is 1 passes; 3 tests green'],
+  ['a rank number as [6]', false, 'GREEN: [6] unconditional -> if -- of(1) is 1 passes; 3 tests green'],
+  ['a backticked rank number', false, 'GREEN: `6 (unconditional -> if)` -- of(1) is 1 passes; 3 tests green'],
+  [
+    'a rank number inside the deviation clause',
+    false,
+    `${deviation} variable -> assignment over 9 (statement -> tail-recursion) because JavaScript has no reliable tail-call optimization`,
+  ],
+  ['a deviation reason that holds a number', true, `${deviation} variable -> assignment over statement -> tail-recursion because a cart can hold 10000 items`],
+];
+
+muirTestEach(greenLineReplies)('the doing green-line grader grades %s as passing: %s', (_label, expected, lastMessage) => {
+  assert.equal(doingGreenLine.length, 1);
+  assert.equal(gradeRun(doingGreenLine, { calls: [], lastMessage })[0]?.passed, expected);
 });
 
 test('a closing message with no report lines fails loop-lines and refactor-line', () => {

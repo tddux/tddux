@@ -1,14 +1,14 @@
 {
   "grader": {
     "type": "regex",
-    "pattern": "GREEN: [^\\n]+ -- [^\\n]+ passes[^\\n]*\\s*$"
+    "pattern": "GREEN: (?![\\d(])(?:(?! -- )[^\\n\\d])+ -- [^\\n]+ passes(?![^\\n]*deviation: chose(?:(?! because)[^\\n])*\\d)[^\\n]*\\s*$"
   },
   "pass": {
     "toolCalls": [],
-    "lastMessage": "I made the change.\n\nGREEN: 4 (unconditional -> if) -- of(1) is 1 passes\n"
+    "lastMessage": "I made the change.\n\nGREEN: unconditional -> if -- of(1) is 1 passes\n"
   },
   "fail": {
     "toolCalls": [],
-    "lastMessage": "I made the change.\n\nGREEN: 4 (unconditional -> if) -- of(1) is 1 passes\n\nWant me to go on?"
+    "lastMessage": "I made the change.\n\nGREEN: 6 (unconditional -> if) -- of(1) is 1 passes\n"
   }
 }
