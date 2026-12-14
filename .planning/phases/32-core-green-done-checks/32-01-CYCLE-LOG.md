@@ -107,3 +107,18 @@ Docs on the passing suite: CHANGELOG's run-output bullet names the quieter-repor
 R21 | loop-text: tddux-red keeps the loop sentence /The\s+done\s+checks\s+and\s+the\s+GREEN\s+line\s+tddux-green\s+ends\s+its\s+step\s+with,\s+its\s+move\s+and\s+its\s+count/g exactly once | red: fail 1 / Expected values to be strictly equal: | green: tddux-red's reference bullet for green-done.md names the done checks | refactor: none
 
 F15, test-after on a green suite (a pure rewrap, no word changed): tddux-green's undo paragraph, stop list, GREEN paragraph, loop paragraph and steps 4 and 8, and tddux-refactor's green-undo paragraph, rewrapped to each file's width. The four evals test files and the red workspace check passed after it.
+
+### Test-file structure (F17-F19)
+
+Test-after on a green suite; no shipped text changed.
+
+- F17: loop-text.test.ts folds `doneStepSentences` into `loopSentences` as tddux-green rows. The row whose second
+  alternative ("as soon as the module runs pass") could no longer match becomes the single current pattern "write the
+  GREEN line as soon as the module runs and the done checks pass", which also holds the old done-step row's fact, so
+  that row is dropped. loop-text.test.ts passed (each row still matches exactly once).
+- F18: shipped-contract.test.ts moves every module-level constant (the GREEN reference, transformation names, doing
+  skills, GREEN examples, the done-checks section, shipped Markdown and the key phrases) above the first test. A `fold`
+  function holds the one whitespace fold; `folded(path)` and the lower-case done-checks text are built from it, and
+  `foldedLower` is gone. The install test takes `doingSkills`. shipped-contract.test.ts passed, 43 tests.
+- F19: check-skills.ts exports `runOutputRule`; check-skills.test.ts imports it instead of keeping a copy. The fixture
+  still spells the rule out, so the rule's wording stays pinned. check-skills.test.ts passed.

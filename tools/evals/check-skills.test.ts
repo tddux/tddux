@@ -7,7 +7,7 @@ import { after, test } from 'node:test';
 
 import { muirTestEach } from '@muirjs/madrox-node-test';
 
-import { coachSkill, doingSection, exampleLines, explainBullet, lintSkills, skillDescription } from './check-skills.ts';
+import { coachSkill, doingSection, exampleLines, explainBullet, lintSkills, runOutputRule, skillDescription } from './check-skills.ts';
 import { stepSkillExemptions } from './step-skills.ts';
 
 const root = mkdtempSync(join(tmpdir(), 'tddux-evals-check-skills-')).replaceAll('\\', '/');
@@ -193,9 +193,6 @@ test('a doing skill with two doing sections gives one problem', () => {
 
   assert.deepEqual(problems, ['plugins/tddux/skills/tddux-red/SKILL.md: 2 ## Doing the step sections, expected one']);
 });
-
-const runOutputRule =
-  "no `head`, `tail`, `grep` or other filter, and never watch mode, which does not exit, so the runner's summary lines and first failure line reach you whole. when the tool output is still cut, run again with the runner's own quieter reporter, never a filter";
 
 test('a doing section without the run-output rule gives one problem', () => {
   const problems = problemsWith([doingText(red).replace(` ${runOutputText}`, ''), procedureText]);

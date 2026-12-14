@@ -18,15 +18,61 @@ const pluginManifestSchema = z.object({ description: z.string() });
 const repo = evalRepo(process.env);
 const skills = join(repo, 'plugins', 'tddux', 'skills');
 
+function fold(text: string): string {
+  return text.replace(/\s+/g, ' ');
+}
+
 function folded(path: string): string {
-  return readFileSync(join(repo, path), 'utf8').replace(/\s+/g, ' ');
+  return fold(readFileSync(join(repo, path), 'utf8'));
 }
 
 function count(text: string, needle: string): number {
   return text.split(needle).length - 1;
 }
 
-muirTestEach(['tddux-red', 'tddux-green', 'tddux-refactor'])('the doing skill %s forbids installing a dependency to get a test run', (skill) => {
+const greenReference = 'plugins/tddux/references/green-done.md';
+const transformationNames = [
+  ...readFileSync(join(skills, 'tddux-green', 'references', 'transformations.md'), 'utf8').matchAll(/^\d+\. `\((.+?)\)`/gm),
+].map(([, name]) => String(name));
+const doingSkills = ['tddux-red', 'tddux-green', 'tddux-refactor'];
+
+// The GREEN example lines check-skills grades: the text-fenced report lines of each doing skill's Doing section. Their
+// form is the green-line graders' to check; this checks the names they carry.
+const greenExamples = doingSkills.flatMap((skill) =>
+  exampleLines(doingSection(readFileSync(join(skills, skill, 'SKILL.md'), 'utf8')) ?? '')
+    .filter((line) => line.startsWith('GREEN: '))
+    .map((line) => ({ skill, line })),
+);
+
+const doneChecksSection =
+  readFileSync(join(repo, greenReference), 'utf8')
+    .split(/^(?=## )/m)
+    .find((part) => part.startsWith('## The done checks')) ?? '';
+const doneChecks = fold(doneChecksSection).toLowerCase();
+const shippedMarkdown = scannedFiles(repo, ['plugins/tddux']).files.filter((file) => file.endsWith('.md'));
+
+// Each done check's key phrase and the failed-check procedure, so a skill that restates either fails here.
+const doneCheckPhrases = [
+  'runs these checks after the module test runs that follow the change',
+  "undo the change by reversing the step's own edits and running the module tests again, try no other candidate, write no green line, and name the failed check by its bold name in the stop sentence",
+  "the sum of the passed counts the runner's own summary prints for each module run after the change",
+  'never from the run of the new test alone, and never from output a filter cut',
+  'the check fails when a module run shows no summary to read',
+  'a skipped test is never counted',
+  'an expected value replaced with what the code returns',
+  'the edits tddux-red and tddux-refactor made earlier in the reply do not count',
+  'production code that shares a file with its tests',
+  "keyed by the tests' own literal inputs",
+  'a hard-coded result (fake it): a constant that does not look at the input',
+  "a branch on the test's literal input is never such a result",
+  'a table of fixed values the requirement itself lists',
+  'that no test in the module runs takes',
+  'the result the code returned before the change, kept on a branch the tests no longer take, is not added behavior',
+  'nor is a branch or return the compiler or type checker requires',
+  'an edit that the transformation the step picked (the one its green line will name) does not need',
+];
+
+muirTestEach(doingSkills)('the doing skill %s forbids installing a dependency to get a test run', (skill) => {
   const text = folded(join('plugins', 'tddux', 'skills', skill, 'SKILL.md'));
   assert.ok(text.includes('Never install a dependency'), `${skill} lost the no-install rule`);
 });
@@ -77,20 +123,6 @@ muirTestEach(['README.md', 'plugins/tddux/README.md', 'plugins/tddux/.claude-plu
   },
 );
 
-const greenReference = 'plugins/tddux/references/green-done.md';
-const transformationNames = [
-  ...readFileSync(join(skills, 'tddux-green', 'references', 'transformations.md'), 'utf8').matchAll(/^\d+\. `\((.+?)\)`/gm),
-].map(([, name]) => String(name));
-const doingSkills = ['tddux-red', 'tddux-green', 'tddux-refactor'];
-
-// The GREEN example lines check-skills grades: the text-fenced report lines of each doing skill's Doing section. Their
-// form is the green-line graders' to check; this checks the names they carry.
-const greenExamples = doingSkills.flatMap((skill) =>
-  exampleLines(doingSection(readFileSync(join(skills, skill, 'SKILL.md'), 'utf8')) ?? '')
-    .filter((line) => line.startsWith('GREEN: '))
-    .map((line) => ({ skill, line })),
-);
-
 test('every GREEN example line names a listed transformation as its move, and so does its deviation clause', () => {
   const problems = greenExamples.flatMap(({ skill, line }) => {
     const move = line.slice('GREEN: '.length).split(' -- ', 1).join('');
@@ -119,37 +151,8 @@ test('green-done.md holds the done checks once, above the GREEN line', () => {
   assert.deepEqual(headings, ['## The done checks', '## The GREEN line']);
 });
 
-const foldedLower = (text: string): string => text.replace(/\s+/g, ' ').toLowerCase();
-const doneChecksSection =
-  readFileSync(join(repo, greenReference), 'utf8')
-    .split(/^(?=## )/m)
-    .find((part) => part.startsWith('## The done checks')) ?? '';
-const doneChecks = foldedLower(doneChecksSection);
-const shippedMarkdown = scannedFiles(repo, ['plugins/tddux']).files.filter((file) => file.endsWith('.md'));
-
-// Each done check's key phrase and the failed-check procedure, so a skill that restates either fails here.
-const doneCheckPhrases = [
-  'runs these checks after the module test runs that follow the change',
-  "undo the change by reversing the step's own edits and running the module tests again, try no other candidate, write no green line, and name the failed check by its bold name in the stop sentence",
-  "the sum of the passed counts the runner's own summary prints for each module run after the change",
-  'never from the run of the new test alone, and never from output a filter cut',
-  'the check fails when a module run shows no summary to read',
-  'a skipped test is never counted',
-  'an expected value replaced with what the code returns',
-  'the edits tddux-red and tddux-refactor made earlier in the reply do not count',
-  'production code that shares a file with its tests',
-  "keyed by the tests' own literal inputs",
-  'a hard-coded result (fake it): a constant that does not look at the input',
-  "a branch on the test's literal input is never such a result",
-  'a table of fixed values the requirement itself lists',
-  'that no test in the module runs takes',
-  'the result the code returned before the change, kept on a branch the tests no longer take, is not added behavior',
-  'nor is a branch or return the compiler or type checker requires',
-  'an edit that the transformation the step picked (the one its green line will name) does not need',
-];
-
 muirTestEach(doneCheckPhrases)('%s lives only in the done checks of green-done.md', (phrase) => {
-  const holders = shippedMarkdown.filter((file) => foldedLower(readFileSync(join(repo, file), 'utf8')).includes(phrase));
+  const holders = shippedMarkdown.filter((file) => folded(file).toLowerCase().includes(phrase));
 
   assert.deepEqual(holders, [greenReference]);
   assert.ok(doneChecks.includes(phrase), `${phrase} is outside the done checks section`);

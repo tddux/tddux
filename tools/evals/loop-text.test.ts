@@ -10,15 +10,19 @@ import { countMatches, pluginRoot, skillText } from './shipped-text.ts';
 
 const root = new URL('../../', import.meta.url);
 
-// Loop and hand-off sentences: each must stay in the shipped text exactly once.
+// Loop, hand-off and done-step sentences: each must stay in the shipped text exactly once. The done step: tddux-green
+// runs green-done.md's done checks before every GREEN line and stops as that reference says when one fails.
 const loopSentences: ReadonlyArray<[string, RegExp]> = [
   ['tddux-red', /before\s+the\s+next\s+step's\s+first\s+tool\s+call/g],
   ['tddux-red', /no\s+Skill\s+call\s+comes\s+between/g],
   ['tddux-red', /every\s+report\s+line\s+the\s+loop\s+wrote/g],
   ['tddux-red', /a\s+GREEN\s+line\s+that\s+a\s+later\s+step\s+undid\s+is\s+left\s+out\s+of\s+the\s+list,\s+and\s+the\s+stop\s+sentence\s+names\s+it/g],
   ['tddux-red', /The\s+done\s+checks\s+and\s+the\s+GREEN\s+line\s+tddux-green\s+ends\s+its\s+step\s+with,\s+its\s+move\s+and\s+its\s+count/g],
-  ['tddux-green', /write\s+the\s+GREEN\s+line\s+as\s+soon\s+as|as\s+soon\s+as\s+the\s+module\s+runs\s+pass/g],
+  ['tddux-green', /write\s+the\s+GREEN\s+line\s+as\s+soon\s+as\s+the\s+module\s+runs\s+and\s+the\s+done\s+checks\s+pass/g],
   ['tddux-green', /load\s+the\s+tddux-refactor\s+skill[^.]*Skill\s+tool/g],
+  ['tddux-green', /Before\s+every\s+GREEN\s+line,\s+run\s+its\s+done\s+checks/g],
+  ['tddux-green', /when\s+one\s+fails,\s+stop\s+as\s+that\s+reference\s+says/g],
+  ['tddux-green', /when\s+a\s+done\s+check\s+fails\s+\(step\s+8\);/g],
   ['tddux-refactor', /before\s+going\s+back\s+to\s+tddux-red/g],
   ['tddux-refactor', /tddux-red's\s+loop\s+paragraph/g],
   ['tddux-refactor', /tddux-green's\s+GREEN\s+line\s+no\s+longer\s+holds/g],
@@ -28,19 +32,6 @@ const loopSentences: ReadonlyArray<[string, RegExp]> = [
 
 muirTestEach(loopSentences)('%s keeps the loop sentence %s exactly once', (name, pattern) => {
   assert.equal(countMatches(skillText(name), pattern), 1);
-});
-
-// The done step: tddux-green runs green-done.md's done checks before every GREEN line, and a failed check undoes the
-// change and stops with no GREEN line. Each sentence must stay in tddux-green exactly once.
-const doneStepSentences: readonly RegExp[] = [
-  /Before\s+every\s+GREEN\s+line,\s+run\s+its\s+done\s+checks/g,
-  /when\s+one\s+fails,\s+stop\s+as\s+that\s+reference\s+says/g,
-  /when\s+a\s+done\s+check\s+fails\s+\(step\s+8\);/g,
-  /as\s+soon\s+as\s+the\s+module\s+runs\s+and\s+the\s+done\s+checks\s+pass/g,
-];
-
-muirTestEach(doneStepSentences)('tddux-green keeps the done-step sentence %s exactly once', (pattern) => {
-  assert.equal(countMatches(skillText('tddux-green'), pattern), 1);
 });
 
 test('tddux-green steps 6 and 7(b) each say they end the GREEN line with the deviation clause', () => {
