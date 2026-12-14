@@ -62,3 +62,23 @@ per row are not known until CI runs; the split is by lines, not by mutants.
 - Stryker was not run locally (per the brief); the kill of both survivors and the new row times wait for the next
   Workspace mutation CI run. The 3 unnamed survivors of the timed-out `gate` run are also still to be named by it.
 - Nothing pushed.
+
+## Round 2
+
+Source: Workspace mutation run 49246070501 on e09bbf31. The round 1 fixes held (routing and evasions rows pass) and
+both split gate rows finished in time, leaving five survivors in tools/routing-gate. All committed locally, not pushed.
+
+| Survivor | Verdict | Commit |
+|----------|---------|--------|
+| handoffs.ts:71 skillText `.join("\n\n")` -> `""` | real gap: a phrase could span two files of one skill. Test first (red `# fail 1`), then each file is read on its own and the slug lists concatenated; no join remains | caf295a0 `fix(routing): read hand-off phrases one skill file at a time` |
+| collisions.ts:54 `findings.join("; ")` -> `""` | killed by a two-finding registry row test (hand mutant: fails) | 3258e9d1 `test(routing): pin the collision row's finding separator` |
+| collisions.ts:11 `<=` -> `<` | equivalent (equal-length tokens sit inside each other only when equal, then the finding is identical); `Stryker disable next-line EqualityOperator` comment | 3258e9d1 |
+| skill-list.ts:12 `findings.join("; ")` -> `""` | killed by a two-finding skill list test (hand mutant: fails) | d2af7c1f `test(routing): pin the skill list row's finding separator` |
+| skill-list.ts:12 `exempt.join(", ")` -> `""` | equivalent (one-entry module constant); `Stryker disable next-line StringLiteral` comment, with the join moved to its own line so the comment does not also hide the killable findings separator | d2af7c1f |
+
+The hand-off change left the gate and evasion results unchanged (measured): the six hand-off rows print as
+before, the SKILL.md-only floor counts are untouched, and EDG1 to EDG4 stay CAUGHT.
+
+Checks after the round 2 commits (measured): red workspace `npm.cmd run check` exit 0, 1006 tests, 1006 pass,
+0 fail; routing gate 229 PASS, 0 FAIL; evasions 67 entries, 56 caught, 0 open, 11 ceiling, GREEN; hygiene GREEN;
+`git diff --quiet 06a5f9b6 -- plugins/tddux` exit 0. Stryker was not run locally.
