@@ -72,6 +72,10 @@ jobs:
             config: src
             shard: grading
             mutate: 'tools/grading/*.ts,!**/*.test.ts'
+          - workspace: tddux-red-workspace
+            config: src
+            shard: loop-table
+            mutate: 'tools/loop-table/*.ts,!**/*.test.ts'
           - { workspace: tddux-red-workspace, config: test-code, shard: all, mutate: '' }
           - workspace: tddux-refactor-workspace
             config: src
