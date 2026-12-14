@@ -198,6 +198,31 @@ test('a dead end reached with two routes taken names the state with the routes c
   assert.deepEqual(findings(table), ['dead end: green[preparation,impasse] has no edge out']);
 });
 
+test('the start with another test set aside holds exactly one set-aside: one restore frees the budget', () => {
+  const table: LoopTable = {
+    edges: [
+      { from: 'red', to: 'green', setAside: 'restore' },
+      { from: 'green', to: 'done', budget: 'free' },
+      { from: 'green', to: 'stopped', budget: 'spent' },
+    ],
+  };
+
+  assert.deepEqual(findings(table), ['unused edge: green -> stopped']);
+});
+
+test('a state already searched is not searched again along a second path, so a cycle through it is reported once', () => {
+  const table: LoopTable = {
+    edges: [
+      { from: 'red', to: 'green' },
+      { from: 'red', to: 'refactor' },
+      { from: 'green', to: 'refactor' },
+      { from: 'refactor', to: 'red' },
+    ],
+  };
+
+  assert.deepEqual(findings(table), ['cycle: red -> green -> refactor -> red']);
+});
+
 test('a dead end reached along two paths is reported once', () => {
   const table: LoopTable = { edges: [{ from: 'red', to: 'green' }, { from: 'red', to: 'refactor' }, { from: 'green', to: 'refactor' }] };
 

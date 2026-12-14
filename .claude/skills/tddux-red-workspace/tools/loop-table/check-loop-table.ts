@@ -78,11 +78,10 @@ function label(state: State): string {
   return taken.length === 0 ? state.step : `${state.step}[${taken.join(',')}]`;
 }
 
-// The label, followed by the counts above 0 when there are any: `impasse-set-aside[impasse]{skip 1, aside 2}`.
+// The label, followed by both counts: `impasse-set-aside[impasse]{skip 1, aside 2}`. Findings name a key only for a
+// state a take enters, where both counts are above 0.
 function key(state: State): string {
-  const counts = (['skip', 'aside'] as const).filter((name) => state[name] > 0).map((name) => `${name} ${String(state[name])}`);
-
-  return counts.length === 0 ? label(state) : `${label(state)}{${counts.join(', ')}}`;
+  return `${label(state)}{skip ${String(state.skip)}, aside ${String(state.aside)}}`;
 }
 
 export interface Exploration {
