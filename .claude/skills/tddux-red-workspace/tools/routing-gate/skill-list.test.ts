@@ -36,6 +36,12 @@ test('a skillNames entry with no folder fails the row naming the entry', () => {
   ]);
 });
 
+test('a row with two findings lists both, separated by a semicolon', () => {
+  assert.deepEqual(rowOf(fixture(['tddux-blue', 'tddux-coach', 'tddux-red', 'tddux-refactor'])), [
+    `  [FAIL] ${label} -- skillNames lacks the step-skill folder tddux-blue; skillNames names tddux-tpp, which is not a step-skill folder`,
+  ]);
+});
+
 test('a folder missing from skillNames fails the row naming the folder', () => {
   assert.deepEqual(rowOf(fixture(['tddux-blue', 'tddux-coach', 'tddux-red', 'tddux-refactor', 'tddux-tpp'])), [
     `  [FAIL] ${label} -- skillNames lacks the step-skill folder tddux-blue`,

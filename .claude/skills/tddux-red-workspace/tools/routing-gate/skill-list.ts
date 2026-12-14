@@ -8,8 +8,10 @@ import { type GateContext } from "./context.ts";
 export function skillList(context: GateContext): ReportLine[] {
   const exempt = [...stepSkillExemptions.keys()];
   const findings = skillListFindings("skillNames", skillNames, context.skillFolders, exempt, "step-skill folder");
+  // Stryker disable next-line StringLiteral: the exempt list is the module constant stepSkillExemptions with one entry, so its separator never shows in a row
+  const exemptShown = exempt.join(", ");
   const detail =
-    findings.length === 0 ? `skillNames (${skillNames.join(", ")}) matches the skill folders less the exempt ${exempt.join(", ")}` : findings.join("; ");
+    findings.length === 0 ? `skillNames (${skillNames.join(", ")}) matches the skill folders less the exempt ${exemptShown}` : findings.join("; ");
 
   return [
     text("[cls-01] skill list -- the routing skill list names every step-skill folder and nothing else"),
