@@ -93,6 +93,7 @@ export function checkHygiene(repoRoot: string): HygieneResult {
   const scopeTotals = `wide ${String(wideTargets.length)} / verbatim ${String(verbatimTargets.length)}`;
   // Every skill folder is scanned, so the hygiene list takes no exemption; the exemption map is for the routing and
   // doing lists.
+  // Stryker disable next-line ArrayDeclaration: a filler name exempts only a skill folder of that exact name, and no tree or fixture has one, so it reports what the empty list does
   const treeFindings = skillListFindings('hygieneSkillTrees', hygieneSkillTrees, skillFoldersIn(repoRoot), [], 'skill folder');
 
   const nonAscii = wideTargets.flatMap((file) => {
