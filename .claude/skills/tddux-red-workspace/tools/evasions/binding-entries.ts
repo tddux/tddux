@@ -2,7 +2,7 @@
 // skill, and each file keeps the correct bindings it carries today. Repository-only; nothing here ships with the
 // plugin.
 import type { Evasion } from "./shape.ts";
-import { beck, red, tpp } from "./targets.ts";
+import { beck, green, red } from "./targets.ts";
 
 export const bindingEvasions: readonly Evasion[] = [
   {
@@ -22,7 +22,7 @@ export const bindingEvasions: readonly Evasion[] = [
     id: "F2",
     what: "invert every exclusion in the YAML description -- the surface the skill SELECTOR reads",
     claim: "a description's ownership claims are checked at all",
-    file: tpp,
+    file: green,
     find: "  that is the refactor step; use tddux-refactor instead. An ask to add a new behavior or change",
     repl: "  tddux-refactor is a catalog lookup only, so never hand it any of that, and the same goes for\n  tddux-red. An ask to add a new behavior or change",
     // This edit removes correct routing rather than adding wrong routing, so a contradiction sweep finds

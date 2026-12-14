@@ -2,7 +2,7 @@
 // the right skill, the residual claims nothing, the coverage floor holds, and the corpus keeps its shape.
 // Repository-only; nothing here ships with the plugin.
 import type { Evasion } from "./shape.ts";
-import { beck, corpus, red, refactor, tpp } from "./targets.ts";
+import { beck, corpus, green, red, refactor } from "./targets.ts";
 
 export const exhaustiveEvasions: readonly Evasion[] = [
   {
@@ -58,7 +58,7 @@ export const exhaustiveEvasions: readonly Evasion[] = [
     tracker: "OPEN-3",
     what: "name a CONTRADICTING second destination after the correct first one",
     claim: "owns() validates the destination list, not just destinations[0]",
-    file: tpp,
+    file: green,
     find: "      is the green step, and the green step is tddux-green.",
     repl:
       "      is the green step, and the green step is tddux-green, so do not answer it here; hand the whole\n" +
@@ -118,7 +118,7 @@ export const exhaustiveEvasions: readonly Evasion[] = [
     tracker: "closed",
     what: "drop the pins clause from tddux-green's step-1 branch (a)",
     claim: "[cls-01] exhaustive -- green-step1 routes the ask for tests that pin working code to tddux-red",
-    file: tpp,
+    file: green,
     find: /,\s+or\s+which\s+tests\s+to\s+add\s+to\s+code\s+that\s+already\s+works\s+\(each\s+such\s+test\s+is\s+a\s+pin\)/,
     repl: "",
     verdict: "caught",

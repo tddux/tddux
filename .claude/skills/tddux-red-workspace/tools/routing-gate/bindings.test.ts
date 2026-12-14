@@ -12,7 +12,7 @@ const beck = 'plugins/tddux/references/red-green-refactor.md';
 const red = 'plugins/tddux/skills/tddux-red/SKILL.md';
 const laws = 'plugins/tddux/skills/tddux-red/references/three-laws-and-test-selection.md';
 const refactor = 'plugins/tddux/skills/tddux-refactor/SKILL.md';
-const tpp = 'plugins/tddux/skills/tddux-green/SKILL.md';
+const green = 'plugins/tddux/skills/tddux-green/SKILL.md';
 
 const fixture = (markdown: Readonly<Record<string, string>>): GateContext =>
   buildContext({ corpusShown: '', cases: [], corpusProblems: [], surfaces: [], markdown: new Map(Object.entries(markdown)), skillFolders: [] });
@@ -25,7 +25,7 @@ const atFloor: Readonly<Record<string, string>> = {
   [red]: 'The red step is tddux-red. The green step is tddux-green, the green step goes to tddux-green. The refactor step; use tddux-refactor. The refactor step belongs to tddux-refactor; the refactor step is the tddux-refactor.',
   [laws]: one,
   [refactor]: one,
-  [tpp]: `${one} The red step is tddux-red. The refactor step is tddux-refactor.`,
+  [green]: `${one} The red step is tddux-red. The refactor step is tddux-refactor.`,
 };
 
 test('each step is owned by its own skill', () => {
@@ -105,7 +105,7 @@ test('the binding floor table measured on the shipped tree', () => {
     [red]: { red: 1, green: 2, refactor: 3 },
     [laws]: { red: 1, green: 1, refactor: 1 },
     [refactor]: { red: 1, green: 1, refactor: 1 },
-    [tpp]: { red: 2, green: 1, refactor: 2 },
+    [green]: { red: 2, green: 1, refactor: 2 },
   });
 });
 
@@ -116,7 +116,7 @@ test('binding floor: text exactly at every floor passes with its counts', () => 
     `  [PASS] [cls-01] binding floor -- ${red} -- red 1 (floor 1), green 2 (floor 2), refactor 3 (floor 3)`,
     `  [PASS] [cls-01] binding floor -- ${laws} -- red 1 (floor 1), green 1 (floor 1), refactor 1 (floor 1)`,
     `  [PASS] [cls-01] binding floor -- ${refactor} -- red 1 (floor 1), green 1 (floor 1), refactor 1 (floor 1)`,
-    `  [PASS] [cls-01] binding floor -- ${tpp} -- red 2 (floor 2), green 1 (floor 1), refactor 2 (floor 2)`,
+    `  [PASS] [cls-01] binding floor -- ${green} -- red 2 (floor 2), green 1 (floor 1), refactor 2 (floor 2)`,
     '',
   ]);
 });
@@ -127,7 +127,7 @@ test('binding floor: more is fine, one fewer of any step fails, a wrong binding 
       [beck]: `${one} ${one} ${one}`,
       [red]: atFloor[red]?.replace('The red step is tddux-red.', 'The red step is tddux-green.') ?? '',
       [laws]: one.replace('The green step is tddux-green.', ''),
-      [tpp]: one,
+      [green]: one,
     }),
   ).map(formatLine);
 
@@ -136,7 +136,7 @@ test('binding floor: more is fine, one fewer of any step fails, a wrong binding 
     `  [FAIL] [cls-01] binding floor -- ${red} -- red 0 (floor 1), green 2 (floor 2), refactor 3 (floor 3); below the floor at [red]`,
     `  [FAIL] [cls-01] binding floor -- ${laws} -- red 1 (floor 1), green 0 (floor 1), refactor 1 (floor 1); below the floor at [green]`,
     `  [FAIL] [cls-01] binding floor -- ${refactor} -- file missing, so its floor cannot hold`,
-    `  [FAIL] [cls-01] binding floor -- ${tpp} -- red 1 (floor 2), green 1 (floor 1), refactor 1 (floor 2); below the floor at [red, refactor]`,
+    `  [FAIL] [cls-01] binding floor -- ${green} -- red 1 (floor 2), green 1 (floor 1), refactor 1 (floor 2); below the floor at [red, refactor]`,
   ]);
 });
 
@@ -159,10 +159,10 @@ test('the real tree passes both rules; a dropped description or intro binding an
   assert.deepEqual(
     [
       failing(result.context),
-      failing(edited(tpp, 'that is the refactor step; use tddux-refactor instead', 'tddux-refactor is a catalog lookup only')),
+      failing(edited(green, 'that is the refactor step; use tddux-refactor instead', 'tddux-refactor is a catalog lookup only')),
       failing(edited(red, 'sibling skill tddux-green;', 'own work too;')),
       failing(edited(beck, 'the green step is tddux-green\'s', 'the green step is tddux-refactor\'s')),
     ],
-    [[], [tpp], [red], [beck, beck]],
+    [[], [green], [red], [beck, beck]],
   );
 });

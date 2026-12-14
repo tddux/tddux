@@ -93,7 +93,7 @@ test('whole-section: a token in item 2, outside every parsed branch, fails; an a
 
 const skillDoc = (body: string): string => `---\ndescription: tests are green\n---\n# Skill\n\nIntro: the bar is green.\n\n## First\n\nAsk only.\n\n## Second\n\n${body}\n`;
 
-const skills = (red: string, tpp: string, refactor: string): GateContext =>
+const skills = (red: string, green: string, refactor: string): GateContext =>
   buildContext({
     corpusShown: '',
     corpusProblems: [],    skillFolders: [],
@@ -101,7 +101,7 @@ const skills = (red: string, tpp: string, refactor: string): GateContext =>
     surfaces: [],
     markdown: new Map([
       [skillFile('tddux-red'), red],
-      [skillFile('tddux-green'), tpp],
+      [skillFile('tddux-green'), green],
       [skillFile('tddux-refactor'), refactor],
     ]),
   });

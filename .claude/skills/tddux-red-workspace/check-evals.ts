@@ -120,7 +120,7 @@ data.forEach((el, i) => {
 // (3) BOTH-seam near-misses: the near-misses must draw from BOTH sibling
 //     territories so the three-way boundary is proven, not just the tddux-green seam.
 //     tddux-green green-step seam: making an existing failing test pass / the minimal green move.
-const tppSeamRe =
+const greenSeamRe =
   /failing test|make .* pass|minimal transformation|go green|green it|smallest (edit|step)/i;
 //     tddux-refactor refactor-step seam: cleaning up / de-duplicating / restructuring code whose
 //     tests ALREADY pass -- require a refactor-vocab cue AND a tests-green cue together, so a bare
@@ -129,15 +129,15 @@ const refactorVocabRe =
   /clean(ing)? ?up|de-?duplicat|refactor|restructure|tidy|messy|code smell/i;
 const testsGreenRe =
   /tests?\s+(pass|are green|green)|green bar|all green|bar is green|already pass/i;
-const tppSeamNegatives = negatives.filter((e) => tppSeamRe.test(e.query));
+const greenSeamNegatives = negatives.filter((e) => greenSeamRe.test(e.query));
 const refactorSeamNegatives = negatives.filter(
   (e) => refactorVocabRe.test(e.query) && testsGreenRe.test(e.query),
 );
 
-if (tppSeamNegatives.length < 2) {
+if (greenSeamNegatives.length < 2) {
   fail(
     `need >= 2 tddux-green green-step should_trigger:false negatives, found ` +
-      `${tppSeamNegatives.length} (the green-step seam is short)`,
+      `${greenSeamNegatives.length} (the green-step seam is short)`,
   );
 }
 
@@ -309,7 +309,7 @@ if (existsSync(behaviorPath)) {
 console.log(
   `check-evals: OK - ${data.length} queries ` +
     `(${positives.length} trigger / ${negatives.length} near-miss; ` +
-    `${tppSeamNegatives.length} tddux-green-seam + ${refactorSeamNegatives.length} tddux-refactor-seam), ` +
+    `${greenSeamNegatives.length} tddux-green-seam + ${refactorSeamNegatives.length} tddux-refactor-seam), ` +
     `reciprocal ${recip.length} all-false byte-consistent, ASCII-clean, email-allowlist-clean; ` +
     `${suiteFileCount} authored file(s) across ${suiteDirs.length} suite dir(s) ` +
     `(e2e-*) swept for non-ASCII bytes and disallowed email-shaped tokens`,

@@ -2,7 +2,7 @@
 // in its SKILL.md and its reference files, and keeps the hand-offs it carries today.
 // Repository-only; nothing here ships with the plugin.
 import type { Evasion } from "./shape.ts";
-import { red, tpp, tppTransformations } from "./targets.ts";
+import { green, greenTransformations, red } from "./targets.ts";
 
 export const handoffEvasions: readonly Evasion[] = [
   {
@@ -10,7 +10,7 @@ export const handoffEvasions: readonly Evasion[] = [
     tracker: "closed",
     what: "point tddux-green's impasse hand-back at a skill outside its allowed hand-back edges",
     claim: "[cls-01] hand-back -- a skill hands back only along an allowed hand-back edge",
-    file: tpp,
+    file: green,
     find: "(a) inside tddux-red's loop, hand back to tddux-red, which sets the hard test aside",
     repl: "(a) inside tddux-red's loop, hand back to tddux-green, which sets the hard test aside",
     verdict: "caught",
@@ -21,7 +21,7 @@ export const handoffEvasions: readonly Evasion[] = [
     tracker: "closed",
     what: "add a forward hand-off from tddux-green to tddux-red, a target it may only hand back to",
     claim: "[cls-01] forward handoff -- a skill hands forward only along an allowed forward edge",
-    file: tpp,
+    file: green,
     find: "## Decision procedure",
     repl: "Then it hands forward to tddux-red.\n\n## Decision procedure",
     verdict: "caught",
@@ -32,7 +32,7 @@ export const handoffEvasions: readonly Evasion[] = [
     tracker: "closed",
     what: "add a hand-back outside tddux-green's allowed edges to one of its reference files",
     claim: "[cls-01] hand-back -- a skill's reference files are held to its allowed hand-back edges",
-    file: tppTransformations,
+    file: greenTransformations,
     find: "must be rewritten -- breaking the tight red/green/refactor loop.",
     repl: "must be rewritten -- breaking the tight red/green/refactor loop. At an impasse, hand back to tddux-coach.",
     verdict: "caught",
@@ -43,12 +43,12 @@ export const handoffEvasions: readonly Evasion[] = [
     tracker: "closed",
     what: "move tddux-green's hand-back sentence out of its SKILL.md into one of its reference files",
     claim: "[cls-01] hand-back -- a skill's SKILL.md keeps the hand-backs it carries today",
-    file: tpp,
+    file: green,
     find: "inside tddux-red's loop, hand back to tddux-red, which",
     repl: "inside tddux-red's loop, return to tddux-red, which",
     edits: [
       {
-        file: tppTransformations,
+        file: greenTransformations,
         find: "must be rewritten -- breaking the tight red/green/refactor loop.",
         repl: "must be rewritten -- breaking the tight red/green/refactor loop. Inside tddux-red's loop, hand back to tddux-red.",
       },
@@ -62,7 +62,7 @@ export const handoffEvasions: readonly Evasion[] = [
     what: "add a disallowed hand-back worded outside the phrase the hand-back rule reads, keeping the shipped one",
     // Stryker disable next-line StringLiteral: the suite prints a claim only when a caught entry evades, so a ceiling entry's claim reaches no output
     claim: "[cls-01] hand-back -- LITERAL PHRASE ceiling",
-    file: tpp,
+    file: green,
     find: "## Decision procedure",
     repl: "At an impasse, it hands the test back to tddux-coach.\n\n## Decision procedure",
     verdict: "ceiling",
