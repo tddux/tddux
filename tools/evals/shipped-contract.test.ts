@@ -70,6 +70,9 @@ const doneCheckPhrases = [
   'the result the code returned before the change, kept on a branch the tests no longer take, is not added behavior',
   'nor is a branch or return the compiler or type checker requires',
   'an edit that the transformation the step picked (the one its green line will name) does not need',
+  'a new parameter, factory, injection point, collaborator or seam that opens the code to the change',
+  'is a structure-only edit even when the change needs it',
+  'code the named transformation writes itself is not such an edit',
 ];
 
 muirTestEach(doingSkills)('the doing skill %s forbids installing a dependency to get a test run', (skill) => {
@@ -203,6 +206,37 @@ muirTestEach([
   'a rename, an extraction, a move, a reordering or a reformat of code the change does not otherwise touch',
 ])('the done checks hold the stop condition "%s"', (phrase) => {
   assert.ok(doneChecks.includes(phrase), `${phrase} is missing from the done checks section`);
+});
+
+test('the seam order of preference lives in exactly one shipped file, in order', () => {
+  const order =
+    /the real thing[\s\S]*?the framework's injection point[\s\S]*?a parameter or factory with default dependencies[\s\S]*?interception at a protocol boundary[\s\S]*?runner globals[\s\S]*?refactor to a seam[\s\S]*?a module mock/;
+  const holders = shippedMarkdown.filter((file) => order.test(folded(file).toLowerCase()));
+
+  assert.deepEqual(holders, ['plugins/tddux/references/seam-order.md']);
+});
+
+test('tddux-green and green-done.md, and no other shipped file, point to seam-order.md', () => {
+  const holders = shippedMarkdown.filter((file) => folded(file).includes('references/seam-order.md'));
+
+  assert.deepEqual(holders, [greenReference, 'plugins/tddux/skills/tddux-green/SKILL.md']);
+});
+
+// The worked example's tail recursion writes an accumulator function no test calls; both files are read so neither
+// drifts alone.
+test("the worked example's accumulator function stays legal under the No refactoring check", () => {
+  const example = readFileSync(join(skills, 'tddux-green', 'references', 'fibonacci-worked-example.md'), 'utf8');
+
+  assert.deepEqual([example.includes('function ofAcc('), doneChecks.includes('the accumulator function of a tail recursion')], [true, true]);
+});
+
+test('seam-order.md takes the first level the code supports and a module mock last', () => {
+  const text = folded('plugins/tddux/references/seam-order.md').toLowerCase();
+  const missing = ['take the first level the code and its test conventions support', 'a module mock only when no earlier level fits'].filter(
+    (phrase) => !text.includes(phrase),
+  );
+
+  assert.deepEqual(missing, []);
 });
 
 test("green-done.md's scope says tddux-red's loop reads what a hard-coded result is from the memorizing-table check", () => {

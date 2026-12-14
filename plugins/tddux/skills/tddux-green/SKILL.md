@@ -88,7 +88,9 @@ When step 4 finds the code not open to the change -- every candidate that passes
 an edit that done check 5 counts as structure-only -- make no production edit and write no GREEN line.
 Inside tddux-red's loop, hand back to tddux-red, naming the preparatory refactoring by its catalog
 name, such as Parameterize Function, Change Function Declaration or Extract Function, and the test;
-tddux-red has the code prepared on a green bar, then hands the test over again. Outside it, stop
+tddux-red has the code prepared on a green bar, then hands the test over again. When the preparation
+makes a seam or a collaborator, open `${CLAUDE_PLUGIN_ROOT}/references/seam-order.md` with the Read
+tool and name the first level of its order that the code and its tests support. Outside it, stop
 with one sentence naming the preparation and the test. Never skip, edit or delete the test to get
 past it. A test is prepared once at most: when tddux-red hands the test over saying it was already
 prepared once and the code is still not open, stop, naming the refactoring still needed and the test.

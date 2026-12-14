@@ -42,7 +42,12 @@ read the change and the tests as written.
 5. **No refactoring.** The step stops when the change carries an edit that the transformation the step picked (the
    one its GREEN line will name) does not need (when one change applies two transformations, an edit neither of them
    needs): a rename, an extraction, a move, a reordering or a reformat of code the change does not otherwise touch.
-   Mess the transformation itself leaves may stay; tidying it is the refactor step's.
+   Mess the transformation itself leaves may stay; tidying it is the refactor step's. A new parameter, factory,
+   injection point, collaborator or seam that opens the code to the change, and that the new test does not itself
+   call or pass, is a structure-only edit even when the change needs it: a preparatory refactoring makes it before
+   the green, in the order `${CLAUDE_PLUGIN_ROOT}/references/seam-order.md` gives. Code the named transformation
+   writes itself is not such an edit, such as the accumulator function of a tail recursion or the function an
+   `expression -> function` change calls.
 
 ## The GREEN line
 
