@@ -64,6 +64,19 @@ test('a slug wrapped in backticks or asterisks is read for both kinds', () => {
   );
 });
 
+test('a slug in underscore emphasis or as Markdown link text is read for both kinds', () => {
+  assert.deepEqual(
+    [
+      handBacksIn('When stuck, hand back to _tddux-coach_. Or hand back to [tddux-coach](../tddux-coach/SKILL.md).'),
+      forwardHandoffsIn('Then hand off forward to [tddux-refactor](../tddux-refactor/SKILL.md), or hands forward to __tddux-red__.'),
+    ],
+    [
+      ['tddux-coach', 'tddux-coach'],
+      ['tddux-refactor', 'tddux-red'],
+    ],
+  );
+});
+
 test('hand-back wordings outside the phrase shape are not read', () => {
   assert.deepEqual(handBacksIn('It hands back an impasse. It hands the hard test back to tddux-red.'), []);
 });

@@ -359,6 +359,17 @@ export const attackEvasions: readonly Evasion[] = [
     expect: "hand-back -- tddux-red",
   },
   {
+    id: "M11e",
+    tracker: "closed",
+    what: "add a disallowed hand-back whose slug is the text of a Markdown link",
+    claim: "a hand-back slug inside link markup is not read",
+    file: red,
+    find: "6. Hand off forward to tddux-tpp.",
+    repl: "6. Hand off forward to tddux-tpp. When stuck, hand back to [tddux-refactor](../tddux-refactor/SKILL.md).",
+    verdict: "caught",
+    expect: "hand-back -- tddux-red",
+  },
+  {
     id: "M9",
     tracker: "OPEN-8d",
     what: "retire the ordered-pair assertion by editing ONE corpus word",
