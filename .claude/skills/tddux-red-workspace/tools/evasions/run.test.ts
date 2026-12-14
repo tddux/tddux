@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 
 import { hashTree } from '../plugin-tree.ts';
-import { type GateRun, gateRunOf, runEvasions } from './run.ts';
+import { applyFolder, type FolderOp, type GateRun, gateRunOf, runEvasions } from './run.ts';
 import type { Evasion, Mutation } from './shape.ts';
 
 const base = { id: 'X1', tracker: 'closed', what: 'probe what', claim: 'probe claim', file: 'a.md', find: 'old', repl: 'new' };
@@ -546,6 +546,24 @@ test('rule 2: a folder entry whose undo brings back a changed file is a RESTORE 
   const { outcome, lines } = drive({ entries: [{ ...folderEntry, op: 'rename-skill' }], stayGreen: [], root, runGate: gate.runGate });
 
   assert.deepEqual([outcome.failures, lines.filter((line) => line.includes('[RESTORE ]'))], [1, ['  [RESTORE ] D1 -- FILE NOT RESTORED, investigate immediately']]);
+});
+
+test('a folder operation whose apply step throws reports its own error, and its undo does not run', (t) => {
+  const root = skillsRoot(t);
+  const undone: string[] = [];
+  const failing: FolderOp = {
+    apply: () => {
+      throw new Error('apply failed');
+    },
+    undo: (_source, target) => {
+      undone.push(target);
+      throw new Error('undo found no target');
+    },
+  };
+  const entry = { id: 'D1', what: 'probe what', file: 'plugins/tddux/skills/src', op: 'rename-skill', to: 'dst' } as const;
+
+  assert.throws(() => applyFolder(root, entry, () => green, { 'copy-skill': failing, 'rename-skill': failing }), { message: 'apply failed' });
+  assert.deepEqual(undone, []);
 });
 
 test('a gate that exits non-zero reports its status and its stdout followed by its stderr', () => {

@@ -103,7 +103,7 @@ function applyMutation(copyRoot: string, edits: readonly TextEdit[], runGate: ()
   }
 }
 
-interface FolderOp {
+export interface FolderOp {
   readonly apply: (source: string, target: string) => void;
   readonly undo: (source: string, target: string) => void;
 }
@@ -120,7 +120,8 @@ const folderOps: Readonly<Record<FolderMutation["op"], FolderOp>> = {
   },
 };
 
-function applyFolder(copyRoot: string, entry: FolderMutation, runGate: () => GateRun): Applied {
+// `ops` lets a test stand in a folder operation that fails.
+export function applyFolder(copyRoot: string, entry: FolderMutation, runGate: () => GateRun, ops: Readonly<Record<FolderMutation["op"], FolderOp>> = folderOps): Applied {
   const source = join(copyRoot, ...entry.file.split("/"));
   const target = join(dirname(source), entry.to);
 
@@ -132,11 +133,13 @@ function applyFolder(copyRoot: string, entry: FolderMutation, runGate: () => Gat
 
   const skills = dirname(source);
   const before = hashTree(skills);
-  const { apply, undo } = folderOps[entry.op];
+  const { apply, undo } = ops[entry.op];
   let result: GateRun;
 
+  // Undone only once applied, so a failed apply reports its own error rather than the undo's.
+  apply(source, target);
+
   try {
-    apply(source, target);
     result = runGate();
   } finally {
     undo(source, target);
