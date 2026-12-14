@@ -2,20 +2,20 @@
 gsd_state_version: "1.0"
 milestone: v0.2.0
 milestone_name: tddux-green skill (Phases 29-37, with 31.1)
-current_phase: 30
-current_phase_name: Routing gate for the green owner
-status: executing
-stopped_at: Phase 30 all 5 plans merged (30-05 0e76f6bd) -- next is the CI mutation loop, then verify and the post-execution chain
-last_updated: "2026-12-14T02:48:26.758Z"
+current_phase: 31
+current_phase_name: Fold rename
+status: planned
+stopped_at: Phase 30 complete (verify, review, secure, validate, mutation 100 on its own code, learnings); Phase 31 planned in 6 plans (3dc9989c) -- next is /gsd-execute-phase 31
+last_updated: "2026-12-14T10:40:00.000Z"
 last_activity: 2026-12-14
-last_activity_desc: "Phase 30 planned: spec, context, research, patterns and 5 plans; plan check 0 blockers, warning fixed"
-state_head: 31fb6d17ad70ba45791a0be0a070c583fc4f8a2a
+last_activity_desc: "Phase 30 complete; Phase 31 context, research, patterns and 6 plans committed"
+state_head: 3dc9989c
 progress:
   total_phases: 10
-  completed_phases: 1
-  total_plans: 12
-  completed_plans: 7
-  percent: 10
+  completed_phases: 2
+  total_plans: 18
+  completed_plans: 12
+  percent: 20
 ---
 
 # Project State
@@ -25,12 +25,13 @@ progress:
 See: .planning/PROJECT.md (updated 2026-12-14 -- milestone relabelled v0.2.0 after the full fold)
 
 **Core value:** the green step makes the one failing test pass with the simplest sufficient production-code change and runs all the tests; the move follows confidence (Beck); `tddux-green` picks transformations that make code handle more cases by TPP's rough priority order, a simpler test first when one exists (Martin); no production code recognizing the test's inputs to fake a general rule; non-generalizing greens follow their own references; structure changes, including replacing a fake's constant on a green bar, are refactoring (blended Core Value, Lars 2026-12-13 "1: OK"; see PROJECT.md); explaining TPP lives in `tddux-coach`; `tddux-tpp` folds into `tddux-green` in v0.2.0 (Lars's full-fold ruling, 2026-12-13). tddux@0.1.0 shipped `tddux-red`, `tddux-tpp` and `tddux-refactor` as skills that do their step, plus `tddux-coach`.
-**Current focus:** v0.2.0 tddux-green skill -- Phase 30, Routing gate for the green owner
+**Current focus:** v0.2.0 tddux-green skill -- Phase 31, Fold rename
 **Milestone:** v0.2.0 (tddux-green skill; started 2026-12-13 as v0.1.2, relabelled 2026-12-14 after the full fold)
 
 ## Current Position
 
-Phase: 30 (Routing gate for the green owner) -- READY TO EXECUTE (second of 10 phases in v0.2.0; Phase 29 complete)
+Phase: 31 (Fold rename) -- PLANNED, 6 plans in 4 waves (third of 10 phases in v0.2.0; Phases 29 and 30 complete)
+Phase 30: COMPLETE 2026-12-14 -- VERIFICATION human_needed (narrowings N1-N6 and D-13 ledger for Lars at the review gate), REVIEW fixed (IN-01, IN-03 open), SECURITY verified threats_open 0, VALIDATION validated, Workspace mutation 100 on run 49258130292 (062e500b), LEARNINGS written; Phase 29 eval-tool survivors owed by the milestone
 Plan: 5 of 5 (waves: 30-01 done; 30-02 + 30-03 done, reviewed and fixed; 30-04 done, reviewed and fixed; 30-05 done)
 Wave 4: gate 229 rows 0 FAIL; evasions 61 entries, 50 caught / 0 open / 11 ceiling; 659 tests pass; 30-05 cycle log accepted (10 runs for 9 reds)
 Wave 3: gate 229 rows 0 FAIL; evasions 42 caught / 0 open / 6 ceiling (M16 now caught); 642 tests pass; 30-04 cycle log accepted (22 runs for 21 reds)

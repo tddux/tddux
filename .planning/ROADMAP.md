@@ -142,7 +142,7 @@ metered eval run starts without Lars's yes. A phase may close below mutation sco
 mutation config at 100 in CI and merges to `main` through one PR after a `/lars-review` round.
 
 - [x] **Phase 29: Split decision** - Trigger-split spike on three packaged variants (unmetered preparation first, the metered run on Lars's yes) and the recorded decision
-- [ ] **Phase 30: Routing gate for the green owner** - Gate checks that see a renamed or removed skill, a new ask class, a shared trigger token and the hand-back edges, before any routing text changes
+- [x] **Phase 30: Routing gate for the green owner** - Gate checks that see a renamed or removed skill, a new ask class, a shared trigger token and the hand-back edges, before any routing text changes
 - [ ] **Phase 31: Fold rename** - `tddux-tpp` becomes `tddux-green` with its TPP procedure unchanged, takes branch (b) everywhere, and re-runs the TPP suites at their 0.1.1 numbers
 - [ ] **Phase 31.1: Green owner behaviours** - One GREEN line form for every green, a loop that always ends, and TPP's rewind exit
 - [ ] **Phase 32: Core green-done checks** - An always-run done step against false passes, weakened tests and leftover fakes; earlier expectations go back to red; runner output kept whole
@@ -364,8 +364,8 @@ Plans:
 | Phase | Milestone | Plans Complete | Status | Completed |
 | ----- | --------- | -------------- | ------ | --------- |
 | 29. Split decision | v0.2.0 | 7/7 | Complete | 2026-12-14 |
-| 30. Routing gate for the green owner | v0.2.0 | 5/5 | In Progress | - |
-| 31. Fold rename | v0.2.0 | 0/0 | Not started | - |
+| 30. Routing gate for the green owner | v0.2.0 | 5/5 | Complete | 2026-12-14 |
+| 31. Fold rename | v0.2.0 | 0/6 | Planned | - |
 | 31.1. Green owner behaviours | v0.2.0 | 0/0 | Not started | - |
 | 32. Core green-done checks | v0.2.0 | 0/0 | Not started | - |
 | 33. Preparatory route | v0.2.0 | 0/0 | Not started | - |
