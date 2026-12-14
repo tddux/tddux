@@ -294,6 +294,16 @@ const expected: readonly Expected[] = [
     claim: '[cls-01] forward handoff -- a skill hands forward only along an allowed forward edge',
   },
   {
+    id: 'EDG3',
+    tracker: 'closed',
+    verdict: 'caught',
+    label: 'hand-back -- tddux-tpp',
+    removed: 64,
+    added: 105,
+    what: "add a hand-back outside tddux-tpp's allowed edges to one of its reference files",
+    claim: "[cls-01] hand-back -- a skill's reference files are held to its allowed hand-back edges",
+  },
+  {
     id: 'F1',
     tracker: 'closed',
     verdict: 'caught',
@@ -666,7 +676,7 @@ const expected: readonly Expected[] = [
 
 const header = [
   'rgr-routing EVASION suite -- each recorded evasion applied against the real gate',
-  '  entries: 62 (52 caught, 0 OPEN work, 10 unclosable ceilings)',
+  '  entries: 63 (53 caught, 0 OPEN work, 10 unclosable ceilings)',
   '',
   '  baseline gate: exit 0 (verified before any mutation)\n',
 ];
@@ -721,7 +731,7 @@ test('--list prints each entry with its id, open record, verdict and what, and r
       [
         'rgr-routing evasion suite -- recorded reproductions\n',
         ...expected.map((entry) => `  ${entry.id.padEnd(5)} ${entry.tracker.padEnd(9)} ${entry.verdict.padEnd(10)}  ${entry.what}`),
-        '\n62 entries -- 52 caught, 0 open, 10 ceiling.\n',
+        '\n63 entries -- 53 caught, 0 open, 10 ceiling.\n',
       ].join('\n'),
       1,
       refusedLine,
@@ -765,7 +775,7 @@ test('a gate that never fails turns each caught entry into an EVADED report nami
   assert.deepEqual(
     [outcome, lines, errors],
     [
-      { exitCode: 1, failures: 52, tally: '0 CAUGHT, 0 OPEN, 10 unclosable CEILING' },
+      { exitCode: 1, failures: 53, tally: '0 CAUGHT, 0 OPEN, 10 unclosable CEILING' },
       [
         ...header,
         ...expected.flatMap((entry) =>
@@ -780,7 +790,7 @@ test('a gate that never fails turns each caught entry into an EVADED report nami
         '',
         '  final gate after all restores: exit 0',
         '',
-        'SUMMARY: EVASIONS RED -- 52 problem(s); 0 CAUGHT, 0 OPEN, 10 unclosable CEILING',
+        'SUMMARY: EVASIONS RED -- 53 problem(s); 0 CAUGHT, 0 OPEN, 10 unclosable CEILING',
       ],
       [],
     ],
@@ -805,7 +815,7 @@ test('the real suite prints each entry verdict line against the real gate, ends 
         '',
         '  final gate after all restores: exit 0',
         '',
-        'SUMMARY: EVASIONS GREEN -- 52 CAUGHT, 0 OPEN, 10 unclosable CEILING, 0 unexplained\n',
+        'SUMMARY: EVASIONS GREEN -- 53 CAUGHT, 0 OPEN, 10 unclosable CEILING, 0 unexplained\n',
       ].join('\n'),
       '',
       [],

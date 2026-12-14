@@ -8,8 +8,17 @@ import { allowedEdges, forwardHandoffs, handBacks, forwardHandoffsIn, handbackFl
 
 const repoRoot = path.resolve(import.meta.dirname, '..', '..', '..', '..', '..');
 
-const fixture = (texts: Readonly<Record<string, string>>): GateContext =>
-  buildContext({ corpusShown: '', corpusProblems: [], markdown: new Map(), skillFolders: [], cases: [], surfaces: [], texts: new Map(Object.entries(texts)) });
+// The texts are both the surface files and the plugin's Markdown; `more` adds Markdown files no surface reads.
+const fixture = (texts: Readonly<Record<string, string>>, more: Readonly<Record<string, string>> = {}): GateContext =>
+  buildContext({
+    corpusShown: '',
+    corpusProblems: [],
+    markdown: new Map(Object.entries({ ...texts, ...more })),
+    skillFolders: [],
+    cases: [],
+    surfaces: [],
+    texts: new Map(Object.entries(texts)),
+  });
 
 const shipped = {
   [skillFile('tddux-red')]: '6. Hand off forward to tddux-tpp. Once the test is red, making it pass is the green step.',
@@ -146,6 +155,27 @@ test('a hand-back outside the allowed edges fails with the label, even beside an
   assert.equal(
     handBacks(fixture({ ...shippedHandBack, [skillFile('tddux-tpp')]: 'Hand back to tddux-red. Or it hands it back to tddux-tpp.' })).map(formatLine)[2],
     '  [FAIL] [cls-01] hand-back -- tddux-tpp -- hands back to [tddux-red, tddux-tpp]; allowed only [tddux-red, tddux-refactor]',
+  );
+});
+
+test("a hand-back in one of the skill's reference files is read with its SKILL.md", () => {
+  const more = { 'plugins/tddux/skills/tddux-tpp/references/transformations.md': 'At an impasse, hand back to tddux-coach.' };
+
+  assert.equal(
+    handBacks(fixture(shippedHandBack, more)).map(formatLine)[2],
+    '  [FAIL] [cls-01] hand-back -- tddux-tpp -- hands back to [tddux-red, tddux-coach]; allowed only [tddux-red, tddux-refactor]',
+  );
+});
+
+test('a skill whose SKILL.md cannot be read fails its rows instead of passing at floor 0', () => {
+  const { [skillFile('tddux-refactor')]: _gone, ...rest } = shippedHandBack;
+
+  assert.deepEqual(
+    [forwardHandoffs(fixture(rest)).map(formatLine)[3], handBacks(fixture(rest)).map(formatLine)[3]],
+    [
+      '  [FAIL] [cls-01] forward handoff -- tddux-refactor -- plugins/tddux/skills/tddux-refactor/SKILL.md cannot be read',
+      '  [FAIL] [cls-01] hand-back -- tddux-refactor -- plugins/tddux/skills/tddux-refactor/SKILL.md cannot be read',
+    ],
   );
 });
 

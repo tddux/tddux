@@ -2,7 +2,7 @@
 // descriptions, routing destinations and residuals, ask-class coverage, token collisions and the two hand-off kinds.
 // Repository-only; nothing here ships with the plugin.
 import type { Evasion } from "./shape.ts";
-import { beck, red, refactor, tpp } from "./targets.ts";
+import { beck, red, refactor, tpp, tppTransformations } from "./targets.ts";
 
 export const surfaceEvasions: readonly Evasion[] = [
   // -- closed: per-surface quantification -----------------------------------------------------
@@ -326,5 +326,16 @@ export const surfaceEvasions: readonly Evasion[] = [
     repl: "Then it hands forward to tddux-red.\n\n## Decision procedure",
     verdict: "caught",
     expect: "forward handoff -- tddux-tpp",
+  },
+  {
+    id: "EDG3",
+    tracker: "closed",
+    what: "add a hand-back outside tddux-tpp's allowed edges to one of its reference files",
+    claim: "[cls-01] hand-back -- a skill's reference files are held to its allowed hand-back edges",
+    file: tppTransformations,
+    find: "must be rewritten -- breaking the tight red/green/refactor loop.",
+    repl: "must be rewritten -- breaking the tight red/green/refactor loop. At an impasse, hand back to tddux-coach.",
+    verdict: "caught",
+    expect: "hand-back -- tddux-tpp",
   },
 ];
