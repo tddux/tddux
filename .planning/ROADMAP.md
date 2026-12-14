@@ -268,7 +268,15 @@ Plans:
   3. `tddux-green`'s TPP procedure has a rewind exit: when an earlier test was passed with a low-priority transformation and the code heads to a poor result, it rewinds to that test and passes it again with a higher-priority transformation.
   4. The graders of the renamed TPP suites read the new GREEN line form, and their fixtures pass.
 
-**Plans**: TBD
+**Plans**: 3 plans
+
+Plans:
+**Wave 1**
+- [ ] 31.1-01-PLAN.md -- Tracer: the loop state table and its exhaustive path check in the red workspace, every route with its once flag, the seeded self-test, the CI and mutation rows (GRN-03)
+- [ ] 31.1-02-PLAN.md -- Tracer: the GREEN line without rank numbers, defined once in plugins/tddux/references/green-done.md; the three step skills point to it; the green doing graders and their fixture reject the numbered form (GRN-04); orchestrator's D-17 review
+
+**Wave 2** *(blocked on Wave 1 completion)*
+- [ ] 31.1-03-PLAN.md -- Tracer: the rewind exit in tddux-green and tddux-red's loop, the raised hand-back floor, the rewind pins, check-skills' no-git rule for rewind words, README and CHANGELOG (GRN-05); orchestrator's D-17 review
 
 ### Phase 32: Core green-done checks
 
@@ -366,7 +374,7 @@ Plans:
 | 29. Split decision | v0.2.0 | 7/7 | Complete | 2026-12-14 |
 | 30. Routing gate for the green owner | v0.2.0 | 5/5 | Complete | 2026-12-14 |
 | 31. Fold rename | v0.2.0 | 5/6 | In Progress | - |
-| 31.1. Green owner behaviours | v0.2.0 | 0/0 | Not started | - |
+| 31.1. Green owner behaviours | v0.2.0 | 0/3 | Planned | - |
 | 32. Core green-done checks | v0.2.0 | 0/0 | Not started | - |
 | 33. Preparatory route | v0.2.0 | 0/0 | Not started | - |
 | 34. Green kinds and strategy | v0.2.0 | 0/0 | Not started | - |
