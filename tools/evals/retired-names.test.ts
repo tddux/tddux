@@ -6,7 +6,7 @@ import { test } from 'node:test';
 import { renames } from './names.ts';
 
 const plugin = join(import.meta.dirname, '..', '..', 'plugins', 'tddux');
-// Every name a rename retired; check-names.ts polices only the lz tokens, so the later generations need this guard.
+// Every name a rename retired; check-names.ts polices only the first generation, so the later ones need this guard.
 const retired = renames.flatMap((table) => Object.keys(table));
 
 test('no shipped plugin file or path names a retired skill name', () => {
