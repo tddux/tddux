@@ -31,7 +31,7 @@ is kept.
   extraction, a move, a new parameter, factory, injection point, collaborator or seam), `tddux-green` makes no edit.
   Inside `tddux-red`'s loop it hands the test back to `tddux-red` naming the preparatory refactoring, once per test;
   outside the loop it stops and names the refactoring and the test. The No refactoring done check names these edits,
-  so a seam or collaborator never enters a green.
+  so a seam or collaborator that the new test does not call or pass never enters a green.
 - **Seam order**: the plugin's new shared `references/seam-order.md` gives the order of preference a preparatory
   refactoring follows when it makes a seam, from the real dependency first to a module mock last.
 
