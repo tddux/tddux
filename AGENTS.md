@@ -58,9 +58,9 @@ agent) before the chain moves on; record any finding left open, with its reason,
 Lars, 2026-12-13: "Use /gsd-spec-phase <phase-number> --auto instead of/before /gsd-discuss-phase <phase-number>
 --analyze --auto for this and future milestones". Then Lars, 2026-12-14: "Decide whether to use /gsd-spec-phase
 <phase-number> --auto or /gsd-discuss-phase <phase-number> --analyze --auto for each phase", then "...and/or". So each phase starts with
-spec, discuss, or spec then discuss, chosen per phase and recorded in ROADMAP.md: `/gsd-spec-phase <N> --auto` when
-what the phase must deliver still needs falsifiable acceptance criteria, `/gsd-discuss-phase <N> --analyze --auto`
-when how to build it has open choices, both when both hold (Claude's reading of the 2026-12-14 ruling).
+spec, discuss, or spec then discuss, chosen per phase and recorded in ROADMAP.md. The conditions for each choice and
+the GSD Core behaviour behind them live in the user-scope GSD house rules
+(`~/.claude/references/gsd-house-rules.md`, section "Spec, discuss, or both: chosen per phase").
 
 Lars, 2026-12-13: "Consult the oracle on questions in the auto-trap quadrant", then "...throughout this milestone".
 Throughout milestone v0.1.2, at every step (research, requirements, roadmap, spec, discuss, plan, execute, review),
