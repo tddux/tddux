@@ -91,7 +91,11 @@ muirTestEach(expectationSentences)('%s keeps the expectation sentence %s exactly
 });
 
 test('tddux-red tells the reply to quote a request sentence in step 5 only', () => {
-  assert.equal(countMatches(skillText('tddux-red'), /\bquote\b/gi), 1);
+  const text = skillText('tddux-red');
+  const procedure = text.split(/^(?=## )/m).find((part) => part.startsWith('## Decision procedure')) ?? '';
+  const step5 = /^5\. [\s\S]*?(?=^6\. )/m.exec(procedure)?.[0] ?? '';
+
+  assert.deepEqual([countMatches(step5, /\bquote\b/gi), countMatches(text, /\bquote\b/gi)], [1, 1]);
 });
 
 test('tddux-red step 5 says the green step may still meet an earlier test that contradicts the new one', () => {
