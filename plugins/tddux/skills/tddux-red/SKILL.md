@@ -128,24 +128,15 @@ after its GREEN line, follow the tddux-refactor skill for the refactor step, loa
 after its REFACTOR line, write the next test. Write one test per red step: each red step writes and
 runs one test, and the next test waits until that test's cycle has ended, at its REFACTOR line (not
 a preparation's), or at its PIN line when the test pinned behavior that already worked, or when an
-impasse hand-back has it skipped. Keep going until every test the goal needs passes. End the loop only when the goal is met or
-a step stopped and reported; never end it after a GREEN line, and, when no step stopped, never end it
-by naming part of the goal as not done. When tddux-green hands back an impasse, mark the hard test
-skipped with the runner's own skip, keep it on the test list, and write a simpler test first. Once the
-simpler tests pass, remove the skip and run the hard test alone, as for a new test: when it passes
-now, report its PIN line and go on; when it fails, report its RED line and hand it to tddux-green,
-saying that it already hit an impasse once, and, when its expectation was handed back, that too;
-tddux-green ranks the transformations again, and if it reaches the same impasse it takes the
-low-priority transformation (its step 7(b)) instead of handing back. A test that has been skipped
-once is never skipped again. When tddux-green hands back a preparation, the set-aside paragraph below
-says what to do. When tddux-green hands back an expectation -- the new test contradicts
-what earlier tests expect -- apply step 5's expected-value rule to each earlier test it names. Run
-each test whose expected value step 5 changed alone and report its RED line, then give the new test
-and each earlier test whose expected value changed to tddux-green, saying that the expectation was
-handed back once; when step 5 stops, the loop ends there. When tddux-green hands back an impasse after
-an expectation hand-back, set aside every test handed over together (the new test and each earlier
-test whose expected value changed) and later bring them back together. The loop reaches its goal only
-with no skip it added still in place and no hard-coded result still standing: a constant that a
+impasse hand-back has it skipped. Keep going until every test the goal needs passes. End the loop
+only when the goal is met or a step stopped and reported; never end it after a GREEN line, and, when
+no step stopped, never end it by naming part of the goal as not done. When tddux-green hands back an
+impasse or a preparation, the set-aside paragraph below says what to do. When tddux-green hands back
+an expectation -- the new test contradicts what earlier tests expect -- apply step 5's
+expected-value rule to each earlier test it names. Run each test whose expected value step 5 changed
+alone and report its RED line, then give the new test and each earlier test whose expected value
+changed to tddux-green, saying that the expectation was handed back once; when step 5 stops, the
+loop ends there. The loop reaches its goal only with no skip it added still in place and no hard-coded result still standing: a constant that a
 further example of the requested behavior would get wrong (the No memorizing table check in
 green-done.md says more). A constant the request itself gives, such as a base case or a behavior that
 is constant, is not one. A hard-coded result may stand while the loop goes on, and the test list's
@@ -170,21 +161,40 @@ is written once, as the last line of that list. That message is often all the ca
 non-interactive run or for a parent agent, so the list holds whether the goal was met or a step
 stopped.
 
-The loop sets a test aside in two cases, an impasse and a preparation. When tddux-green hands back a
-preparation -- the code is not open to the change the test needs, and the hand-back names the
-preparatory refactoring -- mark the test skipped with the runner's own skip, keep it on the test
-list, and load the tddux-refactor skill through the Skill tool, naming the preparatory refactoring and
-any seam level the hand-back names, and saying that it prepares the code for the test set aside.
-Right after its REFACTOR line, remove the skip and run the test alone, as for a new test: when it
-fails, report its RED line and hand it to tddux-green, saying that it was already prepared once, and
-passing on any impasse or expectation hand-back it already carries; when it passes, write no PIN
-line: undo the preparation by reversing tddux-refactor's edits by hand, run the test, and stop,
-naming the refactoring and the test, saying that the test is red again after the undo and that the
-refactoring changed behavior or the test checks structure, and naming any skip still in place. The
-undone REFACTOR line is left out of the closing list, and the stop sentence names it. Never undo
-through git (`checkout`, `restore`, `stash`, `reset`), which also discards the developer's
-uncommitted work. When the edits to reverse are no longer in the conversation, as after a
-compaction, stop and report instead of reconstructing them.
+The loop sets a test aside in two cases, an impasse and a preparation. When tddux-green hands back an
+impasse, mark the hard test skipped with the runner's own skip, keep it on the test list, and write a
+simpler test first. Right after that simpler test's cycle ends, at its REFACTOR or PIN line, remove
+the skip and run the hard test alone, as for a new test: when it passes now, report its PIN line and
+go on; when it fails, report its RED line and hand it to tddux-green, saying that it already hit an
+impasse once, and, when its expectation was handed back, that too; tddux-green ranks the
+transformations again, and if it reaches the same impasse it takes the low-priority transformation
+(its step 7(b)) instead of handing back. When tddux-green hands back a preparation -- the code is
+not open to the change the test needs, and the hand-back names the preparatory refactoring -- mark
+the test skipped with the runner's own skip, keep it on the test list, and load the tddux-refactor
+skill through the Skill tool, naming the preparatory refactoring and any seam level the hand-back
+names, and saying that it prepares the code for the test set aside. Right after its REFACTOR line,
+remove the skip and run the test alone, as for a new test: when it fails, report its RED line and
+hand it to tddux-green, saying that it was already prepared once, and passing on any impasse or
+expectation hand-back it already carries; when it passes, write no PIN line: undo the preparation by
+reversing tddux-refactor's edits by hand, run the test, and stop, naming the refactoring and the
+test, saying that the test is red again after the undo and that the refactoring changed behavior or
+the test checks structure, and naming any skip still in place. The undone REFACTOR line is left out
+of the closing list, and the stop sentence names it. When tddux-green hands back a preparation or an
+impasse after an expectation hand-back, set aside every test handed over together (the new test and
+each earlier test whose expected value changed) and later bring them back together. The skip budget
+allows one set-aside at a time and one per test: a group handed over together counts as one
+set-aside, and a test set aside once, by an impasse or a preparation, is never set aside again. The
+skip budget is spent for a test when this test was already set aside once, or another test is set
+aside now; whenever you hand such a test to tddux-green, say that the skip budget is spent, and at an
+impasse tddux-green then takes the low-priority transformation instead of handing back. On a
+preparation hand-back with the skip budget spent, set nothing aside: undo your own edits of this
+cycle by reversing them by hand (the test you wrote, and any expected values you changed after an
+expectation hand-back), keep the test on the test list, and load the tddux-refactor skill for the
+named preparation on the green bar that leaves, and right after its REFACTOR line make those edits
+again and run the test alone as a new test, going on as after any preparation. Never undo through
+git (`checkout`, `restore`, `stash`, `reset`), which also discards the developer's uncommitted work.
+When the edits to reverse are no longer in the conversation, as after a compaction, stop and report
+instead of reconstructing them.
 
 ## RED vs the green step (tddux-green) and the refactor step (tddux-refactor)
 

@@ -182,7 +182,8 @@ test('tddux-green and green-done.md each say a combined change names the lower-p
 
 test('tddux-green and green-done.md each say when step 7(b) takes a low-priority transformation, and neither says "impasse route"', () => {
   const reference = readFileSync(new URL(`${pluginRoot}/references/green-done.md`, root), 'utf8');
-  const takesIt = /step\s+7\(b\)\s+takes\s+it\s+\(outside\s+tddux-red's\s+loop,\s+or\s+on\s+the\s+test's\s+second\s+impasse\)/g;
+  const takesIt =
+    /step\s+7\(b\)\s+takes\s+it\s+\(outside\s+tddux-red's\s+loop,\s+on\s+the\s+test's\s+second\s+impasse,\s+or\s+when\s+tddux-red\s+says\s+the\s+skip\s+budget\s+is\s+spent\)/g;
 
   assert.deepEqual(
     [skillText('tddux-green'), reference].flatMap((text) => [countMatches(text, takesIt), countMatches(text, /impasse\s+route/g)]),
@@ -208,10 +209,42 @@ const setAsideSentences: ReadonlyArray<[string, RegExp]> = [
   ['tddux-red', /stop\s+and\s+report\s+instead\s+of\s+reconstructing\s+them/g],
   ['tddux-red', /at\s+its\s+REFACTOR\s+line\s+\(not\s+a\s+preparation's\)/g],
   ['tddux-red', /when\s+a\s+test\s+passes\s+on\s+its\s+own\s+run\s+right\s+after\s+a\s+preparation/g],
+  [
+    'tddux-red',
+    /Right\s+after\s+that\s+simpler\s+test's\s+cycle\s+ends,\s+at\s+its\s+REFACTOR\s+or\s+PIN\s+line,\s+remove\s+the\s+skip\s+and\s+run\s+the\s+hard\s+test\s+alone/g,
+  ],
+  ['tddux-red', /The\s+skip\s+budget\s+allows\s+one\s+set-aside\s+at\s+a\s+time\s+and\s+one\s+per\s+test/g],
+  ['tddux-red', /a\s+group\s+handed\s+over\s+together\s+counts\s+as\s+one\s+set-aside/g],
+  ['tddux-red', /a\s+test\s+set\s+aside\s+once,\s+by\s+an\s+impasse\s+or\s+a\s+preparation,\s+is\s+never\s+set\s+aside\s+again/g],
+  ['tddux-red', /When\s+tddux-green\s+hands\s+back\s+an\s+impasse\s+or\s+a\s+preparation,\s+the\s+set-aside\s+paragraph\s+below\s+says\s+what\s+to\s+do/g],
+  ['tddux-green', /or\s+says\s+the\s+skip\s+budget\s+is\s+spent,\s+take\s+the\s+low-priority\s+transformation/g],
+  ['tddux-red', /set\s+nothing\s+aside:\s+undo\s+your\s+own\s+edits\s+of\s+this\s+cycle\s+by\s+reversing\s+them\s+by\s+hand/g],
+  ['tddux-red', /make\s+those\s+edits\s+again\s+and\s+run\s+the\s+test\s+alone\s+as\s+a\s+new\s+test/g],
 ];
 
 muirTestEach(setAsideSentences)('%s keeps the set-aside sentence %s exactly once', (name, pattern) => {
   assert.equal(countMatches(skillText(name), pattern), 1);
+});
+
+test('tddux-red, tddux-green and green-done.md use one skip-budget phrase, and only tddux-red says when it is spent', () => {
+  const texts = [skillText('tddux-red'), skillText('tddux-green'), readFileSync(new URL(`${pluginRoot}/references/green-done.md`, root), 'utf8')];
+
+  assert.deepEqual(
+    [
+      texts.map((text) => countMatches(text, /skip\s+budget\s+is\s+spent/g)),
+      texts.map((text) => countMatches(text, /already\s+set\s+aside\s+once,\s+or\s+another\s+test\s+is\s+set\s+aside\s+now/g)),
+    ],
+    [
+      [2, 2, 1],
+      [1, 0, 0],
+    ],
+  );
+});
+
+test('tddux-red no longer says a skipped test is never skipped again or that the hard test waits for every simpler test', () => {
+  const text = skillText('tddux-red');
+
+  assert.deepEqual([countMatches(text, /skipped\s+once\s+is\s+never\s+skipped\s+again/g), countMatches(text, /Once\s+the\s+simpler\s+tests\s+pass/g)], [0, 0]);
 });
 
 // The preparatory entry: tddux-refactor makes only the named preparation and returns to tddux-red for that test.
@@ -248,6 +281,24 @@ test('tddux-red writes the set-aside paragraph right after the loop paragraph', 
 
   assert.ok(loop >= 0, 'missing the loop paragraph');
   assert.equal(paragraphs[loop + 1]?.startsWith('The loop sets a test aside') ?? false, true);
+});
+
+test('the impasse sentences live in the set-aside paragraph, not the loop paragraph', () => {
+  const paragraphs = paragraphsOf(skillText('tddux-red'));
+  const setAside = paragraphs.find((paragraph) => paragraph.startsWith('The loop sets a test aside')) ?? '';
+  const loop = paragraphs.find((paragraph) => paragraph.startsWith('The request sets where you stop.')) ?? '';
+  const impasse = [
+    /saying\s+that\s+it\s+already\s+hit\s+an\s+impasse\s+once,\s+and,\s+when\s+its\s+expectation\s+was\s+handed\s+back,\s+that\s+too/g,
+    /impasse\s+after\s+an\s+expectation\s+hand-back,\s+set\s+aside\s+every\s+test\s+handed\s+over\s+together[^.]*bring\s+them\s+back\s+together/g,
+  ];
+
+  assert.deepEqual(
+    impasse.map((pattern) => [countMatches(setAside, pattern), countMatches(loop, pattern)]),
+    [
+      [1, 0],
+      [1, 0],
+    ],
+  );
 });
 
 const graders = readGraders(new URL('evals/tddux-apply/apply-loop/apply-loop-conjured', root).pathname.replace(/^\/([A-Za-z]:)/, '$1'));

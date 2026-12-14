@@ -85,9 +85,9 @@ It is written only when the change is not the transformation TPP prefers, and on
 
 - A language overlay moved the pick (tddux-green's step 6). The first move is the one applied, the second the one
   TPP prefers that the overlay passed over.
-- Only a low-priority transformation passes and tddux-green's step 7(b) takes it (outside tddux-red's loop, or on
-  the test's second impasse). The first move is the low-priority one applied, the second the highest-priority
-  transformation the test needed that does not pass.
+- Only a low-priority transformation passes and tddux-green's step 7(b) takes it (outside tddux-red's loop, on the
+  test's second impasse, or when tddux-red says the skip budget is spent). The first move is the low-priority one
+  applied, the second the highest-priority transformation the test needed that does not pass.
 
 Both moves are named as `<move>` is, with no number. The reason says in plain words why. A refactoring that would
 have opened a higher-priority path is named in a sentence before the GREEN line, never in the clause.

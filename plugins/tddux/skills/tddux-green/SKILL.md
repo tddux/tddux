@@ -132,8 +132,8 @@ End every completed step that changed code with one GREEN line in the form
 references/transformations.md (the list step 4 reads); step 4 opens green-done.md too, and step 8
 runs its done checks before you write the line. Add its deviation clause only when the change is not
 the transformation TPP prefers: a language overlay moved the pick (step 6), or only a low-priority
-transformation passes and step 7(b) takes it (outside tddux-red's loop, or on the test's second
-impasse). When the change replaces the not-implemented stand-in tddux-red created, or combines two
+transformation passes and step 7(b) takes it (outside tddux-red's loop, on the test's second
+impasse, or when tddux-red says the skip budget is spent). When the change replaces the not-implemented stand-in tddux-red created, or combines two
 transformations, name the lower-priority one the change needs:
 
 ```text
@@ -251,8 +251,8 @@ skill in this loop owns it; say so plainly and answer directly.
    (skipped, and kept on the test list) and poses a simpler test that a higher-priority
    transformation passes, and later hands the hard test back if it still fails; (b) outside that
    loop, or when tddux-red says the test already hit an impasse once and this step reaches the same
-   impasse again, take the low-priority transformation and end the GREEN line with the deviation
-   clause, its reason saying why it was unavoidable. When a structure-only refactoring would have
+   impasse again, or says the skip budget is spent, take the low-priority transformation and end
+   the GREEN line with the deviation clause, its reason saying why it was unavoidable. When a structure-only refactoring would have
    opened a higher-priority path, name it in a sentence before the GREEN line, for the refactor step
    that follows on the green bar. You never edit the test or refactor on a red bar here. Word Wrap is
    the classic illustration of this impasse.
