@@ -1,6 +1,6 @@
-// Hygiene checker over the shippable public surface: the three skill trees (tddux-refactor, tddux-tpp, tddux-red),
-// the plugin-wide README.md, ATTRIBUTION.md and references/, the repository-root README, CHANGELOG and LICENSE, and
-// both manifests. Three hard gates:
+// Hygiene checker over the shippable public surface: the skill trees hygieneSkillTrees names (held to the skill
+// folders both ways), the plugin-wide README.md, ATTRIBUTION.md and references/, the repository-root README, CHANGELOG
+// and LICENSE, and both manifests. Three hard gates:
 //   (a) ASCII-only: any non-ASCII byte fails, reported as file@byteN (cp1252 mojibake risk);
 //   (b) email allowlist: every email-shaped token other than the approved public gmail fails;
 //   (c) no-verbatim: a long double-quoted run fails, as a proxy for quoted prose. It scans a narrower set: the skill
@@ -13,6 +13,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 import { isMain } from '../../../../tools/evals/is-main.ts';
+import { skillFoldersIn, skillListFindings } from '../../../../tools/evals/step-skills.ts';
 import { markdownFiles } from './lib/catalog-walk.ts';
 import { printReport } from './lib/leaf-catalog.ts';
 import { type ReportLine, row, text } from './lib/report.ts';
@@ -23,7 +24,9 @@ const emailRe = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g;
 // Characters inside a single "..." run that trip the no-verbatim gate.
 const quoteThreshold = 120;
 // The file counts of the two scan sets as measured on the full tree.
-export const scopeFloor: HygieneCounts = { wide: 199, verbatim: 196 };
+export const scopeFloor: HygieneCounts = { wide: 200, verbatim: 197 };
+// The skill trees the scan reads, each its SKILL.md and references.
+export const hygieneSkillTrees = ['tddux-refactor', 'tddux-tpp', 'tddux-red', 'tddux-coach'] as const;
 
 export interface HygieneCounts {
   readonly wide: number;
@@ -55,7 +58,7 @@ export function checkHygiene(repoRoot: string): HygieneResult {
   // Each skill tree's SKILL.md and references, then the plugin-wide surface: the scope floor below fails loud when
   // any of these drops out.
   const shippedProse = [
-    ...['tddux-refactor', 'tddux-tpp', 'tddux-red'].flatMap((name) => [...existing([path.join(skillDir(name), 'SKILL.md')]), ...markdownFiles(path.join(skillDir(name), 'references'))]),
+    ...hygieneSkillTrees.flatMap((name) => [...existing([path.join(skillDir(name), 'SKILL.md')]), ...markdownFiles(path.join(skillDir(name), 'references'))]),
     ...existing(pluginRootFiles),
     ...markdownFiles(pluginReferences),
   ];
@@ -88,6 +91,9 @@ export function checkHygiene(repoRoot: string): HygieneResult {
     ...(targets.length < floor ? [`${axis}Targets holds ${String(targets.length)} files, below the floor of ${String(floor)}`] : []),
   ]);
   const scopeTotals = `wide ${String(wideTargets.length)} / verbatim ${String(verbatimTargets.length)}`;
+  // Every skill folder is scanned, so the hygiene list takes no exemption; the exemption map is for the routing and
+  // doing lists.
+  const treeFindings = skillListFindings('hygieneSkillTrees', hygieneSkillTrees, skillFoldersIn(repoRoot), new Set());
 
   const nonAscii = wideTargets.flatMap((file) => {
     const at = fs.readFileSync(file).findIndex((byte) => byte > 0x7f);
@@ -123,6 +129,11 @@ export function checkHygiene(repoRoot: string): HygieneResult {
         scopeGaps.length === 0,
         '[cls] hygiene scope floor -- plugin-wide references + README + ATTRIBUTION.md + tddux-tpp reached',
         scopeGaps.length === 0 ? scopeTotals : `${scopeGaps.join('; ')} -- ${scopeTotals}`,
+      ),
+      row(
+        treeFindings.length === 0,
+        'skill trees -- the scan list matches the skill folders',
+        treeFindings.length === 0 ? hygieneSkillTrees.join(', ') : treeFindings.join('; '),
       ),
       row(nonAscii.length === 0, 'ASCII-only', nonAscii.length === 0 ? `${String(wideTargets.length)} files clean` : nonAscii.join(', ')),
       row(offending.size === 0, 'no non-allowlisted emails', [...offending].join(', ')),

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { appendFileSync, cpSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { appendFileSync, cpSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { after, test } from 'node:test';
@@ -13,6 +13,7 @@ const repo = join(import.meta.dirname, '..', '..', '..', '..');
 const leafParts = ['plugins', 'tddux', 'skills', 'tddux-refactor', 'references', 'refactorings-catalog', 'extract-variable.md'];
 const scopeLabel = '[cls] hygiene scope floor -- plugin-wide references + README + ATTRIBUTION.md + tddux-tpp reached';
 const anchorLabel = 'scan floor -- identity-bearing anchors present (SKILL.md + both manifests + plugin-root files + plugin-wide reference)';
+const skillTreesLabel = 'skill trees -- the scan list matches the skill folders';
 const root = mkdtempSync(join(tmpdir(), 'tddux-refactor-check-hygiene-'));
 
 after(() => rmSync(root, { recursive: true, force: true }));
@@ -44,6 +45,7 @@ function stageScript(copy: string): string {
   cpSync(join(import.meta.dirname, 'check-hygiene.ts'), script);
   ['catalog-walk.ts', 'leaf-catalog.ts', 'report.ts'].forEach((file) => cpSync(join(import.meta.dirname, 'lib', file), join(dirname(script), 'lib', file)));
   cpSync(join(repo, 'tools', 'evals', 'is-main.ts'), join(evals, 'is-main.ts'));
+  cpSync(join(repo, 'tools', 'evals', 'step-skills.ts'), join(evals, 'step-skills.ts'));
   writeFileSync(join(evals, 'package.json'), '{"type":"module"}\n');
 
   return script;
@@ -84,6 +86,7 @@ test('the checked-out public surface is clean on every axis, and the narrower se
     text(''),
     row(true, anchorLabel, ''),
     row(true, scopeLabel, totals(counts.wide, counts.verbatim)),
+    row(true, skillTreesLabel, 'tddux-refactor, tddux-tpp, tddux-red, tddux-coach'),
     row(true, 'ASCII-only', `${String(counts.wide)} files clean`),
     row(true, 'no non-allowlisted emails', ''),
     row(true, 'no verbatim-looking quoted runs (DST-04)', `${String(counts.verbatim)} files clean`),
@@ -192,7 +195,7 @@ test('a missing plugin-root file fails the scan floor and the scope floor on bot
 test('the checked-out tree holds at least the floor of files in each scan set', () => {
   const { counts } = checkHygiene(repo);
 
-  assert.deepEqual(scopeFloor, { wide: 199, verbatim: 196 });
+  assert.deepEqual(scopeFloor, { wide: 200, verbatim: 197 });
   assert.ok(counts.wide >= scopeFloor.wide && counts.verbatim >= scopeFloor.verbatim, `wide ${String(counts.wide)} / verbatim ${String(counts.verbatim)}`);
 });
 
@@ -262,5 +265,48 @@ test('missing anchors fail the scan floor; the plugin-wide reference was the onl
         belowFloor('verbatim', base.verbatim - 2),
       ].join('; ') + ` -- ${totals(base.wide - 4, base.verbatim - 2)}`,
     ),
+    row(false, skillTreesLabel, 'hygieneSkillTrees names tddux-refactor, which is not a step-skill folder'),
   ]);
+});
+
+test('a copy with a skill folder the scan list lacks fails the skill-trees row', () => {
+  const copy = scannedCopy();
+  const skillMd = join(copy, 'plugins', 'tddux', 'skills', 'tddux-blue', 'SKILL.md');
+
+  mkdirSync(dirname(skillMd));
+  writeFileSync(skillMd, '# tddux-blue\n');
+
+  assert.deepEqual(failing(checkHygiene(copy).lines), [row(false, skillTreesLabel, 'hygieneSkillTrees lacks the step-skill folder tddux-blue')]);
+});
+
+test('a copy with a renamed skill folder fails the skill-trees row naming both names', () => {
+  const base = checkHygiene(repo).counts;
+  const copy = scannedCopy();
+  const skills = join(copy, 'plugins', 'tddux', 'skills');
+
+  renameSync(join(skills, 'tddux-coach'), join(skills, 'tddux-guide'));
+
+  assert.deepEqual(failing(checkHygiene(copy).lines), [
+    row(false, scopeLabel, `${belowFloor('wide', base.wide - 1)}; ${belowFloor('verbatim', base.verbatim - 1)} -- ${totals(base.wide - 1, base.verbatim - 1)}`),
+    row(
+      false,
+      skillTreesLabel,
+      'hygieneSkillTrees lacks the step-skill folder tddux-guide; hygieneSkillTrees names tddux-coach, which is not a step-skill folder',
+    ),
+  ]);
+});
+
+test('a folder without a SKILL.md does not join the skill-trees comparison', () => {
+  const copy = scannedCopy();
+  const readme = join(copy, 'plugins', 'tddux', 'skills', 'notes', 'README.md');
+
+  mkdirSync(dirname(readme));
+  writeFileSync(readme, '# notes\n');
+
+  const { lines } = checkHygiene(copy);
+
+  assert.deepEqual(
+    lines.filter((line) => line.kind === 'row' && line.label === skillTreesLabel),
+    [row(true, skillTreesLabel, 'tddux-refactor, tddux-tpp, tddux-red, tddux-coach')],
+  );
 });
