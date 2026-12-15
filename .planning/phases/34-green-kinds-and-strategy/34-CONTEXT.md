@@ -52,8 +52,9 @@ stays under 500 lines, held by a check. Text, repository checks and tests only; 
   `bounded loop`; two moves as `<move> + <move>` (each a transformation or kind name); a fix in place names the move it
   completes (the retry is not a new move); an outside ruling names the move taken and adds one sentence before the
   line naming the ruling it departed from and the pinned tests that outrank it; no green to choose has no GREEN line.
-  No move name contains ` -> ` or ` -- `, so a kind can never read as a transformation. -- **Reversibility:** one-way
-  -- the GREEN line is the plugin's published output contract that evals and users parse (UNRESOLVED-1).
+  No move name contains ` -> ` or ` -- `, so a kind can never read as a transformation. -- **Reversibility:** costly
+  -- unreleased until tddux 0.2.0 ships, so a rename touches kinds.md, the leaves, their pins and the Phase 36
+  graders, not a published contract (UNRESOLVED-1).
 
 ### The kinds the oracle answered (KIND-02, KIND-03)
 - **D-07:** Two moves (GK-13): both edits in one green only under Obvious Implementation confidence, or when the
