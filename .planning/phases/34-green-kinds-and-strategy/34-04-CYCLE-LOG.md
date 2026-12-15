@@ -43,3 +43,22 @@ Verify: shipped-contract pass 145 fail 0; loop-text 171/0; leaf-read-text 29/0; 
 229 rows; tsc tools/evals 0 and refactor-workspace tools 0; `rg -l -F 'rests on field use' plugins/tddux` lists
 kind-mechanism.md only; the stub-word scan exits 1.
 
+### Task 2: the data and bounded-loop kinds
+
+4 | kinds list gains `Bounded loop` | red: pass 0, fail 1 / `not ok 1 - kinds.md lists exactly these kinds, in alphabetical order` | green: Bounded loop row and kind-bounded-loop.md | refactor: none
+5 | field-use set gains kind-bounded-loop.md | red: pass 0, fail 1 / `not ok 1 - exactly the kinds that rest on field use carry the field-use line, once each` | green: the leaf's When section ends with the field-use line | refactor: none
+6 | leafRules rows for kind-bounded-loop.md `## The move`: the bound in the same green, and `The No unasked behavior check in green-done.md allows that bound` (D-18, a rule pin, not a label) | red: pass 0, fail 2 (one red run for both rows: the leaf did not exist) / `not ok 1 - kind-bounded-loop.md states in its The move section the rule /Write\\s+the\\s+loop...` | green: the leaf's move paragraph | refactor: none
+test-after | change-kind list in step 4 (cycle from Task 1) | red again once the Bounded loop row existed: pass 0, fail 1 / `not ok 1 - tddux-green's step 4 names as change kinds exactly the kinds with a move name of their own, in index order`; green: SKILL.md step 4 lists `bounded loop`, then `data` with the Data row
+7 | kinds list gains `Data` | red: pass 0, fail 1 / `not ok 1 - kinds.md lists exactly these kinds, in alphabetical order` | green: Data row and kind-data.md | refactor: none
+8 | field-use set gains kind-data.md | red: pass 0, fail 1 / `not ok 1 - exactly the kinds that rest on field use carry the field-use line, once each` | green: the leaf's When section ends with the field-use line | refactor: none
+9 | 'kinds.md gives exactly seven kinds a move name of their own' | red: pass 0, fail 1 / `not ok 1 - kinds.md gives exactly seven kinds a move name of their own` | green: the Data row (Bounded loop already in) | refactor: none
+10 | leafRules rows for kind-data.md: `the spec gives the value in full` in When, `the No memorizing table check in green-done.md stops it` in The move (T-34-16) | red: pass 0, fail 2 (one run, leaf missing) / `not ok 1 - kind-data.md states in its When it applies section the rule /the\\s+spec\\s+gives\\s+the\\s+value\\s+in\\s+full/g once` | green: the leaf | refactor: none
+11 | hygiene floor equals counts | red: pass 0, fail 1 / `not ok 1 - the floor equals the files the checked-out tree holds in each scan set` (214/211 vs 212/209) | green: `scopeFloor` 214/211 | refactor: none
+test-after | doneCheckPhrases 'nor is the bound that a loop waiting on i/o or time gets in the same green lives only in the done checks of green-done.md' | the D-18 clause stays in green-done.md alone; passes with the new leaf
+
+Verify: shipped-contract pass 150 fail 0; loop-text 171/0; leaf-read-text 29/0; check-hygiene.test 19/0; hygiene GREEN
+214/211 (BASE+3); provenance and citations 210 files (BASE+3); check-skills OK unchanged; RED-REFS GREEN;
+RGR-ROUTING GREEN 229 rows; LOOP-TABLE GREEN 149 unchanged; tsc 0; kinds.md table lines 13; field-use holders exactly
+the three leaves; `No unasked behavior` in kind-bounded-loop.md 1; the check-4 clause scan over skills exits 1;
+SKILL.md 332 lines.
+

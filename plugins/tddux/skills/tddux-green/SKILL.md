@@ -256,8 +256,8 @@ skill in this loop owns it; say so plainly and answer directly.
    examples; the GREEN line reports it. In the same step, open references/kinds.md with the Read tool once
    in each reply: a candidate whose change matches a row's cue there is that kind, even when the list names
    part of its change, such as the condition in front of an expected error, and never both a transformation
-   and a kind. This rule holds for the change kinds there (condition edit, error path, mechanism, reuse and
-   whole first green); the index's other rows are situations, and each one's leaf says where the step meets it. An
+   and a kind. This rule holds for the change kinds there (bounded loop, condition edit, data, error path,
+   mechanism, reuse and whole first green); the index's other rows are situations, and each one's leaf says where the step meets it. An
    outside ruling limits which candidates steps 3 to 7 list and rank: the change it asks for is left off
    when it would fail or weaken a passing test. It skips no step; write the sentence its leaf gives before
    the GREEN line, and the deviation clause follows steps 6 and 7(b) as usual. Before classifying a

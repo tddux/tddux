@@ -182,7 +182,7 @@ function kindRows(): KindRow[] {
 test('kinds.md lists exactly these kinds, in alphabetical order', () => {
   const kinds = kindRows().map(({ kind }) => kind);
 
-  assert.deepEqual(kinds, ['Condition edit', 'Error path', 'Fix in place', 'Mechanism', 'No green to choose', 'Outside ruling', 'Reuse', 'Two moves', 'Whole first green']);
+  assert.deepEqual(kinds, ['Bounded loop', 'Condition edit', 'Data', 'Error path', 'Fix in place', 'Mechanism', 'No green to choose', 'Outside ruling', 'Reuse', 'Two moves', 'Whole first green']);
   assert.deepEqual(kinds, [...kinds].sort((a, b) => a.localeCompare(b)));
 });
 
@@ -438,6 +438,10 @@ const leafRules: ReadonlyArray<[string, string, RegExp]> = [
     'When it applies',
     /For\s+project\s+code\s+as\s+for\s+library\s+and\s+dependency\s+calls,\s+a\s+change\s+that\s+calls\s+existing\s+code\s+for\s+part\s+of\s+the\s+result\s+while\s+new\s+code\s+combines\s+the\s+parts/g,
   ],
+  ['kind-bounded-loop.md', 'The move', /Write\s+the\s+loop\s+with\s+its\s+bound\s+in\s+the\s+same\s+green/g],
+  ['kind-bounded-loop.md', 'The move', /The\s+No\s+unasked\s+behavior\s+check\s+in\s+green-done\.md\s+allows\s+that\s+bound/g],
+  ['kind-data.md', 'When it applies', /the\s+spec\s+gives\s+the\s+value\s+in\s+full/g],
+  ['kind-data.md', 'The move', /the\s+No\s+memorizing\s+table\s+check\s+in\s+green-done\.md\s+stops\s+it/g],
   ['kind-reuse.md', 'When it applies', /is\s+the\s+transformation\s+the\s+new\s+code\s+makes;\s+the\s+call\s+is\s+how\s+that\s+transformation\s+avoids\s+duplicating\s+the\s+code\s+that\s+owns\s+that\s+part/g],
 ];
 
@@ -459,6 +463,13 @@ const leafAbsent: ReadonlyArray<[string, RegExp]> = [
 
 muirTestEach(leafAbsent)('%s carries no %s', (leaf, pattern) => {
   assert.equal(countMatches(fold(readFileSync(join(greenReferences, leaf), 'utf8')), pattern), 0);
+});
+
+test('kinds.md gives exactly seven kinds a move name of their own', () => {
+  assert.deepEqual(
+    kindRows().flatMap(({ move }) => namedMove(move) ?? []),
+    ['bounded loop', 'condition edit', 'data', 'error path', 'mechanism', 'reuse', 'whole first green'],
+  );
 });
 
 // Step 4 names the change kinds its classification rule holds for; they are the kinds with a move name of their own.
@@ -483,7 +494,7 @@ test('exactly the kinds that rest on field use carry the field-use line, once ea
 
   assert.deepEqual(
     holders.map((file) => file.slice(file.lastIndexOf('/') + 1)),
-    ['kind-mechanism.md'],
+    ['kind-bounded-loop.md', 'kind-data.md', 'kind-mechanism.md'],
   );
   assert.deepEqual(misplaced, []);
 });
