@@ -155,7 +155,10 @@ muirTestEach(strategySentences)('%s keeps the strategy sentence %s exactly once'
 // in place as the retry of that change.
 const firstGreenAndFixSentences: ReadonlyArray<[string, RegExp]> = [
   ['tddux-green', /A\s+whole\s+first\s+green,\s+the\s+kind\s+references[/]kinds\.md\s+lists\s+for\s+the\s+first\s+test\s+of\s+a\s+new\s+unit,\s+is\s+exempt\s+from\s+this\s+check/g],
-  ['tddux-green', /with\s+no\s+hand-back\s+and\s+no\s+deviation\s+clause/g],
+  [
+    'tddux-green',
+    /is\s+exempt\s+from\s+this\s+check\s+when\s+taken\s+under\s+Obvious\s+Implementation:\s+open\s+references[/]kind-whole-first-green\.md\s+with\s+the\s+Read\s+tool/g,
+  ],
   ['tddux-green', /fix\s+that\s+detail\s+in\s+place\s+once/g],
   ['tddux-green', /red\s+for\s+one\s+plain\s+wrong\s+detail,\s+open\s+references[/]kind-fix-in-place\.md\s+with\s+the\s+Read\s+tool/g],
   [

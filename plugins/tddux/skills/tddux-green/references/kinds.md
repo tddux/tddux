@@ -15,4 +15,4 @@ alphabetical order.
 | Outside ruling | a brief, a review or another instruction says how to make this green, and following it would fail or weaken a test that passes now. | the move taken (not classified at step 4) | [kind-outside-ruling.md](kind-outside-ruling.md) |
 | Reuse | the behavior the new test asks for already exists, in this codebase or in a dependency the project already has, and the change calls it. | `reuse` | [kind-reuse.md](kind-reuse.md) |
 | Two moves | the new test needs two separate edits to pass, such as one in the function under test and a companion change in another function. | `<move> + <move>` | [kind-two-moves.md](kind-two-moves.md) |
-| Whole first green | the first test of a new unit fails, no hard-coded result passes it, and no smaller first test exists. | `whole first green` | [kind-whole-first-green.md](kind-whole-first-green.md) |
+| Whole first green | the first test of a new unit needs a thin working path through several layers or modules at once, and you are sure of that code and can make it pass quickly. | `whole first green` | [kind-whole-first-green.md](kind-whole-first-green.md) |

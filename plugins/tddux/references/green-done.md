@@ -51,8 +51,9 @@ read the change and the tests as written.
    parameter the new test passes, such as the argument a `constant -> scalar` change returns, is not one. Code the
    named transformation writes itself is not such an edit, such as the accumulator function of a tail recursion or
    the function an `expression -> function` change calls, when it is written in the same module and called
-   directly, never passed in, injected, imported from a new module or put behind a new object. A collaborator or
-   seam is never exempt. When this check fails on an edit a preparation would make, tddux-green's not-open route
+   directly, never passed in, injected, imported from a new module or put behind a new object. Code a whole first
+   green writes for the new unit, including a module for each layer the test crosses, is code the kind writes
+   itself, and not such an edit, when nothing is injected or passed in. A collaborator or seam is never exempt. When this check fails on an edit a preparation would make, tddux-green's not-open route
    takes the case after the undo, instead of the stop.
 
 ## The GREEN line

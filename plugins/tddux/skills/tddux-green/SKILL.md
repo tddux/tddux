@@ -296,8 +296,9 @@ skill in this loop owns it; say so plainly and answer directly.
    structure-only refactoring would have opened a higher-priority path, name it in a sentence before
    the GREEN line, for the refactor step that follows on the green bar. You never edit the test or
    refactor on a red bar here. Word Wrap is the classic illustration of this impasse. A whole first green,
-   the kind references/kinds.md lists for the first test of a new unit, is exempt from this check: take it as
-   its leaf says, with no hand-back and no deviation clause.
+   the kind references/kinds.md lists for the first test of a new unit,
+   is exempt from this check when taken under Obvious Implementation: open
+   references/kind-whole-first-green.md with the Read tool and take it as that leaf says.
 8. Apply the change and run the tests as "Doing the step" says. Read no file between the last run
    and the GREEN line: green-done.md is already open from step 4. Before every GREEN line, run its
    done checks on the change, in order; when one fails, stop as that reference says, except that

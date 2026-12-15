@@ -77,6 +77,7 @@ const doneCheckPhrases = [
   'code the named transformation writes itself is not such an edit',
   'written in the same module and called directly, never passed in, injected, imported from a new module or put behind a new object',
   'a collaborator or seam is never exempt',
+  'code a whole first green writes for the new unit, including a module for each layer the test crosses',
   'such as the argument a `constant -> scalar` change returns',
 ];
 
@@ -396,6 +397,13 @@ const leafRules: ReadonlyArray<[string, string, RegExp]> = [
   ['kind-two-moves.md', 'The move', /step\s+3's\s+retry/g],
   ['kind-two-moves.md', 'The move', /the\s+hand-back\s+step\s+7\(a\)\s+describes,\s+as\s+for\s+an\s+impasse/g],
   ['kind-two-moves.md', 'The move', /once\s+that\s+smaller\s+test\s+passes,\s+the\s+set-aside\s+test\s+comes\s+back\s+and\s+is\s+made\s+green/g],
+  ['kind-whole-first-green.md', 'When it applies', /this\s+is\s+Obvious\s+Implementation\s+applied\s+to\s+a\s+first\s+test/g],
+  ['kind-whole-first-green.md', 'The move', /create\s+a\s+module\s+for\s+each\s+layer\s+the\s+test\s+crosses,\s+as\s+long\s+as\s+nothing\s+is\s+injected\s+or\s+passed\s+in/g],
+  ['kind-whole-first-green.md', 'The move', /Taken\s+under\s+that\s+confidence,\s+this\s+green\s+is\s+exempt\s+from\s+step\s+7's\s+impasse\s+check/g],
+  ['kind-whole-first-green.md', 'The move', /takes\s+no\s+hand-back\s+and\s+no\s+deviation\s+clause/g],
+  ['kind-whole-first-green.md', 'The move', /code\s+that\s+returns\s+a\s+fixed\s+answer\s+for\s+the\s+test's\s+case\s+is\s+Fake\s+It/g],
+  ['kind-whole-first-green.md', 'The move', /Shrink\s+a\s+first\s+test\s+only\s+when\s+it\s+is\s+too\s+big\s+to\s+get\s+green\s+quickly/g],
+  ['kind-whole-first-green.md', 'The GREEN line', /passes;\s+1\s+tests\s+green/g],
 ];
 
 muirTestEach(leafRules)('%s states in its %s section the rule %s once', (leaf, heading, pattern) => {
@@ -408,6 +416,8 @@ const leafAbsent: ReadonlyArray<[string, RegExp]> = [
   ['kind-outside-ruling.md', /tests\s+win|stronger\s+evidence/g],
   ['kind-condition-edit.md', /(?<!not-)\bopen\b(?!\s+check)|needs\s+its\s+own\s+test/g],
   ['kind-two-moves.md', /runner\s+leads|step\s+7\(a\)'s\s+hand-back/g],
+  ['kind-whole-first-green.md', /no\s+hard-coded\s+result\s+passes|no\s+smaller\s+first\s+test|Try\s+Fake\s+It\s+first|counts\s+as\s+having/g],
+  ['kinds.md', /no\s+hard-coded\s+result\s+passes|no\s+smaller\s+first\s+test/g],
 ];
 
 muirTestEach(leafAbsent)('%s carries no %s', (leaf, pattern) => {
