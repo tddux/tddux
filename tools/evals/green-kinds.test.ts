@@ -138,61 +138,11 @@ test('no kind leaf says priority outside its Nearest neighbor section, and kinds
   assert.deepEqual([early, numbered], [[], []]);
 });
 
-// The order between a transformation and a kind lives in tddux-green's step 4 only, and the error-path leaf tells a
-// guard that ends in the expected error from one that returns a normal value.
-test('kinds.md ranks nothing and leaves the one-or-the-other rule to step 4, and the error-path leaf sets a computed value against the error', () => {
+// The order between a transformation and a kind lives in tddux-green's step 4 only.
+test('kinds.md ranks nothing and leaves the one-or-the-other rule to step 4', () => {
   const index = kindsIndex();
-  const neighbor = section(leafText('kind-error-path.md'), '## Nearest neighbor');
 
-  assert.deepEqual(
-    [
-      countMatches(index, /\brank/gi),
-      countMatches(index, /never\s+both/g),
-      countMatches(neighbor, /whose\s+branch\s+returns\s+a\s+normal\s+computed\s+value\s+is\s+the\s+`unconditional\s+->\s+if`\s+transformation/g),
-    ],
-    [0, 0, 1],
-  );
-});
-
-// The error-path leaf raises an error unless the code already reports failures as values, translates a library's
-// error only when the test names another, and leaves to the refactor step only what no caller sees.
-test('the error-path leaf raises unless failures are already values, translates only on a named error, and refactors only what no caller sees', () => {
-  const move = section(leafText('kind-error-path.md'), '## The move');
-
-  assert.deepEqual(
-    [
-      /An\s+error\s+result\s+counts\s+only\s+where\s+the\s+code\s+already\s+reports\s+failures\s+as\s+values;\s+otherwise\s+the\s+green\s+raises\s+the\s+error/g,
-      /the\s+test\s+names\s+a\s+different\s+error\s+than\s+the\s+library's,\s+translate\s+it/g,
-      /an\s+error\s+class\s+of\s+its\s+own\s+that\s+changes\s+nothing\s+a\s+caller\s+sees\s+may\s+come\s+from\s+the\s+refactor\s+step/g,
-    ].map((pattern) => countMatches(move, pattern)),
-    [1, 1, 1],
-  );
-});
-
-test('the reuse leaf puts calling the code that owns the behavior before any transformation', () => {
-  const move = fold(section(leafText('kind-reuse.md'), '## The move'));
-
-  assert.equal(move.split('before any transformation').length - 1, 1);
-});
-
-test('the condition-edit leaf sends a closed design through the open check', () => {
-  const move = fold(section(leafText('kind-condition-edit.md'), '## The move'));
-
-  assert.deepEqual([move.includes('open check'), move.includes('not-open paragraph')], [true, true]);
-});
-
-test('the outside-ruling leaf keeps the passing tests and names the ruling before the GREEN line', () => {
-  const move = fold(section(leafText('kind-outside-ruling.md'), '## The move'));
-
-  assert.deepEqual(
-    [
-      move.toLowerCase().includes('never edit, skip or loosen a test'),
-      move.includes('before the GREEN line'),
-      move.includes('for a person to settle'),
-      move.includes('the ruling may come back as a new test'),
-    ],
-    [true, true, true, true],
-  );
+  assert.deepEqual([countMatches(index, /\brank/gi), countMatches(index, /never\s+both/g)], [0, 0]);
 });
 
 // The four situations are not candidate changes; the index says so. Two of them take the move the step took, and only
@@ -213,6 +163,30 @@ test('kinds.md names the four situations apart from the change kinds, and the tw
 
 // Rules a kind leaf states once, in the section named, whitespace folded.
 const leafRules: ReadonlyArray<[string, string, RegExp]> = [
+  [
+    'kind-error-path.md',
+    'The move',
+    /An\s+error\s+result\s+counts\s+only\s+where\s+the\s+code\s+already\s+reports\s+failures\s+as\s+values;\s+otherwise\s+the\s+green\s+raises\s+the\s+error/g,
+  ],
+  ['kind-error-path.md', 'The move', /the\s+test\s+names\s+a\s+different\s+error\s+than\s+the\s+library's,\s+translate\s+it/g],
+  ['kind-error-path.md', 'The move', /an\s+error\s+class\s+of\s+its\s+own\s+that\s+changes\s+nothing\s+a\s+caller\s+sees\s+may\s+come\s+from\s+the\s+refactor\s+step/g],
+  [
+    'kind-error-path.md',
+    'Nearest neighbor',
+    /whose\s+branch\s+returns\s+a\s+normal\s+computed\s+value\s+is\s+the\s+`unconditional\s+->\s+if`\s+transformation/g,
+  ],
+  ['kind-reuse.md', 'The move', /calling\s+it\s+comes\s+before\s+any\s+transformation/g],
+  ['kind-condition-edit.md', 'The move', /never\s+reaches\s+this\s+leaf:\s+the\s+not-open\s+paragraph\s+of\s+"Doing\s+the\s+step"\s+applies/g],
+  ['kind-outside-ruling.md', 'The move', /Never\s+edit,\s+skip\s+or\s+loosen\s+a\s+test/g],
+  [
+    'kind-outside-ruling.md',
+    'The move',
+    /Write\s+one\s+sentence\s+before\s+the\s+GREEN\s+line\s+that\s+names\s+the\s+ruling\s+and\s+the\s+tests\s+it\s+conflicts\s+with,\s+for\s+a\s+person\s+to\s+settle/g,
+  ],
+  ['kind-outside-ruling.md', 'The move', /the\s+ruling\s+may\s+come\s+back\s+as\s+a\s+new\s+test/g],
+  ['kind-no-green-to-choose.md', 'The move', /write\s+no\s+GREEN\s+line:\s+this\s+is\s+the\s+stop/g],
+  ['kind-no-green-to-choose.md', 'The move', /its\s+PIN\s+line\s+is\s+the\s+red\s+step's\s+to\s+write/g],
+  ['kind-mechanism.md', 'The move', /the\s+code\s+is\s+not\s+open\s+to\s+the\s+change:\s+step\s+4's\s+open\s+check\s+takes\s+it/g],
   ['kind-fix-in-place.md', 'When it applies', /The\s+step\s+meets\s+it\s+in\s+the\s+undo\s+paragraph\s+of\s+"Doing\s+the\s+step"/g],
   ['kind-fix-in-place.md', 'The move', /Fix\s+that\s+detail\s+in\s+place\s+once/g],
   ['kind-fix-in-place.md', 'The move', /The\s+fix\s+is\s+the\s+retry\s+of\s+that\s+change,\s+not\s+a\s+new\s+candidate/g],
@@ -304,6 +278,8 @@ const leafAbsent: ReadonlyArray<[string, RegExp]> = [
   ['kind-whole-first-green.md', /no\s+hard-coded\s+result\s+passes|no\s+smaller\s+first\s+test|Try\s+Fake\s+It\s+first|counts\s+as\s+having/g],
   ['kinds.md', /no\s+hard-coded\s+result\s+passes|no\s+smaller\s+first\s+test/g],
   ['kind-no-green-to-choose.md', /Never\s+change\s+the\s+code\s+to\s+make\s+the\s+test\s+fail|meant\s+to\s+drive\s+new\s+behavior\s+that\s+passes\s+anyway/g],
+  // The leaf adds no route: the stop is its only way out.
+  ['kind-no-green-to-choose.md', /hands?\s+back|hand\s+off/gi],
 ];
 
 muirTestEach(leafAbsent)('%s carries no %s', (leaf, pattern) => {
@@ -341,16 +317,6 @@ test('exactly the kinds that rest on field use carry the field-use line, once ea
   assert.deepEqual(
     misplaced.map(({ file }) => file),
     [],
-  );
-});
-
-test('the no-green-to-choose leaf adds no route: it stops and leaves the PIN line to the red step', () => {
-  const text = leafText('kind-no-green-to-choose.md');
-  const move = fold(section(text, '## The move'));
-
-  assert.deepEqual(
-    [move.includes('no GREEN line'), move.includes('PIN line'), countMatches(fold(text).toLowerCase(), /hands?\s+back|hand\s+off/g)],
-    [true, true, 0],
   );
 });
 
