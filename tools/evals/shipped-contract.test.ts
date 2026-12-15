@@ -212,10 +212,29 @@ muirTestEach([
   assert.ok(doneChecks.includes(phrase), `${phrase} is missing from the done checks section`);
 });
 
+const seamLevels = [
+  'the real thing',
+  "the framework's injection point",
+  'a parameter or factory with default dependencies',
+  'interception at a protocol boundary',
+  'runner globals',
+  'refactor to a seam',
+  'a module mock',
+];
+
 test('a whole copy of the seven-level seam order sits in no shipped file but seam-order.md', () => {
-  const order =
-    /the real thing[\s\S]*?the framework's injection point[\s\S]*?a parameter or factory with default dependencies[\s\S]*?interception at a protocol boundary[\s\S]*?runner globals[\s\S]*?refactor to a seam[\s\S]*?a module mock/;
+  const order = new RegExp(seamLevels.join('[\\s\\S]*?'));
   const holders = shippedMarkdown.filter((file) => order.test(folded(file).toLowerCase()));
+
+  assert.deepEqual(holders, ['plugins/tddux/references/seam-order.md']);
+});
+
+test('no shipped file but seam-order.md names three or more of the seven seam levels, in any order', () => {
+  const holders = shippedMarkdown.filter((file) => {
+    const text = folded(file).toLowerCase();
+
+    return seamLevels.filter((level) => text.includes(level)).length >= 3;
+  });
 
   assert.deepEqual(holders, ['plugins/tddux/references/seam-order.md']);
 });
