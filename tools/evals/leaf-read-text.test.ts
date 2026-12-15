@@ -57,7 +57,7 @@ test('tddux-green opens kinds.md with the Read tool in step 4, between the trans
   const text = skillText('tddux-green');
   const step4 = (/^4\. [\s\S]*?(?=^5\. )/m.exec(decisionProcedure(text))?.[0] ?? '').replace(/\s+/g, ' ');
   const kindsSentence =
-    /In\s+the\s+same\s+step,\s+open\s+references[/]kinds\.md\s+with\s+the\s+Read\s+tool\s+once\s+in\s+each\s+reply:\s+a\s+candidate\s+the\s+list\s+has\s+no\s+transformation\s+for\s+is\s+one\s+kind\s+from\s+that\s+index,\s+never\s+both\s+a\s+transformation\s+and\s+a\s+kind/g;
+    /In\s+the\s+same\s+step,\s+open\s+references[/]kinds\.md\s+with\s+the\s+Read\s+tool\s+once\s+in\s+each\s+reply:\s+a\s+candidate\s+whose\s+change\s+matches\s+a\s+row's\s+cue\s+there\s+is\s+that\s+kind,\s+even\s+when\s+the\s+list\s+names\s+part\s+of\s+its\s+change/g;
   const positions = [
     step4.search(tppOpenStep),
     step4.indexOf('open references/kinds.md with the Read tool'),

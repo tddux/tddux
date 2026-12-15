@@ -126,14 +126,18 @@ const strategySentences: ReadonlyArray<[string, RegExp]> = [
   ['tddux-green', /Steps\s+4\s+to\s+7\s+rank\s+only\s+the\s+listed\s+candidates,\s+so\s+under\s+Obvious\s+Implementation\s+the\s+list\s+ranks\s+only\s+generalizations/g],
   ['tddux-green', /A\s+hard-coded\s+result\s+is\s+still\s+named\s+from\s+the\s+list/g],
   ['tddux-green', /Fake\s+It's\s+constant\s+is\s+the\s+next\s+candidate\s+when\s+a\s+constant\s+passes\s+the\s+tests;\s+otherwise\s+the\s+next\s+candidate\s+in\s+rank/g],
-  ['tddux-green', /Before\s+you\s+take\s+a\s+kind,\s+open\s+its\s+leaf\s+with\s+the\s+Read\s+tool/g],
-  ['tddux-green', /A\s+kind\s+is\s+never\s+ranked\s+against\s+another\s+kind\s+and\s+never\s+takes\s+a\s+transformation's\s+name/g],
-  ['tddux-green', /steps\s+5\s+to\s+7\s+rank\s+and\s+check\s+transformations\s+only/g],
+  ['tddux-green', /Before\s+classifying\s+a\s+candidate\s+as\s+a\s+kind,\s+open\s+its\s+leaf\s+with\s+the\s+Read\s+tool\s+to\s+confirm\s+the\s+match/g],
+  ['tddux-green', /A\s+candidate\s+that\s+matches\s+neither\s+a\s+transformation\s+nor\s+a\s+row\s+is\s+dropped/g],
+  ['tddux-green', /naming\s+the\s+change\s+and\s+saying\s+that\s+neither\s+the\s+list\s+nor\s+the\s+index\s+has\s+a\s+move\s+for\s+it/g],
+  ['tddux-green', /When\s+step\s+4\s+takes\s+a\s+kind,\s+skip\s+steps\s+5\s+to\s+7:\s+make\s+the\s+green\s+as\s+its\s+leaf\s+says,\s+then\s+go\s+to\s+step\s+8/g],
   [
     'tddux-green',
-    /When\s+code\s+that\s+already\s+owns\s+the\s+behavior\s+the\s+new\s+test\s+asks\s+for\s+exists,\s+calling\s+it\s+comes\s+before\s+any\s+transformation/g,
+    /When\s+code\s+that\s+already\s+owns\s+the\s+behavior\s+the\s+new\s+test\s+asks\s+for\s+exists,\s+calling\s+it,\s+the\s+reuse\s+kind,\s+comes\s+before\s+any\s+transformation\s+or\s+other\s+kind/g,
   ],
-  ['tddux-green', /take\s+the\s+transformation\s+when\s+its\s+change\s+makes\s+the\s+code\s+handle\s+more\s+cases,\s+and\s+the\s+kind\s+otherwise/g],
+  [
+    'tddux-green',
+    /take\s+the\s+transformation\s+when\s+an\s+input\s+no\s+earlier\s+test\s+covered\s+now\s+gets\s+a\s+computed\s+result,\s+and\s+the\s+kind\s+otherwise/g,
+  ],
 ];
 
 muirTestEach(strategySentences)('%s keeps the strategy sentence %s exactly once', (name, pattern) => {
@@ -153,6 +157,18 @@ test('tddux-green states the ranking rule only in step 3, and green-done.md give
     ],
     [0, 1, 0],
   );
+});
+
+// Step 4 says "In the same step" once (the kinds index), and no sentence ranks by "handle more cases" any more.
+test('tddux-green step 4 reads green-done.md as the next action, and no sentence ranks by handling more cases', () => {
+  const text = skillText('tddux-green');
+
+  assert.deepEqual([countMatches(text, /In\s+the\s+same\s+step,\s+open/g), countMatches(text, /handle\s+more\s+cases/g)], [1, 0]);
+});
+
+// A stop needs a stop sentence: the no-move stop of step 4 is also in the stop list of "Doing the step".
+test('tddux-green lists the no-move stop among the stops of "Doing the step"', () => {
+  assert.equal(countMatches(skillText('tddux-green'), /when\s+no\s+candidate\s+matches\s+a\s+transformation\s+or\s+a\s+kind\s+\(step\s+4\s+says\s+what\s+to\s+name\)/g), 1);
 });
 
 test('tddux-green chooses the strategy at the head of step 3, in confidence order, before it enumerates candidates', () => {

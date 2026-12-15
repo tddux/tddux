@@ -119,7 +119,8 @@ passes before any change (a false green, which the tddux-red skill owns); when a
 before is now failing after an unrelated change (a regression to diagnose, never to pass with a
 special case for its input); when a test other than the new one fails before the change (the
 paragraph above says what the stop sentence names); when two candidates in turn failed, or an undo
-left a test red (the undo paragraph says what to name); when a change turns red earlier tests that
+left a test red (the undo paragraph says what to name); when no candidate matches a transformation or a kind
+(step 4 says what to name); when a change turns red earlier tests that
 the new test contradicts, outside tddux-red's loop (the exception paragraph says what to name); when
 the code is not open to the change outside tddux-red's loop, is still not open after a preparation,
 or needs a seam level that changes only the test (the not-open paragraph says what to name); when a
@@ -248,19 +249,23 @@ skill in this loop owns it; say so plainly and answer directly.
    classify and map each candidate to the canonical 14-item list there as a behavior change (specific ->
    generic). Take each candidate's name from that list, not from memory or from this skill's
    examples; the GREEN line reports it. In the same step, open references/kinds.md with the Read tool once
-   in each reply: a candidate the list has no transformation for is one kind from that index, never both a
-   transformation and a kind. Before you take a kind, open its leaf with the Read tool and follow it, and name
-   the kind by the move name its row gives. A kind is never ranked against another kind and never takes a
-   transformation's name; steps 5 to 7 rank and check transformations only. When code that already owns the
-   behavior the new test asks for exists, calling it comes before any transformation: that is the reuse kind.
-   Otherwise, when a transformation and a kind both pass the new test, take the transformation when its change
-   makes the code handle more cases, and the kind otherwise. In the same step, open
+   in each reply: a candidate whose change matches a row's cue there is that kind, even when the list names
+   part of its change, such as the condition in front of an expected error, and never both a transformation
+   and a kind. Before classifying a candidate as a kind, open its leaf with the Read tool to confirm the
+   match, and name the kind by the move name its row gives. A candidate that matches neither a
+   transformation nor a row is dropped; when that leaves no candidate, stop, naming the change and saying
+   that neither the list nor the index has a move for it. Then open
    `${CLAUDE_PLUGIN_ROOT}/references/green-done.md` with the Read tool once in each reply, and drop
    a candidate its done checks 2 to 5 would fail. When no candidate that passes the new test is left
    and at least one is dropped by done check 5 alone, because it needs a structure-only edit first,
    the code is not open to the change: go to the not-open paragraph of "Doing the step" before any
    production edit. When a candidate is left, the code is open even when check 5 dropped a
-   higher-priority one: rank what is left, and step 7 decides a low-priority pick.
+   higher-priority one: rank what is left, and step 7 decides a low-priority pick. When code that already
+   owns the behavior the new test asks for exists, calling it, the reuse kind, comes before any
+   transformation or other kind. Otherwise, when a transformation and a kind both pass the new test, take
+   the transformation when an input no earlier test covered now gets a computed result, and the kind
+   otherwise. When step 4 takes a kind, skip steps 5 to 7: make the green as its leaf says, then go to
+   step 8.
 5. Pick the highest-priority available transformation (nearer the top of the list), and NAME it
    with the name step 4 took from the list.
 6. Apply the TS/JS overlay when it changes the pick: prefer `(if -> while)` and

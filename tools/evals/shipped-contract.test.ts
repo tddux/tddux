@@ -11,7 +11,7 @@ import { evalRepo } from './cases.ts';
 import { doingSection, exampleLines } from './check-skills.ts';
 import { gradeRun, readGraders } from './grade.ts';
 import { parseJson } from './guards.ts';
-import { scannedFiles } from './shipped-text.ts';
+import { countMatches, scannedFiles } from './shipped-text.ts';
 
 const marketplaceSchema = z.object({ plugins: z.array(z.object({ name: z.string(), description: z.string() })) });
 const pluginManifestSchema = z.object({ description: z.string() });
@@ -288,6 +288,22 @@ test('no kind leaf says priority outside its Nearest neighbor section, and kinds
     .filter((line) => /^\d+\./.test(line));
 
   assert.deepEqual([early, numbered], [[], []]);
+});
+
+// The order between a transformation and a kind lives in tddux-green's step 4 only, and the error-path leaf tells a
+// guard that ends in the expected error from one that returns a normal value.
+test('kinds.md ranks nothing and leaves the one-or-the-other rule to step 4, and the error-path leaf sets a computed value against the error', () => {
+  const index = readFileSync(join(greenReferences, 'kinds.md'), 'utf8');
+  const neighbor = leafSection(readFileSync(join(greenReferences, 'kind-error-path.md'), 'utf8'), 'Nearest neighbor');
+
+  assert.deepEqual(
+    [
+      countMatches(index, /\brank/gi),
+      countMatches(index, /never\s+both/g),
+      countMatches(neighbor, /whose\s+branch\s+returns\s+a\s+normal\s+computed\s+value\s+is\s+the\s+`unconditional\s+->\s+if`\s+transformation/g),
+    ],
+    [0, 0, 1],
+  );
 });
 
 test('green-done.md holds the done checks once, above the GREEN line', () => {

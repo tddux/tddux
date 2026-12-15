@@ -31,7 +31,6 @@ GREEN: error path -- rejects a negative amount passes; 5 tests green
 
 ## Nearest neighbor
 
-A new condition whose branch returns another normal value is the `unconditional -> if` transformation, which makes
-the code handle more cases of the same result. A new condition whose branch ends in the error the test expects is
+A new condition whose branch returns a normal computed value is the `unconditional -> if` transformation. A new condition whose branch ends in the error the test expects is
 this kind, even though it adds a condition. When the test expects a value that stands for an empty or missing
 result instead of an error, the change returns that value and is not an error path.
