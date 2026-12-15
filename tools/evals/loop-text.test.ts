@@ -222,10 +222,9 @@ test('tddux-green and green-done.md treat a kind as a move of its own, and tddux
       countMatches(reference, kindNoClause),
       countMatches(skillText('tddux-green'), /or\s+the\s+kind\s+from\s+references[/]kinds\.md\s+\(steps\s+2\s+to\s+7\)/g),
       countMatches(reference, /No\s+single\s+kind's\s+own\s+move\s+name\s+holds/g),
-      countMatches(reference, /the\s+two-moves\s+form\s+joins\s+two\s+names\s+with\s+` \+ `/g),
       countMatches(skillText('tddux-refactor'), /naming\s+the\s+move\s+and\s+the\s+test\s+it\s+broke/g),
     ],
-    [1, 1, 1, 1, 1, 1],
+    [1, 1, 1, 1, 1],
   );
 });
 
@@ -299,28 +298,19 @@ test('tddux-green steps 6 and 7(b) each say they end the GREEN line with the dev
   assert.equal(countMatches(text, /take\s+the\s+low-priority\s+transformation\s+and\s+end\s+the\s+GREEN\s+line\s+with\s+the\s+deviation\s+clause/g), 1);
 });
 
-test('tddux-green and green-done.md each say a combined change names the lower-priority transformation', () => {
+// The two-moves bullet holds the form only, and green-done.md states ` + ` once.
+test('tddux-green and green-done.md each say a combined change names the lower-priority transformation, and green-done.md names a two-moves green once', () => {
   const reference = readFileSync(new URL(`${pluginRoot}/references/green-done.md`, root), 'utf8');
 
   assert.deepEqual(
     [
       countMatches(skillText('tddux-green'), /combines\s+two\s+transformations,\s+name\s+the\s+lower-priority\s+one/g),
       countMatches(reference, /one\s+change\s+applies\s+two\s+transformations[^.]*move\s+names\s+the\s+lower-priority\s+transformation/g),
-    ],
-    [1, 1],
-  );
-});
-
-test('green-done.md names a two-moves green with both moves and keeps the combined-change rule', () => {
-  const reference = readFileSync(new URL(`${pluginRoot}/references/green-done.md`, root), 'utf8');
-
-  assert.deepEqual(
-    [
       countMatches(reference, /names\s+both,\s+in\s+the\s+order\s+made,\s+as\s+`/g),
-      countMatches(skillText('tddux-green'), /combines\s+two\s+transformations,\s+name\s+the\s+lower-priority\s+one/g),
-      countMatches(reference, /one\s+change\s+applies\s+two\s+transformations[^.]*move\s+names\s+the\s+lower-priority\s+transformation/g),
+      countMatches(reference, / \+ /g),
+      countMatches(reference, /makes\s+two\s+edits\s+one\s+at\s+a\s+time|still\s+names\s+one,\s+as\s+the\s+bullet\s+above\s+says/g),
     ],
-    [1, 1, 1],
+    [1, 1, 1, 1, 0],
   );
 });
 

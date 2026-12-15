@@ -71,13 +71,12 @@ With no shell tool the tests did not run, and the line says so:
 - For a green the transformation list has no transformation for, `<move>` is the move name of its kind as the kinds
   index (`skills/tddux-green/references/kinds.md`) writes it, such as `error path`, and the kind's leaf says when its
   line names another move or none. No single kind's own move name holds ` -> `, ` -- ` or a digit, so a kind never
-  reads as a transformation; the two-moves form joins two names with ` + `. Where a done check names the
-  transformation the step picked, a kind's move takes its place.
+  reads as a transformation. Where a done check names the transformation the step picked, a kind's move takes its
+  place.
 - When one change applies two transformations, or replaces the not-implemented stand-in the red step created, the
   move names the lower-priority transformation the change needs, the one further down the list.
-- A green of the two-moves kind makes two edits one at a time with a run between and
-  names both, in the order made, as `<move> + <move>`, each a transformation or a kind's move name. A single change
-  that applies two transformations still names one, as the bullet above says.
+- A green of the two-moves kind names both, in the order made, as `<move> + <move>`, each a transformation or a
+  kind's move name.
 - The transformation leaves label a transformation `#N` in places; that label is its position on the list, never
   part of a move.
 - `<test name>` is the test's full name as the runner prints it.

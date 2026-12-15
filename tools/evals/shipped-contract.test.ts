@@ -249,16 +249,15 @@ test('a named kind move holds no digit, no " -> " and no " -- ", is no listed tr
   assert.deepEqual(problems, []);
 });
 
-// A leaf whose row has a named move shows at least one example; the two-moves example joins a kind move and a listed
-// transformation with " + "; any other row of words (a fix in place) names listed transformations or kind moves, at
-// most two joined by " + "; a row whose move is none shows no example.
+// A leaf whose row has a named move shows at least one example; the two-moves example joins two names, each a listed
+// transformation or a kind move, with " + "; any other row of words (a fix in place) names listed transformations or
+// kind moves, at most two joined by " + "; a row whose move is none shows no example.
 test("every GREEN example line in a kind leaf passes the doing green-line grader and names the leaf's move", () => {
   const doingGreenLine = readGraders(join(repo, 'evals', 'tddux', 'doing-tddux-green', 'doing-tddux-green-00')).filter((def) => def.name === 'green-line');
   const rows = kindRows();
   const kindMoves = rows.flatMap(({ move }) => namedMove(move) ?? []);
   const known = (name: string): boolean => transformationNames.includes(name) || kindMoves.includes(name);
-  const pairFits = (parts: readonly string[]): boolean =>
-    parts.length === 2 && parts.some((part) => kindMoves.includes(part)) && parts.some((part) => transformationNames.includes(part));
+  const pairFits = (parts: readonly string[]): boolean => parts.length === 2 && parts.every(known);
   const problems = rows.flatMap((row) => {
     const own = namedMove(row.move);
     const lines = exampleLines(leafText(row)).filter((line) => line.startsWith('GREEN: '));
@@ -389,6 +388,14 @@ const leafRules: ReadonlyArray<[string, string, RegExp]> = [
   ['kind-condition-edit.md', 'The move', /a\s+judgment\s+on\s+how\s+clear\s+the\s+code\s+stays\s+and\s+how\s+much\s+evidence\s+there\s+is\s+for\s+the\s+rule/g],
   ['kind-condition-edit.md', 'Nearest neighbor', /A\s+new\s+branch\s+beside\s+the\s+existing\s+ones\s+is\s+a\s+transformation,\s+such\s+as\s+`unconditional\s+->\s+if`\s+or\s+`case`/g],
   ['kind-condition-edit.md', 'Nearest neighbor', /ends\s+in\s+the\s+error\s+the\s+test\s+expects\s+is\s+an\s+error\s+path,\s+even\s+when\s+it\s+widens\s+an\s+existing\s+guard/g],
+  ['kind-two-moves.md', 'When it applies', /two\s+separate\s+edits\s+in\s+different\s+functions\s+or\s+modules/g],
+  ['kind-two-moves.md', 'When it applies', /Edits\s+inside\s+one\s+function\s+are\s+one\s+change\s+and\s+name\s+one\s+transformation/g],
+  ['kind-two-moves.md', 'The move', /When\s+the\s+edits\s+are\s+mechanical\s+and\s+the\s+compiler\s+leads,\s+make\s+them\s+one\s+at\s+a\s+time/g],
+  ['kind-two-moves.md', 'The move', /The\s+red\s+run\s+after\s+the\s+first\s+edit\s+is\s+expected\s+and\s+is\s+not\s+the\s+undo\s+paragraph's\s+red/g],
+  ['kind-two-moves.md', 'The move', /a\s+run\s+that\s+turns\s+an\s+earlier\s+test\s+red\s+undoes\s+both\s+edits/g],
+  ['kind-two-moves.md', 'The move', /step\s+3's\s+retry/g],
+  ['kind-two-moves.md', 'The move', /the\s+hand-back\s+step\s+7\(a\)\s+describes,\s+as\s+for\s+an\s+impasse/g],
+  ['kind-two-moves.md', 'The move', /once\s+that\s+smaller\s+test\s+passes,\s+the\s+set-aside\s+test\s+comes\s+back\s+and\s+is\s+made\s+green/g],
 ];
 
 muirTestEach(leafRules)('%s states in its %s section the rule %s once', (leaf, heading, pattern) => {
@@ -400,6 +407,7 @@ const leafAbsent: ReadonlyArray<[string, RegExp]> = [
   ['kind-fix-in-place.md', /Fake\s+It's\s+constant/g],
   ['kind-outside-ruling.md', /tests\s+win|stronger\s+evidence/g],
   ['kind-condition-edit.md', /(?<!not-)\bopen\b(?!\s+check)|needs\s+its\s+own\s+test/g],
+  ['kind-two-moves.md', /runner\s+leads|step\s+7\(a\)'s\s+hand-back/g],
 ];
 
 muirTestEach(leafAbsent)('%s carries no %s', (leaf, pattern) => {
