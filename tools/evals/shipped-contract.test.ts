@@ -181,7 +181,7 @@ function kindRows(): KindRow[] {
 test('kinds.md lists exactly these kinds, in alphabetical order', () => {
   const kinds = kindRows().map(({ kind }) => kind);
 
-  assert.deepEqual(kinds, ['Condition edit', 'Error path', 'Fix in place', 'Reuse', 'Whole first green']);
+  assert.deepEqual(kinds, ['Condition edit', 'Error path', 'Fix in place', 'No green to choose', 'Outside ruling', 'Reuse', 'Two moves', 'Whole first green']);
   assert.deepEqual(kinds, [...kinds].sort((a, b) => a.localeCompare(b)));
 });
 
@@ -249,24 +249,29 @@ test('a named kind move holds no digit, no " -> " and no " -- ", is no listed tr
   assert.deepEqual(problems, []);
 });
 
-// A leaf whose row has a named move shows at least one example; a row of words (two moves, a fix in place) names
-// listed transformations or kind moves, at most two joined by " + ".
+// A leaf whose row has a named move shows at least one example; the two-moves example joins a kind move and a listed
+// transformation with " + "; any other row of words (a fix in place) names listed transformations or kind moves, at
+// most two joined by " + "; a row whose move is none shows no example.
 test("every GREEN example line in a kind leaf passes the doing green-line grader and names the leaf's move", () => {
   const doingGreenLine = readGraders(join(repo, 'evals', 'tddux', 'doing-tddux-green', 'doing-tddux-green-00')).filter((def) => def.name === 'green-line');
   const rows = kindRows();
   const kindMoves = rows.flatMap(({ move }) => namedMove(move) ?? []);
   const known = (name: string): boolean => transformationNames.includes(name) || kindMoves.includes(name);
+  const pairFits = (parts: readonly string[]): boolean =>
+    parts.length === 2 && parts.some((part) => kindMoves.includes(part)) && parts.some((part) => transformationNames.includes(part));
   const problems = rows.flatMap((row) => {
     const own = namedMove(row.move);
     const lines = exampleLines(leafText(row)).filter((line) => line.startsWith('GREEN: '));
     const none = own !== undefined && lines.length === 0 ? [`${row.leaf}: no GREEN example line`] : [];
+    const unexpected = row.move.startsWith('none') && lines.length > 0 ? [`${row.leaf}: a GREEN example line for a kind with no GREEN line`] : [];
 
     return [
       ...none,
+      ...unexpected,
       ...lines.flatMap((line) => {
         const move = line.slice('GREEN: '.length).split(' -- ', 1).join('');
         const parts = move.split(' + ');
-        const fits = own === undefined ? parts.length <= 2 && parts.every(known) : move === own;
+        const fits = own !== undefined ? move === own : row.move === '`<move> + <move>`' ? pairFits(parts) : parts.length <= 2 && parts.every(known);
         const graded = gradeRun(doingGreenLine, { calls: [], lastMessage: line })[0]?.passed === true;
 
         return [...(graded ? [] : [`${row.leaf}: the green-line grader fails ${line}`]), ...(fits ? [] : [`${row.leaf}: "${move}" is not the row's move`])];
@@ -330,6 +335,22 @@ test('the condition-edit leaf sends a closed design through the open check', () 
   const move = fold(leafSection(readFileSync(join(greenReferences, 'kind-condition-edit.md'), 'utf8'), 'The move'));
 
   assert.deepEqual([move.includes('open check'), move.includes('not-open paragraph')], [true, true]);
+});
+
+test('the outside-ruling leaf keeps the passing tests and names the ruling before the GREEN line', () => {
+  const move = fold(leafSection(readFileSync(join(greenReferences, 'kind-outside-ruling.md'), 'utf8'), 'The move'));
+
+  assert.deepEqual([move.toLowerCase().includes('never edit, skip or loosen a test'), move.includes('before the GREEN line')], [true, true]);
+});
+
+test('the no-green-to-choose leaf adds no route: it stops and leaves the PIN line to the red step', () => {
+  const text = readFileSync(join(greenReferences, 'kind-no-green-to-choose.md'), 'utf8');
+  const move = fold(leafSection(text, 'The move'));
+
+  assert.deepEqual(
+    [move.includes('no GREEN line'), move.includes('PIN line'), countMatches(fold(text).toLowerCase(), /hands?\s+back|hand\s+off/g)],
+    [true, true, 0],
+  );
 });
 
 test('every level-two heading in a kind leaf has a blank line before it', () => {

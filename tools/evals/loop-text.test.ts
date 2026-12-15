@@ -297,6 +297,19 @@ test('tddux-green and green-done.md each say a combined change names the lower-p
   );
 });
 
+test('green-done.md names a two-moves green with both moves and keeps the combined-change rule', () => {
+  const reference = readFileSync(new URL(`${pluginRoot}/references/green-done.md`, root), 'utf8');
+
+  assert.deepEqual(
+    [
+      countMatches(reference, /names\s+both,\s+in\s+the\s+order\s+made,\s+as\s+`/g),
+      countMatches(skillText('tddux-green'), /combines\s+two\s+transformations,\s+name\s+the\s+lower-priority\s+one/g),
+      countMatches(reference, /one\s+change\s+applies\s+two\s+transformations[^.]*move\s+names\s+the\s+lower-priority\s+transformation/g),
+    ],
+    [1, 1, 1],
+  );
+});
+
 test("green-done.md gives the GREEN line's move slot to a kind's move name and drops the placeholder", () => {
   const reference = readFileSync(new URL(`${pluginRoot}/references/green-done.md`, root), 'utf8');
 
