@@ -73,3 +73,16 @@ are in 34-04-CYCLE-LOG.md under "Fix round".
 - C4: fixed in 5453b6a0. `transformationNames` lives in shipped-text.ts.
 - C5: fixed in 809981b7. Renamed `scopeCounts`, exact pin kept, and the comment says the CLI checks a minimum while the test pins the exact count.
 - C6: fixed in 30ceac35. Every step of a range and a list is checked, and a part counts only as a sub-step marker at a clause start; the seeded mid-clause "(b)" failed first.
+
+## Round 2: the fix diff (9cce488c..2cff831f)
+
+2026-12-15. lars-agent-instructions behavior-reviewer (opus, medium): 1 major, 3 minor. Claude checked each against
+SKILL.md step 4, green-done.md checks 4 and 5 and seam-order.md; all held. Claude fixed them directly, test-first
+(cycle log "Round 2"): red run green-kinds pass 114 fail 5, loop-text pass 172 fail 1; green run 119/0 and 173/0.
+
+| Id | Rating | Finding | Claude's ruling (2026-12-15) and result |
+| --- | --- | --- | --- |
+| R2-1 | major | K5 as worded ("one the code needs but the test does not pass or call is a preparation") made every direct platform clock, timer or hook a preparation, so the mechanism kind almost never applied and a time-bounded loop always went not-open; check 5 covers only a new parameter, injection point, collaborator or seam. Claude's K5 wording was wrong. | Fixed in kind-mechanism.md and kind-bounded-loop.md: a platform clock, timer, scheduler or hook the code calls directly is part of the move; one passed in or injected as a collaborator that the new test does not pass is a preparation. |
+| R2-2 | minor | Step 4 did not say the data/mechanism/bounded-loop rule overrides the class-of-input tie rule before it. | Fixed: "That rule does not apply to a data, mechanism or bounded-loop candidate whose leaf confirms the match: it is taken over a transformation that passes ...". |
+| R2-3 | minor | The between-two-kinds rule had no answer when neither leaf's Nearest neighbor names the other (data against condition edit, reuse or error path). | Fixed: "when neither sends it to the other, or both do, stop, naming both kinds". |
+| R2-4 | minor | Check 4 exempted the at-bound outcome even when its test was never named. | Fixed: the exemption holds when the step names, in a sentence before the GREEN line, the test that reaches the bound. |

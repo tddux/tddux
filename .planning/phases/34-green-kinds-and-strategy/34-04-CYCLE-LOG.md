@@ -116,3 +116,15 @@ F7 | green-kinds 'a step or "Doing the step" paragraph a leaf names that the ski
 
 F8 | check-hygiene.test imports `scopeCounts` and its exact pin (D-12, unchanged: `checkHygiene(repo).counts` deep-equals the constant) is renamed 'scopeCounts equals the files the checked-out tree holds in each scan set', with a comment that the CLI fails only below the counts while the test pins them, so a new shipped Markdown file, tracked or not, turns it red | red: pass 0, fail 1 / `SyntaxError: The requested module './check-hygiene.ts' does not provide an export named 'scopeCounts'` | green: `scopeFloor` renamed `scopeCounts` in check-hygiene.ts, and its floor comment says the CLI checks a minimum while the test pins the exact count | pass 19 fail 0; refactor-workspace tools tsc 0; hygiene GREEN 214/211
 
+## Round 2
+
+Findings and rulings: 34-04-INSTRUCTION-REVIEW.md, "Round 2". Claude's own cycle, one red run for the batch.
+
+| Pin | Test | Red run | Change | Green run |
+| --- | --- | --- | --- | --- |
+| R1 | leafRules mechanism and bounded loop: "A platform clock, timer, scheduler or hook the code calls directly is part of this move" and "One passed in or injected as a collaborator that the new test does not pass is a preparation" (replace the passes-or-calls pins) | green-kinds: pass 114, fail 5 | two sentences in each leaf | pass 119, fail 0 |
+| R2 | loop-text strategySentences: "That rule does not apply to a data, mechanism or bounded-loop candidate ... stop, naming both kinds" (replaces the tie pin) | loop-text: pass 172, fail 1 | SKILL.md step 4 | pass 173, fail 0 |
+| R3 | green-kinds: check 4 exempts the at-bound outcome "when the step names, in a sentence before the GREEN line, the test that reaches the bound" | (green-kinds run above) | green-done.md check 4 | (green-kinds run above) |
+
+Verify: leaf-read-text 29, shipped-contract 67, check-skills 127, hygiene GREEN, RGR-ROUTING GREEN, provenance OK, ASCII clean; SKILL.md 336 lines.
+

@@ -276,10 +276,11 @@ skill in this loop owns it; say so plainly and answer directly.
    transformation or other kind. Otherwise, when a transformation and a kind both pass the new test, take
    the transformation when the change makes the code compute a result for a class of input it computed
    none for before, and take the kind when the change routes the new input to a result the code already
-   computes or raises the error the test expects. A data, mechanism or bounded-loop candidate whose leaf
-   confirms the match is taken over a transformation that passes, since its leaf names the form the test
-   asks for; between two kinds that pass, take the one whose leaf's Nearest neighbor does not send the
-   case to the other. When step 4 takes a change kind, skip steps 5 to 7: make the green as its leaf
+   computes or raises the error the test expects. That rule does not apply to a data, mechanism or
+   bounded-loop candidate whose leaf confirms the match: it is taken over a transformation that passes,
+   since its leaf names the form the test asks for. Between two kinds that pass, take the one whose leaf's
+   Nearest neighbor does not send the case to the other; when neither sends it to the other, or both do,
+   stop, naming both kinds. When step 4 takes a change kind, skip steps 5 to 7: make the green as its leaf
    says, then go to step 8.
 5. Pick the highest-priority available transformation (nearer the top of the list), and NAME it
    with the name step 4 took from the list.

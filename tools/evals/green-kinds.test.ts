@@ -276,13 +276,13 @@ const leafRules: ReadonlyArray<[string, string, RegExp]> = [
     /That\s+outcome\s+stays\s+untested\s+until\s+a\s+test\s+of\s+its\s+own:\s+name\s+that\s+test\s+in\s+a\s+sentence\s+before\s+the\s+GREEN\s+line,\s+so\s+tddux-red\s+can\s+put\s+it\s+on\s+the\s+test\s+list/g,
   ],
   ['kind-bounded-loop.md', 'The move', /allows\s+that\s+bound\s+and\s+that\s+outcome/g],
-  ['kind-mechanism.md', 'The move', /A\s+clock,\s+delay,\s+scheduler\s+or\s+hook\s+the\s+new\s+test\s+passes\s+or\s+calls\s+is\s+part\s+of\s+this\s+move/g],
-  ['kind-mechanism.md', 'The move', /One\s+the\s+code\s+needs\s+but\s+the\s+test\s+does\s+not\s+pass\s+or\s+call\s+is\s+a\s+preparation/g],
-  ['kind-bounded-loop.md', 'The move', /A\s+clock,\s+delay,\s+scheduler\s+or\s+hook\s+the\s+new\s+test\s+passes\s+or\s+calls\s+is\s+part\s+of\s+this\s+move/g],
+  ['kind-mechanism.md', 'The move', /A\s+platform\s+clock,\s+timer,\s+scheduler\s+or\s+hook\s+the\s+code\s+calls\s+directly\s+is\s+part\s+of\s+this\s+move/g],
+  ['kind-mechanism.md', 'The move', /One\s+passed\s+in\s+or\s+injected\s+as\s+a\s+collaborator\s+that\s+the\s+new\s+test\s+does\s+not\s+pass\s+is\s+a\s+preparation/g],
+  ['kind-bounded-loop.md', 'The move', /A\s+platform\s+clock,\s+timer,\s+scheduler\s+or\s+hook\s+the\s+code\s+calls\s+directly\s+is\s+part\s+of\s+this\s+move/g],
   [
     'kind-bounded-loop.md',
     'The move',
-    /One\s+the\s+code\s+needs\s+but\s+the\s+test\s+does\s+not\s+pass\s+or\s+call\s+is\s+a\s+preparation,\s+and\s+the\s+not-open\s+paragraph\s+of\s+"Doing\s+the\s+step"\s+applies/g,
+    /One\s+passed\s+in\s+or\s+injected\s+as\s+a\s+collaborator\s+that\s+the\s+new\s+test\s+does\s+not\s+pass\s+is\s+a\s+preparation,\s+and\s+the\s+not-open\s+paragraph\s+of\s+"Doing\s+the\s+step"\s+applies/g,
   ],
   [
     'kind-mechanism.md',
@@ -336,6 +336,18 @@ const leafAbsent: ReadonlyArray<[string, RegExp]> = [
   ],
   ['kinds.md', /an\s+order\s+of\s+calls/g],
 ];
+
+test('green-done.md check 4 exempts the at-bound outcome only when the step names the test that reaches the bound', () => {
+  const check4 = fold(readFileSync(join(repo, 'plugins/tddux/references/green-done.md'), 'utf8'));
+
+  assert.equal(
+    countMatches(
+      check4,
+      /nor\s+the\s+outcome\s+the\s+code\s+takes\s+when\s+that\s+bound\s+is\s+reached\s+when\s+the\s+step\s+names,\s+in\s+a\s+sentence\s+before\s+the\s+GREEN\s+line,\s+the\s+test\s+that\s+reaches\s+the\s+bound/g,
+    ),
+    1,
+  );
+});
 
 muirTestEach(leafAbsent)('%s carries no %s', (leaf, pattern) => {
   assert.equal(countMatches(fold(leafText(leaf)), pattern), 0);

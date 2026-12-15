@@ -15,8 +15,8 @@ Take the mechanism the test observes and write the least code that uses it. When
 first the one that needs fewer new calls; when it leaves a test red, the undo paragraph of "Doing the step" takes the
 other as its next candidate.
 
-A clock, delay, scheduler or hook the new test passes or calls is part of this move. One the code needs but the test
-does not pass or call is a preparation, so the code is not open to the change: step 4's open check takes it, and the
+A platform clock, timer, scheduler or hook the code calls directly is part of this move. One passed in or injected as a
+collaborator that the new test does not pass is a preparation, so the code is not open to the change: step 4's open check takes it, and the
 not-open paragraph of "Doing the step" applies. The move handles no case the test does not reach, as the No unasked
 behavior check in green-done.md says.
 
