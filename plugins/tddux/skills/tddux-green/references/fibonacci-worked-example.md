@@ -102,7 +102,7 @@ branch already returns `1`.
 Red test: `of(3)` should be `2`. The current code returns `1` for every `n > 1`, so this is
 red.
 
-The "obvious" move is plain `(statement -> recursion)` #11, because `fib(n) = fib(n - 1) +
+The tempting move is plain `(statement -> recursion)` #11, because `fib(n) = fib(n - 1) +
 fib(n - 2)`:
 
 ```ts

@@ -162,10 +162,9 @@ names goes before the report lines, and no summary, recap or offer comes after t
 
 ## Transformations vs refactorings
 
-A transformation changes behavior to make a red test pass and IS ranked by the priority list.
-A refactoring changes structure only, preserves behavior, and is NOT priority-ranked (it
-belongs to the refactor step). A kind from references/kinds.md changes behavior where the list has no
-transformation for the change, and it is NOT priority-ranked either. Classify every candidate change before
+A transformation is a behavior change the priority list names, made to pass a red test. A refactoring
+changes structure only, preserves behavior, and belongs to the refactor step. A kind from references/kinds.md
+is a behavior change the list has no transformation for as a whole. Classify every candidate change before
 ranking it.
 
 ## The green step vs the red step (tddux-red) and the refactor step (tddux-refactor)
@@ -230,14 +229,21 @@ skill in this loop owns it; say so plainly and answer directly.
    in "Doing the step", says; stop and report too when anything else in view contradicts the
    assumption. This is a precondition on ranking, never a condition for routing: step 1 has already
    decided ownership from the ask alone.
-3. Choose the strategy by your confidence first. Take Obvious Implementation when you know the code and it is
-   quick to type. Otherwise take Fake It, a hard-coded result that the No memorizing table check in
-   green-done.md allows. Take Triangulate when even the general form is unclear: pass this one example with
-   the smallest change, and generalize only when a second example asks for it, which inside tddux-red's loop
-   is tddux-red's next test and outside it is named in a sentence before the GREEN line. An unexpected red
-   under Obvious Implementation makes Fake It the next candidate the undo paragraph of "Doing the step"
-   tries. The priority list ranks a candidate only when its change makes the code handle more cases. Then
-   enumerate the candidate minimal changes that would make the red test pass.
+3. Choose the strategy by your confidence first; it decides which candidates you list. Take Obvious
+   Implementation when you know the code this one test needs and it is quick to type. Take Fake It when you
+   can say the general rule and the result this test expects but not yet the code that computes it. Take
+   Triangulate when you cannot yet say what the general rule is: keep the smallest change that passes this
+   example, and generalize only when a second example asks for it (inside tddux-red's loop that is
+   tddux-red's next test; outside the loop, a second example the step names in a sentence before the GREEN
+   line). Then enumerate the candidate minimal changes the strategy allows that would make the red test
+   pass: under Obvious Implementation, each way you know to write the code this test needs, with no
+   hard-coded result; under Fake It, a constant result that the No memorizing table check in green-done.md
+   allows; under Triangulate, the smallest change for this example. Steps 4 to 7 rank only the listed
+   candidates, so under Obvious Implementation the list ranks only generalizations. A hard-coded result is
+   still named from the list, such as `nil -> constant` or `constant -> constant+`. When the change under
+   Obvious Implementation leaves a test red, the undo paragraph of "Doing the step" tries one more
+   candidate: Fake It's constant is the next candidate when a constant passes the tests; otherwise the next
+   candidate in rank.
 4. Open references/transformations.md with the Read tool before you rank, once in each reply, and
    classify and map each candidate to the canonical 14-item list there as a behavior change (specific ->
    generic). Take each candidate's name from that list, not from memory or from this skill's

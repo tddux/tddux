@@ -115,11 +115,17 @@ muirTestEach(notOpenSentences)('%s keeps the not-open sentence %s exactly once',
 // The strategy by confidence that opens step 3 and the kind rule of step 4.
 const strategySentences: ReadonlyArray<[string, RegExp]> = [
   ['tddux-green', /Choose\s+the\s+strategy\s+by\s+your\s+confidence\s+first/g],
-  ['tddux-green', /Take\s+Obvious\s+Implementation\s+when\s+you\s+know\s+the\s+code\s+and\s+it\s+is\s+quick\s+to\s+type/g],
-  ['tddux-green', /Otherwise\s+take\s+Fake\s+It,\s+a\s+hard-coded\s+result\s+that\s+the\s+No\s+memorizing\s+table\s+check\s+in\s+green-done\.md\s+allows/g],
-  ['tddux-green', /Take\s+Triangulate\s+when\s+even\s+the\s+general\s+form\s+is\s+unclear/g],
-  ['tddux-green', /An\s+unexpected\s+red\s+under\s+Obvious\s+Implementation\s+makes\s+Fake\s+It\s+the\s+next\s+candidate/g],
-  ['tddux-green', /The\s+priority\s+list\s+ranks\s+a\s+candidate\s+only\s+when\s+its\s+change\s+makes\s+the\s+code\s+handle\s+more\s+cases/g],
+  ['tddux-green', /Take\s+Obvious\s+Implementation\s+when\s+you\s+know\s+the\s+code\s+this\s+one\s+test\s+needs\s+and\s+it\s+is\s+quick\s+to\s+type/g],
+  [
+    'tddux-green',
+    /Take\s+Fake\s+It\s+when\s+you\s+can\s+say\s+the\s+general\s+rule\s+and\s+the\s+result\s+this\s+test\s+expects\s+but\s+not\s+yet\s+the\s+code\s+that\s+computes\s+it/g,
+  ],
+  ['tddux-green', /Take\s+Triangulate\s+when\s+you\s+cannot\s+yet\s+say\s+what\s+the\s+general\s+rule\s+is/g],
+  ['tddux-green', /outside\s+the\s+loop,\s+a\s+second\s+example\s+the\s+step\s+names\s+in\s+a\s+sentence\s+before\s+the\s+GREEN\s+line/g],
+  ['tddux-green', /under\s+Obvious\s+Implementation,\s+each\s+way\s+you\s+know\s+to\s+write\s+the\s+code\s+this\s+test\s+needs,\s+with\s+no\s+hard-coded\s+result/g],
+  ['tddux-green', /Steps\s+4\s+to\s+7\s+rank\s+only\s+the\s+listed\s+candidates,\s+so\s+under\s+Obvious\s+Implementation\s+the\s+list\s+ranks\s+only\s+generalizations/g],
+  ['tddux-green', /A\s+hard-coded\s+result\s+is\s+still\s+named\s+from\s+the\s+list/g],
+  ['tddux-green', /Fake\s+It's\s+constant\s+is\s+the\s+next\s+candidate\s+when\s+a\s+constant\s+passes\s+the\s+tests;\s+otherwise\s+the\s+next\s+candidate\s+in\s+rank/g],
   ['tddux-green', /Before\s+you\s+take\s+a\s+kind,\s+open\s+its\s+leaf\s+with\s+the\s+Read\s+tool/g],
   ['tddux-green', /A\s+kind\s+is\s+never\s+ranked\s+against\s+another\s+kind\s+and\s+never\s+takes\s+a\s+transformation's\s+name/g],
   ['tddux-green', /steps\s+5\s+to\s+7\s+rank\s+and\s+check\s+transformations\s+only/g],
@@ -128,11 +134,25 @@ const strategySentences: ReadonlyArray<[string, RegExp]> = [
     /When\s+code\s+that\s+already\s+owns\s+the\s+behavior\s+the\s+new\s+test\s+asks\s+for\s+exists,\s+calling\s+it\s+comes\s+before\s+any\s+transformation/g,
   ],
   ['tddux-green', /take\s+the\s+transformation\s+when\s+its\s+change\s+makes\s+the\s+code\s+handle\s+more\s+cases,\s+and\s+the\s+kind\s+otherwise/g],
-  ['tddux-green', /and\s+it\s+is\s+NOT\s+priority-ranked\s+either/g],
 ];
 
 muirTestEach(strategySentences)('%s keeps the strategy sentence %s exactly once', (name, pattern) => {
   assert.equal(countMatches(skillText(name), pattern), 1);
+});
+
+// The ranking rule lives in step 3 alone: the section that defines a transformation, a refactoring and a kind ranks
+// nothing, and green-done.md's Fake It is a constant, not a strategy condition.
+test('tddux-green states the ranking rule only in step 3, and green-done.md gives Fake It no condition of its own', () => {
+  const reference = readFileSync(new URL(`${pluginRoot}/references/green-done.md`, root), 'utf8');
+
+  assert.deepEqual(
+    [
+      countMatches(skillText('tddux-green'), /IS\s+ranked|NOT\s+priority-ranked|ranks\s+a\s+candidate\s+only\s+when/g),
+      countMatches(reference, /a\s+constant\s+that\s+does\s+not\s+look\s+at\s+the\s+input,\s+so\s+a\s+further\s+example/g),
+      countMatches(reference, /general\s+form\s+is\s+not\s+clear/g),
+    ],
+    [0, 1, 0],
+  );
 });
 
 test('tddux-green chooses the strategy at the head of step 3, in confidence order, before it enumerates candidates', () => {

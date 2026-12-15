@@ -30,8 +30,8 @@ read the change and the tests as written.
    test, get a wrong answer only because the code matches literal inputs? A table of fixed values the requirement
    itself lists, such as each Roman numeral symbol's value, is not a memorizing table. A separate branch for a case
    that is truly distinct, whose shared form with the others is not clear yet, is allowed. So is a hard-coded result
-   (Fake It): a constant that does not look at the input, when the general form is not clear yet, so a further
-   example of the requested behavior would get it wrong. It is a legitimate green for that one test, and
+   (Fake It): a constant that does not look at the input, so a further example of the requested behavior would
+   get it wrong. It is a legitimate green for that one test, and
    tddux-red's loop says how long one may stand. A constant the request itself gives, such as a base case or a
    behavior that is constant, is not a hard-coded result: it is the rule. A branch on the test's literal input is
    never such a result.

@@ -99,3 +99,28 @@ Task 2 verify:
 - tsc tools/evals: exit 0
 - Acceptance: strategy sentence 1; reuse exception 1; numbered steps 8 (BASE 8); `try the next candidate from step 3 once` 1; "impasse route" exit 1; check 4 clause 1 in green-done.md, none under skills (exit 1); SKILL.md 306 lines
 
+## Fix round
+
+Fixes from 34-01-INSTRUCTION-REVIEW.md (status triaged), base f35fd192. Each replaced or new pin ran red on the
+old text first; reds are `0 !== 1` / `# fail 1` unless the line says otherwise.
+
+### Root cause A (A1-A5): what the strategy controls
+
+F1 | loop-text strategy row `Take Obvious Implementation when you know the code this one test needs and it is quick to type` (replaces `... know the code and it is quick to type`) | red: `0 !== 1` | green: step 3's Obvious Implementation condition scoped to this one test (A1) | refactor: none
+F2 | loop-text strategy row `Take Fake It when you can say the general rule and the result this test expects but not yet the code that computes it` (replaces `Otherwise take Fake It, ...`) | red: `0 !== 1` | green: Fake It's own condition, no "otherwise" (A3) | refactor: none
+F3 | loop-text strategy row `Take Triangulate when you cannot yet say what the general rule is` (replaces `... even the general form is unclear`) | red: `0 !== 1` | green: Triangulate's condition, exclusive of Fake It's by the general rule (A3) | refactor: none
+F4 | loop-text strategy row `outside the loop, a second example the step names in a sentence before the GREEN line` (new) | red: `0 !== 1` | green: the second-example clause names its subject (A5) | refactor: none
+F5 | loop-text strategy row `under Obvious Implementation, each way you know to write the code this test needs, with no hard-coded result` (new) | red: `0 !== 1` | green: the strategy decides the listed candidates (A2) | refactor: none
+F6 | loop-text strategy row `Steps 4 to 7 rank only the listed candidates, so under Obvious Implementation the list ranks only generalizations` (replaces `The priority list ranks a candidate only when ... handle more cases`) | red: `0 !== 1` | green: the one ranking rule, in step 3 (A2, A4) | refactor: none
+F7 | loop-text strategy row `A hard-coded result is still named from the list` (new) | red: `0 !== 1` | green: names `nil -> constant` and `constant -> constant+` (A2) | refactor: none
+F8 | loop-text strategy row `Fake It's constant is the next candidate when a constant passes the tests; otherwise the next candidate in rank` (replaces `An unexpected red under Obvious Implementation makes Fake It the next candidate`) | red: `0 !== 1` | green: the retry no longer assumes a passing fake (A5) | refactor: none
+F9 | loop-text 'tddux-green states the ranking rule only in step 3, and green-done.md gives Fake It no condition of its own' (new; replaces the row `and it is NOT priority-ranked either`) | red: `[4, 0, 1]` for `[0, 1, 0]` / `# fail 1` | green: "Transformations vs refactorings" keeps definitions only (A4, C7); green-done.md check 3 drops "when the general form is not clear yet" (A3) | refactor: none
+caught | shipped-contract 'the memorizing-table check defines a hard-coded result as tddux-red does, ...' | a first wording of check 3 ("which a further example ... would get wrong") failed the shared-phrase pin `so a further example of the requested behavior would get it wrong`; the check now keeps that phrase, and F9's pin reads `input, so a further example` (absent from the base text: rg exit 1)
+prose | fibonacci-worked-example.md step 3: `The "obvious" move` becomes `The tempting move` (no pin)
+
+Dropped pins (each replaced above): `Take Obvious Implementation when you know the code and it is quick to type`,
+`Otherwise take Fake It, a hard-coded result that the No memorizing table check in green-done.md allows`,
+`Take Triangulate when even the general form is unclear`, `An unexpected red under Obvious Implementation makes Fake
+It the next candidate`, `The priority list ranks a candidate only when its change makes the code handle more cases`,
+`and it is NOT priority-ranked either`.
+
