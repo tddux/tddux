@@ -115,7 +115,14 @@ muirTestEach(notOpenSentences)('%s keeps the not-open sentence %s exactly once',
 // The strategy by confidence that opens step 3 and the kind rule of step 4.
 const strategySentences: ReadonlyArray<[string, RegExp]> = [
   ['tddux-green', /Choose\s+the\s+strategy\s+by\s+your\s+confidence\s+first/g],
-  ['tddux-green', /Take\s+Obvious\s+Implementation\s+when\s+you\s+know\s+the\s+code\s+this\s+one\s+test\s+needs\s+and\s+it\s+is\s+quick\s+to\s+type/g],
+  [
+    'tddux-green',
+    /Take\s+Obvious\s+Implementation\s+when\s+you\s+know\s+the\s+code\s+this\s+one\s+test's\s+case\s+needs,\s+not\s+the\s+whole\s+algorithm,\s+and\s+it\s+is\s+quick\s+to\s+type/g,
+  ],
+  [
+    'tddux-green',
+    /When\s+done\s+checks\s+2\s+to\s+4\s+drop\s+every\s+listed\s+candidate,\s+list\s+the\s+candidates\s+of\s+step\s+3's\s+next\s+strategy,\s+Fake\s+It's\s+and\s+then\s+Triangulate's,\s+before\s+any\s+stop/g,
+  ],
   [
     'tddux-green',
     /Take\s+Fake\s+It\s+when\s+you\s+can\s+say\s+the\s+general\s+rule\s+and\s+the\s+result\s+this\s+test\s+expects\s+but\s+not\s+yet\s+the\s+code\s+that\s+computes\s+it/g,
@@ -125,7 +132,10 @@ const strategySentences: ReadonlyArray<[string, RegExp]> = [
   ['tddux-green', /under\s+Obvious\s+Implementation,\s+each\s+way\s+you\s+know\s+to\s+write\s+the\s+code\s+this\s+test\s+needs,\s+with\s+no\s+hard-coded\s+result/g],
   ['tddux-green', /Steps\s+4\s+to\s+7\s+rank\s+only\s+the\s+listed\s+candidates,\s+so\s+under\s+Obvious\s+Implementation\s+the\s+list\s+ranks\s+only\s+generalizations/g],
   ['tddux-green', /A\s+hard-coded\s+result\s+is\s+still\s+named\s+from\s+the\s+list/g],
-  ['tddux-green', /Fake\s+It's\s+constant\s+is\s+the\s+next\s+candidate\s+when\s+a\s+constant\s+passes\s+the\s+tests;\s+otherwise\s+the\s+next\s+candidate\s+in\s+rank/g],
+  [
+    'tddux-green',
+    /Fake\s+It's\s+constant,\s+named\s+from\s+the\s+list\s+as\s+step\s+4\s+would\s+name\s+it,\s+is\s+the\s+next\s+candidate\s+when\s+a\s+constant\s+passes\s+the\s+tests;\s+otherwise\s+the\s+next\s+candidate\s+in\s+rank/g,
+  ],
   ['tddux-green', /Before\s+classifying\s+a\s+candidate\s+as\s+a\s+kind,\s+open\s+its\s+leaf\s+with\s+the\s+Read\s+tool\s+to\s+confirm\s+the\s+match/g],
   ['tddux-green', /A\s+candidate\s+that\s+matches\s+neither\s+a\s+transformation\s+nor\s+a\s+row\s+is\s+dropped/g],
   ['tddux-green', /naming\s+the\s+change\s+and\s+saying\s+that\s+neither\s+the\s+list\s+nor\s+the\s+index\s+has\s+a\s+move\s+for\s+it/g],
@@ -223,7 +233,7 @@ test('tddux-green and green-done.md treat a kind as a move of its own, and tddux
     [
       countMatches(skillText('tddux-green'), kindNoClause),
       countMatches(reference, kindNoClause),
-      countMatches(skillText('tddux-green'), /or\s+the\s+kind\s+from\s+references[/]kinds\.md\s+\(steps\s+2\s+to\s+7\)/g),
+      countMatches(skillText('tddux-green'), /or\s+the\s+kind\s+from\s+references[/]kinds\.md\s+\(steps\s+2\s+to\s+7;\s+a\s+kind\s+is\s+chosen\s+at\s+step\s+4\)/g),
       countMatches(reference, /No\s+single\s+kind's\s+own\s+move\s+name\s+holds/g),
       countMatches(skillText('tddux-refactor'), /naming\s+the\s+move\s+and\s+the\s+test\s+it\s+broke/g),
     ],

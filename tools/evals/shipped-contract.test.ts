@@ -411,6 +411,9 @@ const leafRules: ReadonlyArray<[string, string, RegExp]> = [
   ['kind-no-green-to-choose.md', 'The move', /When\s+the\s+code\s+already\s+has\s+the\s+behavior\s+the\s+test\s+checks,\s+the\s+test\s+is\s+a\s+pin/g],
   ['kind-no-green-to-choose.md', 'The move', /When\s+the\s+test\s+does\s+not\s+check\s+what\s+it\s+is\s+meant\s+to\s+check,\s+it\s+is\s+a\s+false\s+green/g],
   ['kind-no-green-to-choose.md', 'The move', /a\s+defect\s+put\s+in\s+for\s+a\s+moment,\s+to\s+see\s+the\s+test\s+fail,\s+and\s+taken\s+out\s+before\s+the\s+stop\s+is\s+allowed/g],
+  ['kind-reuse.md', 'When it applies', /A\s+language\s+operator\s+is\s+never\s+reuse/g],
+  ['kind-reuse.md', 'When it applies', /a\s+standard-library\s+or\s+dependency\s+call\s+is\s+reuse\s+only\s+when\s+it\s+owns\s+the\s+whole\s+behavior\s+the\s+test\s+asks\s+for/g],
+  ['kind-reuse.md', 'The move', /a\s+new\s+dependency\s+changes\s+the\s+project\s+beyond\s+the\s+green\s+step,\s+as\s+"Doing\s+the\s+step"\s+says\s+of\s+installs/g],
 ];
 
 muirTestEach(leafRules)('%s states in its %s section the rule %s once', (leaf, heading, pattern) => {
@@ -554,6 +557,17 @@ test("the worked example's accumulator function stays legal under the No refacto
   const example = readFileSync(join(skills, 'tddux-green', 'references', 'fibonacci-worked-example.md'), 'utf8');
 
   assert.deepEqual([example.includes('function ofAcc('), doneChecks.includes('the accumulator function of a tail recursion')], [true, true]);
+});
+
+// The worked example claims a monotonic walk: the list positions its steps apply never go back up the list.
+test('the worked example applies its transformations in list order', () => {
+  const example = readFileSync(join(skills, 'tddux-green', 'references', 'fibonacci-worked-example.md'), 'utf8');
+  const positions = example
+    .split(/\r?\n/)
+    .filter((line) => /^Transformations? applied: /.test(line))
+    .flatMap((line) => [...line.matchAll(/#(\d+)/g)].map(([, position]) => Number(position)));
+
+  assert.deepEqual(positions, [1, 2, 4, 6, 9, 10, 13]);
 });
 
 test('seam-order.md takes the first level the codebase supports and says which levels a preparation makes', () => {

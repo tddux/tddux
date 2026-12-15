@@ -44,7 +44,7 @@ transformation it applied.
 
 You make the change and run the tests yourself, without asking first, whether the request is phrased
 as a question or a command: pick the transformation from the list in references/transformations.md,
-or the kind from references/kinds.md (steps 2 to 7), apply it, run the tests, and name it. Give the
+or the kind from references/kinds.md (steps 2 to 7; a kind is chosen at step 4), apply it, run the tests, and name it. Give the
 reason for the pick in one or two sentences. A request that limits you to advice ("just suggest",
 "don't change the code") gets the named move and the minimal diff with no edits.
 An ask to explain goes where the Explain-mode bullet above sends it, and teaching a person through
@@ -237,7 +237,8 @@ skill in this loop owns it; say so plainly and answer directly.
    assumption. This is a precondition on ranking, never a condition for routing: step 1 has already
    decided ownership from the ask alone.
 3. Choose the strategy by your confidence first; it decides which candidates you list. Take Obvious
-   Implementation when you know the code this one test needs and it is quick to type. Take Fake It when you
+   Implementation when you know the code this one test's case needs, not the whole algorithm, and it is quick
+   to type. Take Fake It when you
    can say the general rule and the result this test expects but not yet the code that computes it. Take
    Triangulate when you cannot yet say what the general rule is: keep the smallest change that passes this
    example, and generalize only when a second example asks for it (inside tddux-red's loop that is
@@ -249,8 +250,8 @@ skill in this loop owns it; say so plainly and answer directly.
    candidates, so under Obvious Implementation the list ranks only generalizations. A hard-coded result is
    still named from the list, such as `nil -> constant` or `constant -> constant+`. When the change under
    Obvious Implementation leaves a test red, the undo paragraph of "Doing the step" tries one more
-   candidate: Fake It's constant is the next candidate when a constant passes the tests; otherwise the next
-   candidate in rank.
+   candidate: Fake It's constant, named from the list as step 4 would name it, is the next candidate when a
+   constant passes the tests; otherwise the next candidate in rank.
 4. Open references/transformations.md with the Read tool before you rank, once in each reply, and
    classify and map each candidate to the canonical 14-item list there as a behavior change (specific ->
    generic). Take each candidate's name from that list, not from memory or from this skill's
@@ -266,7 +267,8 @@ skill in this loop owns it; say so plainly and answer directly.
    transformation nor a row is dropped; when that leaves no candidate, stop, naming the change and saying
    that neither the list nor the index has a move for it. Then open
    `${CLAUDE_PLUGIN_ROOT}/references/green-done.md` with the Read tool once in each reply, and drop
-   a candidate its done checks 2 to 5 would fail. When no candidate that passes the new test is left
+   a candidate its done checks 2 to 5 would fail. When done checks 2 to 4 drop every listed candidate, list
+   the candidates of step 3's next strategy, Fake It's and then Triangulate's, before any stop. When no candidate that passes the new test is left
    and at least one is dropped by done check 5 alone, because it needs a structure-only edit first,
    the code is not open to the change: go to the not-open paragraph of "Doing the step" before any
    production edit. When a candidate is left, the code is open even when check 5 dropped a
