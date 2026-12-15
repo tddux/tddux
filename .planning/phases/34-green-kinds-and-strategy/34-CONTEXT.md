@@ -129,6 +129,24 @@ stays under 500 lines, held by a check. Text, repository checks and tests only; 
 - **UNRESOLVED-2:** KIND-03 says a whole first green is exempt; the oracle (85) says the book does not endorse building
   a whole slice for a first test. Default applied: D-08's narrowing (Fake It first, whole slice only when no fake
   passes and no smaller first test exists).
+  **Settled by the oracle, 2026-12-15 (D-22 below); no longer open.**
+
+### D-22: whole first green, settled by the oracle (replaces D-08's narrowing and D-16)
+
+The 34-03 fidelity review (tdd-by-example, revise, 78) and a direct `oracle` question (confidence 70-80, chapters on
+first tests, test sizing, green moves and step size read in full) settle UNRESOLVED-2 in the book's terms, so the
+answer is the decision, cited as the oracle's (AGENTS.md, "Consult the oracle"):
+- A first green that writes a thin path through every layer is Obvious Implementation applied to a first test:
+  allowed when you are sure of the code and can make it pass quickly. The earlier reading ("the book does not endorse
+  a whole slice") was too strong; the condition is confidence plus a quick turnaround.
+- When not sure, make the step smaller first: a trivial starter test or a child test (set the big test aside, pass a
+  smaller one, bring the big one back), then the confidence moves (Obvious Implementation, Fake It, Triangulate) on
+  that smaller test. Code that returns a fixed answer for the test's case counts as Fake It.
+- "No constant can pass this test" is not a step-size criterion; drop it from the leaf's cue and move.
+- A first test is shrunk only when it is too big to get green quickly, not merely because it could be smaller; the
+  leaf drops the "no smaller first test exists" gate and the outside-loop sentence naming a smaller test.
+- The impasse hand-back exemption (KIND-03) stays for a whole first green taken under that confidence.
+Applied in the 34-03 fix round; the leaf then gets round 2 on tdd-by-example and its beck-blog run.
 
 ### Claude's Discretion
 - Leaf wording, row order inside kinds.md beyond "alphabetical", slugs, and how the strategy rule is worded, within
