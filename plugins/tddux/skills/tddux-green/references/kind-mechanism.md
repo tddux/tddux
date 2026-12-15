@@ -1,23 +1,24 @@
 # Mechanism
 
-Recognize by: the new test pins how something happens rather than what it computes: a mechanism, a timing, an order of calls or a platform hook.
+Recognize by: the new test pins a timing, a scheduler, a thread or a platform hook the code does not use yet; a call added in order among existing calls is a transformation, and a loop that waits is a bounded loop.
 
 ## When it applies
 
-The new test checks how the code does something, not how general its result is: that one call comes before another,
-that a timer or a scheduler fires, that the code uses an event hook or a platform API, or that work runs on a given
-thread or tick.
+The new test checks how the code does something, not how general its result is: that a timer or a scheduler fires,
+that the code uses an event hook or a platform API, or that work runs on a given thread or tick.
 
 This kind rests on field use, not on a published description of the practice.
 
 ## The move
 
-Take the mechanism the test observes and write the least code that uses it. When two mechanisms could serve, try the
-simpler one first and keep it when the test passes; otherwise take the other.
+Take the mechanism the test observes and write the least code that uses it. When two mechanisms could serve, try
+first the one that needs fewer new calls; when it leaves a test red, the undo paragraph of "Doing the step" takes the
+other as its next candidate.
 
-When the test controls a clock, a scheduler or a hook through a parameter or a collaborator the code does not take
-yet, the code is not open to the change: step 4's open check takes it, and the not-open paragraph of "Doing the step"
-applies. The move handles no case the test does not reach, as the No unasked behavior check in green-done.md says.
+A clock, delay, scheduler or hook the new test passes or calls is part of this move. One the code needs but the test
+does not pass or call is a preparation, so the code is not open to the change: step 4's open check takes it, and the
+not-open paragraph of "Doing the step" applies. The move handles no case the test does not reach, as the No unasked
+behavior check in green-done.md says.
 
 ## The GREEN line
 
@@ -30,4 +31,6 @@ GREEN: mechanism -- flushes the log buffer on the next tick passes; 6 tests gree
 ## Nearest neighbor
 
 A transformation makes the code handle more cases of what it computes, and an error path makes it fail in a stated
-way. A loop that waits on I/O or time is a bounded loop.
+way. An added call among existing calls is `statement -> statements`, and a loop that waits on I/O or time is a
+bounded loop. Calling the platform API the test observes is this kind, not reuse, since the test pins the mechanism,
+not a result the API computes.

@@ -16,6 +16,9 @@ the code takes when the bound is reached. An unbounded loop is the shorter edit,
 test run instead of failing a test. The No unasked behavior check in green-done.md allows that bound. Keep the
 bound's value simple until a test asks for a particular one.
 
+A clock, delay, scheduler or hook the new test passes or calls is part of this move. One the code needs but the test
+does not pass or call is a preparation, and the not-open paragraph of "Doing the step" applies.
+
 ## The GREEN line
 
 The move name is `bounded loop`:
@@ -27,4 +30,5 @@ GREEN: bounded loop -- retries the upload until the server accepts it passes; 7 
 ## Nearest neighbor
 
 A loop over data that ends on its own is the transformation that makes it, such as `if -> while`. A wait with no
-loop, such as one timer that fires once, is a mechanism.
+loop, such as one timer that fires once, is a mechanism. A test that expects the error the loop raises at its bound
+is still this kind; a single call that fails is an error path.

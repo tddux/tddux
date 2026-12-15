@@ -259,6 +259,31 @@ const leafRules: ReadonlyArray<[string, string, RegExp]> = [
   ],
   ['kind-bounded-loop.md', 'The move', /Write\s+the\s+loop\s+with\s+its\s+bound\s+in\s+the\s+same\s+green/g],
   ['kind-bounded-loop.md', 'The move', /The\s+No\s+unasked\s+behavior\s+check\s+in\s+green-done\.md\s+allows\s+that\s+bound/g],
+  ['kind-mechanism.md', 'Nearest neighbor', /An\s+added\s+call\s+among\s+existing\s+calls\s+is\s+`statement\s+->\s+statements`/g],
+  [
+    'kind-mechanism.md',
+    'Nearest neighbor',
+    /Calling\s+the\s+platform\s+API\s+the\s+test\s+observes\s+is\s+this\s+kind,\s+not\s+reuse,\s+since\s+the\s+test\s+pins\s+the\s+mechanism,\s+not\s+a\s+result\s+the\s+API\s+computes/g,
+  ],
+  ['kind-reuse.md', 'Nearest neighbor', /Calling\s+a\s+platform\s+API\s+whose\s+use\s+the\s+new\s+test\s+observes,\s+such\s+as\s+a\s+timer\s+or\s+an\s+event\s+hook,\s+is\s+a\s+mechanism,\s+not\s+reuse/g],
+  [
+    'kind-bounded-loop.md',
+    'Nearest neighbor',
+    /A\s+test\s+that\s+expects\s+the\s+error\s+the\s+loop\s+raises\s+at\s+its\s+bound\s+is\s+still\s+this\s+kind;\s+a\s+single\s+call\s+that\s+fails\s+is\s+an\s+error\s+path/g,
+  ],
+  ['kind-mechanism.md', 'The move', /A\s+clock,\s+delay,\s+scheduler\s+or\s+hook\s+the\s+new\s+test\s+passes\s+or\s+calls\s+is\s+part\s+of\s+this\s+move/g],
+  ['kind-mechanism.md', 'The move', /One\s+the\s+code\s+needs\s+but\s+the\s+test\s+does\s+not\s+pass\s+or\s+call\s+is\s+a\s+preparation/g],
+  ['kind-bounded-loop.md', 'The move', /A\s+clock,\s+delay,\s+scheduler\s+or\s+hook\s+the\s+new\s+test\s+passes\s+or\s+calls\s+is\s+part\s+of\s+this\s+move/g],
+  [
+    'kind-bounded-loop.md',
+    'The move',
+    /One\s+the\s+code\s+needs\s+but\s+the\s+test\s+does\s+not\s+pass\s+or\s+call\s+is\s+a\s+preparation,\s+and\s+the\s+not-open\s+paragraph\s+of\s+"Doing\s+the\s+step"\s+applies/g,
+  ],
+  [
+    'kind-mechanism.md',
+    'The move',
+    /try\s+first\s+the\s+one\s+that\s+needs\s+fewer\s+new\s+calls;\s+when\s+it\s+leaves\s+a\s+test\s+red,\s+the\s+undo\s+paragraph\s+of\s+"Doing\s+the\s+step"\s+takes\s+the\s+other\s+as\s+its\s+next\s+candidate/g,
+  ],
   ['kind-data.md', 'When it applies', /the\s+request\s+gives\s+the\s+value\s+in\s+full/g],
   ['kind-data.md', 'The move', /the\s+No\s+memorizing\s+table\s+check\s+in\s+green-done\.md\s+stops\s+it/g],
   ['kind-data.md', 'The move', /Edit\s+the\s+data\s+to\s+the\s+value\s+the\s+request\s+gives,\s+in\s+the\s+data\s+file\s+the\s+test\s+reads,\s+and\s+change\s+no\s+logic/g],
@@ -299,6 +324,12 @@ const leafAbsent: ReadonlyArray<[string, RegExp]> = [
   // The request, not the failing test or a run's output, gives a data value.
   ['kind-data.md', /\bspec\b|failure\s+output\s+name\s+the\s+next\s+edit/g],
   ['kinds.md', /the\s+spec\s+gives\s+the\s+value/g],
+  // A call added in order is a transformation, and a parameter the test passes is part of the move (green-done.md check 5).
+  [
+    'kind-mechanism.md',
+    /an\s+order\s+of\s+calls|one\s+call\s+comes\s+before\s+another|try\s+the\s+simpler\s+one\s+first|otherwise\s+take\s+the\s+other|a\s+parameter\s+or\s+a\s+collaborator\s+the\s+code\s+does\s+not\s+take\s+yet/g,
+  ],
+  ['kinds.md', /an\s+order\s+of\s+calls/g],
 ];
 
 muirTestEach(leafAbsent)('%s carries no %s', (leaf, pattern) => {

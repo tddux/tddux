@@ -33,4 +33,6 @@ GREEN: reuse -- formats the invoice date in the customer locale passes; 9 tests 
 ## Nearest neighbor
 
 `expression -> function` writes a new function; reuse calls one that already exists. Copying the existing code into
-the change instead of calling it is not reuse: it duplicates the code that owns the behavior.
+the change instead of calling it is not reuse: it duplicates the code that owns the behavior. Calling a platform API
+whose use the new test observes, such as a timer or an event hook, is a mechanism, not reuse: the test pins the
+mechanism, not a result the API computes.
