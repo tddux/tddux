@@ -93,6 +93,28 @@ stays under 500 lines, held by a check. Text, repository checks and tests only; 
   fix round runs before the next plan starts.
 - **D-14:** README and CHANGELOG `[Unreleased]` name the strategy and the kinds in reader words, with no planning ids.
 
+### After research (Claude's rulings on 34-RESEARCH.md's open questions, 2026-12-15)
+- **D-15 (corrects D-01):** Fake It is allowed by green-done check 3 (No memorizing table), not check 4. The strategy
+  rule opens step 3 as its first sentences; no new numbered step (renumbering breaks pins and green-done's step
+  references). Any new "open references/kinds.md" sentence starts lowercase so `leaf-read-text.test.ts`'s regex still
+  matches once.
+- **D-16 (narrows D-08):** no new tddux-red hand-over phrase. The first test tddux-red hands over for a new unit counts
+  as having no smaller first test, since tddux-red already picks the starter case first.
+- **D-17 (refines D-02):** the in-place fix does not use up the existing next-candidate try. Fake It is that one try;
+  a red after it stops as today.
+- **D-18:** done check 4 gets one clause: the bound a bounded-loop green adds is not unasked behaviour even when no
+  test runs into it.
+- **D-19 (refines D-10):** the three no-book leaves (mechanism, data, bounded loop) are checked by the `oracle` agent
+  with a non-contradiction question against tdd-by-example, not by `oracle-reviewer`. The book-backed leaves go
+  through `oracle-reviewer` (one run per leaf and book) with content type "other" and per-axis anchors in a
+  34-ORACLE-MODEL.md (the 08-ORACLE-MODEL.md precedent). If `oracle-reviewer` refuses a tddux-green path in the tracer,
+  the leaf falls back to an `oracle` fidelity question; the agent file is not edited this milestone.
+- **D-20:** the `<move> + <move>` form is the two-moves kind's alone; the existing rule (one change applying two
+  transformations names the lower-priority one) stays for TPP. When a kind and a transformation both pass the red,
+  the TPP generalization is preferred when the change makes the code handle more cases, else the kind (planner
+  words it). `shipped-contract.test.ts`'s Doing-section example rule stays; kind examples live in the leaves.
+  The no-green-to-choose leaf keeps the existing stop, adding no green-to-red route.
+
 ### UNRESOLVED for Lars's review gate (Claude's default applied)
 - **UNRESOLVED-1:** the move names in D-06 are public vocabulary (decide-from-evidence: Lars's whatever the evidence).
   Default applied: the names above.
