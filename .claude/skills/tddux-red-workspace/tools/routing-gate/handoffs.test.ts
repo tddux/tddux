@@ -247,7 +247,10 @@ test('a skill that loses the hand-back it carries today fails below its floor', 
 
 test('the report names each hand-back target once, while the floor counts every hand-back phrase', () => {
   const atFloor = { ...shippedHandBack, [skillFile('tddux-green')]: handBackSentences(greenFloor) };
-  const merged = { ...shippedHandBack, [skillFile('tddux-green')]: handBackSentences(greenFloor - 1) };
+  const merged = {
+    ...shippedHandBack,
+    [skillFile('tddux-green')]: `${handBackSentences(greenFloor - 2)} At an impasse or on a contradicted expectation, hand back to tddux-red.`,
+  };
 
   assert.deepEqual(
     [handBacks(fixture(atFloor)).map(formatLine)[2], handBacks(fixture(merged)).map(formatLine)[2]],
