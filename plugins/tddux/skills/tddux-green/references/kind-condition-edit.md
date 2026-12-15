@@ -13,13 +13,15 @@ that decides which branch runs changes.
 When the new case is one more instance of a rule that is already clear, generalize instead of adding a clause: that
 change is a transformation, not this kind. A condition that grows by one specific value per test is the sign.
 Otherwise let the condition accept the new case: change only the condition the new test reaches, and leave the other
-conditions as they are. Whether to edit the condition, generalize or prepare the code first is a judgment on how
-clear the code stays and how much evidence there is for the rule.
+conditions as they are. Whether to edit the condition, generalize, add a separate branch or prepare the code first is
+a judgment on how clear the code stays and how much evidence there is for the rule. Prepare the code first when step
+4's open check finds it closed to the change. A separate branch is the choice when fitting the new case into the
+existing condition would make the code less clear and the shared rule is not yet clear.
 
-A new branch beside the existing ones is not this kind: step 4 classifies it as the transformation that names it.
-Only a restructure of the conditional, which done check 5 drops as structure-only, goes to step 4's open check and
-the not-open paragraph of "Doing the step". A clause that no test needs is held out by the No unasked behavior check
-in green-done.md.
+That branch, like any new branch beside the existing ones, is not this kind: step 4 classifies it as the
+transformation that names it. Only a restructure of the conditional, which done check 5 drops as structure-only, goes
+to step 4's open check and the not-open paragraph of "Doing the step". A clause that no test needs is held out by the
+No unasked behavior check in green-done.md.
 
 ## The GREEN line
 

@@ -414,6 +414,22 @@ const leafRules: ReadonlyArray<[string, string, RegExp]> = [
   ['kind-reuse.md', 'When it applies', /A\s+language\s+operator\s+is\s+never\s+reuse/g],
   ['kind-reuse.md', 'When it applies', /a\s+standard-library\s+or\s+dependency\s+call\s+is\s+reuse\s+only\s+when\s+it\s+owns\s+the\s+whole\s+behavior\s+the\s+test\s+asks\s+for/g],
   ['kind-reuse.md', 'The move', /a\s+new\s+dependency\s+changes\s+the\s+project\s+beyond\s+the\s+green\s+step,\s+as\s+"Doing\s+the\s+step"\s+says\s+of\s+installs/g],
+  [
+    'kind-condition-edit.md',
+    'The move',
+    /A\s+separate\s+branch\s+is\s+the\s+choice\s+when\s+fitting\s+the\s+new\s+case\s+into\s+the\s+existing\s+condition\s+would\s+make\s+the\s+code\s+less\s+clear\s+and\s+the\s+shared\s+rule\s+is\s+not\s+yet\s+clear/g,
+  ],
+  ['kind-condition-edit.md', 'The move', /That\s+branch,\s+like\s+any\s+new\s+branch\s+beside\s+the\s+existing\s+ones,\s+is\s+not\s+this\s+kind/g],
+  ['kind-condition-edit.md', 'The move', /Prepare\s+the\s+code\s+first\s+when\s+step\s+4's\s+open\s+check\s+finds\s+it\s+closed\s+to\s+the\s+change/g],
+  ['kind-two-moves.md', 'When it applies', /A\s+test\s+that\s+needs\s+three\s+or\s+more\s+separate\s+edits\s+is\s+too\s+big\s+for\s+one\s+green\s+and\s+takes\s+the\s+too-big\s+branch/g],
+  ['kind-two-moves.md', 'The move', /a\s+smaller\s+test\s+that\s+covers\s+the\s+failing\s+part\s+of\s+the\s+set-aside\s+test/g],
+  ['kind-two-moves.md', 'The move', /the\s+smaller\s+test\s+that\s+would\s+have\s+split\s+them\s+and\s+why\s+the\s+larger\s+test\s+was\s+too\s+big/g],
+  [
+    'kind-reuse.md',
+    'When it applies',
+    /For\s+project\s+code\s+as\s+for\s+library\s+and\s+dependency\s+calls,\s+a\s+change\s+that\s+calls\s+existing\s+code\s+for\s+part\s+of\s+the\s+result\s+while\s+new\s+code\s+combines\s+the\s+parts/g,
+  ],
+  ['kind-reuse.md', 'When it applies', /is\s+the\s+transformation\s+the\s+new\s+code\s+makes;\s+the\s+call\s+is\s+how\s+that\s+transformation\s+avoids\s+duplicating\s+the\s+code\s+that\s+owns\s+that\s+part/g],
 ];
 
 muirTestEach(leafRules)('%s states in its %s section the rule %s once', (leaf, heading, pattern) => {
