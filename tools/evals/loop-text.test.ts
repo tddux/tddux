@@ -144,6 +144,36 @@ muirTestEach(strategySentences)('%s keeps the strategy sentence %s exactly once'
   assert.equal(countMatches(skillText(name), pattern), 1);
 });
 
+// A whole first green skips step 7's impasse check, and one plain wrong detail under Obvious Implementation is fixed
+// in place as the retry of that change.
+const firstGreenAndFixSentences: ReadonlyArray<[string, RegExp]> = [
+  ['tddux-green', /A\s+whole\s+first\s+green,\s+the\s+kind\s+references[/]kinds\.md\s+lists\s+for\s+the\s+first\s+test\s+of\s+a\s+new\s+unit,\s+is\s+exempt\s+from\s+this\s+check/g],
+  ['tddux-green', /with\s+no\s+hand-back\s+and\s+no\s+deviation\s+clause/g],
+  ['tddux-green', /fix\s+that\s+detail\s+in\s+place\s+once/g],
+  ['tddux-green', /the\s+fix\s+is\s+the\s+retry\s+of\s+that\s+change,\s+not\s+a\s+new\s+candidate/g],
+  ['tddux-green', /the\s+next-candidate\s+try\s+below\s+is\s+still\s+unused/g],
+  ['tddux-green', /A\s+second\s+unexpected\s+red,\s+or\s+a\s+cause\s+that\s+is\s+not\s+plain,\s+undoes\s+the\s+change/g],
+];
+
+muirTestEach(firstGreenAndFixSentences)('%s keeps the first-green and fix-in-place sentence %s exactly once', (name, pattern) => {
+  assert.equal(countMatches(skillText(name), pattern), 1);
+});
+
+test('tddux-green fixes one wrong detail before the next-candidate try, and exempts a whole first green at the end of step 7', () => {
+  const text = skillText('tddux-green').replace(/\s+/g, ' ');
+  const orders = [
+    ['fix that detail in place once', 'try the next candidate from step 3 once', 'One case is the exception to trying the next candidate'],
+    ['Word Wrap is the classic illustration', 'A whole first green, the kind', '8. Apply the change'],
+  ];
+
+  for (const anchors of orders) {
+    const positions = anchors.map((anchor) => text.indexOf(anchor));
+
+    assert.ok(positions.every((position) => position >= 0), `missing anchor: ${String(anchors[positions.indexOf(-1)])}`);
+    assert.deepEqual(positions, [...positions].sort((a, b) => a - b));
+  }
+});
+
 // The ranking rule lives in step 3 alone: the section that defines a transformation, a refactoring and a kind ranks
 // nothing, and green-done.md's Fake It is a constant, not a strategy condition.
 test('tddux-green states the ranking rule only in step 3, and green-done.md gives Fake It no condition of its own', () => {

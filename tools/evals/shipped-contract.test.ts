@@ -181,7 +181,7 @@ function kindRows(): KindRow[] {
 test('kinds.md lists exactly these kinds, in alphabetical order', () => {
   const kinds = kindRows().map(({ kind }) => kind);
 
-  assert.deepEqual(kinds, ['Error path']);
+  assert.deepEqual(kinds, ['Error path', 'Fix in place', 'Whole first green']);
   assert.deepEqual(kinds, [...kinds].sort((a, b) => a.localeCompare(b)));
 });
 

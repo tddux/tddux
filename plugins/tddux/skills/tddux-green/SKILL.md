@@ -68,7 +68,12 @@ those module runs passes, and step 8 then runs the done checks.
 Undoing a change means reversing your own edits and running the same module tests again. When a test
 that passed before the change is still red after that, compare the code with your edits, reverse any
 that remain, and run them again; when it is still red, stop and report that it broke for a reason
-other than your change, without asking the developer to fix or skip it. When the change broke a test,
+other than your change, without asking the developer to fix or skip it. When a change made under
+Obvious Implementation is red for one plain, small wrong detail, such as an off-by-one or a wrong sign,
+fix that detail in place once and run the same tests again: the fix is the retry of that change, not a
+new candidate, so the next-candidate try below is still unused, and the GREEN line names the move that
+change makes. A second unexpected red, or a cause that is not plain, undoes the change, and the next
+candidate is the one step 3 names. When the change broke a test,
 or the new test is still red after it, undo the change, then try the next candidate from step 3 once.
 When that one does not pass every test either, undo it the same way, so the code is as it was before
 the step, and stop, naming the transformations you tried.
@@ -284,7 +289,9 @@ skill in this loop owns it; say so plainly and answer directly.
    the GREEN line with the deviation clause, its reason saying why it was unavoidable. When a
    structure-only refactoring would have opened a higher-priority path, name it in a sentence before
    the GREEN line, for the refactor step that follows on the green bar. You never edit the test or
-   refactor on a red bar here. Word Wrap is the classic illustration of this impasse.
+   refactor on a red bar here. Word Wrap is the classic illustration of this impasse. A whole first green,
+   the kind references/kinds.md lists for the first test of a new unit, is exempt from this check: take it as
+   its leaf says, with no hand-back and no deviation clause.
 8. Apply the change and run the tests as "Doing the step" says. Read no file between the last run
    and the GREEN line: green-done.md is already open from step 4. Before every GREEN line, run its
    done checks on the change, in order; when one fails, stop as that reference says, except that

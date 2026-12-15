@@ -1,0 +1,32 @@
+# Fix in place
+
+Recognize by: a change made under Obvious Implementation is red for one plain, small wrong detail, such as an off-by-one, a wrong sign or a misspelled name.
+
+## When it applies
+
+You took Obvious Implementation, made the change, and the run is red. The failure points at one plain, small wrong
+detail in the code you just wrote: an off-by-one, a wrong sign, a misspelled name or a missing return. The idea of
+the change is right; one detail of how it was typed is not.
+
+## The move
+
+Fix that detail in place once and run the same tests again. The fix is the retry of that change, not a new
+candidate, so the one next-candidate try of the undo paragraph in "Doing the step" stays unused. A second unexpected
+red, or a cause you would have to investigate before you could name it, means the step was too big: undo the change
+by hand and take the next candidate step 3 names, which is Fake It's constant when a constant passes the tests. A red
+after that candidate stops as the undo paragraph says. Never touch the failing test.
+
+## The GREEN line
+
+The line names the move the fixed change makes, a transformation or a kind's move name; the fix adds no move and no
+note. After fixing a wrong starting value in a `variable -> assignment` change:
+
+```text
+GREEN: variable -> assignment -- sums every item in the cart passes; 4 tests green
+```
+
+## Nearest neighbor
+
+When the idea of the change is wrong, not one detail of it, the next candidate is tried as the undo paragraph says,
+and that is not this kind. A red whose cause is not plain, one you would have to investigate, is not this kind
+either: the change is undone.
