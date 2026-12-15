@@ -6,8 +6,10 @@ Recognize by: the behavior the new test asks for already exists, in this codebas
 
 What the new test asks for already exists as a function, a method or a library call the code can call as it is, in
 this codebase or in a dependency the project already has. A language operator is never reuse, and a standard-library
-or dependency call is reuse only when it owns the whole behavior the test asks for; a call that does part of it, such
-as upper-casing a string inside a new rule, is part of a transformation.
+or dependency call is reuse only when it owns the whole behavior the test asks for. For project code as for library
+and dependency calls, a change that calls existing code for part of the result while new code combines the parts,
+such as upper-casing a string inside a new rule, is the transformation the new code makes; the call is how that
+transformation avoids duplicating the code that owns that part.
 
 ## The move
 
