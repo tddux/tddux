@@ -211,3 +211,27 @@ Fix round verify (worktree, after the last change):
 - check-skills.ts: `check-skills: OK - 4 skills, 9 example lines, 6 grader definitions`
 - tsc -p tools/evals/tsconfig.json: exit 0
 - Acceptance: `is exempt from this check` 1; `fix that detail in place once` 1; `names both, in the order made, as` 1; `When one change applies two transformations` 1; SKILL.md 332 lines (under 500)
+
+## Oracle round-2 fix batch
+
+Claude's round-2 rulings in 34-ORACLE-REVIEW.md (kind-condition-edit.md and kind-reuse.md on 99-bottles-2e-js,
+kind-two-moves.md on tdd-by-example). All eight pins were added to the shipped-contract leafRules table first and
+failed together on the base text (`0 !== 1` each; `pass 129`, `fail 8`), then passed after the edits (`pass 137`,
+`fail 0`). Leaves and pins in commit a2b18251.
+
+F37 | leafRules kind-condition-edit.md The move `A separate branch is the choice when fitting the new case into the existing condition would make the code less clear and the shared rule is not yet clear` | red: `0 !== 1` | green: ruling (a), added to the judgment sentence, which now also lists the separate branch among the options | refactor: none
+F38 | leafRules kind-condition-edit.md The move `That branch, like any new branch beside the existing ones, is not this kind` | red: `0 !== 1` | green: ruling (a), the classifying sentence now points at the chosen branch; the pinned `step 4 classifies it as the transformation that names it` stays, count 1 | refactor: the paragraph reflowed (a stray line break removed)
+F39 | leafRules kind-condition-edit.md The move `Prepare the code first when step 4's open check finds it closed to the change` | red: `0 !== 1` | green: ruling (b); worded "closed to the change" so the leafAbsent pin on a bare "open" keeps holding and the in-place edit is never called open | refactor: none
+F40 | leafRules kind-two-moves.md When it applies `A test that needs three or more separate edits is too big for one green and takes the too-big branch` | red: `0 !== 1` | green: ruling (1), the kind stays at two edits | refactor: none
+F41 | leafRules kind-two-moves.md The move `a smaller test that covers the failing part of the set-aside test` | red: `0 !== 1` | green: directive (2) as written, in the hand-back sentence | refactor: none
+F42 | leafRules kind-two-moves.md The move `the smaller test that would have split them and why the larger test was too big` | red: `0 !== 1` | green: the ambiguity ruling, one clause on the naming sentence | refactor: none
+F43 | leafRules kind-reuse.md When it applies `For project code as for library and dependency calls, a change that calls existing code for part of the result while new code combines the parts` | red: `0 !== 1` | green: ruling, replaces the library-only `a call that does part of it ... is part of a transformation` clause | refactor: none
+F44 | leafRules kind-reuse.md When it applies `is the transformation the new code makes; the call is how that transformation avoids duplicating the code that owns that part` | red: `0 !== 1` | green: same ruling; the pinned `a standard-library or dependency call is reuse only when it owns the whole behavior the test asks for` stays as the reuse side, count 1 | refactor: none
+
+No pin replaced or dropped.
+
+Verify (worktree, after the last change):
+- `node --test` shipped-contract.test.ts: exit 0, 137 pass; loop-text.test.ts: exit 0, 171 pass; leaf-read-text.test.ts: exit 0, 29 pass
+- check-hygiene.ts: `SUMMARY: hygiene GREEN -- ASCII + work-email (211 files) + no-verbatim (208 files) all clean`
+- check-rgr-routing.ts: `SUMMARY: RGR-ROUTING GREEN -- 13 corpus cases exhaustive and at-most-one over 3 step-1 procedures, ...`
+- tsc -p tools/evals/tsconfig.json: exit 0
