@@ -164,3 +164,27 @@ Verify, one file per run: green-kinds 131/0, shipped-text 19/0, check-skills 127
 29/0, shipped-contract 67/0, mutation-rows 25/0, identity 53/0; tsc 0. Stryker for green-kinds.ts and shipped-text.ts is
 row i in CI.
 
+## Fix round (row i survivors)
+
+Row i (Evals mutation run 49510295260, job 152423157134, at f153340c) scored 99.64 against break 100 with 14 survivors.
+BASE: 4a650cb5. Each killable mutant was made by hand with the Edit tool, its test file run once (red), then put back
+with the Edit tool and run again (green). An equivalent mutant's expression was removed with behaviour unchanged, the
+file's tests passing before and after. No shipped Markdown changed.
+
+1. check-skills.ts:94 `trimEnd` -> `trimStart`: killed by new 'a second doing heading with trailing spaces still counts as a second doing section'; red check-skills 127/1, green 128/0.
+2. check-skills.ts:438 `fold(section).trim()` -> `fold(section)`: equivalent, `doing` is only searched with `includes` for phrases that neither open nor close with a space, so trimming changes no result; `.trim()` removed; check-skills 128/0 before and after.
+3. green-kinds.ts:55 row regex without `^`: killed by new 'a row is read whole: a cell no cell pattern can cross, or text after the leaf cell, refuses the row' (a carriage return in the first cell); red green-kinds 134/1, green 135/0.
+4. green-kinds.ts:55 row regex without `$`: killed by the same test (a fifth cell after the leaf cell); red green-kinds 134/1, green 135/0.
+5. green-kinds.ts:85 undo paragraph opening -> `''`: killed by new 'each named "Doing the step" paragraph is looked up by its own opening words'; red green-kinds 134/1, green 135/0.
+6. green-kinds.ts:87 stop list opening -> `''`: killed by the same test; red green-kinds 134/1, green 135/0.
+7. green-kinds.ts:88 contradicted-expectation exception opening -> `''`: killed by the same test; red green-kinds 134/1, green 135/0.
+8-9. green-kinds.ts:94 `let previous = 0` -> `1` / `-1`: equivalent, the list opens with a number, so the first match never has " to " and `previous` is overwritten before any read; `namedSteps` now takes the previous number from the match before it (`found[index - 1]`), so no initial value exists; green-kinds 135/0 before and after.
+10. green-kinds.ts:98 `Math.max(..., 0)` -> `1`: killed by new 'a range between neighbouring steps adds no step between them' (`steps 3 to 4`); red green-kinds 134/1, green 135/0; the clamp then went with mutant 11.
+11. green-kinds.ts:98 `Math.max(..., 0)` -> `-1`: equivalent, Array.from reads a negative length as 0, so clamping at 0 or -1 gives the same empty range; `Math.max` removed and the length is `number - previous - 1`; green-kinds 135/0 before and after.
+12. green-kinds.ts:111 tail part letter `[a-z]` -> `[^a-z]`: killed by new 'a part letter after a later number of a step list is read too' (`steps 1 and 3(b)`); red green-kinds 134/1, green 135/0.
+13. shipped-text.ts:21 transformation regex without `^`: killed by new 'transformationNames reads a name only from a numbered line that opens with it, not from one quoted mid-line'; `transformationNames` takes the repository as an optional argument (default `repoRoot`) so the test reads a seeded tree in process, where per-test coverage sees it; red shipped-text 19/1, green 20/0.
+14. shipped-text.ts:36 `split(/\r?\n/, 1)[0]` -> `split(/\r?\n/, 2)[0]`: equivalent, the limit only cuts elements after the first and `[0]` reads the first; the limit removed; shipped-text 20/0 before and after.
+
+Verify, one file per run: green-kinds 135/0, shipped-text 20/0, check-skills 128/0, shipped-contract 67/0, loop-text 174/0;
+tsc 0. Stryker over tools/evals is left to CI.
+
