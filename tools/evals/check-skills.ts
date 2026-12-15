@@ -19,6 +19,7 @@ import { emailShaped, graderKey, publicContact } from './check-cases.ts';
 import { gradeRun, readGraders, type GraderDef } from './grade.ts';
 import { errorMessage } from './guards.ts';
 import { isMain } from './is-main.ts';
+import { fold } from './shipped-text.ts';
 import { skillFoldersIn, skillListFindings, stepSkillExemptions } from './step-skills.ts';
 
 export interface SkillReport {
@@ -113,10 +114,6 @@ export function doingSection(text: string): string | null {
   return sectionLines(text, doingHeading)?.join('\n') ?? null;
 }
 
-function foldSpace(text: string): string {
-  return text.replace(/\s+/g, ' ').trim();
-}
-
 // The `- Explain mode:` bullet of the `## Two modes` section, up to a blank line, the next bullet or a heading,
 // whitespace folded.
 export function explainBullet(text: string): string | null {
@@ -135,7 +132,7 @@ export function explainBullet(text: string): string | null {
   const rest = lines.slice(start + 1);
   const end = rest.findIndex((line) => line.trim() === '' || line.startsWith('- ') || line.startsWith('#'));
 
-  return foldSpace([String(lines[start]), ...(end === -1 ? rest : rest.slice(0, end))].join(' '));
+  return fold([String(lines[start]), ...(end === -1 ? rest : rest.slice(0, end))].join(' ')).trim();
 }
 
 // The lines between the opening and the closing `---`, or none when the text does not open with a closed frontmatter.
@@ -282,7 +279,7 @@ function readLineGraders(repo: string, kinds: readonly Kind[], problems: string[
 
 function checkStance(repo: string, tree: string, problems: string[]): void {
   for (const path of treeFiles(repo, tree).filter((file) => file.endsWith('.md'))) {
-    const folded = readFileSync(`${repo}/${path}`, 'utf8').replace(/\s+/g, ' ').toLowerCase();
+    const folded = fold(readFileSync(`${repo}/${path}`, 'utf8')).toLowerCase();
 
     for (const phrase of stancePhrases.filter((candidate) => folded.includes(candidate))) {
       problems.push(`${path}: stance phrase "${phrase}"`);
@@ -370,7 +367,7 @@ function checkDoingSkill(repo: string, spec: DoingSkill, graders: ReadonlyMap<st
     checkDescriptionHandOff(path, text, problems);
   }
 
-  const folded = text.replace(/\s+/g, ' ').toLowerCase();
+  const folded = fold(text).toLowerCase();
 
   if (/\b(undo|undoing|undone|revert|roll back)\b/.test(folded) && !folded.includes(undoRule)) {
     problems.push(`${path}: says undo but not "${undoRule}"`);
@@ -418,7 +415,7 @@ function checkDoingSkill(repo: string, spec: DoingSkill, graders: ReadonlyMap<st
     problems.push(`${path}: ${doingHeading} does not name the next skill ${next}`);
   }
 
-  if (!foldSpace(section).toLowerCase().includes(runOutputRule)) {
+  if (!fold(section).toLowerCase().includes(runOutputRule)) {
     problems.push(`${path}: ${doingHeading} lacks "${runOutputRule}"`);
   }
 
@@ -445,7 +442,7 @@ function checkDoingSkill(repo: string, spec: DoingSkill, graders: ReadonlyMap<st
 // the phrase nor "is or means".
 function checkHandOff(path: string, text: string, section: string, problems: string[]): void {
   const bullet = explainBullet(text);
-  const doing = foldSpace(section);
+  const doing = fold(section).trim();
   const doingLower = doing.toLowerCase();
 
   if (bullet === null) {

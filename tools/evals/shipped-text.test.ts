@@ -6,7 +6,7 @@ import { after, test } from 'node:test';
 
 import { muirTestEach } from '@muirjs/madrox-node-test';
 
-import { countMatches, located, matches, scannedFiles } from './shipped-text.ts';
+import { countMatches, fold, located, matches, scannedFiles, section } from './shipped-text.ts';
 
 const root = mkdtempSync(join(tmpdir(), 'tddux-evals-shipped-text-')).replaceAll('\\', '/');
 
@@ -47,6 +47,19 @@ test('a hit that starts where the last one ends is kept', () => {
 
 test('a pattern without the g flag is refused, not counted', () => {
   assert.throws(() => countMatches('ab', /a(b)/), TypeError);
+});
+
+test('fold turns every whitespace run, line breaks included, into one space', () => {
+  assert.equal(fold(' a\r\n\tb  c\n'), ' a b c ');
+});
+
+test('a section runs from its heading line to the next level-2 heading, or to the end', () => {
+  const text = '# T\n\n## A\n/plugin a\n\n### A1\n\n## AB\nx\n\n## B\n/plugin b\n';
+
+  assert.equal(section(text, '## A'), '## A\n/plugin a\n\n### A1\n\n');
+  assert.equal(section(text, '## B'), '## B\n/plugin b\n');
+  assert.equal(section('## A\r\nx\r\n## B\r\n', '## A'), '## A\r\nx\r\n');
+  assert.throws(() => section(text, '## C'), /no "## C" section/);
 });
 
 test('a named folder with no Markdown in it is a problem, not a clean scan', () => {

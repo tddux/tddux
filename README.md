@@ -146,13 +146,27 @@ seams and legacy).
 works during red-green-refactor TDD, keeping the implementation from taking bigger
 steps than the test asks for.
 
-- **Does the green step:** with a failing test in view, it picks the highest-priority
-  transformation by TPP that makes the test pass, applies it to the production code, and
-  runs the new test and then the tests of every module the test and the change touch, with
-  the project's own test command. It ends with one line,
+- **Does the green step:** with a failing test in view, it first chooses how big a step to
+  take by its confidence: the obvious code when it knows it and it is quick to type
+  (Obvious Implementation), a hard-coded result when it is unsure (Fake It), and one
+  example at a time when even the general form is unclear (Triangulate). A confident change
+  that is red for one small wrong detail gets that detail fixed once before it falls back to
+  a hard-coded result. For a change that makes the code handle more cases, it picks the
+  highest-priority transformation by TPP that makes the test pass, applies it to the
+  production code, and runs the new test and then the tests of every module the test and
+  the change touch, with the project's own test command. It ends with one line,
   `GREEN: <move> -- <test name> passes; <n> tests green`, where the move is the
-  transformation's name, adding `-- deviation: chose <move> over <move> because <reason>`
-  when it picked a lower-priority transformation on purpose. When only a low-priority
+  transformation's name or, for a green the transformation list has no transformation for,
+  the move name of its kind from its `references/kinds.md`, adding
+  `-- deviation: chose <move> over <move> because <reason>` when it picked a lower-priority
+  transformation on purpose. That index lists eleven such kinds, each with its own
+  reference: an error path, a condition edit, a call to code that already does the job, a
+  mechanism or timing, a data or config change, a whole first green, a loop that waits on
+  I/O or time with its bound, two moves at once, a fix in place of one wrong detail, an
+  outside instruction that conflicts with passing tests, and a test that already passes and
+  leaves no green to choose. The first test of a new unit, when it is sure of a thin working
+  path through every layer and can make it pass quickly, may take that whole first slice
+  without the hand-back a low-priority transformation gets. When only a low-priority
   transformation fits, it says why it was unavoidable, or, inside the cycle, hands back to
   `tddux-red` for a simpler test. When no change can pass the test without first changing
   the code's structure, such as an extracted function, or a new parameter, collaborator or
