@@ -24,7 +24,7 @@ const emailRe = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g;
 // Characters inside a single "..." run that trip the no-verbatim gate.
 const quoteThreshold = 120;
 // The file counts of the two scan sets as measured on the full tree.
-export const scopeFloor: HygieneCounts = { wide: 214, verbatim: 211 };
+export const scopeCounts: HygieneCounts = { wide: 214, verbatim: 211 };
 // The skill trees the scan reads, each its SKILL.md and references.
 export const hygieneSkillTrees = ['tddux-refactor', 'tddux-green', 'tddux-red', 'tddux-coach'] as const;
 
@@ -77,13 +77,14 @@ export function checkHygiene(repoRoot: string): HygieneResult {
     .filter(([, p]) => !fs.existsSync(p))
     .map(([key]) => key);
 
-  // The floor names the paths each set must reach, and a file count each set must not fall below. A new reference
-  // file raises the count and never fails the floor; a removed one fails it until the floor is lowered on purpose.
+  // The floor names the paths each set must reach, and scopeCounts gives the file count each set must not fall below:
+  // here a new reference file never fails the floor, and a removed one fails it until scopeCounts is lowered on purpose.
+  // check-hygiene.test.ts pins the counts exactly, so it fails on a new file too, untracked Markdown included.
   const floorDirs = [pluginReferences, greenReferences];
   const floorFiles = [...pluginRootFiles, greenSkillMd];
   const axes = [
-    ['wide', wideTargets, scopeFloor.wide],
-    ['verbatim', verbatimTargets, scopeFloor.verbatim],
+    ['wide', wideTargets, scopeCounts.wide],
+    ['verbatim', verbatimTargets, scopeCounts.verbatim],
   ] as const;
   const scopeGaps = axes.flatMap(([axis, targets, floor]) => [
     ...floorDirs.filter((dir) => !targets.some((file) => file.startsWith(dir + path.sep))).map((dir) => `${axis}Targets reaches no file under ${rel(dir)}`),

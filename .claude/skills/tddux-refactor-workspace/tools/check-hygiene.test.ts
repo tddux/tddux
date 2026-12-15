@@ -6,7 +6,7 @@ import { dirname, join } from 'node:path';
 import { after, test } from 'node:test';
 import { pathToFileURL } from 'node:url';
 
-import { checkHygiene, scopeFloor, summaryLine } from './check-hygiene.ts';
+import { checkHygiene, scopeCounts, summaryLine } from './check-hygiene.ts';
 import { failureCount, formatLine, type ReportLine, row, text } from './lib/report.ts';
 
 const repo = join(import.meta.dirname, '..', '..', '..', '..');
@@ -60,7 +60,7 @@ function expectedOutput(root: string): string {
 
 const totals = (wide: number, verbatim: number): string => `wide ${String(wide)} / verbatim ${String(verbatim)}`;
 const belowFloor = (axis: 'wide' | 'verbatim', count: number): string =>
-  `${axis}Targets holds ${String(count)} files, below the floor of ${String(scopeFloor[axis])}`;
+  `${axis}Targets holds ${String(count)} files, below the floor of ${String(scopeCounts[axis])}`;
 
 // An address on no allowlist, put together here so that no line of this file holds one.
 const foreignEmail = ['someone', String.fromCharCode(64), 'example.invalid'].join('');
@@ -192,8 +192,10 @@ test('a missing plugin-root file fails the scan floor and the scope floor on bot
   ]);
 });
 
-test('the floor equals the files the checked-out tree holds in each scan set', () => {
-  assert.deepEqual(checkHygiene(repo).counts, scopeFloor);
+// The CLI fails only below these counts; this test pins them exactly, so a new shipped Markdown file, tracked or not,
+// turns it red until scopeCounts is raised.
+test('scopeCounts equals the files the checked-out tree holds in each scan set', () => {
+  assert.deepEqual(checkHygiene(repo).counts, scopeCounts);
 });
 
 test('a copy with one reference leaf removed falls below the floor on both sets and keeps every path', () => {
