@@ -112,7 +112,8 @@ stays under 500 lines, held by a check. Text, repository checks and tests only; 
 - **D-20:** the `<move> + <move>` form is the two-moves kind's alone; the existing rule (one change applying two
   transformations names the lower-priority one) stays for TPP. When a kind and a transformation both pass the red,
   the TPP generalization is preferred when the change makes the code handle more cases, else the kind (planner
-  words it). `shipped-contract.test.ts`'s Doing-section example rule stays; kind examples live in the leaves.
+  words it). Exception (Claude, 2026-12-15, after the planner flagged the conflict): when code that already owns
+  the behaviour exists, calling it (the reuse kind) comes first, before any transformation. `shipped-contract.test.ts`'s Doing-section example rule stays; kind examples live in the leaves.
   The no-green-to-choose leaf keeps the existing stop, adding no green-to-red route.
 
 ### UNRESOLVED for Lars's review gate (Claude's default applied)
