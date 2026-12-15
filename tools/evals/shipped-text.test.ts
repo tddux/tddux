@@ -1,12 +1,13 @@
 import assert from 'node:assert/strict';
-import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, test } from 'node:test';
 
 import { muirTestEach } from '@muirjs/madrox-node-test';
 
-import { countMatches, fold, located, matches, scannedFiles, section } from './shipped-text.ts';
+import { evalRepo } from './cases.ts';
+import { countMatches, findSection, fold, located, matches, repoRoot, scannedFiles, section, skillText, steps, transformationNames } from './shipped-text.ts';
 
 const root = mkdtempSync(join(tmpdir(), 'tddux-evals-shipped-text-')).replaceAll('\\', '/');
 
@@ -60,6 +61,28 @@ test('a section runs from its heading line to the next level-2 heading, or to th
   assert.equal(section(text, '## B'), '## B\n/plugin b\n');
   assert.equal(section('## A\r\nx\r\n## B\r\n', '## A'), '## A\r\nx\r\n');
   assert.throws(() => section(text, '## C'), /no "## C" section/);
+});
+
+test('findSection gives the section a heading with trailing spaces starts, and undefined where section throws', () => {
+  assert.equal(findSection('# T\n## A  \nx\n## B\n', '## A'), '## A  \nx\n');
+  assert.equal(findSection('# T\n## AB\nx\n', '## A'), undefined);
+});
+
+test('steps maps each numbered step of the Decision procedure to its text, up to the next step or the section end', () => {
+  const text = '## Doing the step\n\n1. Not a step.\n\n## Decision procedure\n\n1. One\n   a. inside\n2. Two\n\n## After\n';
+
+  assert.deepEqual([...steps(text)], [
+    ['1', '1. One\n   a. inside\n'],
+    ['2', '2. Two\n\n'],
+  ]);
+  assert.throws(() => steps('## Other\n1. One\n'), /no "## Decision procedure" section/);
+});
+
+test('skillText and transformationNames read the checkout repoRoot names', () => {
+  assert.equal(repoRoot, evalRepo(process.env));
+  assert.equal(skillText('tddux-green'), readFileSync(join(repoRoot, 'plugins', 'tddux', 'skills', 'tddux-green', 'SKILL.md'), 'utf8'));
+  assert.deepEqual(transformationNames().slice(0, 2), ['{} -> nil', 'nil -> constant']);
+  assert.equal(transformationNames().length, 14);
 });
 
 test('a named folder with no Markdown in it is a problem, not a clean scan', () => {

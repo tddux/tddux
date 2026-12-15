@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { muirTestEach } from '@muirjs/madrox-node-test';
 
 import { readGraders, gradeRun } from './grade.ts';
-import { countMatches, skillText } from './shipped-text.ts';
+import { countMatches, fold, skillText, steps } from './shipped-text.ts';
 import type { ToolCall } from './trace.ts';
 
 const root = new URL('../../', import.meta.url);
@@ -31,16 +31,16 @@ muirTestEach(readSentences)('%s keeps the read sentence %s exactly once', (name,
   assert.equal(countMatches(skillText(name), pattern), 1);
 });
 
-// tddux-green's Decision procedure section, up to the next `## ` heading.
-function decisionProcedure(text: string): string {
-  return text.split(/^(?=## )/m).find((part) => part.startsWith('## Decision procedure')) ?? '';
+// The text of a numbered step of tddux-green's Decision procedure; a missing step fails the test.
+function greenStep(text: string, number: string): string {
+  return steps(text).get(number) ?? assert.fail(`no step ${number}`);
 }
 
 // tddux-green reads green-done.md once, at step 4 beside the transformation list, so no Read comes between the last
 // test run and the GREEN line.
 test('tddux-green opens green-done.md with the Read tool in step 4, beside transformations.md, and nowhere else', () => {
   const text = skillText('tddux-green');
-  const step4 = /^4\. [\s\S]*?(?=^5\. )/m.exec(decisionProcedure(text))?.[0] ?? '';
+  const step4 = greenStep(text, '4');
   const greenDoneRead = /open\s+`\$\{CLAUDE_PLUGIN_ROOT\}[/]references[/]green-done\.md`\s+with\s+the\s+Read\s+tool/gi;
   const greenDoneSentence =
     /open\s+`\$\{CLAUDE_PLUGIN_ROOT\}[/]references[/]green-done\.md`\s+with\s+the\s+Read\s+tool\s+once\s+in\s+each\s+reply,\s+and\s+drop\s+a\s+candidate\s+its\s+done\s+checks\s+2\s+to\s+5\s+would\s+fail/g;
@@ -55,7 +55,7 @@ test('tddux-green opens green-done.md with the Read tool in step 4, beside trans
 // expect.
 test('tddux-green opens kinds.md with the Read tool in step 4, between the transformation list and green-done.md, and nowhere else', () => {
   const text = skillText('tddux-green');
-  const step4 = (/^4\. [\s\S]*?(?=^5\. )/m.exec(decisionProcedure(text))?.[0] ?? '').replace(/\s+/g, ' ');
+  const step4 = fold(greenStep(text, '4'));
   const kindsSentence =
     /In\s+the\s+same\s+step,\s+open\s+references[/]kinds\.md\s+with\s+the\s+Read\s+tool\s+once\s+in\s+each\s+reply:\s+a\s+candidate\s+whose\s+change\s+matches\s+a\s+row's\s+cue\s+there\s+is\s+that\s+kind,\s+even\s+when\s+the\s+list\s+names\s+part\s+of\s+its\s+change/g;
   const positions = [
@@ -70,7 +70,7 @@ test('tddux-green opens kinds.md with the Read tool in step 4, between the trans
 });
 
 test('tddux-green step 8 reads no file between the last run and the GREEN line', () => {
-  const step8 = /^8\. [\s\S]*/m.exec(decisionProcedure(skillText('tddux-green')))?.[0] ?? '';
+  const step8 = greenStep(skillText('tddux-green'), '8');
 
   assert.equal(
     countMatches(step8, /Read\s+no\s+file\s+between\s+the\s+last\s+run\s+and\s+the\s+GREEN\s+line:\s+green-done\.md\s+is\s+already\s+open\s+from\s+step\s+4/g),

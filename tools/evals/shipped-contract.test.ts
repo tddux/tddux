@@ -9,9 +9,8 @@ import { z } from 'zod';
 
 import { evalRepo } from './cases.ts';
 import { doingSection, exampleLines } from './check-skills.ts';
-import { transformationNames } from './green-kinds.ts';
 import { parseJson } from './guards.ts';
-import { fold, scannedFiles, section } from './shipped-text.ts';
+import { fold, scannedFiles, section, transformationNames } from './shipped-text.ts';
 
 const marketplaceSchema = z.object({ plugins: z.array(z.object({ name: z.string(), description: z.string() })) });
 const pluginManifestSchema = z.object({ description: z.string() });

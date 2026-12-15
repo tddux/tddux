@@ -19,7 +19,7 @@ import { emailShaped, graderKey, publicContact } from './check-cases.ts';
 import { gradeRun, readGraders, type GraderDef } from './grade.ts';
 import { errorMessage } from './guards.ts';
 import { isMain } from './is-main.ts';
-import { fold } from './shipped-text.ts';
+import { findSection, fold } from './shipped-text.ts';
 import { skillFoldersIn, skillListFindings, stepSkillExemptions } from './step-skills.ts';
 
 export interface SkillReport {
@@ -94,19 +94,12 @@ function sectionStarts(lines: readonly string[], heading: string): number[] {
   return lines.flatMap((line, index) => (line.trimEnd() === heading ? [index] : []));
 }
 
-// The lines of the first section under the heading, up to the next `## ` heading, or null.
+// The lines of the first section under the heading, without the heading line or the line break before the next `## `
+// heading, or null.
 function sectionLines(text: string, heading: string): string[] | null {
-  const lines = textLines(text);
-  const [start] = sectionStarts(lines, heading);
+  const found = findSection(text.replaceAll('\r\n', '\n'), heading);
 
-  if (start === undefined) {
-    return null;
-  }
-
-  const rest = lines.slice(start + 1);
-  const end = rest.findIndex((line) => line.startsWith('## '));
-
-  return end === -1 ? rest : rest.slice(0, end);
+  return found === undefined ? null : textLines(found.replace(/\n$/, '')).slice(1);
 }
 
 // The body of the single `## Doing the step` section, up to the next `## ` heading, or null.

@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { muirTestEach } from '@muirjs/madrox-node-test';
 
 import { readGraders, gradeRun } from './grade.ts';
-import { countMatches, pluginRoot, skillText } from './shipped-text.ts';
+import { countMatches, fold, pluginRoot, skillText, steps } from './shipped-text.ts';
 
 const root = new URL('../../', import.meta.url);
 
@@ -140,7 +140,7 @@ const strategySentences: ReadonlyArray<[string, RegExp]> = [
   ['tddux-green', /A\s+candidate\s+that\s+matches\s+neither\s+a\s+transformation\s+nor\s+a\s+row\s+is\s+dropped/g],
   ['tddux-green', /naming\s+the\s+change\s+and\s+saying\s+that\s+neither\s+the\s+list\s+nor\s+the\s+index\s+has\s+a\s+move\s+for\s+it/g],
   ['tddux-green', /When\s+step\s+4\s+takes\s+a\s+change\s+kind,\s+skip\s+steps\s+5\s+to\s+7:\s+make\s+the\s+green\s+as\s+its\s+leaf\s+says,\s+then\s+go\s+to\s+step\s+8/g],
-  // The list in parentheses is pinned against kinds.md in shipped-contract.test.ts.
+  // The list in parentheses is pinned against kinds.md in green-kinds.test.ts.
   ['tddux-green', /This\s+rule\s+holds\s+for\s+the\s+change\s+kinds\s+there\s+\([^)]*\);\s+the\s+index's\s+other\s+rows\s+are\s+situations/g],
   ['tddux-green', /An\s+outside\s+ruling\s+limits\s+which\s+candidates\s+steps\s+3\s+to\s+7\s+list\s+and\s+rank/g],
   ['tddux-green', /It\s+skips\s+no\s+step;\s+write\s+the\s+sentence\s+its\s+leaf\s+gives\s+before\s+the\s+GREEN\s+line,\s+and\s+the\s+deviation\s+clause\s+follows\s+steps\s+6\s+and\s+7\(b\)\s+as\s+usual/g],
@@ -191,7 +191,7 @@ test('tddux-green leaves the fix-in-place procedure to its leaf', () => {
 });
 
 test('tddux-green fixes one wrong detail before the next-candidate try, and exempts a whole first green at the end of step 7', () => {
-  const text = skillText('tddux-green').replace(/\s+/g, ' ');
+  const text = fold(skillText('tddux-green'));
   const orders = [
     ['fix that detail in place once', 'try the next candidate from step 3 once', 'One case is the exception to trying the next candidate'],
     ['Word Wrap is the classic illustration', 'A whole first green, the kind', '8. Apply the change'],
@@ -251,8 +251,7 @@ test('tddux-green lists the no-move stop among the stops of "Doing the step"', (
 });
 
 test('tddux-green chooses the strategy at the head of step 3, in confidence order, before it enumerates candidates', () => {
-  const procedure = skillText('tddux-green').split(/^(?=## )/m).find((part) => part.startsWith('## Decision procedure')) ?? '';
-  const step3 = (/^3\. [\s\S]*?(?=^4\. )/m.exec(procedure)?.[0] ?? '').replace(/\s+/g, ' ');
+  const step3 = fold(steps(skillText('tddux-green')).get('3') ?? assert.fail('no step 3'));
   const anchors = ['Obvious Implementation', 'Fake It', 'Triangulate', 'Then enumerate the candidate minimal changes'];
   const positions = anchors.map((anchor) => step3.indexOf(anchor));
 
@@ -262,8 +261,7 @@ test('tddux-green chooses the strategy at the head of step 3, in confidence orde
 
 test('tddux-red tells the reply to quote a request sentence in step 5 only', () => {
   const text = skillText('tddux-red');
-  const procedure = text.split(/^(?=## )/m).find((part) => part.startsWith('## Decision procedure')) ?? '';
-  const step5 = /^5\. [\s\S]*?(?=^6\. )/m.exec(procedure)?.[0] ?? '';
+  const step5 = steps(text).get('5') ?? assert.fail('no step 5');
 
   assert.deepEqual([countMatches(step5, /\bquote\b/gi), countMatches(text, /\bquote\b/gi)], [1, 1]);
 });
@@ -285,7 +283,7 @@ test('the once-only expectation rule lives in tddux-green, and tddux-red only pa
 });
 
 test('tddux-green states the contradiction exception after the two-candidate rule and before the git and install bans', () => {
-  const text = skillText('tddux-green').replace(/\s+/g, ' ');
+  const text = fold(skillText('tddux-green'));
   const anchors = ['try the next candidate from step 3 once', 'One case is the exception to trying the next candidate', 'Never undo through git', 'Never install a dependency'];
   const positions = anchors.map((anchor) => text.indexOf(anchor));
 
@@ -294,7 +292,7 @@ test('tddux-green states the contradiction exception after the two-candidate rul
 });
 
 test('tddux-green runs the open check in step 4, after the pre-change runs and before ranking, and states the not-open paragraph between the contradiction exception and the git ban', () => {
-  const text = skillText('tddux-green').replace(/\s+/g, ' ');
+  const text = fold(skillText('tddux-green'));
   const orders = [
     ['Still make the pre-change runs', 'dropped by done check 5 alone', '5. Pick the highest-priority'],
     ['One case is the exception to trying the next candidate', 'When step 4 finds the code not open to the change', 'Never undo through git'],
@@ -476,7 +474,7 @@ muirTestEach(preparatoryEntrySentences)('%s keeps the preparatory-entry sentence
 });
 
 test('tddux-refactor states the preparatory entry before the after-GREEN check and step 1 makes it branch (d)', () => {
-  const text = skillText('tddux-refactor').replace(/\s+/g, ' ');
+  const text = fold(skillText('tddux-refactor'));
   const anchors = ['That is the preparatory entry', "Inside tddux-red's loop, check one case before any stop", 'A preparatory refactoring that tddux-red names inside its loop'];
   const positions = anchors.map((anchor) => text.indexOf(anchor));
 

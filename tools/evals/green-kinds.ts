@@ -3,10 +3,9 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { evalRepo } from './cases.ts';
-import { fold, section } from './shipped-text.ts';
+import { fold, pluginRoot, repoRoot, section, steps } from './shipped-text.ts';
 
-export const greenReferences = join(evalRepo(process.env), 'plugins', 'tddux', 'skills', 'tddux-green', 'references');
+export const greenReferences = join(repoRoot, pluginRoot, 'skills', 'tddux-green', 'references');
 
 // What a kind's GREEN line names: its own move name, two moves joined by " + ", the move the step took, or no line.
 export type KindMove =
@@ -92,18 +91,7 @@ const doingParagraphs: ReadonlyMap<string, string> = new Map([
 // Each step, step part such as 7(a), and "Doing the step" paragraph the leaf names that the skill text does not have.
 export function stepReferenceProblems(leaf: string, skill: string): string[] {
   const text = fold(leaf);
-  const steps = new Map<string, string>();
-
-  section(skill, '## Decision procedure')
-    .split(/^(?=\d+\. )/m)
-    .forEach((part) => {
-      const number = /^(\d+)\. /.exec(part)?.[1];
-
-      if (number !== undefined) {
-        steps.set(number, part);
-      }
-    });
-
+  const skillSteps = steps(skill);
   const stepProblems = [...text.matchAll(/\bsteps?\s+(\d+)(\([a-z]\))?(?:\s+(?:to|or|and)\s+(\d+)(\([a-z]\))?)?/gi)].flatMap((match) =>
     [
       [match[1], match[2]],
@@ -113,7 +101,7 @@ export function stepReferenceProblems(leaf: string, skill: string): string[] {
         return [];
       }
 
-      const step = steps.get(number);
+      const step = skillSteps.get(number);
 
       if (step === undefined) {
         return [`no step ${number}`];
@@ -131,9 +119,4 @@ export function stepReferenceProblems(leaf: string, skill: string): string[] {
   });
 
   return [...stepProblems, ...paragraphProblems];
-}
-
-// The transformation names as transformations.md lists them, without number and parentheses.
-export function transformationNames(): string[] {
-  return [...readFileSync(join(greenReferences, 'transformations.md'), 'utf8').matchAll(/^\d+\. `\((.+?)\)`/gm)].map(([, name]) => String(name));
 }

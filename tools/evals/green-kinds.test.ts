@@ -5,13 +5,12 @@ import { test } from 'node:test';
 
 import { muirTestEach } from '@muirjs/madrox-node-test';
 
-import { evalRepo } from './cases.ts';
 import { exampleLines } from './check-skills.ts';
 import { gradeRun, readGraders } from './grade.ts';
-import { greenReferences, kindRows, kindsIndex, leafText, namedMoves, parseKindRows, stepReferenceProblems, transformationNames } from './green-kinds.ts';
-import { countMatches, fold, scannedFiles, section, skillText } from './shipped-text.ts';
+import { greenReferences, kindRows, kindsIndex, leafText, namedMoves, parseKindRows, stepReferenceProblems } from './green-kinds.ts';
+import { countMatches, fold, repoRoot, scannedFiles, section, skillText, transformationNames } from './shipped-text.ts';
 
-const repo = evalRepo(process.env);
+const repo = repoRoot;
 const shippedMarkdown = scannedFiles(repo, ['plugins/tddux']).files.filter((file) => file.endsWith('.md'));
 
 const indexHead = '| Kind | Recognize by | Move name | Leaf |\n| --- | --- | --- | --- |\n';
