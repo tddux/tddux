@@ -1,0 +1,49 @@
+---
+status: triaged
+plan: 34-04
+scope: 69851bed..032c037f (merge of 34-04), excluding .planning/**
+---
+
+# 34-04 instruction and code review
+
+2026-12-15. Five reviewers, opus at medium effort, two at a time: lars-agent-instructions behavior-reviewer (3 major,
+3 minor) and writing-reviewer (2 major, 3 minor); thermos-experimental claude-thermo-nuclear-reviewer (1 high, 3 low)
+and claude-thermo-nuclear-code-quality-reviewer (3 medium, 4 low); plugin-dev:skill-reviewer (3 major, 4 minor).
+The oracle non-contradiction rows for the three new leaves are in 34-ORACLE-REVIEW.md. Claude checked each finding
+against tddux-green SKILL.md, green-done.md checks 4 and 5, seam-order.md and the named code before ruling.
+
+Already fixed by Claude: H1, the thermos deep reviewer's high finding (mutation row i's `seen` list lacked
+tools/evals/green-kinds.ts, so mutation-rows.test.ts failed: "row i: seen lacks green-kinds.ts"); 18c66c28, test
+red then green (pass 24 fail 1, then pass 25 fail 0).
+
+All rulings below are Claude's (2026-12-15). Every finding is marked Fix unless it says otherwise.
+
+## Shipped text
+
+| Id | Sources | Finding | Ruling and edit |
+| --- | --- | --- | --- |
+| K1 | behavior F1 (security), writing W1 | kind-data.md: "let each run's failure output name the next edit" is an edit loop outside the undo paragraph, steered by run output, which can carry text from data files others wrote. | Fix. Replace with: edit the data to the value the request gives, in the data file the test reads, and change no logic; a run that stays red follows the undo paragraph of "Doing the step" as any change does; the failure output only shows which entry differs, and the request, never the output, gives the value. Pin the new rule; leafAbsent the old clause. |
+| K2 | writing W2; oracle (data row) | "the spec gives the value in full" reads as the failing test, which SKILL.md calls the specification, so a Fake It constant could be named `data`; and the spec value that also appears in the test looks like duplication to refactor away. | Fix. Use "the request, or a document it names, gives the value in full" in the kinds.md cue and the leaf's Recognize by line (they must stay equal) and "the request" elsewhere in kind-data.md. Add one sentence: the value appearing in both the data and the test's expected value is intended, since the request owns it, and the refactor step does not remove it. Replace the pin on "the spec gives the value in full". |
+| K3 | behavior F3, writing W3 | SKILL.md step 4's tie rule between a passing transformation and a passing kind covers only condition edit and error path; it picks against the data leaf's own example and says nothing for mechanism, bounded loop, or two kinds. | Fix in SKILL.md step 4, after "raises the error the test expects": a data, mechanism or bounded-loop candidate whose leaf confirms the match is taken over a transformation that passes, since its leaf names the form the test asks for; between two kinds, the one whose leaf's Nearest neighbor does not send the case to the other. Keep SKILL.md's line count within its existing guard. |
+| K4 | behavior F2 and F6, skill-reviewer major 3 | The Mechanism cue ("an order of calls", "a timing") takes ordinary `statement -> statements` interaction greens and waiting loops; a green that only calls a platform API can be classified as `reuse` (reuse comes first) and defeats the kind. | Fix. Mechanism cue (kinds.md and the leaf's Recognize by line, equal): the new test pins a timing, a scheduler, a thread or a platform hook the code does not use yet; a call added in order among existing calls is a transformation, and a loop that waits is a bounded loop. Nearest neighbor in kind-mechanism.md: an added call is `statement -> statements`; a waiting loop is a bounded loop; calling the platform API the test observes is this kind, not reuse, since the test pins the mechanism, not a result the API computes. Mirror the reuse line in kind-reuse.md's Nearest neighbor. Bounded loop's Nearest neighbor: a test that expects the error the loop raises at its bound is still this kind; a single call that fails is an error path. |
+| K5 | behavior F4 (confirmed against green-done.md check 5: a new parameter or collaborator is structure-only only when "the new test does not itself call or pass" it), skill-reviewer major 1 | kind-mechanism.md calls the code not open for any parameter or collaborator the code does not take yet, contradicting check 5 for one the test passes; kind-bounded-loop.md says nothing about an injected clock, delay or scheduler. | Fix. In both leaves: a clock, delay, scheduler or hook the new test passes or calls is part of this move; one the code needs but the test does not pass or call is a preparation, and the not-open paragraph of "Doing the step" applies. The writing reviewer's drop of this finding is overruled by check 5's wording. |
+| K6 | writing W5, behavior F4 (part) | "step 4's open check" is not a name SKILL.md uses (kind-condition-edit.md and kind-mechanism.md cite it). | Fix by naming it once in SKILL.md step 4: "(the open check)" after "the code is not open to the change". Leaf pins stay. |
+| K7 | oracle (bounded-loop row), behavior F5 | The leaf adds the bound and its at-bound outcome though no test reaches that outcome; green-done.md check 4 exempts only the bound. | Fix. green-done.md check 4: the exemption covers the bound and the outcome the code takes when the bound is reached. kind-bounded-loop.md: that outcome stays untested until a test of its own; name that test in a sentence before the GREEN line, so tddux-red can put it on the test list. |
+| K8 | skill-reviewer major 2 | kind-data.md does not say what happens when the code does not read the data source yet ("change no logic" then cannot pass). | Fix. One sentence: when the code does not read that source yet, data alone cannot pass; the read is a move of its own, so the data edit and the read make a two-moves green, or the not-open paragraph applies when the read needs a new collaborator the test does not pass. |
+| K9 | writing W4 | "try the simpler one first" has no test, and "otherwise take the other" skips the undo paragraph. | Fix. Try first the mechanism that needs fewer new calls; when it leaves a test red, the undo paragraph of "Doing the step" takes the other as its next candidate. |
+| K10 | skill-reviewer minor 1 | The field-use line ("This kind rests on field use ...") gives Claude nothing to act on. | No change: 34-04-PLAN.md requires it (D-19 route for kinds no book defines), and a pin holds it. |
+| K11 | skill-reviewer minor 2 | Only the Bounded loop cue carries an exclusion. | Superseded by K4, which gives the Mechanism cue its exclusions too; no separate change. |
+| K12 | skill-reviewer minor 3 | SKILL.md's list of change kinds duplicates kinds.md. | No change: green-kinds.test.ts pins the list against kinds.md, so the two cannot drift. |
+| K13 | skill-reviewer minor 4 | SKILL.md:260 is about 140 characters wide in a 110-column paragraph. | Fix: reflow the paragraph. |
+| K14 | thermos deep low 4, quality low 4 | README says the index lists "eleven such kinds" of green with no transformation, though four rows are situations; the count is unguarded. | Fix: "seven change kinds and four situations", and drop or pin the count against kindRows(). |
+
+## Test code
+
+| Id | Sources | Finding | Ruling and edit |
+| --- | --- | --- | --- |
+| C1 | quality Q1, Q7 | D5 half done: loop-text.test.ts and leaf-read-text.test.ts still cut "## Decision procedure" with split/find `?? ''` and fold inline; two step cutters; check-skills.ts keeps its own section functions (null instead of throw). An empty-string fallback lets an absence pin pass on nothing. | Fix. Add `steps(text)` (a step-number map, built once) to tools/evals/shipped-text.ts and use it in stepReferenceProblems, loop-text and leaf-read-text; use `fold` and `section` everywhere; give check-skills one `findSection` (returns undefined) in shipped-text with `section` as its throwing wrapper. Behaviour of every test unchanged; the full checks of each touched file pass. |
+| C2 | quality Q2 | loop-text.test.ts:143 comment names shipped-contract.test.ts; the pin is in green-kinds.test.ts. | Fix the file name. |
+| C3 | quality Q3 | green-kinds.ts roots on evalRepo(process.env); shipped-text.ts skillText roots on import.meta.url; one test mixes them. | Fix: one root, built in shipped-text from evalRepo(process.env); green-kinds builds its paths from it. |
+| C4 | quality Q5 | transformationNames() reads transformations.md but lives in green-kinds.ts. | Fix: move it to shipped-text.ts. |
+| C5 | quality Q6, thermos deep low 3 | `scopeFloor` is now asserted equal, so the name says floor and the test says exact; check-hygiene.ts:80-81 comment is stale for the test; untracked Markdown turns the test red locally. | Fix: rename to `scopeCounts`, keep the exact pin (D-12), and correct the comment to say the CLI checks a minimum while the test pins the exact count. |
+| C6 | thermos deep low 2 | stepReferenceProblems accepts a step part such as "(b)" anywhere in the step's text; "steps 5 to 7" checks only 5 and 7; a list checks only its first number. | Fix: check every step in a range and list; accept a part only as a sub-step marker (for example "(b)" followed by a space at a clause start), with a seeded wrong part that fails first. |
