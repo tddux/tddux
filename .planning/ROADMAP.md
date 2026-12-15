@@ -352,7 +352,7 @@ Plans:
 - [x] 34-03-PLAN.md -- Tracer: KIND-03's whole-first-green exemption and fix-in-place retry with their leaves, then condition edit, reuse, two moves, outside ruling and no green to choose, green-done.md's move-plus-move bullet, pins, hygiene floor (KIND-02, KIND-03); orchestrator's oracle reviews and instruction-file review
 
 **Wave 3** *(blocked on Wave 2 completion)*
-- [ ] 34-04-PLAN.md -- Tracer: the mechanism, data and bounded-loop leaves with their field-use lines (index complete at eleven kinds), README and CHANGELOG (KIND-01, KIND-02, KIND-03); orchestrator's non-contradiction checks and instruction-file review
+- [x] 34-04-PLAN.md -- Tracer: the mechanism, data and bounded-loop leaves with their field-use lines (index complete at eleven kinds), README and CHANGELOG (KIND-01, KIND-02, KIND-03); orchestrator's non-contradiction checks and instruction-file review
 
 **Notes**: Lars, 2026-12-14: "You should delegate heavy work to CI while keeping targeted runs local". Executors run only targeted checks; the whole-suite gate is CI's `Evals check` workflow on each pushed merge. Briefs come from `.planning/briefs/` (reviewed 2026-12-15).
 **Research flag**: needs deeper research during planning (SUMMARY Phase 5). GK-6 (mechanism or timing), GK-8 (data or config) and GK-10 (bounded I/O loop) have no oracle coverage, and *TDD by Example* does not cover config or data greens, editing an existing condition, tie-breaks, compile warnings or formatting. SUMMARY's other flag for this phase, that ST-1 cannot be checked against *TDD by Example*, is out of date: its addendum checked ST-1 against the book. The orchestrator runs the oracle review of each leaf (the executor cannot spawn agents).
