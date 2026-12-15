@@ -260,3 +260,20 @@ change, since the leaf states a rule, not a claim about a source.
 | F47 | leafRules: two-moves The move, "tddux-red may instead back up and choose a different order of tests" once | (same run) | one clause after the set-aside test returns | (same run) |
 
 Verify: loop-text 171, leaf-read-text 29, hygiene GREEN, RGR-ROUTING GREEN, provenance and citations OK (207), ASCII clean.
+
+## Round-2 instruction review
+
+Findings and rulings: 34-03-INSTRUCTION-REVIEW.md, "Round 2". One red run for the whole batch, then the leaf edits.
+
+| Pin | Test | Red run | Change | Green run |
+| --- | --- | --- | --- | --- |
+| F48 | leafRules condition-edit: "take it instead, name it by its transformation, and steps 5 to 7 apply to it" (replaces "step 4 classifies it ...") | shipped-contract: pass 132, fail 11 | That-branch sentence | pass 143, fail 0 |
+| F49 | leafRules condition-edit: "Code that step 4's open check finds closed to the change never reaches this leaf" (replaces F39) | (same run) | open-check sentence | (same run) |
+| F50 | leafRules two-moves When it applies: "... too big for one step and takes the too-big branch" (replaces F40) | (same run) | one word | (same run) |
+| F51 | leafRules two-moves: "Otherwise, and always for a test that needs three or more edits, the test is too big for one step" | (same run) | branch label | (same run) |
+| F52 | leafRules two-moves: "the hand-back names the failing part of the test" and "a smaller test that covers that part" (replace F41) | (same run) | hand-back sentence | (same run) |
+| F53 | leafRules two-moves: "Backing up ... is the other way out; it is a person's choice, not a route of the loop" (replaces F47) | (same run) | reorder sentence | (same run) |
+| F54 | leafRules two-moves: three-or-more stop "outside the loop or when the conditions of step 7(b) hold" (replaces F45) | (same run) | stop sentence | (same run) |
+| F55 | leafAbsent: condition-edit no "or prepare the code first" / "step 4 classifies it"; two-moves no "may instead back up" / "too big for one green"; kinds.md no "needs two separate edits to pass" | (same run) | cue in kinds.md and the leaf | (same run) |
+
+Verify: loop-text 171, leaf-read-text 29, check-skills 127, hygiene GREEN, RGR-ROUTING GREEN, LOOP-TABLE GREEN, provenance OK, tsc 0, ASCII clean.

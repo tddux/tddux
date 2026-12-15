@@ -148,3 +148,24 @@ new per-leaf tests (D2).
 - O4: fixed; "a new dependency changes the project beyond the green step, as "Doing the step" says of installs" (F35).
 - O5: fixed; "(steps 2 to 7; a kind is chosen at step 4)" (F33).
 - O6: fixed; "Fake It's constant, named from the list as step 4 would name it" (F32).
+
+## Round 2: the oracle-fix diff (9be6c078..9184973b)
+
+2026-12-15. The behavior and writing lenses (lars-agent-instructions, opus, medium) reviewed only the leaf edits made
+after the oracle reviews (kind-condition-edit.md, kind-reuse.md, kind-two-moves.md). Behavior: 2 major, 2 minor;
+writing: 2 major, 3 minor; five root causes after merging. kind-reuse.md had no finding from either lens. Claude
+checked each against tddux-green SKILL.md steps 4 and 7 and tddux-red SKILL.md "Setting a test aside"; all held.
+
+| Id | Lenses | Rating | Finding | Claude's ruling (2026-12-15) |
+| --- | --- | --- | --- | --- |
+| R2-1 | B1, M1 | major | Inside the loop with step 7(b)'s conditions met, a test needing three or more edits had no route (the stop named only "outside the loop"). | Fixed: no edit outside the loop or when step 7(b)'s conditions hold; stop naming the smaller test and why. |
+| R2-2 | M2 | major | The Two moves cue said "two separate edits", so a three-edit test matched no row and never reached the too-big branch. | Fixed in kinds.md and the leaf's Recognize by line together: "two or more separate edits ...; three or more take the leaf's too-big branch". |
+| R2-3 | B2, m1 | major | "Covers the failing part" and "back up and reorder" were written in tddux-green's leaf, which tddux-red never reads; tddux-red's Impasse route has neither. | Fixed in green's scope: the hand-back names the failing part, so tddux-red's simpler test covers it; reordering is named as a person's choice, not a loop route. Deferred: a back-up-and-reorder route in tddux-red's loop would change the loop contract (loop table, routing gate, red pins); price: a tddux-red edit, a loop-table state, pins. Owed to Lars as a candidate, not added. |
+| R2-4 | B3 | minor | The separate-branch choice sent the branch "back to step 4", whose tie rule takes the kind again. | Fixed: the leaf takes the branch itself, names it by its transformation, and steps 5 to 7 apply to it. |
+| R2-5 | B4, m3 | minor | "Or prepare the code first" sat in a judgment list though step 4 had already found the code open. | Fixed: dropped from the list; closed code never reaches this leaf (the not-open paragraph applies). |
+| R2-6 | m2 | minor | The too-big branch was unlabelled where it starts and had two names. | Fixed: "Otherwise, and always for a test that needs three or more edits, the test is too big for one step"; "too big for one green" removed. |
+
+Pins (test-first, 34-03-CYCLE-LOG.md "Round-2 instruction review"): 8 leafRules rows changed or added and 3
+leafAbsent patterns; red run pass 132, fail 11; green run pass 143, fail 0. Verify: loop-text 171, leaf-read-text
+29, check-skills 127, hygiene GREEN, RGR-ROUTING GREEN, LOOP-TABLE GREEN, provenance OK, tsc 0, ASCII clean.
+Reviewer reports: Claude's scratchpad (34-03-oraclefix-behavior-review.md and the two agent replies).
