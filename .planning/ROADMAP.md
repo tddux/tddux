@@ -384,6 +384,9 @@ Plans:
   4. Each metered run starts only after Lars's yes on its exact run count and cost.
   5. New `-v3` apply suites for the green step read the new GREEN line form and reject the numbered one, beside the SHA-pinned `-v2` records (deferred from Phase 31.1, D-19).
 
+**Gate before this phase**: Lars, 2026-12-15: "Use /gsd-pause-work right before Phase 36 then block on me". When
+Phase 35 is complete, run `/gsd-pause-work`, then stop and wait for Lars before any Phase 36 step (discuss included).
+
 **Notes**: Carried from Phase 33 (33-VERIFICATION, 33-VALIDATION): the apply suites also cover the preparation route
 and the skip budget -- a seam-needed case inside and outside the loop, an impasse with the hard test set aside through
 the simpler test's refactor step, a pass right after a preparation, a spent budget, and whether a model reaches for a
