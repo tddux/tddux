@@ -1,5 +1,5 @@
 ---
-status: triaged
+status: fixed
 plan: 34-04
 scope: 69851bed..032c037f (merge of 34-04), excluding .planning/**
 ---
@@ -47,3 +47,29 @@ All rulings below are Claude's (2026-12-15). Every finding is marked Fix unless 
 | C4 | quality Q5 | transformationNames() reads transformations.md but lives in green-kinds.ts. | Fix: move it to shipped-text.ts. |
 | C5 | quality Q6, thermos deep low 3 | `scopeFloor` is now asserted equal, so the name says floor and the test says exact; check-hygiene.ts:80-81 comment is stale for the test; untracked Markdown turns the test red locally. | Fix: rename to `scopeCounts`, keep the exact pin (D-12), and correct the comment to say the CLI checks a minimum while the test pins the exact count. |
 | C6 | thermos deep low 2 | stepReferenceProblems accepts a step part such as "(b)" anywhere in the step's text; "steps 5 to 7" checks only 5 and 7; a list checks only its first number. | Fix: check every step in a range and list; accept a part only as a sub-step marker (for example "(b)" followed by a space at a clause start), with a seeded wrong part that fails first. |
+
+## Results
+
+2026-12-15, the fix round. Each pin or rule test failed before its change and passed after it; the red and green runs
+are in 34-04-CYCLE-LOG.md under "Fix round".
+
+- K1: fixed in 351acdf5. The data move edits the data file the test reads to the value the request gives, and a red run follows the undo paragraph; the old clause is pinned absent.
+- K2: fixed in 351acdf5. The kinds.md cue and the Recognize by line say "the request, or a document it names, gives the value in full", the rest of the leaf says "the request", and the leaf states that a value in both the data and the test is intended; the old pin was replaced.
+- K3: fixed in 0173676b. Step 4 takes a data, mechanism or bounded-loop candidate whose leaf confirms the match over a passing transformation, and between two kinds the one whose Nearest neighbor does not send the case to the other (SKILL.md 335 lines, guard 500).
+- K4: fixed in 5bc6477b. New Mechanism cue (kinds.md and leaf equal), the mechanism and bounded-loop Nearest neighbor additions, and the mirrored reuse line; the leaf's "one call comes before another" was dropped from When it applies so it does not contradict the cue.
+- K5: fixed in 5bc6477b. Both leaves say a clock, delay, scheduler or hook the test passes or calls is part of the move, and one it does not is a preparation; the mechanism leaf keeps its pinned open-check sentence.
+- K6: fixed in 0173676b. Step 4 names "(the open check)"; the leaf pins stay.
+- K7: fixed in 0b23e4f3. green-done.md check 4 exempts the outcome at the bound too; the bounded-loop leaf names that outcome's test in a sentence before the GREEN line.
+- K8: fixed in 351acdf5. One paragraph: a source the code does not read yet makes a two-moves green, or the not-open paragraph applies.
+- K9: fixed in 5bc6477b. The mechanism with fewer new calls goes first, and the undo paragraph takes the other.
+- K10: no change, as ruled.
+- K11: superseded by K4, as ruled.
+- K12: no change, as ruled.
+- K13: fixed in 0173676b. Step 4 reflowed; no line of it is wider than 110 columns. No pin added.
+- K14: fixed in ec6ccac8. README says "seven change kinds and four situations", and a green-kinds test pins both counts against kindRows().
+- C1: fixed in 5453b6a0. shipped-text.ts has `findSection`, `section` as its throwing wrapper, and `steps`; loop-text, leaf-read-text and stepReferenceProblems use `steps` and `fold`, and check-skills reads its sections through `findSection`. One edge changed: a section that ends the text no longer keeps a trailing empty line in check-skills; no test or shipped file has one.
+- C2: fixed in 5453b6a0. The comment names green-kinds.test.ts.
+- C3: fixed in 5453b6a0. shipped-text exports `repoRoot` from `evalRepo(process.env)`; `skillText` and green-kinds' paths build from it.
+- C4: fixed in 5453b6a0. `transformationNames` lives in shipped-text.ts.
+- C5: fixed in 809981b7. Renamed `scopeCounts`, exact pin kept, and the comment says the CLI checks a minimum while the test pins the exact count.
+- C6: fixed in 30ceac35. Every step of a range and a list is checked, and a part counts only as a sub-step marker at a clause start; the seeded mid-clause "(b)" failed first.
