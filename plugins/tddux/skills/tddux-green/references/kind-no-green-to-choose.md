@@ -6,15 +6,17 @@ Recognize by: the new test passes before any change: a test written after the co
 
 The new test passes before any change: a test written after the code, a test that kills a mutant, or a guard a
 review finding asked for. Inside tddux-red's loop, tddux-red runs each test before handing it over and writes the
-PIN line itself, so this case reaches the green step only when that run did not happen.
+PIN line itself, so this case reaches the green step only when that run did not happen. The step meets it in the run
+before any change, as the stop list of "Doing the step" says.
 
 ## The move
 
-Make no production edit and write no GREEN line: this is the stop "Doing the step" gives for a new test that passes
-before any change. Say in the stop sentence that the test pins behavior the code already has and that its PIN line
-is the red step's to write. A test meant to drive new behavior that passes anyway is a false green: the stop
-sentence says so, and sharpening the test is the red step's work. Never change the code to make the test fail
-first.
+Leave no production edit behind and write no GREEN line: this is the stop "Doing the step" gives for a new test that passes
+before any change. First find out why the test passes. When the code already has the behavior the test checks, the
+test is a pin: the stop sentence says so, and its PIN line is the red step's to write. When the test does not check
+what it is meant to check, it is a false green: the stop sentence says so, and sharpening the test is the red step's
+work. To check that the test can fail, a defect put in for a moment, to see the test fail, and taken out before the
+stop is allowed.
 
 ## The GREEN line
 

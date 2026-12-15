@@ -1,6 +1,6 @@
 ---
 plan: 34-03
-status: triaged
+status: fixed
 reviewed_range: d9d194e3..f3a04b71
 reviewers: thermos-experimental claude-thermo-nuclear-reviewer (deep), claude-thermo-nuclear-code-quality-reviewer (quality), plugin-dev:skill-reviewer (skill), lars-review-agent-instructions behavior lens (behavior) and writing lens (writing); oracle-reviewer rounds in 34-ORACLE-REVIEW.md (oracle)
 mechanical: frontmatter unchanged since 34-01 (lint-frontmatter 0/0, plugin validate --strict passed); tests 244/244 (deep reviewer's run)
@@ -116,3 +116,35 @@ neither passes alone; edits inside one function are one change and name one tran
 | D3 | quality L1 | Leaves cite "step 7(a)", "the undo paragraph" with nothing checking them. | Add the step-reference resolver test with the module move. |
 | D4 | quality L2 | `scopeFloor` literal kept in two places. | 34-04 bumps it again; drop the `deepEqual` line then. |
 | D5 | quality L3, L4 | `fold` defined twice; the kinds contract split across two files. | Shared functions go to tools/evals/shipped-text.ts in the module move; the boundary is set there. |
+
+## Fix round result
+
+Commits 0884734e (S), 3569d1f1 (B), 2ccd6080 (T), a9eabeb9 (W), 83380a8e (F), df786aa2 (O), 043a7976 (rewrap);
+pins and reds in 34-03-CYCLE-LOG.md, "Fix round". New leaf pins sit in two tables (`leafRules`, `leafAbsent`), not in
+new per-leaf tests (D2).
+
+- S1: fixed; kinds.md names the four situations and their leaves say where the step meets them; step 4's cue rule and skip hold for the change kinds; the two inherited cells read "the move taken", outside ruling's with "(not classified at step 4)" (F1-F4, F8, F9).
+- S2: fixed; the undo paragraph keeps the trigger and points at kind-fix-in-place.md, the stop list names a pin or a false green and points at kind-no-green-to-choose.md; the leaf holds the one detail list and says "take the next candidate step 3 names" (F5-F7, F10).
+- S3: fixed; the outside-ruling leaf names the conflict for a person to settle, the ruling may come back as a new test, the clause follows steps 6 and 7(b), and the book claim is gone (F11).
+- B1: fixed; a new branch is the transformation that names it; only a restructure, dropped by check 5, takes the open check (F13, F15, F16).
+- B2: fixed; generalize when the case is one more instance of a clear rule, a condition growing one value per test is the sign, edit or generalize or prepare is a judgment, and "open" no longer names the in-place edit (F14, F16).
+- B3: fixed in the condition-edit leaf's Nearest neighbor: a branch ending in the expected error is an error path (F15).
+- B4: fixed; the tie rule weighs a result for a new class of input against routing to an existing result or the expected error (F12).
+- T1: fixed; the red after the first edit is expected, and an earlier test turning red undoes both edits (F19).
+- T2: fixed; two moves are edits in different functions or modules that do not pass alone; edits in one function are one change (F17).
+- T3: fixed; one at a time only when the compiler leads, the set-aside test comes back, a surprise red takes step 3's retry, runner-led stepping dropped (F18, F20).
+- T4: fixed; "takes the hand-back step 7(a) describes, as for an impasse" (F20).
+- T5: fixed; the green-done.md bullet holds the form only, ` + ` is stated once, and the count test is folded into the combined-change test (F21).
+- T6: fixed; `pairFits` accepts any two known names and still rejects an unknown one (F22).
+- W1: fixed per D-22; cue and move recast as Obvious Implementation on a first test, the no-constant and smaller-first-test gates, Fake-It-first and D-16's sentence dropped, shrink a first test only when too big to green quickly (F24, F25).
+- W2: fixed; done check 5 counts a module per layer as code the kind writes itself when nothing is injected, and the leaf says so in its own words (F26).
+- W3: fixed; step 7 keeps the exemption under Obvious Implementation with a pointer to the leaf, which owns the no-hand-back, no-clause consequence; the SKILL.md pin moved to the leaf (F23).
+- W4: fixed as "1 tests green", not "1 test green": the GREEN line form and the apply graders require `\d+ tests green` (F27).
+- F1: fixed; the one retry is a judgment call, feeling sure right after a miss is a warning sign, repeated surprise reds call for smaller steps from the start (F28).
+- F2: fixed; find out why the test passes, a pin versus a false green, a defect put in for a moment to see the test fail is allowed; the stop-list pointer is S2's (F29, F7).
+- O1: fixed; Obvious Implementation covers "the code this one test's case needs, not the whole algorithm", and step 4 lists the next strategy's candidates when checks 2 to 4 drop every listed one (F30, F31).
+- O2: fixed; the Fibonacci example's step 2 is `return n`, `of(2)` drives the split, later steps renumbered, and a test pins the list order (F36).
+- O3: fixed; a language operator is never reuse, a library call only when it owns the whole behavior (F34).
+- O4: fixed; "a new dependency changes the project beyond the green step, as "Doing the step" says of installs" (F35).
+- O5: fixed; "(steps 2 to 7; a kind is chosen at step 4)" (F33).
+- O6: fixed; "Fake It's constant, named from the list as step 4 would name it" (F32).

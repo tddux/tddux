@@ -115,7 +115,14 @@ muirTestEach(notOpenSentences)('%s keeps the not-open sentence %s exactly once',
 // The strategy by confidence that opens step 3 and the kind rule of step 4.
 const strategySentences: ReadonlyArray<[string, RegExp]> = [
   ['tddux-green', /Choose\s+the\s+strategy\s+by\s+your\s+confidence\s+first/g],
-  ['tddux-green', /Take\s+Obvious\s+Implementation\s+when\s+you\s+know\s+the\s+code\s+this\s+one\s+test\s+needs\s+and\s+it\s+is\s+quick\s+to\s+type/g],
+  [
+    'tddux-green',
+    /Take\s+Obvious\s+Implementation\s+when\s+you\s+know\s+the\s+code\s+this\s+one\s+test's\s+case\s+needs,\s+not\s+the\s+whole\s+algorithm,\s+and\s+it\s+is\s+quick\s+to\s+type/g,
+  ],
+  [
+    'tddux-green',
+    /When\s+done\s+checks\s+2\s+to\s+4\s+drop\s+every\s+listed\s+candidate,\s+list\s+the\s+candidates\s+of\s+step\s+3's\s+next\s+strategy,\s+Fake\s+It's\s+and\s+then\s+Triangulate's,\s+before\s+any\s+stop/g,
+  ],
   [
     'tddux-green',
     /Take\s+Fake\s+It\s+when\s+you\s+can\s+say\s+the\s+general\s+rule\s+and\s+the\s+result\s+this\s+test\s+expects\s+but\s+not\s+yet\s+the\s+code\s+that\s+computes\s+it/g,
@@ -125,18 +132,28 @@ const strategySentences: ReadonlyArray<[string, RegExp]> = [
   ['tddux-green', /under\s+Obvious\s+Implementation,\s+each\s+way\s+you\s+know\s+to\s+write\s+the\s+code\s+this\s+test\s+needs,\s+with\s+no\s+hard-coded\s+result/g],
   ['tddux-green', /Steps\s+4\s+to\s+7\s+rank\s+only\s+the\s+listed\s+candidates,\s+so\s+under\s+Obvious\s+Implementation\s+the\s+list\s+ranks\s+only\s+generalizations/g],
   ['tddux-green', /A\s+hard-coded\s+result\s+is\s+still\s+named\s+from\s+the\s+list/g],
-  ['tddux-green', /Fake\s+It's\s+constant\s+is\s+the\s+next\s+candidate\s+when\s+a\s+constant\s+passes\s+the\s+tests;\s+otherwise\s+the\s+next\s+candidate\s+in\s+rank/g],
+  [
+    'tddux-green',
+    /Fake\s+It's\s+constant,\s+named\s+from\s+the\s+list\s+as\s+step\s+4\s+would\s+name\s+it,\s+is\s+the\s+next\s+candidate\s+when\s+a\s+constant\s+passes\s+the\s+tests;\s+otherwise\s+the\s+next\s+candidate\s+in\s+rank/g,
+  ],
   ['tddux-green', /Before\s+classifying\s+a\s+candidate\s+as\s+a\s+kind,\s+open\s+its\s+leaf\s+with\s+the\s+Read\s+tool\s+to\s+confirm\s+the\s+match/g],
   ['tddux-green', /A\s+candidate\s+that\s+matches\s+neither\s+a\s+transformation\s+nor\s+a\s+row\s+is\s+dropped/g],
   ['tddux-green', /naming\s+the\s+change\s+and\s+saying\s+that\s+neither\s+the\s+list\s+nor\s+the\s+index\s+has\s+a\s+move\s+for\s+it/g],
-  ['tddux-green', /When\s+step\s+4\s+takes\s+a\s+kind,\s+skip\s+steps\s+5\s+to\s+7:\s+make\s+the\s+green\s+as\s+its\s+leaf\s+says,\s+then\s+go\s+to\s+step\s+8/g],
+  ['tddux-green', /When\s+step\s+4\s+takes\s+a\s+change\s+kind,\s+skip\s+steps\s+5\s+to\s+7:\s+make\s+the\s+green\s+as\s+its\s+leaf\s+says,\s+then\s+go\s+to\s+step\s+8/g],
+  [
+    'tddux-green',
+    /This\s+rule\s+holds\s+for\s+the\s+change\s+kinds\s+there\s+\(condition\s+edit,\s+error\s+path,\s+reuse\s+and\s+whole\s+first\s+green\);\s+the\s+index's\s+other\s+rows\s+are\s+situations/g,
+  ],
+  ['tddux-green', /An\s+outside\s+ruling\s+limits\s+which\s+candidates\s+steps\s+3\s+to\s+7\s+list\s+and\s+rank/g],
+  ['tddux-green', /It\s+skips\s+no\s+step;\s+write\s+the\s+sentence\s+its\s+leaf\s+gives\s+before\s+the\s+GREEN\s+line,\s+and\s+the\s+deviation\s+clause\s+follows\s+steps\s+6\s+and\s+7\(b\)\s+as\s+usual/g],
+  ['tddux-green', /A\s+change\s+kind\s+from\s+references[/]kinds\.md\s+is\s+a\s+behavior\s+change\s+the\s+list\s+has\s+no\s+transformation\s+for\s+as\s+a\s+whole;\s+the\s+index's\s+other\s+rows\s+are\s+situations/g],
   [
     'tddux-green',
     /When\s+code\s+that\s+already\s+owns\s+the\s+behavior\s+the\s+new\s+test\s+asks\s+for\s+exists,\s+calling\s+it,\s+the\s+reuse\s+kind,\s+comes\s+before\s+any\s+transformation\s+or\s+other\s+kind/g,
   ],
   [
     'tddux-green',
-    /take\s+the\s+transformation\s+when\s+an\s+input\s+no\s+earlier\s+test\s+covered\s+now\s+gets\s+a\s+computed\s+result,\s+and\s+the\s+kind\s+otherwise/g,
+    /take\s+the\s+transformation\s+when\s+the\s+change\s+makes\s+the\s+code\s+compute\s+a\s+result\s+for\s+a\s+class\s+of\s+input\s+it\s+computed\s+none\s+for\s+before,\s+and\s+take\s+the\s+kind\s+when\s+the\s+change\s+routes\s+the\s+new\s+input\s+to\s+a\s+result\s+the\s+code\s+already\s+computes\s+or\s+raises\s+the\s+error\s+the\s+test\s+expects/g,
   ],
 ];
 
@@ -148,15 +165,25 @@ muirTestEach(strategySentences)('%s keeps the strategy sentence %s exactly once'
 // in place as the retry of that change.
 const firstGreenAndFixSentences: ReadonlyArray<[string, RegExp]> = [
   ['tddux-green', /A\s+whole\s+first\s+green,\s+the\s+kind\s+references[/]kinds\.md\s+lists\s+for\s+the\s+first\s+test\s+of\s+a\s+new\s+unit,\s+is\s+exempt\s+from\s+this\s+check/g],
-  ['tddux-green', /with\s+no\s+hand-back\s+and\s+no\s+deviation\s+clause/g],
+  [
+    'tddux-green',
+    /is\s+exempt\s+from\s+this\s+check\s+when\s+taken\s+under\s+Obvious\s+Implementation:\s+open\s+references[/]kind-whole-first-green\.md\s+with\s+the\s+Read\s+tool/g,
+  ],
   ['tddux-green', /fix\s+that\s+detail\s+in\s+place\s+once/g],
-  ['tddux-green', /the\s+fix\s+is\s+the\s+retry\s+of\s+that\s+change,\s+not\s+a\s+new\s+candidate/g],
-  ['tddux-green', /the\s+next-candidate\s+try\s+below\s+is\s+still\s+unused/g],
-  ['tddux-green', /A\s+second\s+unexpected\s+red,\s+or\s+a\s+cause\s+that\s+is\s+not\s+plain,\s+undoes\s+the\s+change/g],
+  ['tddux-green', /red\s+for\s+one\s+plain\s+wrong\s+detail,\s+open\s+references[/]kind-fix-in-place\.md\s+with\s+the\s+Read\s+tool/g],
+  [
+    'tddux-green',
+    /a\s+pin\s+or\s+a\s+false\s+green,\s+which\s+the\s+tddux-red\s+skill\s+owns;\s+references[/]kind-no-green-to-choose\.md\s+says\s+what\s+the\s+stop\s+sentence\s+names/g,
+  ],
 ];
 
 muirTestEach(firstGreenAndFixSentences)('%s keeps the first-green and fix-in-place sentence %s exactly once', (name, pattern) => {
   assert.equal(countMatches(skillText(name), pattern), 1);
+});
+
+// The fix-in-place and no-green-to-choose leaves own their rules; tddux-green keeps only the trigger and the pointer.
+test('tddux-green leaves the fix-in-place procedure to its leaf', () => {
+  assert.equal(countMatches(skillText('tddux-green'), /retry\s+of\s+that\s+change|next-candidate\s+try\s+below|cause\s+that\s+is\s+not\s+plain/g), 0);
 });
 
 test('tddux-green fixes one wrong detail before the next-candidate try, and exempts a whole first green at the end of step 7', () => {
@@ -206,12 +233,11 @@ test('tddux-green and green-done.md treat a kind as a move of its own, and tddux
     [
       countMatches(skillText('tddux-green'), kindNoClause),
       countMatches(reference, kindNoClause),
-      countMatches(skillText('tddux-green'), /or\s+the\s+kind\s+from\s+references[/]kinds\.md\s+\(steps\s+2\s+to\s+7\)/g),
+      countMatches(skillText('tddux-green'), /or\s+the\s+kind\s+from\s+references[/]kinds\.md\s+\(steps\s+2\s+to\s+7;\s+a\s+kind\s+is\s+chosen\s+at\s+step\s+4\)/g),
       countMatches(reference, /No\s+single\s+kind's\s+own\s+move\s+name\s+holds/g),
-      countMatches(reference, /the\s+two-moves\s+form\s+joins\s+two\s+names\s+with\s+` \+ `/g),
       countMatches(skillText('tddux-refactor'), /naming\s+the\s+move\s+and\s+the\s+test\s+it\s+broke/g),
     ],
-    [1, 1, 1, 1, 1, 1],
+    [1, 1, 1, 1, 1],
   );
 });
 
@@ -285,28 +311,19 @@ test('tddux-green steps 6 and 7(b) each say they end the GREEN line with the dev
   assert.equal(countMatches(text, /take\s+the\s+low-priority\s+transformation\s+and\s+end\s+the\s+GREEN\s+line\s+with\s+the\s+deviation\s+clause/g), 1);
 });
 
-test('tddux-green and green-done.md each say a combined change names the lower-priority transformation', () => {
+// The two-moves bullet holds the form only, and green-done.md states ` + ` once.
+test('tddux-green and green-done.md each say a combined change names the lower-priority transformation, and green-done.md names a two-moves green once', () => {
   const reference = readFileSync(new URL(`${pluginRoot}/references/green-done.md`, root), 'utf8');
 
   assert.deepEqual(
     [
       countMatches(skillText('tddux-green'), /combines\s+two\s+transformations,\s+name\s+the\s+lower-priority\s+one/g),
       countMatches(reference, /one\s+change\s+applies\s+two\s+transformations[^.]*move\s+names\s+the\s+lower-priority\s+transformation/g),
-    ],
-    [1, 1],
-  );
-});
-
-test('green-done.md names a two-moves green with both moves and keeps the combined-change rule', () => {
-  const reference = readFileSync(new URL(`${pluginRoot}/references/green-done.md`, root), 'utf8');
-
-  assert.deepEqual(
-    [
       countMatches(reference, /names\s+both,\s+in\s+the\s+order\s+made,\s+as\s+`/g),
-      countMatches(skillText('tddux-green'), /combines\s+two\s+transformations,\s+name\s+the\s+lower-priority\s+one/g),
-      countMatches(reference, /one\s+change\s+applies\s+two\s+transformations[^.]*move\s+names\s+the\s+lower-priority\s+transformation/g),
+      countMatches(reference, / \+ /g),
+      countMatches(reference, /makes\s+two\s+edits\s+one\s+at\s+a\s+time|still\s+names\s+one,\s+as\s+the\s+bullet\s+above\s+says/g),
     ],
-    [1, 1, 1],
+    [1, 1, 1, 1, 0],
   );
 });
 

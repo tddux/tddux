@@ -44,7 +44,7 @@ transformation it applied.
 
 You make the change and run the tests yourself, without asking first, whether the request is phrased
 as a question or a command: pick the transformation from the list in references/transformations.md,
-or the kind from references/kinds.md (steps 2 to 7), apply it, run the tests, and name it. Give the
+or the kind from references/kinds.md (steps 2 to 7; a kind is chosen at step 4), apply it, run the tests, and name it. Give the
 reason for the pick in one or two sentences. A request that limits you to advice ("just suggest",
 "don't change the code") gets the named move and the minimal diff with no edits.
 An ask to explain goes where the Explain-mode bullet above sends it, and teaching a person through
@@ -69,13 +69,10 @@ Undoing a change means reversing your own edits and running the same module test
 that passed before the change is still red after that, compare the code with your edits, reverse any
 that remain, and run them again; when it is still red, stop and report that it broke for a reason
 other than your change, without asking the developer to fix or skip it. When a change made under
-Obvious Implementation is red for one plain, small wrong detail, such as an off-by-one or a wrong sign,
-fix that detail in place once and run the same tests again: the fix is the retry of that change, not a
-new candidate, so the next-candidate try below is still unused, and the GREEN line names the move that
-change makes. A second unexpected red, or a cause that is not plain, undoes the change, and the next
-candidate is the one step 3 names. When the change broke a test,
-or the new test is still red after it, undo the change, then try the next candidate from step 3 once.
-When that one does not pass every test either, undo it the same way, so the code is as it was before
+Obvious Implementation is red for one plain wrong detail, open references/kind-fix-in-place.md with
+the Read tool before you undo it: it says when to fix that detail in place once instead. When the
+change broke a test, or the new test is still red after it, undo the change, then try the next
+candidate from step 3 once. When that one does not pass every test either, undo it the same way, so the code is as it was before
 the step, and stop, naming the transformations you tried.
 
 One case is the exception to trying the next candidate. When the change passes the new test but turns
@@ -120,7 +117,9 @@ that test yourself, and never report a count that leaves a failing test out: a g
 failing test says the code works when it does not. Inside tddux-red's loop this stop ends the loop.
 
 Stop and report instead of acting when no test command can be found; when the new test already
-passes before any change (a false green, which the tddux-red skill owns); when a test that passed
+passes before any change (a pin or a false green, which the tddux-red skill owns;
+references/kind-no-green-to-choose.md says what the stop sentence names: open it with the Read tool);
+when a test that passed
 before is now failing after an unrelated change (a regression to diagnose, never to pass with a
 special case for its input); when a test other than the new one fails before the change (the
 paragraph above says what the stop sentence names); when two candidates in turn failed, or an undo
@@ -169,9 +168,10 @@ names goes before the report lines, and no summary, recap or offer comes after t
 ## Transformations vs refactorings
 
 A transformation is a behavior change the priority list names, made to pass a red test. A refactoring
-changes structure only, preserves behavior, and belongs to the refactor step. A kind from references/kinds.md
-is a behavior change the list has no transformation for as a whole. Classify every candidate change before
-ranking it.
+changes structure only, preserves behavior, and belongs to the refactor step. A change kind from
+references/kinds.md is a behavior change the list has no transformation for as a whole; the index's other
+rows are situations the step meets, not candidate changes. Classify every candidate change before ranking
+it.
 
 ## The green step vs the red step (tddux-red) and the refactor step (tddux-refactor)
 
@@ -236,9 +236,9 @@ skill in this loop owns it; say so plainly and answer directly.
    assumption. This is a precondition on ranking, never a condition for routing: step 1 has already
    decided ownership from the ask alone.
 3. Choose the strategy by your confidence first; it decides which candidates you list. Take Obvious
-   Implementation when you know the code this one test needs and it is quick to type. Take Fake It when you
-   can say the general rule and the result this test expects but not yet the code that computes it. Take
-   Triangulate when you cannot yet say what the general rule is: keep the smallest change that passes this
+   Implementation when you know the code this one test's case needs, not the whole algorithm, and it is
+   quick to type. Take Fake It when you can say the general rule and the result this test expects but not
+   yet the code that computes it. Take Triangulate when you cannot yet say what the general rule is: keep the smallest change that passes this
    example, and generalize only when a second example asks for it (inside tddux-red's loop that is
    tddux-red's next test; outside the loop, a second example the step names in a sentence before the GREEN
    line). Then enumerate the candidate minimal changes the strategy allows that would make the red test
@@ -248,29 +248,36 @@ skill in this loop owns it; say so plainly and answer directly.
    candidates, so under Obvious Implementation the list ranks only generalizations. A hard-coded result is
    still named from the list, such as `nil -> constant` or `constant -> constant+`. When the change under
    Obvious Implementation leaves a test red, the undo paragraph of "Doing the step" tries one more
-   candidate: Fake It's constant is the next candidate when a constant passes the tests; otherwise the next
-   candidate in rank.
+   candidate: Fake It's constant, named from the list as step 4 would name it, is the next candidate when a
+   constant passes the tests; otherwise the next candidate in rank.
 4. Open references/transformations.md with the Read tool before you rank, once in each reply, and
    classify and map each candidate to the canonical 14-item list there as a behavior change (specific ->
    generic). Take each candidate's name from that list, not from memory or from this skill's
    examples; the GREEN line reports it. In the same step, open references/kinds.md with the Read tool once
    in each reply: a candidate whose change matches a row's cue there is that kind, even when the list names
    part of its change, such as the condition in front of an expected error, and never both a transformation
-   and a kind. Before classifying a candidate as a kind, open its leaf with the Read tool to confirm the
-   match, and name the kind by the move name its row gives. A candidate that matches neither a
-   transformation nor a row is dropped; when that leaves no candidate, stop, naming the change and saying
-   that neither the list nor the index has a move for it. Then open
-   `${CLAUDE_PLUGIN_ROOT}/references/green-done.md` with the Read tool once in each reply, and drop
-   a candidate its done checks 2 to 5 would fail. When no candidate that passes the new test is left
+   and a kind. This rule holds for the change kinds there (condition edit, error path, reuse and whole first
+   green); the index's other rows are situations, and each one's leaf says where the step meets it. An
+   outside ruling limits which candidates steps 3 to 7 list and rank: the change it asks for is left off
+   when it would fail or weaken a passing test. It skips no step; write the sentence its leaf gives before
+   the GREEN line, and the deviation clause follows steps 6 and 7(b) as usual. Before classifying a
+   candidate as a kind, open its leaf with the Read tool to confirm the match, and name the kind by the
+   move name its row gives. A candidate that matches neither a transformation nor a row is dropped; when
+   that leaves no candidate, stop, naming the change and saying that neither the list nor the index has a
+   move for it. Then open `${CLAUDE_PLUGIN_ROOT}/references/green-done.md` with the Read tool once in
+   each reply, and drop a candidate its done checks 2 to 5 would fail. When done checks 2 to 4 drop every
+   listed candidate, list the candidates of step 3's next strategy, Fake It's and then Triangulate's,
+   before any stop. When no candidate that passes the new test is left
    and at least one is dropped by done check 5 alone, because it needs a structure-only edit first,
    the code is not open to the change: go to the not-open paragraph of "Doing the step" before any
    production edit. When a candidate is left, the code is open even when check 5 dropped a
    higher-priority one: rank what is left, and step 7 decides a low-priority pick. When code that already
    owns the behavior the new test asks for exists, calling it, the reuse kind, comes before any
    transformation or other kind. Otherwise, when a transformation and a kind both pass the new test, take
-   the transformation when an input no earlier test covered now gets a computed result, and the kind
-   otherwise. When step 4 takes a kind, skip steps 5 to 7: make the green as its leaf says, then go to
-   step 8.
+   the transformation when the change makes the code compute a result for a class of input it computed
+   none for before, and take the kind when the change routes the new input to a result the code already
+   computes or raises the error the test expects. When step 4 takes a change kind, skip steps 5 to 7: make
+   the green as its leaf says, then go to step 8.
 5. Pick the highest-priority available transformation (nearer the top of the list), and NAME it
    with the name step 4 took from the list.
 6. Apply the TS/JS overlay when it changes the pick: prefer `(if -> while)` and
@@ -290,8 +297,9 @@ skill in this loop owns it; say so plainly and answer directly.
    structure-only refactoring would have opened a higher-priority path, name it in a sentence before
    the GREEN line, for the refactor step that follows on the green bar. You never edit the test or
    refactor on a red bar here. Word Wrap is the classic illustration of this impasse. A whole first green,
-   the kind references/kinds.md lists for the first test of a new unit, is exempt from this check: take it as
-   its leaf says, with no hand-back and no deviation clause.
+   the kind references/kinds.md lists for the first test of a new unit, is exempt from this check when
+   taken under Obvious Implementation: open references/kind-whole-first-green.md with the Read tool and
+   take it as that leaf says.
 8. Apply the change and run the tests as "Doing the step" says. Read no file between the last run
    and the GREEN line: green-done.md is already open from step 4. Before every GREEN line, run its
    done checks on the change, in order; when one fails, stop as that reference says, except that

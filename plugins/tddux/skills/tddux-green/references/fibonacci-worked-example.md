@@ -4,10 +4,10 @@ This is a standard Transformation Priority Premise (TPP) worked example: a Fibon
 worked through the transformations, written in TypeScript. It walks the Fibonacci function one
 failing test at a time, and at
 each step it names the single transformation applied and that transformation's position on
-the canonical 14-item list. Through step 3 the walk is monotonic: each step takes the
+the canonical 14-item list. Through step 4 the walk is monotonic: each step takes the
 highest-priority (lowest-numbered) transformation that passes the then-current test, which
-is exactly the discipline the premise asks for. Steps 4 and 5 then show the ordering on code
-that already passes; the note before step 4 says how a live cycle treats them.
+is exactly the discipline the premise asks for. Steps 5 and 6 then show the ordering on code
+that already passes; the note before step 5 says how a live cycle treats them.
 
 Priority-number convention used throughout: a LOWER number means a HIGHER priority (a
 simpler, less risky change). "#9" means list position 9. This file is reached one level
@@ -21,10 +21,11 @@ live in the TypeScript/TCO reference.
 - [The test suite](#the-test-suite)
 - [How to read each step](#how-to-read-each-step)
 - [Step 1 -- from nothing to a constant](#step-1----from-nothing-to-a-constant)
-- [Step 2 -- split the base case](#step-2----split-the-base-case)
-- [Step 3 -- the tempting naive recursion](#step-3----the-tempting-naive-recursion)
-- [Step 4 -- prefer tail recursion](#step-4----prefer-tail-recursion)
-- [Step 5 -- unwind to a loop for stack safety](#step-5----unwind-to-a-loop-for-stack-safety)
+- [Step 2 -- return the argument](#step-2----return-the-argument)
+- [Step 3 -- split the base case](#step-3----split-the-base-case)
+- [Step 4 -- the tempting naive recursion](#step-4----the-tempting-naive-recursion)
+- [Step 5 -- prefer tail recursion](#step-5----prefer-tail-recursion)
+- [Step 6 -- unwind to a loop for stack safety](#step-6----unwind-to-a-loop-for-stack-safety)
 - [Why (case) sits at the bottom](#why-case-sits-at-the-bottom)
 - [Word Wrap -- the impasse illustration](#word-wrap----the-impasse-illustration)
 
@@ -74,14 +75,29 @@ export function of(n: number): number {
 Transformations applied: `({} -> nil)` #1, then `(nil -> constant)` #2. This is the
 simplest thing that passes the first test.
 
-## Step 2 -- split the base case
+## Step 2 -- return the argument
 
 Red test: `of(1)` should be `1`. The constant `0` returns `0` for every input, so this is
 red.
 
-The minimal move is to split the execution path with `(unconditional -> if)` #6, and in the
-base branch replace the constant with the argument via `(constant -> scalar)` #4 -- return
-`n` instead of a literal. The other branch keeps the constant `1`:
+The minimal move replaces the constant with the argument via `(constant -> scalar)` #4 --
+return `n` instead of a literal. It passes `of(0)` and `of(1)` alike, and it ranks above
+splitting the path with `(unconditional -> if)` #6, so no branch is needed yet:
+
+```ts
+export function of(n: number): number {
+  return n;
+}
+```
+
+Transformation applied: `(constant -> scalar)` #4.
+
+## Step 3 -- split the base case
+
+Red test: `of(2)` should be `1`. Returning `n` gives `2`, so this is red.
+
+The minimal move splits the execution path with `(unconditional -> if)` #6: the base branch
+keeps returning `n`, and the other branch returns the constant `1`:
 
 ```ts
 export function of(n: number): number {
@@ -93,11 +109,9 @@ export function of(n: number): number {
 }
 ```
 
-Transformations applied: `(unconditional -> if)` #6 plus `(constant -> scalar)` #4. This
-coincidentally makes the third test, `of(2)` should be `1`, pass as well -- the `n > 1`
-branch already returns `1`.
+Transformation applied: `(unconditional -> if)` #6.
 
-## Step 3 -- the tempting naive recursion
+## Step 4 -- the tempting naive recursion
 
 Red test: `of(3)` should be `2`. The current code returns `1` for every `n > 1`, so this is
 red.
@@ -123,11 +137,11 @@ tail-recursive, and JS/TS engines do not reliably optimize tail calls, so deep i
 overflow the stack. Preferring a higher-priority transformation here is what avoids that
 trap.
 
-Steps 4 and 5 show the ordering itself, not a live cycle. No new failing test drives them, so in a
+Steps 5 and 6 show the ordering itself, not a live cycle. No new failing test drives them, so in a
 real cycle they are refactorings for the refactor step, and an agent following the skill's TypeScript
 overlay (decision step 6) picks the loop form directly when the tests first ask for the general case.
 
-## Step 4 -- prefer tail recursion
+## Step 5 -- prefer tail recursion
 
 The revised 14-item list places `(statement -> tail-recursion)` #9 ABOVE `(if -> while)` #10
 precisely so that, when recursion is warranted, the tail-recursive form is preferred over
@@ -174,7 +188,7 @@ function ofAcc(a: number, b: number, n: number): number {
 }
 ```
 
-## Step 5 -- unwind to a loop for stack safety
+## Step 6 -- unwind to a loop for stack safety
 
 On the canonical list the walk could stop at tail recursion. But because JS/TS lacks
 reliable tail-call optimization, the tail-recursive function still grows the call stack and
