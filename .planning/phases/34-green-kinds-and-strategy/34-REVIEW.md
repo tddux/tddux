@@ -26,7 +26,7 @@ findings:
   info: 6
   total: 8
   necessity: 0
-status: triaged
+status: fixed
 ---
 
 # Phase 34: Code Review Report
@@ -184,3 +184,16 @@ is proved from the code (folded text has single spaces) and stands either way.
 | IN-04 | Fix | Check kinds.md's own step reference against the skill, as the leaves' references are checked. |
 | IN-05 | Fix | Replace the two assertions that cannot fail with ones that can (or drop them, saying why in the reply). |
 | IN-06 | Fix | Unexport `parseMove` if nothing outside its file needs it (check the test file); add the missing space in check-skills.test.ts:536. |
+
+## Fix results
+
+2026-12-15, Claude (fix agent). Red and green runs per finding: 34-04-CYCLE-LOG.md, "Fix round (code review)".
+
+- WR-01: fixed. Literal spaces in the three folded-text regexes; `steps 10 to 12`, two move-cell throws and a shipped-text `steps` case (steps 9 and 10, mid-line "2. " and "3. ") kill the `\d+` and anchor mutants, each shown red against a hand-made mutant; row i in CI settles the count.
+- WR-02: fixed. Every move form but `none` needs a GREEN example; a seeded pair, taken and not-classified test was red first.
+- IN-01: fixed. Marker regex is `[:;.]\s+\(x\)\s`, the comment names the number's full stop; behaviour unchanged.
+- IN-02: fixed. `namedSteps` matches with `i` and lower-cases the part letter; its test was red first.
+- IN-03: fixed. The check-4 test reads check 4's item only and sits after the `leafAbsent` rows; the Recognize by check reads `lines[2]`; both red on a seeded scratch tree where the old test stayed green.
+- IN-04: fixed. kinds.md's step reference is checked against the skill; red on a seeded scratch tree.
+- IN-05: fixed. The two assertions are replaced by `name: tddux-green` in `skillText('tddux-green')`; red on a tree with another SKILL.md, where the old test passed.
+- IN-06: fixed. `parseMove` is no longer exported (no other caller); the space is added.

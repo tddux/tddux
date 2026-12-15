@@ -140,3 +140,27 @@ clean, leaf-read-text 29, check-skills 127, RGR-ROUTING GREEN. Correction (verif
 re-run after the check-4 edit and failed 66/1 at f2e6d40b on its doneCheckPhrases entry "nor the outcome the code
 takes when that bound is reached"; that entry now reads "nor is the outcome ...", and shipped-contract passes 67/0.
 
+## Fix round (code review)
+
+Findings and triage: 34-REVIEW.md (all eight marked Fix). No shipped Markdown changed. One red run for the tests that
+a code change turns green (green-kinds pass 129, fail 2), then the code (green-kinds 131/0). A test that pins code
+already present has no code change to wait for, so its red is shown another way: against a hand-made mutant of the
+code (each put back with the Edit tool after its run), or against a scratch copy of the shipped tree with the breakage
+seeded, read through `_TDDUX_INTERNAL_EVAL_REPO`, where the test as it stood at 9b9b2d15 stays green.
+
+| Finding | Test | Red run | Change | Green run |
+| --- | --- | --- | --- | --- |
+| WR-02 | new 'a leaf whose row has a GREEN line but no named move still needs a GREEN example' (pair, taken and not-classified rows over a leaf with no example); the example check is now `exampleProblems(rows, read, graders)`, which the leaf test calls | green-kinds pass 129, fail 2 (this and IN-02) | `none` fires for every move form but `none` | green-kinds 131/0 |
+| IN-02 | new 'a step list reads "To" and a part letter in any case, as the list itself does' (`steps 2 To 5, step 3(A) and step 3(B)` gives no step 4, 5 and 3(b)) | (run above) | `namedSteps` matches with `i` and lower-cases the part letter | (run above) |
+| WR-01 | new 'a step number of two digits is read whole, in a range and at its end' (`steps 10 to 12`); two new throws in the move-cell test (text before and after a code span) | mutants, one run each: list regex first `\d+` to `\d`, its second `\d+` to `\d`, `namedSteps` `\d+` to `\d`: green-kinds 130/1 each; parseMove without `^`, without `$`: 130/1 each. A first try with `steps 9 to 11` let the first mutant live (131/0), so the case starts at 10 | regexes at the old lines 96, 111 and 126 write one literal space where they had `\s+`: the text is folded (the 11 equivalent mutants go) | green-kinds 131/0 |
+| WR-01 | new shipped-text 'steps reads a two-digit step whole and splits only at a step number that opens a line' (steps 9 and 10, a "2. " and a "3. " mid-line) | mutants in `steps()`: split `\d+` to `\d`, split without `^`, number `\d+` to `\d`, number without `^`: shipped-text 18/1 each | none (test only) | shipped-text 19/0 |
+| IN-03 | the check-4 test cuts green-done.md from `4. **No unasked behavior.**` to `5. **` and sits after the `leafAbsent` rows; the opening test reads Recognize by from `lines[2]` | scratch tree with the check-4 sentence moved into check 5 and kind-reuse.md's Recognize by line pushed down a paragraph: new file 128/3 (these two and IN-04), the 9b9b2d15 file 128/0 | none (test only) | green-kinds 131/0 on the checkout |
+| IN-04 | the step-reference test also runs `stepReferenceProblems(kindsIndex(), skill)` | same scratch tree, kinds.md naming "step 99": fails (run above); the 9b9b2d15 file passes | none (test only) | (run above) |
+| IN-05 | 'skillText and transformationNames read the checkout repoRoot names' asserts `name: tddux-green` in skillText instead of the two assertions that restate repoRoot | scratch tree whose tddux-green/SKILL.md is tddux-red's: new test 0/1, the 9b9b2d15 test 1/0 | none (test only) | shipped-text 19/0 |
+| IN-01 | none: the existing 'a step part counts only as a sub-step marker at a clause start' covers the number case | no red: behaviour unchanged | marker regex `[:;.]\s+\(x\)\s`; the comment names the full stop after the number as a full stop | green-kinds 131/0 |
+| IN-06 | none | no red: style and scope | `parseMove` no longer exported (only `parseKindRows` calls it); `const refusal = '...'` | check-skills 127/0; tsc 0 |
+
+Verify, one file per run: green-kinds 131/0, shipped-text 19/0, check-skills 127/0, loop-text 174/0, leaf-read-text
+29/0, shipped-contract 67/0, mutation-rows 25/0, identity 53/0; tsc 0. Stryker for green-kinds.ts and shipped-text.ts is
+row i in CI.
+
