@@ -95,6 +95,8 @@ Fix (B1-B7), in step 4 of tddux-green SKILL.md and kinds.md:
 | N4 | quality L5 | The leaf's Recognize-by line copies the cue. | Kept: a test guards the copy against drift (shipped-contract.test.ts:206-214), and the leaf must stand alone when opened. |
 | N5 | skill m8 | Body above plugin-dev's word guideline. | Kept: the project's limit is under 500 lines (D-11); SKILL.md is at 306. |
 | N6 | behavior, writing (dropped candidates) | D-05 asks for sources, the leaf has none. | Not a defect: research showed check-provenance and check-citations reject a sources section; the plan and CONTEXT amendment D-05a record it. |
+| N7 | fix round (walk) | The Fibonacci worked example's step 2 picks the split (#6) where the steps now rank `return n` (#4) higher; the base text listed both, so the gap predates 34-01. | Deferred to 34-03's orchestrator gate as a small example fix: the 34-03 instruction review is told to check the example's step 2 against steps 3 to 5. |
+| N8 | fix round (open item) | Until 34-03 lands the reuse row, a reuse candidate matches no kinds row and the no-match rule drops it. | Accepted: unreleased interim state; 34-03 is the next plan. |
 
 ## Fix round result
 
