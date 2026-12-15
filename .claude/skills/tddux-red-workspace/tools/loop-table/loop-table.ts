@@ -42,12 +42,16 @@ export const loopTable: LoopTable = {
     { from: 'red', to: 'done' },
     // The red step stops.
     { from: 'red', to: 'stopped' },
-    // The GREEN line, the low-priority take after an impasse included.
+    // The GREEN line, the low-priority take after an impasse included. A whole first green is exempt from the impasse
+    // hand-back and leaves here too, and so does a change whose one wrong detail was fixed in place: the fix is inside
+    // the green step, not a route.
     { from: 'green', to: 'refactor' },
-    // Two candidates failed, an earlier test was red, or an undo left a test red.
+    // Two candidates failed, an earlier test was red, or an undo left a test red. A fix in place is not a candidate:
+    // the try after it is the one next candidate.
     { from: 'green', to: 'stopped' },
     // Impasse: green hands back, and red skips the test and writes a simpler test first. With the budget spent green
-    // takes the low-priority transformation, the green -> refactor edge.
+    // takes the low-priority transformation, the green -> refactor edge. A test whose green needs two moves that
+    // cannot be taken in one green is set aside here the same way, for a smaller test.
     { from: 'green', to: 'impasse-set-aside', once: 'impasse', budget: 'free', setAside: 'take' },
     // An impasse hand-back with the budget spent anyway: red sets nothing aside and hands the test to green again,
     // saying the budget is spent. Once per test: green then takes the low-priority transformation.

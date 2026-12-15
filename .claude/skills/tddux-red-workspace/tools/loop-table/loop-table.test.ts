@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { childStart, findings, start, successors, type State } from './check-loop-table.ts';
+import { childStart, findings, start, starts, successors, type State } from './check-loop-table.ts';
 import { loopTable, routes, type Edge, type LoopTable, type Step } from './loop-table.ts';
 
 // The states a walk along the given steps passes through, from the given start of one test's red; it stops at the
@@ -139,6 +139,34 @@ test('from the start with another test set aside, the impasse edge never fires a
   }
 
   assert.deepEqual([reached.has('impasse-set-aside'), reached.has('preparation'), walk(path, childStart)], [false, false, ['red', ...path]]);
+});
+
+// Whether every state at green that either start reaches under the table has a successor at refactor.
+function everyGreenReachesRefactor(table: LoopTable): boolean {
+  const reached = new Map<string, State>();
+  const queue: State[] = [...starts];
+
+  for (const state of queue) {
+    if (!reached.has(JSON.stringify(state))) {
+      reached.set(JSON.stringify(state), state);
+      queue.push(...successors(table, state));
+    }
+  }
+
+  return [...reached.values()].filter((state) => state.step === 'green').every((state) => successors(table, state).some((next) => next.step === 'refactor'));
+}
+
+test('from every state either start reaches, a state at green has refactor among its successors, so a whole first green needs no route', () => {
+  const seeded: LoopTable = { edges: loopTable.edges.map((edge): Edge => (edge.from === 'green' && edge.to === 'refactor' ? { ...edge, once: 'impasse' } : edge)) };
+
+  assert.deepEqual([everyGreenReachesRefactor(loopTable), everyGreenReachesRefactor(seeded)], [true, false]);
+});
+
+test('the table has no green -> green edge: a fix in place stays inside the green step', () => {
+  const greenToGreen = (table: LoopTable) => table.edges.filter((edge) => edge.from === 'green' && edge.to === 'green');
+  const seeded: LoopTable = { edges: [...loopTable.edges, { from: 'green', to: 'green' }] };
+
+  assert.deepEqual([greenToGreen(loopTable), greenToGreen(seeded)], [[], [{ from: 'green', to: 'green' }]]);
 });
 
 test('no state reachable from either start has two set-asides in place or a test set aside twice', () => {
