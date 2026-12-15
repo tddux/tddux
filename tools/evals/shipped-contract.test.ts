@@ -181,7 +181,7 @@ function kindRows(): KindRow[] {
 test('kinds.md lists exactly these kinds, in alphabetical order', () => {
   const kinds = kindRows().map(({ kind }) => kind);
 
-  assert.deepEqual(kinds, ['Error path', 'Fix in place', 'Whole first green']);
+  assert.deepEqual(kinds, ['Condition edit', 'Error path', 'Fix in place', 'Reuse', 'Whole first green']);
   assert.deepEqual(kinds, [...kinds].sort((a, b) => a.localeCompare(b)));
 });
 
@@ -318,6 +318,18 @@ test('the error-path leaf raises unless failures are already values, translates 
     ].map((pattern) => countMatches(move, pattern)),
     [1, 1, 1],
   );
+});
+
+test('the reuse leaf puts calling the code that owns the behavior before any transformation', () => {
+  const move = fold(leafSection(readFileSync(join(greenReferences, 'kind-reuse.md'), 'utf8'), 'The move'));
+
+  assert.equal(count(move, 'before any transformation'), 1);
+});
+
+test('the condition-edit leaf sends a closed design through the open check', () => {
+  const move = fold(leafSection(readFileSync(join(greenReferences, 'kind-condition-edit.md'), 'utf8'), 'The move'));
+
+  assert.deepEqual([move.includes('open check'), move.includes('not-open paragraph')], [true, true]);
 });
 
 test('every level-two heading in a kind leaf has a blank line before it', () => {
