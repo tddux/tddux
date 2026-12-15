@@ -273,8 +273,9 @@ skill in this loop owns it; say so plainly and answer directly.
    higher-priority one: rank what is left, and step 7 decides a low-priority pick. When code that already
    owns the behavior the new test asks for exists, calling it, the reuse kind, comes before any
    transformation or other kind. Otherwise, when a transformation and a kind both pass the new test, take
-   the transformation when an input no earlier test covered now gets a computed result, and the kind
-   otherwise. When step 4 takes a change kind, skip steps 5 to 7: make the green as its leaf says, then go
+   the transformation when the change makes the code compute a result for a class of input it computed
+   none for before, and take the kind when the change routes the new input to a result the code already
+   computes or raises the error the test expects. When step 4 takes a change kind, skip steps 5 to 7: make the green as its leaf says, then go
    to step 8.
 5. Pick the highest-priority available transformation (nearer the top of the list), and NAME it
    with the name step 4 took from the list.

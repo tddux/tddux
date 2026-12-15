@@ -143,7 +143,7 @@ const strategySentences: ReadonlyArray<[string, RegExp]> = [
   ],
   [
     'tddux-green',
-    /take\s+the\s+transformation\s+when\s+an\s+input\s+no\s+earlier\s+test\s+covered\s+now\s+gets\s+a\s+computed\s+result,\s+and\s+the\s+kind\s+otherwise/g,
+    /take\s+the\s+transformation\s+when\s+the\s+change\s+makes\s+the\s+code\s+compute\s+a\s+result\s+for\s+a\s+class\s+of\s+input\s+it\s+computed\s+none\s+for\s+before,\s+and\s+take\s+the\s+kind\s+when\s+the\s+change\s+routes\s+the\s+new\s+input\s+to\s+a\s+result\s+the\s+code\s+already\s+computes\s+or\s+raises\s+the\s+error\s+the\s+test\s+expects/g,
   ],
 ];
 

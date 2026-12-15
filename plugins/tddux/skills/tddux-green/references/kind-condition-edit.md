@@ -10,11 +10,16 @@ that decides which branch runs changes.
 
 ## The move
 
-First ask whether the code is open to this change. When editing the condition in place keeps the code's shape, that
-edit is the move: change only the condition the new test reaches, and leave the other conditions as they are. When
-passing the test would need a new branch beside the existing ones, or a restructure of the conditional, the code is
-not open to the change: step 4's open check and the not-open paragraph of "Doing the step" take it from there. A
-clause that no test needs is held out by the No unasked behavior check in green-done.md.
+When the new case is one more instance of a rule that is already clear, generalize instead of adding a clause: that
+change is a transformation, not this kind. A condition that grows by one specific value per test is the sign.
+Otherwise let the condition accept the new case: change only the condition the new test reaches, and leave the other
+conditions as they are. Whether to edit the condition, generalize or prepare the code first is a judgment on how
+clear the code stays and how much evidence there is for the rule.
+
+A new branch beside the existing ones is not this kind: step 4 classifies it as the transformation that names it.
+Only a restructure of the conditional, which done check 5 drops as structure-only, goes to step 4's open check and
+the not-open paragraph of "Doing the step". A clause that no test needs is held out by the No unasked behavior check
+in green-done.md.
 
 ## The GREEN line
 
@@ -27,5 +32,6 @@ GREEN: condition edit -- gives members free shipping on any order passes; 7 test
 ## Nearest neighbor
 
 `unconditional -> if` adds a condition where there was none, and `if -> while` turns a condition into a loop: both
-are transformations. A new branch beside the existing ones is new behavior that needs its own test, and often a
-preparation first.
+are transformations. A new branch beside the existing ones is a transformation, such as `unconditional -> if` or
+`case`, and so is a generalization that replaces clauses added one value at a time. A condition whose branch ends in
+the error the test expects is an error path, even when it widens an existing guard.

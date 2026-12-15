@@ -378,6 +378,17 @@ const leafRules: ReadonlyArray<[string, string, RegExp]> = [
   ['kind-outside-ruling.md', 'When it applies', /The\s+step\s+meets\s+it\s+at\s+step\s+3,\s+when\s+it\s+lists\s+the\s+candidates/g],
   ['kind-outside-ruling.md', 'The GREEN line', /only\s+where\s+step\s+6\s+or\s+7\(b\)\s+adds\s+it/g],
   ['kind-two-moves.md', 'When it applies', /The\s+step\s+meets\s+it\s+at\s+step\s+3,\s+when\s+the\s+only\s+candidates\s+that\s+pass\s+need\s+both\s+edits/g],
+  ['kind-condition-edit.md', 'The move', /step\s+4\s+classifies\s+it\s+as\s+the\s+transformation\s+that\s+names\s+it/g],
+  [
+    'kind-condition-edit.md',
+    'The move',
+    /Only\s+a\s+restructure\s+of\s+the\s+conditional,\s+which\s+done\s+check\s+5\s+drops\s+as\s+structure-only,\s+goes\s+to\s+step\s+4's\s+open\s+check/g,
+  ],
+  ['kind-condition-edit.md', 'The move', /generalize\s+instead\s+of\s+adding\s+a\s+clause/g],
+  ['kind-condition-edit.md', 'The move', /grows\s+by\s+one\s+specific\s+value\s+per\s+test/g],
+  ['kind-condition-edit.md', 'The move', /a\s+judgment\s+on\s+how\s+clear\s+the\s+code\s+stays\s+and\s+how\s+much\s+evidence\s+there\s+is\s+for\s+the\s+rule/g],
+  ['kind-condition-edit.md', 'Nearest neighbor', /A\s+new\s+branch\s+beside\s+the\s+existing\s+ones\s+is\s+a\s+transformation,\s+such\s+as\s+`unconditional\s+->\s+if`\s+or\s+`case`/g],
+  ['kind-condition-edit.md', 'Nearest neighbor', /ends\s+in\s+the\s+error\s+the\s+test\s+expects\s+is\s+an\s+error\s+path,\s+even\s+when\s+it\s+widens\s+an\s+existing\s+guard/g],
 ];
 
 muirTestEach(leafRules)('%s states in its %s section the rule %s once', (leaf, heading, pattern) => {
@@ -388,6 +399,7 @@ muirTestEach(leafRules)('%s states in its %s section the rule %s once', (leaf, h
 const leafAbsent: ReadonlyArray<[string, RegExp]> = [
   ['kind-fix-in-place.md', /Fake\s+It's\s+constant/g],
   ['kind-outside-ruling.md', /tests\s+win|stronger\s+evidence/g],
+  ['kind-condition-edit.md', /(?<!not-)\bopen\b(?!\s+check)|needs\s+its\s+own\s+test/g],
 ];
 
 muirTestEach(leafAbsent)('%s carries no %s', (leaf, pattern) => {
