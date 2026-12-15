@@ -116,6 +116,13 @@ stays under 500 lines, held by a check. Text, repository checks and tests only; 
   the behaviour exists, calling it (the reuse kind) comes first, before any transformation. `shipped-contract.test.ts`'s Doing-section example rule stays; kind examples live in the leaves.
   The no-green-to-choose leaf keeps the existing stop, adding no green-to-red route.
 
+- **D-05a (amends D-05, Claude, 2026-12-15):** a kind leaf carries no sources section: check-provenance and
+  check-citations reject one (34-RESEARCH.md question 1), and the book credit stays in ATTRIBUTION.md.
+- **D-21 (refines D-01 and D-04, Claude, 2026-12-15, from the 34-01 instruction review):** the strategy decides which
+  candidates step 3 lists (under Obvious Implementation no hard-coded result); a candidate whose change matches a
+  kinds row's cue is that kind even when the list names part of its change; reuse comes before any transformation
+  or other kind; a kind skips steps 5 to 7. Detail: 34-01-INSTRUCTION-REVIEW.md, root causes A and B.
+
 ### UNRESOLVED for Lars's review gate (Claude's default applied)
 - **UNRESOLVED-1:** the move names in D-06 are public vocabulary (decide-from-evidence: Lars's whatever the evidence).
   Default applied: the names above.
