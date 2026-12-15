@@ -64,13 +64,14 @@ export const loopTable: LoopTable = {
     { from: 'green', to: 'preparation', once: 'preparation', budget: 'free', setAside: 'take' },
     // The preparation is done on a green bar; the skip is removed right after the REFACTOR line and the test runs alone.
     { from: 'preparation', to: 'prepared-red', setAside: 'restore' },
-    // The preparation turned a test red; the skip stays in place.
+    // The preparation turned a test red, or the preparation was declined (`REFACTOR: none`); the skip stays in place.
     { from: 'preparation', to: 'stopped' },
     // Preparation with the budget spent: red reverses its own writing of the test instead of skipping it.
     { from: 'green', to: 'unwritten-preparation', once: 'preparation', budget: 'spent' },
     // After the REFACTOR line red writes the test again and runs it as a new test.
     { from: 'unwritten-preparation', to: 'prepared-red' },
-    // The preparation turned a test red, or red's reversed edits are no longer in the conversation to write again.
+    // The preparation turned a test red, the preparation was declined (`REFACTOR: none`), or red's reversed edits are
+    // no longer in the conversation to write again.
     { from: 'unwritten-preparation', to: 'stopped' },
     // The returned test still fails: its RED line hands it forward.
     { from: 'prepared-red', to: 'green' },

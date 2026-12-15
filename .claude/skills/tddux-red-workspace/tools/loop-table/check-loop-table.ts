@@ -1,4 +1,4 @@
-// Exhaustive path check of the loop table: every state reachable from the start of one test's red, searched for a
+// Exhaustive path check of the loop table: every state reachable from each start of one test's red, searched for a
 // cycle, a dead end, a set-aside the budget forbids, a restore with nothing of the test set aside, a done reached with
 // the test still set aside, and a table edge that never fires. Repository-only; nothing here ships with the plugin.
 // Prints one row per finding and the SUMMARY line, and exits 1 on a finding.
