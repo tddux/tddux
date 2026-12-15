@@ -46,8 +46,8 @@ function stepsBeforeGreen(from: State): Set<Step> {
 test('a test that passes on its own run after a preparation stops: done is out of reach until the test goes through green', () => {
   const counters = { ...start.counters, preparation: 1 } as const;
   const reached = [
-    stepsBeforeGreen({ step: 'preparation', counters, skip: 1, aside: 1 }),
-    stepsBeforeGreen({ step: 'unwritten-preparation', counters, skip: 1, aside: 0 }),
+    stepsBeforeGreen({ step: 'preparation', counters, skip: 1, aside: 1, own: 1 }),
+    stepsBeforeGreen({ step: 'unwritten-preparation', counters, skip: 1, aside: 0, own: 0 }),
   ];
 
   assert.deepEqual(
@@ -60,7 +60,7 @@ test('a test that passes on its own run after a preparation stops: done is out o
 });
 
 test('a preparation with the budget spent can stop before the test is written again', () => {
-  const steps = successors(loopTable, { step: 'unwritten-preparation', counters: { ...start.counters, preparation: 1 }, skip: 1, aside: 0 }).map((state) => state.step);
+  const steps = successors(loopTable, { step: 'unwritten-preparation', counters: { ...start.counters, preparation: 1 }, skip: 1, aside: 0, own: 0 }).map((state) => state.step);
 
   assert.deepEqual(steps, ['prepared-red', 'stopped']);
 });

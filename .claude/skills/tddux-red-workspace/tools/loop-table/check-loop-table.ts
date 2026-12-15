@@ -1,6 +1,7 @@
 // Exhaustive path check of the loop table: every state reachable from the start of one test's red, searched for a
-// cycle, a dead end and a table edge that never fires. Repository-only; nothing here ships with the plugin. Prints one row per finding and the
-// SUMMARY line, and exits 1 on a finding.
+// cycle, a dead end, a set-aside the budget forbids, a restore with nothing of the test set aside, a done reached with
+// the test still set aside, and a table edge that never fires. Repository-only; nothing here ships with the plugin.
+// Prints one row per finding and the SUMMARY line, and exits 1 on a finding.
 //   node .claude/skills/tddux-red-workspace/tools/loop-table/check-loop-table.ts
 import { isMain } from '../../../../../tools/evals/is-main.ts';
 import { formatLine, row } from '../lib/report.ts';
@@ -13,14 +14,16 @@ export type Counters = Readonly<Record<Route, 0 | 1>>;
 export type SetAsideCount = 0 | 1 | 2;
 
 // `skip`: how often this test has been set aside. `aside`: how many set-asides are in place now, this test's included.
+// `own`: 1 while this test's own set-aside is in place.
 export interface State {
   readonly step: Step;
   readonly counters: Counters;
   readonly skip: SetAsideCount;
   readonly aside: SetAsideCount;
+  readonly own: 0 | 1;
 }
 
-export const start: State = { step: 'red', counters: { preparation: 0, expectation: 0, impasse: 0, 'refused-impasse': 0 }, skip: 0, aside: 0 };
+export const start: State = { step: 'red', counters: { preparation: 0, expectation: 0, impasse: 0, 'refused-impasse': 0 }, skip: 0, aside: 0, own: 0 };
 
 // The same red with one other test set aside: this test is a simpler test written while that one waits.
 export const childStart: State = { ...start, aside: 1 };
@@ -52,11 +55,11 @@ function follow(edge: Edge, state: State): State {
   const counters = edge.once === undefined ? state.counters : { ...state.counters, [edge.once]: 1 };
 
   if (edge.setAside === 'take') {
-    return { step: edge.to, counters, skip: up(state.skip), aside: up(state.aside) };
+    return { step: edge.to, counters, skip: up(state.skip), aside: up(state.aside), own: 1 };
   }
 
   if (edge.setAside === 'restore') {
-    return { step: edge.to, counters, skip: state.skip, aside: down(state.aside) };
+    return { step: edge.to, counters, skip: state.skip, aside: down(state.aside), own: 0 };
   }
 
   return { ...state, step: edge.to, counters };
@@ -78,10 +81,10 @@ function label(state: State): string {
   return taken.length === 0 ? state.step : `${state.step}[${taken.join(',')}]`;
 }
 
-// The label, followed by both counts: `impasse-set-aside[impasse]{skip 1, aside 2}`. Findings name a key only for a
-// state a take enters, where both counts are above 0.
+// The label, followed by the counts: `impasse-set-aside[impasse]{skip 1, aside 2, own 1}`. Findings name a key only
+// for a state a take or a restore enters, or a done reached with this test still set aside.
 function key(state: State): string {
-  return `${label(state)}{skip ${String(state.skip)}, aside ${String(state.aside)}}`;
+  return `${label(state)}{skip ${String(state.skip)}, aside ${String(state.aside)}, own ${String(state.own)}}`;
 }
 
 export interface Exploration {
@@ -92,6 +95,10 @@ export interface Exploration {
   readonly twoSetAsides: readonly string[];
   // The key of each state a set-aside enters on a test already set aside once.
   readonly setAsideTwice: readonly string[];
+  // The key of each state a restore enters while nothing of this test is set aside.
+  readonly restoreWithNothingAside: readonly string[];
+  // The key of each done reached while this test is still set aside.
+  readonly doneStillAside: readonly string[];
   readonly unusedEdges: readonly Edge[];
 }
 
@@ -103,6 +110,8 @@ export function explore(table: LoopTable): Exploration {
   const deadEnds = new Set<string>();
   const twoSetAsides = new Set<string>();
   const setAsideTwice = new Set<string>();
+  const restoreWithNothingAside = new Set<string>();
+  const doneStillAside = new Set<string>();
   const usedEdges = new Set<Edge>();
   const search = (from: State): void => {
     const colour = new Map<string, 'grey' | 'black'>();
@@ -124,11 +133,19 @@ export function explore(table: LoopTable): Exploration {
             setAsideTwice.add(entered);
           }
         }
+
+        if (edge.setAside === 'restore' && state.own === 0) {
+          restoreWithNothingAside.add(key(follow(edge, state)));
+        }
       });
       colour.set(key(state), 'grey');
       reachable.add(key(state));
       if (nextStates.length === 0 && !isTerminal(state.step)) {
         deadEnds.add(label(state));
+      }
+
+      if (state.step === 'done' && state.own === 1) {
+        doneStillAside.add(key(state));
       }
 
       for (const next of nextStates) {
@@ -155,18 +172,22 @@ export function explore(table: LoopTable): Exploration {
     deadEnds: [...deadEnds],
     twoSetAsides: [...twoSetAsides],
     setAsideTwice: [...setAsideTwice],
+    restoreWithNothingAside: [...restoreWithNothingAside],
+    doneStillAside: [...doneStillAside],
     unusedEdges: table.edges.filter((edge) => !usedEdges.has(edge)),
   };
 }
 
 export function findings(table: LoopTable): string[] {
-  const { cycles, deadEnds, twoSetAsides, setAsideTwice, unusedEdges } = explore(table);
+  const { cycles, deadEnds, twoSetAsides, setAsideTwice, restoreWithNothingAside, doneStillAside, unusedEdges } = explore(table);
 
   return [
     ...cycles.map((path) => `cycle: ${path}`),
     ...deadEnds.map((state) => `dead end: ${state} has no edge out`),
     ...twoSetAsides.map((state) => `two set-asides in place: ${state}`),
     ...setAsideTwice.map((state) => `a test set aside twice: ${state}`),
+    ...restoreWithNothingAside.map((state) => `restore with nothing of this test set aside: ${state}`),
+    ...doneStillAside.map((state) => `done with this test still set aside: ${state}`),
     ...unusedEdges.map((edge) => `unused edge: ${edge.from} -> ${edge.to}`),
   ];
 }

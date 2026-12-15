@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import { pathToFileURL } from 'node:url';
 
 import { findings, start, successors, summary } from './check-loop-table.ts';
-import { loopTable, routes, type LoopTable, type Route } from './loop-table.ts';
+import { loopTable, routes, type Edge, type LoopTable, type Route } from './loop-table.ts';
 
 const entry = path.join(import.meta.dirname, 'check-loop-table.ts');
 
@@ -43,12 +43,12 @@ test('an edge with a once flag fires only while its route counter is 0 and sets 
   const taken = { ...start.counters, impasse: 1 } as const;
 
   assert.deepEqual(
-    [successors(table, { step: 'green', counters: start.counters, skip: 0, aside: 0 }), successors(table, { step: 'green', counters: taken, skip: 0, aside: 0 })],
-    [[{ step: 'impasse-set-aside', counters: taken, skip: 0, aside: 0 }], []],
+    [successors(table, { step: 'green', counters: start.counters, skip: 0, aside: 0, own: 0 }), successors(table, { step: 'green', counters: taken, skip: 0, aside: 0, own: 0 })],
+    [[{ step: 'impasse-set-aside', counters: taken, skip: 0, aside: 0, own: 0 }], []],
   );
 });
 
-test('an edge that takes a set-aside fires only while the budget is free and raises the skip and aside counts', () => {
+test('an edge that takes a set-aside fires only while the budget is free, raises the skip and aside counts and marks this test set aside', () => {
   const table: LoopTable = { edges: [{ from: 'green', to: 'impasse-set-aside', once: 'impasse', budget: 'free', setAside: 'take' }] };
 
   assert.deepEqual(
@@ -57,14 +57,14 @@ test('an edge that takes a set-aside fires only while the budget is free and rai
       successors(table, { ...start, step: 'green', aside: 1 }),
       successors(table, { ...start, step: 'green', skip: 1 }),
     ],
-    [[{ step: 'impasse-set-aside', counters: { ...start.counters, impasse: 1 }, skip: 1, aside: 1 }], [], []],
+    [[{ step: 'impasse-set-aside', counters: { ...start.counters, impasse: 1 }, skip: 1, aside: 1, own: 1 }], [], []],
   );
 });
 
-test('a restore edge lowers the aside count and leaves the skip count', () => {
+test('a restore edge lowers the aside count, leaves the skip count and marks this test no longer set aside', () => {
   const table: LoopTable = { edges: [{ from: 'impasse-set-aside', to: 'red', setAside: 'restore' }] };
 
-  assert.deepEqual(successors(table, { ...start, step: 'impasse-set-aside', skip: 1, aside: 1 }), [{ ...start, skip: 1, aside: 0 }]);
+  assert.deepEqual(successors(table, { ...start, step: 'impasse-set-aside', skip: 1, aside: 1, own: 1 }), [{ ...start, skip: 1, aside: 0, own: 0 }]);
 });
 
 test('a take on two set-asides stays at two and a restore on none stays at none', () => {
@@ -72,14 +72,14 @@ test('a take on two set-asides stays at two and a restore on none stays at none'
 
   assert.deepEqual(
     [successors(table, { ...start, step: 'green', skip: 2, aside: 2 }), successors(table, { ...start, step: 'impasse-set-aside', skip: 1, aside: 0 })],
-    [[{ ...start, step: 'impasse-set-aside', skip: 2, aside: 2 }], [{ ...start, skip: 1, aside: 0 }]],
+    [[{ ...start, step: 'impasse-set-aside', skip: 2, aside: 2, own: 1 }], [{ ...start, skip: 1, aside: 0 }]],
   );
 });
 
 test('a restore on two set-asides leaves one in place', () => {
   const table: LoopTable = { edges: [{ from: 'impasse-set-aside', to: 'red', setAside: 'restore' }] };
 
-  assert.deepEqual(successors(table, { ...start, step: 'impasse-set-aside', skip: 2, aside: 2 }), [{ ...start, skip: 2, aside: 1 }]);
+  assert.deepEqual(successors(table, { ...start, step: 'impasse-set-aside', skip: 2, aside: 2, own: 1 }), [{ ...start, skip: 2, aside: 1 }]);
 });
 
 test('a spent edge fires only while the skip or aside count is above 0', () => {
@@ -117,7 +117,7 @@ test('a reachable state with two set-asides in place gives a finding that names 
     ],
   };
 
-  assert.deepEqual(findings(table), ['two set-asides in place: impasse-set-aside[impasse]{skip 1, aside 2}']);
+  assert.deepEqual(findings(table), ['two set-asides in place: impasse-set-aside[impasse]{skip 1, aside 2, own 1}']);
 });
 
 test('a take on a test already set aside once gives a set-aside-twice finding that names the state', () => {
@@ -135,8 +135,8 @@ test('a take on a test already set aside once gives a set-aside-twice finding th
   };
 
   assert.deepEqual(findings(table), [
-    'two set-asides in place: preparation[preparation]{skip 1, aside 2}',
-    'a test set aside twice: preparation[preparation,impasse]{skip 2, aside 1}',
+    'two set-asides in place: preparation[preparation]{skip 1, aside 2, own 1}',
+    'a test set aside twice: preparation[preparation,impasse]{skip 2, aside 1, own 1}',
   ]);
 });
 
@@ -198,7 +198,7 @@ test('a dead end reached with two routes taken names the state with the routes c
   assert.deepEqual(findings(table), ['dead end: green[preparation,impasse] has no edge out']);
 });
 
-test('the start with another test set aside holds exactly one set-aside: one restore frees the budget', () => {
+test('a restore while nothing of this test is set aside gives a finding that names the state it enters', () => {
   const table: LoopTable = {
     edges: [
       { from: 'red', to: 'green', setAside: 'restore' },
@@ -207,8 +207,39 @@ test('the start with another test set aside holds exactly one set-aside: one res
     ],
   };
 
-  assert.deepEqual(findings(table), ['unused edge: green -> stopped']);
+  assert.deepEqual(findings(table), ['restore with nothing of this test set aside: green{skip 0, aside 0, own 0}', 'unused edge: green -> stopped']);
 });
+
+test('the committed table with a restore added to red -> green gives a restore-with-nothing-set-aside finding', () => {
+  const seeded: LoopTable = { edges: loopTable.edges.map((edge): Edge => (edge.from === 'red' && edge.to === 'green' ? { ...edge, setAside: 'restore' } : edge)) };
+
+  assert.equal(findings(seeded).some((finding) => finding.startsWith('restore with nothing of this test set aside: ')), true);
+});
+
+test('a test that reaches done with its own set-aside still in place gives a finding that names the state', () => {
+  const table: LoopTable = {
+    edges: [
+      { from: 'red', to: 'green' },
+      { from: 'green', to: 'preparation', budget: 'free', setAside: 'take' },
+      { from: 'green', to: 'refactor', budget: 'spent' },
+      { from: 'preparation', to: 'green' },
+      { from: 'refactor', to: 'done' },
+    ],
+  };
+
+  assert.deepEqual(findings(table), ['done with this test still set aside: done{skip 1, aside 1, own 1}']);
+});
+
+// The committed table with the restore effect removed from each restore edge in turn.
+loopTable.edges
+  .filter((edge) => edge.setAside === 'restore')
+  .forEach((restore) => {
+    test(`the committed table with the restore removed from ${restore.from} -> ${restore.to} gives a done-with-this-test-still-set-aside finding`, () => {
+      const seeded: LoopTable = { edges: loopTable.edges.map((edge): Edge => (edge === restore ? { from: edge.from, to: edge.to } : edge)) };
+
+      assert.equal(findings(seeded).some((finding) => finding.startsWith('done with this test still set aside: ')), true);
+    });
+  });
 
 test('a state already searched is not searched again along a second path, so a cycle through it is reported once', () => {
   const table: LoopTable = {
