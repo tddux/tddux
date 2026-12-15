@@ -119,3 +119,18 @@ Fixed test-first: red green-kinds 120/7, loop-text 173/1; green 127/0 and 174/0.
 | R3-6 (W-m1) | minor | The too-big conditions were listed twice, differently. | Fixed: When it applies points to The move. |
 | R3-7 (W-m2) | minor | "once each is known" read two ways beside "make none". | Fixed: "when every edit is known, make them one at a time". |
 | R3-8 (W-m3) | minor | When it applies still said "two separate edits". | Fixed: "two or more". |
+
+## Round 4: the round-3 fix (a80c4685)
+
+2026-12-15, after the verifier's advisory that a80c4685 had no review of its own. lars-agent-instructions
+behavior-reviewer (opus, medium): 0 major, 2 minor; both held. Fixed test-first: red green-kinds 126/2, loop-text
+173/1; green 128/0 and 174/0 (one rewording on the way: "the next paragraph" read to the step-reference checker as a
+"Doing the step" pointer, so the leaf says "the paragraph below").
+
+| Id | Rating | Finding | Claude's ruling (2026-12-15) and result |
+| --- | --- | --- | --- |
+| R4-1 | minor | A non-compile failure of an earlier test between edits matched both the undo-and-retry route and the too-big route. | Fixed: "Before the last edit, such a run has also stopped naming the next edit, so the test is too big, as the paragraph below says." |
+| R4-2 | minor | "every move once" was ambiguous when two edits make the same move. | Fixed in the leaf and green-done.md: the move of each edit, in the order made, so a move two edits share is named for each. |
+
+These edits are routing and GREEN-line format (the leaf's GREEN line section is outside the oracle's scope); no
+oracle re-run.

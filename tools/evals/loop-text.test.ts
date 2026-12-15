@@ -322,7 +322,7 @@ test('tddux-green and green-done.md each say a combined change names the lower-p
     [
       countMatches(skillText('tddux-green'), /combines\s+two\s+transformations,\s+name\s+the\s+lower-priority\s+one/g),
       countMatches(reference, /one\s+change\s+applies\s+two\s+transformations[^.]*move\s+names\s+the\s+lower-priority\s+transformation/g),
-      countMatches(reference, /names\s+every\s+move\s+once,\s+in\s+the\s+order\s+made,\s+as\s+`/g),
+      countMatches(reference, /names\s+the\s+move\s+of\s+each\s+edit,\s+in\s+the\s+order\s+made,\s+as\s+`[^.]*so\s+a\s+move\s+two\s+edits\s+share\s+is\s+named\s+for\s+each/g),
       countMatches(reference, / \+ /g),
       countMatches(reference, /makes\s+two\s+edits\s+one\s+at\s+a\s+time|still\s+names\s+one,\s+as\s+the\s+bullet\s+above\s+says/g),
     ],

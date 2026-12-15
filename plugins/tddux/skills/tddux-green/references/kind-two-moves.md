@@ -15,7 +15,8 @@ edits does not decide it.
 When you know every edit and each is quick to type (Obvious Implementation), make them, then run the tests. When the
 edits are mechanical and the compiler leads, make them one at a time with a run between, however many there are, each
 run's failure naming the next edit. The red run after an edit is expected and is not the undo paragraph's red; when a
-run fails an earlier test for any reason other than the compile error that names the next edit, undo every edit. A
+run fails an earlier test for any reason other than the compile error that names the next edit, undo every edit. Before
+the last edit, such a run has also stopped naming the next edit, so the test is too big, as the paragraph below says. A
 test still red after the last edit takes step 3's retry, as any change does.
 
 Otherwise the test is too big for one step: an edit it needs is not known, a run stops naming the next edit, or the
@@ -35,8 +36,8 @@ split it and why it is too big.
 
 ## The GREEN line
 
-The line uses the move-plus-move form green-done.md defines, naming every move once, in the order made, each a
-transformation or a kind's move name:
+The line uses the move-plus-move form green-done.md defines, naming the move of each edit, in the order made, so a
+move two edits share is named for each, each a transformation or a kind's move name:
 
 ```text
 GREEN: condition edit + statement -> statements -- charges the late fee and records it in the ledger passes; 11 tests green
