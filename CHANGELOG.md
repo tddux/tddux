@@ -38,6 +38,21 @@ is kept.
   named refactoring, with no smell scan or loop audit, and returns to `tddux-red` for that test.
 - **Seam order**: the plugin's new shared `references/seam-order.md` gives the order of preference a preparatory
   refactoring follows when it makes a seam, from the real dependency first to a module mock last.
+- **Strategy by confidence**: `tddux-green` chooses the size of its step first: Obvious Implementation when it knows
+  the code and it is quick to type, Fake It when unsure, Triangulate when even the general form is unclear. The
+  transformation priority ranks only changes that make the code handle more cases.
+- **Green kinds**: a green the transformation list has no transformation for is one kind from `tddux-green`'s new
+  `references/kinds.md` index, each with its own reference: an error path, a condition edit, a call to code that
+  already does the job, a mechanism or timing, a data or config change, a whole first green, a loop that waits on I/O
+  or time, two moves at once, a fix in place of one wrong detail, an outside instruction that conflicts with passing
+  tests, and a test that already passes and leaves no green to choose. The GREEN line names the kind's move, such as
+  `error path`; two moves read `<move> + <move>`, and a test with no green to choose writes no GREEN line.
+- **Whole first green and fix in place**: the first test of a new unit takes a thin working path through every layer
+  in one green, without the impasse hand-back, when `tddux-green` is sure of that code and can make it pass quickly.
+  A confident change that is red for one plain wrong detail gets that detail fixed in place once, which does not use
+  up the next-candidate try.
+- **Bounded waits keep their bound**: the No unasked behavior done check allows the bound that a loop waiting on I/O
+  or time gets in the same green.
 
 ### Changed
 
