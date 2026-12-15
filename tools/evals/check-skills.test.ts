@@ -504,7 +504,36 @@ test('a description of exactly 1536 characters gives no problem', () => {
   assert.deepEqual(problems, []);
 });
 
-const refusal = 'when_to_use is not supported; put trigger text in the description';
+// The text, which ends with a newline, with plain filler lines added until it holds the given number of lines.
+function padded(text: string, total: number): string {
+  return text + 'Filler line.\n'.repeat(total - text.split('\n').length + 1);
+}
+
+function redProblems(text: string): readonly string[] {
+  return problemsAfter((repo) => {
+    put(skillPath(repo, 'tddux-red'), text);
+  }, ['tddux-red']);
+}
+
+const redText = skillText('tddux-red', [doingText(red), procedureText]);
+
+test('a doing SKILL.md of exactly 500 lines gives one problem naming its count', () => {
+  assert.deepEqual(redProblems(padded(redText, 500)), ['plugins/tddux/skills/tddux-red/SKILL.md: 500 lines, a SKILL.md stays under 500']);
+});
+
+test('a doing SKILL.md of 499 lines gives no problem', () => {
+  assert.deepEqual(redProblems(padded(redText, 499)), []);
+});
+
+test('a CRLF SKILL.md of 500 lines gives the same one problem', () => {
+  assert.deepEqual(redProblems(padded(redText, 500).replaceAll('\n', '\r\n')), ['plugins/tddux/skills/tddux-red/SKILL.md: 500 lines, a SKILL.md stays under 500']);
+});
+
+test('a SKILL.md of 500 lines with no final newline gives the same one problem', () => {
+  assert.deepEqual(redProblems(padded(redText, 500).slice(0, -1)), ['plugins/tddux/skills/tddux-red/SKILL.md: 500 lines, a SKILL.md stays under 500']);
+});
+
+const refusal ='when_to_use is not supported; put trigger text in the description';
 
 muirTestEach([' Use it now.', ' >-\n  Use it now.', '', ' ""'])('a when_to_use key with the value %j gives one problem that refuses it', (value) => {
   const problems = problemsAfter((repo) => {
@@ -551,6 +580,10 @@ test('a coach description one character over 1536 gives one problem naming its l
   const problems = coachProblems(coachText().replace('  Does one step of TDD.', `  ${'e'.repeat(1537 - handOffLine.trim().length - 1)}`));
 
   assert.deepEqual(problems, [`${coachPath}: description is 1537 chars (cap 1536)`]);
+});
+
+test('a coach SKILL.md of 500 lines gives one problem naming its count', () => {
+  assert.deepEqual(coachProblems(padded(coachText(), 500)), ['plugins/tddux/skills/tddux-coach/SKILL.md: 500 lines, a SKILL.md stays under 500']);
 });
 
 test('a coach whose frontmatter name is not tddux-coach gives one problem', () => {

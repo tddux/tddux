@@ -4,8 +4,8 @@
 // bullet and repeats neither the phrase nor "is or means" (in any case), its Doing section runs tests as one plain
 // command and keeps the runner's summary lines and first failure line whole, and neither its SKILL.md nor its references keep the advise-only stance; tddux-coach exists, links the doing skills' references in place, and holds only ASCII,
 // the public contact and short quotes; every
-// skill's description fits the skill listing, no skill has a when_to_use key (trigger text belongs in the
-// description), and the tddux-refactor and tddux-coach descriptions carry the hand-off phrase. A full run (no skill
+// skill's description fits the skill listing, every SKILL.md stays under 500 lines, no skill has a when_to_use key
+// (trigger text belongs in the description), and the tddux-refactor and tddux-coach descriptions carry the hand-off phrase. A full run (no skill
 // named) also holds the doing list to the step-skill folders, both ways.
 // Names of people are check-citations.ts's job, from ATTRIBUTION.md.
 // Repository-only; nothing here ships with the plugin.
@@ -37,6 +37,8 @@ export const coachSkill = 'tddux-coach';
 const pluginRoot = 'plugins/tddux';
 // The skill listing truncates a description past this many characters.
 export const descriptionCap = 1536;
+// A SKILL.md stays under this many lines; the references carry the detail.
+export const skillLineLimit = 500;
 // A double-quoted run this long reads as a verbatim quote, which the public repo keeps out (check-hygiene.ts's limit).
 const quoteLimit = 120;
 // Phrases with which the doing skills told the agent to advise and leave the edit and the test run to the developer.
@@ -198,6 +200,14 @@ function checkDescription(path: string, text: string, problems: string[]): void 
   }
 }
 
+function checkLength(path: string, text: string, problems: string[]): void {
+  const count = textLines(text).length - (text.endsWith('\n') ? 1 : 0);
+
+  if (count >= skillLineLimit) {
+    problems.push(`${path}: ${String(count)} lines, a SKILL.md stays under ${String(skillLineLimit)}`);
+  }
+}
+
 // Every report line (RED:, GREEN: or REFACTOR:) inside the section's fenced `text` blocks.
 export function exampleLines(section: string): string[] {
   const found: string[] = [];
@@ -354,6 +364,7 @@ function checkDoingSkill(repo: string, spec: DoingSkill, graders: ReadonlyMap<st
   const lines = textLines(text);
   const section = doingSection(text);
   checkDescription(path, text, problems);
+  checkLength(path, text, problems);
 
   if (skill === 'tddux-refactor') {
     checkDescriptionHandOff(path, text, problems);
@@ -468,6 +479,7 @@ function checkCoach(repo: string, problems: string[]): void {
   }
 
   checkDescription(path, text, problems);
+  checkLength(path, text, problems);
   checkDescriptionHandOff(path, text, problems);
   const linked = new Set<string>();
 
