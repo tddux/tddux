@@ -18,11 +18,11 @@ the next edit. The red run after the first edit is expected and is not the undo 
 earlier test red undoes both edits. A test still red after both edits takes step 3's retry, as any change does.
 
 Otherwise the test is too big for one step. When a structure-only change would make the behavior change a single
-edit, that preparation comes first, through the not-open paragraph of "Doing the step". Inside tddux-red's loop, this situation takes the hand-back step 7(a)
-describes, as for an impasse: tddux-red sets the test aside and poses a smaller test that covers the failing part of
-the set-aside test and that one move passes, under the same set-aside rules and skip budget, and once that smaller
-test passes, the set-aside test comes back and is made green; tddux-red may instead back up and choose a different
-order of tests. Outside the loop, or when the conditions of step 7(b)
+edit, that preparation comes first, through the not-open paragraph of "Doing the step". Inside tddux-red's loop, this
+situation takes the hand-back step 7(a) describes, as for an impasse: tddux-red sets the test aside and poses a
+smaller test that covers the failing part of the set-aside test and that one move passes, under the same set-aside
+rules and skip budget, and once that smaller test passes, the set-aside test comes back and is made green; tddux-red
+may instead back up and choose a different order of tests. Outside the loop, or when the conditions of step 7(b)
 hold, make the two edits one at a time with a run between, and name in a sentence before the GREEN line the smaller
 test that would have split them and why the larger test was too big; the line takes no deviation clause. A test that
 needs three or more edits gets no edit outside the loop: stop, naming the smaller test that would split it and why it
