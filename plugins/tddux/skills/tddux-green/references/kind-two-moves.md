@@ -5,7 +5,8 @@ Recognize by: the new test needs two separate edits to pass, such as one in the 
 ## When it applies
 
 Passing the new test takes two separate edits, such as one in the function under test and a companion change in
-another function. Neither edit alone turns the test green.
+another function. Neither edit alone turns the test green. The step meets it at step 3, when the only candidates that
+pass need both edits.
 
 ## The move
 

@@ -129,7 +129,14 @@ const strategySentences: ReadonlyArray<[string, RegExp]> = [
   ['tddux-green', /Before\s+classifying\s+a\s+candidate\s+as\s+a\s+kind,\s+open\s+its\s+leaf\s+with\s+the\s+Read\s+tool\s+to\s+confirm\s+the\s+match/g],
   ['tddux-green', /A\s+candidate\s+that\s+matches\s+neither\s+a\s+transformation\s+nor\s+a\s+row\s+is\s+dropped/g],
   ['tddux-green', /naming\s+the\s+change\s+and\s+saying\s+that\s+neither\s+the\s+list\s+nor\s+the\s+index\s+has\s+a\s+move\s+for\s+it/g],
-  ['tddux-green', /When\s+step\s+4\s+takes\s+a\s+kind,\s+skip\s+steps\s+5\s+to\s+7:\s+make\s+the\s+green\s+as\s+its\s+leaf\s+says,\s+then\s+go\s+to\s+step\s+8/g],
+  ['tddux-green', /When\s+step\s+4\s+takes\s+a\s+change\s+kind,\s+skip\s+steps\s+5\s+to\s+7:\s+make\s+the\s+green\s+as\s+its\s+leaf\s+says,\s+then\s+go\s+to\s+step\s+8/g],
+  [
+    'tddux-green',
+    /This\s+rule\s+holds\s+for\s+the\s+change\s+kinds\s+there\s+\(condition\s+edit,\s+error\s+path,\s+reuse\s+and\s+whole\s+first\s+green\);\s+the\s+index's\s+other\s+rows\s+are\s+situations/g,
+  ],
+  ['tddux-green', /An\s+outside\s+ruling\s+limits\s+which\s+candidates\s+steps\s+3\s+to\s+7\s+list\s+and\s+rank/g],
+  ['tddux-green', /It\s+skips\s+no\s+step;\s+write\s+the\s+sentence\s+its\s+leaf\s+gives\s+before\s+the\s+GREEN\s+line,\s+and\s+the\s+deviation\s+clause\s+follows\s+steps\s+6\s+and\s+7\(b\)\s+as\s+usual/g],
+  ['tddux-green', /A\s+change\s+kind\s+from\s+references[/]kinds\.md\s+is\s+a\s+behavior\s+change\s+the\s+list\s+has\s+no\s+transformation\s+for\s+as\s+a\s+whole;\s+the\s+index's\s+other\s+rows\s+are\s+situations/g],
   [
     'tddux-green',
     /When\s+code\s+that\s+already\s+owns\s+the\s+behavior\s+the\s+new\s+test\s+asks\s+for\s+exists,\s+calling\s+it,\s+the\s+reuse\s+kind,\s+comes\s+before\s+any\s+transformation\s+or\s+other\s+kind/g,
@@ -150,13 +157,20 @@ const firstGreenAndFixSentences: ReadonlyArray<[string, RegExp]> = [
   ['tddux-green', /A\s+whole\s+first\s+green,\s+the\s+kind\s+references[/]kinds\.md\s+lists\s+for\s+the\s+first\s+test\s+of\s+a\s+new\s+unit,\s+is\s+exempt\s+from\s+this\s+check/g],
   ['tddux-green', /with\s+no\s+hand-back\s+and\s+no\s+deviation\s+clause/g],
   ['tddux-green', /fix\s+that\s+detail\s+in\s+place\s+once/g],
-  ['tddux-green', /the\s+fix\s+is\s+the\s+retry\s+of\s+that\s+change,\s+not\s+a\s+new\s+candidate/g],
-  ['tddux-green', /the\s+next-candidate\s+try\s+below\s+is\s+still\s+unused/g],
-  ['tddux-green', /A\s+second\s+unexpected\s+red,\s+or\s+a\s+cause\s+that\s+is\s+not\s+plain,\s+undoes\s+the\s+change/g],
+  ['tddux-green', /red\s+for\s+one\s+plain\s+wrong\s+detail,\s+open\s+references[/]kind-fix-in-place\.md\s+with\s+the\s+Read\s+tool/g],
+  [
+    'tddux-green',
+    /a\s+pin\s+or\s+a\s+false\s+green,\s+which\s+the\s+tddux-red\s+skill\s+owns;\s+references[/]kind-no-green-to-choose\.md\s+says\s+what\s+the\s+stop\s+sentence\s+names/g,
+  ],
 ];
 
 muirTestEach(firstGreenAndFixSentences)('%s keeps the first-green and fix-in-place sentence %s exactly once', (name, pattern) => {
   assert.equal(countMatches(skillText(name), pattern), 1);
+});
+
+// The fix-in-place and no-green-to-choose leaves own their rules; tddux-green keeps only the trigger and the pointer.
+test('tddux-green leaves the fix-in-place procedure to its leaf', () => {
+  assert.equal(countMatches(skillText('tddux-green'), /retry\s+of\s+that\s+change|next-candidate\s+try\s+below|cause\s+that\s+is\s+not\s+plain/g), 0);
 });
 
 test('tddux-green fixes one wrong detail before the next-candidate try, and exempts a whole first green at the end of step 7', () => {

@@ -6,7 +6,8 @@ Recognize by: the new test passes before any change: a test written after the co
 
 The new test passes before any change: a test written after the code, a test that kills a mutant, or a guard a
 review finding asked for. Inside tddux-red's loop, tddux-red runs each test before handing it over and writes the
-PIN line itself, so this case reaches the green step only when that run did not happen.
+PIN line itself, so this case reaches the green step only when that run did not happen. The step meets it in the run
+before any change, as the stop list of "Doing the step" says.
 
 ## The move
 

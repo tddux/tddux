@@ -340,7 +340,58 @@ test('the condition-edit leaf sends a closed design through the open check', () 
 test('the outside-ruling leaf keeps the passing tests and names the ruling before the GREEN line', () => {
   const move = fold(leafSection(readFileSync(join(greenReferences, 'kind-outside-ruling.md'), 'utf8'), 'The move'));
 
-  assert.deepEqual([move.toLowerCase().includes('never edit, skip or loosen a test'), move.includes('before the GREEN line')], [true, true]);
+  assert.deepEqual(
+    [
+      move.toLowerCase().includes('never edit, skip or loosen a test'),
+      move.includes('before the GREEN line'),
+      move.includes('for a person to settle'),
+      move.includes('the ruling may come back as a new test'),
+    ],
+    [true, true, true, true],
+  );
+});
+
+// The four situations are not candidate changes; the index says so, and two of its move cells share one wording.
+test('kinds.md names the four situations apart from the change kinds, and the inherited move cells share one wording', () => {
+  const index = fold(readFileSync(join(greenReferences, 'kinds.md'), 'utf8'));
+  const moves = Object.fromEntries(kindRows().map(({ kind, move }) => [kind, move]));
+
+  assert.deepEqual(
+    [
+      countMatches(index, /Fix\s+in\s+place,\s+No\s+green\s+to\s+choose,\s+Outside\s+ruling\s+and\s+Two\s+moves\s+are\s+situations,\s+not\s+candidate\s+changes/g),
+      moves['Fix in place'],
+      moves['Outside ruling'],
+    ],
+    [1, 'the move taken', 'the move taken (not classified at step 4)'],
+  );
+});
+
+// Rules a kind leaf states once, in the section named, whitespace folded.
+const leafRules: ReadonlyArray<[string, string, RegExp]> = [
+  ['kind-fix-in-place.md', 'When it applies', /The\s+step\s+meets\s+it\s+in\s+the\s+undo\s+paragraph\s+of\s+"Doing\s+the\s+step"/g],
+  ['kind-fix-in-place.md', 'The move', /Fix\s+that\s+detail\s+in\s+place\s+once/g],
+  ['kind-fix-in-place.md', 'The move', /The\s+fix\s+is\s+the\s+retry\s+of\s+that\s+change,\s+not\s+a\s+new\s+candidate/g],
+  ['kind-fix-in-place.md', 'The move', /A\s+second\s+unexpected\s+red,\s+or\s+a\s+cause\s+you\s+would\s+have\s+to\s+investigate/g],
+  ['kind-fix-in-place.md', 'The move', /take\s+the\s+next\s+candidate\s+step\s+3\s+names\./g],
+  ['kind-fix-in-place.md', 'When it applies', /an\s+off-by-one,\s+a\s+wrong\s+sign,\s+a\s+misspelled\s+name\s+or\s+a\s+missing\s+return/g],
+  ['kind-no-green-to-choose.md', 'When it applies', /The\s+step\s+meets\s+it\s+in\s+the\s+run\s+before\s+any\s+change/g],
+  ['kind-outside-ruling.md', 'When it applies', /The\s+step\s+meets\s+it\s+at\s+step\s+3,\s+when\s+it\s+lists\s+the\s+candidates/g],
+  ['kind-outside-ruling.md', 'The GREEN line', /only\s+where\s+step\s+6\s+or\s+7\(b\)\s+adds\s+it/g],
+  ['kind-two-moves.md', 'When it applies', /The\s+step\s+meets\s+it\s+at\s+step\s+3,\s+when\s+the\s+only\s+candidates\s+that\s+pass\s+need\s+both\s+edits/g],
+];
+
+muirTestEach(leafRules)('%s states in its %s section the rule %s once', (leaf, heading, pattern) => {
+  assert.equal(countMatches(fold(leafSection(readFileSync(join(greenReferences, leaf), 'utf8'), heading)), pattern), 1);
+});
+
+// Wordings a kind leaf no longer carries: a rule another file owns, or a claim the review withdrew.
+const leafAbsent: ReadonlyArray<[string, RegExp]> = [
+  ['kind-fix-in-place.md', /Fake\s+It's\s+constant/g],
+  ['kind-outside-ruling.md', /tests\s+win|stronger\s+evidence/g],
+];
+
+muirTestEach(leafAbsent)('%s carries no %s', (leaf, pattern) => {
+  assert.equal(countMatches(fold(readFileSync(join(greenReferences, leaf), 'utf8')), pattern), 0);
 });
 
 test('the no-green-to-choose leaf adds no route: it stops and leaves the PIN line to the red step', () => {

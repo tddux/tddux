@@ -69,12 +69,10 @@ Undoing a change means reversing your own edits and running the same module test
 that passed before the change is still red after that, compare the code with your edits, reverse any
 that remain, and run them again; when it is still red, stop and report that it broke for a reason
 other than your change, without asking the developer to fix or skip it. When a change made under
-Obvious Implementation is red for one plain, small wrong detail, such as an off-by-one or a wrong sign,
-fix that detail in place once and run the same tests again: the fix is the retry of that change, not a
-new candidate, so the next-candidate try below is still unused, and the GREEN line names the move that
-change makes. A second unexpected red, or a cause that is not plain, undoes the change, and the next
-candidate is the one step 3 names. When the change broke a test,
-or the new test is still red after it, undo the change, then try the next candidate from step 3 once.
+Obvious Implementation is red for one plain wrong detail, open references/kind-fix-in-place.md with
+the Read tool before you undo it: it says when to fix that detail in place once instead. When the
+change broke a test, or the new test is still red after it, undo the change, then try the next
+candidate from step 3 once.
 When that one does not pass every test either, undo it the same way, so the code is as it was before
 the step, and stop, naming the transformations you tried.
 
@@ -120,7 +118,9 @@ that test yourself, and never report a count that leaves a failing test out: a g
 failing test says the code works when it does not. Inside tddux-red's loop this stop ends the loop.
 
 Stop and report instead of acting when no test command can be found; when the new test already
-passes before any change (a false green, which the tddux-red skill owns); when a test that passed
+passes before any change (a pin or a false green, which the tddux-red skill owns;
+references/kind-no-green-to-choose.md says what the stop sentence names: open it with the Read tool);
+when a test that passed
 before is now failing after an unrelated change (a regression to diagnose, never to pass with a
 special case for its input); when a test other than the new one fails before the change (the
 paragraph above says what the stop sentence names); when two candidates in turn failed, or an undo
@@ -169,9 +169,10 @@ names goes before the report lines, and no summary, recap or offer comes after t
 ## Transformations vs refactorings
 
 A transformation is a behavior change the priority list names, made to pass a red test. A refactoring
-changes structure only, preserves behavior, and belongs to the refactor step. A kind from references/kinds.md
-is a behavior change the list has no transformation for as a whole. Classify every candidate change before
-ranking it.
+changes structure only, preserves behavior, and belongs to the refactor step. A change kind from
+references/kinds.md is a behavior change the list has no transformation for as a whole; the index's other
+rows are situations the step meets, not candidate changes. Classify every candidate change before ranking
+it.
 
 ## The green step vs the red step (tddux-red) and the refactor step (tddux-refactor)
 
@@ -256,7 +257,11 @@ skill in this loop owns it; say so plainly and answer directly.
    examples; the GREEN line reports it. In the same step, open references/kinds.md with the Read tool once
    in each reply: a candidate whose change matches a row's cue there is that kind, even when the list names
    part of its change, such as the condition in front of an expected error, and never both a transformation
-   and a kind. Before classifying a candidate as a kind, open its leaf with the Read tool to confirm the
+   and a kind. This rule holds for the change kinds there (condition edit, error path, reuse and whole first
+   green); the index's other rows are situations, and each one's leaf says where the step meets it. An
+   outside ruling limits which candidates steps 3 to 7 list and rank: the change it asks for is left off
+   when it would fail or weaken a passing test. It skips no step; write the sentence its leaf gives before
+   the GREEN line, and the deviation clause follows steps 6 and 7(b) as usual. Before classifying a candidate as a kind, open its leaf with the Read tool to confirm the
    match, and name the kind by the move name its row gives. A candidate that matches neither a
    transformation nor a row is dropped; when that leaves no candidate, stop, naming the change and saying
    that neither the list nor the index has a move for it. Then open
@@ -269,8 +274,8 @@ skill in this loop owns it; say so plainly and answer directly.
    owns the behavior the new test asks for exists, calling it, the reuse kind, comes before any
    transformation or other kind. Otherwise, when a transformation and a kind both pass the new test, take
    the transformation when an input no earlier test covered now gets a computed result, and the kind
-   otherwise. When step 4 takes a kind, skip steps 5 to 7: make the green as its leaf says, then go to
-   step 8.
+   otherwise. When step 4 takes a change kind, skip steps 5 to 7: make the green as its leaf says, then go
+   to step 8.
 5. Pick the highest-priority available transformation (nearer the top of the list), and NAME it
    with the name step 4 took from the list.
 6. Apply the TS/JS overlay when it changes the pick: prefer `(if -> while)` and
