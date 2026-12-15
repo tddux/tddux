@@ -26,7 +26,7 @@ findings:
   info: 6
   total: 8
   necessity: 0
-status: issues_found
+status: triaged
 ---
 
 # Phase 34: Code Review Report
@@ -167,3 +167,20 @@ missing the space after `=`.
 _Reviewed: 2026-12-15T09:28:53Z_
 _Reviewer: Claude (gsd-code-reviewer)_
 _Depth: standard_
+
+## Triage
+
+2026-12-15, Claude (orchestrator). Each finding checked against the file and line it cites; all hold. Row i of Evals
+mutation was still running on 2cff831f at triage, so WR-01's survivor count is a prediction; its literal-space part
+is proved from the code (folded text has single spaces) and stands either way.
+
+| Id | Decision | Edit |
+| --- | --- | --- |
+| WR-01 | Fix | In the regexes that only read folded text (green-kinds.ts and shipped-text.ts lines the finding names), use a literal space instead of `\s+`. Add tests that kill the `\d+` -> `\d` mutants (a two-digit step) and parseMove's anchor-removal mutants (text around a code span, which must throw). |
+| WR-02 | Fix | Require a GREEN example in every leaf whose move form is not `none`, not only named moves; the test fails first by seeding a leaf without one, as the existing tests do. |
+| IN-01 | Fix | Drop the `^\d+\.` alternative the `[:;.]` class always covers, and make its comment describe the one case. |
+| IN-02 | Fix | Make the regexes that read the step-list match case-insensitive like the step-list regex, so "steps 5 To 7" and "step 7(A)" read as written; tests first. |
+| IN-03 | Fix | Scope the "check 4" test to check 4's item of green-done.md, and the "Recognize by" test to the line after the title, so each test name says what it checks. |
+| IN-04 | Fix | Check kinds.md's own step reference against the skill, as the leaves' references are checked. |
+| IN-05 | Fix | Replace the two assertions that cannot fail with ones that can (or drop them, saying why in the reply). |
+| IN-06 | Fix | Unexport `parseMove` if nothing outside its file needs it (check the test file); add the missing space in check-skills.test.ts:536. |
