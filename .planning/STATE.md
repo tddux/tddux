@@ -2,20 +2,20 @@
 gsd_state_version: "1.0"
 milestone: v0.2.0
 milestone_name: tddux-green skill (Phases 29-37, with 31.1)
-current_phase: 33
-current_phase_name: Preparatory route
+current_phase: 34
+current_phase_name: Green kinds and strategy
 status: executing
-stopped_at: Phase 32 complete; Phase 33 next (spec then discuss)
-last_updated: "2026-12-14T20:50:00.000Z"
-last_activity: 2026-12-14
-last_activity_desc: "Phase 32 complete (2 plans, 2 instruction-review fix rounds, verify passed, review fixed, security 9/9, validation, learnings)"
+stopped_at: Phase 33 complete; Phase 34 next (discuss)
+last_updated: "2026-12-15T02:30:00.000Z"
+last_activity: 2026-12-15
+last_activity_desc: "Phase 33 complete (3 plans, 2 instruction-review fix rounds, verify human_needed with no gaps, review 6/6 fixed, security 14/14, validation, learnings)"
 state_head: 3dc9989c
 progress:
   total_phases: 10
-  completed_phases: 5
-  total_plans: 18
-  completed_plans: 20
-  percent: 50
+  completed_phases: 6
+  total_plans: 21
+  completed_plans: 23
+  percent: 60
 ---
 
 # Project State
@@ -30,7 +30,8 @@ See: .planning/PROJECT.md (updated 2026-12-14 -- milestone relabelled v0.2.0 aft
 
 ## Current Position
 
-Phase: 33 -- next: spec then discuss (per ROADMAP choice).
+Phase: 34 -- next: discuss (per ROADMAP choice).
+Phase 33: COMPLETE 2026-12-15 -- 3 plans (bc0a4447, 5c204f43, 2b4aaed4), instruction reviews fixed (33-02 2f92df08, 33-03 0660da78), VERIFICATION human_needed, no gaps (7d60b830; Lars to confirm the preparatory entry adds no tidying), REVIEW 2 warnings + 4 info fixed (295035d1; loop table 149 states), SECURITY 14/14 (da740b2d; git-undo guard deferred to backlog 999.8 by Lars), VALIDATION nyquist (d9b47c9c), LEARNINGS 16.
 Phase 32: COMPLETE 2026-12-14 -- 2 plans (809bfa29, 067b8574), instruction reviews fixed (b1ab486a, a3a15873), VERIFICATION passed (f6c37191), REVIEW 3 warnings + 4 info fixed, 2 deferred (163c8d9c), SECURITY 9/9 (492efd4c), VALIDATION nyquist (e0312f34), LEARNINGS 16.
 Phase 31.1: COMPLETE 2026-12-14 -- VERIFICATION 8/8, REVIEW 2 warnings + 2 info fixed (9fbdfa2c), SECURITY 14/14 (9e8806c7), VALIDATION nyquist_compliant (1e095ef8), LEARNINGS 15. Earlier: 3 plans done (31.1-01 19adfea0, 31.1-02 01ee1e05, 31.1-03 3b7eee7c then removed in 917b9391: Lars 2026-12-14 "1-2: OK" dropped GRN-05, the rewind); next: 31.1 verify -> code review -> secure -> validate -> learnings. Phase 32 SPEC 65ca913d (spec then discuss).
 Phase 31: COMPLETE 2026-12-14 -- VERIFICATION passed 6/6, REVIEW resolved (8 fixed), SECURITY verified 16/16, VALIDATION nyquist_compliant (retired-names.test.ts), LEARNINGS written; EVAL-03 Phase 31 half met (78 runs, 11.58 USD); mutation: 151 of 176 survivors killed, 15 marked equivalent (f9a983fe), CI to confirm 100

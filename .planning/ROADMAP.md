@@ -146,7 +146,7 @@ mutation config at 100 in CI and merges to `main` through one PR after a `/lars-
 - [x] **Phase 31: Fold rename** - `tddux-tpp` becomes `tddux-green` with its TPP procedure unchanged, takes branch (b) everywhere, and re-runs the TPP suites at their 0.1.1 numbers
 - [x] **Phase 31.1: Green owner behaviours** - One GREEN line form for every green and a loop that always ends (the rewind exit was dropped, Lars 2026-12-14)
 - [x] **Phase 32: Core green-done checks** - An always-run done step against false passes, weakened tests and leftover fakes; earlier expectations go back to red; runner output kept whole
-- [ ] **Phase 33: Preparatory route** - Code that is not open to the change gets a preparatory refactoring on a green bar, one set-aside test per cycle, seams introduced only here
+- [x] **Phase 33: Preparatory route** - Code that is not open to the change gets a preparatory refactoring on a green bar, one set-aside test per cycle, seams introduced only here
 - [ ] **Phase 34: Green kinds and strategy** - Strategy by confidence and one own-words, oracle-reviewed leaf per green kind TPP has no transformation for
 - [ ] **Phase 35: Wider green-done checks** - Neighbouring specs and the project's own type check, lint and formatter before a green counts as done
 - [ ] **Phase 36: Green evals** - Doing, apply and routing suites per green kind on both models, with graders that catch weakened tests, false counts and memorized fakes
@@ -317,13 +317,13 @@ Plans:
 
 Plans:
 **Wave 1**
-- [ ] 33-01-PLAN.md -- Tracer: the loop table's shared skip budget (skip and aside counts, free and spent guards, take and restore), the second start with another test set aside, the `unwritten-preparation` undo route, and the two-set-asides and set-aside-twice findings (PREP-02, PREP-03); repository-only, no instruction-file review
+- [x] 33-01-PLAN.md -- Tracer: the loop table's shared skip budget (skip and aside counts, free and spent guards, take and restore), the second start with another test set aside, the `unwritten-preparation` undo route, and the two-set-asides and set-aside-twice findings (PREP-02, PREP-03); repository-only, no instruction-file review
 
 **Wave 2** *(blocked on Wave 1 completion)*
-- [ ] 33-02-PLAN.md -- Tracer: tddux-green's open check at step 4 and the not-open paragraph (the preparation hand-back to tddux-red once per test, the outside-loop stop), the hand-back floor raised to 3 with an evasion entry, done check 5's seam and collaborator words, the new plugins/tddux/references/seam-order.md with the hygiene floor raised, pins, README and CHANGELOG (PREP-01, PREP-04); orchestrator's instruction-file review
+- [x] 33-02-PLAN.md -- Tracer: tddux-green's open check at step 4 and the not-open paragraph (the preparation hand-back to tddux-red once per test, the outside-loop stop), the hand-back floor raised to 3 with an evasion entry, done check 5's seam and collaborator words, the new plugins/tddux/references/seam-order.md with the hygiene floor raised, pins, README and CHANGELOG (PREP-01, PREP-04); orchestrator's instruction-file review
 
 **Wave 3** *(blocked on Wave 2 completion)*
-- [ ] 33-03-PLAN.md -- Tracer: tddux-red's set-aside paragraph (the preparation route, the skip budget across both routes, the spent-budget undo, the stop after a pass), tddux-refactor's preparatory entry, the skip-budget phrase in tddux-green's step 7(b), pins, README and CHANGELOG (PREP-01, PREP-02, PREP-03, PREP-04); orchestrator's instruction-file review
+- [x] 33-03-PLAN.md -- Tracer: tddux-red's set-aside paragraph (the preparation route, the skip budget across both routes, the spent-budget undo, the stop after a pass), tddux-refactor's preparatory entry, the skip-budget phrase in tddux-green's step 7(b), pins, README and CHANGELOG (PREP-01, PREP-02, PREP-03, PREP-04); orchestrator's instruction-file review
 
 **Notes**: Lars, 2026-12-14: "You should delegate heavy work to CI while keeping targeted runs local". Executors run only targeted checks; the whole-suite gate is CI's `Evals check` workflow on the pushed merge.
 **Research flag**: needs deeper research during planning (SUMMARY Phase 4). The route is a design on paper; the skip budget and loop termination need the state table. The skip budget is the book-backed default (ORACLE-tdd-by-example sec. 7), which Lars confirmed with "1-5: OK" (2026-12-13, REQUIREMENTS.md header, item 3).
@@ -371,6 +371,12 @@ Plans:
   4. Each metered run starts only after Lars's yes on its exact run count and cost.
   5. New `-v3` apply suites for the green step read the new GREEN line form and reject the numbered one, beside the SHA-pinned `-v2` records (deferred from Phase 31.1, D-19).
 
+**Notes**: Carried from Phase 33 (33-VERIFICATION, 33-VALIDATION): the apply suites also cover the preparation route
+and the skip budget -- a seam-needed case inside and outside the loop, an impasse with the hard test set aside through
+the simpler test's refactor step, a pass right after a preparation, a spent budget, and whether a model reaches for a
+git undo unprompted (the evidence backlog 999.8 waits for). Spend stays within Lars's "1: OK" of 2026-12-15 (60 USD,
+hard stop).
+
 **Plans**: TBD
 
 ### Phase 37: Release docs
@@ -397,7 +403,7 @@ Plans:
 | 31. Fold rename | v0.2.0 | 6/6 | Complete | 2026-12-14 |
 | 31.1. Green owner behaviours | v0.2.0 | 3/3 | Complete | 2026-12-14 |
 | 32. Core green-done checks | v0.2.0 | 2/2 | Complete | 2026-12-14 |
-| 33. Preparatory route | v0.2.0 | 0/0 | Not started | - |
+| 33. Preparatory route | v0.2.0 | 3/3 | Complete | 2026-12-15 |
 | 34. Green kinds and strategy | v0.2.0 | 0/0 | Not started | - |
 | 35. Wider green-done checks | v0.2.0 | 0/0 | Not started | - |
 | 36. Green evals | v0.2.0 | 0/0 | Not started | - |

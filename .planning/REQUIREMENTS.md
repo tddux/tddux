@@ -104,15 +104,15 @@ user-invocable: false on tddux-tpp and making the release 0.2.0 would be accepta
 
 ### Preparatory route (PREP)
 
-- [ ] **PREP-01**: Before the green, the owner asks whether the code is open to the change; if not, it hands back for a
+- [x] **PREP-01**: Before the green, the owner asks whether the code is open to the change; if not, it hands back for a
   preparatory refactoring: the new test is set aside with the runner's skip, the refactoring runs on a green bar, the
   test returns [PR-1, PR-2]
-- [ ] **PREP-02**: Skip budget: one set-aside test per cycle across the impasse and preparatory routes, restored right
+- [x] **PREP-02**: Skip budget: one set-aside test per cycle across the impasse and preparatory routes, restored right
   after the child test or the preparation; undoing the change is preferred over a second skip (book-backed default,
   ORACLE-tdd-by-example sec. 7; Lars confirms) [Q2]
-- [ ] **PREP-03**: `tddux-refactor` gains a preparatory entry that runs with the new test skipped; a `PIN:` after a
+- [x] **PREP-03**: `tddux-refactor` gains a preparatory entry that runs with the new test skipped; a `PIN:` after a
   preparation is a stop that undoes it and names the refactoring and the test (PITFALLS 6)
-- [ ] **PREP-04**: A collaborator or seam is introduced through the preparatory route, never inside the green, using a
+- [x] **PREP-04**: A collaborator or seam is introduced through the preparatory route, never inside the green, using a
   framework-neutral order of preference: the real thing; the framework's injection point; a parameter or factory with
   default dependencies; interception at a protocol boundary; runner globals; refactor to a seam; a module mock last
   (from Lars's user-scope seams reference) [GK-5]
@@ -186,10 +186,10 @@ Which phases cover which requirements. Updated during roadmap creation.
 | DONE-03 | Phase 32 | Complete |
 | DONE-04 | Phase 35 | Pending |
 | DONE-05 | Phase 35 | Pending |
-| PREP-01 | Phase 33 | Pending |
-| PREP-02 | Phase 33 | Pending |
-| PREP-03 | Phase 33 | Pending |
-| PREP-04 | Phase 33 | Pending |
+| PREP-01 | Phase 33 | Complete (run-time behaviour measured in Phase 36) |
+| PREP-02 | Phase 33 | Complete (run-time behaviour measured in Phase 36) |
+| PREP-03 | Phase 33 | Complete (run-time behaviour measured in Phase 36) |
+| PREP-04 | Phase 33 | Complete (run-time behaviour measured in Phase 36) |
 | KIND-01 | Phase 34 | Pending |
 | KIND-02 | Phase 34 | Pending |
 | KIND-03 | Phase 34 | Pending |
