@@ -182,7 +182,7 @@ function kindRows(): KindRow[] {
 test('kinds.md lists exactly these kinds, in alphabetical order', () => {
   const kinds = kindRows().map(({ kind }) => kind);
 
-  assert.deepEqual(kinds, ['Condition edit', 'Error path', 'Fix in place', 'No green to choose', 'Outside ruling', 'Reuse', 'Two moves', 'Whole first green']);
+  assert.deepEqual(kinds, ['Condition edit', 'Error path', 'Fix in place', 'Mechanism', 'No green to choose', 'Outside ruling', 'Reuse', 'Two moves', 'Whole first green']);
   assert.deepEqual(kinds, [...kinds].sort((a, b) => a.localeCompare(b)));
 });
 
@@ -459,6 +459,33 @@ const leafAbsent: ReadonlyArray<[string, RegExp]> = [
 
 muirTestEach(leafAbsent)('%s carries no %s', (leaf, pattern) => {
   assert.equal(countMatches(fold(readFileSync(join(greenReferences, leaf), 'utf8')), pattern), 0);
+});
+
+// Step 4 names the change kinds its classification rule holds for; they are the kinds with a move name of their own.
+test("tddux-green's step 4 names as change kinds exactly the kinds with a move name of their own, in index order", () => {
+  const list = /This rule holds for the change kinds there \(([^)]*)\)/.exec(folded(join('plugins', 'tddux', 'skills', 'tddux-green', 'SKILL.md')))?.[1] ?? '';
+
+  assert.deepEqual(
+    list.split(/, | and /),
+    kindRows().flatMap(({ move }) => namedMove(move) ?? []),
+  );
+});
+
+const fieldUseLine ='This kind rests on field use, not on a published description of the practice.';
+
+test('exactly the kinds that rest on field use carry the field-use line, once each', () => {
+  const holders = shippedMarkdown.filter((file) => folded(file).includes('rests on field use'));
+  const misplaced = holders.filter((file) => {
+    const text = readFileSync(join(repo, file), 'utf8');
+
+    return count(fold(text), fieldUseLine) !== 1 || count(fold(leafSection(text, 'When it applies')), fieldUseLine) !== 1;
+  });
+
+  assert.deepEqual(
+    holders.map((file) => file.slice(file.lastIndexOf('/') + 1)),
+    ['kind-mechanism.md'],
+  );
+  assert.deepEqual(misplaced, []);
 });
 
 test('the no-green-to-choose leaf adds no route: it stops and leaves the PIN line to the red step', () => {

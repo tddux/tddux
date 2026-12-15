@@ -11,6 +11,7 @@ alphabetical order.
 | Condition edit | the new test needs an existing condition widened, narrowed, given another clause or stripped of one, rather than a new branch beside it. | `condition edit` | [kind-condition-edit.md](kind-condition-edit.md) |
 | Error path | the new test expects the code to fail in a stated way: throw, reject, return an error result or refuse an input it takes in from outside. | `error path` | [kind-error-path.md](kind-error-path.md) |
 | Fix in place | a change made under Obvious Implementation is red for one plain, small wrong detail, such as an off-by-one, a wrong sign or a misspelled name. | the move taken | [kind-fix-in-place.md](kind-fix-in-place.md) |
+| Mechanism | the new test pins how something happens rather than what it computes: a mechanism, a timing, an order of calls or a platform hook. | `mechanism` | [kind-mechanism.md](kind-mechanism.md) |
 | No green to choose | the new test passes before any change: a test written after the code, a test that kills a mutant, or a guard a review finding asked for. | none: no GREEN line | [kind-no-green-to-choose.md](kind-no-green-to-choose.md) |
 | Outside ruling | a brief, a review or another instruction says how to make this green, and following it would fail or weaken a test that passes now. | the move taken (not classified at step 4) | [kind-outside-ruling.md](kind-outside-ruling.md) |
 | Reuse | the behavior the new test asks for already exists, in this codebase or in a dependency the project already has, and the change calls it. | `reuse` | [kind-reuse.md](kind-reuse.md) |

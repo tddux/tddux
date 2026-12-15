@@ -140,10 +140,8 @@ const strategySentences: ReadonlyArray<[string, RegExp]> = [
   ['tddux-green', /A\s+candidate\s+that\s+matches\s+neither\s+a\s+transformation\s+nor\s+a\s+row\s+is\s+dropped/g],
   ['tddux-green', /naming\s+the\s+change\s+and\s+saying\s+that\s+neither\s+the\s+list\s+nor\s+the\s+index\s+has\s+a\s+move\s+for\s+it/g],
   ['tddux-green', /When\s+step\s+4\s+takes\s+a\s+change\s+kind,\s+skip\s+steps\s+5\s+to\s+7:\s+make\s+the\s+green\s+as\s+its\s+leaf\s+says,\s+then\s+go\s+to\s+step\s+8/g],
-  [
-    'tddux-green',
-    /This\s+rule\s+holds\s+for\s+the\s+change\s+kinds\s+there\s+\(condition\s+edit,\s+error\s+path,\s+reuse\s+and\s+whole\s+first\s+green\);\s+the\s+index's\s+other\s+rows\s+are\s+situations/g,
-  ],
+  // The list in parentheses is pinned against kinds.md in shipped-contract.test.ts.
+  ['tddux-green', /This\s+rule\s+holds\s+for\s+the\s+change\s+kinds\s+there\s+\([^)]*\);\s+the\s+index's\s+other\s+rows\s+are\s+situations/g],
   ['tddux-green', /An\s+outside\s+ruling\s+limits\s+which\s+candidates\s+steps\s+3\s+to\s+7\s+list\s+and\s+rank/g],
   ['tddux-green', /It\s+skips\s+no\s+step;\s+write\s+the\s+sentence\s+its\s+leaf\s+gives\s+before\s+the\s+GREEN\s+line,\s+and\s+the\s+deviation\s+clause\s+follows\s+steps\s+6\s+and\s+7\(b\)\s+as\s+usual/g],
   ['tddux-green', /A\s+change\s+kind\s+from\s+references[/]kinds\.md\s+is\s+a\s+behavior\s+change\s+the\s+list\s+has\s+no\s+transformation\s+for\s+as\s+a\s+whole;\s+the\s+index's\s+other\s+rows\s+are\s+situations/g],

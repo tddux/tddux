@@ -192,11 +192,8 @@ test('a missing plugin-root file fails the scan floor and the scope floor on bot
   ]);
 });
 
-test('the checked-out tree holds at least the floor of files in each scan set', () => {
-  const { counts } = checkHygiene(repo);
-
-  assert.deepEqual(scopeFloor, { wide: 211, verbatim: 208 });
-  assert.ok(counts.wide >= scopeFloor.wide && counts.verbatim >= scopeFloor.verbatim, `wide ${String(counts.wide)} / verbatim ${String(counts.verbatim)}`);
+test('the floor equals the files the checked-out tree holds in each scan set', () => {
+  assert.deepEqual(checkHygiene(repo).counts, scopeFloor);
 });
 
 test('a copy with one reference leaf removed falls below the floor on both sets and keeps every path', () => {
