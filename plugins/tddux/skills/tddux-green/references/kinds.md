@@ -10,7 +10,7 @@ alphabetical order.
 | --- | --- | --- | --- |
 | Bounded loop | the new test needs code that waits on I/O or time in a loop, such as polling, retrying or reading until a stream ends; a loop over data that ends on its own is a transformation. | `bounded loop` | [kind-bounded-loop.md](kind-bounded-loop.md) |
 | Condition edit | the new test needs an existing condition widened, narrowed, given another clause or stripped of one, rather than a new branch beside it. | `condition edit` | [kind-condition-edit.md](kind-condition-edit.md) |
-| Data | the new test needs data rather than logic, such as a config value, a template, a schema, a document or a row in an existing table, and the spec gives the value in full. | `data` | [kind-data.md](kind-data.md) |
+| Data | the new test needs data rather than logic, such as a config value, a template, a schema, a document or a row in an existing table, and the request, or a document it names, gives the value in full. | `data` | [kind-data.md](kind-data.md) |
 | Error path | the new test expects the code to fail in a stated way: throw, reject, return an error result or refuse an input it takes in from outside. | `error path` | [kind-error-path.md](kind-error-path.md) |
 | Fix in place | a change made under Obvious Implementation is red for one plain, small wrong detail, such as an off-by-one, a wrong sign or a misspelled name. | the move taken | [kind-fix-in-place.md](kind-fix-in-place.md) |
 | Mechanism | the new test pins how something happens rather than what it computes: a mechanism, a timing, an order of calls or a platform hook. | `mechanism` | [kind-mechanism.md](kind-mechanism.md) |

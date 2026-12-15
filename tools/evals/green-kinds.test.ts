@@ -259,8 +259,24 @@ const leafRules: ReadonlyArray<[string, string, RegExp]> = [
   ],
   ['kind-bounded-loop.md', 'The move', /Write\s+the\s+loop\s+with\s+its\s+bound\s+in\s+the\s+same\s+green/g],
   ['kind-bounded-loop.md', 'The move', /The\s+No\s+unasked\s+behavior\s+check\s+in\s+green-done\.md\s+allows\s+that\s+bound/g],
-  ['kind-data.md', 'When it applies', /the\s+spec\s+gives\s+the\s+value\s+in\s+full/g],
+  ['kind-data.md', 'When it applies', /the\s+request\s+gives\s+the\s+value\s+in\s+full/g],
   ['kind-data.md', 'The move', /the\s+No\s+memorizing\s+table\s+check\s+in\s+green-done\.md\s+stops\s+it/g],
+  ['kind-data.md', 'The move', /Edit\s+the\s+data\s+to\s+the\s+value\s+the\s+request\s+gives,\s+in\s+the\s+data\s+file\s+the\s+test\s+reads,\s+and\s+change\s+no\s+logic/g],
+  [
+    'kind-data.md',
+    'The move',
+    /A\s+run\s+that\s+stays\s+red\s+follows\s+the\s+undo\s+paragraph\s+of\s+"Doing\s+the\s+step",\s+as\s+any\s+change\s+does:\s+the\s+failure\s+output\s+only\s+shows\s+which\s+entry\s+differs,\s+and\s+the\s+request,\s+never\s+the\s+output,\s+gives\s+the\s+value/g,
+  ],
+  [
+    'kind-data.md',
+    'The move',
+    /The\s+value\s+appearing\s+in\s+both\s+the\s+data\s+and\s+the\s+test's\s+expected\s+value\s+is\s+intended,\s+since\s+the\s+request\s+owns\s+it,\s+and\s+the\s+refactor\s+step\s+does\s+not\s+remove\s+it/g,
+  ],
+  [
+    'kind-data.md',
+    'The move',
+    /When\s+the\s+code\s+does\s+not\s+read\s+that\s+source\s+yet,\s+data\s+alone\s+cannot\s+pass:\s+the\s+read\s+is\s+a\s+move\s+of\s+its\s+own,\s+so\s+the\s+data\s+edit\s+and\s+the\s+read\s+make\s+a\s+two-moves\s+green,\s+or\s+the\s+not-open\s+paragraph\s+of\s+"Doing\s+the\s+step"\s+applies\s+when\s+the\s+read\s+needs\s+a\s+new\s+collaborator\s+the\s+test\s+does\s+not\s+pass/g,
+  ],
   ['kind-reuse.md', 'When it applies', /is\s+the\s+transformation\s+the\s+new\s+code\s+makes;\s+the\s+call\s+is\s+how\s+that\s+transformation\s+avoids\s+duplicating\s+the\s+code\s+that\s+owns\s+that\s+part/g],
 ];
 
@@ -280,6 +296,9 @@ const leafAbsent: ReadonlyArray<[string, RegExp]> = [
   ['kind-no-green-to-choose.md', /Never\s+change\s+the\s+code\s+to\s+make\s+the\s+test\s+fail|meant\s+to\s+drive\s+new\s+behavior\s+that\s+passes\s+anyway/g],
   // The leaf adds no route: the stop is its only way out.
   ['kind-no-green-to-choose.md', /hands?\s+back|hand\s+off/gi],
+  // The request, not the failing test or a run's output, gives a data value.
+  ['kind-data.md', /\bspec\b|failure\s+output\s+name\s+the\s+next\s+edit/g],
+  ['kinds.md', /the\s+spec\s+gives\s+the\s+value/g],
 ];
 
 muirTestEach(leafAbsent)('%s carries no %s', (leaf, pattern) => {
