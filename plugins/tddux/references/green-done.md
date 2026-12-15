@@ -38,7 +38,8 @@ read the change and the tests as written.
 4. **No unasked behavior.** The step stops when the change adds a branch, case, parameter, output or error path
    that no test in the module runs takes. The result the code returned before the change, kept on a branch the
    tests no longer take, is not added behavior. Nor is a branch or return the compiler or type checker requires.
-   Judge it by reading the change against the tests that ran; no coverage tool is run or installed for it.
+   Nor is the bound that a loop waiting on I/O or time gets in the same green, so that a wrong change fails a test
+   instead of hanging the run, even when no test reaches the bound. Judge it by reading the change against the tests that ran; no coverage tool is run or installed for it.
 5. **No refactoring.** The step stops when the change carries an edit that the transformation the step picked (the
    one its GREEN line will name) does not need (when one change applies two transformations, an edit neither of them
    needs): a rename, an extraction, a move, a reordering or a reformat of code the change does not otherwise touch.

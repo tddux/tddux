@@ -54,3 +54,48 @@ Task 1 verify:
 - tsc tools/evals: exit 0; tsc refactor workspace (tsconfig.tools.json): exit 0
 - Acceptance: kinds.md table lines 3; capital-O transformations sentence 1; placeholder sentence exit 1; sources/book phrases exit 1; hand-back lines in SKILL.md 3; none in references (exit 1); SKILL.md 292 lines
 
+### Task 2
+
+Each loop-text strategy row is `'%s keeps the strategy sentence %s exactly once'`; every red is `0 !== 1` / `# fail 1`.
+
+11 | loop-text strategy row `Choose the strategy by your confidence first` | red: `0 !== 1` / `# fail 1` | green: step 3 opens "Choose the strategy by your confidence first. Then enumerate ..." | refactor: none
+12 | loop-text strategy row `Take Obvious Implementation when you know the code and it is quick to type` | red: `0 !== 1` / `# fail 1` | green: the Obvious Implementation sentence in step 3 | refactor: none
+13 | loop-text strategy row `Otherwise take Fake It, a hard-coded result that the No memorizing table check in green-done.md allows` | red: `0 !== 1` / `# fail 1` | green: the Fake It sentence, naming the check by its bold name only | refactor: none
+14 | loop-text strategy row `Take Triangulate when even the general form is unclear` | red: `0 !== 1` / `# fail 1` | green: the Triangulate sentence (pass this one example; the second example is tddux-red's next test inside the loop, named before the GREEN line outside it) | refactor: none
+15 | loop-text strategy row `An unexpected red under Obvious Implementation makes Fake It the next candidate` | red: `0 !== 1` / `# fail 1` | green: the drop sentence, pointing to the undo paragraph's one next-candidate try | refactor: none
+16 | loop-text strategy row `The priority list ranks a candidate only when its change makes the code handle more cases` | red: `0 !== 1` / `# fail 1` | green: that sentence before "Then enumerate" | refactor: none
+17 | loop-text strategy row `Before you take a kind, open its leaf with the Read tool` | red: `0 !== 1` / `# fail 1` | green: step 4 sentence after the kinds.md read, with "name the kind by the move name its row gives" | refactor: none
+18 | loop-text strategy row `A kind is never ranked against another kind and never takes a transformation's name` | red: `0 !== 1` / `# fail 1` | green: that sentence in step 4 | refactor: none
+19 | loop-text strategy row `steps 5 to 7 rank and check transformations only` | red: `0 !== 1` / `# fail 1` | green: the clause after the never-ranked sentence | refactor: none
+20 | loop-text strategy row `When code that already owns the behavior the new test asks for exists, calling it comes before any transformation` | red: `0 !== 1` / `# fail 1` | green: the reuse exception sentence ("that is the reuse kind", named in words, no link) | refactor: none
+21 | loop-text strategy row `take the transformation when its change makes the code handle more cases, and the kind otherwise` | red: `0 !== 1` / `# fail 1` | green: the tie rule sentence, opening "Otherwise," after the reuse exception | refactor: none
+22 | loop-text strategy row `and it is NOT priority-ranked either` | red: `0 !== 1` / `# fail 1` | green: the kind sentence in "Transformations vs refactorings" | refactor: none
+23 | loop-text 'tddux-green chooses the strategy at the head of step 3, in confidence order, before it enumerates candidates' | red (seeded: "Then enumerate the candidate minimal changes." moved before Obvious Implementation, then removed): positions `[107, 193, 287, 56]` / `# fail 1` | green: seed removed, step 3 as written | refactor: none
+24 | shipped-contract doneCheckPhrases row `nor is the bound that a loop waiting on i/o or time gets in the same green` (absent at BASE: `rg -i -F -c` over plugins/tddux exit 1) | red: holders `[]` for `['plugins/tddux/references/green-done.md']` / `# fail 1` | green: done check 4 bound clause in green-done.md | refactor: none
+test-after | loop-text 'tddux-green states the contradiction exception after the two-candidate rule and before the git and install bans' | `try the next candidate from step 3 once` order unchanged
+test-after | loop-text 'tddux-green runs the open check in step 4, ...' | `5. Pick the highest-priority` and `dropped by done check 5 alone` order unchanged
+test-after | loop-text 'tddux-green steps 6 and 7(b) each say they end the GREEN line with the deviation clause' | step 7(b) deviation pins unchanged
+test-after | loop-text 'the once-only expectation rule lives in tddux-green, and tddux-red only passes the flag on' | `hand-back happens once` count 1
+test-after | loop-text 'green-done.md says when step 7(b) takes a low-priority transformation, ...' | "impasse route" 0 in SKILL.md and green-done.md
+test-after | leaf-read-text step 4 tests | capital-O transformations sentence once, kinds.md and green-done.md reads once each, in order
+test-after | shipped-contract 'every GREEN example line names a listed transformation as its move, and so does its deviation clause' | no kind example in the Doing section
+
+Walk of fibonacci-worked-example.md against the new step 3 and step 4 (no sentence change was needed):
+
+walk | Step 1 (of(0) is 0, no code) | strategy: Obvious Implementation | class: transformation nil -> constant | kind: none | `return 0` is known and quick; the 0 is the base case the test gives, not a hard-coded result; no error is expected and no code owns the behavior yet; of the two transformations applied the line names the lower-priority one
+walk | Step 2 (of(1) is 1) | strategy: Fake It | class: transformation unconditional -> if | kind: none | the base branch returns `n` and the other branch keeps the constant 1 while the general form is unclear; the new condition's branch returns a normal value, which the error-path leaf's Nearest neighbor names as `unconditional -> if`
+walk | Step 3 (of(3) is 2) | strategy: Obvious Implementation | class: transformation statement -> recursion | kind: none | the recurrence is known and quick to type; the change makes the code handle more cases, so the list ranks it and the example's priority argument stands; `of` does not already own the of(3) behavior, so the reuse exception does not apply
+walk | Step 4 (tail recursion) | strategy: Obvious Implementation | class: transformation statement -> tail-recursion | kind: none | no new red drives it (the example says so); as an ordering illustration it is a listed transformation
+walk | Step 5 (unwind to a loop) | strategy: Obvious Implementation | class: transformation variable -> assignment | kind: none | `if -> while` plus `variable -> assignment`, the line names the lower-priority one; the loop waits on no I/O or time, so the bound clause and a bounded-loop reading do not apply
+walk | Word Wrap (impasse) | strategy: Triangulate | class: transformation expression -> function | kind: none | the general form is unclear and the only passing change is a low-priority transformation that makes the code handle more cases, so it is ranked and step 7 sends it back for a simpler test; no kind cue matches
+
+Task 2 verify:
+- `node --test tools/evals/loop-text.test.ts tools/evals/leaf-read-text.test.ts tools/evals/shipped-contract.test.ts`: exit 0, 251 tests, no failure (dot reporter)
+- check-rgr-routing.ts: RGR-ROUTING GREEN, 229 rows (BASE 229), tddux-green hand-back row unchanged
+- check-loop-table.ts: the BASE LOOP-TABLE GREEN line, 149 states
+- check-skills.ts: `check-skills: OK - 4 skills, 9 example lines, 6 grader definitions` (BASE)
+- check-provenance.ts / check-citations.ts: 200 files each (Task 1's count)
+- check-hygiene.ts: GREEN, 204 / 201, no FAIL row
+- tsc tools/evals: exit 0
+- Acceptance: strategy sentence 1; reuse exception 1; numbered steps 8 (BASE 8); `try the next candidate from step 3 once` 1; "impasse route" exit 1; check 4 clause 1 in green-done.md, none under skills (exit 1); SKILL.md 306 lines
+

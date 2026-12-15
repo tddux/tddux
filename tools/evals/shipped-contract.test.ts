@@ -70,6 +70,7 @@ const doneCheckPhrases = [
   'that no test in the module runs takes',
   'the result the code returned before the change, kept on a branch the tests no longer take, is not added behavior',
   'nor is a branch or return the compiler or type checker requires',
+  'nor is the bound that a loop waiting on i/o or time gets in the same green',
   'an edit that the transformation the step picked (the one its green line will name) does not need',
   'a new parameter, factory, injection point, collaborator or seam that opens the code to the change',
   'is a structure-only edit even when the change needs it',

@@ -164,7 +164,9 @@ names goes before the report lines, and no summary, recap or offer comes after t
 
 A transformation changes behavior to make a red test pass and IS ranked by the priority list.
 A refactoring changes structure only, preserves behavior, and is NOT priority-ranked (it
-belongs to the refactor step). Classify every candidate change before ranking it.
+belongs to the refactor step). A kind from references/kinds.md changes behavior where the list has no
+transformation for the change, and it is NOT priority-ranked either. Classify every candidate change before
+ranking it.
 
 ## The green step vs the red step (tddux-red) and the refactor step (tddux-refactor)
 
@@ -228,13 +230,25 @@ skill in this loop owns it; say so plainly and answer directly.
    in "Doing the step", says; stop and report too when anything else in view contradicts the
    assumption. This is a precondition on ranking, never a condition for routing: step 1 has already
    decided ownership from the ask alone.
-3. Enumerate the candidate minimal changes that would make the red test pass.
+3. Choose the strategy by your confidence first. Take Obvious Implementation when you know the code and it is
+   quick to type. Otherwise take Fake It, a hard-coded result that the No memorizing table check in
+   green-done.md allows. Take Triangulate when even the general form is unclear: pass this one example with
+   the smallest change, and generalize only when a second example asks for it, which inside tddux-red's loop
+   is tddux-red's next test and outside it is named in a sentence before the GREEN line. An unexpected red
+   under Obvious Implementation makes Fake It the next candidate the undo paragraph of "Doing the step"
+   tries. The priority list ranks a candidate only when its change makes the code handle more cases. Then
+   enumerate the candidate minimal changes that would make the red test pass.
 4. Open references/transformations.md with the Read tool before you rank, once in each reply, and
    classify and map each candidate to the canonical 14-item list there as a behavior change (specific ->
    generic). Take each candidate's name from that list, not from memory or from this skill's
    examples; the GREEN line reports it. In the same step, open references/kinds.md with the Read tool once
    in each reply: a candidate the list has no transformation for is one kind from that index, never both a
-   transformation and a kind. In the same step, open
+   transformation and a kind. Before you take a kind, open its leaf with the Read tool and follow it, and name
+   the kind by the move name its row gives. A kind is never ranked against another kind and never takes a
+   transformation's name; steps 5 to 7 rank and check transformations only. When code that already owns the
+   behavior the new test asks for exists, calling it comes before any transformation: that is the reuse kind.
+   Otherwise, when a transformation and a kind both pass the new test, take the transformation when its change
+   makes the code handle more cases, and the kind otherwise. In the same step, open
    `${CLAUDE_PLUGIN_ROOT}/references/green-done.md` with the Read tool once in each reply, and drop
    a candidate its done checks 2 to 5 would fail. When no candidate that passes the new test is left
    and at least one is dropped by done check 5 alone, because it needs a structure-only edit first,
