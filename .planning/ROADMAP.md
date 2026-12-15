@@ -359,6 +359,10 @@ Plans:
 
 ### Phase 35: Wider green-done checks
 
+**Gate before this phase**: Lars, 2026-12-15: "Use /gsd-pause-work right before Phase 35 (instead of Phase 36) then
+block on me". When Phase 34 is complete, run `/gsd-pause-work`, then stop and wait for Lars before any Phase 35 step
+(spec included). It replaces the earlier gate before Phase 36.
+
 **Goal**: A green counts as done only after the specs around the change pass and the project's own type check, lint and formatter accept the changed production files.
 **Depends on**: Phase 34 (the anti-gaming checks come first, in Phase 32; scope and house checks widen them once the kinds exist)
 **Requirements**: DONE-04, DONE-05
@@ -384,8 +388,7 @@ Plans:
   4. Each metered run starts only after Lars's yes on its exact run count and cost.
   5. New `-v3` apply suites for the green step read the new GREEN line form and reject the numbered one, beside the SHA-pinned `-v2` records (deferred from Phase 31.1, D-19).
 
-**Gate before this phase**: Lars, 2026-12-15: "Use /gsd-pause-work right before Phase 36 then block on me". When
-Phase 35 is complete, run `/gsd-pause-work`, then stop and wait for Lars before any Phase 36 step (discuss included).
+**Gate before this phase**: the pause moved to before Phase 35 (see its gate); Phase 36 waits behind it.
 
 **Notes**: Carried from Phase 33 (33-VERIFICATION, 33-VALIDATION): the apply suites also cover the preparation route
 and the skip budget -- a seam-needed case inside and outside the loop, an impasse with the hard test set aside through
