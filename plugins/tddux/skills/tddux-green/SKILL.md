@@ -72,8 +72,7 @@ other than your change, without asking the developer to fix or skip it. When a c
 Obvious Implementation is red for one plain wrong detail, open references/kind-fix-in-place.md with
 the Read tool before you undo it: it says when to fix that detail in place once instead. When the
 change broke a test, or the new test is still red after it, undo the change, then try the next
-candidate from step 3 once.
-When that one does not pass every test either, undo it the same way, so the code is as it was before
+candidate from step 3 once. When that one does not pass every test either, undo it the same way, so the code is as it was before
 the step, and stop, naming the transformations you tried.
 
 One case is the exception to trying the next candidate. When the change passes the new test but turns
@@ -237,10 +236,9 @@ skill in this loop owns it; say so plainly and answer directly.
    assumption. This is a precondition on ranking, never a condition for routing: step 1 has already
    decided ownership from the ask alone.
 3. Choose the strategy by your confidence first; it decides which candidates you list. Take Obvious
-   Implementation when you know the code this one test's case needs, not the whole algorithm, and it is quick
-   to type. Take Fake It when you
-   can say the general rule and the result this test expects but not yet the code that computes it. Take
-   Triangulate when you cannot yet say what the general rule is: keep the smallest change that passes this
+   Implementation when you know the code this one test's case needs, not the whole algorithm, and it is
+   quick to type. Take Fake It when you can say the general rule and the result this test expects but not
+   yet the code that computes it. Take Triangulate when you cannot yet say what the general rule is: keep the smallest change that passes this
    example, and generalize only when a second example asks for it (inside tddux-red's loop that is
    tddux-red's next test; outside the loop, a second example the step names in a sentence before the GREEN
    line). Then enumerate the candidate minimal changes the strategy allows that would make the red test
@@ -262,13 +260,14 @@ skill in this loop owns it; say so plainly and answer directly.
    green); the index's other rows are situations, and each one's leaf says where the step meets it. An
    outside ruling limits which candidates steps 3 to 7 list and rank: the change it asks for is left off
    when it would fail or weaken a passing test. It skips no step; write the sentence its leaf gives before
-   the GREEN line, and the deviation clause follows steps 6 and 7(b) as usual. Before classifying a candidate as a kind, open its leaf with the Read tool to confirm the
-   match, and name the kind by the move name its row gives. A candidate that matches neither a
-   transformation nor a row is dropped; when that leaves no candidate, stop, naming the change and saying
-   that neither the list nor the index has a move for it. Then open
-   `${CLAUDE_PLUGIN_ROOT}/references/green-done.md` with the Read tool once in each reply, and drop
-   a candidate its done checks 2 to 5 would fail. When done checks 2 to 4 drop every listed candidate, list
-   the candidates of step 3's next strategy, Fake It's and then Triangulate's, before any stop. When no candidate that passes the new test is left
+   the GREEN line, and the deviation clause follows steps 6 and 7(b) as usual. Before classifying a
+   candidate as a kind, open its leaf with the Read tool to confirm the match, and name the kind by the
+   move name its row gives. A candidate that matches neither a transformation nor a row is dropped; when
+   that leaves no candidate, stop, naming the change and saying that neither the list nor the index has a
+   move for it. Then open `${CLAUDE_PLUGIN_ROOT}/references/green-done.md` with the Read tool once in
+   each reply, and drop a candidate its done checks 2 to 5 would fail. When done checks 2 to 4 drop every
+   listed candidate, list the candidates of step 3's next strategy, Fake It's and then Triangulate's,
+   before any stop. When no candidate that passes the new test is left
    and at least one is dropped by done check 5 alone, because it needs a structure-only edit first,
    the code is not open to the change: go to the not-open paragraph of "Doing the step" before any
    production edit. When a candidate is left, the code is open even when check 5 dropped a
@@ -277,8 +276,8 @@ skill in this loop owns it; say so plainly and answer directly.
    transformation or other kind. Otherwise, when a transformation and a kind both pass the new test, take
    the transformation when the change makes the code compute a result for a class of input it computed
    none for before, and take the kind when the change routes the new input to a result the code already
-   computes or raises the error the test expects. When step 4 takes a change kind, skip steps 5 to 7: make the green as its leaf says, then go
-   to step 8.
+   computes or raises the error the test expects. When step 4 takes a change kind, skip steps 5 to 7: make
+   the green as its leaf says, then go to step 8.
 5. Pick the highest-priority available transformation (nearer the top of the list), and NAME it
    with the name step 4 took from the list.
 6. Apply the TS/JS overlay when it changes the pick: prefer `(if -> while)` and
@@ -298,9 +297,9 @@ skill in this loop owns it; say so plainly and answer directly.
    structure-only refactoring would have opened a higher-priority path, name it in a sentence before
    the GREEN line, for the refactor step that follows on the green bar. You never edit the test or
    refactor on a red bar here. Word Wrap is the classic illustration of this impasse. A whole first green,
-   the kind references/kinds.md lists for the first test of a new unit,
-   is exempt from this check when taken under Obvious Implementation: open
-   references/kind-whole-first-green.md with the Read tool and take it as that leaf says.
+   the kind references/kinds.md lists for the first test of a new unit, is exempt from this check when
+   taken under Obvious Implementation: open references/kind-whole-first-green.md with the Read tool and
+   take it as that leaf says.
 8. Apply the change and run the tests as "Doing the step" says. Read no file between the last run
    and the GREEN line: green-done.md is already open from step 4. Before every GREEN line, run its
    done checks on the change, in order; when one fails, stop as that reference says, except that
