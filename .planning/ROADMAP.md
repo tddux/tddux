@@ -534,5 +534,20 @@ timing, the snapshot path, and whether a marketplace-installed plugin's mod load
 Plans:
 - [ ] TBD (promote with /gsd:review-backlog when ready)
 
+### Phase 999.9: Enforce the .oracle read ban for agents other than the oracles (BACKLOG)
+
+**Goal:** Only the `oracle` and `oracle-reviewer` agents can read `.oracle/`; today the ban is prose in briefs and
+agent rules, while the GSD agents hold Read, Grep, Glob and Bash (brief-template behavior review S2, 2026-12-15).
+Lars, 2026-12-15: "1: Defer until later at which point you should seek inspiration in the improved oracle setups in
+other projects like Nuenen and OOdour". Before planning: study the oracle setups in the Nuenen and OOdour projects
+(ask their sessions, or read their repositories' committed agent and hook files, never their `.oracle/` folders),
+then pick the guard; candidate: a PreToolUse hook keyed on the caller's `agent_type`, since a deny rule would also
+block the oracles. May share a hook design with 999.8.
+**Requirements:** TBD
+**Plans:** 0 plans
+
+Plans:
+- [ ] TBD (promote with /gsd:review-backlog when ready)
+
 ---
 *Roadmap created: 2026-07-02 | lz-tdd@0.0.1 shipped: 2026-07-04 | lz-tdd@0.0.2 shipped: 2026-07-17 | lz-tdd@0.0.3 roadmap added: 2026-07-18 (Phases 15-20); Phase 21 (applied eval) inserted 2026-07-22. Per-milestone phase detail lives in `.planning/milestones/`. | Milestone label renamed to tddux@0.1.0: 2026-12-08 (Phase 23.2). | tddux@0.1.0 shipped: 2026-12-09. | tddux@0.1.1 shipped: 2026-12-13. | v0.1.2 roadmap added: 2026-12-13 (Phases 29-37; backlog 999.5 promoted).*
