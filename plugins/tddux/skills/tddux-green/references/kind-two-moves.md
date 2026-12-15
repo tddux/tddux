@@ -7,8 +7,8 @@ Recognize by: the new test needs two or more separate edits to pass, such as one
 Passing the new test takes two separate edits in different functions or modules, such as one in the function under
 test and a companion change in another function, and no edit alone turns the test green. Edits inside one
 function are one change and name one transformation, not this kind. The step meets it at step 3, when the only
-candidates that pass need more than one edit. A test is too big for one step when an edit it needs is not known; the
-count of edits does not decide it. Such a test takes the too-big branch below.
+candidates that pass need more than one edit. A test is too big for one step when an edit it needs is not known, or
+when its edits, though known, keep the bar red long enough to lose the rhythm; the count of edits does not decide it. Such a test takes the too-big branch below.
 
 ## The move
 
@@ -18,7 +18,8 @@ run's failure naming the next edit. The red run after an edit is expected and is
 that turns an earlier test red undoes every edit. A test still red after the last edit takes step 3's retry, as any
 change does.
 
-Otherwise the test is too big for one step: an edit it needs is not known, or a run stops naming the next edit. When a
+Otherwise the test is too big for one step: an edit it needs is not known, a run stops naming the next edit, or the
+bar stays red long enough to lose the rhythm. When a
 structure-only change would make the behavior change a single edit, that preparation comes first, through the
 not-open paragraph of "Doing the step". Inside tddux-red's loop, this situation takes the hand-back step 7(a)
 describes, as for an impasse, and the hand-back names the failing part of the test: tddux-red sets the test aside and
