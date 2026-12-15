@@ -17,6 +17,10 @@ red, or a cause you would have to investigate before you could name it, means th
 by hand and take the next candidate step 3 names. A red after that candidate stops as the undo paragraph says. Never
 touch the failing test.
 
+The one retry is a judgment call, not a right earned by naming the cause: feeling sure of the fix right after a miss
+is itself a warning sign. When surprise reds keep coming over your recent changes, take smaller steps from the start,
+not only after a second red.
+
 ## The GREEN line
 
 The line names the move taken, the one the fixed change makes, a transformation or a kind's move name; the fix adds

@@ -404,6 +404,13 @@ const leafRules: ReadonlyArray<[string, string, RegExp]> = [
   ['kind-whole-first-green.md', 'The move', /code\s+that\s+returns\s+a\s+fixed\s+answer\s+for\s+the\s+test's\s+case\s+is\s+Fake\s+It/g],
   ['kind-whole-first-green.md', 'The move', /Shrink\s+a\s+first\s+test\s+only\s+when\s+it\s+is\s+too\s+big\s+to\s+get\s+green\s+quickly/g],
   ['kind-whole-first-green.md', 'The GREEN line', /passes;\s+1\s+tests\s+green/g],
+  ['kind-fix-in-place.md', 'The move', /The\s+one\s+retry\s+is\s+a\s+judgment\s+call,\s+not\s+a\s+right\s+earned\s+by\s+naming\s+the\s+cause/g],
+  ['kind-fix-in-place.md', 'The move', /feeling\s+sure\s+of\s+the\s+fix\s+right\s+after\s+a\s+miss\s+is\s+itself\s+a\s+warning\s+sign/g],
+  ['kind-fix-in-place.md', 'The move', /take\s+smaller\s+steps\s+from\s+the\s+start/g],
+  ['kind-no-green-to-choose.md', 'The move', /First\s+find\s+out\s+why\s+the\s+test\s+passes/g],
+  ['kind-no-green-to-choose.md', 'The move', /When\s+the\s+code\s+already\s+has\s+the\s+behavior\s+the\s+test\s+checks,\s+the\s+test\s+is\s+a\s+pin/g],
+  ['kind-no-green-to-choose.md', 'The move', /When\s+the\s+test\s+does\s+not\s+check\s+what\s+it\s+is\s+meant\s+to\s+check,\s+it\s+is\s+a\s+false\s+green/g],
+  ['kind-no-green-to-choose.md', 'The move', /a\s+defect\s+put\s+in\s+for\s+a\s+moment,\s+to\s+see\s+the\s+test\s+fail,\s+and\s+taken\s+out\s+before\s+the\s+stop\s+is\s+allowed/g],
 ];
 
 muirTestEach(leafRules)('%s states in its %s section the rule %s once', (leaf, heading, pattern) => {
@@ -418,6 +425,7 @@ const leafAbsent: ReadonlyArray<[string, RegExp]> = [
   ['kind-two-moves.md', /runner\s+leads|step\s+7\(a\)'s\s+hand-back/g],
   ['kind-whole-first-green.md', /no\s+hard-coded\s+result\s+passes|no\s+smaller\s+first\s+test|Try\s+Fake\s+It\s+first|counts\s+as\s+having/g],
   ['kinds.md', /no\s+hard-coded\s+result\s+passes|no\s+smaller\s+first\s+test/g],
+  ['kind-no-green-to-choose.md', /Never\s+change\s+the\s+code\s+to\s+make\s+the\s+test\s+fail|meant\s+to\s+drive\s+new\s+behavior\s+that\s+passes\s+anyway/g],
 ];
 
 muirTestEach(leafAbsent)('%s carries no %s', (leaf, pattern) => {
