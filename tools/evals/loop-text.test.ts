@@ -112,6 +112,39 @@ muirTestEach(notOpenSentences)('%s keeps the not-open sentence %s exactly once',
   assert.equal(countMatches(skillText(name), pattern), 1);
 });
 
+// The strategy by confidence that opens step 3 and the kind rule of step 4.
+const strategySentences: ReadonlyArray<[string, RegExp]> = [
+  ['tddux-green', /Choose\s+the\s+strategy\s+by\s+your\s+confidence\s+first/g],
+  ['tddux-green', /Take\s+Obvious\s+Implementation\s+when\s+you\s+know\s+the\s+code\s+and\s+it\s+is\s+quick\s+to\s+type/g],
+  ['tddux-green', /Otherwise\s+take\s+Fake\s+It,\s+a\s+hard-coded\s+result\s+that\s+the\s+No\s+memorizing\s+table\s+check\s+in\s+green-done\.md\s+allows/g],
+  ['tddux-green', /Take\s+Triangulate\s+when\s+even\s+the\s+general\s+form\s+is\s+unclear/g],
+  ['tddux-green', /An\s+unexpected\s+red\s+under\s+Obvious\s+Implementation\s+makes\s+Fake\s+It\s+the\s+next\s+candidate/g],
+  ['tddux-green', /The\s+priority\s+list\s+ranks\s+a\s+candidate\s+only\s+when\s+its\s+change\s+makes\s+the\s+code\s+handle\s+more\s+cases/g],
+  ['tddux-green', /Before\s+you\s+take\s+a\s+kind,\s+open\s+its\s+leaf\s+with\s+the\s+Read\s+tool/g],
+  ['tddux-green', /A\s+kind\s+is\s+never\s+ranked\s+against\s+another\s+kind\s+and\s+never\s+takes\s+a\s+transformation's\s+name/g],
+  ['tddux-green', /steps\s+5\s+to\s+7\s+rank\s+and\s+check\s+transformations\s+only/g],
+  [
+    'tddux-green',
+    /When\s+code\s+that\s+already\s+owns\s+the\s+behavior\s+the\s+new\s+test\s+asks\s+for\s+exists,\s+calling\s+it\s+comes\s+before\s+any\s+transformation/g,
+  ],
+  ['tddux-green', /take\s+the\s+transformation\s+when\s+its\s+change\s+makes\s+the\s+code\s+handle\s+more\s+cases,\s+and\s+the\s+kind\s+otherwise/g],
+  ['tddux-green', /and\s+it\s+is\s+NOT\s+priority-ranked\s+either/g],
+];
+
+muirTestEach(strategySentences)('%s keeps the strategy sentence %s exactly once', (name, pattern) => {
+  assert.equal(countMatches(skillText(name), pattern), 1);
+});
+
+test('tddux-green chooses the strategy at the head of step 3, in confidence order, before it enumerates candidates', () => {
+  const procedure = skillText('tddux-green').split(/^(?=## )/m).find((part) => part.startsWith('## Decision procedure')) ?? '';
+  const step3 = (/^3\. [\s\S]*?(?=^4\. )/m.exec(procedure)?.[0] ?? '').replace(/\s+/g, ' ');
+  const anchors = ['Obvious Implementation', 'Fake It', 'Triangulate', 'Then enumerate the candidate minimal changes'];
+  const positions = anchors.map((anchor) => step3.indexOf(anchor));
+
+  assert.ok(positions.every((position) => position >= 0), `missing anchor: ${String(anchors[positions.indexOf(-1)])}`);
+  assert.deepEqual(positions, [...positions].sort((a, b) => a - b));
+});
+
 test('tddux-red tells the reply to quote a request sentence in step 5 only', () => {
   const text = skillText('tddux-red');
   const procedure = text.split(/^(?=## )/m).find((part) => part.startsWith('## Decision procedure')) ?? '';
@@ -176,6 +209,17 @@ test('tddux-green and green-done.md each say a combined change names the lower-p
       countMatches(reference, /one\s+change\s+applies\s+two\s+transformations[^.]*move\s+names\s+the\s+lower-priority\s+transformation/g),
     ],
     [1, 1],
+  );
+});
+
+test("green-done.md gives the GREEN line's move slot to a kind's move name and drops the placeholder", () => {
+  const reference = readFileSync(new URL(`${pluginRoot}/references/green-done.md`, root), 'utf8');
+
+  assert.deepEqual(
+    [/the\s+move\s+name\s+of\s+its\s+kind\s+as\s+the\s+kinds\s+index/g, /a\s+kind's\s+move\s+takes\s+its\s+place/g, /same\s+slot\s+will\s+hold\s+a\s+kind/g].map((pattern) =>
+      countMatches(reference, pattern),
+    ),
+    [1, 1, 0],
   );
 });
 

@@ -18,6 +18,7 @@ const readSentences: ReadonlyArray<[string, RegExp]> = [
   ['tddux-green', new RegExp(tppOpenStep.source, 'g')],
   ['tddux-green', /not\s+from\s+memory\s+or\s+from\s+this\s+skill's\s+examples/g],
   ['tddux-green', /references[/]transformations\.md\s+\(the\s+list\s+step\s+4\s+reads\)/g],
+  ['tddux-green', /\(the\s+list\s+step\s+4\s+reads\),\s+or\s+the\s+kind's\s+move\s+name\s+from\s+references[/]kinds\.md/g],
   ['tddux-refactor', /pick\s+the\s+refactoring\s+and\s+open\s+its\s+catalog\s+leaf\s+with\s+the\s+Read\s+tool/g],
   ['tddux-refactor', /OPEN\s+the\s+candidate\s+refactoring's\s+leaf\s+with\s+the\s+Read\s+tool/g],
   ['tddux-refactor', /open\s+its\s+catalog\s+leaf\s+with\s+the\s+Read\s+tool\s+before\s+its\s+step-4\s+verdict/g],
@@ -48,6 +49,24 @@ test('tddux-green opens green-done.md with the Read tool in step 4, beside trans
     [countMatches(step4, new RegExp(tppOpenStep.source, 'g')), countMatches(step4, greenDoneSentence), countMatches(text, greenDoneRead)],
     [1, 1, 1],
   );
+});
+
+// The kinds index is read in lower case, so the capital-O transformations sentence stays the leaf the eval graders
+// expect.
+test('tddux-green opens kinds.md with the Read tool in step 4, between the transformation list and green-done.md, and nowhere else', () => {
+  const text = skillText('tddux-green');
+  const step4 = (/^4\. [\s\S]*?(?=^5\. )/m.exec(decisionProcedure(text))?.[0] ?? '').replace(/\s+/g, ' ');
+  const kindsSentence =
+    /In\s+the\s+same\s+step,\s+open\s+references[/]kinds\.md\s+with\s+the\s+Read\s+tool\s+once\s+in\s+each\s+reply:\s+a\s+candidate\s+the\s+list\s+has\s+no\s+transformation\s+for\s+is\s+one\s+kind\s+from\s+that\s+index,\s+never\s+both\s+a\s+transformation\s+and\s+a\s+kind/g;
+  const positions = [
+    step4.search(tppOpenStep),
+    step4.indexOf('open references/kinds.md with the Read tool'),
+    step4.indexOf('open `${CLAUDE_PLUGIN_ROOT}/references/green-done.md` with the Read tool'),
+  ];
+
+  assert.deepEqual([countMatches(step4, kindsSentence), countMatches(text, /open\s+references[/]kinds\.md\s+with\s+the\s+Read\s+tool/gi)], [1, 1]);
+  assert.ok(positions.every((position) => position >= 0), `positions ${positions.join(', ')}`);
+  assert.deepEqual(positions, [...positions].sort((a, b) => a - b));
 });
 
 test('tddux-green step 8 reads no file between the last run and the GREEN line', () => {

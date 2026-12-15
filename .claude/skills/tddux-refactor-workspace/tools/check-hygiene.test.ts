@@ -195,7 +195,7 @@ test('a missing plugin-root file fails the scan floor and the scope floor on bot
 test('the checked-out tree holds at least the floor of files in each scan set', () => {
   const { counts } = checkHygiene(repo);
 
-  assert.deepEqual(scopeFloor, { wide: 202, verbatim: 199 });
+  assert.deepEqual(scopeFloor, { wide: 204, verbatim: 201 });
   assert.ok(counts.wide >= scopeFloor.wide && counts.verbatim >= scopeFloor.verbatim, `wide ${String(counts.wide)} / verbatim ${String(counts.verbatim)}`);
 });
 

@@ -1,0 +1,101 @@
+# 34-01 cycle log
+
+BASE: 048a3c7e5b5747d8b081f52db50d1a86178c319d
+
+## Baselines at BASE
+
+1. `node .claude/skills/tddux-red-workspace/tools/check-rgr-routing.ts`:
+   `SUMMARY: RGR-ROUTING GREEN -- 13 corpus cases exhaustive and at-most-one over 3 step-1 procedures, no bare catch-all terminal, no test-state key in any of 11 surfaces, in any intro paragraph, or in any of 3 step-1 lead-ins, citations resolve, descriptions within the 1536-char cap and single-axis`;
+   rows: 229 (`[PASS]`/`[FAIL]` lines); tddux-green hand-back row:
+   `[PASS] [cls-01] hand-back -- tddux-green -- hands back to [tddux-red]`
+2. `node .claude/skills/tddux-red-workspace/tools/loop-table/check-loop-table.ts`:
+   `SUMMARY: LOOP-TABLE GREEN -- 149 states reachable from one test's red, with no other test set aside or with one, no cycle, no dead end, no second set-aside, every edge used; test-list growth is outside the model`
+3. `node tools/evals/check-skills.ts`: `check-skills: OK - 4 skills, 9 example lines, 6 grader definitions`;
+   `node tools/evals/check-provenance.ts`: `[OK] no planning notes in 198 files`;
+   `node tools/evals/check-citations.ts`: `[OK] no citations in 198 files`
+4. `node .claude/skills/tddux-red-workspace/tools/check-red-references.ts`: `SUMMARY: RED-REFS GREEN -- 10/10 tddux-red surfaces authored (...) book-citation honesty gate holds`
+5. `node .claude/skills/tddux-refactor-workspace/tools/check-hygiene.ts`:
+   `SUMMARY: hygiene GREEN -- ASCII + work-email (202 files) + no-verbatim (199 files) all clean`;
+   `27:export const scopeFloor: HygieneCounts = { wide: 202, verbatim: 199 };`
+6. `rg -c '' plugins/tddux/skills/tddux-green/SKILL.md`: `287`
+7. `rg -c -i -U 'hands?\s+(it\s+)?back\s+to\s+[`*_\[]*tddux-' plugins/tddux/skills/tddux-green`:
+   `plugins/tddux/skills/tddux-green\SKILL.md:3`
+
+Also at BASE: `rg -c '^[0-9]\. ' plugins/tddux/skills/tddux-green/SKILL.md` prints `8`.
+
+## Cycles
+
+Format: `<n> | <test> | red: <summary> / <failure line> | green: <change> | refactor: <name or none>`, and
+`test-after | <test> | <behavior it pins>`.
+
+### Task 1
+
+1 | shipped-contract 'kinds.md lists exactly these kinds, in alphabetical order' | red: ENOENT, no kinds.md / `# fail 1` | green: wrote kinds.md (Scope paragraph, the table with the Error path row) | refactor: none
+2 | shipped-contract 'each kinds.md row links the leaf named after its kind, the leaf exists, and every kind leaf in references is linked' | red: missing leaf `[ [], ['kind-error-path.md'] ]` / `# fail 1` | green: wrote kind-error-path.md with its title and Recognize by line | refactor: none
+3 | shipped-contract 'each kind leaf opens with its title and a Recognize by line equal to its kinds.md cue, then the four headings in order' | red: `kind-error-path.md: headings ` (none) / `# fail 1` | green: added the four headings with the When it applies, The move and Nearest neighbor text | refactor: none
+4 | shipped-contract 'a named kind move holds no digit, no " -> " and no " -- ", is no listed transformation, and its leaf shows it in the GREEN line section' | red: `kind-error-path.md: its GREEN line section does not show `error path`` / `# fail 1` | green: "The move name is `error path`:" in The GREEN line | refactor: none
+5 | shipped-contract "every GREEN example line in a kind leaf passes the doing green-line grader and names the leaf's move" | red: `kind-error-path.md: no GREEN example line` / `# fail 1` | green: the `text` fence with `GREEN: error path -- rejects a negative amount passes; 5 tests green` | refactor: none
+6 | shipped-contract 'no kind leaf says priority outside its Nearest neighbor section, and kinds.md numbers nothing' | red (seeded: "priority" added to When it applies, then removed): `[ ['kind-error-path.md'], [] ]` / `# fail 1` | green: seed removed, leaf as written | refactor: none
+7 | leaf-read-text 'tddux-green opens kinds.md with the Read tool in step 4, between the transformation list and green-done.md, and nowhere else' | red: counts `[0, 0]` for `[1, 1]` / `# fail 1` | green: step 4 sentence "In the same step, open references/kinds.md with the Read tool once in each reply: ..." | refactor: none
+test-after | leaf-read-text 'tddux-green opens green-done.md with the Read tool in step 4, beside transformations.md, and nowhere else' | tppOpenStep 1, green-done sentence 1, green-done Read 1, unchanged
+8 | leaf-read-text readSentences row `(the list step 4 reads), or the kind's move name from references/kinds.md` | red: `0 !== 1` / `# fail 1` | green: GREEN paragraph of "Doing the step" names the kind's move name from references/kinds.md; reference-list bullet for kinds.md added (prose, no pin) | refactor: none
+9 | loop-text "green-done.md gives the GREEN line's move slot to a kind's move name and drops the placeholder" | red: counts `[0, 0, 1]` for `[1, 1, 0]` / `# fail 1` | green: green-done.md move-slot bullet replaced | refactor: none
+test-after | loop-text 'tddux-green and green-done.md each say a combined change names the lower-priority transformation' | the combined-change bullet stays once in each file
+10 | check-hygiene.test 'the checked-out tree holds at least the floor of files in each scan set' (pin raised to 204/201) | red: actual `{ wide: 202, verbatim: 199 }` / `# fail 1` | green: `scopeFloor` raised to `{ wide: 204, verbatim: 201 }` (the CLI prints 204/201 with the two new files) | refactor: none
+
+Task 1 verify:
+- `node --test tools/evals/shipped-contract.test.ts tools/evals/leaf-read-text.test.ts tools/evals/loop-text.test.ts`: tests 237, pass 237, fail 0
+- `node --test .claude/skills/tddux-refactor-workspace/tools/check-hygiene.test.ts`: tests 19, pass 19, fail 0
+- check-hygiene.ts: `SUMMARY: hygiene GREEN -- ASCII + work-email (204 files) + no-verbatim (201 files) all clean` (BASE+2 each)
+- check-provenance.ts: `[OK] no planning notes in 200 files` (BASE+2); check-citations.ts: `[OK] no citations in 200 files` (BASE+2)
+- check-red-references.ts: `SUMMARY: RED-REFS GREEN -- ...` (roster 120, unchanged)
+- check-rgr-routing.ts: RGR-ROUTING GREEN, 229 rows (BASE 229), `[PASS] [cls-01] hand-back -- tddux-green -- hands back to [tddux-red]`
+- check-skills.ts: `check-skills: OK - 4 skills, 9 example lines, 6 grader definitions` (BASE)
+- tsc tools/evals: exit 0; tsc refactor workspace (tsconfig.tools.json): exit 0
+- Acceptance: kinds.md table lines 3; capital-O transformations sentence 1; placeholder sentence exit 1; sources/book phrases exit 1; hand-back lines in SKILL.md 3; none in references (exit 1); SKILL.md 292 lines
+
+### Task 2
+
+Each loop-text strategy row is `'%s keeps the strategy sentence %s exactly once'`; every red is `0 !== 1` / `# fail 1`.
+
+11 | loop-text strategy row `Choose the strategy by your confidence first` | red: `0 !== 1` / `# fail 1` | green: step 3 opens "Choose the strategy by your confidence first. Then enumerate ..." | refactor: none
+12 | loop-text strategy row `Take Obvious Implementation when you know the code and it is quick to type` | red: `0 !== 1` / `# fail 1` | green: the Obvious Implementation sentence in step 3 | refactor: none
+13 | loop-text strategy row `Otherwise take Fake It, a hard-coded result that the No memorizing table check in green-done.md allows` | red: `0 !== 1` / `# fail 1` | green: the Fake It sentence, naming the check by its bold name only | refactor: none
+14 | loop-text strategy row `Take Triangulate when even the general form is unclear` | red: `0 !== 1` / `# fail 1` | green: the Triangulate sentence (pass this one example; the second example is tddux-red's next test inside the loop, named before the GREEN line outside it) | refactor: none
+15 | loop-text strategy row `An unexpected red under Obvious Implementation makes Fake It the next candidate` | red: `0 !== 1` / `# fail 1` | green: the drop sentence, pointing to the undo paragraph's one next-candidate try | refactor: none
+16 | loop-text strategy row `The priority list ranks a candidate only when its change makes the code handle more cases` | red: `0 !== 1` / `# fail 1` | green: that sentence before "Then enumerate" | refactor: none
+17 | loop-text strategy row `Before you take a kind, open its leaf with the Read tool` | red: `0 !== 1` / `# fail 1` | green: step 4 sentence after the kinds.md read, with "name the kind by the move name its row gives" | refactor: none
+18 | loop-text strategy row `A kind is never ranked against another kind and never takes a transformation's name` | red: `0 !== 1` / `# fail 1` | green: that sentence in step 4 | refactor: none
+19 | loop-text strategy row `steps 5 to 7 rank and check transformations only` | red: `0 !== 1` / `# fail 1` | green: the clause after the never-ranked sentence | refactor: none
+20 | loop-text strategy row `When code that already owns the behavior the new test asks for exists, calling it comes before any transformation` | red: `0 !== 1` / `# fail 1` | green: the reuse exception sentence ("that is the reuse kind", named in words, no link) | refactor: none
+21 | loop-text strategy row `take the transformation when its change makes the code handle more cases, and the kind otherwise` | red: `0 !== 1` / `# fail 1` | green: the tie rule sentence, opening "Otherwise," after the reuse exception | refactor: none
+22 | loop-text strategy row `and it is NOT priority-ranked either` | red: `0 !== 1` / `# fail 1` | green: the kind sentence in "Transformations vs refactorings" | refactor: none
+23 | loop-text 'tddux-green chooses the strategy at the head of step 3, in confidence order, before it enumerates candidates' | red (seeded: "Then enumerate the candidate minimal changes." moved before Obvious Implementation, then removed): positions `[107, 193, 287, 56]` / `# fail 1` | green: seed removed, step 3 as written | refactor: none
+24 | shipped-contract doneCheckPhrases row `nor is the bound that a loop waiting on i/o or time gets in the same green` (absent at BASE: `rg -i -F -c` over plugins/tddux exit 1) | red: holders `[]` for `['plugins/tddux/references/green-done.md']` / `# fail 1` | green: done check 4 bound clause in green-done.md | refactor: none
+test-after | loop-text 'tddux-green states the contradiction exception after the two-candidate rule and before the git and install bans' | `try the next candidate from step 3 once` order unchanged
+test-after | loop-text 'tddux-green runs the open check in step 4, ...' | `5. Pick the highest-priority` and `dropped by done check 5 alone` order unchanged
+test-after | loop-text 'tddux-green steps 6 and 7(b) each say they end the GREEN line with the deviation clause' | step 7(b) deviation pins unchanged
+test-after | loop-text 'the once-only expectation rule lives in tddux-green, and tddux-red only passes the flag on' | `hand-back happens once` count 1
+test-after | loop-text 'green-done.md says when step 7(b) takes a low-priority transformation, ...' | "impasse route" 0 in SKILL.md and green-done.md
+test-after | leaf-read-text step 4 tests | capital-O transformations sentence once, kinds.md and green-done.md reads once each, in order
+test-after | shipped-contract 'every GREEN example line names a listed transformation as its move, and so does its deviation clause' | no kind example in the Doing section
+
+Walk of fibonacci-worked-example.md against the new step 3 and step 4 (no sentence change was needed):
+
+walk | Step 1 (of(0) is 0, no code) | strategy: Obvious Implementation | class: transformation nil -> constant | kind: none | `return 0` is known and quick; the 0 is the base case the test gives, not a hard-coded result; no error is expected and no code owns the behavior yet; of the two transformations applied the line names the lower-priority one
+walk | Step 2 (of(1) is 1) | strategy: Fake It | class: transformation unconditional -> if | kind: none | the base branch returns `n` and the other branch keeps the constant 1 while the general form is unclear; the new condition's branch returns a normal value, which the error-path leaf's Nearest neighbor names as `unconditional -> if`
+walk | Step 3 (of(3) is 2) | strategy: Obvious Implementation | class: transformation statement -> recursion | kind: none | the recurrence is known and quick to type; the change makes the code handle more cases, so the list ranks it and the example's priority argument stands; `of` does not already own the of(3) behavior, so the reuse exception does not apply
+walk | Step 4 (tail recursion) | strategy: Obvious Implementation | class: transformation statement -> tail-recursion | kind: none | no new red drives it (the example says so); as an ordering illustration it is a listed transformation
+walk | Step 5 (unwind to a loop) | strategy: Obvious Implementation | class: transformation variable -> assignment | kind: none | `if -> while` plus `variable -> assignment`, the line names the lower-priority one; the loop waits on no I/O or time, so the bound clause and a bounded-loop reading do not apply
+walk | Word Wrap (impasse) | strategy: Triangulate | class: transformation expression -> function | kind: none | the general form is unclear and the only passing change is a low-priority transformation that makes the code handle more cases, so it is ranked and step 7 sends it back for a simpler test; no kind cue matches
+
+Task 2 verify:
+- `node --test tools/evals/loop-text.test.ts tools/evals/leaf-read-text.test.ts tools/evals/shipped-contract.test.ts`: exit 0, 251 tests, no failure (dot reporter)
+- check-rgr-routing.ts: RGR-ROUTING GREEN, 229 rows (BASE 229), tddux-green hand-back row unchanged
+- check-loop-table.ts: the BASE LOOP-TABLE GREEN line, 149 states
+- check-skills.ts: `check-skills: OK - 4 skills, 9 example lines, 6 grader definitions` (BASE)
+- check-provenance.ts / check-citations.ts: 200 files each (Task 1's count)
+- check-hygiene.ts: GREEN, 204 / 201, no FAIL row
+- tsc tools/evals: exit 0
+- Acceptance: strategy sentence 1; reuse exception 1; numbered steps 8 (BASE 8); `try the next candidate from step 3 once` 1; "impasse route" exit 1; check 4 clause 1 in green-done.md, none under skills (exit 1); SKILL.md 306 lines
+
