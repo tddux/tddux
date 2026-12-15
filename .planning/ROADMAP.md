@@ -510,5 +510,23 @@ the sha256 pin.
 Plans:
 - [ ] TBD (promote with /gsd:review-backlog when ready)
 
+### Phase 999.8: Guard against undoing through git during a tddux step (BACKLOG)
+
+**Goal:** The doing skills' "never undo through git" rule gets a backstop that is on only while a tddux step runs, so
+an agent cannot discard uncommitted work with `git checkout -- <path>`, `restore`, `stash` or `reset`, and git work
+outside a step is never checked. Lars, 2026-12-15: "1: Defer to a later milestone". Measured by the 2026-12-15 spike
+(AFK log): a skill-frontmatter hook stays on for the rest of the session after the first tddux skill loads and is
+dropped on `--resume`, `--continue` and `/clear`; a narrow "ask" check refused every undo tried with no wrong refusal
+over 17 state-only calls, but misses aliases, wrappers, variables and `clean`/`switch --discard-changes`. Candidate
+design: a mod armed on a tddux `skill.prompt` and disarmed at `turn.complete`, which snapshots uncommitted changes
+before letting an undo run instead of blocking it. Before planning: a spike of about 1 USD on the arm and disarm
+timing, the snapshot path, and whether a marketplace-installed plugin's mod loads without a consent prompt; and Phase
+36's undo-path evals, which show whether a model reaches for git unprompted.
+**Requirements:** TBD
+**Plans:** 0 plans
+
+Plans:
+- [ ] TBD (promote with /gsd:review-backlog when ready)
+
 ---
 *Roadmap created: 2026-07-02 | lz-tdd@0.0.1 shipped: 2026-07-04 | lz-tdd@0.0.2 shipped: 2026-07-17 | lz-tdd@0.0.3 roadmap added: 2026-07-18 (Phases 15-20); Phase 21 (applied eval) inserted 2026-07-22. Per-milestone phase detail lives in `.planning/milestones/`. | Milestone label renamed to tddux@0.1.0: 2026-12-08 (Phase 23.2). | tddux@0.1.0 shipped: 2026-12-09. | tddux@0.1.1 shipped: 2026-12-13. | v0.1.2 roadmap added: 2026-12-13 (Phases 29-37; backlog 999.5 promoted).*
