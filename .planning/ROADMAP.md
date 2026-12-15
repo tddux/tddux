@@ -349,7 +349,7 @@ Plans:
 - [x] 34-02-PLAN.md -- check-skills' SKILL.md line rule (fails at 500), and comments only on the loop table's green edges with reachability pins (KIND-01, KIND-03); repository-only, no instruction-file review
 
 **Wave 2** *(blocked on Wave 1 completion)*
-- [ ] 34-03-PLAN.md -- Tracer: KIND-03's whole-first-green exemption and fix-in-place retry with their leaves, then condition edit, reuse, two moves, outside ruling and no green to choose, green-done.md's move-plus-move bullet, pins, hygiene floor (KIND-02, KIND-03); orchestrator's oracle reviews and instruction-file review
+- [x] 34-03-PLAN.md -- Tracer: KIND-03's whole-first-green exemption and fix-in-place retry with their leaves, then condition edit, reuse, two moves, outside ruling and no green to choose, green-done.md's move-plus-move bullet, pins, hygiene floor (KIND-02, KIND-03); orchestrator's oracle reviews and instruction-file review
 
 **Wave 3** *(blocked on Wave 2 completion)*
 - [ ] 34-04-PLAN.md -- Tracer: the mechanism, data and bounded-loop leaves with their field-use lines (index complete at eleven kinds), README and CHANGELOG (KIND-01, KIND-02, KIND-03); orchestrator's non-contradiction checks and instruction-file review
