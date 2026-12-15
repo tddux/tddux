@@ -9,5 +9,5 @@ Axes and anchors (from .planning/phases/{phase_dir}/{phase}-ORACLE-MODEL.md):
 {axes_with_correct_partial_wrong_anchors}
 
 Return your structured verdict (pass, revise or blocked) per your contract, every field in your own words. Judge
-only the claims the scope names; a claim this book does not cover is reported as not covered, with the line it
-sits on.
+only the claims the scope names. A draft claim this book does not cover is a `draft-only` alignment item, assessed
+in `additions` (doubtful unless benign), with its `note` naming the draft line.

@@ -1,7 +1,7 @@
 # Brief: phase verifier (gsd-verifier)
 
 Verify Phase {phase} "{phase_name}" of the tddux repository at D:\projects\github\LayZeeDK\lz-engineering-claude-plugins
-(branch gsd/v0.1.2, HEAD {head_sha}, main checkout). Goal-backward: does the code and shipped text deliver what the
+(branch {branch}, HEAD {head_sha}, main checkout). Goal-backward: does the code and shipped text deliver what the
 phase promised?
 
 Inputs: ROADMAP.md (Phase {phase} goal and success criteria), REQUIREMENTS.md ({req_ids}), and in
@@ -9,7 +9,8 @@ Inputs: ROADMAP.md (Phase {phase} goal and success criteria), REQUIREMENTS.md ({
 Review fix rounds changed shipped text after the plans were written: judge against the SPEC, CONTEXT and the
 reviews' rulings, not a plan's literal sentences.
 
-Record as notes, not gaps: {deferred_items}.
+Record as notes, not gaps (each item quotes Lars's ruling, its date and AFK-LOG row; an item without one is judged
+as usual): {deferred_items}.
 
 {constraints}
 
