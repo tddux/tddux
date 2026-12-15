@@ -36,6 +36,13 @@ test('each known move cell spelling reads as its form, and a row in another shap
   assert.throws(() => parseKindRows(`${indexHead}| K | c. | \`reuse\` x | [kind-k.md](kind-k.md) |\n`), /unknown move cell/);
 });
 
+test('a row is read whole: a cell no cell pattern can cross, or text after the leaf cell, refuses the row', () => {
+  const carriageReturn = String.fromCharCode(13);
+
+  assert.throws(() => parseKindRows(`${indexHead}| A${carriageReturn}B | K | c. | \`reuse\` | [kind-k.md](kind-k.md) |\n`), /a kinds\.md row not in the form/);
+  assert.throws(() => parseKindRows(`${indexHead}| K | c. | \`reuse\` | [kind-k.md](kind-k.md) | x |\n`), /a kinds\.md row not in the form/);
+});
+
 test('kinds.md lists exactly these kinds, in alphabetical order', () => {
   const kinds = kindRows().map(({ kind }) => kind);
 
@@ -466,6 +473,24 @@ test('a step list reads "To" and a part letter in any case, as the list itself d
 
 test('a paragraph the map names but the skill lost is a problem too', () => {
   assert.deepEqual(stepReferenceProblems('See the not-open paragraph of "Doing the step".', seededSkill), ['no "not-open paragraph" in "Doing the step"']);
+});
+
+test('each named "Doing the step" paragraph is looked up by its own opening words', () => {
+  const bareSkill = '## Doing the step\n\nNothing here.\n\n## Decision procedure\n\n1. One.\n';
+
+  assert.deepEqual(stepReferenceProblems('the undo paragraph, the stop list and the contradicted-expectation exception', bareSkill), [
+    'no "undo paragraph" in "Doing the step"',
+    'no "stop list" in "Doing the step"',
+    'no "contradicted-expectation exception" in "Doing the step"',
+  ]);
+});
+
+test('a range between neighbouring steps adds no step between them', () => {
+  assert.deepEqual(stepReferenceProblems('steps 3 to 4', seededSkill), ['no step 4']);
+});
+
+test('a part letter after a later number of a step list is read too', () => {
+  assert.deepEqual(stepReferenceProblems('steps 1 and 3(b)', seededSkill), ['no step 3(b)']);
 });
 
 test("every step and \"Doing the step\" paragraph kinds.md or a kind leaf names exists in tddux-green's SKILL.md", () => {

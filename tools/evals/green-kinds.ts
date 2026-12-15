@@ -91,12 +91,14 @@ const doingParagraphs: ReadonlyMap<string, string> = new Map([
 // Every step a folded list after "step" or "steps" names, with its part letter in lower case if any: "steps 5 to 7"
 // names 5, 6 and 7, and "steps 1, 2 and 6" names all three. The list is matched ignoring case, so it is read that way.
 function namedSteps(list: string): Array<readonly [string, string | undefined]> {
-  let previous = 0;
+  const found = [...list.matchAll(/(?:^| (to) |, | (?:or|and) )(\d+)(?:\(([a-z])\))?/gi)];
 
-  return [...list.matchAll(/(?:^| (to) |, | (?:or|and) )(\d+)(?:\(([a-z])\))?/gi)].flatMap(([, to, digits, letter]) => {
+  return found.flatMap(([, to, digits, letter], index) => {
     const number = Number(digits);
-    const between = to === undefined ? [] : Array.from({ length: Math.max(number - previous - 1, 0) }, (_, index) => [String(previous + 1 + index), undefined] as const);
-    previous = number;
+    // The list opens with a number, so a " to " always has a match before it. A backward range gives a negative
+    // length, which Array.from reads as none.
+    const previous = Number(found[index - 1]?.[2]);
+    const between = to === undefined ? [] : Array.from({ length: number - previous - 1 }, (_, offset) => [String(previous + 1 + offset), undefined] as const);
 
     return [...between, [String(number), letter?.toLowerCase()] as const];
   });
