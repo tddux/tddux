@@ -99,3 +99,7 @@ F3 | shipped-contract `doneCheckPhrases` gains 'nor the outcome the code takes w
 
 F4 | loop-text `strategySentences` gains two tddux-green rows: after `raises the error the test expects.`, a data, mechanism or bounded-loop candidate whose leaf confirms the match is taken over a passing transformation, and between two kinds the one whose Nearest neighbor does not send the case to the other (K3); `the code is not open to the change (the open check): go to the not-open paragraph` (K6) | red: pass 171, fail 2 / `tddux-green keeps the strategy sentence /raises\s+the\s+error\s+the\s+test\s+expects\.\s+A\s+data,.../g exactly once` and `... /the\s+code\s+is\s+not\s+open\s+to\s+the\s+change\s+\(the\s+open\s+check\).../g exactly once` | green: SKILL.md step 4 gains the sentence and the name, and the step is reflowed so no line is wider than 110 columns (K13; was 140; no pin, a reflow changes no rule) | loop-text pass 173 fail 0; leaf-read-text 29/0; green-kinds 116/0; shipped-contract 67/0; check-skills.test 127/0; copies 44/0; parity-0-1-1 24/0; green-asks 40/0; SKILL.md 335 lines (under 500)
 
+### K14: the README count
+
+F5 | green-kinds 'the root README counts the change kinds and the situations kinds.md lists' (the count words come from `namedMoves(kindRows())` and the other rows) | red: pass 116, fail 1 / `the root README counts the change kinds and the situations kinds.md lists` | green: README.md says "seven change kinds and four situations" and lists the kinds, then the situations | pass 117 fail 0; identity.test 53/0
+

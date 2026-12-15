@@ -349,6 +349,16 @@ test('kinds.md gives exactly seven kinds a move name of their own', () => {
   );
 });
 
+const countWords = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
+
+test('the root README counts the change kinds and the situations kinds.md lists', () => {
+  const rows = kindRows();
+  const kinds = namedMoves(rows).length;
+  const claim = `That index lists ${String(countWords[kinds])} change kinds and ${String(countWords[rows.length - kinds])} situations`;
+
+  assert.equal(fold(readFileSync(join(repo, 'README.md'), 'utf8')).split(claim).length, 2);
+});
+
 // Step 4 names the change kinds its classification rule holds for; they are the kinds with a move name of their own.
 test("tddux-green's step 4 names as change kinds exactly the kinds with a move name of their own, in index order", () => {
   const list = /This rule holds for the change kinds there \(([^)]*)\)/.exec(fold(skillText('tddux-green')))?.[1] ?? '';
