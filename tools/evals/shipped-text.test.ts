@@ -92,6 +92,12 @@ test('skillText and transformationNames read the checkout repoRoot names', () =>
   assert.equal(transformationNames().length, 14);
 });
 
+test('transformationNames reads a name only from a numbered line that opens with it, not from one quoted mid-line', () => {
+  const dir = repo({ 'skills/tddux-green/references/transformations.md': '1. `(a -> b)` first\nSee 2. `(not a name)` here.\n2. `(c -> d)` second\n' });
+
+  assert.deepEqual(transformationNames(dir), ['a -> b', 'c -> d']);
+});
+
 test('a named folder with no Markdown in it is a problem, not a clean scan', () => {
   assert.deepEqual(scannedFiles(repo({ 'src/sample.ts': '// x' }), ['plugins/tddux/src']), {
     problems: ['no file to scan under plugins/tddux/src'],

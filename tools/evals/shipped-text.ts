@@ -14,9 +14,10 @@ export function skillText(name: string): string {
   return readFileSync(join(repoRoot, pluginRoot, 'skills', name, 'SKILL.md'), 'utf8');
 }
 
-// The transformation names as tddux-green's transformations.md lists them, without number and parentheses.
-export function transformationNames(): string[] {
-  const text = readFileSync(join(repoRoot, pluginRoot, 'skills', 'tddux-green', 'references', 'transformations.md'), 'utf8');
+// The transformation names as tddux-green's transformations.md in the repository lists them, without number and
+// parentheses.
+export function transformationNames(repo = repoRoot): string[] {
+  const text = readFileSync(join(repo, pluginRoot, 'skills', 'tddux-green', 'references', 'transformations.md'), 'utf8');
 
   return [...text.matchAll(/^\d+\. `\((.+?)\)`/gm)].map(([, name]) => String(name));
 }
@@ -33,7 +34,7 @@ export function fold(text: string): string {
 // The text from the line that is the given level-2 heading, trailing spaces aside, up to the next level-2 heading, or
 // to the end; undefined when no line is that heading.
 export function findSection(text: string, heading: string): string | undefined {
-  return text.split(/^(?=## )/m).find((part) => part.split(/\r?\n/, 1)[0]?.trimEnd() === heading);
+  return text.split(/^(?=## )/m).find((part) => part.split(/\r?\n/)[0]?.trimEnd() === heading);
 }
 
 // The section findSection gives; a missing heading throws, so no check passes on an empty string.
