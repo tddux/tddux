@@ -136,5 +136,7 @@ pointer (both leaves, replacing "the code is not open to the change: step 4's op
 bounded-loop not-open pin), mechanism Nearest neighbor "unless it calls the platform API the test observes",
 data When it applies "the request, or a document it names", check 4 "Nor is the outcome ... the test still to be
 written that will reach the bound", and the SKILL.md stop-list entry for two kinds. Verify: hygiene GREEN, ASCII
-clean, leaf-read-text 29, shipped-contract 67, check-skills 127, RGR-ROUTING GREEN.
+clean, leaf-read-text 29, check-skills 127, RGR-ROUTING GREEN. Correction (verifier gap 1): shipped-contract was not
+re-run after the check-4 edit and failed 66/1 at f2e6d40b on its doneCheckPhrases entry "nor the outcome the code
+takes when that bound is reached"; that entry now reads "nor is the outcome ...", and shipped-contract passes 67/0.
 
