@@ -194,6 +194,12 @@ test('a doing skill with two doing sections gives one problem', () => {
   assert.deepEqual(problems, ['plugins/tddux/skills/tddux-red/SKILL.md: 2 ## Doing the step sections, expected one']);
 });
 
+test('a second doing heading with trailing spaces still counts as a second doing section', () => {
+  const problems = problemsWith([doingText(red), doingText(red).replace('## Doing the step', '## Doing the step  '), procedureText]);
+
+  assert.deepEqual(problems, ['plugins/tddux/skills/tddux-red/SKILL.md: 2 ## Doing the step sections, expected one']);
+});
+
 test('a doing section without the run-output rule gives one problem', () => {
   const problems = problemsWith([doingText(red).replace(` ${runOutputText}`, ''), procedureText]);
 

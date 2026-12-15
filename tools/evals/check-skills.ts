@@ -435,7 +435,7 @@ function checkDoingSkill(repo: string, spec: DoingSkill, graders: ReadonlyMap<st
 // the phrase nor "is or means".
 function checkHandOff(path: string, text: string, section: string, problems: string[]): void {
   const bullet = explainBullet(text);
-  const doing = fold(section).trim();
+  const doing = fold(section);
   const doingLower = doing.toLowerCase();
 
   if (bullet === null) {
