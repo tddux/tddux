@@ -71,7 +71,7 @@ const doneCheckPhrases = [
   'the result the code returned before the change, kept on a branch the tests no longer take, is not added behavior',
   'nor is a branch or return the compiler or type checker requires',
   'nor is the bound that a loop waiting on i/o or time gets in the same green',
-  'an edit that the transformation the step picked (the one its green line will name) does not need',
+  'an edit that the transformation or kind the step picked (the one its green line will name) does not need',
   'a new parameter, factory, injection point, collaborator or seam that opens the code to the change',
   'is a structure-only edit even when the change needs it',
   'code the named transformation writes itself is not such an edit',
@@ -249,11 +249,10 @@ test('a named kind move holds no digit, no " -> " and no " -- ", is no listed tr
   assert.deepEqual(problems, []);
 });
 
-const doingGreenLine = readGraders(join(repo, 'evals', 'tddux', 'doing-tddux-green', 'doing-tddux-green-00')).filter((def) => def.name === 'green-line');
-
 // A leaf whose row has a named move shows at least one example; a row of words (two moves, a fix in place) names
 // listed transformations or kind moves, at most two joined by " + ".
 test("every GREEN example line in a kind leaf passes the doing green-line grader and names the leaf's move", () => {
+  const doingGreenLine = readGraders(join(repo, 'evals', 'tddux', 'doing-tddux-green', 'doing-tddux-green-00')).filter((def) => def.name === 'green-line');
   const rows = kindRows();
   const kindMoves = rows.flatMap(({ move }) => namedMove(move) ?? []);
   const known = (name: string): boolean => transformationNames.includes(name) || kindMoves.includes(name);
@@ -304,6 +303,31 @@ test('kinds.md ranks nothing and leaves the one-or-the-other rule to step 4, and
     ],
     [0, 0, 1],
   );
+});
+
+// The error-path leaf raises an error unless the code already reports failures as values, translates a library's
+// error only when the test names another, and leaves to the refactor step only what no caller sees.
+test('the error-path leaf raises unless failures are already values, translates only on a named error, and refactors only what no caller sees', () => {
+  const move = leafSection(readFileSync(join(greenReferences, 'kind-error-path.md'), 'utf8'), 'The move');
+
+  assert.deepEqual(
+    [
+      /An\s+error\s+result\s+counts\s+only\s+where\s+the\s+code\s+already\s+reports\s+failures\s+as\s+values;\s+otherwise\s+the\s+green\s+raises\s+the\s+error/g,
+      /the\s+test\s+names\s+a\s+different\s+error\s+than\s+the\s+library's,\s+translate\s+it/g,
+      /an\s+error\s+class\s+of\s+its\s+own\s+that\s+changes\s+nothing\s+a\s+caller\s+sees\s+may\s+come\s+from\s+the\s+refactor\s+step/g,
+    ].map((pattern) => countMatches(move, pattern)),
+    [1, 1, 1],
+  );
+});
+
+test('every level-two heading in a kind leaf has a blank line before it', () => {
+  const problems = kindRows().flatMap((row) => {
+    const lines = leafText(row).split(/\r?\n/);
+
+    return lines.flatMap((line, index) => (line.startsWith('## ') && lines[index - 1] !== '' ? [`${row.leaf}: ${line}`] : []));
+  });
+
+  assert.deepEqual(problems, []);
 });
 
 test('green-done.md holds the done checks once, above the GREEN line', () => {

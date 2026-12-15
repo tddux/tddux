@@ -43,10 +43,10 @@ transformation it applied.
 ## Doing the step
 
 You make the change and run the tests yourself, without asking first, whether the request is phrased
-as a question or a command: pick the transformation from the list in references/transformations.md
-(steps 2 to 7), apply it, run the tests, and name it. Give the reason for the pick in one or two
-sentences. A request that limits you to advice ("just suggest", "don't change the code") gets the
-named transformation and the minimal diff with no edits.
+as a question or a command: pick the transformation from the list in references/transformations.md,
+or the kind from references/kinds.md (steps 2 to 7), apply it, run the tests, and name it. Give the
+reason for the pick in one or two sentences. A request that limits you to advice ("just suggest",
+"don't change the code") gets the named move and the minimal diff with no edits.
 An ask to explain goes where the Explain-mode bullet above sends it, and teaching a person through
 the whole cycle while they make the edits goes to the tddux-coach skill.
 
@@ -119,25 +119,25 @@ passes before any change (a false green, which the tddux-red skill owns); when a
 before is now failing after an unrelated change (a regression to diagnose, never to pass with a
 special case for its input); when a test other than the new one fails before the change (the
 paragraph above says what the stop sentence names); when two candidates in turn failed, or an undo
-left a test red (the undo paragraph says what to name); when no candidate matches a transformation or a kind
-(step 4 says what to name); when a change turns red earlier tests that
-the new test contradicts, outside tddux-red's loop (the exception paragraph says what to name); when
-the code is not open to the change outside tddux-red's loop, is still not open after a preparation,
-or needs a seam level that changes only the test (the not-open paragraph says what to name); when a
-done check fails (step 8), other than check 5 on an edit a preparation would make; or when code that
-does not compile is already in view. A stopped step ends
-with one sentence naming why it stopped and what is needed, and no report line of its own. Inside
-tddux-red's loop that sentence also names the part of the goal still missing and any skip the loop
-added that is still in place.
+left a test red (the undo paragraph says what to name); when no candidate matches a transformation or
+a kind (step 4 says what to name); when a change turns red earlier tests that the new test
+contradicts, outside tddux-red's loop (the exception paragraph says what to name); when the code is
+not open to the change outside tddux-red's loop, is still not open after a preparation, or needs a
+seam level that changes only the test (the not-open paragraph says what to name); when a done check
+fails (step 8), other than check 5 on an edit a preparation would make; or when code that does not
+compile is already in view. A stopped step ends with one sentence naming why it stopped and what is
+needed, and no report line of its own. Inside tddux-red's loop that sentence also names the part of
+the goal still missing and any skip the loop added that is still in place.
 
 End every completed step that changed code with one GREEN line in the form
 `${CLAUDE_PLUGIN_ROOT}/references/green-done.md` defines, naming the transformation from
-references/transformations.md (the list step 4 reads), or the kind's move name from references/kinds.md;
-step 4 opens green-done.md too, and step 8
-runs its done checks before you write the line. Add its deviation clause only when the change is not
-the transformation TPP prefers: a language overlay moved the pick (step 6), or only a low-priority
-transformation passes and step 7(b) takes it. When the change replaces the not-implemented stand-in
-tddux-red created, or combines two transformations, name the lower-priority one the change needs:
+references/transformations.md (the list step 4 reads), or the kind's move name from
+references/kinds.md; step 4 opens green-done.md too, and step 8 runs its done checks before you write
+the line. Add its deviation clause only when the change is not the transformation TPP prefers: a
+language overlay moved the pick (step 6), or only a low-priority transformation passes and step 7(b)
+takes it. A kind's GREEN line never takes the deviation clause. When the change replaces the
+not-implemented stand-in tddux-red created, or combines two transformations, name the lower-priority
+one the change needs:
 
 ```text
 GREEN: statement -> statements -- records the order in the audit log before returning it passes; 4 tests green
@@ -281,10 +281,10 @@ skill in this loop owns it; say so plainly and answer directly.
    transformation passes, and later hands the hard test back if it still fails; (b) outside that
    loop, or when tddux-red says the test already hit an impasse once and this step reaches the same
    impasse again, or says the skip budget is spent, take the low-priority transformation and end
-   the GREEN line with the deviation clause, its reason saying why it was unavoidable. When a structure-only refactoring would have
-   opened a higher-priority path, name it in a sentence before the GREEN line, for the refactor step
-   that follows on the green bar. You never edit the test or refactor on a red bar here. Word Wrap is
-   the classic illustration of this impasse.
+   the GREEN line with the deviation clause, its reason saying why it was unavoidable. When a
+   structure-only refactoring would have opened a higher-priority path, name it in a sentence before
+   the GREEN line, for the refactor step that follows on the green bar. You never edit the test or
+   refactor on a red bar here. Word Wrap is the classic illustration of this impasse.
 8. Apply the change and run the tests as "Doing the step" says. Read no file between the last run
    and the GREEN line: green-done.md is already open from step 4. Before every GREEN line, run its
    done checks on the change, in order; when one fails, stop as that reference says, except that

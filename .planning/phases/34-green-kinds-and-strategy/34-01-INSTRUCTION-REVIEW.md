@@ -1,6 +1,6 @@
 ---
 plan: 34-01
-status: triaged
+status: fixed
 reviewed_range: 048a3c7e..a2ead70e
 reviewers: thermos-experimental claude-thermo-nuclear-reviewer (deep), claude-thermo-nuclear-code-quality-reviewer (quality), plugin-dev:skill-reviewer (skill), lars-review-agent-instructions behavior lens (behavior) and writing lens (writing)
 mechanical: lint-frontmatter 0 errors 0 warnings; claude plugin validate --strict passed
@@ -98,4 +98,25 @@ Fix (B1-B7), in step 4 of tddux-green SKILL.md and kinds.md:
 
 ## Fix round result
 
-(The fixer fills one line per Fix id here and sets `status: fixed`.)
+- A1: fixed; Obvious Implementation is scoped to "the code this one test needs" (pin F1).
+- A2: fixed; step 3 lists candidates by strategy, Obvious Implementation lists no hard-coded result, and steps 4 to 7 rank only the listed candidates (pins F5-F7); `return 5` no longer enters the list for `add(2, 3) === 5`.
+- A3: fixed; exclusive conditions for the three strategies, Fake It's set apart from Triangulate's by whether the general rule can be said; done check 3 drops "when the general form is not clear yet" (pins F2, F3, F9).
+- A4: fixed; the ranking rule is stated once, in step 3; the definitions section ranks nothing and step 4 no longer says "handle more cases" (pins F6, F9, F18).
+- A5: fixed; "outside the loop, a second example the step names ..." and the retry takes Fake It's constant only when a constant passes the tests (pins F4, F8).
+- B1: fixed; a candidate whose change matches a row's cue is that kind even when the list names part of it, and the leaf's Nearest neighbor sets a computed value against the expected error (pins F10, F19).
+- B2: fixed; "When step 4 takes a kind, skip steps 5 to 7: make the green as its leaf says, then go to step 8" (pin F15).
+- B3: fixed; the leaf opens before classifying, and kinds.md no longer says when step 4 opens it (pins F11, F19).
+- B4: fixed; reuse comes before any transformation or other kind (pin F16).
+- B5: fixed; a candidate matching neither is dropped, with a stop when none is left, also listed among the stops of "Doing the step" (pins F12-F14).
+- B6: fixed; kinds.md drops "none ranks above another" and the step 4 restatement; the order lives in step 4 only (pins F16, F17, F19).
+- B7: fixed; the green-done.md read now opens "Then open ..."; the capital-O transformations sentence still matches once (pin F18).
+- C1: fixed; an error result counts only where the code already reports failures as values, otherwise the green raises (pin F20).
+- C2: fixed; a library's error is translated only when the test names a different one (pin F20).
+- C3: fixed; a narrower type or message format comes from a test; an error class that changes nothing a caller sees may come from refactoring (pin F20).
+- C4: fixed; "No single kind's own move name holds ...; the two-moves form joins two names with ` + `" (pin F23).
+- C5: fixed; "Doing the step" picks a transformation or a kind, advice-only names the move, done check 5 names the kind, and a kind's line never takes the deviation clause (pins F22, F23).
+- C6: fixed; tddux-refactor says "naming the move and the test it broke" (pin F23).
+- C7: fixed with root cause A; the capitals went with the definitions rewrite (pin F9).
+- C8: fixed; blank line before `## The move`, guarded for every kind leaf (pin F21).
+- C9: fixed; rewrap only in green-done.md and tddux-green SKILL.md, no pin.
+- C10: fixed; `doingGreenLine` is read inside its test.

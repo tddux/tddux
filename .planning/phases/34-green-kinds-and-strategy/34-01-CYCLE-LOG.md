@@ -159,5 +159,24 @@ The `add(2, 3) === 5` case (only the stand-in in place):
 
 walk | Obvious Implementation | step 3: you know the code this one test needs, `return a + b`, and it is quick to type | listed: `return a + b` only; `return 5` is a hard-coded result and is not listed | step 4: the arguments take the constant's place, `constant -> scalar` (replacing the stand-in names the lower-priority transformation the change needs); no row's cue matches; no code owns addition (if one did, calling it, the reuse kind, would come first) | steps 5-7: `constant -> scalar`; no overlay, no impasse | GREEN: constant -> scalar -- ... | A2: under the base text `return 5` (`nil -> constant` #2) was also a candidate and outranked `return a + b`; it now cannot enter the list
 walk | Fake It (you can say the rule, not yet the code) | listed: the constant `return 5`, which done check 3 allows | step 4: `nil -> constant`, no kind | GREEN: nil -> constant -- ...; tddux-red's next example drives it out
-walk | Triangulate (you cannot yet say the rule) | listed: the smallest change for this example, `return 5` | step 4: `nil -> constant` | generalize only when a second example asks (inside the loop, tddux-red's next test; outside it, a second example named before the GREEN line)
+walk | Triangulate, add(2, 3) (you cannot yet say the rule) | listed: the smallest change for this example, `return 5` | step 4: `nil -> constant` | generalize only when a second example asks (inside the loop, tddux-red's next test; outside it, a second example named before the GREEN line)
+
+### Other fixes (C1-C10)
+
+F20 | shipped-contract 'the error-path leaf raises unless failures are already values, translates only on a named error, and refactors only what no caller sees' (new) | red: `[0, 0, 0]` for `[1, 1, 1]` / `# fail 1` | green: The move says an error result counts only where the code already reports failures as values, otherwise the green raises (C1); a library's error is translated only when the test names a different one, otherwise it passes through (C2); a narrower type or message format comes from a test, and an error class of its own that changes nothing a caller sees may come from the refactor step (C3) | refactor: none
+F21 | shipped-contract 'every level-two heading in a kind leaf has a blank line before it' (new) | red: `['kind-error-path.md: ## The move']` for `[]` / `# fail 1` | green: blank line before `## The move` (C8) | refactor: none
+F22 | shipped-contract doneCheckPhrases row `an edit that the transformation or kind the step picked (the one its green line will name) does not need` (replaces `... the transformation the step picked ...`) | red: `# fail 1` (the phrase is absent from green-done.md) | green: done check 5 names the kind beside the transformation (C5) | refactor: none
+F23 | loop-text 'tddux-green and green-done.md treat a kind as a move of its own, and tddux-refactor names the move it undoes' (new) | red: `# fail 1` (each of the six counts 0 on the old text) | green: "A kind's GREEN line never takes the deviation clause." in SKILL.md and green-done.md (C5); "Doing the step" picks "the transformation from the list in references/transformations.md, or the kind from references/kinds.md (steps 2 to 7)" and advice-only names "the named move" (C5); green-done.md "No single kind's own move name holds ...; the two-moves form joins two names with ` + `" (C4); tddux-refactor "naming the move and the test it broke" (C6) | refactor: none
+prose | C7: the "NOT priority-ranked" and "IS ranked" capitals went with root cause A (F9 pins their absence)
+prose | C9: rewrap only, no pin: green-done.md check 4's long line, the deviation-clause paragraph; SKILL.md's stop-list paragraph, the GREEN-line paragraph and step 7(b)'s long line. Every pin on those sentences matches across line breaks (`\s+`), and the rewrapped files pass
+refactor | C10: shipped-contract `doingGreenLine` read inside the kind-leaf GREEN example test, not at module load; no pin changes; the test passes as before
+
+Fix round verify (worktree, after the last change):
+- `node --test` on loop-text.test.ts, shipped-contract.test.ts, leaf-read-text.test.ts, check-skills.test.ts: exit 0 each
+- check-skills.ts: `check-skills: OK - 4 skills, 9 example lines, 6 grader definitions`
+- check-provenance.ts: `[OK] no planning notes in 200 files`; check-citations.ts: `[OK] no citations in 200 files`
+- check-hygiene.ts: `SUMMARY: hygiene GREEN -- ASCII + work-email (204 files) + no-verbatim (201 files) all clean`
+- check-rgr-routing.ts: RGR-ROUTING GREEN; check-red-references.ts: RED-REFS GREEN; check-loop-table.ts: LOOP-TABLE GREEN, 149 states
+- tsc -p tools/evals/tsconfig.json: exit 0
+- Acceptance: capital-O transformations sentence 1; SKILL.md 317 lines (under 500)
 

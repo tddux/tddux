@@ -95,7 +95,7 @@ Inside tddux-red's loop, check one case before any stop: a test that fails in th
 tddux-green's GREEN line may be that green change breaking a module tddux-green did not run. That line
 names tddux-green's move (form: `${CLAUDE_PLUGIN_ROOT}/references/green-done.md`). Undo tddux-green's
 change by reversing its edits and run the tests again. When the failure is gone, the green change
-caused it: leave the change undone and stop, naming the transformation and the test it broke and
+caused it: leave the change undone and stop, naming the move and the test it broke and
 saying that tddux-green's GREEN line no longer holds. This undo is the one behavior change this step
 may make. When the failure remains, it was red before: put tddux-green's change back and stop as for
 any test that fails before the first refactoring.

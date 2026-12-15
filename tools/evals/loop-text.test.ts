@@ -166,6 +166,25 @@ test('tddux-green step 4 reads green-done.md as the next action, and no sentence
   assert.deepEqual([countMatches(text, /In\s+the\s+same\s+step,\s+open/g), countMatches(text, /handle\s+more\s+cases/g)], [1, 0]);
 });
 
+// A kind is no transformation TPP prefers, so its line never carries the deviation clause; the doing step picks a kind
+// beside a transformation; the move-name rule is scoped to one kind's own name; tddux-refactor names the move.
+test('tddux-green and green-done.md treat a kind as a move of its own, and tddux-refactor names the move it undoes', () => {
+  const reference = readFileSync(new URL(`${pluginRoot}/references/green-done.md`, root), 'utf8');
+  const kindNoClause = /A\s+kind's\s+GREEN\s+line\s+never\s+takes\s+the\s+deviation\s+clause/g;
+
+  assert.deepEqual(
+    [
+      countMatches(skillText('tddux-green'), kindNoClause),
+      countMatches(reference, kindNoClause),
+      countMatches(skillText('tddux-green'), /or\s+the\s+kind\s+from\s+references[/]kinds\.md\s+\(steps\s+2\s+to\s+7\)/g),
+      countMatches(reference, /No\s+single\s+kind's\s+own\s+move\s+name\s+holds/g),
+      countMatches(reference, /the\s+two-moves\s+form\s+joins\s+two\s+names\s+with\s+` \+ `/g),
+      countMatches(skillText('tddux-refactor'), /naming\s+the\s+move\s+and\s+the\s+test\s+it\s+broke/g),
+    ],
+    [1, 1, 1, 1, 1, 1],
+  );
+});
+
 // A stop needs a stop sentence: the no-move stop of step 4 is also in the stop list of "Doing the step".
 test('tddux-green lists the no-move stop among the stops of "Doing the step"', () => {
   assert.equal(countMatches(skillText('tddux-green'), /when\s+no\s+candidate\s+matches\s+a\s+transformation\s+or\s+a\s+kind\s+\(step\s+4\s+says\s+what\s+to\s+name\)/g), 1);

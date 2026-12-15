@@ -39,10 +39,11 @@ read the change and the tests as written.
    that no test in the module runs takes. The result the code returned before the change, kept on a branch the
    tests no longer take, is not added behavior. Nor is a branch or return the compiler or type checker requires.
    Nor is the bound that a loop waiting on I/O or time gets in the same green, so that a wrong change fails a test
-   instead of hanging the run, even when no test reaches the bound. Judge it by reading the change against the tests that ran; no coverage tool is run or installed for it.
-5. **No refactoring.** The step stops when the change carries an edit that the transformation the step picked (the
-   one its GREEN line will name) does not need (when one change applies two transformations, an edit neither of them
-   needs): a rename, an extraction, a move, a reordering or a reformat of code the change does not otherwise touch.
+   instead of hanging the run, even when no test reaches the bound. Judge it by reading the change against the
+   tests that ran; no coverage tool is run or installed for it.
+5. **No refactoring.** The step stops when the change carries an edit that the transformation or kind the step
+   picked (the one its GREEN line will name) does not need (when one change applies two transformations, an edit
+   neither of them needs): a rename, an extraction, a move, a reordering or a reformat of code the change does not otherwise touch.
    Mess the transformation itself leaves may stay; tidying it is the refactor step's. A new parameter, factory,
    injection point, collaborator or seam that opens the code to the change, and that the new test does not itself
    call or pass, is a structure-only edit even when the change needs it: a preparatory refactoring makes it before
@@ -69,8 +70,9 @@ With no shell tool the tests did not run, and the line says so:
   parentheses, for example `statement -> statements`, `if -> while` or `case`. The move ends at the first ` -- `.
 - For a green the transformation list has no transformation for, `<move>` is the move name of its kind as the kinds
   index (`skills/tddux-green/references/kinds.md`) writes it, such as `error path`, and the kind's leaf says when its
-  line names another move or none. No kind's move name holds ` -> `, ` -- ` or a digit, so a kind never reads as a
-  transformation. Where a done check names the transformation the step picked, a kind's move takes its place.
+  line names another move or none. No single kind's own move name holds ` -> `, ` -- ` or a digit, so a kind never
+  reads as a transformation; the two-moves form joins two names with ` + `. Where a done check names the
+  transformation the step picked, a kind's move takes its place.
 - When one change applies two transformations, or replaces the not-implemented stand-in the red step created, the
   move names the lower-priority transformation the change needs, the one further down the list.
 - The transformation leaves label a transformation `#N` in places; that label is its position on the list, never
@@ -93,5 +95,6 @@ It is written only when the change is not the transformation TPP prefers, and on
   test's second impasse, or when tddux-red says the skip budget is spent). The first move is the low-priority one
   applied, the second the highest-priority transformation the test needed that does not pass.
 
-Both moves are named as `<move>` is, with no number. The reason says in plain words why. A refactoring that would
-have opened a higher-priority path is named in a sentence before the GREEN line, never in the clause.
+A kind's GREEN line never takes the deviation clause. Both moves are named as `<move>` is, with no number. The
+reason says in plain words why. A refactoring that would have opened a higher-priority path is named in a sentence
+before the GREEN line, never in the clause.
