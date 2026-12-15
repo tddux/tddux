@@ -2,13 +2,13 @@
 gsd_state_version: "1.0"
 milestone: v0.2.0
 milestone_name: tddux-green skill (Phases 29-37, with 31.1)
-current_phase: 34
-current_phase_name: Green kinds and strategy
-status: executing
-stopped_at: Phase 33 complete; Phase 34 next (discuss)
-last_updated: "2026-12-15T02:30:00.000Z"
+current_phase: 35
+current_phase_name: Wider green-done checks
+status: paused
+stopped_at: Phase 34 complete; paused before Phase 35 for Lars (gate, 2026-12-15)
+last_updated: "2026-12-15T10:30:00.000Z"
 last_activity: 2026-12-15
-last_activity_desc: "Phase 33 complete (3 plans, 2 instruction-review fix rounds, verify human_needed with no gaps, review 6/6 fixed, security 14/14, validation, learnings)"
+last_activity_desc: "Phase 34 complete (4 plans, oracle passes on every leaf, verify 6/6, review 8/8 fixed, security 18/19 with 0 blocking, validation nyquist compliant, learnings 18)"
 state_head: 3dc9989c
 progress:
   total_phases: 10
@@ -30,7 +30,8 @@ See: .planning/PROJECT.md (updated 2026-12-14 -- milestone relabelled v0.2.0 aft
 
 ## Current Position
 
-Phase: 34 -- executing. 34-01 done (merged a2ead70e, instruction review fixed 7656a1fd, error-path leaf passes both books in round 2); 34-02 done (merged a2ead70e); 34-03 done (merged f3a04b71; instruction review fixed, merge 9be6c078; oracle passes on every leaf after merge 99034abc and follow-ups 11dd980a, df55fef4; round-2 instruction review fixed cb79153a); D-22 settled UNRESOLVED-2 (10a08771); 34-04 done (merge 032c037f, oracle non-contradiction rows f13db027, review fix round 2cff831f, round 2 34f96186 and f7fabe3a). Next: verify, code review, secure, validate, learnings.
+Phase: 35 -- not started; paused at Lars's gate ("Use /gsd-pause-work right before Phase 35 (instead of Phase 36) then block on me", 2026-12-15).
+Phase 34: COMPLETE 2026-12-15 -- 4 plans; verifier gap closure (oracle re-runs, two moves to TDDbE r7 and beck-blog r6; instruction review rounds 3-4, a80c4685 and 3f1bf0c1); VERIFICATION passed 6/6 (29e08295); REVIEW 2 warnings + 6 info fixed (93446a81, f153340c); SECURITY verified 18/19, T-34-SC low open for Lars (899fdac5); VALIDATION nyquist_compliant (e5698e76); LEARNINGS 18 (84d477f0, d8f526da). Earlier: 34-01 done (merged a2ead70e, instruction review fixed 7656a1fd, error-path leaf passes both books in round 2); 34-02 done (merged a2ead70e); 34-03 done (merged f3a04b71; instruction review fixed, merge 9be6c078; oracle passes on every leaf after merge 99034abc and follow-ups 11dd980a, df55fef4; round-2 instruction review fixed cb79153a); D-22 settled UNRESOLVED-2 (10a08771); 34-04 done (merge 032c037f, oracle non-contradiction rows f13db027, review fix round 2cff831f, round 2 34f96186 and f7fabe3a). Next: verify, code review, secure, validate, learnings.
 Phase 33: COMPLETE 2026-12-15 -- 3 plans (bc0a4447, 5c204f43, 2b4aaed4), instruction reviews fixed (33-02 2f92df08, 33-03 0660da78), VERIFICATION human_needed, no gaps (7d60b830; Lars to confirm the preparatory entry adds no tidying), REVIEW 2 warnings + 4 info fixed (295035d1; loop table 149 states), SECURITY 14/14 (da740b2d; git-undo guard deferred to backlog 999.8 by Lars), VALIDATION nyquist (d9b47c9c), LEARNINGS 16.
 Phase 32: COMPLETE 2026-12-14 -- 2 plans (809bfa29, 067b8574), instruction reviews fixed (b1ab486a, a3a15873), VERIFICATION passed (f6c37191), REVIEW 3 warnings + 4 info fixed, 2 deferred (163c8d9c), SECURITY 9/9 (492efd4c), VALIDATION nyquist (e0312f34), LEARNINGS 16.
 Phase 31.1: COMPLETE 2026-12-14 -- VERIFICATION 8/8, REVIEW 2 warnings + 2 info fixed (9fbdfa2c), SECURITY 14/14 (9e8806c7), VALIDATION nyquist_compliant (1e095ef8), LEARNINGS 15. Earlier: 3 plans done (31.1-01 19adfea0, 31.1-02 01ee1e05, 31.1-03 3b7eee7c then removed in 917b9391: Lars 2026-12-14 "1-2: OK" dropped GRN-05, the rewind); next: 31.1 verify -> code review -> secure -> validate -> learnings. Phase 32 SPEC 65ca913d (spec then discuss).

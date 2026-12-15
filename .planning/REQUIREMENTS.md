@@ -119,14 +119,14 @@ user-invocable: false on tddux-tpp and making the release 0.2.0 would be accepta
 
 ### Green kinds and strategy (KIND)
 
-- [ ] **KIND-01**: The move follows confidence: Obvious Implementation for a small, sure step, else Fake It, else
+- [x] **KIND-01**: The move follows confidence: Obvious Implementation for a small, sure step, else Fake It, else
   Triangulate when even the general form is unclear; an unexpected red drops to a smaller step; TPP ranks the moves
   that make the code handle more cases (Core Value, Lars 2026-12-13 "1: OK") [ST-1, ST-2]
-- [ ] **KIND-02**: One reference leaf per kind, each in own words and oracle-reviewed, with its move name for the
+- [x] **KIND-02**: One reference leaf per kind, each in own words and oracle-reviewed, with its move name for the
   GREEN line: error paths [GK-1], condition edits [GK-2], reuse [GK-3], mechanism or timing [GK-6], data or config
   [GK-8], whole first green [GK-9], bounded I/O loop [GK-10], no green to choose -> PIN [GK-12], two moves [GK-13],
   fix one wrong detail in place [GK-14], outside ruling versus pinned tests [GK-16]
-- [ ] **KIND-03**: The whole first green (GK-9) is an exception to the impasse hand-back, and a fix in place (GK-14)
+- [x] **KIND-03**: The whole first green (GK-9) is an exception to the impasse hand-back, and a fix in place (GK-14)
   counts as the retry
 
 ### Evals and docs (EVAL, DOC)
@@ -190,9 +190,9 @@ Which phases cover which requirements. Updated during roadmap creation.
 | PREP-02 | Phase 33 | Complete (run-time behaviour measured in Phase 36) |
 | PREP-03 | Phase 33 | Complete (run-time behaviour measured in Phase 36) |
 | PREP-04 | Phase 33 | Complete (run-time behaviour measured in Phase 36) |
-| KIND-01 | Phase 34 | Pending |
-| KIND-02 | Phase 34 | Pending |
-| KIND-03 | Phase 34 | Pending |
+| KIND-01 | Phase 34 | Complete |
+| KIND-02 | Phase 34 | Complete |
+| KIND-03 | Phase 34 | Complete |
 | EVAL-01 | Phase 36 | Pending |
 | EVAL-02 | Phase 36 | Pending |
 | EVAL-03 | Phase 31, Phase 37 | Pending |

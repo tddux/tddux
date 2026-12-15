@@ -147,7 +147,7 @@ mutation config at 100 in CI and merges to `main` through one PR after a `/lars-
 - [x] **Phase 31.1: Green owner behaviours** - One GREEN line form for every green and a loop that always ends (the rewind exit was dropped, Lars 2026-12-14)
 - [x] **Phase 32: Core green-done checks** - An always-run done step against false passes, weakened tests and leftover fakes; earlier expectations go back to red; runner output kept whole
 - [x] **Phase 33: Preparatory route** - Code that is not open to the change gets a preparatory refactoring on a green bar, one set-aside test per cycle, seams introduced only here
-- [ ] **Phase 34: Green kinds and strategy** - Strategy by confidence and one own-words, oracle-reviewed leaf per green kind TPP has no transformation for
+- [x] **Phase 34: Green kinds and strategy** - Strategy by confidence and one own-words, oracle-reviewed leaf per green kind TPP has no transformation for
 - [ ] **Phase 35: Wider green-done checks** - Neighbouring specs and the project's own type check, lint and formatter before a green counts as done
 - [ ] **Phase 36: Green evals** - Doing, apply and routing suites per green kind on both models, with graders that catch weakened tests, false counts and memorized fakes
 - [ ] **Phase 37: Release docs** - The README, CHANGELOG (with the migration from `/tddux:tddux-tpp`), coach pointers and manifests describe `tddux-green`; the TPP suites re-run on the release candidate
@@ -423,7 +423,7 @@ hard stop).
 | 31.1. Green owner behaviours | v0.2.0 | 3/3 | Complete | 2026-12-14 |
 | 32. Core green-done checks | v0.2.0 | 2/2 | Complete | 2026-12-14 |
 | 33. Preparatory route | v0.2.0 | 3/3 | Complete | 2026-12-15 |
-| 34. Green kinds and strategy | v0.2.0 | 0/0 | Not started | - |
+| 34. Green kinds and strategy | v0.2.0 | 4/4 | Complete | 2026-12-15 |
 | 35. Wider green-done checks | v0.2.0 | 0/0 | Not started | - |
 | 36. Green evals | v0.2.0 | 0/0 | Not started | - |
 | 37. Release docs | v0.2.0 | 0/0 | Not started | - |
