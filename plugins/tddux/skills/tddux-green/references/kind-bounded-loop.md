@@ -13,8 +13,9 @@ This kind rests on field use, not on a published description of the practice.
 
 Write the loop with its bound in the same green: a maximum number of tries, a deadline or a timeout, and the outcome
 the code takes when the bound is reached. An unbounded loop is the shorter edit, but a wrong change then hangs the
-test run instead of failing a test. The No unasked behavior check in green-done.md allows that bound. Keep the
-bound's value simple until a test asks for a particular one.
+test run instead of failing a test. The No unasked behavior check in green-done.md allows that bound and that
+outcome. Keep the bound's value simple until a test asks for a particular one. That outcome stays untested until a
+test of its own: name that test in a sentence before the GREEN line, so tddux-red can put it on the test list.
 
 A clock, delay, scheduler or hook the new test passes or calls is part of this move. One the code needs but the test
 does not pass or call is a preparation, and the not-open paragraph of "Doing the step" applies.

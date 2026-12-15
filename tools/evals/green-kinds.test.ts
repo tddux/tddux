@@ -271,6 +271,12 @@ const leafRules: ReadonlyArray<[string, string, RegExp]> = [
     'Nearest neighbor',
     /A\s+test\s+that\s+expects\s+the\s+error\s+the\s+loop\s+raises\s+at\s+its\s+bound\s+is\s+still\s+this\s+kind;\s+a\s+single\s+call\s+that\s+fails\s+is\s+an\s+error\s+path/g,
   ],
+  [
+    'kind-bounded-loop.md',
+    'The move',
+    /That\s+outcome\s+stays\s+untested\s+until\s+a\s+test\s+of\s+its\s+own:\s+name\s+that\s+test\s+in\s+a\s+sentence\s+before\s+the\s+GREEN\s+line,\s+so\s+tddux-red\s+can\s+put\s+it\s+on\s+the\s+test\s+list/g,
+  ],
+  ['kind-bounded-loop.md', 'The move', /allows\s+that\s+bound\s+and\s+that\s+outcome/g],
   ['kind-mechanism.md', 'The move', /A\s+clock,\s+delay,\s+scheduler\s+or\s+hook\s+the\s+new\s+test\s+passes\s+or\s+calls\s+is\s+part\s+of\s+this\s+move/g],
   ['kind-mechanism.md', 'The move', /One\s+the\s+code\s+needs\s+but\s+the\s+test\s+does\s+not\s+pass\s+or\s+call\s+is\s+a\s+preparation/g],
   ['kind-bounded-loop.md', 'The move', /A\s+clock,\s+delay,\s+scheduler\s+or\s+hook\s+the\s+new\s+test\s+passes\s+or\s+calls\s+is\s+part\s+of\s+this\s+move/g],
