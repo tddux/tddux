@@ -7,11 +7,42 @@ import { evalRepo } from './cases.ts';
 
 export const greenReferences = join(evalRepo(process.env), 'plugins', 'tddux', 'skills', 'tddux-green', 'references');
 
+// What a kind's GREEN line names: its own move name, two moves joined by " + ", the move the step took, or no line.
+export type KindMove =
+  | { readonly form: 'named'; readonly name: string }
+  | { readonly form: 'pair' }
+  | { readonly form: 'taken'; readonly classified: boolean }
+  | { readonly form: 'none' };
+
 export interface KindRow {
   readonly kind: string;
   readonly cue: string;
-  readonly move: string;
+  readonly move: KindMove;
   readonly leaf: string;
+}
+
+// The move cells kinds.md may hold besides one code span of lower-case words, the kind's own move name.
+const fixedMoves: ReadonlyMap<string, KindMove> = new Map<string, KindMove>([
+  ['`<move> + <move>`', { form: 'pair' }],
+  ['the move taken', { form: 'taken', classified: true }],
+  ['the move taken (not classified at step 4)', { form: 'taken', classified: false }],
+  ['none: no GREEN line', { form: 'none' }],
+]);
+
+export function parseMove(cell: string): KindMove {
+  const name = /^`([a-z]+(?: [a-z]+)*)`$/.exec(cell)?.[1];
+
+  if (name !== undefined) {
+    return { form: 'named', name };
+  }
+
+  const fixed = fixedMoves.get(cell);
+
+  if (fixed === undefined) {
+    throw new Error(`unknown move cell "${cell}" in kinds.md`);
+  }
+
+  return fixed;
 }
 
 // The index's rows below its header and separator.
@@ -27,7 +58,7 @@ export function parseKindRows(text: string): KindRow[] {
         throw new Error(`a kinds.md row not in the form kind | cue | move | [leaf](leaf): ${line}`);
       }
 
-      return { kind: String(cells[1]), cue: String(cells[2]), move: String(cells[3]), leaf: String(cells[4]) };
+      return { kind: String(cells[1]), cue: String(cells[2]), move: parseMove(String(cells[3])), leaf: String(cells[4]) };
     });
 }
 
@@ -44,9 +75,9 @@ export function leafText(leaf: string): string {
   return readFileSync(join(greenReferences, leaf), 'utf8');
 }
 
-// A move cell that is one code span of lower-case words is the kind's own move name; any other cell is words.
-export function namedMove(cell: string): string | undefined {
-  return /^`([a-z]+(?: [a-z]+)*)`$/.exec(cell)?.[1];
+// The kinds' own move names, in row order.
+export function namedMoves(rows: readonly KindRow[]): string[] {
+  return rows.flatMap(({ move }) => (move.form === 'named' ? [move.name] : []));
 }
 
 // The transformation names as transformations.md lists them, without number and parentheses.

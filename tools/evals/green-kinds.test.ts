@@ -8,11 +8,32 @@ import { muirTestEach } from '@muirjs/madrox-node-test';
 import { evalRepo } from './cases.ts';
 import { exampleLines } from './check-skills.ts';
 import { gradeRun, readGraders } from './grade.ts';
-import { greenReferences, kindRows, kindsIndex, leafText, namedMove, transformationNames } from './green-kinds.ts';
+import { greenReferences, kindRows, kindsIndex, leafText, namedMoves, parseKindRows, transformationNames } from './green-kinds.ts';
 import { countMatches, fold, scannedFiles, section, skillText } from './shipped-text.ts';
 
 const repo = evalRepo(process.env);
 const shippedMarkdown = scannedFiles(repo, ['plugins/tddux']).files.filter((file) => file.endsWith('.md'));
+
+const indexHead = '| Kind | Recognize by | Move name | Leaf |\n| --- | --- | --- | --- |\n';
+
+test('a kinds.md move cell in no known spelling is refused, not read as words', () => {
+  assert.throws(() => parseKindRows(`${indexHead}| Fix in place | a cue. | the move made | [kind-fix-in-place.md](kind-fix-in-place.md) |\n`), /unknown move cell "the move made"/);
+});
+
+test('each known move cell spelling reads as its form, and a row in another shape is refused', () => {
+  const rows = parseKindRows(
+    `${indexHead}${['`error path`', '`<move> + <move>`', 'the move taken', 'the move taken (not classified at step 4)', 'none: no GREEN line']
+      .map((cell) => `| K | c. | ${cell} | [kind-k.md](kind-k.md) |`)
+      .join('\n')}\n`,
+  );
+
+  assert.deepEqual(
+    rows.map(({ move }) => move),
+    [{ form: 'named', name: 'error path' }, { form: 'pair' }, { form: 'taken', classified: true }, { form: 'taken', classified: false }, { form: 'none' }],
+  );
+  assert.deepEqual(rows[0], { kind: 'K', cue: 'c.', move: { form: 'named', name: 'error path' }, leaf: 'kind-k.md' });
+  assert.throws(() => parseKindRows(`${indexHead}| K | c. | \`reuse\` | kind-k.md |\n`), /a kinds\.md row not in the form/);
+});
 
 test('kinds.md lists exactly these kinds, in alphabetical order', () => {
   const kinds = kindRows().map(({ kind }) => kind);
@@ -55,11 +76,11 @@ test('a named kind move holds no digit, no " -> " and no " -- ", is no listed tr
   const rows = kindRows();
   const transformations = transformationNames();
   const problems = rows.flatMap((row) => {
-    const move = namedMove(row.move);
-
-    if (move === undefined) {
+    if (row.move.form !== 'named') {
       return [];
     }
+
+    const move = row.move.name;
 
     return [
       ...(/\d| -> | -- /.test(move) ? [`${move}: holds a digit, " -> " or " -- "`] : []),
@@ -68,7 +89,7 @@ test('a named kind move holds no digit, no " -> " and no " -- ", is no listed tr
     ];
   });
 
-  assert.ok(rows.some((row) => namedMove(row.move) !== undefined), 'no kinds.md row carries a named move');
+  assert.ok(namedMoves(rows).length > 0, 'no kinds.md row carries a named move');
   assert.deepEqual(problems, []);
 });
 
@@ -79,14 +100,14 @@ test("every GREEN example line in a kind leaf passes the doing green-line grader
   const doingGreenLine = readGraders(join(repo, 'evals', 'tddux', 'doing-tddux-green', 'doing-tddux-green-00')).filter((def) => def.name === 'green-line');
   const rows = kindRows();
   const transformations = transformationNames();
-  const kindMoves = rows.flatMap(({ move }) => namedMove(move) ?? []);
+  const kindMoves = namedMoves(rows);
   const known = (name: string): boolean => transformations.includes(name) || kindMoves.includes(name);
   const pairFits = (parts: readonly string[]): boolean => parts.length === 2 && parts.every(known);
   const problems = rows.flatMap((row) => {
-    const own = namedMove(row.move);
+    const own = row.move.form === 'named' ? row.move.name : undefined;
     const lines = exampleLines(leafText(row.leaf)).filter((line) => line.startsWith('GREEN: '));
     const none = own !== undefined && lines.length === 0 ? [`${row.leaf}: no GREEN example line`] : [];
-    const unexpected = row.move.startsWith('none') && lines.length > 0 ? [`${row.leaf}: a GREEN example line for a kind with no GREEN line`] : [];
+    const unexpected = row.move.form === 'none' && lines.length > 0 ? [`${row.leaf}: a GREEN example line for a kind with no GREEN line`] : [];
 
     return [
       ...none,
@@ -94,7 +115,7 @@ test("every GREEN example line in a kind leaf passes the doing green-line grader
       ...lines.flatMap((line) => {
         const move = line.slice('GREEN: '.length).split(' -- ', 1).join('');
         const parts = move.split(' + ');
-        const fits = own !== undefined ? move === own : row.move === '`<move> + <move>`' ? pairFits(parts) : parts.length <= 2 && parts.every(known);
+        const fits = own !== undefined ? move === own : row.move.form === 'pair' ? pairFits(parts) : parts.length <= 2 && parts.every(known);
         const graded = gradeRun(doingGreenLine, { calls: [], lastMessage: line })[0]?.passed === true;
 
         return [...(graded ? [] : [`${row.leaf}: the green-line grader fails ${line}`]), ...(fits ? [] : [`${row.leaf}: "${move}" is not the row's move`])];
@@ -174,8 +195,9 @@ test('the outside-ruling leaf keeps the passing tests and names the ruling befor
   );
 });
 
-// The four situations are not candidate changes; the index says so, and two of its move cells share one wording.
-test('kinds.md names the four situations apart from the change kinds, and the inherited move cells share one wording', () => {
+// The four situations are not candidate changes; the index says so. Two of them take the move the step took, and only
+// the outside ruling is left out of step 4's classification.
+test('kinds.md names the four situations apart from the change kinds, and the two inherited move cells take the move taken', () => {
   const index = fold(kindsIndex());
   const moves = Object.fromEntries(kindRows().map(({ kind, move }) => [kind, move]));
 
@@ -185,7 +207,7 @@ test('kinds.md names the four situations apart from the change kinds, and the in
       moves['Fix in place'],
       moves['Outside ruling'],
     ],
-    [1, 'the move taken', 'the move taken (not classified at step 4)'],
+    [1, { form: 'taken', classified: true }, { form: 'taken', classified: false }],
   );
 });
 
@@ -290,7 +312,7 @@ muirTestEach(leafAbsent)('%s carries no %s', (leaf, pattern) => {
 
 test('kinds.md gives exactly seven kinds a move name of their own', () => {
   assert.deepEqual(
-    kindRows().flatMap(({ move }) => namedMove(move) ?? []),
+    namedMoves(kindRows()),
     ['bounded loop', 'condition edit', 'data', 'error path', 'mechanism', 'reuse', 'whole first green'],
   );
 });
@@ -301,7 +323,7 @@ test("tddux-green's step 4 names as change kinds exactly the kinds with a move n
 
   assert.deepEqual(
     list.split(/, | and /),
-    kindRows().flatMap(({ move }) => namedMove(move) ?? []),
+    namedMoves(kindRows()),
   );
 });
 
