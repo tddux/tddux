@@ -179,6 +179,17 @@ test('tddux-green and green-done.md each say a combined change names the lower-p
   );
 });
 
+test("green-done.md gives the GREEN line's move slot to a kind's move name and drops the placeholder", () => {
+  const reference = readFileSync(new URL(`${pluginRoot}/references/green-done.md`, root), 'utf8');
+
+  assert.deepEqual(
+    [/the\s+move\s+name\s+of\s+its\s+kind\s+as\s+the\s+kinds\s+index/g, /a\s+kind's\s+move\s+takes\s+its\s+place/g, /same\s+slot\s+will\s+hold\s+a\s+kind/g].map((pattern) =>
+      countMatches(reference, pattern),
+    ),
+    [1, 1, 0],
+  );
+});
+
 test('green-done.md says when step 7(b) takes a low-priority transformation, tddux-green leaves that to its step 7(b), and neither says "impasse route"', () => {
   const reference = readFileSync(new URL(`${pluginRoot}/references/green-done.md`, root), 'utf8');
   const takesIt =

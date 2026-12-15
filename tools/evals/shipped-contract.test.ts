@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 
@@ -9,6 +9,7 @@ import { z } from 'zod';
 
 import { evalRepo } from './cases.ts';
 import { doingSection, exampleLines } from './check-skills.ts';
+import { gradeRun, readGraders } from './grade.ts';
 import { parseJson } from './guards.ts';
 import { scannedFiles } from './shipped-text.ts';
 
@@ -147,6 +148,145 @@ test('exactly one file under plugins/tddux holds the GREEN line template', () =>
   const holders = shippedMarkdown.filter((file) => readFileSync(join(repo, file), 'utf8').includes('GREEN: <move> --'));
 
   assert.deepEqual(holders, [greenReference]);
+});
+
+const greenReferences = join(skills, 'tddux-green', 'references');
+
+interface KindRow {
+  readonly kind: string;
+  readonly cue: string;
+  readonly move: string;
+  readonly leaf: string;
+}
+
+// The kinds index's rows below its header and separator, read on each call so a missing index fails only the tests
+// that read it.
+function kindRows(): KindRow[] {
+  return readFileSync(join(greenReferences, 'kinds.md'), 'utf8')
+    .split(/\r?\n/)
+    .filter((line) => line.startsWith('| '))
+    .slice(2)
+    .map((line) => {
+      const cells = /^\| (.+?) \| (.+?) \| (.+?) \| \[[^\]]*\]\(([^)]+)\) \|$/.exec(line);
+
+      if (cells === null) {
+        throw new Error(`a kinds.md row not in the form kind | cue | move | [leaf](leaf): ${line}`);
+      }
+
+      return { kind: String(cells[1]), cue: String(cells[2]), move: String(cells[3]), leaf: String(cells[4]) };
+    });
+}
+
+test('kinds.md lists exactly these kinds, in alphabetical order', () => {
+  const kinds = kindRows().map(({ kind }) => kind);
+
+  assert.deepEqual(kinds, ['Error path']);
+  assert.deepEqual(kinds, [...kinds].sort((a, b) => a.localeCompare(b)));
+});
+
+test('each kinds.md row links the leaf named after its kind, the leaf exists, and every kind leaf in references is linked', () => {
+  const rows = kindRows();
+  const misnamed = rows.filter(({ kind, leaf }) => leaf !== `kind-${kind.toLowerCase().replaceAll(' ', '-')}.md`).map(({ leaf }) => leaf);
+  const missing = rows.filter(({ leaf }) => !existsSync(join(greenReferences, leaf))).map(({ leaf }) => leaf);
+  const leaves = readdirSync(greenReferences)
+    .filter((name) => /^kind-.*\.md$/.test(name))
+    .sort((a, b) => a.localeCompare(b));
+
+  assert.deepEqual([misnamed, missing], [[], []]);
+  assert.deepEqual(leaves, rows.map(({ leaf }) => leaf).sort((a, b) => a.localeCompare(b)));
+});
+
+function leafText(row: KindRow): string {
+  return readFileSync(join(greenReferences, row.leaf), 'utf8');
+}
+
+const leafHeadings = ['## When it applies', '## The move', '## The GREEN line', '## Nearest neighbor'];
+
+test('each kind leaf opens with its title and a Recognize by line equal to its kinds.md cue, then the four headings in order', () => {
+  const problems = kindRows().flatMap((row) => {
+    const lines = leafText(row).split(/\r?\n/);
+    const recognize = lines.find((line) => line.startsWith('Recognize by: ')) ?? '';
+    const headings = lines.filter((line) => line.startsWith('## '));
+
+    return [
+      ...(lines[0] === `# ${row.kind}` ? [] : [`${row.leaf}: the first line is not "# ${row.kind}"`]),
+      ...(fold(recognize).trim() === fold(`Recognize by: ${row.cue}`) ? [] : [`${row.leaf}: no Recognize by line equal to the kinds.md cue`]),
+      ...(headings.join('\n') === leafHeadings.join('\n') ? [] : [`${row.leaf}: headings ${headings.join(', ')}`]),
+    ];
+  });
+
+  assert.deepEqual(problems, []);
+});
+
+// A move cell that is one code span of lower-case words is the kind's own move name; any other cell is words.
+function namedMove(cell: string): string | undefined {
+  return /^`([a-z]+(?: [a-z]+)*)`$/.exec(cell)?.[1];
+}
+
+// A leaf's level-two section, from its heading up to the next one.
+function leafSection(text: string, heading: string): string {
+  return text.split(/^(?=## )/m).find((part) => part.startsWith(`## ${heading}`)) ?? '';
+}
+
+test('a named kind move holds no digit, no " -> " and no " -- ", is no listed transformation, and its leaf shows it in the GREEN line section', () => {
+  const rows = kindRows();
+  const problems = rows.flatMap((row) => {
+    const move = namedMove(row.move);
+
+    if (move === undefined) {
+      return [];
+    }
+
+    return [
+      ...(/\d| -> | -- /.test(move) ? [`${move}: holds a digit, " -> " or " -- "`] : []),
+      ...(transformationNames.includes(move) ? [`${move}: is a listed transformation`] : []),
+      ...(leafSection(leafText(row), 'The GREEN line').includes(`\`${move}\``) ? [] : [`${row.leaf}: its GREEN line section does not show \`${move}\``]),
+    ];
+  });
+
+  assert.ok(rows.some((row) => namedMove(row.move) !== undefined), 'no kinds.md row carries a named move');
+  assert.deepEqual(problems, []);
+});
+
+const doingGreenLine = readGraders(join(repo, 'evals', 'tddux', 'doing-tddux-green', 'doing-tddux-green-00')).filter((def) => def.name === 'green-line');
+
+// A leaf whose row has a named move shows at least one example; a row of words (two moves, a fix in place) names
+// listed transformations or kind moves, at most two joined by " + ".
+test("every GREEN example line in a kind leaf passes the doing green-line grader and names the leaf's move", () => {
+  const rows = kindRows();
+  const kindMoves = rows.flatMap(({ move }) => namedMove(move) ?? []);
+  const known = (name: string): boolean => transformationNames.includes(name) || kindMoves.includes(name);
+  const problems = rows.flatMap((row) => {
+    const own = namedMove(row.move);
+    const lines = exampleLines(leafText(row)).filter((line) => line.startsWith('GREEN: '));
+    const none = own !== undefined && lines.length === 0 ? [`${row.leaf}: no GREEN example line`] : [];
+
+    return [
+      ...none,
+      ...lines.flatMap((line) => {
+        const move = line.slice('GREEN: '.length).split(' -- ', 1).join('');
+        const parts = move.split(' + ');
+        const fits = own === undefined ? parts.length <= 2 && parts.every(known) : move === own;
+        const graded = gradeRun(doingGreenLine, { calls: [], lastMessage: line })[0]?.passed === true;
+
+        return [...(graded ? [] : [`${row.leaf}: the green-line grader fails ${line}`]), ...(fits ? [] : [`${row.leaf}: "${move}" is not the row's move`])];
+      }),
+    ];
+  });
+
+  assert.equal(doingGreenLine.length, 1);
+  assert.deepEqual(problems, []);
+});
+
+test('no kind leaf says priority outside its Nearest neighbor section, and kinds.md numbers nothing', () => {
+  const early = kindRows()
+    .filter((row) => /priority/i.test(leafText(row).split(/^## Nearest neighbor/m)[0] ?? ''))
+    .map(({ leaf }) => leaf);
+  const numbered = readFileSync(join(greenReferences, 'kinds.md'), 'utf8')
+    .split(/\r?\n/)
+    .filter((line) => /^\d+\./.test(line));
+
+  assert.deepEqual([early, numbered], [[], []]);
 });
 
 test('green-done.md holds the done checks once, above the GREEN line', () => {

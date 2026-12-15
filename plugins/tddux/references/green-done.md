@@ -66,8 +66,10 @@ With no shell tool the tests did not run, and the line says so:
 - `<move>` is the name of the transformation the change applied, exactly as the transformation list
   (`skills/tddux-green/references/transformations.md`) writes it, without the number in front and without the
   parentheses, for example `statement -> statements`, `if -> while` or `case`. The move ends at the first ` -- `.
-- The same slot will hold a kind of green change once kinds are listed; until then, every green that grows the code
-  names a transformation.
+- For a green the transformation list has no transformation for, `<move>` is the move name of its kind as the kinds
+  index (`skills/tddux-green/references/kinds.md`) writes it, such as `error path`, and the kind's leaf says when its
+  line names another move or none. No kind's move name holds ` -> `, ` -- ` or a digit, so a kind never reads as a
+  transformation. Where a done check names the transformation the step picked, a kind's move takes its place.
 - When one change applies two transformations, or replaces the not-implemented stand-in the red step created, the
   move names the lower-priority transformation the change needs, the one further down the list.
 - The transformation leaves label a transformation `#N` in places; that label is its position on the list, never

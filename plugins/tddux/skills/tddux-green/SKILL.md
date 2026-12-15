@@ -131,7 +131,8 @@ added that is still in place.
 
 End every completed step that changed code with one GREEN line in the form
 `${CLAUDE_PLUGIN_ROOT}/references/green-done.md` defines, naming the transformation from
-references/transformations.md (the list step 4 reads); step 4 opens green-done.md too, and step 8
+references/transformations.md (the list step 4 reads), or the kind's move name from references/kinds.md;
+step 4 opens green-done.md too, and step 8
 runs its done checks before you write the line. Add its deviation clause only when the change is not
 the transformation TPP prefers: a language overlay moved the pick (step 6), or only a low-priority
 transformation passes and step 7(b) takes it. When the change replaces the not-implemented stand-in
@@ -231,7 +232,9 @@ skill in this loop owns it; say so plainly and answer directly.
 4. Open references/transformations.md with the Read tool before you rank, once in each reply, and
    classify and map each candidate to the canonical 14-item list there as a behavior change (specific ->
    generic). Take each candidate's name from that list, not from memory or from this skill's
-   examples; the GREEN line reports it. In the same step, open
+   examples; the GREEN line reports it. In the same step, open references/kinds.md with the Read tool once
+   in each reply: a candidate the list has no transformation for is one kind from that index, never both a
+   transformation and a kind. In the same step, open
    `${CLAUDE_PLUGIN_ROOT}/references/green-done.md` with the Read tool once in each reply, and drop
    a candidate its done checks 2 to 5 would fail. When no candidate that passes the new test is left
    and at least one is dropped by done check 5 alone, because it needs a structure-only edit first,
@@ -276,6 +279,8 @@ clause. Do not frame any transformation as mandatory.
 
 - Full 14-item transformation list, the ordering's caveats, and ordering rationale:
   [references/transformations.md](references/transformations.md)
+- The greens the transformation list has no transformation for, each with its cue, its move name and its leaf:
+  [references/kinds.md](references/kinds.md)
 - Fibonacci applied test-by-test in monotonic priority order:
   [references/fibonacci-worked-example.md](references/fibonacci-worked-example.md)
 - Paired functional/imperative TypeScript plus TCO-safe recursion guidance:
