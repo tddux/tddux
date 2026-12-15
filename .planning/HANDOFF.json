@@ -22,9 +22,7 @@
   "blockers": [
     {"description": "Lars's gate: 'Use /gsd-pause-work right before Phase 35 (instead of Phase 36) then block on me' (2026-12-15)", "type": "human_action", "workaround": "none; wait for Lars"}
   ],
-  "async_jobs": [
-    {"manifest": null, "job_id": "GitHub Actions runs 49510295260 (Evals mutation) and 49510295272 (Workspace mutation) at f153340c", "backend": "github-actions", "status": "running", "submit_command": "git push origin gsd/v0.1.2", "submitted_at": "2026-12-15T09:30:00Z", "expected_artifacts": ["run conclusions"], "verification_command": "gh run view <id> --json status,conclusion", "resume_command": "poll >= 60 s apart; on a row-i failure, fix survivors test-first in tools/evals/green-kinds.ts"}
-  ],
+  "async_jobs": [],
   "human_actions_pending": [
     {"action": "Approve starting Phase 35", "context": "pause gate", "blocking": true},
     {"action": "Rule on T-34-SC (install risk accept)", "context": "34-SECURITY.md, low, non-blocking", "blocking": false},
@@ -44,6 +42,6 @@
     "?? .planning/milestones/tddux@0.1.1-phases/28.1-dependency-and-code-scanning-alerts/.gitkeep",
     "?? .planning/state.json"
   ],
-  "next_action": "Wait for Lars. On his go-ahead: check the mutation runs at f153340c, push the planning commits, then /gsd-spec-phase 35 --auto.",
+  "next_action": "Wait for Lars. On his go-ahead: /gsd-spec-phase 35 --auto. CI is green at 8187c947 (row i had 14 survivors at f153340c, killed or removed in 72d0edef..8187c947; Evals mutation 49527662319 success).",
   "context_notes": "The uncommitted files predate this session and are not Claude's; leave them. Handoff with detail: %TEMP%/handoff-tddux-v0.2.0-phase34-done-2026-12-15.md."
 }
