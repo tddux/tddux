@@ -22,7 +22,9 @@ describes, as for an impasse: tddux-red sets the test aside and poses a smaller 
 the set-aside test and that one move passes, under the same set-aside rules and skip budget, and once that smaller
 test passes, the set-aside test comes back and is made green. Outside the loop, or when the conditions of step 7(b)
 hold, make the two edits one at a time with a run between, and name in a sentence before the GREEN line the smaller
-test that would have split them and why the larger test was too big; the line takes no deviation clause.
+test that would have split them and why the larger test was too big; the line takes no deviation clause. A test that
+needs three or more edits gets no edit outside the loop: stop, naming the smaller test that would split it and why it
+is too big.
 
 ## The GREEN line
 

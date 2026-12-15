@@ -425,6 +425,11 @@ const leafRules: ReadonlyArray<[string, string, RegExp]> = [
   ['kind-two-moves.md', 'The move', /a\s+smaller\s+test\s+that\s+covers\s+the\s+failing\s+part\s+of\s+the\s+set-aside\s+test/g],
   ['kind-two-moves.md', 'The move', /the\s+smaller\s+test\s+that\s+would\s+have\s+split\s+them\s+and\s+why\s+the\s+larger\s+test\s+was\s+too\s+big/g],
   [
+    'kind-two-moves.md',
+    'The move',
+    /A\s+test\s+that\s+needs\s+three\s+or\s+more\s+edits\s+gets\s+no\s+edit\s+outside\s+the\s+loop:\s+stop,\s+naming\s+the\s+smaller\s+test\s+that\s+would\s+split\s+it\s+and\s+why\s+it\s+is\s+too\s+big/g,
+  ],
+  [
     'kind-reuse.md',
     'When it applies',
     /For\s+project\s+code\s+as\s+for\s+library\s+and\s+dependency\s+calls,\s+a\s+change\s+that\s+calls\s+existing\s+code\s+for\s+part\s+of\s+the\s+result\s+while\s+new\s+code\s+combines\s+the\s+parts/g,

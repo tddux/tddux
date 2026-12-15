@@ -235,3 +235,16 @@ Verify (worktree, after the last change):
 - check-hygiene.ts: `SUMMARY: hygiene GREEN -- ASCII + work-email (211 files) + no-verbatim (208 files) all clean`
 - check-rgr-routing.ts: `SUMMARY: RGR-ROUTING GREEN -- 13 corpus cases exhaustive and at-most-one over 3 step-1 procedures, ...`
 - tsc -p tools/evals/tsconfig.json: exit 0
+
+## Orchestrator follow-up: three or more edits outside the loop
+
+The batch left a test that needs three or more edits with no path outside the loop (its too-big branch only knew two
+edits). Claude's ruling, 2026-12-15: outside the loop such a test gets no edit and the step stops, naming the smaller
+test that would split it and why it is too big; the one-at-a-time path stays for exactly two edits, so the
+move-plus-move form is unchanged.
+
+| Pin | Test | Red run | Change | Green run |
+| --- | --- | --- | --- | --- |
+| F45 | leafRules: kind-two-moves.md The move states "A test that needs three or more edits gets no edit outside the loop: stop, naming the smaller test that would split it and why it is too big" once | shipped-contract.test.ts: pass 137, fail 1 | one sentence after the two-edit outside-loop path | pass 138, fail 0 |
+
+Verify: loop-text 171 pass, leaf-read-text 29 pass, hygiene GREEN (211/208), RGR-ROUTING GREEN, tsc exit 0, ASCII clean.
