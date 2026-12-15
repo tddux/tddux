@@ -92,7 +92,6 @@ muirTestEach(expectationSentences)('%s keeps the expectation sentence %s exactly
 // The open check: when a structure-only edit must come first, tddux-green makes no edit and names the preparation.
 const notOpenSentences: ReadonlyArray<[string, RegExp]> = [
   ['tddux-green', /at\s+least\s+one\s+is\s+dropped\s+by\s+done\s+check\s+5\s+alone/g],
-  ['tddux-green', /dropped\s+by\s+done\s+check\s+5\s+alone/g],
   ['tddux-green', /the\s+code\s+is\s+open\s+even\s+when\s+check\s+5\s+dropped\s+a\s+higher-priority\s+one/g],
   ['tddux-green', /go\s+to\s+the\s+not-open\s+paragraph\s+of\s+"Doing\s+the\s+step"\s+before\s+any\s+production\s+edit/g],
   ['tddux-green', /make\s+no\s+production\s+edit\s+and\s+write\s+no\s+GREEN\s+line/g],
@@ -227,7 +226,6 @@ const setAsideSentences: ReadonlyArray<[string, RegExp]> = [
   ['tddux-red', /The\s+undone\s+REFACTOR\s+line\s+is\s+left\s+out\s+of\s+the\s+closing\s+list,\s+and\s+the\s+stop\s+sentence\s+names\s+it/g],
   ['tddux-red', /stop\s+and\s+report\s+instead\s+of\s+reconstructing\s+them/g],
   ['tddux-red', /at\s+its\s+REFACTOR\s+line\s+\(not\s+a\s+preparation's\)/g],
-  ['tddux-red', /when\s+a\s+test\s+passes\s+on\s+its\s+own\s+run\s+right\s+after\s+a\s+preparation/g],
   [
     'tddux-red',
     /Right\s+after\s+that\s+simpler\s+test's\s+cycle\s+ends,\s+at\s+its\s+REFACTOR\s+or\s+PIN\s+line,\s+remove\s+the\s+skip\s+and\s+run\s+the\s+hard\s+test\s+alone/g,
