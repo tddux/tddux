@@ -8,7 +8,7 @@ import { muirTestEach } from '@muirjs/madrox-node-test';
 import { evalRepo } from './cases.ts';
 import { exampleLines } from './check-skills.ts';
 import { gradeRun, readGraders } from './grade.ts';
-import { greenReferences, kindRows, kindsIndex, leafText, namedMoves, parseKindRows, transformationNames } from './green-kinds.ts';
+import { greenReferences, kindRows, kindsIndex, leafText, namedMoves, parseKindRows, stepReferenceProblems, transformationNames } from './green-kinds.ts';
 import { countMatches, fold, scannedFiles, section, skillText } from './shipped-text.ts';
 
 const repo = evalRepo(process.env);
@@ -318,6 +318,26 @@ test('exactly the kinds that rest on field use carry the field-use line, once ea
     misplaced.map(({ file }) => file),
     [],
   );
+});
+
+// A skill with steps 1 to 3, step 3 holding (a) only, and the undo paragraph only.
+const seededSkill = '## Doing the step\n\nUndoing a change means reversing it.\n\n## Decision procedure\n\n1. One.\n2. Two.\n3. Three: (a) inside.\n';
+
+test('a step or "Doing the step" paragraph a leaf names that the skill lacks is a problem', () => {
+  const leaf = 'Take step 2 and steps 1 to 3, then step 3(a), as the undo paragraph of "Doing the step" says. Then step 4, step 3(b), steps 2 to 9 and the retry paragraph.';
+
+  assert.deepEqual(stepReferenceProblems(leaf, seededSkill), ['no step 4', 'no step 3(b)', 'no step 9', 'no "retry paragraph" in "Doing the step"']);
+});
+
+test('a paragraph the map names but the skill lost is a problem too', () => {
+  assert.deepEqual(stepReferenceProblems('See the not-open paragraph of "Doing the step".', seededSkill), ['no "not-open paragraph" in "Doing the step"']);
+});
+
+test("every step and \"Doing the step\" paragraph a kind leaf names exists in tddux-green's SKILL.md", () => {
+  const skill = skillText('tddux-green');
+  const problems = kindRows().flatMap(({ leaf }) => stepReferenceProblems(leafText(leaf), skill).map((problem) => `${leaf}: ${problem}`));
+
+  assert.deepEqual(problems, []);
 });
 
 test('every level-two heading in a kind leaf has a blank line before it', () => {

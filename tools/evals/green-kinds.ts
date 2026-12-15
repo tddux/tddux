@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { evalRepo } from './cases.ts';
+import { fold, section } from './shipped-text.ts';
 
 export const greenReferences = join(evalRepo(process.env), 'plugins', 'tddux', 'skills', 'tddux-green', 'references');
 
@@ -78,6 +79,58 @@ export function leafText(leaf: string): string {
 // The kinds' own move names, in row order.
 export function namedMoves(rows: readonly KindRow[]): string[] {
   return rows.flatMap(({ move }) => (move.form === 'named' ? [move.name] : []));
+}
+
+// The paragraphs of tddux-green's "Doing the step" a kind leaf may name, each by the words that open it there.
+const doingParagraphs: ReadonlyMap<string, string> = new Map([
+  ['undo paragraph', 'Undoing a change means'],
+  ['not-open paragraph', 'When step 4 finds the code not open to the change'],
+  ['stop list', 'Stop and report instead of acting'],
+  ['contradicted-expectation exception', 'One case is the exception'],
+]);
+
+// Each step, step part such as 7(a), and "Doing the step" paragraph the leaf names that the skill text does not have.
+export function stepReferenceProblems(leaf: string, skill: string): string[] {
+  const text = fold(leaf);
+  const steps = new Map<string, string>();
+
+  section(skill, '## Decision procedure')
+    .split(/^(?=\d+\. )/m)
+    .forEach((part) => {
+      const number = /^(\d+)\. /.exec(part)?.[1];
+
+      if (number !== undefined) {
+        steps.set(number, part);
+      }
+    });
+
+  const stepProblems = [...text.matchAll(/\bsteps?\s+(\d+)(\([a-z]\))?(?:\s+(?:to|or|and)\s+(\d+)(\([a-z]\))?)?/gi)].flatMap((match) =>
+    [
+      [match[1], match[2]],
+      [match[3], match[4]],
+    ].flatMap(([number, part]) => {
+      if (number === undefined) {
+        return [];
+      }
+
+      const step = steps.get(number);
+
+      if (step === undefined) {
+        return [`no step ${number}`];
+      }
+
+      return part === undefined || step.includes(part) ? [] : [`no step ${number}${part}`];
+    }),
+  );
+  const doing = fold(section(skill, '## Doing the step'));
+  const paragraphProblems = [...text.matchAll(/\bthe\s+([a-z]+(?:-[a-z]+)*\s+(?:paragraph|exception)|stop\s+list)\b/gi)].flatMap((match) => {
+    const name = String(match[1]).toLowerCase();
+    const opening = doingParagraphs.get(name);
+
+    return opening !== undefined && doing.includes(opening) ? [] : [`no "${name}" in "Doing the step"`];
+  });
+
+  return [...stepProblems, ...paragraphProblems];
 }
 
 // The transformation names as transformations.md lists them, without number and parentheses.
