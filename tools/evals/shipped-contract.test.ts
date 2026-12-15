@@ -424,6 +424,8 @@ const leafRules: ReadonlyArray<[string, string, RegExp]> = [
   ['kind-two-moves.md', 'When it applies', /A\s+test\s+that\s+needs\s+three\s+or\s+more\s+separate\s+edits\s+is\s+too\s+big\s+for\s+one\s+green\s+and\s+takes\s+the\s+too-big\s+branch/g],
   ['kind-two-moves.md', 'The move', /a\s+smaller\s+test\s+that\s+covers\s+the\s+failing\s+part\s+of\s+the\s+set-aside\s+test/g],
   ['kind-two-moves.md', 'The move', /the\s+smaller\s+test\s+that\s+would\s+have\s+split\s+them\s+and\s+why\s+the\s+larger\s+test\s+was\s+too\s+big/g],
+  ['kind-two-moves.md', 'The move', /When\s+a\s+structure-only\s+change\s+would\s+make\s+the\s+behavior\s+change\s+a\s+single\s+edit,\s+that\s+preparation\s+comes\s+first/g],
+  ['kind-two-moves.md', 'The move', /tddux-red\s+may\s+instead\s+back\s+up\s+and\s+choose\s+a\s+different\s+order\s+of\s+tests/g],
   [
     'kind-two-moves.md',
     'The move',

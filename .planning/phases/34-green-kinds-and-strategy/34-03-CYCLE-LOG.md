@@ -248,3 +248,15 @@ move-plus-move form is unchanged.
 | F45 | leafRules: kind-two-moves.md The move states "A test that needs three or more edits gets no edit outside the loop: stop, naming the smaller test that would split it and why it is too big" once | shipped-contract.test.ts: pass 137, fail 1 | one sentence after the two-edit outside-loop path | pass 138, fail 0 |
 
 Verify: loop-text 171 pass, leaf-read-text 29 pass, hygiene GREEN (211/208), RGR-ROUTING GREEN, tsc exit 0, ASCII clean.
+
+## Orchestrator follow-up: beck-blog two-moves directives
+
+Claude's ruling, 2026-12-15 (34-ORACLE-REVIEW.md, beck-blog row): apply directives 1 and 2; directive 3 needs no
+change, since the leaf states a rule, not a claim about a source.
+
+| Pin | Test | Red run | Change | Green run |
+| --- | --- | --- | --- | --- |
+| F46 | leafRules: two-moves The move, "When a structure-only change would make the behavior change a single edit, that preparation comes first" once | shipped-contract: pass 138, fail 2 | one sentence opening the too-big branch | pass 140, fail 0 |
+| F47 | leafRules: two-moves The move, "tddux-red may instead back up and choose a different order of tests" once | (same run) | one clause after the set-aside test returns | (same run) |
+
+Verify: loop-text 171, leaf-read-text 29, hygiene GREEN, RGR-ROUTING GREEN, provenance and citations OK (207), ASCII clean.
