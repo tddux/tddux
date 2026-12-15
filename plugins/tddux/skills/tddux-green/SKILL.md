@@ -257,27 +257,30 @@ skill in this loop owns it; say so plainly and answer directly.
    in each reply: a candidate whose change matches a row's cue there is that kind, even when the list names
    part of its change, such as the condition in front of an expected error, and never both a transformation
    and a kind. This rule holds for the change kinds there (bounded loop, condition edit, data, error path,
-   mechanism, reuse and whole first green); the index's other rows are situations, and each one's leaf says where the step meets it. An
-   outside ruling limits which candidates steps 3 to 7 list and rank: the change it asks for is left off
-   when it would fail or weaken a passing test. It skips no step; write the sentence its leaf gives before
-   the GREEN line, and the deviation clause follows steps 6 and 7(b) as usual. Before classifying a
-   candidate as a kind, open its leaf with the Read tool to confirm the match, and name the kind by the
-   move name its row gives. A candidate that matches neither a transformation nor a row is dropped; when
-   that leaves no candidate, stop, naming the change and saying that neither the list nor the index has a
-   move for it. Then open `${CLAUDE_PLUGIN_ROOT}/references/green-done.md` with the Read tool once in
-   each reply, and drop a candidate its done checks 2 to 5 would fail. When done checks 2 to 4 drop every
-   listed candidate, list the candidates of step 3's next strategy, Fake It's and then Triangulate's,
-   before any stop. When no candidate that passes the new test is left
-   and at least one is dropped by done check 5 alone, because it needs a structure-only edit first,
-   the code is not open to the change: go to the not-open paragraph of "Doing the step" before any
+   mechanism, reuse and whole first green); the index's other rows are situations, and each one's leaf
+   says where the step meets it. An outside ruling limits which candidates steps 3 to 7 list and rank: the
+   change it asks for is left off when it would fail or weaken a passing test. It skips no step; write the
+   sentence its leaf gives before the GREEN line, and the deviation clause follows steps 6 and 7(b) as
+   usual. Before classifying a candidate as a kind, open its leaf with the Read tool to confirm the match,
+   and name the kind by the move name its row gives. A candidate that matches neither a transformation nor
+   a row is dropped; when that leaves no candidate, stop, naming the change and saying that neither the
+   list nor the index has a move for it. Then open `${CLAUDE_PLUGIN_ROOT}/references/green-done.md` with
+   the Read tool once in each reply, and drop a candidate its done checks 2 to 5 would fail. When done
+   checks 2 to 4 drop every listed candidate, list the candidates of step 3's next strategy, Fake It's and
+   then Triangulate's, before any stop. When no candidate that passes the new test is left and at least
+   one is dropped by done check 5 alone, because it needs a structure-only edit first, the code is not
+   open to the change (the open check): go to the not-open paragraph of "Doing the step" before any
    production edit. When a candidate is left, the code is open even when check 5 dropped a
    higher-priority one: rank what is left, and step 7 decides a low-priority pick. When code that already
    owns the behavior the new test asks for exists, calling it, the reuse kind, comes before any
    transformation or other kind. Otherwise, when a transformation and a kind both pass the new test, take
    the transformation when the change makes the code compute a result for a class of input it computed
    none for before, and take the kind when the change routes the new input to a result the code already
-   computes or raises the error the test expects. When step 4 takes a change kind, skip steps 5 to 7: make
-   the green as its leaf says, then go to step 8.
+   computes or raises the error the test expects. A data, mechanism or bounded-loop candidate whose leaf
+   confirms the match is taken over a transformation that passes, since its leaf names the form the test
+   asks for; between two kinds that pass, take the one whose leaf's Nearest neighbor does not send the
+   case to the other. When step 4 takes a change kind, skip steps 5 to 7: make the green as its leaf
+   says, then go to step 8.
 5. Pick the highest-priority available transformation (nearer the top of the list), and NAME it
    with the name step 4 took from the list.
 6. Apply the TS/JS overlay when it changes the pick: prefer `(if -> while)` and
