@@ -29,7 +29,7 @@ const fixedMoves: ReadonlyMap<string, KindMove> = new Map<string, KindMove>([
   ['none: no GREEN line', { form: 'none' }],
 ]);
 
-export function parseMove(cell: string): KindMove {
+function parseMove(cell: string): KindMove {
   const name = /^`([a-z]+(?: [a-z]+)*)`$/.exec(cell)?.[1];
 
   if (name !== undefined) {
@@ -88,27 +88,27 @@ const doingParagraphs: ReadonlyMap<string, string> = new Map([
   ['contradicted-expectation exception', 'One case is the exception'],
 ]);
 
-// Every step a list after "step" or "steps" names, with its part letter if any: "steps 5 to 7" names 5, 6 and 7, and
-// "steps 1, 2 and 6" names all three.
+// Every step a folded list after "step" or "steps" names, with its part letter in lower case if any: "steps 5 to 7"
+// names 5, 6 and 7, and "steps 1, 2 and 6" names all three. The list is matched ignoring case, so it is read that way.
 function namedSteps(list: string): Array<readonly [string, string | undefined]> {
   let previous = 0;
 
-  return [...list.matchAll(/(?:^|\s+(to)\s+|,\s+|\s+(?:or|and)\s+)(\d+)(?:\(([a-z])\))?/g)].flatMap(([, to, digits, letter]) => {
+  return [...list.matchAll(/(?:^| (to) |, | (?:or|and) )(\d+)(?:\(([a-z])\))?/gi)].flatMap(([, to, digits, letter]) => {
     const number = Number(digits);
     const between = to === undefined ? [] : Array.from({ length: Math.max(number - previous - 1, 0) }, (_, index) => [String(previous + 1 + index), undefined] as const);
     previous = number;
 
-    return [...between, [String(number), letter] as const];
+    return [...between, [String(number), letter?.toLowerCase()] as const];
   });
 }
 
 // Each step, step part such as 7(a), and "Doing the step" paragraph the leaf names that the skill text does not have. A
-// part exists only as a sub-step marker: "(a)" and a space, right after the step's number or a colon, semicolon or
-// full stop.
+// part exists only as a sub-step marker: "(a)" and a space, right after a colon, semicolon or full stop, the full stop
+// that ends the step's number included. The leaf is folded, so one space is the only separator its regexes need.
 export function stepReferenceProblems(leaf: string, skill: string): string[] {
   const text = fold(leaf);
   const skillSteps = steps(skill);
-  const lists = text.matchAll(/\bsteps?\s+(\d+(?:\([a-z]\))?(?:(?:,\s+|\s+(?:to|or|and)\s+)\d+(?:\([a-z]\))?)*)/gi);
+  const lists = text.matchAll(/\bsteps? (\d+(?:\([a-z]\))?(?:(?:, | (?:to|or|and) )\d+(?:\([a-z]\))?)*)/gi);
   const stepProblems = [...lists].flatMap((match) =>
     namedSteps(String(match[1])).flatMap(([number, letter]) => {
       const step = skillSteps.get(number);
@@ -117,13 +117,13 @@ export function stepReferenceProblems(leaf: string, skill: string): string[] {
         return [`no step ${number}`];
       }
 
-      const marker = new RegExp(String.raw`(?:^\d+\.|[:;.])\s+\(${String(letter)}\)\s`);
+      const marker = new RegExp(String.raw`[:;.]\s+\(${String(letter)}\)\s`);
 
       return letter === undefined || marker.test(fold(step)) ? [] : [`no step ${number}(${letter})`];
     }),
   );
   const doing = fold(section(skill, '## Doing the step'));
-  const paragraphProblems = [...text.matchAll(/\bthe\s+([a-z]+(?:-[a-z]+)*\s+(?:paragraph|exception)|stop\s+list)\b/gi)].flatMap((match) => {
+  const paragraphProblems = [...text.matchAll(/\bthe ([a-z]+(?:-[a-z]+)* (?:paragraph|exception)|stop list)\b/gi)].flatMap((match) => {
     const name = String(match[1]).toLowerCase();
     const opening = doingParagraphs.get(name);
 

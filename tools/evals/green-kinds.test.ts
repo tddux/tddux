@@ -6,8 +6,8 @@ import { test } from 'node:test';
 import { muirTestEach } from '@muirjs/madrox-node-test';
 
 import { exampleLines } from './check-skills.ts';
-import { gradeRun, readGraders } from './grade.ts';
-import { greenReferences, kindRows, kindsIndex, leafText, namedMoves, parseKindRows, stepReferenceProblems } from './green-kinds.ts';
+import { gradeRun, readGraders, type GraderDef } from './grade.ts';
+import { greenReferences, kindRows, kindsIndex, leafText, namedMoves, parseKindRows, stepReferenceProblems, type KindRow } from './green-kinds.ts';
 import { countMatches, fold, repoRoot, scannedFiles, section, skillText, transformationNames } from './shipped-text.ts';
 
 const repo = repoRoot;
@@ -32,6 +32,8 @@ test('each known move cell spelling reads as its form, and a row in another shap
   );
   assert.deepEqual(rows[0], { kind: 'K', cue: 'c.', move: { form: 'named', name: 'error path' }, leaf: 'kind-k.md' });
   assert.throws(() => parseKindRows(`${indexHead}| K | c. | \`reuse\` | kind-k.md |\n`), /a kinds\.md row not in the form/);
+  assert.throws(() => parseKindRows(`${indexHead}| K | c. | x \`reuse\` | [kind-k.md](kind-k.md) |\n`), /unknown move cell/);
+  assert.throws(() => parseKindRows(`${indexHead}| K | c. | \`reuse\` x | [kind-k.md](kind-k.md) |\n`), /unknown move cell/);
 });
 
 test('kinds.md lists exactly these kinds, in alphabetical order', () => {
@@ -58,7 +60,7 @@ const leafHeadings = ['## When it applies', '## The move', '## The GREEN line', 
 test('each kind leaf opens with its title and a Recognize by line equal to its kinds.md cue, then the four headings in order', () => {
   const problems = kindRows().flatMap((row) => {
     const lines = leafText(row.leaf).split(/\r?\n/);
-    const recognize = lines.find((line) => line.startsWith('Recognize by: ')) ?? '';
+    const recognize = lines[2] ?? '';
     const headings = lines.filter((line) => line.startsWith('## '));
 
     return [
@@ -92,20 +94,23 @@ test('a named kind move holds no digit, no " -> " and no " -- ", is no listed tr
   assert.deepEqual(problems, []);
 });
 
-// A leaf whose row has a named move shows at least one example; the two-moves example joins two names, each a listed
-// transformation or a kind move, with " + "; any other row of words (a fix in place) names listed transformations or
-// kind moves, at most two joined by " + "; a row whose move is none shows no example.
-test("every GREEN example line in a kind leaf passes the doing green-line grader and names the leaf's move", () => {
-  const doingGreenLine = readGraders(join(repo, 'evals', 'tddux', 'doing-tddux-green', 'doing-tddux-green-00')).filter((def) => def.name === 'green-line');
-  const rows = kindRows();
+const doingGreenLine = (): GraderDef[] =>
+  readGraders(join(repo, 'evals', 'tddux', 'doing-tddux-green', 'doing-tddux-green-00')).filter((def) => def.name === 'green-line');
+
+// A leaf whose row has a GREEN line (a named move, a pair, or the move taken) shows at least one example; the two-moves
+// example joins two names, each a listed transformation or a kind move, with " + "; any other row of words (a fix in
+// place) names listed transformations or kind moves, at most two joined by " + "; a row whose move is none shows no
+// example.
+function exampleProblems(rows: readonly KindRow[], read: (leaf: string) => string, graders: readonly GraderDef[]): string[] {
   const transformations = transformationNames();
   const kindMoves = namedMoves(rows);
   const known = (name: string): boolean => transformations.includes(name) || kindMoves.includes(name);
   const pairFits = (parts: readonly string[]): boolean => parts.length === 2 && parts.every(known);
-  const problems = rows.flatMap((row) => {
+
+  return rows.flatMap((row) => {
     const own = row.move.form === 'named' ? row.move.name : undefined;
-    const lines = exampleLines(leafText(row.leaf)).filter((line) => line.startsWith('GREEN: '));
-    const none = own !== undefined && lines.length === 0 ? [`${row.leaf}: no GREEN example line`] : [];
+    const lines = exampleLines(read(row.leaf)).filter((line) => line.startsWith('GREEN: '));
+    const none = row.move.form !== 'none' && lines.length === 0 ? [`${row.leaf}: no GREEN example line`] : [];
     const unexpected = row.move.form === 'none' && lines.length > 0 ? [`${row.leaf}: a GREEN example line for a kind with no GREEN line`] : [];
 
     return [
@@ -115,15 +120,32 @@ test("every GREEN example line in a kind leaf passes the doing green-line grader
         const move = line.slice('GREEN: '.length).split(' -- ', 1).join('');
         const parts = move.split(' + ');
         const fits = own !== undefined ? move === own : row.move.form === 'pair' ? pairFits(parts) : parts.length <= 2 && parts.every(known);
-        const graded = gradeRun(doingGreenLine, { calls: [], lastMessage: line })[0]?.passed === true;
+        const graded = gradeRun(graders, { calls: [], lastMessage: line })[0]?.passed === true;
 
         return [...(graded ? [] : [`${row.leaf}: the green-line grader fails ${line}`]), ...(fits ? [] : [`${row.leaf}: "${move}" is not the row's move`])];
       }),
     ];
   });
+}
 
-  assert.equal(doingGreenLine.length, 1);
-  assert.deepEqual(problems, []);
+test("every GREEN example line in a kind leaf passes the doing green-line grader and names the leaf's move", () => {
+  const graders = doingGreenLine();
+
+  assert.equal(graders.length, 1);
+  assert.deepEqual(exampleProblems(kindRows(), leafText, graders), []);
+});
+
+test('a leaf whose row has a GREEN line but no named move still needs a GREEN example', () => {
+  const rows = parseKindRows(
+    `${indexHead}${['`<move> + <move>`', 'the move taken', 'the move taken (not classified at step 4)', 'none: no GREEN line']
+      .map((cell, index) => `| K${String(index)} | c. | ${cell} | [k${String(index)}.md](k${String(index)}.md) |`)
+      .join('\n')}\n`,
+  );
+
+  assert.deepEqual(
+    exampleProblems(rows, () => '# K\n\nNo example here.\n', doingGreenLine()),
+    ['k0.md: no GREEN example line', 'k1.md: no GREEN example line', 'k2.md: no GREEN example line'],
+  );
 });
 
 test('no kind leaf says priority outside its Nearest neighbor section, and kinds.md numbers nothing', () => {
@@ -347,9 +369,17 @@ const leafAbsent: ReadonlyArray<[string, RegExp]> = [
   ['kinds.md', /an\s+order\s+of\s+calls/g],
 ];
 
-test('green-done.md check 4 exempts the at-bound outcome only when the step names the test that reaches the bound', () => {
-  const check4 = fold(readFileSync(join(repo, 'plugins/tddux/references/green-done.md'), 'utf8'));
+muirTestEach(leafAbsent)('%s carries no %s', (leaf, pattern) => {
+  assert.equal(countMatches(fold(leafText(leaf)), pattern), 0);
+});
 
+test('green-done.md check 4 exempts the at-bound outcome only when the step names the test that reaches the bound', () => {
+  const done = readFileSync(join(repo, 'plugins/tddux/references/green-done.md'), 'utf8');
+  const start = done.indexOf('4. **No unasked behavior.**');
+  const end = done.indexOf('5. **', start);
+  const check4 = fold(done.slice(start, end));
+
+  assert.ok(start >= 0 && end > start, 'green-done.md has no check 4 followed by check 5');
   assert.equal(
     countMatches(
       check4,
@@ -357,10 +387,6 @@ test('green-done.md check 4 exempts the at-bound outcome only when the step name
     ),
     1,
   );
-});
-
-muirTestEach(leafAbsent)('%s carries no %s', (leaf, pattern) => {
-  assert.equal(countMatches(fold(leafText(leaf)), pattern), 0);
 });
 
 test('kinds.md gives exactly seven kinds a move name of their own', () => {
@@ -430,13 +456,24 @@ test('a step part counts only as a sub-step marker at a clause start', () => {
   assert.deepEqual(stepReferenceProblems('step 1(a), step 1(b), step 1(c), step 1(d), step 1(e), step 1(f)', skill), ['no step 1(e)', 'no step 1(f)']);
 });
 
+test('a step number of two digits is read whole, in a range and at its end', () => {
+  assert.deepEqual(stepReferenceProblems('steps 10 to 12', seededSkill), ['no step 10', 'no step 11', 'no step 12']);
+});
+
+test('a step list reads "To" and a part letter in any case, as the list itself does', () => {
+  assert.deepEqual(stepReferenceProblems('steps 2 To 5, step 3(A) and step 3(B)', seededSkill), ['no step 4', 'no step 5', 'no step 3(b)']);
+});
+
 test('a paragraph the map names but the skill lost is a problem too', () => {
   assert.deepEqual(stepReferenceProblems('See the not-open paragraph of "Doing the step".', seededSkill), ['no "not-open paragraph" in "Doing the step"']);
 });
 
-test("every step and \"Doing the step\" paragraph a kind leaf names exists in tddux-green's SKILL.md", () => {
+test("every step and \"Doing the step\" paragraph kinds.md or a kind leaf names exists in tddux-green's SKILL.md", () => {
   const skill = skillText('tddux-green');
-  const problems = kindRows().flatMap(({ leaf }) => stepReferenceProblems(leafText(leaf), skill).map((problem) => `${leaf}: ${problem}`));
+  const problems = [
+    ...stepReferenceProblems(kindsIndex(), skill).map((problem) => `kinds.md: ${problem}`),
+    ...kindRows().flatMap(({ leaf }) => stepReferenceProblems(leafText(leaf), skill).map((problem) => `${leaf}: ${problem}`)),
+  ];
 
   assert.deepEqual(problems, []);
 });

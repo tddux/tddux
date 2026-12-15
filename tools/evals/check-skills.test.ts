@@ -533,7 +533,7 @@ test('a SKILL.md of 500 lines with no final newline gives the same one problem',
   assert.deepEqual(redProblems(padded(redText, 500).slice(0, -1)), ['plugins/tddux/skills/tddux-red/SKILL.md: 500 lines, a SKILL.md stays under 500']);
 });
 
-const refusal ='when_to_use is not supported; put trigger text in the description';
+const refusal = 'when_to_use is not supported; put trigger text in the description';
 
 muirTestEach([' Use it now.', ' >-\n  Use it now.', '', ' ""'])('a when_to_use key with the value %j gives one problem that refuses it', (value) => {
   const problems = problemsAfter((repo) => {

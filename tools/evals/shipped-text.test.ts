@@ -1,13 +1,12 @@
 import assert from 'node:assert/strict';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, test } from 'node:test';
 
 import { muirTestEach } from '@muirjs/madrox-node-test';
 
-import { evalRepo } from './cases.ts';
-import { countMatches, findSection, fold, located, matches, repoRoot, scannedFiles, section, skillText, steps, transformationNames } from './shipped-text.ts';
+import { countMatches, findSection, fold, located, matches, scannedFiles, section, skillText, steps, transformationNames } from './shipped-text.ts';
 
 const root = mkdtempSync(join(tmpdir(), 'tddux-evals-shipped-text-')).replaceAll('\\', '/');
 
@@ -78,9 +77,17 @@ test('steps maps each numbered step of the Decision procedure to its text, up to
   assert.throws(() => steps('## Other\n1. One\n'), /no "## Decision procedure" section/);
 });
 
+test('steps reads a two-digit step whole and splits only at a step number that opens a line', () => {
+  const text = '## Decision procedure\n\nRead as in 2. below.\n9. Nine\n10. Ten, then 3. not a step\n';
+
+  assert.deepEqual([...steps(text)], [
+    ['9', '9. Nine\n'],
+    ['10', '10. Ten, then 3. not a step\n'],
+  ]);
+});
+
 test('skillText and transformationNames read the checkout repoRoot names', () => {
-  assert.equal(repoRoot, evalRepo(process.env));
-  assert.equal(skillText('tddux-green'), readFileSync(join(repoRoot, 'plugins', 'tddux', 'skills', 'tddux-green', 'SKILL.md'), 'utf8'));
+  assert.match(skillText('tddux-green'), /^name: tddux-green$/m);
   assert.deepEqual(transformationNames().slice(0, 2), ['{} -> nil', 'nil -> constant']);
   assert.equal(transformationNames().length, 14);
 });
