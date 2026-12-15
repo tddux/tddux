@@ -88,26 +88,38 @@ const doingParagraphs: ReadonlyMap<string, string> = new Map([
   ['contradicted-expectation exception', 'One case is the exception'],
 ]);
 
-// Each step, step part such as 7(a), and "Doing the step" paragraph the leaf names that the skill text does not have.
+// Every step a list after "step" or "steps" names, with its part letter if any: "steps 5 to 7" names 5, 6 and 7, and
+// "steps 1, 2 and 6" names all three.
+function namedSteps(list: string): Array<readonly [string, string | undefined]> {
+  let previous = 0;
+
+  return [...list.matchAll(/(?:^|\s+(to)\s+|,\s+|\s+(?:or|and)\s+)(\d+)(?:\(([a-z])\))?/g)].flatMap(([, to, digits, letter]) => {
+    const number = Number(digits);
+    const between = to === undefined ? [] : Array.from({ length: Math.max(number - previous - 1, 0) }, (_, index) => [String(previous + 1 + index), undefined] as const);
+    previous = number;
+
+    return [...between, [String(number), letter] as const];
+  });
+}
+
+// Each step, step part such as 7(a), and "Doing the step" paragraph the leaf names that the skill text does not have. A
+// part exists only as a sub-step marker: "(a)" and a space, right after the step's number or a colon, semicolon or
+// full stop.
 export function stepReferenceProblems(leaf: string, skill: string): string[] {
   const text = fold(leaf);
   const skillSteps = steps(skill);
-  const stepProblems = [...text.matchAll(/\bsteps?\s+(\d+)(\([a-z]\))?(?:\s+(?:to|or|and)\s+(\d+)(\([a-z]\))?)?/gi)].flatMap((match) =>
-    [
-      [match[1], match[2]],
-      [match[3], match[4]],
-    ].flatMap(([number, part]) => {
-      if (number === undefined) {
-        return [];
-      }
-
+  const lists = text.matchAll(/\bsteps?\s+(\d+(?:\([a-z]\))?(?:(?:,\s+|\s+(?:to|or|and)\s+)\d+(?:\([a-z]\))?)*)/gi);
+  const stepProblems = [...lists].flatMap((match) =>
+    namedSteps(String(match[1])).flatMap(([number, letter]) => {
       const step = skillSteps.get(number);
 
       if (step === undefined) {
         return [`no step ${number}`];
       }
 
-      return part === undefined || step.includes(part) ? [] : [`no step ${number}${part}`];
+      const marker = new RegExp(String.raw`(?:^\d+\.|[:;.])\s+\(${String(letter)}\)\s`);
+
+      return letter === undefined || marker.test(fold(step)) ? [] : [`no step ${number}(${letter})`];
     }),
   );
   const doing = fold(section(skill, '## Doing the step'));

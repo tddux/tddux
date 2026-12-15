@@ -385,13 +385,27 @@ test('exactly the kinds that rest on field use carry the field-use line, once ea
   );
 });
 
-// A skill with steps 1 to 3, step 3 holding (a) only, and the undo paragraph only.
-const seededSkill = '## Doing the step\n\nUndoing a change means reversing it.\n\n## Decision procedure\n\n1. One.\n2. Two.\n3. Three: (a) inside.\n';
+// A skill with steps 1 to 3, step 3 holding the sub-step (a) only (its "(b)" is no sub-step marker), and the undo
+// paragraph only.
+const seededSkill = '## Doing the step\n\nUndoing a change means reversing it.\n\n## Decision procedure\n\n1. One.\n2. Two.\n3. Three: (a) inside; see (b) below.\n';
 
 test('a step or "Doing the step" paragraph a leaf names that the skill lacks is a problem', () => {
-  const leaf = 'Take step 2 and steps 1 to 3, then step 3(a), as the undo paragraph of "Doing the step" says. Then step 4, step 3(b), steps 2 to 9 and the retry paragraph.';
+  const leaf =
+    'Take step 2 and steps 1 to 3, then step 3(a), as the undo paragraph of "Doing the step" says. Then step 4, step 3(b), steps 2 to 9, steps 1, 2 and 6 and the retry paragraph.';
 
-  assert.deepEqual(stepReferenceProblems(leaf, seededSkill), ['no step 4', 'no step 3(b)', 'no step 9', 'no "retry paragraph" in "Doing the step"']);
+  assert.deepEqual(stepReferenceProblems(leaf, seededSkill), [
+    'no step 4',
+    'no step 3(b)',
+    ...[4, 5, 6, 7, 8, 9].map((number) => `no step ${String(number)}`),
+    'no step 6',
+    'no "retry paragraph" in "Doing the step"',
+  ]);
+});
+
+test('a step part counts only as a sub-step marker at a clause start', () => {
+  const skill = '## Doing the step\n\n## Decision procedure\n\n1. (a) first; (b) second. (c) third: (d) fourth, not (e) here or (f).\n';
+
+  assert.deepEqual(stepReferenceProblems('step 1(a), step 1(b), step 1(c), step 1(d), step 1(e), step 1(f)', skill), ['no step 1(e)', 'no step 1(f)']);
 });
 
 test('a paragraph the map names but the skill lost is a problem too', () => {
