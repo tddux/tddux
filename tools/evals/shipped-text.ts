@@ -16,6 +16,22 @@ export function countMatches(text: string, pattern: RegExp): number {
   return [...text.matchAll(pattern)].length;
 }
 
+// Text with every whitespace run, line breaks included, turned into one space, so a phrase matches across wrapping.
+export function fold(text: string): string {
+  return text.replace(/\s+/g, ' ');
+}
+
+// The text from the line that is exactly the given level-2 heading up to the next level-2 heading, or to the end.
+export function section(text: string, heading: string): string {
+  const found = text.split(/^(?=## )/m).find((part) => part.split(/\r?\n/, 1)[0] === heading);
+
+  if (found === undefined) {
+    throw new Error(`no "${heading}" section`);
+  }
+
+  return found;
+}
+
 export interface Hit {
   readonly line: number;
   readonly column: number;
@@ -41,7 +57,7 @@ export function matches(text: string, patterns: readonly RegExp[]): Hit[] {
     const line = lineStarts.findLastIndex((start) => start <= match.index);
 
     // lineStarts holds 0, so the line is never -1.
-    return [{ line: line + 1, column: match.index - Number(lineStarts[line]) + 1, text: match[0].replace(/\s+/g, ' ') }];
+    return [{ line: line + 1, column: match.index - Number(lineStarts[line]) + 1, text: fold(match[0]) }];
   });
 }
 

@@ -62,3 +62,14 @@ RGR-ROUTING GREEN 229 rows; LOOP-TABLE GREEN 149 unchanged; tsc 0; kinds.md tabl
 the three leaves; `No unasked behavior` in kind-bounded-loop.md 1; the check-4 clause scan over skills exits 1;
 SKILL.md 332 lines.
 
+### Task 3: README and CHANGELOG
+
+Documentation, no new test. identity.test pass 54 fail 0; check-names OK (3823 files: BASE 3819 plus the three leaves
+and this log); hygiene GREEN 214/211; the planning-id scan over README.md and CHANGELOG.md exits 1;
+`references/kinds.md` in README 1 and CHANGELOG 1; `Obvious Implementation` in CHANGELOG 1; the coaching tests in
+shipped-contract pass 5 fail 0.
+
+### Deferred items (34-01 N1, 34-03 D1-D5)
+
+12 | shipped-text.test 'fold turns every whitespace run, line breaks included, into one space' and 'a section runs from its heading line to the next level-2 heading, or to the end' (the second moved from identity.test.ts, now exact-heading-line, CRLF and throw cases) | red: pass 0, fail 1 / `# SyntaxError: The requested module './shipped-text.ts' does not provide an export named 'fold'` | green: `fold` and `section` exported from shipped-text.ts; identity.test.ts, check-skills.ts (its `foldSpace` and two inline folds) and shipped-contract.test.ts (its `fold`, `doneChecksSection`, `leafSection`) use them; `matches` folds through `fold` | refactor: none
+

@@ -8,6 +8,7 @@ import { muirTestEach } from '@muirjs/madrox-node-test';
 import { z } from 'zod';
 
 import { parseJson } from './guards.ts';
+import { section } from './shipped-text.ts';
 
 const marketplaceSchema = z.object({
   name: z.string(),
@@ -192,27 +193,7 @@ function installLines(text: string): string[] {
   return text.split('\n').filter((line) => line.startsWith('/plugin '));
 }
 
-// The text from a level-2 heading to the next one; the root README's migration section has /plugin lines of its own.
-function section(text: string, heading: string): string {
-  const start = text.indexOf(`\n${heading}\n`);
-
-  if (start === -1) {
-    throw new Error(`no "${heading}" section`);
-  }
-
-  const end = text.indexOf('\n## ', start + 1);
-
-  return end === -1 ? text.slice(start) : text.slice(start, end);
-}
-
-test('a section runs from its heading to the next level-2 heading, or to the end', () => {
-  const text = '# T\n\n## A\n/plugin a\n\n## B\n/plugin b\n';
-
-  assert.equal(section(text, '## A'), '\n## A\n/plugin a\n');
-  assert.equal(section(text, '## B'), '\n## B\n/plugin b\n');
-  assert.throws(() => section(text, '## C'), /no "## C" section/);
-});
-
+// The root README's migration section has /plugin lines of its own, so the install lines are read from one section.
 test('the plugin README carries the install lines exactly as the root README states them', () => {
   const rootLines = installLines(section(read('README.md'), '## Installation'));
 

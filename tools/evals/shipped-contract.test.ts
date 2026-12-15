@@ -11,17 +11,13 @@ import { evalRepo } from './cases.ts';
 import { doingSection, exampleLines } from './check-skills.ts';
 import { gradeRun, readGraders } from './grade.ts';
 import { parseJson } from './guards.ts';
-import { countMatches, scannedFiles } from './shipped-text.ts';
+import { countMatches, fold, scannedFiles, section } from './shipped-text.ts';
 
 const marketplaceSchema = z.object({ plugins: z.array(z.object({ name: z.string(), description: z.string() })) });
 const pluginManifestSchema = z.object({ description: z.string() });
 
 const repo = evalRepo(process.env);
 const skills = join(repo, 'plugins', 'tddux', 'skills');
-
-function fold(text: string): string {
-  return text.replace(/\s+/g, ' ');
-}
 
 function folded(path: string): string {
   return fold(readFileSync(join(repo, path), 'utf8'));
@@ -45,10 +41,7 @@ const greenExamples = doingSkills.flatMap((skill) =>
     .map((line) => ({ skill, line })),
 );
 
-const doneChecksSection =
-  readFileSync(join(repo, greenReference), 'utf8')
-    .split(/^(?=## )/m)
-    .find((part) => part.startsWith('## The done checks')) ?? '';
+const doneChecksSection = section(readFileSync(join(repo, greenReference), 'utf8'), '## The done checks');
 const doneChecks = fold(doneChecksSection).toLowerCase();
 const shippedMarkdown = scannedFiles(repo, ['plugins/tddux']).files.filter((file) => file.endsWith('.md'));
 
@@ -227,7 +220,7 @@ function namedMove(cell: string): string | undefined {
 
 // A leaf's level-two section, from its heading up to the next one.
 function leafSection(text: string, heading: string): string {
-  return text.split(/^(?=## )/m).find((part) => part.startsWith(`## ${heading}`)) ?? '';
+  return section(text, `## ${heading}`);
 }
 
 test('a named kind move holds no digit, no " -> " and no " -- ", is no listed transformation, and its leaf shows it in the GREEN line section', () => {
