@@ -157,6 +157,7 @@ const strategySentences: ReadonlyArray<[string, RegExp]> = [
     'tddux-green',
     /raises\s+the\s+error\s+the\s+test\s+expects\.\s+That\s+rule\s+does\s+not\s+apply\s+to\s+a\s+data,\s+mechanism\s+or\s+bounded-loop\s+candidate\s+whose\s+leaf\s+confirms\s+the\s+match:\s+it\s+is\s+taken\s+over\s+a\s+transformation\s+that\s+passes,\s+since\s+its\s+leaf\s+names\s+the\s+form\s+the\s+test\s+asks\s+for\.\s+Between\s+two\s+kinds\s+that\s+pass,\s+take\s+the\s+one\s+whose\s+leaf's\s+Nearest\s+neighbor\s+does\s+not\s+send\s+the\s+case\s+to\s+the\s+other;\s+when\s+neither\s+sends\s+it\s+to\s+the\s+other,\s+or\s+both\s+do,\s+stop,\s+naming\s+both\s+kinds/g,
   ],
+  ['tddux-green', /when\s+two\s+kinds\s+pass\s+and\s+their\s+Nearest\s+neighbor\s+sections\s+do\s+not\s+pick\s+one\s+\(step\s+4\s+says\s+what\s+to\s+name\)/g],
   // The kind leaves cite this check as "step 4's open check".
   ['tddux-green', /the\s+code\s+is\s+not\s+open\s+to\s+the\s+change\s+\(the\s+open\s+check\):\s+go\s+to\s+the\s+not-open\s+paragraph/g],
 ];

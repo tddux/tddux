@@ -124,7 +124,8 @@ before is now failing after an unrelated change (a regression to diagnose, never
 special case for its input); when a test other than the new one fails before the change (the
 paragraph above says what the stop sentence names); when two candidates in turn failed, or an undo
 left a test red (the undo paragraph says what to name); when no candidate matches a transformation or
-a kind (step 4 says what to name); when a change turns red earlier tests that the new test
+a kind (step 4 says what to name); when two kinds pass and their Nearest neighbor sections do not pick
+one (step 4 says what to name); when a change turns red earlier tests that the new test
 contradicts, outside tddux-red's loop (the exception paragraph says what to name); when the code is
 not open to the change outside tddux-red's loop, is still not open after a preparation, or needs a
 seam level that changes only the test (the not-open paragraph says what to name); when a done check

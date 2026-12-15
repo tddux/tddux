@@ -185,7 +185,8 @@ const leafRules: ReadonlyArray<[string, string, RegExp]> = [
   ['kind-outside-ruling.md', 'The move', /the\s+ruling\s+may\s+come\s+back\s+as\s+a\s+new\s+test/g],
   ['kind-no-green-to-choose.md', 'The move', /write\s+no\s+GREEN\s+line:\s+this\s+is\s+the\s+stop/g],
   ['kind-no-green-to-choose.md', 'The move', /its\s+PIN\s+line\s+is\s+the\s+red\s+step's\s+to\s+write/g],
-  ['kind-mechanism.md', 'The move', /the\s+code\s+is\s+not\s+open\s+to\s+the\s+change:\s+step\s+4's\s+open\s+check\s+takes\s+it/g],
+  ['kind-mechanism.md', 'The move', /is\s+a\s+preparation,\s+which\s+done\s+check\s+5\s+drops;\s+step\s+4's\s+open\s+check\s+then\s+decides/g],
+  ['kind-mechanism.md', 'Nearest neighbor', /unless\s+it\s+calls\s+the\s+platform\s+API\s+the\s+test\s+observes,\s+which\s+is\s+this\s+kind/g],
   ['kind-fix-in-place.md', 'When it applies', /The\s+step\s+meets\s+it\s+in\s+the\s+undo\s+paragraph\s+of\s+"Doing\s+the\s+step"/g],
   ['kind-fix-in-place.md', 'The move', /Fix\s+that\s+detail\s+in\s+place\s+once/g],
   ['kind-fix-in-place.md', 'The move', /The\s+fix\s+is\s+the\s+retry\s+of\s+that\s+change,\s+not\s+a\s+new\s+candidate/g],
@@ -282,14 +283,14 @@ const leafRules: ReadonlyArray<[string, string, RegExp]> = [
   [
     'kind-bounded-loop.md',
     'The move',
-    /One\s+passed\s+in\s+or\s+injected\s+as\s+a\s+collaborator\s+that\s+the\s+new\s+test\s+does\s+not\s+pass\s+is\s+a\s+preparation,\s+and\s+the\s+not-open\s+paragraph\s+of\s+"Doing\s+the\s+step"\s+applies/g,
+    /One\s+passed\s+in\s+or\s+injected\s+as\s+a\s+collaborator\s+that\s+the\s+new\s+test\s+does\s+not\s+pass\s+is\s+a\s+preparation,\s+which\s+done\s+check\s+5\s+drops;\s+step\s+4's\s+open\s+check\s+then\s+decides/g,
   ],
   [
     'kind-mechanism.md',
     'The move',
     /try\s+first\s+the\s+one\s+that\s+needs\s+fewer\s+new\s+calls;\s+when\s+it\s+leaves\s+a\s+test\s+red,\s+the\s+undo\s+paragraph\s+of\s+"Doing\s+the\s+step"\s+takes\s+the\s+other\s+as\s+its\s+next\s+candidate/g,
   ],
-  ['kind-data.md', 'When it applies', /the\s+request\s+gives\s+the\s+value\s+in\s+full/g],
+  ['kind-data.md', 'When it applies', /the\s+request,\s+or\s+a\s+document\s+it\s+names,\s+gives\s+the\s+value\s+in\s+full/g],
   ['kind-data.md', 'The move', /the\s+No\s+memorizing\s+table\s+check\s+in\s+green-done\.md\s+stops\s+it/g],
   ['kind-data.md', 'The move', /Edit\s+the\s+data\s+to\s+the\s+value\s+the\s+request\s+gives,\s+in\s+the\s+data\s+file\s+the\s+test\s+reads,\s+and\s+change\s+no\s+logic/g],
   [
@@ -343,7 +344,7 @@ test('green-done.md check 4 exempts the at-bound outcome only when the step name
   assert.equal(
     countMatches(
       check4,
-      /nor\s+the\s+outcome\s+the\s+code\s+takes\s+when\s+that\s+bound\s+is\s+reached\s+when\s+the\s+step\s+names,\s+in\s+a\s+sentence\s+before\s+the\s+GREEN\s+line,\s+the\s+test\s+that\s+reaches\s+the\s+bound/g,
+      /Nor\s+is\s+the\s+outcome\s+the\s+code\s+takes\s+when\s+that\s+bound\s+is\s+reached,\s+when\s+the\s+step\s+names,\s+in\s+a\s+sentence\s+before\s+the\s+GREEN\s+line,\s+the\s+test\s+still\s+to\s+be\s+written\s+that\s+will\s+reach\s+the\s+bound/g,
     ),
     1,
   );

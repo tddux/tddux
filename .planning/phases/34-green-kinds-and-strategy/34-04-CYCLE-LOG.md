@@ -128,3 +128,13 @@ Findings and rulings: 34-04-INSTRUCTION-REVIEW.md, "Round 2". Claude's own cycle
 
 Verify: leaf-read-text 29, shipped-contract 67, check-skills 127, hygiene GREEN, RGR-ROUTING GREEN, provenance OK, ASCII clean; SKILL.md 336 lines.
 
+## Round 2, writing
+
+Findings W2-1 to W2-6 in 34-04-INSTRUCTION-REVIEW.md. One red run for the batch (green-kinds pass 115, fail 5;
+loop-text pass 173, fail 1), then the edits (green-kinds 120/0, loop-text 174/0). Pins: mechanism open-check
+pointer (both leaves, replacing "the code is not open to the change: step 4's open check takes it" and the
+bounded-loop not-open pin), mechanism Nearest neighbor "unless it calls the platform API the test observes",
+data When it applies "the request, or a document it names", check 4 "Nor is the outcome ... the test still to be
+written that will reach the bound", and the SKILL.md stop-list entry for two kinds. Verify: hygiene GREEN, ASCII
+clean, leaf-read-text 29, shipped-contract 67, check-skills 127, RGR-ROUTING GREEN.
+

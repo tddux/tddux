@@ -1,6 +1,6 @@
 # Mechanism
 
-Recognize by: the new test pins a timing, a scheduler, a thread or a platform hook the code does not use yet; a call added in order among existing calls is a transformation, and a loop that waits is a bounded loop.
+Recognize by: the new test pins a timing, a scheduler, a thread or a platform hook the code does not use yet; a call added in order among existing calls is a transformation unless it calls the timing, scheduler or hook the test pins, and a loop that waits is a bounded loop.
 
 ## When it applies
 
@@ -16,8 +16,8 @@ first the one that needs fewer new calls; when it leaves a test red, the undo pa
 other as its next candidate.
 
 A platform clock, timer, scheduler or hook the code calls directly is part of this move. One passed in or injected as a
-collaborator that the new test does not pass is a preparation, so the code is not open to the change: step 4's open check takes it, and the
-not-open paragraph of "Doing the step" applies. The move handles no case the test does not reach, as the No unasked
+collaborator that the new test does not pass is a preparation, which done check 5 drops; step 4's open check then
+decides whether the not-open paragraph of "Doing the step" applies. The move handles no case the test does not reach, as the No unasked
 behavior check in green-done.md says.
 
 ## The GREEN line
@@ -31,6 +31,7 @@ GREEN: mechanism -- flushes the log buffer on the next tick passes; 6 tests gree
 ## Nearest neighbor
 
 A transformation makes the code handle more cases of what it computes, and an error path makes it fail in a stated
-way. An added call among existing calls is `statement -> statements`, and a loop that waits on I/O or time is a
+way. An added call among existing calls is `statement -> statements` unless it calls the platform API the test
+observes, which is this kind, and a loop that waits on I/O or time is a
 bounded loop. Calling the platform API the test observes is this kind, not reuse, since the test pins the mechanism,
 not a result the API computes.

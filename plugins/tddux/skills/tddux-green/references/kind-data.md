@@ -5,7 +5,7 @@ Recognize by: the new test needs data rather than logic, such as a config value,
 ## When it applies
 
 What the change edits is not code: a config value, a template, a schema, a document, a fixture the product ships, or
-a row added to an existing table-driven rule, and the request gives the value in full.
+a row added to an existing table-driven rule, and the request, or a document it names, gives the value in full.
 
 This kind rests on field use, not on a published description of the practice.
 

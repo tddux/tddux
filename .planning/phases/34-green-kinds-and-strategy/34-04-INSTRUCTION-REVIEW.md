@@ -86,3 +86,18 @@ SKILL.md step 4, green-done.md checks 4 and 5 and seam-order.md; all held. Claud
 | R2-2 | minor | Step 4 did not say the data/mechanism/bounded-loop rule overrides the class-of-input tie rule before it. | Fixed: "That rule does not apply to a data, mechanism or bounded-loop candidate whose leaf confirms the match: it is taken over a transformation that passes ...". |
 | R2-3 | minor | The between-two-kinds rule had no answer when neither leaf's Nearest neighbor names the other (data against condition edit, reuse or error path). | Fixed: "when neither sends it to the other, or both do, stop, naming both kinds". |
 | R2-4 | minor | Check 4 exempted the at-bound outcome even when its test was never named. | Fixed: the exemption holds when the step names, in a sentence before the GREEN line, the test that reaches the bound. |
+
+## Round 2, writing lens (9cce488c..34f96186)
+
+2026-12-15. lars-agent-instructions writing-reviewer (opus, medium): 1 major, 5 minor. All held against the text;
+Claude fixed them directly, test-first (cycle log "Round 2, writing"): red green-kinds 115/5, loop-text 173/1; green
+120/0 and 174/0.
+
+| Id | Rating | Finding | Claude's ruling (2026-12-15) and result |
+| --- | --- | --- | --- |
+| W2-1 | major | An added call to the platform API the test pins matched both "an added call is `statement -> statements`" and "calling the observed platform API is this kind". | Fixed in the cue (kinds.md and the leaf, equal): "a transformation unless it calls the timing, scheduler or hook the test pins"; Nearest neighbor: "`statement -> statements` unless it calls the platform API the test observes, which is this kind". |
+| W2-2 | minor | Check 4's sentence chained two "when" clauses, put the reason on the wrong clause, and "the test that reaches the bound" read as an existing test. | Fixed: two sentences; the outcome's test is "the test still to be written that will reach the bound". |
+| W2-3 | minor | The data cue accepts a document the request names; the leaf's When it applies did not. | Fixed: "the request, or a document it names, gives the value in full" in the leaf too. |
+| W2-4 | minor | The mechanism leaf stated not-open outright for an injected clock, though step 4 ranks another candidate when one is left. | Fixed in both leaves: "is a preparation, which done check 5 drops; step 4's open check then decides whether the not-open paragraph of "Doing the step" applies". |
+| W2-5 | minor | Step 4's new two-kinds stop was missing from the stop list. | Fixed: added to SKILL.md's stop list. |
+| W2-6 | minor | The injected-collaborator rule is worded three ways in three leaves. | Partly fixed by W2-4 (mechanism and bounded loop now share one pointer); kind-data.md's clause names its own case (a read needing a new collaborator) and stays. |
