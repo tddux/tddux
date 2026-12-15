@@ -101,3 +101,21 @@ Claude fixed them directly, test-first (cycle log "Round 2, writing"): red green
 | W2-4 | minor | The mechanism leaf stated not-open outright for an injected clock, though step 4 ranks another candidate when one is left. | Fixed in both leaves: "is a preparation, which done check 5 drops; step 4's open check then decides whether the not-open paragraph of "Doing the step" applies". |
 | W2-5 | minor | Step 4's new two-kinds stop was missing from the stop list. | Fixed: added to SKILL.md's stop list. |
 | W2-6 | minor | The injected-collaborator rule is worded three ways in three leaves. | Partly fixed by W2-4 (mechanism and bounded loop now share one pointer); kind-data.md's clause names its own case (a read needing a new collaborator) and stays. |
+
+## Round 3: the two-moves oracle fix (f7fabe3a..fac337df)
+
+2026-12-15. Verifier gap 2's oracle re-runs revised kind-two-moves.md (b65a0a1b, fac337df; 34-ORACLE-REVIEW.md).
+lars-agent-instructions behavior-reviewer (0 major, 4 minor) and writing-reviewer (2 major, 4 minor), opus, medium.
+Claude checked each against the leaf, kinds.md and green-done.md; all held. Merged where both raised the same point.
+Fixed test-first: red green-kinds 120/7, loop-text 173/1; green 127/0 and 174/0.
+
+| Id | Rating | Finding | Claude's ruling (2026-12-15) and result |
+| --- | --- | --- | --- |
+| R3-1 (B-F2, W-M1) | major | The GREEN line form named exactly two moves while the kind now allows any number of edits. | Fixed: green-done.md and the leaf name every move once, in the order made, `<move> + <move>` extended the same way (one written ` + ` kept, per loop-text's count pin). |
+| R3-2 (W-M2) | major | A compiler-led edit's compile error reddens earlier tests in the same file, which "a run that turns an earlier test red undoes every edit" would undo at once. | Fixed: undo when a run fails an earlier test for any reason other than the compile error that names the next edit. |
+| R3-3 (B-F1) | minor | Edits already made stayed in place when the test turned out too big partway through. | Fixed: undo them as the undo paragraph says before the hand-back or the stop. |
+| R3-4 (B-F3, W-m4) | minor | "long enough to lose the rhythm" gave no observable signal. | Fixed: "that is, the known edits are not all quick to type and no run between them names the next one". |
+| R3-5 (B-F4) | minor | The cue named only the unknown-edit half of the too-big rule. | Fixed in the leaf and kinds.md: "or known edits too slow to keep the rhythm". |
+| R3-6 (W-m1) | minor | The too-big conditions were listed twice, differently. | Fixed: When it applies points to The move. |
+| R3-7 (W-m2) | minor | "once each is known" read two ways beside "make none". | Fixed: "when every edit is known, make them one at a time". |
+| R3-8 (W-m3) | minor | When it applies still said "two separate edits". | Fixed: "two or more". |

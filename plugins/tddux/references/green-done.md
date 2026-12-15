@@ -77,8 +77,8 @@ With no shell tool the tests did not run, and the line says so:
   place.
 - When one change applies two transformations, or replaces the not-implemented stand-in the red step created, the
   move names the lower-priority transformation the change needs, the one further down the list.
-- A green of the two-moves kind names both, in the order made, as `<move> + <move>`, each a transformation or a
-  kind's move name.
+- A green of the two-moves kind names every move once, in the order made, as `<move> + <move>`, extended the same
+  way for a further move, each a transformation or a kind's move name.
 - The transformation leaves label a transformation `#N` in places; that label is its position on the list, never
   part of a move.
 - `<test name>` is the test's full name as the runner prints it.
