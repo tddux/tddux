@@ -1,0 +1,89 @@
+# 35-02 instruction review
+
+Status: round 1 in progress.
+
+Diff: 1cc23a26..3a8cb27f, the three tddux SKILL.md files, plugins/tddux/references/green-done.md, README.md,
+CHANGELOG.md and the pins in tools/evals. Reviewers run at most two at a time (Lars's two-agent cap).
+
+## Round 1, reviewer 1: thermos-experimental:claude-thermo-nuclear-reviewer (opus, medium, neutral brief)
+
+No blocker or high. No install path, no lost done check, no pin removed or loosened.
+
+| Id | Rating | Where | Finding | Disposition |
+|----|--------|-------|---------|-------------|
+| M1 | medium | tddux-green SKILL.md:91-100 | After a fix only the flagging check reruns; after a formatter write only the tests; a new finding the fix adds has no rule | accept, same as oracle A2: after the one fix, the test runs and every one of the project's checks run again; a finding on the change's lines still reported, a new one the fix added, or a test the fix turned red fails the step |
+| M2 | medium | tddux-green SKILL.md:87-100 | A whole-project format or lint script (`prettier --write .`) with file names appended rewrites files the change never touched, with no way back (git undo is banned); `prettier --check` reports no lines | accept: the script, target or config only tells which tool and settings the project uses; lint and the formatter run as the tool's own installed binary (`node_modules/.bin`, the venv, the toolchain) with the edited production files as its only paths, never a whole-project script or target and never a write or fix mode on any other file; before a write mode, read each file, and after it reverse each change to a line the change did not add or change |
+| M3 | medium | all three SKILL.md run sentences | "run as they give it" fights "one plain command, no chained cd, no pipe" and the narrowing to one test | accept, Claude's reading of R4/R8's "used as written": the command keeps the runner, script, target and options the project gives; a pipe, redirect or filter in it is dropped, and a `cd` becomes the folder's own script or the runner's own path option, so the run stays one plain command narrowed as the step needs |
+| M4 | medium | green-done.md:62-67; SKILL.md fix sentence | No silencing names only comments and assertions; Rust `#[allow]`, Java `@SuppressWarnings`, C# `#pragma warning disable`, an inline lint config | accept: anything that switches a check off, a comment, attribute, annotation or pragma, with those examples; fix sentence says "adds nothing that switches a check off" |
+| L1 | low | the three source lists | No rule for two sources naming different commands | accept: the command a project rule, the files it points to or a project skill gives wins (spec R4: "used as written in place of one the step would build") |
+| L2 | low | the three source lists | "rules" is vague | accept: "`.claude/rules` files" |
+| L3 | low | SKILL.md:94 | The check-failure stop does not use the defined undo, and formatter writes are not named as the step's edits | accept: undo the change, the fix and the formatter's edits as the undo paragraph says |
+| L4 | low | README.md, CHANGELOG.md | They omit the stop after a failed fix, and README's "installs nothing for a check the project lacks" is wrong for a named check with no tool | accept: name the stop; a named check with no tool is skipped with one sentence, a check nothing names is not run, nothing is installed |
+| L5 | low | loop-text.test.ts | "points to step 8 once" never asserts the new sentence occurs once | accept: count the new sentence at exactly 1 |
+
+## Round 1, reviewer 2: thermos-experimental:claude-thermo-nuclear-code-quality-reviewer (opus, medium)
+
+Not approved yet; no behaviour regression.
+
+| Id | Rating | Where | Finding | Disposition |
+|----|--------|-------|---------|-------------|
+| Q1 | medium | SKILL.md:87-104 | One paragraph carries ten topics | accept: three paragraphs (run; findings, fix and stop; formatter), wording kept except where other findings change it |
+| Q2 | medium | SKILL.md:93-95, 176-178 | The check-failure stop is a second stop path; fold it into a done check 7 | decline: spec R4 asks for this stop on the stop list and R6 fixes the done checks at six; instead make the paragraph's stop sentence and the stop-list clause name the same things (check, finding, file and line) |
+| Q3 | medium | SKILL.md:96-99; green-done.md check 5 | The formatter scope rule is written in both files | accept: the rule stays in check 5; SKILL.md keeps the procedure and points to the No refactoring check |
+| Q4 | medium | SKILL.md:92-93 | "no type assertion" is broader than check 6, which allows `as const` and value conversions | accept: "That fix must pass the No silencing check in green-done.md." |
+| Q5 | medium | the three run sentences | The source list sentence is too long and runs into the run constraints | accept with M3, L1 and L2: a shorter sentence ending in a period, `.claude/rules` named, then the run rules in their own sentence |
+| Q6 | medium | loop-text.test.ts:100-103, 158-168 | The source-list regex is written twice | accept: one shared pattern checked over all three skills |
+| Q7 | low | loop-text.test.ts:170-175, 453-455 | Tests that pin the absence of old wording | 170-175: decline, the plan requires that zero-count guard against the old narrow wording; 453-455: accept, same as L5 |
+| Q8 | low | SKILL.md:355-356 and the run sentences | Lines past the wrap width | accept: re-wrap touched paragraphs |
+
+## Round 1, reviewer 3: plugin-dev:skill-reviewer
+
+Rating "Needs Improvement", nothing critical; 5 major, 7 minor.
+
+| Id | Rating | Where | Finding | Disposition |
+|----|--------|-------|---------|-------------|
+| S-M1 | major | SKILL.md:315-317 | Ranking filters with done checks 2 to 5, so a candidate needing an assertion is applied and then stops on check 6 | decline for now: ROADMAP Phase 36 already carries "a candidate needing a cast, to see whether stopping it at step 8 (step 4 filters with checks 2 to 5 only) costs a green worth widening the filter for"; the eval decides |
+| S-M2 | major | SKILL.md:88-89 | A named command (`nx lint`, `npm run lint`) cannot take file names | merged into M2: run the tool that command runs, with the project's config, on those files; for a read-only check that cannot be narrowed, run it as named and read only its findings in those files; never a whole-project write or fix mode |
+| S-M3 | major | SKILL.md:96-98 | `prettier --check` shows no lines; no way to see write-mode changes without git diff | merged into M2: a diff mode that shows lines (`gofmt -d`, `black --diff`, `rustfmt --check`) is used when there is one; otherwise write mode on those files, then compare each with the copy read before the run and reverse changes to other lines |
+| S-M4 | major | SKILL.md:91-94 | Rerun order and the meaning of "once"; a new finding; a fix that needs an added line | merged into M1: type check, then lint, then the formatter; one round of fixes, editing or adding only lines of the change; then the test runs and all three checks again; any finding on the change's lines after that round, or a new red, fails the step |
+| S-M5 | major | SKILL.md:101-103 | `npx <tool>` can download a missing tool | merged into M2: confirm the tool is present first (dependency list, local bin folder, venv, toolchain); run a JavaScript tool with `npm exec --no -- <tool>` or from `node_modules/.bin`, never a form that can download it |
+| S-m1 | minor | green-done.md:62-63 | Non-comment suppressions | duplicate of M4 |
+| S-m2 | minor | three source lists | "its own skills", "rules" | duplicate of L2 and Q5: "`.claude/rules`, the files those point to, or the project's own skills" |
+| S-m3 | minor | three source lists | No precedence | duplicate of L1 |
+| S-m4 | minor | SKILL.md:87-88 | "the places the test command is" | accept: "found where the test command is found (the run paragraph above)" |
+| S-m5 | minor | SKILL.md:94-95 | "reverse your own edits" vs the defined undo | duplicate of L3 |
+| S-m6 | minor | green-done.md:50-51 | Lint-integrated formatter reports untouched lines | accept: a finding on a line the change did not touch is not the change's, whichever check reports it |
+| S-m7 | minor | SKILL.md layout | Paragraph density, wrap width | duplicate of Q1 and Q8 |
+
+## Round 1, reviewer 4: lars-review-agent-instructions writing lens (opus, medium, neutral brief)
+
+0 major, 5 minor.
+
+| Id | Rating | Where | Finding | Disposition |
+|----|--------|-------|---------|-------------|
+| W1 | minor | the three run sentences; SKILL.md:87-89 | "run as they give it" vs one plain command and narrowing to edited files; a docs `npm run format` reformats the tree | duplicate of M2 and M3 |
+| W2 | minor | SKILL.md:315-316 | Step 4 filters with done checks 2 to 5, so a candidate needing a silencing comment or assertion is applied and then stops the step | accept, reversing the S-M1 decline (two reviewers, and check 6 can be judged on a candidate as written, so the filter only drops candidates that would surely stop): "done checks 2 to 6"; line 317's "2 to 4" fallback stays. Claude's ruling; the Phase 36 cast-candidate eval item is struck from ROADMAP |
+| W3 | minor | green-done.md:62-63 | Rust attribute, C# pragma, a lint-config entry | duplicate of M4, with "config entry" added |
+| W4 | minor | three source lists | "rules", "its own skills", unbounded "the files they point to" | duplicate of L2 and Q5; "a file one of those names for tests or checks" bounds the last |
+| W5 | minor | SKILL.md:94-95 | The stop uses a third undo wording and gives no reason for "try no other candidate" | duplicate of L3, plus the reason: "(a second candidate meets the same project check)" |
+
+## Round 1, reviewer 5: lars-review-agent-instructions behavior lens (opus, medium, neutral brief)
+
+1 major, 2 minor. Security: tddux ships no `allowed-tools` grant and no hooks, so every Bash call stays under the
+user's permission rules; the new sources add no capability the test command did not have.
+
+| Id | Rating | Where | Finding | Disposition |
+|----|--------|-------|---------|-------------|
+| B1 | major | the three run sentences; SKILL.md:87-90 | "run as they give it" has no precedence over one plain command, nothing installed and the edited-files limit; a whole-tree script reformats untouched files (tddux-red's "narrowed to that one test" too) | duplicate of M2 and M3: the step's own limits win; a command that cannot be narrowed is built from the same tool instead; never a script that formats or fixes the whole project |
+| B2 | minor | the three source lists | A command from README or CONTRIBUTING has no stated shape | accept with M3: the taken command is a single command that runs the tests or the check, with no install, download, pipe or chained command; a line holding more is not the project's command |
+| B3 | minor | SKILL.md:100, stop list | No rule for a test red after the formatter's change | accept: that fails the step like a finding still there after the fix: undo the change and the formatter's edits, no GREEN line, stop naming the formatter, the line and the test; stop-list entry extended |
+
+## Fix round 1 scope (35-02)
+
+Oracle A2 with M1 and S-M4; M2 with S-M2, S-M3, S-M5 and B1; M3 with Q5, L1, L2, S-m2, W4 and B2; M4 with S-m1 and W3;
+L3 with S-m5 and W5; L4; L5 with Q7 (second part); Q1; Q2 (aligned stop wording only); Q3; Q4; Q6; Q8 with S-m7;
+S-m4; S-m6; W2 (filter checks 2 to 6); B3. Then its own review and the oracle round 2 on SKILL.md.
+
+## Oracle (35-ORACLE-REVIEW.md)
+
+SKILL.md paragraph blocked on A1 (settled by Lars, "3: OK") and A2 (= M1); green-done.md pass.

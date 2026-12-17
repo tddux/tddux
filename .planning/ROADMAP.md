@@ -397,8 +397,8 @@ and the skip budget -- a seam-needed case inside and outside the loop, an impass
 the simpler test's refactor step, a pass right after a preparation, a spent budget, and whether a model reaches for a
 git undo unprompted (the evidence backlog 999.8 waits for). Spend stays within Lars's "1: OK" of 2026-12-15 (60 USD,
 hard stop). Carried from Phase 35 (35-SPEC edge table, plan check): a held-out case where a suppression comment in a
-TypeScript, a Python and a Rust spelling each fails done check 6; and a candidate needing a cast, to see whether
-stopping it at step 8 (step 4 filters with checks 2 to 5 only) costs a green worth widening the filter for. Also an
+TypeScript, a Python and a Rust spelling each fails done check 6, and a candidate needing a cast is dropped at step 4
+(the filter widened to checks 2 to 6 in Phase 35's review, Claude's ruling). Also an
 undo-completeness check (Lars, 2026-12-17, "4: OK"): after every undo in an eval run, compare each edited file's
 hash with its hash before the step; if any run leaves an edit behind, add a hash check around tddux-green's undo
 (a hash of each file before the first edit, again after an undo, by one plain command each) as a follow-up.
