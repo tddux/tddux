@@ -227,7 +227,7 @@ const firstGreenAndFixSentences: ReadonlyArray<[string, RegExp]> = [
   ['tddux-green', /red\s+for\s+one\s+plain\s+wrong\s+detail,\s+open\s+references[/]kind-fix-in-place\.md\s+with\s+the\s+Read\s+tool/g],
   [
     'tddux-green',
-    /with\s+the\s+Read\s+tool\s+before\s+you\s+undo\s+it\s+\(in\s+the\s+importer\s+run\s+or\s+the\s+fast\s+suite,\s+once\s+the\s+rerun\s+below\s+is\s+green\)/g,
+    /with\s+the\s+Read\s+tool:\s+in\s+the\s+module\s+runs,\s+before\s+you\s+undo\s+the\s+change;\s+in\s+the\s+importer\s+run\s+or\s+the\s+fast\s+suite,\s+after\s+the\s+undo,\s+once\s+the\s+rerun\s+below\s+is\s+green\.\s+It\s+says\s+when\s+to\s+fix\s+that\s+detail\s+in\s+place\s+once\s+instead\s+of\s+the\s+next\s+candidate\./g,
   ],
   ['tddux-green', /When\s+any\s+run\s+after\s+a\s+change\s+made\s+under\s+Obvious\s+Implementation\s+is\s+red\s+for\s+one\s+plain\s+wrong\s+detail/g],
   [

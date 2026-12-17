@@ -87,16 +87,17 @@ that passed before the change is still red after that, compare the code with you
 that remain, and run them again; when it is still red, stop and report that it broke for a reason
 other than your change, without asking the developer to fix or skip it. When any run after a change
 made under Obvious Implementation is red for one plain wrong detail, open
-references/kind-fix-in-place.md with the Read tool before you undo it (in the importer run or the
-fast suite, once the rerun below is green): it says when to fix that detail in place once instead.
+references/kind-fix-in-place.md with the Read tool: in the module runs, before you undo the change;
+in the importer run or the fast suite, after the undo, once the rerun below is green. It says when
+to fix that detail in place once instead of the next candidate.
 The importer run and the fast suite have no run before the change: when a test in either fails after
 the change, undo the change and run the same command again. Still red, compare the code with your
 edits, reverse any that remain, and run it again; still red, it was red before this step: stop as
 the paragraph on tests that were already red says. Green, the change broke it and is already
 undone: go on as the next sentences say, with no second undo (after the second candidate, that means
-stop). When the change broke a test, or the new test is still red after
-it, undo the change, then try the next candidate from step 3 once. When that one does not pass every test either, undo it the same way, so the code is as it was before
-the step, and stop, naming the transformations you tried.
+stop). When the change broke a test, or the new test is still red after it, undo the change, then
+try the next candidate from step 3 once. When that one does not pass every test either, undo it the
+same way, so the code is as it was before the step, and stop, naming the transformations you tried.
 
 One case is the exception to trying the next candidate. When the change passes the new test but turns
 red earlier tests that expect a different result for the same input or case, those tests contradict the
