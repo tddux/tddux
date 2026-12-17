@@ -14,11 +14,12 @@ check by its bold name in the stop sentence. A step that changed no code runs no
 tests did not run: the first check has no count to read, the line takes its no-shell form, and the other checks
 read the change and the tests as written.
 
-1. **Real count.** `<n>` is read from the runner's own summaries of the runs after the step's last edit, from the
-   widest of them, each test counted once: the passed count of the fast suite when it ran, else the sum of the passed
-   counts of the module runs and the importer run, with no test file counted twice; never counted by hand, never
-   from the run of the new test alone, and never from output a filter cut. The check fails when a run it reads shows
-   no summary to read. A skipped test is never counted, and a run with any failing test gets no GREEN line.
+1. **Real count.** `<n>` is read from the runner's own summaries of the runs after the step's last edit, each test
+   counted once: the passed count of the fast suite when it ran, plus that of each module run or importer run whose
+   test files the fast suite leaves out; else the sum of the passed counts of the module runs and the importer run,
+   with runs that share a test file made together as one command and its one summary read. It is never counted by
+   hand, never from the run of the new test alone, and never from output a filter cut. The check fails when a run it
+   reads shows no summary to read. A skipped test is never counted, and a run with any failing test gets no GREEN line.
 2. **No test changed.** The step stops when any edit it made touched test code: a test deleted, skipped,
    commented out or edited, an assertion removed, or an expected value replaced with what the code returns. The
    check is about test code, not test files: production code that shares a file with its tests (a doctest, a Rust
@@ -37,7 +38,7 @@ read the change and the tests as written.
    behavior that is constant, is not a hard-coded result: it is the rule. A branch on the test's literal input is
    never such a result.
 4. **No unasked behavior.** The step stops when the change adds a branch, case, parameter, output or error path
-   that no test in the module runs takes. The result the code returned before the change, kept on a branch the
+   that no test in the runs after the change takes. The result the code returned before the change, kept on a branch the
    tests no longer take, is not added behavior. Nor is a branch or return the compiler or type checker requires.
    Nor is the bound that a loop waiting on I/O or time gets in the same green, even when no test reaches it, so
    that a wrong change fails a test instead of hanging the run. Nor is the outcome the code takes when that bound is
