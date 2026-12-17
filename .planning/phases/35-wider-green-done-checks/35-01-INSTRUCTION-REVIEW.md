@@ -1,5 +1,20 @@
 # 35-01 instruction review
 
+## Fix round 2 review (round 3): thermos-experimental:claude-thermo-nuclear-reviewer on bc0c8731..1b489bf4
+
+No pin weaker; the moved rule is pinned in the leaf. 1 high, 1 medium, 2 low. All accepted.
+
+| Id | Rating | Where | Finding | Disposition |
+|----|--------|-------|---------|-------------|
+| R3-1 | high | SKILL.md:76-80; kind-fix-in-place.md; green-done.md check 1 | A fast suite that took a minute or more and was red in this step is skipped on the rerun after a fix in place or the next candidate, so a GREEN line follows with the red test never seen passing | accept: a fast suite with a red run in this step is never skipped; after a fix in place or the next candidate it runs again whatever its last run took |
+| R3-2 | medium | kind-fix-in-place.md "When it applies" | In the importer run or the fast suite, the fix in place comes before the undo-and-rerun that tells a broken test from one already red, so production code can be changed to pass an old red | accept: in those runs, undo and run the same command first; only when that run is green (the change broke the test) redo the change with that one detail fixed; replaces the R2-F2 line-pointing test |
+| R3-3 | low | SKILL.md:79-80 | "back to back" can be read as one chained command | accept: three separate commands, one right after another, with no other command between them |
+| R3-4 | low | SKILL.md:80 | an over-long line | accept: re-wrap |
+
+## Fix round 3 scope
+
+R3-1, R3-2, R3-3, R3-4. Then oracle round 4 on SKILL.md with the leaf (cost line and integrity change) and a review of this round's diff.
+
 ## Fix round review (round 2): thermos-experimental:claude-thermo-nuclear-reviewer on bd09057d..3fed4e31
 
 No path to a GREEN line with a failing test; `assertInOrder` asserts what the copies did; no pin weaker.

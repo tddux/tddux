@@ -9,6 +9,7 @@ session record.
 | 2026-12-17 | 35-01 | plugins/tddux/references/green-done.md | beck-blog | oracle-reviewer | 1 | pass | run scope correct, cost line n/a, integrity correct | none |
 
 | 2026-12-17 | 35-01 fix round | plugins/tddux/skills/tddux-green/SKILL.md | beck-blog | oracle-reviewer | 2 | revise | run scope partial, cost line correct, integrity correct | D3: the runs after the change must reach every package that depends on the changed one, or say why they leave such packages out (the per-package fast suite from finding F6 drops dependents the importer search misses). D1 and D2 now match. |
+| 2026-12-17 | 35-01 fix round 2 | plugins/tddux/skills/tddux-green/SKILL.md with references/kind-fix-in-place.md | beck-blog | oracle-reviewer | 3 | pass | run scope correct, cost line correct, integrity correct | none. First reply was blocked on one ambiguity (only durations from the current reply count, so a slow suite runs once per reply); Claude answered it from 35-SPEC R2 as Lars approved it ("1-3: OK", 2026-12-17), and the reviewer re-scored the cost line on that record. |
 
 ## Triage (Claude's)
 
