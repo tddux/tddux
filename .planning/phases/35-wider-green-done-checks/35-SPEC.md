@@ -71,7 +71,7 @@ with no suppression comment or type assertion added by the green.
      `nx.json` gives the project (target defaults, a plugin's inferred targets), the tool's own config file, or a
      command that a project-scope
      rule, reference or skill gives for it (CLAUDE.md, AGENTS.md, `.claude/rules`, a file those point to, a project
-     skill) -- and it runs with nothing installed: the tool is already in the project (`node_modules/.bin`, the venv)
+     skill, or the project's README.md or CONTRIBUTING.md) -- and it runs with nothing installed: the tool is already in the project (`node_modules/.bin`, the venv)
      or comes with the language toolchain (`cargo fmt`, `go vet`). A command a project-scope rule, reference or skill
      gives is used as written in place of one the step would build.
    - **Nothing names the check:** it is not run and not mentioned.
@@ -111,7 +111,8 @@ with no suppression comment or type assertion added by the green.
    too"): the step finds the test command where R4 finds a house check -- a package script or Makefile target, a
    target an Nx workspace gives the project in `project.json` or `nx.json`, the runner's own config, or a command a
    project-scope rule, reference or skill gives (CLAUDE.md, AGENTS.md, `.claude/rules`, a file those point to, a
-   project skill), the last used as written. The fast suite (R2) and its slow-test split are read from the same
+   project skill, or the project's README.md or CONTRIBUTING.md; Lars, 2026-12-17: "Commands could also be found in
+   README.md or CONTRIBUTING.md files"), the last used as written. The fast suite (R2) and its slow-test split are read from the same
    sources. When none names a test command, the step stops as it does today. tddux-red and tddux-refactor find
    their test command the same way (Lars, 2026-12-17, "1: OK" on carrying R8 to both).
    - Current: "found in the package scripts or the runner config" in all three doing skills.
