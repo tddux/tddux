@@ -4,18 +4,21 @@ Recognize by: a change made under Obvious Implementation is red for one plain, s
 
 ## When it applies
 
-You took Obvious Implementation, made the change, and the run is red. The failure points at one plain, small wrong
-detail in the code you just wrote: an off-by-one, a wrong sign, a misspelled name or a missing return. The idea of
-the change is right; one detail of how it was typed is not. The step meets it in the undo paragraph of "Doing the
-step", in the run that follows the change.
+You took Obvious Implementation, made the change, and a run after it is red. The failure points at one plain, small
+wrong detail in the code you just wrote: an off-by-one, a wrong sign, a misspelled name or a missing return. The idea
+of the change is right; one detail of how it was typed is not. The step meets it in the undo paragraph of "Doing the
+step", in any run after the change: the module runs, the importer run or the fast suite. In the importer run or the
+fast suite, it applies only when the failure points at a line the change added or changed.
 
 ## The move
 
-Fix that detail in place once and run the same tests again. The fix is the retry of that change, not a new
-candidate, so the one next-candidate try of the undo paragraph in "Doing the step" stays unused. A second unexpected
-red, or a cause you would have to investigate before you could name it, means the step was too big: undo the change
-by hand and take the next candidate step 3 names. A red after that candidate stops as the undo paragraph says. Never
-touch the failing test.
+Fix that detail in place once, then make every run after the change again, from the module runs on. The fix is the
+retry of that change, not a new candidate, so the one next-candidate try of the undo paragraph in "Doing the step"
+stays unused. A second unexpected red, or a cause you would have to investigate before you could name it, means the
+step was too big: undo the change by hand and take the next candidate step 3 names. When the second red is in the
+importer run or the fast suite, run the same command again once the change is undone, as the undo paragraph says for
+those runs, and take the next candidate only when that paragraph sends you to it. A red after that candidate stops as
+the undo paragraph says. Never touch the failing test.
 
 The one retry is a judgment call, not a right earned by naming the cause: feeling sure of the fix right after a miss
 is itself a warning sign. When surprise reds keep coming over your recent changes, take smaller steps from the start,

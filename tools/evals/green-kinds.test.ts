@@ -255,6 +255,18 @@ const leafRules: ReadonlyArray<[string, string, RegExp]> = [
   ['kind-fix-in-place.md', 'The move', /The\s+one\s+retry\s+is\s+a\s+judgment\s+call,\s+not\s+a\s+right\s+earned\s+by\s+naming\s+the\s+cause/g],
   ['kind-fix-in-place.md', 'The move', /feeling\s+sure\s+of\s+the\s+fix\s+right\s+after\s+a\s+miss\s+is\s+itself\s+a\s+warning\s+sign/g],
   ['kind-fix-in-place.md', 'The move', /take\s+smaller\s+steps\s+from\s+the\s+start/g],
+  ['kind-fix-in-place.md', 'When it applies', /in\s+any\s+run\s+after\s+the\s+change:\s+the\s+module\s+runs,\s+the\s+importer\s+run\s+or\s+the\s+fast\s+suite/g],
+  [
+    'kind-fix-in-place.md',
+    'When it applies',
+    /In\s+the\s+importer\s+run\s+or\s+the\s+fast\s+suite,\s+it\s+applies\s+only\s+when\s+the\s+failure\s+points\s+at\s+a\s+line\s+the\s+change\s+added\s+or\s+changed/g,
+  ],
+  ['kind-fix-in-place.md', 'The move', /Fix\s+that\s+detail\s+in\s+place\s+once,\s+then\s+make\s+every\s+run\s+after\s+the\s+change\s+again,\s+from\s+the\s+module\s+runs\s+on/g],
+  [
+    'kind-fix-in-place.md',
+    'The move',
+    /When\s+the\s+second\s+red\s+is\s+in\s+the\s+importer\s+run\s+or\s+the\s+fast\s+suite,\s+run\s+the\s+same\s+command\s+again\s+once\s+the\s+change\s+is\s+undone,\s+as\s+the\s+undo\s+paragraph\s+says\s+for\s+those\s+runs,\s+and\s+take\s+the\s+next\s+candidate\s+only\s+when\s+that\s+paragraph\s+sends\s+you\s+to\s+it/g,
+  ],
   ['kind-no-green-to-choose.md', 'The move', /First\s+find\s+out\s+why\s+the\s+test\s+passes/g],
   ['kind-no-green-to-choose.md', 'The move', /When\s+the\s+code\s+already\s+has\s+the\s+behavior\s+the\s+test\s+checks,\s+the\s+test\s+is\s+a\s+pin/g],
   ['kind-no-green-to-choose.md', 'The move', /When\s+the\s+test\s+does\s+not\s+check\s+what\s+it\s+is\s+meant\s+to\s+check,\s+it\s+is\s+a\s+false\s+green/g],
