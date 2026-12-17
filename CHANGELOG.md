@@ -19,7 +19,8 @@ is kept.
 - **Done checks before every GREEN line**: `tddux-green` runs six checks from the plugin's shared
   `references/green-done.md` after its test runs and before its GREEN line: the count comes from the runner's own
   summaries of the widest run, no test was changed, no table memorizes the tests' own inputs, no behavior goes beyond
-  what the tests take, no refactoring is mixed into the green, and no comment or type assertion switches a check off.
+  what the tests take, no refactoring is mixed into the green, and no comment, attribute, pragma, lint-config entry
+  or type assertion switches a check off.
   The first check that fails stops the step: it undoes the change, tries no other candidate, writes no GREEN line
   and names the check.
 - **Expectation hand-back**: when the change that passes the new test turns earlier tests red because they expect
@@ -59,10 +60,13 @@ is kept.
   keeps apart as slow, unless its last run in the reply took a minute or more; a failure there is undone and run again
   to tell a test the change broke from one that was already red. It then runs the project's own type check, lint and
   formatter on the production files it changed, never on test files, fixes a finding on its own lines once, keeps the
-  formatter's changes to its own lines, and runs the tests again after any such change. It installs nothing for a
-  check the project lacks. `tddux-red`, `tddux-green` and `tddux-refactor` find the test command where the project
-  names it: a package script or Makefile target, an Nx target, the runner's own config, or a command the project's
-  CLAUDE.md, AGENTS.md, README.md, CONTRIBUTING.md, rules or skills give.
+  formatter's changes to its own lines, and runs the tests again after any such change. A finding still on its lines
+  after that one fix, or a test that fix or the formatter turned red, stops the step with the change undone. A check
+  the project names whose tool is not installed is skipped with one sentence, a check nothing names is not run, and
+  nothing is installed. `tddux-red`, `tddux-green` and `tddux-refactor` find the test command where the project
+  names it: a package script or Makefile target, an Nx target, the runner's own config, or the project's CLAUDE.md,
+  AGENTS.md, README.md, CONTRIBUTING.md, `.claude/rules` files or skills, a command from those files or skills
+  winning over one built from a script, target or config.
 
 ### Changed
 

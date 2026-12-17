@@ -59,9 +59,10 @@ read the change and the tests as written.
    green writes for the new unit, including a module for each layer the test crosses, is code the kind writes
    itself, and not such an edit, when nothing is injected or passed in. A collaborator or seam is never exempt. When this check fails on an edit a preparation would make, tddux-green's not-open route
    takes the case after the undo, instead of the stop.
-6. **No silencing.** The step stops when the change adds a comment that switches a check off, such as a
-   lint-disable or type-ignore comment, `@ts-expect-error` or `noqa`, or a type assertion that tells the checker
-   to trust a type it cannot prove: a TypeScript `as` other than `as const`, a non-null `!`, an angle-bracket
+6. **No silencing.** The step stops when the change adds anything that switches a check off: a comment,
+   attribute, annotation, pragma or lint-config entry, such as a lint-disable or type-ignore comment,
+   `@ts-expect-error`, `noqa`, `#[allow(...)]`, `@SuppressWarnings` or `#pragma warning disable`. It stops too
+   on a type assertion that tells the checker to trust a type it cannot prove: a TypeScript `as` other than `as const`, a non-null `!`, an angle-bracket
    assertion, an `any` the change introduces, `typing.cast` or a downcast of an object. A conversion that computes
    a new value, such as `Number(x)`, `int(x)` or a numeric cast, is not such an assertion. With no shell tool this
    check still runs, on the change as written.
