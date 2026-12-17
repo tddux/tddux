@@ -4,11 +4,11 @@ milestone: v0.2.0
 milestone_name: tddux-green skill (Phases 29-37, with 31.1)
 current_phase: 35
 current_phase_name: Wider green-done checks
-status: planning
-stopped_at: Phase 35 planned; execute waits for Lars on the spec's UNRESOLVED items
-last_updated: "2026-12-17T15:10:00.000Z"
+status: executing
+stopped_at: Phase 35 spec items resolved by Lars; 35-01 executing
+last_updated: "2026-12-17T17:00:00.000Z"
 last_activity: 2026-12-17
-last_activity_desc: "Phase 35 spec (d34eae3f) and 2 plans (2d6b2222); plan check running"
+last_activity_desc: "Lars resolved the Phase 35 spec items (1-3 OK; 4 OK with project-scope rules, skills and Nx files); 35-01 starts"
 state_head: 3dc9989c
 progress:
   total_phases: 10
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-14 -- milestone relabelled v0.2.0 aft
 
 ## Current Position
 
-Phase: 35 -- planned; resumed 2026-12-17 on Lars's "Resume". Spec d34eae3f (7 requirements, ambiguity 0.16, 4 UNRESOLVED items); plans 35-01, 35-02 (2d6b2222). Execute waits for Lars on the spec's UNRESOLVED items (house rule: a spec-only phase whose SPEC has an UNRESOLVED heading goes under Blocked on Lars).
+Phase: 35 -- planned; resumed 2026-12-17 on Lars's "Resume". Spec d34eae3f (7 requirements, ambiguity 0.16, 4 UNRESOLVED items); plans 35-01, 35-02 (2d6b2222). Lars resolved all 4 items on 2026-12-17 ("1-3: OK"; "4: OK and include project-scope rules/references and skills covering a command"; "...and project.json/nx.json for an Nx workspace"); the spec's UNRESOLVED heading became "Resolved by Lars" and R4 and 35-02 now say which checks a project has. 35-01 executing.
 Phase 34: COMPLETE 2026-12-15 -- 4 plans; verifier gap closure (oracle re-runs, two moves to TDDbE r7 and beck-blog r6; instruction review rounds 3-4, a80c4685 and 3f1bf0c1); VERIFICATION passed 6/6 (29e08295); REVIEW 2 warnings + 6 info fixed (93446a81, f153340c); SECURITY verified 18/19, T-34-SC low open for Lars (899fdac5); VALIDATION nyquist_compliant (e5698e76); LEARNINGS 18 (84d477f0, d8f526da). Earlier: 34-01 done (merged a2ead70e, instruction review fixed 7656a1fd, error-path leaf passes both books in round 2); 34-02 done (merged a2ead70e); 34-03 done (merged f3a04b71; instruction review fixed, merge 9be6c078; oracle passes on every leaf after merge 99034abc and follow-ups 11dd980a, df55fef4; round-2 instruction review fixed cb79153a); D-22 settled UNRESOLVED-2 (10a08771); 34-04 done (merge 032c037f, oracle non-contradiction rows f13db027, review fix round 2cff831f, round 2 34f96186 and f7fabe3a). Next: verify, code review, secure, validate, learnings.
 Phase 33: COMPLETE 2026-12-15 -- 3 plans (bc0a4447, 5c204f43, 2b4aaed4), instruction reviews fixed (33-02 2f92df08, 33-03 0660da78), VERIFICATION human_needed, no gaps (7d60b830; Lars to confirm the preparatory entry adds no tidying), REVIEW 2 warnings + 4 info fixed (295035d1; loop table 149 states), SECURITY 14/14 (da740b2d; git-undo guard deferred to backlog 999.8 by Lars), VALIDATION nyquist (d9b47c9c), LEARNINGS 16.
 Phase 32: COMPLETE 2026-12-14 -- 2 plans (809bfa29, 067b8574), instruction reviews fixed (b1ab486a, a3a15873), VERIFICATION passed (f6c37191), REVIEW 3 warnings + 4 info fixed, 2 deferred (163c8d9c), SECURITY 9/9 (492efd4c), VALIDATION nyquist (e0312f34), LEARNINGS 16.

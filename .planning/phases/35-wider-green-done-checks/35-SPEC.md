@@ -59,15 +59,26 @@ with no suppression comment or type assertion added by the green.
    - Acceptance: a pin reads the wider runs inside the undo paragraph's rule.
 
 4. **House checks (DONE-05)**: after the tests pass, the step runs the project's own type check, lint and formatter,
-   found as the test command is (package scripts, runner or tool config), lint and formatter on the changed
-   production files only and never on test files; the type check runs as the project defines it and only findings in
-   changed production files count. A finding counts against the green only when it is on a line the green added or
-   changed. The step fixes such a finding once, in its own lines, then runs the tests again; a finding it cannot fix
-   that way fails the step. A check whose command the project lacks is not run, and nothing is installed for it.
+   lint and formatter on the changed production files only and never on test files; the type check runs as the
+   project defines it and only findings in changed production files count. A finding counts against the green only
+   when it is on a line the green added or changed. The step fixes such a finding once, in its own lines, then runs
+   the tests again; a finding it cannot fix that way fails the step.
+   - **Which checks the project has:** a check runs when the project names it -- a script entry (package scripts, a
+     Makefile target, a `pyproject.toml` tool section), in an Nx workspace a target in `project.json` or one
+     `nx.json` gives the project (target defaults, a plugin's inferred targets), the tool's own config file, or a
+     command that a project-scope
+     rule, reference or skill gives for it (CLAUDE.md, AGENTS.md, `.claude/rules`, a file those point to, a project
+     skill) -- and it runs with nothing installed: the tool is already in the project (`node_modules/.bin`, the venv)
+     or comes with the language toolchain (`cargo fmt`, `go vet`). A command a project-scope rule, reference or skill
+     gives is used as written in place of one the step would build.
+   - **Nothing names the check:** it is not run and not mentioned.
+   - **Named but its tool is not installed:** it is not run, nothing is installed, and one sentence before the GREEN
+     line says so, naming the check and where the project names it.
    - Current: none of these run.
    - Target: the rule above, in "Doing the step" and step 8.
    - Acceptance: pins read: production files only, never test files; own-lines-only attribution; one fix then the
-     tests again; no install; a missing command is not run.
+     tests again; no install; the sources that name a check, project-scope rules, references and skills among them;
+     a check nothing names is not run or mentioned; a named check whose tool is missing gets the one sentence.
 
 5. **Formatter scope**: the formatter's changes stay inside the lines the green added or changed. Formatting other
    lines stays a reformat that done check 5 forbids and is the refactor step's.
@@ -124,7 +135,9 @@ with no suppression comment or type assertion added by the green.
       sentence (R2)
 - [ ] The undo paragraph's rule covers failures in the importer and fast-suite runs (R3)
 - [ ] House checks run on changed production files only, never test files; only findings on the green's lines count;
-      one fix, then the tests again; no install; a missing command is not run (R4)
+      one fix, then the tests again; no install; a check runs only when a script, an Nx target, its config, or a project-scope
+      rule, reference or skill names it and its tool is present; one nothing names is not run or mentioned; a named
+      one whose tool is missing gets one sentence before the GREEN line (R4)
 - [ ] Formatter changes outside the green's lines are not kept (R5)
 - [ ] green-done.md has six done checks; the sixth fails an added suppression comment or type assertion, exempts a
       value conversion, and runs with no shell tool (R6)
@@ -135,7 +148,7 @@ with no suppression comment or type assertion added by the green.
 
 ## Edge Coverage
 
-**Coverage:** 13/14 applicable edges resolved, 1 unresolved
+**Coverage:** 15/15 applicable edges resolved, 0 unresolved
 
 | Category | Requirement | Status | Resolution / Reason |
 |----------|-------------|--------|---------------------|
@@ -145,14 +158,15 @@ with no suppression comment or type assertion added by the green.
 | boundary | R2 | resolved (explicit) | AC 2: one minute or more is not cheap; under is cheap |
 | adjacency | R2 | resolved (explicit) | AC 2: the project's own slow-test split decides the fast suite; none means the whole test command |
 | ordering | R3 | resolved (explicit) | AC 3: undo, then run the failing wider test again |
-| empty | R4 | resolved (explicit) | AC 4: no command for a check means it is not run |
+| empty | R4 | resolved (explicit) | AC 4: a check nothing names is not run or mentioned |
+| empty | R4 | resolved (explicit) | AC 4: a named check whose tool is not installed is not run; one sentence says so |
 | adjacency | R4 | resolved (explicit) | AC 4: a finding on a line the green did not touch is not the green's |
 | idempotency | R4 | resolved (explicit) | AC 4: one fix, then the tests again; a second failure fails the step |
 | boundary | R5 | resolved (explicit) | AC 5: formatter edits stay inside the green's lines |
 | precision | R6 | resolved (explicit) | AC 6: assertion versus value conversion |
 | encoding | R6 | resolved (backstop) | held-out edge test: suppression comments in TS, Python and Rust spellings each fail the check |
 | empty | R7 | resolved (explicit) | AC 7: no fast-suite run means module plus importer runs |
-| unclassified | R4 | UNRESOLVED | a type error the change causes in an unchanged production file (a caller); planner treats "only changed files count" as an assumption, relying on the test runs |
+| unclassified | R4 | resolved (Lars, 3: OK) | a type error the change causes in an unchanged production file (a caller) is left to the test runs |
 
 ## Prohibitions (must-NOT)
 
@@ -174,18 +188,25 @@ with no suppression comment or type assertion added by the green.
 | Goal Clarity       | 0.88  | 0.75 | met    | DONE-04 and DONE-05 plus the roadmap criteria |
 | Boundary Clarity   | 0.85  | 0.70 | met    | other steps, evals and GD-9 excluded |
 | Constraint Clarity | 0.80  | 0.65 | met    | no script, no install, plain runs, line limit |
-| Acceptance Criteria| 0.80  | 0.70 | met    | each rule pinned; one UNRESOLVED edge |
+| Acceptance Criteria| 0.80  | 0.70 | met    | each rule pinned; every edge resolved |
 | **Ambiguity**      | 0.16  | <=0.20 | met  | |
 
-## UNRESOLVED (Claude's reading)
+## Resolved by Lars (2026-12-17)
+
+Lars: "1-3: OK", then "4: OK and include project-scope rules/references and skills covering a command", then
+"...and project.json/nx.json for an Nx workspace".
 
 - The one-minute line is Claude's choice from Beck's context-switch figure (beck-blog); neither book gives a rule
   for skipping a suite. Ten seconds was the other candidate; one minute keeps the fast suite running in most
-  projects.
+  projects. (1: OK)
 - Importer specs as the first wider scope rest on DONE-04 and the field record, not on a book: xunit-testing-patterns
   finds tests by naming and location, and an importer search also catches tests that use the module only for setup.
-- A type error the change causes in an unchanged caller (edge table) is left to the test runs.
-- Missing house-check commands are not reported, to keep the reply to the GREEN line.
+  (2: OK)
+- A type error the change causes in an unchanged caller (edge table) is left to the test runs. (3: OK)
+- Which checks a project has (R4): named by a script, an Nx target (`project.json`, `nx.json`), the tool's config,
+  or a project-scope rule, reference or skill, and runnable with nothing installed; a check nothing names is skipped
+  silently, a named one whose tool is missing gets one sentence. (4: OK, with project-scope rules, references and
+  skills and the Nx files added by Lars)
 
 ## Interview Log
 
