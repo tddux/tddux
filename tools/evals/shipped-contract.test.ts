@@ -71,6 +71,7 @@ const doneCheckPhrases = [
   'a collaborator or seam is never exempt',
   'code a whole first green writes for the new unit, including a module for each layer the test crosses',
   'such as the argument a `constant -> scalar` change returns',
+  "the project's formatter changing the lines the change added or changed is not such an edit; its change to any other line is",
 ];
 
 muirTestEach(doingSkills)('the doing skill %s forbids installing a dependency to get a test run', (skill) => {

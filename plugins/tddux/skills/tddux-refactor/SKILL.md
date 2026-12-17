@@ -65,8 +65,10 @@ below). Never edit a test to make it pass: a tidy of a test file
 changes how the test reads, not what it checks, and the only tests this step adds are the
 characterization tests step 5 writes for an untested target. Do not commit unless asked.
 
-Run the tests with the project's own test command, found in the package scripts or the runner config,
-as one plain command -- no pipe, no redirect, no chained `cd`, no `head`, `tail`, `grep` or other
+Run the tests with the project's own test command, found where the project names it: a package script
+or Makefile target, a target an Nx workspace gives the project in project.json or nx.json, the runner's
+own config, or a command the project's CLAUDE.md, AGENTS.md, README.md, CONTRIBUTING.md, rules, the
+files they point to or its own skills give, run as they give it, as one plain command -- no pipe, no redirect, no chained `cd`, no `head`, `tail`, `grep` or other
 filter, and never watch mode, which does not exit, so the runner's summary lines and first failure line
 reach you whole. When the tool output is still cut, run again with the runner's own quieter reporter,
 never a filter. Run them before the first refactoring and confirm every test passes, then again after

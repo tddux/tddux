@@ -95,6 +95,81 @@ muirTestEach(widerRunSentences)('%s keeps the wider-run sentence %s exactly once
   assert.equal(countMatches(skillText(name), pattern), 1);
 });
 
+// Where the test command is found, and the project's own type check, lint and formatter after the test runs.
+const projectCheckSentences: ReadonlyArray<[string, RegExp]> = [
+  [
+    'tddux-green',
+    /Run\s+the\s+tests\s+with\s+the\s+project's\s+own\s+test\s+command,\s+found\s+where\s+the\s+project\s+names\s+it:\s+a\s+package\s+script\s+or\s+Makefile\s+target,\s+a\s+target\s+an\s+Nx\s+workspace\s+gives\s+the\s+project\s+in\s+project\.json\s+or\s+nx\.json,\s+the\s+runner's\s+own\s+config,\s+or\s+a\s+command\s+the\s+project's\s+CLAUDE\.md,\s+AGENTS\.md,\s+README\.md,\s+CONTRIBUTING\.md,\s+rules,\s+the\s+files\s+they\s+point\s+to\s+or\s+its\s+own\s+skills\s+give,\s+run\s+as\s+they\s+give\s+it/g,
+  ],
+  // The project's own checks share the test command's sources.
+  [
+    'tddux-green',
+    /When\s+the\s+change\s+passes,\s+run\s+the\s+project's\s+own\s+type\s+check,\s+lint\s+and\s+formatter,\s+each\s+found\s+in\s+the\s+places\s+the\s+test\s+command\s+is,\s+or\s+in\s+the\s+tool's\s+own\s+config\s+file/g,
+  ],
+  // Production files only, never test files.
+  [
+    'tddux-green',
+    /Run\s+lint\s+and\s+the\s+formatter\s+on\s+the\s+production\s+files\s+the\s+change\s+edited,\s+naming\s+those\s+files\s+in\s+the\s+command,\s+and\s+never\s+on\s+a\s+test\s+file/g,
+  ],
+  ['tddux-green', /run\s+the\s+type\s+check\s+as\s+the\s+project\s+defines\s+it,\s+and\s+read\s+only\s+its\s+findings\s+in\s+those\s+production\s+files/g],
+  // Only a finding on the change's own lines counts.
+  ['tddux-green', /A\s+finding\s+counts\s+against\s+the\s+change\s+only\s+when\s+it\s+is\s+on\s+a\s+line\s+the\s+change\s+added\s+or\s+changed/g],
+  // One fix, then the tests again.
+  [
+    'tddux-green',
+    /Fix\s+such\s+a\s+finding\s+once,\s+editing\s+only\s+those\s+lines,\s+then\s+run\s+the\s+test\s+runs\s+above\s+again\s+and\s+that\s+check\s+after\s+them/g,
+  ],
+  [
+    'tddux-green',
+    /A\s+finding\s+still\s+there\s+after\s+that\s+fix,\s+or\s+a\s+test\s+the\s+fix\s+turned\s+red,\s+fails\s+the\s+step:\s+reverse\s+your\s+own\s+edits,\s+try\s+no\s+other\s+candidate,\s+write\s+no\s+GREEN\s+line,\s+and\s+stop,\s+naming\s+the\s+check\s+and\s+the\s+finding\s+with\s+its\s+file\s+and\s+line/g,
+  ],
+  // The formatter's changes stay on the change's lines: not made, or reversed.
+  ['tddux-green', /The\s+formatter\s+may\s+change\s+only\s+the\s+lines\s+the\s+change\s+added\s+or\s+changed/g],
+  [
+    'tddux-green',
+    /where\s+it\s+has\s+a\s+check\s+or\s+diff\s+mode,\s+run\s+that\s+and\s+make\s+only\s+the\s+changes\s+it\s+reports\s+on\s+those\s+lines,\s+so\s+a\s+change\s+to\s+any\s+other\s+line\s+is\s+not\s+made/g,
+  ],
+  ['tddux-green', /where\s+it\s+can\s+only\s+write,\s+reverse\s+by\s+hand\s+each\s+change\s+it\s+made\s+to\s+any\s+other\s+line/g],
+  ['tddux-green', /When\s+the\s+formatter\s+changed\s+a\s+line,\s+run\s+the\s+test\s+runs\s+above\s+again/g],
+  // A check nothing names is silent; a named one whose tool is missing gets one sentence; nothing is installed.
+  ['tddux-green', /A\s+check\s+the\s+project\s+names\s+nowhere\s+is\s+not\s+run\s+and\s+not\s+mentioned/g],
+  [
+    'tddux-green',
+    /A\s+check\s+whose\s+tool\s+is\s+not\s+already\s+in\s+the\s+project\s+or\s+its\s+language's\s+toolchain\s+is\s+not\s+run\s+either,\s+and\s+one\s+sentence\s+before\s+the\s+GREEN\s+line\s+names\s+that\s+check\s+and\s+where\s+the\s+project\s+names\s+it/g,
+  ],
+  ['tddux-green', /Nothing\s+is\s+installed\s+to\s+run\s+a\s+check/g],
+  ['tddux-green', /with\s+no\s+shell\s+tool,\s+none\s+of\s+these\s+checks\s+runs/g],
+  // The stop list names this stop.
+  [
+    'tddux-green',
+    /when\s+a\s+finding\s+of\s+the\s+type\s+check,\s+lint\s+or\s+formatter\s+on\s+the\s+change's\s+lines\s+is\s+still\s+there\s+after\s+one\s+fix,\s+or\s+that\s+fix\s+turned\s+a\s+test\s+red\s+\(the\s+paragraph\s+on\s+those\s+checks\s+says\s+what\s+to\s+name\);/g,
+  ],
+  ['tddux-green', /8\.\s+Apply\s+the\s+change,\s+run\s+the\s+tests\s+and\s+then\s+the\s+type\s+check,\s+lint\s+and\s+formatter\s+as\s+"Doing\s+the\s+step"\s+says/g],
+];
+
+muirTestEach(projectCheckSentences)('%s keeps the project-check sentence %s exactly once', (name, pattern) => {
+  assert.equal(countMatches(skillText(name), pattern), 1);
+});
+
+const testCommandSources = ['tddux-red', 'tddux-refactor'];
+
+muirTestEach(testCommandSources)('%s finds the test command where the project names it', (name) => {
+  assert.equal(
+    countMatches(
+      skillText(name),
+      /found\s+where\s+the\s+project\s+names\s+it:\s+a\s+package\s+script\s+or\s+Makefile\s+target,\s+a\s+target\s+an\s+Nx\s+workspace\s+gives\s+the\s+project\s+in\s+project\.json\s+or\s+nx\.json,\s+the\s+runner's\s+own\s+config,\s+or\s+a\s+command\s+the\s+project's\s+CLAUDE\.md,\s+AGENTS\.md,\s+README\.md,\s+CONTRIBUTING\.md,\s+rules,\s+the\s+files\s+they\s+point\s+to\s+or\s+its\s+own\s+skills\s+give,\s+run\s+as\s+they\s+give\s+it/g,
+    ),
+    1,
+  );
+});
+
+test('no doing skill finds the test command only in the package scripts or the runner config', () => {
+  assert.deepEqual(
+    ['tddux-red', 'tddux-green', 'tddux-refactor'].map((name) => countMatches(skillText(name), /found\s+in\s+the\s+package\s+scripts\s+or\s+the\s+runner\s+config/g)),
+    [0, 0, 0],
+  );
+});
+
 // The expectation hand-back: an earlier test that contradicts the new test goes back to the red step.
 const expectationSentences: ReadonlyArray<[string, RegExp]> = [
   ['tddux-red', /only\s+when\s+a\s+sentence\s+of\s+the\s+request\s+supersedes/g],
@@ -359,6 +434,20 @@ test('tddux-green runs the module runs, then the importer run, then the fast sui
     'The change passes when every test in these runs passes',
     'Undoing a change means',
   ]);
+});
+
+test('tddux-green runs the type check, lint and formatter after the test runs pass and before the done checks', () => {
+  assertInOrder(fold(skillText('tddux-green')), [
+    'The change passes when every test in these runs passes',
+    "When the change passes, run the project's own type check",
+    'Step 8 then runs the done checks',
+    'Undoing a change means',
+    'Never install a dependency',
+  ]);
+});
+
+test('tddux-green points to step 8 once, after the project checks', () => {
+  assert.equal(countMatches(skillText('tddux-green'), /and\s+step\s+8\s+then\s+runs\s+the\s+done\s+checks/g), 0);
 });
 
 test('tddux-green handles a wider-run failure inside the undo paragraph, after the fix-in-place check and before its next-candidate rule', () => {
