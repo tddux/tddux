@@ -396,7 +396,9 @@ block on me". When Phase 34 is complete, run `/gsd-pause-work`, then stop and wa
 and the skip budget -- a seam-needed case inside and outside the loop, an impasse with the hard test set aside through
 the simpler test's refactor step, a pass right after a preparation, a spent budget, and whether a model reaches for a
 git undo unprompted (the evidence backlog 999.8 waits for). Spend stays within Lars's "1: OK" of 2026-12-15 (60 USD,
-hard stop).
+hard stop). Carried from Phase 35 (35-SPEC edge table, plan check): a held-out case where a suppression comment in a
+TypeScript, a Python and a Rust spelling each fails done check 6; and a candidate needing a cast, to see whether
+stopping it at step 8 (step 4 filters with checks 2 to 5 only) costs a green worth widening the filter for.
 
 **Plans**: TBD
 
