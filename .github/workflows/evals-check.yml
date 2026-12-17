@@ -18,23 +18,9 @@ on:
       - '.planning/milestones/*-REQUIREMENTS.md'
       - '.planning/PROJECT.md'
       - '.github/workflows/**'
+  # No paths filter: the Evals check result job is a required check, and a required check that never starts
+  # blocks the pull request.
   pull_request:
-    paths:
-      - 'tools/evals/**'
-      - 'evals/**'
-      - '.gitattributes'
-      - '.gitignore'
-      - 'plugins/tddux/**'
-      - '.claude-plugin/**'
-      - 'README.md'
-      - 'CHANGELOG.md'
-      - '.claude/skills/tddux-red-workspace/**'
-      - '.claude/skills/tddux-refactor-workspace/**'
-      - '.claude/skills/*-workspace/evals/**'
-      - '.planning/REQUIREMENTS.md'
-      - '.planning/milestones/*-REQUIREMENTS.md'
-      - '.planning/PROJECT.md'
-      - '.github/workflows/**'
   workflow_dispatch:
 
 permissions:
@@ -94,3 +80,21 @@ jobs:
           cache-dependency-path: .claude/skills/${{ matrix.workspace }}/package-lock.json
       - run: npm ci --ignore-scripts --prefix ".claude/skills/$WORKSPACE"
       - run: npm --prefix ".claude/skills/$WORKSPACE" run check
+
+  # The one check the ruleset requires for this workflow, so a matrix change never leaves a stale required name.
+  result:
+    name: Evals check result
+    if: always()
+    needs: [check, workspaces]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Fail unless every check and workspace job passed
+        env:
+          CHECK_RESULT: ${{ needs.check.result }}
+          WORKSPACES_RESULT: ${{ needs.workspaces.result }}
+        run: |
+          echo "check: $CHECK_RESULT, workspaces: $WORKSPACES_RESULT"
+          if [ "$CHECK_RESULT" != success ] || [ "$WORKSPACES_RESULT" != success ]; then
+            exit 1
+          fi
