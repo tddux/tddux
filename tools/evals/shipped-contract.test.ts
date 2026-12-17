@@ -45,9 +45,10 @@ const shippedMarkdown = scannedFiles(repo, ['plugins/tddux']).files.filter((file
 const doneCheckPhrases = [
   'runs these checks after the runs that follow the change and before its green line',
   "undo the change by reversing the step's own edits and running the module tests again, try no other candidate, write no green line, and name the failed check by its bold name in the stop sentence",
-  "the sum of the passed counts the runner's own summary prints for each module run after the change",
+  "is read from the runner's own summaries of the runs after the step's last edit, from the widest of them, each test counted once",
+  'the passed count of the fast suite when it ran, else the sum of the passed counts of the module runs and the importer run, with no test file counted twice',
   'never from the run of the new test alone, and never from output a filter cut',
-  'the check fails when a module run shows no summary to read',
+  'the check fails when a run it reads shows no summary to read',
   'a skipped test is never counted',
   'an expected value replaced with what the code returns',
   'the edits tddux-red and tddux-refactor made earlier in the reply do not count',

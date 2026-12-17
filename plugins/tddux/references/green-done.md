@@ -14,10 +14,11 @@ check by its bold name in the stop sentence. A step that changed no code runs no
 tests did not run: the first check has no count to read, the line takes its no-shell form, and the other checks
 read the change and the tests as written.
 
-1. **Real count.** `<n>` is the sum of the passed counts the runner's own summary prints for each module run after
-   the change: never counted by hand, never from the run of the new test alone, and never from output a filter cut.
-   The check fails when a module run shows no summary to read. A skipped test is never counted, and a run with any
-   failing test gets no GREEN line.
+1. **Real count.** `<n>` is read from the runner's own summaries of the runs after the step's last edit, from the
+   widest of them, each test counted once: the passed count of the fast suite when it ran, else the sum of the passed
+   counts of the module runs and the importer run, with no test file counted twice; never counted by hand, never
+   from the run of the new test alone, and never from output a filter cut. The check fails when a run it reads shows
+   no summary to read. A skipped test is never counted, and a run with any failing test gets no GREEN line.
 2. **No test changed.** The step stops when any edit it made touched test code: a test deleted, skipped,
    commented out or edited, an assertion removed, or an expected value replaced with what the code returns. The
    check is about test code, not test files: production code that shares a file with its tests (a doctest, a Rust

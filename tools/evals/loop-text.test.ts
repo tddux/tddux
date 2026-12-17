@@ -68,6 +68,13 @@ const widerRunSentences: ReadonlyArray<[string, RegExp]> = [
   // The skip sentence.
   ['tddux-green', /When\s+it\s+is\s+not\s+cheap,\s+skip\s+it\s+and\s+say\s+so\s+in\s+one\s+sentence\s+before\s+the\s+GREEN\s+line/g],
   ['tddux-green', /The\s+change\s+passes\s+when\s+every\s+test\s+in\s+these\s+runs\s+passes/g],
+  // A wider-run failure inside the undo paragraph.
+  [
+    'tddux-green',
+    /The\s+importer\s+run\s+and\s+the\s+fast\s+suite\s+have\s+no\s+run\s+before\s+the\s+change:\s+when\s+a\s+test\s+in\s+either\s+fails\s+after\s+the\s+change,\s+undo\s+the\s+change\s+and\s+run\s+that\s+test\s+alone\s+again/g,
+  ],
+  ['tddux-green', /Still\s+red,\s+it\s+was\s+red\s+before\s+this\s+step:\s+stop\s+as\s+the\s+paragraph\s+on\s+tests\s+that\s+were\s+already\s+red\s+says/g],
+  ['tddux-green', /Green,\s+the\s+change\s+broke\s+it\./g],
 ];
 
 muirTestEach(widerRunSentences)('%s keeps the wider-run sentence %s exactly once', (name, pattern) => {
@@ -343,6 +350,20 @@ test('tddux-green runs the module runs, then the importer run, then the fast sui
     'run the fast suite when it is cheap',
     'The change passes when every test in these runs passes',
     'Undoing a change means',
+  ];
+  const positions = anchors.map((anchor) => text.indexOf(anchor));
+
+  assert.ok(positions.every((position) => position >= 0), `missing anchor: ${String(anchors[positions.indexOf(-1)])}`);
+  assert.deepEqual(positions, [...positions].sort((a, b) => a - b));
+});
+
+test('tddux-green handles a wider-run failure inside the undo paragraph, before its next-candidate rule', () => {
+  const text = fold(skillText('tddux-green'));
+  const anchors = [
+    'Undoing a change means',
+    'The importer run and the fast suite have no run before the change',
+    'When the change broke a test, or the new test is still red after it',
+    'One case is the exception to trying the next candidate',
   ];
   const positions = anchors.map((anchor) => text.indexOf(anchor));
 

@@ -77,7 +77,10 @@ passes when every test in these runs passes, and step 8 then runs the done check
 Undoing a change means reversing your own edits and running the same module tests again. When a test
 that passed before the change is still red after that, compare the code with your edits, reverse any
 that remain, and run them again; when it is still red, stop and report that it broke for a reason
-other than your change, without asking the developer to fix or skip it. When a change made under
+other than your change, without asking the developer to fix or skip it. The importer run and the
+fast suite have no run before the change: when a test in either fails after the change, undo the
+change and run that test alone again. Still red, it was red before this step: stop as the paragraph
+on tests that were already red says. Green, the change broke it. When a change made under
 Obvious Implementation is red for one plain wrong detail, open references/kind-fix-in-place.md with
 the Read tool before you undo it: it says when to fix that detail in place once instead. When the
 change broke a test, or the new test is still red after it, undo the change, then try the next
