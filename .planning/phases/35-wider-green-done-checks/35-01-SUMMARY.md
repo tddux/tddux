@@ -159,3 +159,12 @@ None.
 - FOUND: plugins/tddux/skills/tddux-green/SKILL.md, plugins/tddux/references/green-done.md,
   tools/evals/loop-text.test.ts, tools/evals/shipped-contract.test.ts, 35-01-CYCLE-LOG.md.
 - FOUND: f4330af9 and 302334f4 are ancestors of HEAD.
+
+## After the gates (orchestrator)
+
+The wording above changed in three review fix rounds and one last fix; 35-01-INSTRUCTION-REVIEW.md and
+35-01-CYCLE-LOG.md hold each change and pin. The shipped text now: the fast suite is the project's test command
+without its slow tests; a runner with no duration line is timed with a time command before and after it (Lars,
+"3. Oracle directive D2: OK"); a fast suite red in this step is never skipped; a wider-run red is undone and the
+same command run again; fix in place lives in kind-fix-in-place.md. Oracle (beck-blog) passed SKILL.md in round 4.
+CI at 3b38e9bf: Names check, Evals check, Workspace mutation and Evals mutation all success.
