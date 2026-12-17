@@ -109,12 +109,13 @@ with no suppression comment or type assertion added by the green.
    target an Nx workspace gives the project in `project.json` or `nx.json`, the runner's own config, or a command a
    project-scope rule, reference or skill gives (CLAUDE.md, AGENTS.md, `.claude/rules`, a file those point to, a
    project skill), the last used as written. The fast suite (R2) and its slow-test split are read from the same
-   sources. When none names a test command, the step stops as it does today.
-   - Current: "found in the package scripts or the runner config".
-   - Target: the sources above, in the run paragraph of "Doing the step"; R4's house-check sentence points to the
-     same list instead of repeating it.
-   - Acceptance: a pin reads the sources, Nx targets and project-scope rules, references and skills among them, in
-     tddux-green; the stop on no test command is unchanged.
+   sources. When none names a test command, the step stops as it does today. tddux-red and tddux-refactor find
+   their test command the same way (Lars, 2026-12-17, "1: OK" on carrying R8 to both).
+   - Current: "found in the package scripts or the runner config" in all three doing skills.
+   - Target: the sources above, in tddux-green's run paragraph, tddux-red's run sentence and tddux-refactor's run
+     sentence, in the same words; R4's house-check sentence points to the list instead of repeating it.
+   - Acceptance: a pin reads the same sources list once in each of the three skills; the stop on no test command is
+     unchanged in each.
 
 ## Boundaries
 
@@ -128,8 +129,6 @@ with no suppression comment or type assertion added by the green.
 **Out of scope:**
 - `tddux-refactor` and `tddux-red` running house checks or a wider scope -- each step's own runs are its own; a later
   milestone can carry it.
-- The same test-command sentence in `tddux-red` and `tddux-refactor` (R8 covers tddux-green only) -- pending Lars's
-  answer on carrying R8 to both.
 - The GREEN line's form and the deviation clause -- every grader that parses `GREEN:` stays as it is.
 - Apply evals and fixtures (srvx, an overlay with ESLint and Prettier) -- Phase 36 (EVAL-01).
 - Fixture search for a tightened parser or precondition (GD-9) -- deferred by FEATURES.md.
@@ -157,7 +156,7 @@ with no suppression comment or type assertion added by the green.
       value conversion, and runs with no shell tool (R6)
 - [ ] Done check 1 reads the count from the widest run, each test once (R7)
 - [ ] The test command is found in scripts, Nx targets, the runner config and project-scope rules, references and
-      skills; no test command still stops the step (R8)
+      skills, in the same words in tddux-green, tddux-red and tddux-refactor; no test command still stops each (R8)
 - [ ] The GREEN line's form, the loop table (24 edges) and the hand-back floor are unchanged (prohibitions)
 - [ ] Every changed shipped file passes the instruction review set; the new text passes oracle-reviewer on beck-blog
 - [ ] `node --test` on each changed test file passes; tsc on tools/evals exits 0; CI's Evals check and mutation pass
