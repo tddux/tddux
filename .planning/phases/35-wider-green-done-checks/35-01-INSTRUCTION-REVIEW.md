@@ -1,5 +1,21 @@
 # 35-01 instruction review
 
+## Fix round review (round 2): thermos-experimental:claude-thermo-nuclear-reviewer on bd09057d..3fed4e31
+
+No path to a GREEN line with a failing test; `assertInOrder` asserts what the copies did; no pin weaker.
+
+| Id | Rating | Where | Finding | Disposition |
+|----|--------|-------|---------|-------------|
+| R2-F1 | medium | kind-fix-in-place.md:9-17 vs SKILL.md:86-90 | The leaf still says "the run that follows the change", "run the same tests again", and a second red goes straight to the next candidate | accept: the leaf takes the rule (any run after the change; after the fix, every run again from the module runs on; a second red in the importer run or fast suite goes through the undo and rerun first); SKILL.md keeps only the pointer, as the pin "leaves the fix-in-place procedure to its leaf" asks |
+| R2-F2 | low | SKILL.md:86-90 | Fix in place can be applied to an importer or fast-suite test that was already red | accept: in those runs, only when the failure points at a line the change added or changed |
+| R2-F3 | medium | green-done.md:17-20 | Count with a per-package fast suite and a mixed importer run | resolved by reverting F6 (oracle round 2, D3): the fast suite is the project's test command again, so it holds every importer file |
+| R2-F4 | low | SKILL.md:77-79 | The timestamp gap includes turn time between calls | accept as wording inside Lars's D2 ruling: run the three commands back to back with nothing between them |
+| R2-F5 | low | SKILL.md:93-97 | "go on to the next candidate" after the second candidate | accept: "go on as the next sentences say, with no second undo (after the second candidate, that means stop)" |
+
+## Fix round 2 scope
+
+Revert F6 (oracle D3); R2-F1; R2-F2; R2-F4; R2-F5. Then the oracle's round 3 on SKILL.md and a review of this round's diff.
+
 Status: fixed (fix round 1, commits ba1719f6 and 20bdc726); the fix round's own review and the oracle re-run on
 SKILL.md are still to run.
 

@@ -8,7 +8,14 @@ session record.
 | 2026-12-17 | 35-01 | plugins/tddux/skills/tddux-green/SKILL.md | beck-blog | oracle-reviewer | 1 | revise | run scope partial, cost line partial, integrity correct | D1: keep test files the project keeps apart as slow out of the importer run, as the fast suite does. D2: with no duration line from the runner, judge cost by the run's measured time instead of counting it as cheap. |
 | 2026-12-17 | 35-01 | plugins/tddux/references/green-done.md | beck-blog | oracle-reviewer | 1 | pass | run scope correct, cost line n/a, integrity correct | none |
 
+| 2026-12-17 | 35-01 fix round | plugins/tddux/skills/tddux-green/SKILL.md | beck-blog | oracle-reviewer | 2 | revise | run scope partial, cost line correct, integrity correct | D3: the runs after the change must reach every package that depends on the changed one, or say why they leave such packages out (the per-package fast suite from finding F6 drops dependents the importer search misses). D1 and D2 now match. |
+
 ## Triage (Claude's)
+
+- D3 (round 2): accepted by reverting F6. The fast suite goes back to the project's test command without the slow
+  tests, as spec R2 (approved by Lars) words it; the cost line already keeps a slow workspace suite to one run per
+  reply. The importer run's reach into other packages stays. Claude's ruling: F6 was Claude's own acceptance, and
+  reverting it returns to the approved spec text.
 
 - D1: accepted for the fix round. It matches R2's own slow-test exclusion and contradicts nothing in the spec.
 - D2: contradicts the spec. R2 says a fast suite with no duration line counts as cheap, and the step has no clock
