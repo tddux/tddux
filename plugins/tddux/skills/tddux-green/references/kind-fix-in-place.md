@@ -8,7 +8,8 @@ You took Obvious Implementation, made the change, and a run after it is red. The
 wrong detail in the code you just wrote: an off-by-one, a wrong sign, a misspelled name or a missing return. The idea
 of the change is right; one detail of how it was typed is not. The step meets it in the undo paragraph of "Doing the
 step", in any run after the change: the module runs, the importer run or the fast suite. In the importer run or the
-fast suite, it applies only when the failure points at a line the change added or changed.
+fast suite, undo the change and run the same command first, as the undo paragraph says for those runs; only when that
+run is green, so the change broke the test, redo the change with that one detail fixed.
 
 ## The move
 

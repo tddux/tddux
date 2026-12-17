@@ -15,6 +15,21 @@ No pin weaker; the moved rule is pinned in the leaf. 1 high, 1 medium, 2 low. Al
 
 R3-1, R3-2, R3-3, R3-4. Then oracle round 4 on SKILL.md with the leaf (cost line and integrity change) and a review of this round's diff.
 
+## Fix round 3 result
+
+Commit 8f9951ab. Pins and their red runs: 35-01-CYCLE-LOG.md, "Fix round 3", cycles H1 to H4.
+
+- R3-1: fixed. Right after the cheap rule: "A fast suite with a red run in this step is never skipped: after a fix in
+  place or the next candidate, it runs again whatever its last run took." Lars's D2 sentence is unchanged.
+- R3-2: fixed. The leaf: "In the importer run or the fast suite, undo the change and run the same command first, as
+  the undo paragraph says for those runs; only when that run is green, so the change broke the test, redo the change
+  with that one detail fixed." The line-pointing sentence is gone. SKILL.md's pointer now opens the leaf "before you
+  undo it (in the importer run or the fast suite, once the rerun below is green)", so it agrees with the new order.
+- R3-3: fixed. "Run the time command, the fast suite and the second time command as three separate commands, one
+  right after another, with no other command between them."
+- R3-4: fixed. The fast-suite paragraph is rewrapped to the file's usual width; the undo-paragraph lines the R3-2
+  pointer edit lengthened are rewrapped too, words unchanged.
+
 ## Fix round review (round 2): thermos-experimental:claude-thermo-nuclear-reviewer on bd09057d..3fed4e31
 
 No path to a GREEN line with a failing test; `assertInOrder` asserts what the copies did; no pin weaker.
@@ -48,8 +63,8 @@ Commit 0fa8d161. Pins and their red runs: 35-01-CYCLE-LOG.md, "Fix round 2", cyc
   them."
 - R2-F5: fixed. "go on as the next sentences say, with no second undo (after the second candidate, that means stop)."
 
-Status: fixed (fix round 1, commits ba1719f6 and 20bdc726; fix round 2 applied, commit 0fa8d161); the oracle's round 3
-on SKILL.md and a review of fix round 2's diff are still to run.
+Status: fixed (fix round 1, commits ba1719f6 and 20bdc726; fix round 2, commit 0fa8d161; fix round 3 applied, commit
+8f9951ab); the oracle's round 4 on SKILL.md with the leaf and a review of fix round 3's diff are still to run.
 
 Diff: 1fdfbd67..fdd5dc92, plugins/tddux/skills/tddux-green/SKILL.md and plugins/tddux/references/green-done.md.
 Reviewers run at most two at a time (Lars's two-agent cap).

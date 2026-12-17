@@ -259,7 +259,7 @@ const leafRules: ReadonlyArray<[string, string, RegExp]> = [
   [
     'kind-fix-in-place.md',
     'When it applies',
-    /In\s+the\s+importer\s+run\s+or\s+the\s+fast\s+suite,\s+it\s+applies\s+only\s+when\s+the\s+failure\s+points\s+at\s+a\s+line\s+the\s+change\s+added\s+or\s+changed/g,
+    /In\s+the\s+importer\s+run\s+or\s+the\s+fast\s+suite,\s+undo\s+the\s+change\s+and\s+run\s+the\s+same\s+command\s+first,\s+as\s+the\s+undo\s+paragraph\s+says\s+for\s+those\s+runs;\s+only\s+when\s+that\s+run\s+is\s+green,\s+so\s+the\s+change\s+broke\s+the\s+test,\s+redo\s+the\s+change\s+with\s+that\s+one\s+detail\s+fixed/g,
   ],
   ['kind-fix-in-place.md', 'The move', /Fix\s+that\s+detail\s+in\s+place\s+once,\s+then\s+make\s+every\s+run\s+after\s+the\s+change\s+again,\s+from\s+the\s+module\s+runs\s+on/g],
   [

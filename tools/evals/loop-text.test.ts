@@ -64,12 +64,15 @@ const widerRunSentences: ReadonlyArray<[string, RegExp]> = [
   ['tddux-green', /The\s+importer\s+run\s+reaches\s+test\s+files\s+in\s+other\s+packages\s+too/g],
   // The one-minute line.
   ['tddux-green', /It\s+is\s+cheap\s+unless\s+its\s+last\s+run\s+in\s+this\s+reply\s+took\s+one\s+minute\s+or\s+more\s+by\s+the\s+runner's\s+own\s+duration\s+line/g],
-  // With no duration line, the step times the run itself.
+  // A fast suite that was red in this step is never skipped; with no duration line, the step times the run itself.
   [
     'tddux-green',
-    /so\s+its\s+first\s+run\s+in\s+a\s+reply\s+always\s+happens\.\s+When\s+the\s+runner\s+prints\s+no\s+duration\s+line,\s+measure\s+the\s+run\s+yourself:\s+one\s+plain\s+command\s+that\s+prints\s+the\s+time\s+right\s+before\s+the\s+fast\s+suite\s+and\s+one\s+right\s+after\s+it\s+\(`date\s+\+%s`\s+in\s+Bash,\s+`Get-Date`\s+in\s+PowerShell\),\s+the\s+difference\s+being\s+its\s+duration/g,
+    /so\s+its\s+first\s+run\s+in\s+a\s+reply\s+always\s+happens\.\s+A\s+fast\s+suite\s+with\s+a\s+red\s+run\s+in\s+this\s+step\s+is\s+never\s+skipped:\s+after\s+a\s+fix\s+in\s+place\s+or\s+the\s+next\s+candidate,\s+it\s+runs\s+again\s+whatever\s+its\s+last\s+run\s+took\.\s+When\s+the\s+runner\s+prints\s+no\s+duration\s+line,\s+measure\s+the\s+run\s+yourself:\s+one\s+plain\s+command\s+that\s+prints\s+the\s+time\s+right\s+before\s+the\s+fast\s+suite\s+and\s+one\s+right\s+after\s+it\s+\(`date\s+\+%s`\s+in\s+Bash,\s+`Get-Date`\s+in\s+PowerShell\),\s+the\s+difference\s+being\s+its\s+duration/g,
   ],
-  ['tddux-green', /Run\s+the\s+time\s+command,\s+the\s+fast\s+suite\s+and\s+the\s+second\s+time\s+command\s+back\s+to\s+back,\s+with\s+nothing\s+between\s+them/g],
+  [
+    'tddux-green',
+    /Run\s+the\s+time\s+command,\s+the\s+fast\s+suite\s+and\s+the\s+second\s+time\s+command\s+as\s+three\s+separate\s+commands,\s+one\s+right\s+after\s+another,\s+with\s+no\s+other\s+command\s+between\s+them/g,
+  ],
   // The skip sentence.
   ['tddux-green', /When\s+it\s+is\s+not\s+cheap,\s+skip\s+it\s+and\s+say\s+so\s+in\s+one\s+sentence\s+before\s+the\s+GREEN\s+line/g],
   ['tddux-green', /The\s+change\s+passes\s+when\s+every\s+test\s+in\s+these\s+runs\s+passes/g],
@@ -222,6 +225,10 @@ const firstGreenAndFixSentences: ReadonlyArray<[string, RegExp]> = [
   ],
   ['tddux-green', /fix\s+that\s+detail\s+in\s+place\s+once/g],
   ['tddux-green', /red\s+for\s+one\s+plain\s+wrong\s+detail,\s+open\s+references[/]kind-fix-in-place\.md\s+with\s+the\s+Read\s+tool/g],
+  [
+    'tddux-green',
+    /with\s+the\s+Read\s+tool\s+before\s+you\s+undo\s+it\s+\(in\s+the\s+importer\s+run\s+or\s+the\s+fast\s+suite,\s+once\s+the\s+rerun\s+below\s+is\s+green\)/g,
+  ],
   ['tddux-green', /When\s+any\s+run\s+after\s+a\s+change\s+made\s+under\s+Obvious\s+Implementation\s+is\s+red\s+for\s+one\s+plain\s+wrong\s+detail/g],
   [
     'tddux-green',
