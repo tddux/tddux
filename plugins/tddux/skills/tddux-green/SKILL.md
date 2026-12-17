@@ -89,8 +89,9 @@ the test command is, or in the tool's own config file. Run lint and the formatte
 files the change edited, naming those files in the command, and never on a test file; run the type
 check as the project defines it, and read only its findings in those production files. A finding
 counts against the change only when it is on a line the change added or changed. Fix such a finding
-once, editing only those lines, then run the test runs above again and that check after them. A
-finding still there after that fix, or a test the fix turned red, fails the step: reverse your own
+once, editing only those lines, then run the test runs above again and that check after them. That
+fix adds no comment that switches a check off and no type assertion: the No silencing check in
+green-done.md fails the step on either. A finding still there after that fix, or a test the fix turned red, fails the step: reverse your own
 edits, try no other candidate, write no GREEN line, and stop, naming the check and the finding with
 its file and line. The formatter may change only the lines the change added or changed: where it has
 a check or diff mode, run that and make only the changes it reports on those lines, so a change to any

@@ -121,6 +121,10 @@ const projectCheckSentences: ReadonlyArray<[string, RegExp]> = [
   ],
   [
     'tddux-green',
+    /That\s+fix\s+adds\s+no\s+comment\s+that\s+switches\s+a\s+check\s+off\s+and\s+no\s+type\s+assertion:\s+the\s+No\s+silencing\s+check\s+in\s+green-done\.md\s+fails\s+the\s+step\s+on\s+either/g,
+  ],
+  [
+    'tddux-green',
     /A\s+finding\s+still\s+there\s+after\s+that\s+fix,\s+or\s+a\s+test\s+the\s+fix\s+turned\s+red,\s+fails\s+the\s+step:\s+reverse\s+your\s+own\s+edits,\s+try\s+no\s+other\s+candidate,\s+write\s+no\s+GREEN\s+line,\s+and\s+stop,\s+naming\s+the\s+check\s+and\s+the\s+finding\s+with\s+its\s+file\s+and\s+line/g,
   ],
   // The formatter's changes stay on the change's lines: not made, or reversed.
