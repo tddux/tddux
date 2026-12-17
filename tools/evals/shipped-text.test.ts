@@ -6,7 +6,19 @@ import { after, test } from 'node:test';
 
 import { muirTestEach } from '@muirjs/madrox-node-test';
 
-import { countMatches, findSection, fold, located, matches, scannedFiles, section, skillText, steps, transformationNames } from './shipped-text.ts';
+import {
+  assertInOrder,
+  countMatches,
+  findSection,
+  fold,
+  located,
+  matches,
+  scannedFiles,
+  section,
+  skillText,
+  steps,
+  transformationNames,
+} from './shipped-text.ts';
 
 const root = mkdtempSync(join(tmpdir(), 'tddux-evals-shipped-text-')).replaceAll('\\', '/');
 
@@ -168,4 +180,12 @@ test('a plugin.json is scanned like a Markdown file, and a .ts, .txt, .mdx or .j
     problems: [],
     files: ['plugins/tddux/.claude-plugin/plugin.json', 'plugins/tddux/notes.md'],
   });
+});
+
+test('assertInOrder passes anchors found in the order given, a string or a pattern, and fails a missing or misplaced one', () => {
+  const text = 'first, then second, then third';
+
+  assertInOrder(text, ['first', /sec\w+/, 'third']);
+  assert.throws(() => assertInOrder(text, ['first', 'fourth']), /missing anchor: fourth/);
+  assert.throws(() => assertInOrder(text, ['third', 'first']), assert.AssertionError);
 });

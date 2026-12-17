@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { muirTestEach } from '@muirjs/madrox-node-test';
 
 import { readGraders, gradeRun } from './grade.ts';
-import { countMatches, fold, pluginRoot, skillText, steps } from './shipped-text.ts';
+import { assertInOrder, countMatches, fold, pluginRoot, skillText, steps } from './shipped-text.ts';
 
 const root = new URL('../../', import.meta.url);
 
@@ -52,29 +52,36 @@ const widerRunSentences: ReadonlyArray<[string, RegExp]> = [
   ['tddux-green', /First\s+the\s+importer\s+run:\s+search\s+the\s+test\s+files\s+for\s+an\s+import\s+of\s+each\s+production\s+module\s+the\s+change\s+edited/g],
   [
     'tddux-green',
-    /run\s+every\s+test\s+file\s+that\s+imports\s+one\s+and\s+is\s+not\s+among\s+the\s+module\s+runs\s+together,\s+as\s+one\s+plain\s+command\s+with\s+the\s+project's\s+own\s+runner/g,
+    /run\s+together\s+every\s+test\s+file\s+that\s+imports\s+one,\s+leaving\s+out\s+those\s+among\s+the\s+module\s+runs\s+and\s+those\s+the\s+project\s+itself\s+keeps\s+apart\s+as\s+slow,\s+as\s+one\s+plain\s+command\s+with\s+the\s+project's\s+own\s+runner/g,
   ],
   ['tddux-green', /when\s+there\s+is\s+no\s+such\s+file,\s+there\s+is\s+no\s+importer\s+run/g],
-  ['tddux-green', /When\s+it\s+passes,\s+run\s+the\s+fast\s+suite\s+when\s+it\s+is\s+cheap/g],
+  ['tddux-green', /When\s+the\s+importer\s+run\s+passes,\s+or\s+there\s+is\s+none,\s+run\s+the\s+fast\s+suite\s+when\s+it\s+is\s+cheap/g],
   // The slow-test exclusion.
   [
     'tddux-green',
-    /The\s+fast\s+suite\s+is\s+the\s+project's\s+test\s+command\s+without\s+the\s+tests\s+the\s+project\s+itself\s+keeps\s+apart\s+as\s+slow,\s+in\s+a\s+separate\s+script,\s+config\s+or\s+tag\s+for\s+end-to-end,\s+integration\s+or\s+database\s+tests,\s+or\s+the\s+whole\s+test\s+command\s+when\s+it\s+keeps\s+none\s+apart/g,
+    /The\s+fast\s+suite\s+is\s+the\s+test\s+command\s+of\s+the\s+project\s+or\s+package\s+that\s+holds\s+the\s+changed\s+module,\s+without\s+the\s+tests\s+the\s+project\s+itself\s+keeps\s+apart\s+as\s+slow,\s+in\s+a\s+separate\s+script,\s+config\s+or\s+tag\s+for\s+end-to-end,\s+integration\s+or\s+database\s+tests,\s+or\s+that\s+whole\s+test\s+command\s+when\s+it\s+keeps\s+none\s+apart/g,
   ],
+  ['tddux-green', /the\s+importer\s+run\s+still\s+reaches\s+test\s+files\s+in\s+other\s+packages/g],
   // The one-minute line.
   ['tddux-green', /It\s+is\s+cheap\s+unless\s+its\s+last\s+run\s+in\s+this\s+reply\s+took\s+one\s+minute\s+or\s+more\s+by\s+the\s+runner's\s+own\s+duration\s+line/g],
-  // The no-duration default.
-  ['tddux-green', /so\s+its\s+first\s+run\s+in\s+a\s+reply\s+always\s+happens;\s+with\s+no\s+duration\s+line,\s+it\s+is\s+cheap/g],
+  // With no duration line, the step times the run itself.
+  [
+    'tddux-green',
+    /so\s+its\s+first\s+run\s+in\s+a\s+reply\s+always\s+happens\.\s+When\s+the\s+runner\s+prints\s+no\s+duration\s+line,\s+measure\s+the\s+run\s+yourself:\s+one\s+plain\s+command\s+that\s+prints\s+the\s+time\s+right\s+before\s+the\s+fast\s+suite\s+and\s+one\s+right\s+after\s+it\s+\(`date\s+\+%s`\s+in\s+Bash,\s+`Get-Date`\s+in\s+PowerShell\),\s+the\s+difference\s+being\s+its\s+duration/g,
+  ],
   // The skip sentence.
   ['tddux-green', /When\s+it\s+is\s+not\s+cheap,\s+skip\s+it\s+and\s+say\s+so\s+in\s+one\s+sentence\s+before\s+the\s+GREEN\s+line/g],
   ['tddux-green', /The\s+change\s+passes\s+when\s+every\s+test\s+in\s+these\s+runs\s+passes/g],
   // A wider-run failure inside the undo paragraph.
   [
     'tddux-green',
-    /The\s+importer\s+run\s+and\s+the\s+fast\s+suite\s+have\s+no\s+run\s+before\s+the\s+change:\s+when\s+a\s+test\s+in\s+either\s+fails\s+after\s+the\s+change,\s+undo\s+the\s+change\s+and\s+run\s+that\s+test\s+alone\s+again/g,
+    /The\s+importer\s+run\s+and\s+the\s+fast\s+suite\s+have\s+no\s+run\s+before\s+the\s+change:\s+when\s+a\s+test\s+in\s+either\s+fails\s+after\s+the\s+change,\s+undo\s+the\s+change\s+and\s+run\s+the\s+same\s+command\s+again/g,
   ],
-  ['tddux-green', /Still\s+red,\s+it\s+was\s+red\s+before\s+this\s+step:\s+stop\s+as\s+the\s+paragraph\s+on\s+tests\s+that\s+were\s+already\s+red\s+says/g],
-  ['tddux-green', /Green,\s+the\s+change\s+broke\s+it\./g],
+  [
+    'tddux-green',
+    /Still\s+red,\s+compare\s+the\s+code\s+with\s+your\s+edits,\s+reverse\s+any\s+that\s+remain,\s+and\s+run\s+it\s+again;\s+still\s+red,\s+it\s+was\s+red\s+before\s+this\s+step:\s+stop\s+as\s+the\s+paragraph\s+on\s+tests\s+that\s+were\s+already\s+red\s+says/g,
+  ],
+  ['tddux-green', /Green,\s+the\s+change\s+broke\s+it\s+and\s+is\s+already\s+undone:\s+go\s+on\s+to\s+the\s+next\s+candidate\s+as\s+the\s+next\s+sentence\s+says,\s+with\s+no\s+second\s+undo\./g],
 ];
 
 muirTestEach(widerRunSentences)('%s keeps the wider-run sentence %s exactly once', (name, pattern) => {
@@ -211,6 +218,8 @@ const firstGreenAndFixSentences: ReadonlyArray<[string, RegExp]> = [
   ],
   ['tddux-green', /fix\s+that\s+detail\s+in\s+place\s+once/g],
   ['tddux-green', /red\s+for\s+one\s+plain\s+wrong\s+detail,\s+open\s+references[/]kind-fix-in-place\.md\s+with\s+the\s+Read\s+tool/g],
+  ['tddux-green', /When\s+any\s+run\s+after\s+a\s+change\s+made\s+under\s+Obvious\s+Implementation\s+is\s+red\s+for\s+one\s+plain\s+wrong\s+detail/g],
+  ['tddux-green', /after\s+such\s+a\s+fix,\s+make\s+every\s+run\s+after\s+the\s+change\s+again,\s+from\s+the\s+module\s+runs\s+on/g],
   [
     'tddux-green',
     /a\s+pin\s+or\s+a\s+false\s+green,\s+which\s+the\s+tddux-red\s+skill\s+owns;\s+references[/]kind-no-green-to-choose\.md\s+says\s+what\s+the\s+stop\s+sentence\s+names/g,
@@ -234,10 +243,7 @@ test('tddux-green fixes one wrong detail before the next-candidate try, and exem
   ];
 
   for (const anchors of orders) {
-    const positions = anchors.map((anchor) => text.indexOf(anchor));
-
-    assert.ok(positions.every((position) => position >= 0), `missing anchor: ${String(anchors[positions.indexOf(-1)])}`);
-    assert.deepEqual(positions, [...positions].sort((a, b) => a - b));
+    assertInOrder(text, anchors);
   }
 });
 
@@ -288,11 +294,7 @@ test('tddux-green lists the no-move stop among the stops of "Doing the step"', (
 
 test('tddux-green chooses the strategy at the head of step 3, in confidence order, before it enumerates candidates', () => {
   const step3 = fold(steps(skillText('tddux-green')).get('3') ?? assert.fail('no step 3'));
-  const anchors = ['Obvious Implementation', 'Fake It', 'Triangulate', 'Then enumerate the candidate minimal changes'];
-  const positions = anchors.map((anchor) => step3.indexOf(anchor));
-
-  assert.ok(positions.every((position) => position >= 0), `missing anchor: ${String(anchors[positions.indexOf(-1)])}`);
-  assert.deepEqual(positions, [...positions].sort((a, b) => a - b));
+  assertInOrder(step3, ['Obvious Implementation', 'Fake It', 'Triangulate', 'Then enumerate the candidate minimal changes']);
 });
 
 test('tddux-red tells the reply to quote a request sentence in step 5 only', () => {
@@ -319,12 +321,12 @@ test('the once-only expectation rule lives in tddux-green, and tddux-red only pa
 });
 
 test('tddux-green states the contradiction exception after the two-candidate rule and before the git and install bans', () => {
-  const text = fold(skillText('tddux-green'));
-  const anchors = ['try the next candidate from step 3 once', 'One case is the exception to trying the next candidate', 'Never undo through git', 'Never install a dependency'];
-  const positions = anchors.map((anchor) => text.indexOf(anchor));
-
-  assert.ok(positions.every((position) => position >= 0), `missing anchor: ${String(anchors[positions.indexOf(-1)])}`);
-  assert.deepEqual(positions, [...positions].sort((a, b) => a - b));
+  assertInOrder(fold(skillText('tddux-green')), [
+    'try the next candidate from step 3 once',
+    'One case is the exception to trying the next candidate',
+    'Never undo through git',
+    'Never install a dependency',
+  ]);
 });
 
 test('tddux-green runs the open check in step 4, after the pre-change runs and before ranking, and states the not-open paragraph between the contradiction exception and the git ban', () => {
@@ -335,40 +337,28 @@ test('tddux-green runs the open check in step 4, after the pre-change runs and b
   ];
 
   for (const anchors of orders) {
-    const positions = anchors.map((anchor) => text.indexOf(anchor));
-
-    assert.ok(positions.every((position) => position >= 0), `missing anchor: ${String(anchors[positions.indexOf(-1)])}`);
-    assert.deepEqual(positions, [...positions].sort((a, b) => a - b));
+    assertInOrder(text, anchors);
   }
 });
 
 test('tddux-green runs the module runs, then the importer run, then the fast suite, before the undo paragraph', () => {
-  const text = fold(skillText('tddux-green'));
-  const anchors = [
+  assertInOrder(fold(skillText('tddux-green')), [
     'then the tests of every module you ran before the change',
     'First the importer run',
     'run the fast suite when it is cheap',
     'The change passes when every test in these runs passes',
     'Undoing a change means',
-  ];
-  const positions = anchors.map((anchor) => text.indexOf(anchor));
-
-  assert.ok(positions.every((position) => position >= 0), `missing anchor: ${String(anchors[positions.indexOf(-1)])}`);
-  assert.deepEqual(positions, [...positions].sort((a, b) => a - b));
+  ]);
 });
 
-test('tddux-green handles a wider-run failure inside the undo paragraph, before its next-candidate rule', () => {
-  const text = fold(skillText('tddux-green'));
-  const anchors = [
+test('tddux-green handles a wider-run failure inside the undo paragraph, after the fix-in-place check and before its next-candidate rule', () => {
+  assertInOrder(fold(skillText('tddux-green')), [
     'Undoing a change means',
+    'open references/kind-fix-in-place.md with the Read tool',
     'The importer run and the fast suite have no run before the change',
     'When the change broke a test, or the new test is still red after it',
     'One case is the exception to trying the next candidate',
-  ];
-  const positions = anchors.map((anchor) => text.indexOf(anchor));
-
-  assert.ok(positions.every((position) => position >= 0), `missing anchor: ${String(anchors[positions.indexOf(-1)])}`);
-  assert.deepEqual(positions, [...positions].sort((a, b) => a - b));
+  ]);
 });
 
 test('tddux-green steps 6 and 7(b) each say they end the GREEN line with the deviation clause', () => {
@@ -539,12 +529,11 @@ muirTestEach(preparatoryEntrySentences)('%s keeps the preparatory-entry sentence
 });
 
 test('tddux-refactor states the preparatory entry before the after-GREEN check and step 1 makes it branch (d)', () => {
-  const text = fold(skillText('tddux-refactor'));
-  const anchors = ['That is the preparatory entry', "Inside tddux-red's loop, check one case before any stop", 'A preparatory refactoring that tddux-red names inside its loop'];
-  const positions = anchors.map((anchor) => text.indexOf(anchor));
-
-  assert.ok(positions.every((position) => position >= 0), `missing anchor: ${String(anchors[positions.indexOf(-1)])}`);
-  assert.deepEqual(positions, [...positions].sort((a, b) => a - b));
+  assertInOrder(fold(skillText('tddux-refactor')), [
+    'That is the preparatory entry',
+    "Inside tddux-red's loop, check one case before any stop",
+    'A preparatory refactoring that tddux-red names inside its loop',
+  ]);
 });
 
 test('tddux-red and tddux-refactor name the set-aside rules by their heading only', () => {

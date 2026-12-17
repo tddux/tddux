@@ -1,5 +1,8 @@
 # 35-01 instruction review
 
+Status: fixed (fix round 1, commits ba1719f6 and 20bdc726); the fix round's own review and the oracle re-run on
+SKILL.md are still to run.
+
 Diff: 1fdfbd67..fdd5dc92, plugins/tddux/skills/tddux-green/SKILL.md and plugins/tddux/references/green-done.md.
 Reviewers run at most two at a time (Lars's two-agent cap).
 
@@ -65,3 +68,38 @@ plugins/tddux` passed. Behavior: 1 major, 3 minor, no security finding. Writing:
 Oracle D1 (with F1); oracle D2 by Lars's ruling (option c: timestamp commands around a fast suite whose runner
 prints no duration line); M1 with B2, W4 and the corrected Q1; B1/W1 (replaces L1); B3; L2; L3; L4; L5 with W3;
 L6; Q2; Q3; Q4 with F3(b) and W6; F6. After the fix round: its own review, and the oracle re-run on SKILL.md.
+
+## Fix round result
+
+Commits ba1719f6 (Q3) and 20bdc726 (the rest). Pins and their red runs: 35-01-CYCLE-LOG.md, "Fix round (instruction
+review)", cycles F1 to F11.
+
+- Oracle D1 (F1): fixed. The importer run leaves out the tests the project itself keeps apart as slow.
+- Oracle D2: fixed per Lars's ruling. With no duration line, the step runs one plain command that prints the time
+  right before the fast suite and one right after it (`date +%s`, `Get-Date`); the cheap-by-default clause is gone.
+- M1 with B2, W4 and the corrected Q1: fixed. The fix-in-place sentence now comes before the wider-run sentences,
+  applies to any run after the change, and says that after such a fix every run after the change is made again
+  from the module runs on. kind-fix-in-place.md is unchanged; it already says "in the run that follows the change".
+- B1/W1 (replaces L1): fixed. A wider-run failure is undone and the same command runs again.
+- B3: fixed. Still red after the undo: compare the code with your edits, reverse what remains, run it again, and
+  only then take the already-red stop.
+- L2 (F2, B4/W2): fixed. "When the importer run passes, or there is none".
+- L3 (F5): fixed. "Green, the change broke it and is already undone: go on to the next candidate as the next
+  sentence says, with no second undo."
+- L4 (Q5): fixed. Done check 4 reads "that no test in the runs after the change takes".
+- L5 with W3 (F3(a)): fixed. Done check 1 adds the count of each module run or importer run whose test files the
+  fast suite leaves out.
+- L6 (Q6, W5): fixed. "run together every test file that imports one, ...".
+- Q2 (F7): fixed. "When every test in those module runs passes, widen the run." opens its own paragraph.
+- Q3: fixed. `assertInOrder` in tools/evals/shipped-text.ts, with its own test; the seven order tests in
+  loop-text.test.ts and the one in leaf-read-text.test.ts call it and assert the same anchors as before.
+- Q4 with F3(b) and W6: fixed. ", with no test file counted twice" and "from the widest of them" are gone; runs
+  that share a test file run together as one command and that one summary is read; "never counted by hand" is now
+  its own sentence. The two reworded pins were replaced and one pin was added.
+- F6: fixed. The fast suite is the test command of the project or package that holds the changed module; the
+  importer run still reaches test files in other packages.
+- F8: no change, per the disposition.
+
+Checks after the round: loop-text.test.ts 192/192, shipped-contract.test.ts 69/69, leaf-read-text.test.ts 29/29,
+green-kinds.test.ts 135/135, shipped-text.test.ts 21/21; check-skills, check-provenance, check-citations, hygiene,
+loop-table and routing gate at their base results; tsc on tools/evals exits 0; ASCII scan of plugins/tddux clean.

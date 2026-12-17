@@ -62,28 +62,37 @@ run the new test alone again, then the tests of every module you ran before the 
 that turns another test red is seen. Run each as one plain command -- no pipe, no redirect, no chained
 `cd`, no `head`, `tail`, `grep` or other filter, and never watch mode, which does not exit, so the
 runner's summary lines and first failure line reach you whole. When the tool output is still cut, run
-again with the runner's own quieter reporter, never a filter. When every test in those module runs
-passes, widen the run. First the importer run: search the test files for an import of each
-production module the change edited, and run every test file that imports one and is not among the
-module runs together, as one plain command with the project's own runner; when there is no such
-file, there is no importer run. When it passes, run the fast suite when it is cheap. The fast suite is
-the project's test command without the tests the project itself keeps apart as slow, in a separate
-script, config or tag for end-to-end, integration or database tests, or the whole test command when
-it keeps none apart. It is cheap unless its last run in this reply took one minute or more by the
-runner's own duration line, so its first run in a reply always happens; with no duration line, it is
-cheap. When it is not cheap, skip it and say so in one sentence before the GREEN line. The change
-passes when every test in these runs passes, and step 8 then runs the done checks.
+again with the runner's own quieter reporter, never a filter.
+
+When every test in those module runs passes, widen the run. First the importer run: search the test
+files for an import of each production module the change edited, and run together every test file
+that imports one, leaving out those among the module runs and those the project itself keeps apart
+as slow, as one plain command with the project's own runner; when there is no such file, there is
+no importer run. When the importer run passes, or there is none, run the fast suite when it is
+cheap. The fast suite is the test command of the project or package that holds the changed module,
+without the tests the project itself keeps apart as slow, in a separate script, config or tag for
+end-to-end, integration or database tests, or that whole test command when it keeps none apart;
+the importer run still reaches test files in other packages. It is cheap unless its last run in
+this reply took one minute or more by the runner's own duration line, so its first run in a reply
+always happens. When the runner prints no duration line, measure the run yourself: one plain command
+that prints the time right before the fast suite and one right after it (`date +%s` in Bash,
+`Get-Date` in PowerShell), the difference being its duration. When it is not cheap, skip it and say
+so in one sentence before the GREEN line. The change passes when every test in these runs passes,
+and step 8 then runs the done checks.
 
 Undoing a change means reversing your own edits and running the same module tests again. When a test
 that passed before the change is still red after that, compare the code with your edits, reverse any
 that remain, and run them again; when it is still red, stop and report that it broke for a reason
-other than your change, without asking the developer to fix or skip it. The importer run and the
-fast suite have no run before the change: when a test in either fails after the change, undo the
-change and run that test alone again. Still red, it was red before this step: stop as the paragraph
-on tests that were already red says. Green, the change broke it. When a change made under
-Obvious Implementation is red for one plain wrong detail, open references/kind-fix-in-place.md with
-the Read tool before you undo it: it says when to fix that detail in place once instead. When the
-change broke a test, or the new test is still red after it, undo the change, then try the next
+other than your change, without asking the developer to fix or skip it. When any run after a change
+made under Obvious Implementation is red for one plain wrong detail, open
+references/kind-fix-in-place.md with the Read tool before you undo it: it says when to fix that
+detail in place once instead, and after such a fix, make every run after the change again, from the
+module runs on. The importer run and the fast suite have no run before the change: when a test in
+either fails after the change, undo the change and run the same command again. Still red, compare
+the code with your edits, reverse any that remain, and run it again; still red, it was red before
+this step: stop as the paragraph on tests that were already red says. Green, the change broke it and
+is already undone: go on to the next candidate as the next sentence says, with no second undo. When
+the change broke a test, or the new test is still red after it, undo the change, then try the next
 candidate from step 3 once. When that one does not pass every test either, undo it the same way, so the code is as it was before
 the step, and stop, naming the transformations you tried.
 
