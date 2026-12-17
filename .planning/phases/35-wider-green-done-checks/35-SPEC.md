@@ -104,6 +104,18 @@ with no suppression comment or type assertion added by the green.
    - Target: the rule above in done check 1.
    - Acceptance: a pin reads the widest-run rule; check-skills' graders still pass every GREEN example.
 
+8. **Finding the test command** (Lars, 2026-12-17: "I want the test command found in rules, skills and Nx targets
+   too"): the step finds the test command where R4 finds a house check -- a package script or Makefile target, a
+   target an Nx workspace gives the project in `project.json` or `nx.json`, the runner's own config, or a command a
+   project-scope rule, reference or skill gives (CLAUDE.md, AGENTS.md, `.claude/rules`, a file those point to, a
+   project skill), the last used as written. The fast suite (R2) and its slow-test split are read from the same
+   sources. When none names a test command, the step stops as it does today.
+   - Current: "found in the package scripts or the runner config".
+   - Target: the sources above, in the run paragraph of "Doing the step"; R4's house-check sentence points to the
+     same list instead of repeating it.
+   - Acceptance: a pin reads the sources, Nx targets and project-scope rules, references and skills among them, in
+     tddux-green; the stop on no test command is unchanged.
+
 ## Boundaries
 
 **In scope:**
@@ -116,6 +128,8 @@ with no suppression comment or type assertion added by the green.
 **Out of scope:**
 - `tddux-refactor` and `tddux-red` running house checks or a wider scope -- each step's own runs are its own; a later
   milestone can carry it.
+- The same test-command sentence in `tddux-red` and `tddux-refactor` (R8 covers tddux-green only) -- pending Lars's
+  answer on carrying R8 to both.
 - The GREEN line's form and the deviation clause -- every grader that parses `GREEN:` stays as it is.
 - Apply evals and fixtures (srvx, an overlay with ESLint and Prettier) -- Phase 36 (EVAL-01).
 - Fixture search for a tightened parser or precondition (GD-9) -- deferred by FEATURES.md.
@@ -142,6 +156,8 @@ with no suppression comment or type assertion added by the green.
 - [ ] green-done.md has six done checks; the sixth fails an added suppression comment or type assertion, exempts a
       value conversion, and runs with no shell tool (R6)
 - [ ] Done check 1 reads the count from the widest run, each test once (R7)
+- [ ] The test command is found in scripts, Nx targets, the runner config and project-scope rules, references and
+      skills; no test command still stops the step (R8)
 - [ ] The GREEN line's form, the loop table (24 edges) and the hand-back floor are unchanged (prohibitions)
 - [ ] Every changed shipped file passes the instruction review set; the new text passes oracle-reviewer on beck-blog
 - [ ] `node --test` on each changed test file passes; tsc on tools/evals exits 0; CI's Evals check and mutation pass
