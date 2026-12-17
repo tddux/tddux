@@ -73,25 +73,28 @@ passes, or there is none, run the fast suite when it is cheap. The fast suite is
 command without the tests the project itself keeps apart as slow, in a separate script, config or
 tag for end-to-end, integration or database tests, or that whole test command when it keeps none
 apart. It is cheap unless its last run in this reply took one minute or more by the runner's own
-duration line, so its first run in a reply always happens. When the runner prints no duration line,
-measure the run yourself: one plain command that prints the time right before the fast suite and one
-right after it (`date +%s` in Bash, `Get-Date` in PowerShell), the difference being its duration.
-Run the time command, the fast suite and the second time command back to back, with nothing between
-them. When it is not cheap, skip it and say so in one sentence before the GREEN line. The change passes when every test in these runs passes,
-and step 8 then runs the done checks.
+duration line, so its first run in a reply always happens. A fast suite with a red run in this step is
+never skipped: after a fix in place or the next candidate, it runs again whatever its last run took.
+When the runner prints no duration line, measure the run yourself: one plain command that prints the
+time right before the fast suite and one right after it (`date +%s` in Bash, `Get-Date` in PowerShell),
+the difference being its duration. Run the time command, the fast suite and the second time command
+as three separate commands, one right after another, with no other command between them. When it is
+not cheap, skip it and say so in one sentence before the GREEN line. The change passes when every test
+in these runs passes, and step 8 then runs the done checks.
 
 Undoing a change means reversing your own edits and running the same module tests again. When a test
 that passed before the change is still red after that, compare the code with your edits, reverse any
 that remain, and run them again; when it is still red, stop and report that it broke for a reason
 other than your change, without asking the developer to fix or skip it. When any run after a change
 made under Obvious Implementation is red for one plain wrong detail, open
-references/kind-fix-in-place.md with the Read tool before you undo it: it says when to fix that
-detail in place once instead. The importer run and the fast suite have no run before the change:
-when a test in either fails after the change, undo the change and run the same command again. Still
-red, compare the code with your edits, reverse any that remain, and run it again; still red, it was
-red before this step: stop as the paragraph on tests that were already red says. Green, the change
-broke it and is already undone: go on as the next sentences say, with no second undo (after the
-second candidate, that means stop). When the change broke a test, or the new test is still red after
+references/kind-fix-in-place.md with the Read tool before you undo it (in the importer run or the
+fast suite, once the rerun below is green): it says when to fix that detail in place once instead.
+The importer run and the fast suite have no run before the change: when a test in either fails after
+the change, undo the change and run the same command again. Still red, compare the code with your
+edits, reverse any that remain, and run it again; still red, it was red before this step: stop as
+the paragraph on tests that were already red says. Green, the change broke it and is already
+undone: go on as the next sentences say, with no second undo (after the second candidate, that means
+stop). When the change broke a test, or the new test is still red after
 it, undo the change, then try the next candidate from step 3 once. When that one does not pass every test either, undo it the same way, so the code is as it was before
 the step, and stop, naming the transformations you tried.
 
