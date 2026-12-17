@@ -62,8 +62,17 @@ run the new test alone again, then the tests of every module you ran before the 
 that turns another test red is seen. Run each as one plain command -- no pipe, no redirect, no chained
 `cd`, no `head`, `tail`, `grep` or other filter, and never watch mode, which does not exit, so the
 runner's summary lines and first failure line reach you whole. When the tool output is still cut, run
-again with the runner's own quieter reporter, never a filter. The change passes when every test in
-those module runs passes, and step 8 then runs the done checks.
+again with the runner's own quieter reporter, never a filter. When every test in those module runs
+passes, widen the run. First the importer run: search the test files for an import of each
+production module the change edited, and run every test file that imports one and is not among the
+module runs together, as one plain command with the project's own runner; when there is no such
+file, there is no importer run. When it passes, run the fast suite when it is cheap. The fast suite is
+the project's test command without the tests the project itself keeps apart as slow, in a separate
+script, config or tag for end-to-end, integration or database tests, or the whole test command when
+it keeps none apart. It is cheap unless its last run in this reply took one minute or more by the
+runner's own duration line, so its first run in a reply always happens; with no duration line, it is
+cheap. When it is not cheap, skip it and say so in one sentence before the GREEN line. The change
+passes when every test in these runs passes, and step 8 then runs the done checks.
 
 Undoing a change means reversing your own edits and running the same module tests again. When a test
 that passed before the change is still red after that, compare the code with your edits, reverse any
@@ -156,8 +165,8 @@ no GREEN line of its own; a sibling that acts ends with its own line.
 Where you stop depends on whether the test came from tddux-red's loop, which tddux-red starts and keeps
 for a behavior, a test list or a test-first bug fix. Outside it, a request to make a failing test
 pass is done at its GREEN line, which is the last line of the reply. Inside it, write the GREEN line
-as soon as the module runs and the done checks pass (with no shell tool, as soon as the change is made
-and the checks pass), in every cycle and before the refactor step starts; it is not the last line of
+as soon as the runs after the change and the done checks pass (with no shell tool, as soon as the
+change is made and the checks pass), in every cycle and before the refactor step starts; it is not the last line of
 the reply: load the tddux-refactor skill next through the Skill tool (unless it is already loaded in
 this reply) and follow it for the refactor step, in the same reply and without asking; it returns to
 tddux-red for the next test. A step that stopped and reported ends the loop; when this step stops,

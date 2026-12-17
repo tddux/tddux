@@ -7,8 +7,8 @@ result is.
 
 ## The done checks
 
-A green step that changed code runs these checks after the module test runs that follow the change and before its
-GREEN line, in the order below. The first check that fails stops the step: undo the change by reversing the step's
+A green step that changed code runs these checks after the runs that follow the change and before its GREEN line,
+in the order below. The first check that fails stops the step: undo the change by reversing the step's
 own edits and running the module tests again, try no other candidate, write no GREEN line, and name the failed
 check by its bold name in the stop sentence. A step that changed no code runs none of them. With no shell tool the
 tests did not run: the first check has no count to read, the line takes its no-shell form, and the other checks

@@ -43,7 +43,7 @@ const shippedMarkdown = scannedFiles(repo, ['plugins/tddux']).files.filter((file
 
 // Each done check's key phrase and the failed-check procedure, so a skill that restates either fails here.
 const doneCheckPhrases = [
-  'runs these checks after the module test runs that follow the change',
+  'runs these checks after the runs that follow the change and before its green line',
   "undo the change by reversing the step's own edits and running the module tests again, try no other candidate, write no green line, and name the failed check by its bold name in the stop sentence",
   "the sum of the passed counts the runner's own summary prints for each module run after the change",
   'never from the run of the new test alone, and never from output a filter cut',
