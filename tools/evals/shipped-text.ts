@@ -1,5 +1,6 @@
 // The shipped plugin text and where a pattern hits in it, for the checks that scan that text. Repository-only;
 // nothing here ships with the plugin.
+import assert from 'node:assert/strict';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { evalRepo, treeFiles } from './cases.ts';
@@ -29,6 +30,15 @@ export function countMatches(text: string, pattern: RegExp): number {
 // Text with every whitespace run, line breaks included, turned into one space, so a phrase matches across wrapping.
 export function fold(text: string): string {
   return text.replace(/\s+/g, ' ');
+}
+
+// Fails unless every anchor is in the text and their first matches come in the order given; a string anchor matches
+// as written, a pattern by its first match.
+export function assertInOrder(text: string, anchors: readonly (string | RegExp)[]): void {
+  const positions = anchors.map((anchor) => (typeof anchor === 'string' ? text.indexOf(anchor) : text.search(anchor)));
+
+  assert.ok(positions.every((position) => position >= 0), `missing anchor: ${String(anchors[positions.indexOf(-1)])}`);
+  assert.deepEqual(positions, [...positions].sort((a, b) => a - b));
 }
 
 // The text from the line that is the given level-2 heading, trailing spaces aside, up to the next level-2 heading, or

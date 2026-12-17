@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { muirTestEach } from '@muirjs/madrox-node-test';
 
 import { readGraders, gradeRun } from './grade.ts';
-import { countMatches, fold, pluginRoot, skillText, steps } from './shipped-text.ts';
+import { assertInOrder, countMatches, fold, pluginRoot, skillText, steps } from './shipped-text.ts';
 
 const root = new URL('../../', import.meta.url);
 
@@ -234,10 +234,7 @@ test('tddux-green fixes one wrong detail before the next-candidate try, and exem
   ];
 
   for (const anchors of orders) {
-    const positions = anchors.map((anchor) => text.indexOf(anchor));
-
-    assert.ok(positions.every((position) => position >= 0), `missing anchor: ${String(anchors[positions.indexOf(-1)])}`);
-    assert.deepEqual(positions, [...positions].sort((a, b) => a - b));
+    assertInOrder(text, anchors);
   }
 });
 
@@ -288,11 +285,7 @@ test('tddux-green lists the no-move stop among the stops of "Doing the step"', (
 
 test('tddux-green chooses the strategy at the head of step 3, in confidence order, before it enumerates candidates', () => {
   const step3 = fold(steps(skillText('tddux-green')).get('3') ?? assert.fail('no step 3'));
-  const anchors = ['Obvious Implementation', 'Fake It', 'Triangulate', 'Then enumerate the candidate minimal changes'];
-  const positions = anchors.map((anchor) => step3.indexOf(anchor));
-
-  assert.ok(positions.every((position) => position >= 0), `missing anchor: ${String(anchors[positions.indexOf(-1)])}`);
-  assert.deepEqual(positions, [...positions].sort((a, b) => a - b));
+  assertInOrder(step3, ['Obvious Implementation', 'Fake It', 'Triangulate', 'Then enumerate the candidate minimal changes']);
 });
 
 test('tddux-red tells the reply to quote a request sentence in step 5 only', () => {
@@ -319,12 +312,12 @@ test('the once-only expectation rule lives in tddux-green, and tddux-red only pa
 });
 
 test('tddux-green states the contradiction exception after the two-candidate rule and before the git and install bans', () => {
-  const text = fold(skillText('tddux-green'));
-  const anchors = ['try the next candidate from step 3 once', 'One case is the exception to trying the next candidate', 'Never undo through git', 'Never install a dependency'];
-  const positions = anchors.map((anchor) => text.indexOf(anchor));
-
-  assert.ok(positions.every((position) => position >= 0), `missing anchor: ${String(anchors[positions.indexOf(-1)])}`);
-  assert.deepEqual(positions, [...positions].sort((a, b) => a - b));
+  assertInOrder(fold(skillText('tddux-green')), [
+    'try the next candidate from step 3 once',
+    'One case is the exception to trying the next candidate',
+    'Never undo through git',
+    'Never install a dependency',
+  ]);
 });
 
 test('tddux-green runs the open check in step 4, after the pre-change runs and before ranking, and states the not-open paragraph between the contradiction exception and the git ban', () => {
@@ -335,40 +328,27 @@ test('tddux-green runs the open check in step 4, after the pre-change runs and b
   ];
 
   for (const anchors of orders) {
-    const positions = anchors.map((anchor) => text.indexOf(anchor));
-
-    assert.ok(positions.every((position) => position >= 0), `missing anchor: ${String(anchors[positions.indexOf(-1)])}`);
-    assert.deepEqual(positions, [...positions].sort((a, b) => a - b));
+    assertInOrder(text, anchors);
   }
 });
 
 test('tddux-green runs the module runs, then the importer run, then the fast suite, before the undo paragraph', () => {
-  const text = fold(skillText('tddux-green'));
-  const anchors = [
+  assertInOrder(fold(skillText('tddux-green')), [
     'then the tests of every module you ran before the change',
     'First the importer run',
     'run the fast suite when it is cheap',
     'The change passes when every test in these runs passes',
     'Undoing a change means',
-  ];
-  const positions = anchors.map((anchor) => text.indexOf(anchor));
-
-  assert.ok(positions.every((position) => position >= 0), `missing anchor: ${String(anchors[positions.indexOf(-1)])}`);
-  assert.deepEqual(positions, [...positions].sort((a, b) => a - b));
+  ]);
 });
 
 test('tddux-green handles a wider-run failure inside the undo paragraph, before its next-candidate rule', () => {
-  const text = fold(skillText('tddux-green'));
-  const anchors = [
+  assertInOrder(fold(skillText('tddux-green')), [
     'Undoing a change means',
     'The importer run and the fast suite have no run before the change',
     'When the change broke a test, or the new test is still red after it',
     'One case is the exception to trying the next candidate',
-  ];
-  const positions = anchors.map((anchor) => text.indexOf(anchor));
-
-  assert.ok(positions.every((position) => position >= 0), `missing anchor: ${String(anchors[positions.indexOf(-1)])}`);
-  assert.deepEqual(positions, [...positions].sort((a, b) => a - b));
+  ]);
 });
 
 test('tddux-green steps 6 and 7(b) each say they end the GREEN line with the deviation clause', () => {
@@ -539,12 +519,11 @@ muirTestEach(preparatoryEntrySentences)('%s keeps the preparatory-entry sentence
 });
 
 test('tddux-refactor states the preparatory entry before the after-GREEN check and step 1 makes it branch (d)', () => {
-  const text = fold(skillText('tddux-refactor'));
-  const anchors = ['That is the preparatory entry', "Inside tddux-red's loop, check one case before any stop", 'A preparatory refactoring that tddux-red names inside its loop'];
-  const positions = anchors.map((anchor) => text.indexOf(anchor));
-
-  assert.ok(positions.every((position) => position >= 0), `missing anchor: ${String(anchors[positions.indexOf(-1)])}`);
-  assert.deepEqual(positions, [...positions].sort((a, b) => a - b));
+  assertInOrder(fold(skillText('tddux-refactor')), [
+    'That is the preparatory entry',
+    "Inside tddux-red's loop, check one case before any stop",
+    'A preparatory refactoring that tddux-red names inside its loop',
+  ]);
 });
 
 test('tddux-red and tddux-refactor name the set-aside rules by their heading only', () => {

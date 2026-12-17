@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { muirTestEach } from '@muirjs/madrox-node-test';
 
 import { readGraders, gradeRun } from './grade.ts';
-import { countMatches, fold, skillText, steps } from './shipped-text.ts';
+import { assertInOrder, countMatches, fold, skillText, steps } from './shipped-text.ts';
 import type { ToolCall } from './trace.ts';
 
 const root = new URL('../../', import.meta.url);
@@ -58,15 +58,13 @@ test('tddux-green opens kinds.md with the Read tool in step 4, between the trans
   const step4 = fold(greenStep(text, '4'));
   const kindsSentence =
     /In\s+the\s+same\s+step,\s+open\s+references[/]kinds\.md\s+with\s+the\s+Read\s+tool\s+once\s+in\s+each\s+reply:\s+a\s+candidate\s+whose\s+change\s+matches\s+a\s+row's\s+cue\s+there\s+is\s+that\s+kind,\s+even\s+when\s+the\s+list\s+names\s+part\s+of\s+its\s+change/g;
-  const positions = [
-    step4.search(tppOpenStep),
-    step4.indexOf('open references/kinds.md with the Read tool'),
-    step4.indexOf('open `${CLAUDE_PLUGIN_ROOT}/references/green-done.md` with the Read tool'),
-  ];
 
   assert.deepEqual([countMatches(step4, kindsSentence), countMatches(text, /open\s+references[/]kinds\.md\s+with\s+the\s+Read\s+tool/gi)], [1, 1]);
-  assert.ok(positions.every((position) => position >= 0), `positions ${positions.join(', ')}`);
-  assert.deepEqual(positions, [...positions].sort((a, b) => a - b));
+  assertInOrder(step4, [
+    tppOpenStep,
+    'open references/kinds.md with the Read tool',
+    'open `${CLAUDE_PLUGIN_ROOT}/references/green-done.md` with the Read tool',
+  ]);
 });
 
 test('tddux-green step 8 reads no file between the last run and the GREEN line', () => {

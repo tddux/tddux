@@ -65,3 +65,9 @@ Task 2 commit: 302334f4.
 
 Process note: the first whole-file run of loop-text.test.ts after Task 1 was piped through `rg` to read the totals, against the plan's no-filter rule; it was re-run plain with the runner's own `dot` reporter, and every later whole-file run used that reporter.
 
+## Fix round (instruction review)
+
+Base: bd09057d. Findings by id from 35-01-INSTRUCTION-REVIEW.md and 35-ORACLE-REVIEW.md.
+
+F1 | Q3: shipped-text.test.ts 'assertInOrder passes anchors found in the order given, a string or a pattern, and fails a missing or misplaced one' (`--test-name-pattern=assertInOrder`) | red: tests 1, pass 0, `# fail 1` / `SyntaxError: The requested module './shipped-text.ts' does not provide an export named 'assertInOrder'` | green: `assertInOrder(text, anchors)` in shipped-text.ts | refactor: Move Function -- the eight order-assertion copies (seven tests in loop-text.test.ts, one in leaf-read-text.test.ts) call it; loop-text.test.ts 189/189 and leaf-read-text.test.ts 29/29 before and after, the same anchors in the same order; only the leaf-read failure message changed (it now names the missing anchor)
+
