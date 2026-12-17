@@ -154,7 +154,13 @@ steps than the test asks for.
   a hard-coded result. For a change that makes the code handle more cases, it picks the
   highest-priority transformation by TPP that makes the test pass, applies it to the
   production code, and runs the new test and then the tests of every module the test and
-  the change touch, with the project's own test command. It ends with one line,
+  the change touch, then every other test file that imports a module the change edited, and
+  then the project's fast suite, without the tests the project keeps apart as slow, unless
+  its last run took a minute or more, all with the project's own test command. Then it runs
+  the project's own type check, lint and formatter on the production files it changed, never
+  on test files, fixes a finding on its own lines once, keeps the formatter's changes to its
+  own lines, and runs the tests again after any such change; it installs nothing for a check
+  the project lacks. It ends with one line,
   `GREEN: <move> -- <test name> passes; <n> tests green`, where the move is the
   transformation's name or, for a green the transformation list has no transformation for,
   the move name of its kind from its `references/kinds.md`, adding
@@ -173,10 +179,11 @@ steps than the test asks for.
   seam that the new test does not call or pass, it makes no edit: inside the cycle it hands
   the test back to `tddux-red` with the preparatory refactoring named, once per test, and
   outside it stops and names the refactoring and the test. A seam follows the order in the
-  plugin's shared `references/seam-order.md`. Before that line it runs five done checks
+  plugin's shared `references/seam-order.md`. Before that line it runs six done checks
   from the plugin's shared `references/green-done.md`: the count comes from the runner's
-  own summaries, no test was changed, no table memorizes the tests' own inputs, the change
-  adds no behavior the tests do not take, and no refactoring is mixed in. A check that
+  own summaries of the widest run, no test was changed, no table memorizes the tests' own
+  inputs, the change adds no behavior the tests do not take, no refactoring is mixed in,
+  and no comment or type assertion switches a check off. A check that
   fails stops the step: it undoes the change, tries no other candidate, writes no GREEN
   line and names the check.
 - **What it will not do:** edit the failing test, which is the specification, or install
