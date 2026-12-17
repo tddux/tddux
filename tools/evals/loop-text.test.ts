@@ -59,9 +59,9 @@ const widerRunSentences: ReadonlyArray<[string, RegExp]> = [
   // The slow-test exclusion.
   [
     'tddux-green',
-    /The\s+fast\s+suite\s+is\s+the\s+test\s+command\s+of\s+the\s+project\s+or\s+package\s+that\s+holds\s+the\s+changed\s+module,\s+without\s+the\s+tests\s+the\s+project\s+itself\s+keeps\s+apart\s+as\s+slow,\s+in\s+a\s+separate\s+script,\s+config\s+or\s+tag\s+for\s+end-to-end,\s+integration\s+or\s+database\s+tests,\s+or\s+that\s+whole\s+test\s+command\s+when\s+it\s+keeps\s+none\s+apart/g,
+    /The\s+fast\s+suite\s+is\s+the\s+project's\s+test\s+command\s+without\s+the\s+tests\s+the\s+project\s+itself\s+keeps\s+apart\s+as\s+slow,\s+in\s+a\s+separate\s+script,\s+config\s+or\s+tag\s+for\s+end-to-end,\s+integration\s+or\s+database\s+tests,\s+or\s+that\s+whole\s+test\s+command\s+when\s+it\s+keeps\s+none\s+apart/g,
   ],
-  ['tddux-green', /the\s+importer\s+run\s+still\s+reaches\s+test\s+files\s+in\s+other\s+packages/g],
+  ['tddux-green', /The\s+importer\s+run\s+reaches\s+test\s+files\s+in\s+other\s+packages\s+too/g],
   // The one-minute line.
   ['tddux-green', /It\s+is\s+cheap\s+unless\s+its\s+last\s+run\s+in\s+this\s+reply\s+took\s+one\s+minute\s+or\s+more\s+by\s+the\s+runner's\s+own\s+duration\s+line/g],
   // With no duration line, the step times the run itself.
@@ -69,6 +69,7 @@ const widerRunSentences: ReadonlyArray<[string, RegExp]> = [
     'tddux-green',
     /so\s+its\s+first\s+run\s+in\s+a\s+reply\s+always\s+happens\.\s+When\s+the\s+runner\s+prints\s+no\s+duration\s+line,\s+measure\s+the\s+run\s+yourself:\s+one\s+plain\s+command\s+that\s+prints\s+the\s+time\s+right\s+before\s+the\s+fast\s+suite\s+and\s+one\s+right\s+after\s+it\s+\(`date\s+\+%s`\s+in\s+Bash,\s+`Get-Date`\s+in\s+PowerShell\),\s+the\s+difference\s+being\s+its\s+duration/g,
   ],
+  ['tddux-green', /Run\s+the\s+time\s+command,\s+the\s+fast\s+suite\s+and\s+the\s+second\s+time\s+command\s+back\s+to\s+back,\s+with\s+nothing\s+between\s+them/g],
   // The skip sentence.
   ['tddux-green', /When\s+it\s+is\s+not\s+cheap,\s+skip\s+it\s+and\s+say\s+so\s+in\s+one\s+sentence\s+before\s+the\s+GREEN\s+line/g],
   ['tddux-green', /The\s+change\s+passes\s+when\s+every\s+test\s+in\s+these\s+runs\s+passes/g],
@@ -81,7 +82,10 @@ const widerRunSentences: ReadonlyArray<[string, RegExp]> = [
     'tddux-green',
     /Still\s+red,\s+compare\s+the\s+code\s+with\s+your\s+edits,\s+reverse\s+any\s+that\s+remain,\s+and\s+run\s+it\s+again;\s+still\s+red,\s+it\s+was\s+red\s+before\s+this\s+step:\s+stop\s+as\s+the\s+paragraph\s+on\s+tests\s+that\s+were\s+already\s+red\s+says/g,
   ],
-  ['tddux-green', /Green,\s+the\s+change\s+broke\s+it\s+and\s+is\s+already\s+undone:\s+go\s+on\s+to\s+the\s+next\s+candidate\s+as\s+the\s+next\s+sentence\s+says,\s+with\s+no\s+second\s+undo\./g],
+  [
+    'tddux-green',
+    /Green,\s+the\s+change\s+broke\s+it\s+and\s+is\s+already\s+undone:\s+go\s+on\s+as\s+the\s+next\s+sentences\s+say,\s+with\s+no\s+second\s+undo\s+\(after\s+the\s+second\s+candidate,\s+that\s+means\s+stop\)\./g,
+  ],
 ];
 
 muirTestEach(widerRunSentences)('%s keeps the wider-run sentence %s exactly once', (name, pattern) => {
@@ -219,7 +223,6 @@ const firstGreenAndFixSentences: ReadonlyArray<[string, RegExp]> = [
   ['tddux-green', /fix\s+that\s+detail\s+in\s+place\s+once/g],
   ['tddux-green', /red\s+for\s+one\s+plain\s+wrong\s+detail,\s+open\s+references[/]kind-fix-in-place\.md\s+with\s+the\s+Read\s+tool/g],
   ['tddux-green', /When\s+any\s+run\s+after\s+a\s+change\s+made\s+under\s+Obvious\s+Implementation\s+is\s+red\s+for\s+one\s+plain\s+wrong\s+detail/g],
-  ['tddux-green', /after\s+such\s+a\s+fix,\s+make\s+every\s+run\s+after\s+the\s+change\s+again,\s+from\s+the\s+module\s+runs\s+on/g],
   [
     'tddux-green',
     /a\s+pin\s+or\s+a\s+false\s+green,\s+which\s+the\s+tddux-red\s+skill\s+owns;\s+references[/]kind-no-green-to-choose\.md\s+says\s+what\s+the\s+stop\s+sentence\s+names/g,
@@ -232,7 +235,7 @@ muirTestEach(firstGreenAndFixSentences)('%s keeps the first-green and fix-in-pla
 
 // The fix-in-place and no-green-to-choose leaves own their rules; tddux-green keeps only the trigger and the pointer.
 test('tddux-green leaves the fix-in-place procedure to its leaf', () => {
-  assert.equal(countMatches(skillText('tddux-green'), /retry\s+of\s+that\s+change|next-candidate\s+try\s+below|cause\s+that\s+is\s+not\s+plain/g), 0);
+  assert.equal(countMatches(skillText('tddux-green'), /retry\s+of\s+that\s+change|next-candidate\s+try\s+below|cause\s+that\s+is\s+not\s+plain|after\s+such\s+a\s+fix/g), 0);
 });
 
 test('tddux-green fixes one wrong detail before the next-candidate try, and exempts a whole first green at the end of step 7', () => {
