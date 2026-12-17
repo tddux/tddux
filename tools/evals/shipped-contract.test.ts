@@ -71,6 +71,12 @@ const doneCheckPhrases = [
   'a collaborator or seam is never exempt',
   'code a whole first green writes for the new unit, including a module for each layer the test crosses',
   'such as the argument a `constant -> scalar` change returns',
+  "the project's formatter changing the lines the change added or changed is not such an edit; its change to any other line is",
+  'a comment that switches a check off, such as a lint-disable or type-ignore comment, `@ts-expect-error` or `noqa`',
+  'a type assertion that tells the checker to trust a type it cannot prove',
+  'a typescript `as` other than `as const`, a non-null `!`, an angle-bracket assertion, an `any` the change introduces, `typing.cast` or a downcast of an object',
+  'a conversion that computes a new value, such as `number(x)`, `int(x)` or a numeric cast, is not such an assertion',
+  'with no shell tool this check still runs, on the change as written',
 ];
 
 muirTestEach(doingSkills)('the doing skill %s forbids installing a dependency to get a test run', (skill) => {
@@ -160,10 +166,10 @@ muirTestEach(doneCheckPhrases)('%s lives only in the done checks of green-done.m
   assert.ok(doneChecks.includes(phrase), `${phrase} is outside the done checks section`);
 });
 
-test('green-done.md lists the five done checks in order', () => {
+test('green-done.md lists the six done checks in order', () => {
   const names = [...doneChecksSection.matchAll(/^\d+\. \*\*(.+?)\.\*\*/gm)].map(([, name]) => String(name));
 
-  assert.deepEqual(names, ['Real count', 'No test changed', 'No memorizing table', 'No unasked behavior', 'No refactoring']);
+  assert.deepEqual(names, ['Real count', 'No test changed', 'No memorizing table', 'No unasked behavior', 'No refactoring', 'No silencing']);
 });
 
 test("the memorizing-table check allows a hard-coded result for one test and leaves the loop's goal to tddux-red", () => {

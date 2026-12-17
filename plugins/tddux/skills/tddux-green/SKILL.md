@@ -54,8 +54,10 @@ Change production code only, as little as the transformation needs, and leave th
 written: it is the specification. A simpler test from step 7 is the red step's work, for the tddux-red
 skill, and tidying the green code is the refactor step's.
 
-Run the tests with the project's own test command, found in the package scripts or the runner config.
-Before the change, run the new test alone and confirm it is red, then run the tests of the module the
+Run the tests with the project's own test command, found where the project names it: a package script
+or Makefile target, a target an Nx workspace gives the project in project.json or nx.json, the runner's
+own config, or a command the project's CLAUDE.md, AGENTS.md, README.md, CONTRIBUTING.md, rules, the
+files they point to or its own skills give, run as they give it. Before the change, run the new test alone and confirm it is red, then run the tests of the module the
 new test exercises, so a test that was already failing is seen before any code changes; when a
 candidate changes another module, run that module's tests before applying it too. After the change,
 run the new test alone again, then the tests of every module you ran before the change, so a change
@@ -80,7 +82,26 @@ time right before the fast suite and one right after it (`date +%s` in Bash, `Ge
 the difference being its duration. Run the time command, the fast suite and the second time command
 as three separate commands, one right after another, with no other command between them. When it is
 not cheap, skip it and say so in one sentence before the GREEN line. The change passes when every test
-in these runs passes, and step 8 then runs the done checks.
+in these runs passes.
+
+When the change passes, run the project's own type check, lint and formatter, each found in the places
+the test command is, or in the tool's own config file. Run lint and the formatter on the production
+files the change edited, naming those files in the command, and never on a test file; run the type
+check as the project defines it, and read only its findings in those production files. A finding
+counts against the change only when it is on a line the change added or changed. Fix such a finding
+once, editing only those lines, then run the test runs above again and that check after them. That
+fix adds no comment that switches a check off and no type assertion: the No silencing check in
+green-done.md fails the step on either. A finding still there after that fix, or a test the fix turned red, fails the step: reverse your own
+edits, try no other candidate, write no GREEN line, and stop, naming the check and the finding with
+its file and line. The formatter may change only the lines the change added or changed: where it has
+a check or diff mode, run that and make only the changes it reports on those lines, so a change to any
+other line is not made; where it can only write, reverse by hand each change it made to any other
+line, since reformatting code the change does not otherwise touch is the refactor step's work (the No
+refactoring check). When the formatter changed a line, run the test runs above again. A check the
+project names nowhere is not run and not mentioned. A check whose tool is not already in the project
+or its language's toolchain is not run either, and one sentence before the GREEN line names that check
+and where the project names it. Nothing is installed to run a check; with no shell tool, none of these
+checks runs. Step 8 then runs the done checks.
 
 Undoing a change means reversing your own edits and running the same module tests again. When a test
 that passed before the change is still red after that, compare the code with your edits, reverse any
@@ -152,7 +173,9 @@ a kind (step 4 says what to name); when two kinds pass and their Nearest neighbo
 one (step 4 says what to name); when a change turns red earlier tests that the new test
 contradicts, outside tddux-red's loop (the exception paragraph says what to name); when the code is
 not open to the change outside tddux-red's loop, is still not open after a preparation, or needs a
-seam level that changes only the test (the not-open paragraph says what to name); when a done check
+seam level that changes only the test (the not-open paragraph says what to name); when a finding of
+the type check, lint or formatter on the change's lines is still there after one fix, or that fix
+turned a test red (the paragraph on those checks says what to name); when a done check
 fails (step 8), other than check 5 on an edit a preparation would make; or when code that does not
 compile is already in view. A stopped step ends with one sentence naming why it stopped and what is
 needed, and no report line of its own. Inside tddux-red's loop that sentence also names the part of
@@ -329,8 +352,8 @@ skill in this loop owns it; say so plainly and answer directly.
    the kind references/kinds.md lists for the first test of a new unit, is exempt from this check when
    taken under Obvious Implementation: open references/kind-whole-first-green.md with the Read tool and
    take it as that leaf says.
-8. Apply the change and run the tests as "Doing the step" says. Read no file between the last run
-   and the GREEN line: green-done.md is already open from step 4. Before every GREEN line, run its
+8. Apply the change, run the tests and then the type check, lint and formatter as "Doing the step"
+   says. Read no file between the last run and the GREEN line: green-done.md is already open from step 4. Before every GREEN line, run its
    done checks on the change, in order; when one fails, stop as that reference says, except that
    check 5 failing on an edit a preparation would make takes the not-open route of "Doing the
    step". When every check passes, end with the GREEN line in its form, adding the deviation

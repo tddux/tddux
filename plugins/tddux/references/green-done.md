@@ -47,8 +47,9 @@ read the change and the tests as written.
 5. **No refactoring.** The step stops when the change carries an edit that the transformation or kind the step
    picked (the one its GREEN line will name) does not need (when one change applies two transformations, an edit
    neither of them needs): a rename, an extraction, a move, a reordering or a reformat of code the change does not otherwise touch.
-   Mess the transformation itself leaves may stay; tidying it is the refactor step's. A new parameter, factory,
-   injection point, collaborator or seam that opens the code to the change, and that the new test does not itself
+   Mess the transformation itself leaves may stay; tidying it is the refactor step's. The project's formatter
+   changing the lines the change added or changed is not such an edit; its change to any other line is. A new
+   parameter, factory, injection point, collaborator or seam that opens the code to the change, and that the new test does not itself
    call or pass, is a structure-only edit even when the change needs it: a preparatory refactoring makes it before
    the green. For a seam or collaborator, the order is in `${CLAUDE_PLUGIN_ROOT}/references/seam-order.md`. A
    parameter the new test passes, such as the argument a `constant -> scalar` change returns, is not one. Code the
@@ -58,6 +59,12 @@ read the change and the tests as written.
    green writes for the new unit, including a module for each layer the test crosses, is code the kind writes
    itself, and not such an edit, when nothing is injected or passed in. A collaborator or seam is never exempt. When this check fails on an edit a preparation would make, tddux-green's not-open route
    takes the case after the undo, instead of the stop.
+6. **No silencing.** The step stops when the change adds a comment that switches a check off, such as a
+   lint-disable or type-ignore comment, `@ts-expect-error` or `noqa`, or a type assertion that tells the checker
+   to trust a type it cannot prove: a TypeScript `as` other than `as const`, a non-null `!`, an angle-bracket
+   assertion, an `any` the change introduces, `typing.cast` or a downcast of an object. A conversion that computes
+   a new value, such as `Number(x)`, `int(x)` or a numeric cast, is not such an assertion. With no shell tool this
+   check still runs, on the change as written.
 
 ## The GREEN line
 

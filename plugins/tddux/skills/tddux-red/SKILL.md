@@ -80,8 +80,10 @@ not exist yet, or the existing class for a missing method -- never in the test f
 never removes or rewrites anything already there. Some reference samples define the production
 function beside the test to stay short; in a project the test imports it.
 
-Run the new test with the project's own test command, found in the package scripts or the runner
-config, narrowed to that one test, as one plain command -- no pipe, no redirect, no chained `cd`, no
+Run the new test with the project's own test command, found where the project names it: a package
+script or Makefile target, a target an Nx workspace gives the project in project.json or nx.json, the
+runner's own config, or a command the project's CLAUDE.md, AGENTS.md, README.md, CONTRIBUTING.md, rules,
+the files they point to or its own skills give, run as they give it, narrowed to that one test, as one plain command -- no pipe, no redirect, no chained `cd`, no
 `head`, `tail`, `grep` or other filter, and never watch mode, which does not exit, so the runner's
 summary lines and first failure line reach you whole. When the tool output is still cut, run again
 with the runner's own quieter reporter, never a filter. The mechanics reference shows how to narrow

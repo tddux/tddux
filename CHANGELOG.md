@@ -16,11 +16,12 @@ is kept.
 
 ### Added
 
-- **Done checks before every GREEN line**: `tddux-green` runs five checks from the plugin's shared
+- **Done checks before every GREEN line**: `tddux-green` runs six checks from the plugin's shared
   `references/green-done.md` after its test runs and before its GREEN line: the count comes from the runner's own
-  summaries, no test was changed, no table memorizes the tests' own inputs, no behavior goes beyond what the tests
-  take, and no refactoring is mixed into the green. The first check that fails stops the step: it undoes the change,
-  tries no other candidate, writes no GREEN line and names the check.
+  summaries of the widest run, no test was changed, no table memorizes the tests' own inputs, no behavior goes beyond
+  what the tests take, no refactoring is mixed into the green, and no comment or type assertion switches a check off.
+  The first check that fails stops the step: it undoes the change, tries no other candidate, writes no GREEN line
+  and names the check.
 - **Expectation hand-back**: when the change that passes the new test turns earlier tests red because they expect
   different results than the new test for the same case, `tddux-green` undoes it and, inside `tddux-red`'s loop, hands
   the new test and every earlier test that run contradicts back to `tddux-red`, once per cycle; outside the loop it
@@ -53,6 +54,15 @@ is kept.
   up the next-candidate try.
 - **Bounded waits keep their bound**: the No unasked behavior done check allows the bound that a loop waiting on I/O
   or time gets in the same green.
+- **Wider runs and the project's own checks**: after the tests of the modules it ran, `tddux-green` runs every other
+  test file that imports a module the change edited, then the project's fast suite, without the tests the project
+  keeps apart as slow, unless its last run in the reply took a minute or more; a failure there is undone and run again
+  to tell a test the change broke from one that was already red. It then runs the project's own type check, lint and
+  formatter on the production files it changed, never on test files, fixes a finding on its own lines once, keeps the
+  formatter's changes to its own lines, and runs the tests again after any such change. It installs nothing for a
+  check the project lacks. `tddux-red`, `tddux-green` and `tddux-refactor` find the test command where the project
+  names it: a package script or Makefile target, an Nx target, the runner's own config, or a command the project's
+  CLAUDE.md, AGENTS.md, README.md, CONTRIBUTING.md, rules or skills give.
 
 ### Changed
 
