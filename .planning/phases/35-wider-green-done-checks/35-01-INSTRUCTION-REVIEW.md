@@ -1,5 +1,17 @@
 # 35-01 instruction review
 
+## Fix round 3 review (round 4): thermos-experimental:claude-thermo-nuclear-reviewer on a6caa34c..2d1d089b
+
+No blocker, high or medium. No path to a GREEN line with a failing or unseen test; no path for a fix in place to
+pass a test red before the change; no pin weaker. Oracle round 4: pass, with the same wording note as R4-1.
+
+| Id | Rating | Where | Finding | Disposition |
+|----|--------|-------|---------|-------------|
+| R4-1 | low | SKILL.md:89-91 | "before you undo it" and "once the rerun below is green" give opposite orders for the wider runs; "instead" points at the undo, not the next candidate | fixed by Claude in the main checkout, test-first: the pin in loop-text.test.ts `firstGreenAndFixSentences` changed first (red: tests 193, fail 1), then the sentence: "open references/kind-fix-in-place.md with the Read tool: in the module runs, before you undo the change; in the importer run or the fast suite, after the undo, once the rerun below is green. It says when to fix that detail in place once instead of the next candidate." (green: 193/193). The long line at the end of the undo paragraph re-wrapped, no word changed. |
+| R4-2 | low, unconfirmed | SKILL.md:80-81 | Three separate timestamp calls can count the model's thinking time between calls | no change: within Lars's D2 ruling, errs toward skipping with a sentence, and a red suite is never skipped; Phase 36 evals can measure the drift |
+
+Review rounds on 35-01 end here: round 4's findings are low and cosmetic.
+
 ## Fix round 2 review (round 3): thermos-experimental:claude-thermo-nuclear-reviewer on bc0c8731..1b489bf4
 
 No pin weaker; the moved rule is pinned in the leaf. 1 high, 1 medium, 2 low. All accepted.
