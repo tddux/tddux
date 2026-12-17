@@ -372,7 +372,9 @@ block on me". When Phase 34 is complete, run `/gsd-pause-work`, then stop and wa
   2. The project's own type check, lint and formatter run on the changed production files only, never on test files, and then the tests run again.
   3. A suppression comment or cast that the green added fails the check.
 
-**Plans**: TBD
+**Plans**: 2 plans (spec 35-SPEC.md, d34eae3f; plans 2d6b2222)
+- [ ] 35-01-PLAN.md -- importer specs and the fast suite by cost, wider failures in the undo rule, count from the widest run (wave 1)
+- [ ] 35-02-PLAN.md -- the project's type check, lint and formatter, formatter scope, done check 6 No silencing, docs (wave 2, after 35-01)
 **Notes**: Formatting after a green has no oracle coverage; GD-8 rests on Beck's linter-warning clause and the field record (SUMMARY, Gaps to Address). The `srvx` eval template (oxlint, oxfmt, tsc, Vitest, many specs) fits these cases; Gilded Rose has no linter or formatter.
 
 ### Phase 36: Green evals
