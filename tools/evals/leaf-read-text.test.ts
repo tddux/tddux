@@ -43,7 +43,7 @@ test('tddux-green opens green-done.md with the Read tool in step 4, beside trans
   const step4 = greenStep(text, '4');
   const greenDoneRead = /open\s+`\$\{CLAUDE_PLUGIN_ROOT\}[/]references[/]green-done\.md`\s+with\s+the\s+Read\s+tool/gi;
   const greenDoneSentence =
-    /open\s+`\$\{CLAUDE_PLUGIN_ROOT\}[/]references[/]green-done\.md`\s+with\s+the\s+Read\s+tool\s+once\s+in\s+each\s+reply,\s+and\s+drop\s+a\s+candidate\s+its\s+done\s+checks\s+2\s+to\s+5\s+would\s+fail/g;
+    /open\s+`\$\{CLAUDE_PLUGIN_ROOT\}[/]references[/]green-done\.md`\s+with\s+the\s+Read\s+tool\s+once\s+in\s+each\s+reply,\s+and\s+drop\s+a\s+candidate\s+its\s+done\s+checks\s+2\s+to\s+6\s+would\s+fail/g;
 
   assert.deepEqual(
     [countMatches(step4, new RegExp(tppOpenStep.source, 'g')), countMatches(step4, greenDoneSentence), countMatches(text, greenDoneRead)],

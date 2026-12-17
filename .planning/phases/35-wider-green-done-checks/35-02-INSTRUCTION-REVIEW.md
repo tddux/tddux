@@ -1,6 +1,6 @@
 # 35-02 instruction review
 
-Status: round 1 in progress.
+Status: round 1 reviewed; fix round 1 applied (its own review and oracle round 2 on SKILL.md still to run).
 
 Diff: 1cc23a26..3a8cb27f, the three tddux SKILL.md files, plugins/tddux/references/green-done.md, README.md,
 CHANGELOG.md and the pins in tools/evals. Reviewers run at most two at a time (Lars's two-agent cap).
@@ -83,6 +83,62 @@ user's permission rules; the new sources add no capability the test command did 
 Oracle A2 with M1 and S-M4; M2 with S-M2, S-M3, S-M5 and B1; M3 with Q5, L1, L2, S-m2, W4 and B2; M4 with S-m1 and W3;
 L3 with S-m5 and W5; L4; L5 with Q7 (second part); Q1; Q2 (aligned stop wording only); Q3; Q4; Q6; Q8 with S-m7;
 S-m4; S-m6; W2 (filter checks 2 to 6); B3. Then its own review and the oracle round 2 on SKILL.md.
+
+## Fix round 1 result
+
+Pins and their red runs: 35-02-CYCLE-LOG.md, "Fix round 1" (cycles 33 to 48).
+
+- Oracle A2: applied. After one round of fixes the test runs and all three checks run again, in order.
+- M1: applied with A2 and S-M4. Type check, then lint, then the formatter; a finding left on the change's lines, a new
+  one the round added, a test the round turned red, or a test red after the formatter's change fails the step.
+- M2: applied. The script, target or config only picks the tool; lint and the formatter run as the installed binary
+  on the edited production files only; no whole-project script or target, no write or fix mode on other files.
+- M3: applied with Q5, L1, L2, S-m2, W4, B2. One source-list sentence in all three skills, then precedence, the
+  taken command's form, and "this step's own run rules win".
+- M4: applied with S-m1, W3. Check 6 fails anything that switches a check off, a comment, attribute, annotation,
+  pragma or lint-config entry, with `#[allow(...)]`, `@SuppressWarnings` and `#pragma warning disable` added.
+- L1: applied with M3. A command from the project's files or skills wins over one built from a script, target or config.
+- L2: applied with M3. "`.claude/rules` files".
+- L3: applied with S-m5, W5. The stop undoes the change, the fixes and the formatter's edits as the undo paragraph
+  says, with the reason for trying no other candidate.
+- L4: applied. README and CHANGELOG name the stop after a failed fix, the one-sentence skip of a named check with no
+  installed tool, the silent skip of a check nothing names, and that nothing is installed.
+- L5: applied with Q7 (second part). The step-8 sentence is counted at exactly 1, beside the zero count of the old wording.
+- Q1: applied. The checks paragraph is three: run; findings, fix and stop; formatter.
+- Q2: aligned stop wording only, as disposed. The stop-list entry names the check or formatter, the finding or test,
+  and its file and line, as the paragraph's stop sentence does.
+- Q3: applied. The formatter-scope rule stays only in done check 5; SKILL.md keeps the procedure and points to the
+  No refactoring check.
+- Q4: applied. "That fix must pass the No silencing check in green-done.md."
+- Q5: applied with M3.
+- Q6: applied. One shared pattern per test-command sentence, checked over all three skills.
+- Q7: first part declined as disposed (the zero-count guard stays); second part applied with L5.
+- Q8: applied with S-m7. The touched paragraphs, the stop list and step 8 are re-wrapped.
+- S-M1: declined as disposed, then reversed by W2 (applied there).
+- S-M2: applied with M2. A read-only check that cannot be narrowed runs as named; only its findings in the edited
+  files are read.
+- S-M3: applied with M2. A diff mode that shows lines is used when there is one; otherwise write mode on the edited
+  files, compared with the copy read before, other lines reversed.
+- S-M4: applied with M1.
+- S-M5: applied with M2. The binary from `node_modules/.bin` or `npm exec --no -- <tool>`, never a form that can
+  download it.
+- S-m1: applied with M4.
+- S-m2: applied with M3.
+- S-m3: applied with L1.
+- S-m4: applied. "found where the test command is found (the run paragraph above)".
+- S-m5: applied with L3.
+- S-m6: applied in SKILL.md, beside the line-attribution sentence: a finding on a line the change did not touch is not
+  the change's, whichever check reports it.
+- S-m7: applied with Q1 and Q8.
+- W1: applied through M2 and M3.
+- W2: applied. Step 4 filters with done checks 2 to 6; the "2 to 4" fallback stays. Striking the Phase 36
+  cast-candidate eval item from ROADMAP is left to the orchestrator.
+- W3: applied with M4.
+- W4: applied with M3 ("a file one of those names for tests or checks").
+- W5: applied with L3.
+- B1: applied through M2 and M3.
+- B2: applied with M3.
+- B3: applied. A test red after the formatter's change fails the step; the stop-list entry is extended.
 
 ## Oracle (35-ORACLE-REVIEW.md)
 

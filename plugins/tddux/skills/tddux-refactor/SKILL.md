@@ -65,11 +65,17 @@ below). Never edit a test to make it pass: a tidy of a test file
 changes how the test reads, not what it checks, and the only tests this step adds are the
 characterization tests step 5 writes for an untested target. Do not commit unless asked.
 
-Run the tests with the project's own test command, found where the project names it: a package script
-or Makefile target, a target an Nx workspace gives the project in project.json or nx.json, the runner's
-own config, or a command the project's CLAUDE.md, AGENTS.md, README.md, CONTRIBUTING.md, rules, the
-files they point to or its own skills give, run as they give it, as one plain command -- no pipe, no redirect, no chained `cd`, no `head`, `tail`, `grep` or other
-filter, and never watch mode, which does not exit, so the runner's summary lines and first failure line
+Run the tests with the project's own test command. The project names its commands in a package script
+or Makefile target, a target an Nx workspace gives the project in project.json or nx.json, the
+runner's own config, its CLAUDE.md, AGENTS.md, README.md, CONTRIBUTING.md or `.claude/rules` files, a
+file one of those names for tests or checks, or the project's own skills. A command those files or
+skills give wins over one built from a script, target or config. Take the command with the runner,
+script, target and options the project gives, as one command that runs the tests or a check, with no
+install, download or chained command: drop a pipe, redirect or filter, and turn a `cd` into the
+folder's own script or the runner's own path option; a line that holds more than that is not the
+project's command. This step's own run rules win over the form the project gives. Run them as one
+plain command -- no pipe, no redirect, no chained `cd`, no `head`, `tail`, `grep` or other filter,
+and never watch mode, which does not exit, so the runner's summary lines and first failure line
 reach you whole. When the tool output is still cut, run again with the runner's own quieter reporter,
 never a filter. Run them before the first refactoring and confirm every test passes, then again after
 each refactoring. When a refactoring turns a test red,

@@ -80,15 +80,20 @@ not exist yet, or the existing class for a missing method -- never in the test f
 never removes or rewrites anything already there. Some reference samples define the production
 function beside the test to stay short; in a project the test imports it.
 
-Run the new test with the project's own test command, found where the project names it: a package
+Run the new test with the project's own test command. The project names its commands in a package
 script or Makefile target, a target an Nx workspace gives the project in project.json or nx.json, the
-runner's own config, or a command the project's CLAUDE.md, AGENTS.md, README.md, CONTRIBUTING.md, rules,
-the files they point to or its own skills give, run as they give it, narrowed to that one test, as one plain command -- no pipe, no redirect, no chained `cd`, no
-`head`, `tail`, `grep` or other filter, and never watch mode, which does not exit, so the runner's
-summary lines and first failure line reach you whole. When the tool output is still cut, run again
-with the runner's own quieter reporter, never a filter. The mechanics reference shows how to narrow
-the command. Never install a dependency to get a run; that changes the
-project beyond the test. A compile, import or collection error is a prerequisite to clear, not the
+runner's own config, its CLAUDE.md, AGENTS.md, README.md, CONTRIBUTING.md or `.claude/rules` files, a
+file one of those names for tests or checks, or the project's own skills. A command those files or
+skills give wins over one built from a script, target or config. Take the command with the runner,
+script, target and options the project gives, as one command that runs the tests or a check, with no
+install, download or chained command: drop a pipe, redirect or filter, and turn a `cd` into the
+folder's own script or the runner's own path option; a line that holds more than that is not the
+project's command. This step's own run rules win over the form the project gives. Run it narrowed to
+that one test, as one plain command -- no pipe, no redirect, no chained `cd`, no `head`, `tail`,
+`grep` or other filter, and never watch mode, which does not exit, so the runner's summary lines and
+first failure line reach you whole. When the tool output is still cut, run again with the runner's
+own quieter reporter, never a filter. The mechanics reference shows how to narrow the command. Never
+install a dependency to get a run; that changes the project beyond the test. A compile, import or collection error is a prerequisite to clear, not the
 red. With no shell tool, still write the test, and report the run as not run in the line.
 
 Stop and report instead of acting when no test command can be found, when the red would need a

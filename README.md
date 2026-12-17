@@ -159,8 +159,10 @@ steps than the test asks for.
   its last run took a minute or more, all with the project's own test command. Then it runs
   the project's own type check, lint and formatter on the production files it changed, never
   on test files, fixes a finding on its own lines once, keeps the formatter's changes to its
-  own lines, and runs the tests again after any such change; it installs nothing for a check
-  the project lacks. It ends with one line,
+  own lines, and runs the tests again after any such change. A finding still on its lines
+  after that one fix, or a test that fix or the formatter turned red, stops the step with the
+  change undone. A check the project names whose tool is not installed is skipped with one
+  sentence, a check nothing names is not run, and nothing is installed. It ends with one line,
   `GREEN: <move> -- <test name> passes; <n> tests green`, where the move is the
   transformation's name or, for a green the transformation list has no transformation for,
   the move name of its kind from its `references/kinds.md`, adding
@@ -183,9 +185,9 @@ steps than the test asks for.
   from the plugin's shared `references/green-done.md`: the count comes from the runner's
   own summaries of the widest run, no test was changed, no table memorizes the tests' own
   inputs, the change adds no behavior the tests do not take, no refactoring is mixed in,
-  and no comment or type assertion switches a check off. A check that
-  fails stops the step: it undoes the change, tries no other candidate, writes no GREEN
-  line and names the check.
+  and no comment, attribute, pragma, lint-config entry or type assertion switches a check
+  off. A check that fails stops the step: it undoes the change, tries no other candidate,
+  writes no GREEN line and names the check.
 - **What it will not do:** edit the failing test, which is the specification, or install
   a dependency to get a test run. When its change turns another test red and the next
   candidate does not fix that, it undoes the change and stops. When other tests expect a
