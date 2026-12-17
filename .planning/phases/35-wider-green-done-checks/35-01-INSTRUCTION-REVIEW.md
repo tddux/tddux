@@ -16,8 +16,25 @@ No path to a GREEN line with a failing test; `assertInOrder` asserts what the co
 
 Revert F6 (oracle D3); R2-F1; R2-F2; R2-F4; R2-F5. Then the oracle's round 3 on SKILL.md and a review of this round's diff.
 
-Status: fixed (fix round 1, commits ba1719f6 and 20bdc726); the fix round's own review and the oracle re-run on
-SKILL.md are still to run.
+## Fix round 2 result
+
+Commit 0fa8d161. Pins and their red runs: 35-01-CYCLE-LOG.md, "Fix round 2", cycles G1 to G6.
+
+- Oracle D3 (reverts F6): fixed. The fast suite is again the project's test command without the tests the project
+  keeps apart as slow; "The importer run reaches test files in other packages too." is its own sentence.
+- R2-F1: fixed. kind-fix-in-place.md says it applies in any run after the change, that after the fix every run after
+  the change is made again from the module runs on, and that a second red in the importer run or the fast suite goes
+  through the undo paragraph's rerun before any next candidate; SKILL.md keeps only the pointer, and the "after such a
+  fix" clause is gone from it (guarded at zero).
+- R2-F2: fixed. The leaf: in the importer run or the fast suite, it applies only when the failure points at a line the
+  change added or changed.
+- R2-F3: resolved by the D3 revert, as its disposition says; no edit of its own.
+- R2-F4: fixed. "Run the time command, the fast suite and the second time command back to back, with nothing between
+  them."
+- R2-F5: fixed. "go on as the next sentences say, with no second undo (after the second candidate, that means stop)."
+
+Status: fixed (fix round 1, commits ba1719f6 and 20bdc726; fix round 2 applied, commit 0fa8d161); the oracle's round 3
+on SKILL.md and a review of fix round 2's diff are still to run.
 
 Diff: 1fdfbd67..fdd5dc92, plugins/tddux/skills/tddux-green/SKILL.md and plugins/tddux/references/green-done.md.
 Reviewers run at most two at a time (Lars's two-agent cap).
