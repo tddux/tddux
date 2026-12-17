@@ -45,6 +45,23 @@ Rating "Needs Improvement", nothing critical; SKILL.md 350 lines.
 | F7 | minor | SKILL.md:57-75 | Overloaded run paragraph | duplicate of Q2 |
 | F8 | note | SKILL.md:74 | The skip sentence does not reach tddux-red's closing summary | no change: acceptable under the spec |
 
-## Still to run
+## Round 1, reviewers 4 and 5: lars-review-agent-instructions (behavior and writing lenses, opus, medium, neutral briefs)
 
-The lars-review-agent-instructions behavior and writing reviewers.
+Mechanical checks: lint-frontmatter "0 errors, 0 warnings in 1 file"; `claude plugin validate --strict
+plugins/tddux` passed. Behavior: 1 major, 3 minor, no security finding. Writing: 1 major, 5 minor.
+
+| Id | Lens | Rating | Where | Finding | Disposition |
+|----|------|--------|-------|---------|-------------|
+| B1 / W1 | both | major | SKILL.md:80-83 | Rerunning a wider-run failure alone, with the change undone, compares two settings at once; a test that fails only with the others is blamed on the change | accept, replaces L1: undo the change and run the same command again (the importer run, or the fast suite); spec R3 says "run that test again" and the shipped text added "alone" |
+| B2 / W4 | both | minor | SKILL.md:80-86; kind-fix-in-place.md | Undo first leaves the fix-in-place route unreachable for a wider-run red | accept, and it changes the Q1 disposition: the fix-in-place leaf covers any run after the change, so its check comes before the wider-run undo; after a fix in place every run runs again from the module runs on (M1) |
+| B3 | behavior | minor | SKILL.md:77-83 | A wider test still red after the undo skips the leftover-edits check the module runs get | accept: compare and reverse remaining edits first, then the already-red stop |
+| B4 / W2 | both | minor | SKILL.md:68-69 | "When it passes" with no importer run | duplicate of L2 |
+| W3 | writing | minor | green-done.md:18-19 | The fast suite may not hold every module-run and importer test file | duplicate of L5 |
+| W5 | writing | minor | SKILL.md:67-68 | "together" | duplicate of L6 |
+| W6 | writing | minor | green-done.md:17-19 | "No test file counted twice" against "never counted by hand"; "the widest of them" against a sum | accept with F3(b) and Q4: runs that share a test file run together as one command; wording made consistent |
+
+## Fix-round scope (all accepted findings)
+
+Oracle D1 (with F1); oracle D2 by Lars's ruling (option c: timestamp commands around a fast suite whose runner
+prints no duration line); M1 with B2, W4 and the corrected Q1; B1/W1 (replaces L1); B3; L2; L3; L4; L5 with W3;
+L6; Q2; Q3; Q4 with F3(b) and W6; F6. After the fix round: its own review, and the oracle re-run on SKILL.md.

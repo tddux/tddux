@@ -44,12 +44,15 @@ with no suppression comment or type assertion added by the green.
 2. **Fast suite by cost (DONE-04)**: after the importer specs pass, the step runs the project's fast suite when it is
    cheap. The fast suite is the project's test command without the tests the project itself keeps apart as slow (a
    separate script, config or tag for end-to-end, integration or database tests). It is cheap unless its last run in
-   the same reply took one minute or more by the runner's own duration line; with no duration line, it counts as
-   cheap. When it is not cheap, the step skips it and says so in one sentence before the GREEN line.
+   the same reply took one minute or more by the runner's own duration line. When the runner prints no duration
+   line, the step measures the run itself: one plain command that prints the time right before the fast suite and
+   one right after it (`date +%s` in Bash, `Get-Date` in PowerShell), the difference being the run's duration (Lars,
+   2026-12-17, "3. Oracle directive D2: OK", option c, closing the oracle's directive D2). When it is not cheap, the
+   step skips it and says so in one sentence before the GREEN line.
    - Current: no fast-suite run.
    - Target: the rule above, with "one minute" written as the line (Beck's context-switch figure).
-   - Acceptance: the text names the slow-test exclusion, the one-minute line, the no-duration default and the skip
-     sentence; pins read each.
+   - Acceptance: the text names the slow-test exclusion, the one-minute line, the timestamp measurement when there
+     is no duration line, and the skip sentence; pins read each.
 
 3. **Wider failures (DONE-04)**: a test in the importer or fast-suite run that fails after the change is handled as
    the undo paragraph handles a module test today: undo, run that test again; still red means it was red for another
@@ -169,7 +172,7 @@ with no suppression comment or type assertion added by the green.
 |----------|-------------|--------|---------------------|
 | empty | R1 | resolved (explicit) | AC 1: no importer outside the module runs means no extra run |
 | ordering | R1 | resolved (explicit) | AC 1: module runs, then importers, then the fast suite |
-| empty | R2 | resolved (explicit) | AC 2: no duration line means cheap |
+| empty | R2 | resolved (Lars, D2: OK) | AC 2: no duration line means the step times the run with a timestamp command before and after |
 | boundary | R2 | resolved (explicit) | AC 2: one minute or more is not cheap; under is cheap |
 | adjacency | R2 | resolved (explicit) | AC 2: the project's own slow-test split decides the fast suite; none means the whole test command |
 | ordering | R3 | resolved (explicit) | AC 3: undo, then run the failing wider test again |
