@@ -425,20 +425,50 @@ check's run before the first edit must catch the new caller error (Lars, 2026-12
 **Plans**: 14 plans
 
 Plans:
+**Wave 1**
 - [ ] 36-01-PLAN.md -- harness integrity: before and after hashes, the post-session re-run and held-out run, tests_unchanged, count_matches, held_out_passes, attempts, deny and substance (wave 1)
 - [ ] 36-02-PLAN.md -- kind doing and routing suites from kinds.md, and the held-out suppression and cast doing suite (wave 1)
+
+**Wave 2** *(blocked on Wave 1 completion)*
 - [ ] 36-03-PLAN.md -- RESULTS.md led by substance-only Pass@k and Pass^k, with the substance list, undo hashes and spend (wave 2)
 - [ ] 36-04-PLAN.md -- `-v3` green apply suites, `-v2` folder-hash pins, seeded integrity sessions (wave 2)
+
+**Wave 3** *(blocked on Wave 2 completion)*
 - [ ] 36-05-PLAN.md -- R3 (a) to (c): importer, srvx project checks, broken caller (wave 3)
+
+**Wave 4** *(blocked on Wave 3 completion)*
 - [ ] 36-06-PLAN.md -- R3 (d) and (e): preparatory route, spent budget, command sources (wave 4)
+
+**Wave 5** *(blocked on Wave 4 completion)*
 - [ ] 36-07-PLAN.md -- green-36 run set, stub dry run of all run sets, RS1 after Lars's yes (wave 5)
+
+**Wave 6** *(blocked on Wave 5 completion)*
 - [ ] 36-08-PLAN.md -- RS2 after Lars's yes (wave 6)
+
+**Wave 7** *(blocked on Wave 6 completion)*
 - [ ] 36-09-PLAN.md -- RS3 after Lars's yes (wave 7)
+
+**Wave 8** *(blocked on Wave 7 completion)*
 - [ ] 36-10-PLAN.md -- RS3b after Lars's yes (wave 8)
+
+**Wave 9** *(blocked on Wave 8 completion)*
 - [ ] 36-11-PLAN.md -- RS4 and the first-skill report after Lars's yes (wave 9)
+
+**Wave 10** *(blocked on Wave 9 completion)*
 - [ ] 36-12-PLAN.md -- RS5 after Lars's yes (wave 10)
+
+**Wave 11** *(blocked on Wave 10 completion)*
 - [ ] 36-13-PLAN.md -- FINDINGS: headline, undo hashes, ledger, dispositions, and test-first fixes (wave 11)
+
+**Wave 12** *(blocked on Wave 11 completion)*
 - [ ] 36-14-PLAN.md -- R9 re-run of fixed cases after Lars's yes (wave 12)
+
+**Cross-cutting constraints:** <!-- gsd:generated -->
+- Edge R8 precision: cost read from each run's own usage record, summed to the cent
+- Edge R8 empty: no run starts without a yes, even a single rerun
+- Edge R8 adjacency: a rerun counts toward the cap
+- D-20: model-mismatched runs are refused by the harness and rerun only inside the approved allowance, counted toward the cap
+- Edge R9 ordering: a skill fix lands test-first before its case is re-run
 
 ### Phase 37: Release docs
 
