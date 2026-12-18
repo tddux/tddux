@@ -93,9 +93,10 @@ chained command and no form that can download a tool (such as `npx` without `--n
 folder's own script or the runner's own path option; a line that holds more than that is not the
 project's command. A script or target whose body installs anything or holds a form that can
 download a tool, such as `pnpm dlx`, `yarn dlx`, `bunx` or `uvx`, is not the project's command;
-`npx` or `npm exec` without `--no` or `--no-install` is allowed there only for a tool already in a
-`node_modules/.bin` of the project or its workspace root, named with no version and no `--package`
-or `-p`. A project's own build tool or wrapper that fetches the dependencies or distribution the
+`npx` or `npm exec` without `--no` or `--no-install` is allowed, as the command itself or in a
+script or target's body, only for a tool already in a `node_modules/.bin` of the project or its
+workspace root, named with no version and no `--package` or `-p`. A project's own build tool or
+wrapper that fetches the dependencies or distribution the
 project pins, such as `./gradlew <task>`, `./mvnw <goal>`, `cargo test` or `uv run` without `--with`,
 counts as neither an install nor a form that can download a tool, as the command itself or in a
 script or target's body, unless the goal, task or an option names or applies a plugin the project's
