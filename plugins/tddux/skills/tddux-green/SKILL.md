@@ -133,9 +133,8 @@ findings in one round, editing or adding only lines of the change, then run the 
 checks above again, in the same order. That fix must pass the No silencing check in
 green-done.md. A finding on the change's lines after that round, a new one the round added, a test the
 round turned red, or a test red after the formatter's change fails the step: undo the change, the
-fixes and the formatter's edits as the undo paragraph says, try no other candidate (a second candidate
-meets the same project check), write no GREEN line, and stop, naming the check or formatter, the
-finding or test, and its file and line.
+fixes and the formatter's edits as the undo paragraph says, try no other candidate, write no GREEN
+line, and stop, naming the check or formatter, the finding or test, and its file and line.
 
 Keep only the formatter changes the No refactoring check in green-done.md allows. When the formatter
 has a diff mode that shows lines, such as `gofmt -d`, `black --diff` or `rustfmt --check`, run that

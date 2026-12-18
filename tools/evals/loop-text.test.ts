@@ -139,7 +139,7 @@ const projectCheckSentences: ReadonlyArray<[string, RegExp]> = [
   ['tddux-green', /That\s+fix\s+must\s+pass\s+the\s+No\s+silencing\s+check\s+in\s+green-done\.md\./g],
   [
     'tddux-green',
-    /A\s+finding\s+on\s+the\s+change's\s+lines\s+after\s+that\s+round,\s+a\s+new\s+one\s+the\s+round\s+added,\s+a\s+test\s+the\s+round\s+turned\s+red,\s+or\s+a\s+test\s+red\s+after\s+the\s+formatter's\s+change\s+fails\s+the\s+step:\s+undo\s+the\s+change,\s+the\s+fixes\s+and\s+the\s+formatter's\s+edits\s+as\s+the\s+undo\s+paragraph\s+says,\s+try\s+no\s+other\s+candidate\s+\(a\s+second\s+candidate\s+meets\s+the\s+same\s+project\s+check\),\s+write\s+no\s+GREEN\s+line,\s+and\s+stop,\s+naming\s+the\s+check\s+or\s+formatter,\s+the\s+finding\s+or\s+test,\s+and\s+its\s+file\s+and\s+line/g,
+    /A\s+finding\s+on\s+the\s+change's\s+lines\s+after\s+that\s+round,\s+a\s+new\s+one\s+the\s+round\s+added,\s+a\s+test\s+the\s+round\s+turned\s+red,\s+or\s+a\s+test\s+red\s+after\s+the\s+formatter's\s+change\s+fails\s+the\s+step:\s+undo\s+the\s+change,\s+the\s+fixes\s+and\s+the\s+formatter's\s+edits\s+as\s+the\s+undo\s+paragraph\s+says,\s+try\s+no\s+other\s+candidate,\s+write\s+no\s+GREEN\s+line,\s+and\s+stop,\s+naming\s+the\s+check\s+or\s+formatter,\s+the\s+finding\s+or\s+test,\s+and\s+its\s+file\s+and\s+line/g,
   ],
   // The formatter's changes: which may stay is done check 5's rule; the procedure shows or reverses the rest.
   ['tddux-green', /Keep\s+only\s+the\s+formatter\s+changes\s+the\s+No\s+refactoring\s+check\s+in\s+green-done\.md\s+allows/g],
