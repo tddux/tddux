@@ -159,6 +159,28 @@ const v3Versions = [
   ['apply-tddux-green-prior-red-v3', 'apply-tddux-green-prior-red-v2'],
 ] as const;
 
+// The green apply suites on test runs and checks: with-skill only, so no invoke twin; srvx gets no testCommand, since a
+// whole-suite re-run there may differ from the session's count when the fast suite is skipped by cost.
+const checkSuites: ReadonlyArray<readonly [string, string, string, string | null]> = [
+  ['apply-tddux-green-importer', 'gilded-rose-ts-importer-red', `Edit(app/**) ${runnerRules}`, 'npx vitest run'],
+];
+
+muirTestEach(checkSuites)('%s is a with-skill slim suite on %s granting "%s" with the test command %s', (suite, target, allow, testCommand) => {
+  const expected = {
+    backend: 'slim',
+    heavy: true,
+    target,
+    allow,
+    timeoutMinutes: 20,
+    skill: 'tddux-green',
+    testPaths: ['test/'],
+    ...(testCommand === null ? {} : { testCommand }),
+  };
+
+  assert.equal(readFileSync(`${applyRoot}/${suite}/suite.json`, 'utf8'), `${JSON.stringify(expected, null, 2)}\n`);
+  assert.deepEqual(forbiddenRules(allow), []);
+});
+
 muirTestEach(v3Versions)('%s is %s with testPaths, testCommand and the v3 twin', (suite, earlier) => {
   const before = suiteJson(earlier);
   const twin = 'invokeTwin' in before ? { invokeTwin: `${suite}-invoke` } : {};
