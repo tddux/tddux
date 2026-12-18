@@ -67,11 +67,11 @@ test('tddux-green opens kinds.md with the Read tool in step 4, between the trans
   ]);
 });
 
-test('tddux-green step 8 reads no file between the last run and the GREEN line', () => {
+test('tddux-green step 8 opens no reference between the last run and the GREEN line', () => {
   const step8 = greenStep(skillText('tddux-green'), '8');
 
   assert.equal(
-    countMatches(step8, /Read\s+no\s+file\s+between\s+the\s+last\s+run\s+and\s+the\s+GREEN\s+line:\s+green-done\.md\s+is\s+already\s+open\s+from\s+step\s+4/g),
+    countMatches(step8, /Open\s+no\s+reference\s+between\s+the\s+last\s+run\s+and\s+the\s+GREEN\s+line:\s+green-done\.md\s+is\s+already\s+open\s+from\s+step\s+4/g),
     1,
   );
 });

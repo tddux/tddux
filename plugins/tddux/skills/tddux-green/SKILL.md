@@ -57,10 +57,12 @@ skill, and tidying the green code is the refactor step's.
 Run the tests with the project's own test command. The project names its commands in a package script
 or Makefile target, a target an Nx workspace gives the project in project.json or nx.json, the
 runner's own config, its CLAUDE.md, AGENTS.md, README.md, CONTRIBUTING.md or `.claude/rules` files, a
-file one of those names for tests or checks, or the project's own skills. A command those files or
-skills give wins over one built from a script, target or config. Take the command with the runner,
-script, target and options the project gives, as one command that runs the tests or a check, with no
-install, download or chained command: drop a pipe, redirect or filter, and turn a `cd` into the
+file one of those names for tests or checks, or the project's own skills. A command from the
+project's CLAUDE.md, AGENTS.md, `.claude/rules` files or skills wins over one from its README.md or
+CONTRIBUTING.md, and both win over one built from a script, target or config. Take the command with
+the runner, script, target and options the project gives, as one command that runs the tests or a
+check, with no install, download or chained command and no form that can download a tool (such as
+`npx` without `--no`, `pnpm dlx` or `uvx`): drop a pipe, redirect or filter, and turn a `cd` into the
 folder's own script or the runner's own path option; a line that holds more than that is not the
 project's command. This step's own run rules win over the form the project gives. Before the change,
 run the new test alone and confirm it is red, then run the tests of the module the new test
@@ -90,19 +92,22 @@ as three separate commands, one right after another, with no other command betwe
 not cheap, skip it and say so in one sentence before the GREEN line. The change passes when every test
 in these runs passes.
 
-When the change passes, run the project's own type check, lint and formatter, in that order, each
-found where the test command is found (the run paragraph above), or in the tool's own config file.
-The script, target or config only tells which tool and settings the project uses. Run lint and the
-formatter as that tool's installed binary (`node_modules/.bin`, `npm exec --no -- <tool>`, the venv
-or the toolchain, never a form that can download it), with the production files the change edited as
-its only paths, and never on a test file; run the type check as the project defines it, and read only
-its findings in those production files. Never run a script or target that lints or formats the whole
-project, or a write or fix mode on any other file; a read-only check that cannot be narrowed to those
-files runs as named, and only its findings in those files are read. A check the project names
-nowhere is not run and not mentioned. A check whose tool is not already in the project or its
-language's toolchain is not run either, and one sentence before the GREEN line names that check and
-where the project names it. Nothing is installed to run a check; with no shell tool, none of these
-checks runs.
+When the change passes, run the project's own type check, formatter and lint, in that order, so lint
+reads the formatted lines, each found where the test command is found (the run paragraph above), or
+in the tool's own config file. The script, target or config only tells which tool and settings the
+project uses. Run lint and the formatter as that tool's installed binary (`node_modules/.bin`,
+`npm exec --no -- <tool>`, the venv or the toolchain, never a form that can download it), with the
+production files the change edited as its only paths, and never on a test file; run the type check as
+the project defines it, and read only its findings in those production files. Run each check with the
+project's own config and no option that turns a rule or check off. Lint runs read-only, never in its
+fix or write mode, and its findings are fixed by hand in the round of fixes below; only the formatter
+runs in a write mode, as its paragraph below says. Never run a script or target that formats or fixes
+the whole project, or a write or fix mode on any other file; a read-only check that cannot be
+narrowed to those files, lint included, runs as named, and only its findings in those files are
+read. A check the project names nowhere is not run and not mentioned. A check whose tool is not
+already in the project or its language's toolchain is not run either, and one sentence before the
+GREEN line names that check and where the project names it. Nothing is installed to run a check;
+with no shell tool, none of these checks runs.
 
 A finding counts against the change only when it is on a line the change added or changed; a finding
 on a line the change did not touch is not the change's, whichever check reports it. Fix the change's
@@ -371,12 +376,12 @@ skill in this loop owns it; say so plainly and answer directly.
    the kind references/kinds.md lists for the first test of a new unit, is exempt from this check when
    taken under Obvious Implementation: open references/kind-whole-first-green.md with the Read tool and
    take it as that leaf says.
-8. Apply the change, run the tests and then the type check, lint and formatter as "Doing the step"
-   says. Read no file between the last run and the GREEN line: green-done.md is already open from
-   step 4. Before every GREEN line, run its done checks on the change, in order; when one fails, stop
-   as that reference says, except that check 5 failing on an edit a preparation would make takes the
-   not-open route of "Doing the step". When every check passes, end with the GREEN line in its form,
-   adding the deviation clause only in the two cases steps 6 and 7(b) name.
+8. Apply the change, run the tests and then the type check, formatter and lint as "Doing the step"
+   says. Open no reference between the last run and the GREEN line: green-done.md is already open
+   from step 4. Before every GREEN line, run its done checks on the change, in order; when one fails,
+   stop as that reference says, except that check 5 failing on an edit a preparation would make takes
+   the not-open route of "Doing the step". When every check passes, end with the GREEN line in its
+   form, adding the deviation clause only in the two cases steps 6 and 7(b) name.
 
 ## TPP is a heuristic, not a law
 

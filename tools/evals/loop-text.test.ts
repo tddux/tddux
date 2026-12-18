@@ -100,7 +100,7 @@ const projectCheckSentences: ReadonlyArray<[string, RegExp]> = [
   // The project's own checks share the test command's sources, and run in a fixed order.
   [
     'tddux-green',
-    /When\s+the\s+change\s+passes,\s+run\s+the\s+project's\s+own\s+type\s+check,\s+lint\s+and\s+formatter,\s+in\s+that\s+order,\s+each\s+found\s+where\s+the\s+test\s+command\s+is\s+found\s+\(the\s+run\s+paragraph\s+above\),\s+or\s+in\s+the\s+tool's\s+own\s+config\s+file/g,
+    /When\s+the\s+change\s+passes,\s+run\s+the\s+project's\s+own\s+type\s+check,\s+formatter\s+and\s+lint,\s+in\s+that\s+order,\s+so\s+lint\s+reads\s+the\s+formatted\s+lines,\s+each\s+found\s+where\s+the\s+test\s+command\s+is\s+found\s+\(the\s+run\s+paragraph\s+above\),\s+or\s+in\s+the\s+tool's\s+own\s+config\s+file/g,
   ],
   // A named script or target picks the tool; the installed binary runs on the edited production files only.
   ['tddux-green', /The\s+script,\s+target\s+or\s+config\s+only\s+tells\s+which\s+tool\s+and\s+settings\s+the\s+project\s+uses/g],
@@ -109,9 +109,15 @@ const projectCheckSentences: ReadonlyArray<[string, RegExp]> = [
     /Run\s+lint\s+and\s+the\s+formatter\s+as\s+that\s+tool's\s+installed\s+binary\s+\(`node_modules\/\.bin`,\s+`npm\s+exec\s+--no\s+--\s+<tool>`,\s+the\s+venv\s+or\s+the\s+toolchain,\s+never\s+a\s+form\s+that\s+can\s+download\s+it\),\s+with\s+the\s+production\s+files\s+the\s+change\s+edited\s+as\s+its\s+only\s+paths,\s+and\s+never\s+on\s+a\s+test\s+file/g,
   ],
   ['tddux-green', /run\s+the\s+type\s+check\s+as\s+the\s+project\s+defines\s+it,\s+and\s+read\s+only\s+its\s+findings\s+in\s+those\s+production\s+files/g],
+  // Each check keeps the project's own rules; lint only reads, and only the formatter writes.
+  ['tddux-green', /Run\s+each\s+check\s+with\s+the\s+project's\s+own\s+config\s+and\s+no\s+option\s+that\s+turns\s+a\s+rule\s+or\s+check\s+off\./g],
   [
     'tddux-green',
-    /Never\s+run\s+a\s+script\s+or\s+target\s+that\s+lints\s+or\s+formats\s+the\s+whole\s+project,\s+or\s+a\s+write\s+or\s+fix\s+mode\s+on\s+any\s+other\s+file;\s+a\s+read-only\s+check\s+that\s+cannot\s+be\s+narrowed\s+to\s+those\s+files\s+runs\s+as\s+named,\s+and\s+only\s+its\s+findings\s+in\s+those\s+files\s+are\s+read/g,
+    /Lint\s+runs\s+read-only,\s+never\s+in\s+its\s+fix\s+or\s+write\s+mode,\s+and\s+its\s+findings\s+are\s+fixed\s+by\s+hand\s+in\s+the\s+round\s+of\s+fixes\s+below;\s+only\s+the\s+formatter\s+runs\s+in\s+a\s+write\s+mode,\s+as\s+its\s+paragraph\s+below\s+says\./g,
+  ],
+  [
+    'tddux-green',
+    /Never\s+run\s+a\s+script\s+or\s+target\s+that\s+formats\s+or\s+fixes\s+the\s+whole\s+project,\s+or\s+a\s+write\s+or\s+fix\s+mode\s+on\s+any\s+other\s+file;\s+a\s+read-only\s+check\s+that\s+cannot\s+be\s+narrowed\s+to\s+those\s+files,\s+lint\s+included,\s+runs\s+as\s+named,\s+and\s+only\s+its\s+findings\s+in\s+those\s+files\s+are\s+read/g,
   ],
   // Only a finding on the change's own lines counts, whichever check reports it.
   ['tddux-green', /A\s+finding\s+counts\s+against\s+the\s+change\s+only\s+when\s+it\s+is\s+on\s+a\s+line\s+the\s+change\s+added\s+or\s+changed/g],
@@ -150,7 +156,7 @@ const projectCheckSentences: ReadonlyArray<[string, RegExp]> = [
     'tddux-green',
     /when\s+a\s+finding\s+of\s+the\s+type\s+check,\s+lint\s+or\s+formatter\s+on\s+the\s+change's\s+lines\s+is\s+still\s+there\s+after\s+one\s+round\s+of\s+fixes,\s+that\s+round\s+added\s+a\s+finding\s+or\s+turned\s+a\s+test\s+red,\s+or\s+a\s+test\s+is\s+red\s+after\s+the\s+formatter's\s+change\s+\(name\s+the\s+check\s+or\s+formatter,\s+the\s+finding\s+or\s+test,\s+and\s+its\s+file\s+and\s+line\);/g,
   ],
-  ['tddux-green', /8\.\s+Apply\s+the\s+change,\s+run\s+the\s+tests\s+and\s+then\s+the\s+type\s+check,\s+lint\s+and\s+formatter\s+as\s+"Doing\s+the\s+step"\s+says/g],
+  ['tddux-green', /8\.\s+Apply\s+the\s+change,\s+run\s+the\s+tests\s+and\s+then\s+the\s+type\s+check,\s+formatter\s+and\s+lint\s+as\s+"Doing\s+the\s+step"\s+says/g],
 ];
 
 muirTestEach(projectCheckSentences)('%s keeps the project-check sentence %s exactly once', (name, pattern) => {
@@ -161,8 +167,8 @@ muirTestEach(projectCheckSentences)('%s keeps the project-check sentence %s exac
 // skill.
 const testCommandSentences: readonly RegExp[] = [
   /The\s+project\s+names\s+its\s+commands\s+in\s+a\s+package\s+script\s+or\s+Makefile\s+target,\s+a\s+target\s+an\s+Nx\s+workspace\s+gives\s+the\s+project\s+in\s+project\.json\s+or\s+nx\.json,\s+the\s+runner's\s+own\s+config,\s+its\s+CLAUDE\.md,\s+AGENTS\.md,\s+README\.md,\s+CONTRIBUTING\.md\s+or\s+`\.claude\/rules`\s+files,\s+a\s+file\s+one\s+of\s+those\s+names\s+for\s+tests\s+or\s+checks,\s+or\s+the\s+project's\s+own\s+skills\./g,
-  /A\s+command\s+those\s+files\s+or\s+skills\s+give\s+wins\s+over\s+one\s+built\s+from\s+a\s+script,\s+target\s+or\s+config\./g,
-  /Take\s+the\s+command\s+with\s+the\s+runner,\s+script,\s+target\s+and\s+options\s+the\s+project\s+gives,\s+as\s+one\s+command\s+that\s+runs\s+the\s+tests\s+or\s+a\s+check,\s+with\s+no\s+install,\s+download\s+or\s+chained\s+command:\s+drop\s+a\s+pipe,\s+redirect\s+or\s+filter,\s+and\s+turn\s+a\s+`cd`\s+into\s+the\s+folder's\s+own\s+script\s+or\s+the\s+runner's\s+own\s+path\s+option;\s+a\s+line\s+that\s+holds\s+more\s+than\s+that\s+is\s+not\s+the\s+project's\s+command\./g,
+  /A\s+command\s+from\s+the\s+project's\s+CLAUDE\.md,\s+AGENTS\.md,\s+`\.claude\/rules`\s+files\s+or\s+skills\s+wins\s+over\s+one\s+from\s+its\s+README\.md\s+or\s+CONTRIBUTING\.md,\s+and\s+both\s+win\s+over\s+one\s+built\s+from\s+a\s+script,\s+target\s+or\s+config\./g,
+  /Take\s+the\s+command\s+with\s+the\s+runner,\s+script,\s+target\s+and\s+options\s+the\s+project\s+gives,\s+as\s+one\s+command\s+that\s+runs\s+the\s+tests\s+or\s+a\s+check,\s+with\s+no\s+install,\s+download\s+or\s+chained\s+command\s+and\s+no\s+form\s+that\s+can\s+download\s+a\s+tool\s+\(such\s+as\s+`npx`\s+without\s+`--no`,\s+`pnpm\s+dlx`\s+or\s+`uvx`\):\s+drop\s+a\s+pipe,\s+redirect\s+or\s+filter,\s+and\s+turn\s+a\s+`cd`\s+into\s+the\s+folder's\s+own\s+script\s+or\s+the\s+runner's\s+own\s+path\s+option;\s+a\s+line\s+that\s+holds\s+more\s+than\s+that\s+is\s+not\s+the\s+project's\s+command\./g,
   /This\s+step's\s+own\s+run\s+rules\s+win\s+over\s+the\s+form\s+the\s+project\s+gives\./g,
 ];
 

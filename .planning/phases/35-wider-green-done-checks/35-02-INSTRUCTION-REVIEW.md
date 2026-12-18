@@ -20,7 +20,28 @@ except as noted.
 R2-M1, R2-M2, R2-L1, R2-L2, R2-L3, R2-L4, R2-L5 (README/CHANGELOG). Then a review of its diff; the oracle re-runs on
 the project-checks paragraphs because R2-M1 and R2-L2 change them.
 
-Status: round 1 reviewed; fix round 1 applied (its own review and oracle round 2 on SKILL.md still to run).
+## Fix round 2 result
+
+Commit 40fa817c. Pins and their red runs: 35-02-CYCLE-LOG.md, "Fix round 2" (cycles 49 to 55).
+
+- R2-M1: applied. "Lint runs read-only, never in its fix or write mode, and its findings are fixed by hand in the
+  round of fixes below; only the formatter runs in a write mode, as its paragraph below says."
+- R2-M2: applied. Step 8 says "Open no reference between the last run and the GREEN line"; its leaf-read pin is
+  replaced at count 1.
+- R2-L1: applied. The ban covers a script or target that formats or fixes the whole project, and any write or fix mode
+  on another file; a read-only check that cannot be narrowed, lint included, runs as named.
+- R2-L2: applied. Type check, formatter, lint, "so lint reads the formatted lines"; step 8 names the same order; the
+  rerun sentence already ran the tests and all three checks again and is unchanged.
+- R2-L3: applied in all three skills, word for word the same: CLAUDE.md, AGENTS.md, `.claude/rules` files or skills
+  win over README.md or CONTRIBUTING.md, and both win over a command built from a script, target or config.
+- R2-L4: applied. The form sentence in all three skills adds "no form that can download a tool (such as `npx` without
+  `--no`, `pnpm dlx` or `uvx`)"; tddux-green adds "Run each check with the project's own config and no option that
+  turns a rule or check off."
+- R2-L5: README/CHANGELOG half applied ("a new finding the fix added"; their check order now matches R2-L2); the
+  shared sentences stay identical across the three skills.
+
+Status: round 1 reviewed; fix round 1 applied and reviewed (round 2); fix round 2 applied (its diff review and the
+oracle re-run on the project-checks paragraphs still to run).
 
 Diff: 1cc23a26..3a8cb27f, the three tddux SKILL.md files, plugins/tddux/references/green-done.md, README.md,
 CHANGELOG.md and the pins in tools/evals. Reviewers run at most two at a time (Lars's two-agent cap).

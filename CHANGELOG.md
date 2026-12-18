@@ -58,12 +58,12 @@ is kept.
 - **Wider runs and the project's own checks**: after the tests of the modules it ran, `tddux-green` runs every other
   test file that imports a module the change edited, then the project's fast suite, without the tests the project
   keeps apart as slow, unless its last run in the reply took a minute or more; a failure there is undone and run again
-  to tell a test the change broke from one that was already red. It then runs the project's own type check, lint and
-  formatter on the production files it changed, never on test files, fixes a finding on its own lines once, keeps the
+  to tell a test the change broke from one that was already red. It then runs the project's own type check, formatter
+  and lint on the production files it changed, never on test files, fixes a finding on its own lines once, keeps the
   formatter's changes to its own lines, and runs the tests again after any such change. A finding still on its lines
-  after that one fix, or a test that fix or the formatter turned red, stops the step with the change undone. A check
-  the project names whose tool is not installed is skipped with one sentence, a check nothing names is not run, and
-  nothing is installed. `tddux-red`, `tddux-green` and `tddux-refactor` find the test command where the project
+  after that one fix, a new finding the fix added, or a test that fix or the formatter turned red, stops the step with
+  the change undone. A check the project names whose tool is not installed is skipped with one sentence, a check
+  nothing names is not run, and nothing is installed. `tddux-red`, `tddux-green` and `tddux-refactor` find the test command where the project
   names it: a package script or Makefile target, an Nx target, the runner's own config, or the project's CLAUDE.md,
   AGENTS.md, README.md, CONTRIBUTING.md, `.claude/rules` files or skills, a command from those files or skills
   winning over one built from a script, target or config.
