@@ -1,5 +1,25 @@
 # 35-02 instruction review
 
+## Fix round 1 review (round 2): thermos-experimental:claude-thermo-nuclear-reviewer on 968ac0cf..569ec0bb
+
+No blocker or high; no pin weaker; oracle round 2 passed both drafts. 2 medium, 4 low, 1 wording note. All accepted
+except as noted.
+
+| Id | Rating | Where | Finding | Disposition |
+|----|--------|-------|---------|-------------|
+| R2-M1 | medium | SKILL.md:95-100 | A project's `eslint --fix` passes as a "setting", so lint fix mode rewrites untouched lines and nothing reverses them | accept: lint runs read-only, never in its fix or write mode, and its findings are fixed by hand in the fix round; only the formatter runs in write mode, as its paragraph says |
+| R2-M2 | medium | SKILL.md:119-121 vs step 8 | The formatter compare needs a read that step 8 ("Read no file between the last run and the GREEN line") forbids | accept: step 8 says "Open no reference between the last run and the GREEN line" (its reason is that green-done.md is already open) |
+| R2-L1 | low | SKILL.md:99-101 | "never a whole-project script" vs "a read-only check that cannot be narrowed runs as named" (clippy, go vet) | accept: the ban covers a script or target that formats or fixes the whole project; a read-only check that cannot be narrowed, lint included, runs as named with only its findings in those files read |
+| R2-L2 | low | SKILL.md:93 | Lint never sees the formatter's output | accept: order type check, formatter, lint, so lint reads the formatted lines; the rerun after the fix round still runs all three |
+| R2-L3 | low | the three source lists | No order between the project's files | accept, Claude's ruling: a command the project's `.claude/rules`, CLAUDE.md, AGENTS.md or skills give wins over one from README.md or CONTRIBUTING.md, and both win over one built from a script, target or config (README and CONTRIBUTING are written for people and go stale first); Lars added those two files on 2026-12-17 without an order |
+| R2-L4 | low | SKILL.md:62-63, 96-97 | The test command's download rule is weaker (`npx`, `pnpm dlx`, `uvx`); a check command could carry an option that turns a rule off | accept: "no form that can download a tool (such as `npx` without `--no`, `pnpm dlx` or `uvx`)" in the test-command form sentence of all three skills; checks run with the project's own config and no option that turns a rule or check off |
+| R2-L5 | note | README.md:162-166, CHANGELOG.md:63-65; red/refactor sentences | README and CHANGELOG omit "a new finding the round added"; red and refactor say "or a check" | accept the README/CHANGELOG half; keep the shared sentences identical across the three skills as R8's pin requires |
+
+## Fix round 2 scope (35-02)
+
+R2-M1, R2-M2, R2-L1, R2-L2, R2-L3, R2-L4, R2-L5 (README/CHANGELOG). Then a review of its diff; the oracle re-runs on
+the project-checks paragraphs because R2-M1 and R2-L2 change them.
+
 Status: round 1 reviewed; fix round 1 applied (its own review and oracle round 2 on SKILL.md still to run).
 
 Diff: 1cc23a26..3a8cb27f, the three tddux SKILL.md files, plugins/tddux/references/green-done.md, README.md,

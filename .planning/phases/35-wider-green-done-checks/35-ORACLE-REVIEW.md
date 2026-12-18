@@ -13,6 +13,8 @@ session record.
 | 2026-12-17 | 35-01 fix round 3 | plugins/tddux/skills/tddux-green/SKILL.md with references/kind-fix-in-place.md | beck-blog | oracle-reviewer | 4 | pass | run scope correct, cost line correct, integrity correct | none. Reading check: a model can tell the fix-in-place route from the next-candidate route; wording note (under 40% confidence it misleads): the "Green ... no second undo" sentence does not name the fix-in-place exception, and the pointer's parenthetical takes a second read. |
 | 2026-12-17 | 35-02 | plugins/tddux/skills/tddux-green/SKILL.md (project-checks paragraph, stop entry) | beck-blog | oracle-reviewer | 1 | blocked | warnings correct, no cheating correct, small step correct | none; two ambiguities: (A1) a type error the change causes outside its own lines is never counted; (A2) after one fix only the test runs and the flagging check run again, not the other checks. |
 | 2026-12-17 | 35-02 | plugins/tddux/references/green-done.md (check 5 formatter sentence, check 6) | beck-blog | oracle-reviewer | 1 | pass | warnings correct, no cheating correct, small step correct | none |
+| 2026-12-18 | 35-02 fix round 1 | plugins/tddux/skills/tddux-green/SKILL.md (project-checks paragraphs, stop entry) | beck-blog | oracle-reviewer | 2 | pass | warnings correct, no cheating correct, small step correct | none |
+| 2026-12-18 | 35-02 fix round 1 | plugins/tddux/references/green-done.md (check 5 formatter sentence, check 6) | beck-blog | oracle-reviewer | 2 | pass | warnings correct, no cheating correct, small step correct | none |
 
 ## Triage (Claude's)
 
