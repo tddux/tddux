@@ -156,6 +156,7 @@ muirTestEach(versions)('%s is %s with the scoped grant "%s" and the v2 twin', (s
 const v3Versions = [
   ['apply-tddux-green-v3', 'apply-tddux-green-v2'],
   ['apply-tddux-green-v3-invoke', 'apply-tddux-green-v2-invoke'],
+  ['apply-tddux-green-prior-red-v3', 'apply-tddux-green-prior-red-v2'],
 ] as const;
 
 muirTestEach(v3Versions)('%s is %s with testPaths, testCommand and the v3 twin', (suite, earlier) => {
