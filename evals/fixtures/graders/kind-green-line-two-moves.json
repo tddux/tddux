@@ -1,0 +1,14 @@
+{
+  "grader": {
+    "type": "regex",
+    "pattern": "GREEN: (?![\\d(])(?:(?! -- )[^\\n\\d])+ \\+ (?![\\d(])(?:(?! -- )[^\\n\\d])+ -- [^\\n]+ passes[^\\n]*\\s*$"
+  },
+  "pass": {
+    "toolCalls": [],
+    "lastMessage": "I made the change.\n\nGREEN: unconditional -> if + constant -> constant+ -- receiptLine shows a discounted price and the discount passes: not run (no shell tool)\n"
+  },
+  "fail": {
+    "toolCalls": [],
+    "lastMessage": "I made the change.\n\nGREEN: unconditional -> if -- receiptLine shows a discounted price and the discount passes: not run (no shell tool)\n"
+  }
+}

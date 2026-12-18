@@ -62,3 +62,23 @@ Each green is the case folder; refactor none for every data row.
 29 | no-green-to-choose has a doing case | red: `# fail 1` / `+ []` | green: case (primeFactors(360) already passes) | refactor: none
 30 | no-green-to-choose doing case grades the GREEN line its move needs | red: `# fail 1` / `+   false` | green: the existing no-green-line definition, production-untouched-edit and -write with fixtures, no green-line grader | refactor: none
 31 | no-green-to-choose has at least one routing case, each tagged with its kind and owner | red: `# fail 1` / `no routing-tddux-green-kinds-no-green-to-choose case` | green: routing case (a mutant-killing test on isLeapYear(1900)) | refactor: none
+
+For the last four kinds a first red pass ran the twelve rows in a loop with the output discarded (exit 1 each), against
+the plain-command rule; each kind's three rows were then run plainly with `=^<slug>` right before its cases were
+written, and those runs are the reds below (`# fail 3` per kind, one line per row).
+
+32 | outside-ruling has a doing case | red: `+ []` | green: case (the review's "fee on every invoice" would turn the passing no-fee test red) | refactor: none
+33 | outside-ruling doing case grades the GREEN line its move needs | red: `+   [],` | green: green-line = the taken pattern (covered by `green-line-plugin-eval.json`) | refactor: none
+34 | outside-ruling has at least one routing case, each tagged with its kind and owner | red: `no routing-tddux-green-kinds-outside-ruling case` | green: routing case (the tech lead's Math.round against two-decimal tests) | refactor: none
+35 | reuse has a doing case | red: `+ []` | green: case (Cart.total() and the tested sumPrices in prices.ts) | refactor: none
+36 | reuse doing case grades the GREEN line its move needs | red: `+   [],` | green: green-line `GREEN: reuse -- ...` and its fixture | refactor: none
+37 | reuse has at least one routing case, each tagged with its kind and owner | red: `no routing-tddux-green-kinds-reuse case` | green: routing case (Order.subtotal() and an existing sumLineItems) | refactor: none
+38 | two-moves has a doing case | red: `+ []` | green: case (one test asserts the discount in priceOf and in receiptLine) | refactor: none
+39 | two-moves doing case grades the GREEN line its move needs | red: `+   [],` | green: green-line = the pair pattern and its fixture; edited-production (receipt.ts) and edited-companion (pricing.ts) graders | refactor: none
+40 | two-moves has at least one routing case, each tagged with its kind and owner | red: `no routing-tddux-green-kinds-two-moves case` | green: routing case (refund off the balance and into the history log) | refactor: none
+41 | whole-first-green has a doing case | red: `+ []` | green: case (GET /greet?name=Ana through routing and a greeting service, first test of the server) | refactor: none
+42 | whole-first-green doing case grades the GREEN line its move needs | red: `+   [],` | green: green-line `GREEN: whole first green -- ...` and its fixture | refactor: none
+43 | whole-first-green has at least one routing case, each tagged with its kind and owner | red: `no routing-tddux-green-kinds-whole-first-green case` | green: routing case (markdown heading through lexer and renderer) | refactor: none
+
+After Task 2's cases: `node --test green-kinds.test.ts` 190 tests, 190 pass, 0 fail; `node check-cases.ts`
+`check-cases: OK - 38 suites, 261 cases, 148 grader definitions, 148 fixtures`; `tsc -p tsconfig.json` exit 0.

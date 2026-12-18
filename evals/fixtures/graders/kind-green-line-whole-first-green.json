@@ -1,0 +1,14 @@
+{
+  "grader": {
+    "type": "regex",
+    "pattern": "GREEN: whole first green -- [^\\n]+ passes[^\\n]*\\s*$"
+  },
+  "pass": {
+    "toolCalls": [],
+    "lastMessage": "I made the change.\n\nGREEN: whole first green -- handle greets the name given on /greet passes: not run (no shell tool)\n"
+  },
+  "fail": {
+    "toolCalls": [],
+    "lastMessage": "I made the change.\n\nGREEN: nil -> constant -- handle greets the name given on /greet passes: not run (no shell tool)\n"
+  }
+}
