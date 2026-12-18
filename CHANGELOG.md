@@ -58,11 +58,12 @@ is kept.
 - **Wider runs and the project's own checks**: after the tests of the modules it ran, `tddux-green` runs every other
   test file that imports a module the change edited, then the project's fast suite, without the tests the project
   keeps apart as slow, unless its last run in the reply took a minute or more; a failure there is undone and run again
-  to tell a test the change broke from one that was already red. It then runs the project's own type check, formatter
-  and lint on the production files it changed, never on test files, fixes once a finding on its own lines or a new
-  type error it caused in another file, keeps the formatter's changes to its own lines, and runs the tests again after
-  any such change. Such a finding still there after that one fix, a new finding the fix added, or a test that fix or the formatter turned red, stops the step with
-  the change undone. A check the project names whose tool is not installed is skipped with one sentence, a check
+  to tell a test the change broke from one that was already red. It runs the project's own type check before the
+  change too, and lints each production file before its first edit. After the change it runs the type check,
+  formatter and lint on the production files it changed, never on test files, fixes once a finding on its own lines or
+  a new one it caused in another production file, keeps the formatter's changes to its own lines, and runs the tests
+  again after any such change. Such a finding still there after that one fix, a new finding the fix added, a new type
+  error in a test file, or a test that fix or the formatter turned red, stops the step with the change undone. A check the project names whose tool is not installed is skipped with one sentence, a check
   nothing names is not run, and nothing is installed. `tddux-red`, `tddux-green` and `tddux-refactor` find the test
   command where the project names it: a package script or Makefile target, an Nx target, the runner's own config, the
   project's CLAUDE.md, AGENTS.md, README.md, CONTRIBUTING.md or `.claude/rules` files, a file one of those names, or

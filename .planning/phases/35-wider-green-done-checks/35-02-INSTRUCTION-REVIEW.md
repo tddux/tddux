@@ -27,6 +27,23 @@ script-body sentence or the check-fetch clause, every fix was pinned red first, 
 runs a model accepts, cold caches) are behaviour questions for the Phase 36 fixtures already noted in ROADMAP. Findings
 of fix round 8 itself are left to the Phase 35 code review (/gsd-code-review 35), which covers the whole phase diff.
 
+## D-A round review (round 10): thermos-experimental:claude-thermo-nuclear-reviewer and oracle-reviewer on 9a5de176..a2df8997
+
+a2df8997 applied Lars's ruling (2026-12-18, reversing "3: OK"): a new type error the change causes in an unchanged
+caller fails the green. Oracle round 11: revise (3 directives). Thermo: 2 high, 3 medium, 1 low. All fixed by Claude
+in one round (cycle 84).
+
+| Id | Rating | Where | Finding | Disposition |
+|----|--------|-------|---------|-------------|
+| R10-1 | high; also oracle directive 3 | tddux-green findings and fix round | "another file" includes test files, so the fix round could edit test code | fixed: a finding counts in a production file only; "A new finding in a test file is never fixed: it fails the step as below."; fix round edits "only the production lines it names"; fail sentence and stop entry name it |
+| R10-2 | high | before-run placement | the before-run sat in the after-change paragraph; no rule for a missed run | fixed: the pre-change run paragraph now runs the type check ("so a finding already there is seen too"); "When a check had no run before the change, only its findings on the change's lines count, and one sentence before the GREEN line says so." |
+| R10-3 | medium | same | a before-run that could not be made | fixed by the R10-2 fallback sentence |
+| R10-4 | medium | compile stop | the before-run could trip "code that does not compile is already in view" on a handed-over TS test | fixed: "A finding in the new test's own file in the run before the change is the red test's, not code that does not compile." |
+| R10-5 | medium | caller edits | an edited caller had no place in the checks, runs, undo and done checks 4 and 5 | fixed: "lines the round edits become lines of the change for the checks, the test runs, the undo and the done checks", "keeping the behavior those lines had"; green-done.md check 5: "An edit to a call site the type check named, keeping the behavior it had, is one the change needs." |
+| R10-6 | low | README, CHANGELOG | wrap; no mention of the before-run | fixed: rewrapped, the before-run named |
+| O11-1 | oracle directive 1 | findings sentence | a new type error on an untouched line of an edited file did not count | fixed: any finding in a production file the check's run before the change lacked counts |
+| O11-2 | oracle directive 2 | lint | a new lint finding on an untouched line of an edited file did not count | fixed, Claude's ruling extending Lars's type-check ruling in the same direction: lint runs once on each production file before its first edit, and the same counting rule applies |
+
 ## Fix round 8 review (round 9): thermos-experimental:claude-thermo-nuclear-reviewer and oracle-reviewer on 5ff3fad1..ede8f6d6
 
 Reopened by Claude after the Phase 35 verifier (35-VERIFICATION.md) returned human_needed: the ruling above handed

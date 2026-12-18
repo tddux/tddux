@@ -48,7 +48,8 @@ read the change and the tests as written.
    picked (the one its GREEN line will name) does not need (when one change applies two transformations, an edit
    neither of them needs): a rename, an extraction, a move, a reordering or a reformat of code the change does not otherwise touch.
    Mess the transformation itself leaves may stay; tidying it is the refactor step's. The project's formatter
-   changing the lines the change added or changed is not such an edit; its change to any other line is. A new
+   changing the lines the change added or changed is not such an edit; its change to any other line is. An edit to a
+   call site the type check named, keeping the behavior it had, is one the change needs. A new
    parameter, factory, injection point, collaborator or seam that opens the code to the change, and that the new
    test does not itself call or pass, is a structure-only edit even when the change needs it: a preparatory
    refactoring makes it before the green. For a seam or collaborator, the order is in
