@@ -157,12 +157,13 @@ steps than the test asks for.
   the change touch, then every other test file that imports a module the change edited, and
   then the project's fast suite, without the tests the project keeps apart as slow, unless
   its last run took a minute or more, all with the project's own test command. Then it runs
-  the project's own type check, lint and formatter on the production files it changed, never
+  the project's own type check, formatter and lint on the production files it changed, never
   on test files, fixes a finding on its own lines once, keeps the formatter's changes to its
   own lines, and runs the tests again after any such change. A finding still on its lines
-  after that one fix, or a test that fix or the formatter turned red, stops the step with the
-  change undone. A check the project names whose tool is not installed is skipped with one
-  sentence, a check nothing names is not run, and nothing is installed. It ends with one line,
+  after that one fix, a new finding the fix added, or a test that fix or the formatter turned
+  red, stops the step with the change undone. A check the project names whose tool is not
+  installed is skipped with one sentence, a check nothing names is not run, and nothing is
+  installed. It ends with one line,
   `GREEN: <move> -- <test name> passes; <n> tests green`, where the move is the
   transformation's name or, for a green the transformation list has no transformation for,
   the move name of its kind from its `references/kinds.md`, adding

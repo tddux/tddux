@@ -83,10 +83,12 @@ function beside the test to stay short; in a project the test imports it.
 Run the new test with the project's own test command. The project names its commands in a package
 script or Makefile target, a target an Nx workspace gives the project in project.json or nx.json, the
 runner's own config, its CLAUDE.md, AGENTS.md, README.md, CONTRIBUTING.md or `.claude/rules` files, a
-file one of those names for tests or checks, or the project's own skills. A command those files or
-skills give wins over one built from a script, target or config. Take the command with the runner,
-script, target and options the project gives, as one command that runs the tests or a check, with no
-install, download or chained command: drop a pipe, redirect or filter, and turn a `cd` into the
+file one of those names for tests or checks, or the project's own skills. A command from the
+project's CLAUDE.md, AGENTS.md, `.claude/rules` files or skills wins over one from its README.md or
+CONTRIBUTING.md, and both win over one built from a script, target or config. Take the command with
+the runner, script, target and options the project gives, as one command that runs the tests or a
+check, with no install, download or chained command and no form that can download a tool (such as
+`npx` without `--no`, `pnpm dlx` or `uvx`): drop a pipe, redirect or filter, and turn a `cd` into the
 folder's own script or the runner's own path option; a line that holds more than that is not the
 project's command. This step's own run rules win over the form the project gives. Run it narrowed to
 that one test, as one plain command -- no pipe, no redirect, no chained `cd`, no `head`, `tail`,
