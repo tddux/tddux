@@ -129,7 +129,7 @@ export function readRuns(runSetDir: string, plan: readonly PlannedRun[], options
       runs: runs.get(caseKey(run)) ?? run.k,
       baseRuns: cells.find((cell) => cell.arm === run.arm)?.models[run.model] ?? run.k,
       group,
-      kind: tags.find((tag) => /^gk-[0-9]+$/.test(tag)) ?? null,
+      kind: tags.find((tag) => /^(?:gk-[0-9]+|green-kind-[a-z]+(?:-[a-z]+)*)$/.test(tag)) ?? null,
       twin: tags.includes('twin'),
     };
 
@@ -222,11 +222,15 @@ export interface KindCase {
 
 const shownKinds = ['gk-12', 'gk-16'];
 
+function isShownKind(kind: string): boolean {
+  return shownKinds.includes(kind) || kind.startsWith('green-kind-');
+}
+
 function kindCases(cases: readonly CaseRuns[]): KindCase[] {
   return cases.flatMap(({ arm, model, caseName, rows }) => {
     const kind = rows[0]?.kind ?? null;
 
-    if (kind === null || !shownKinds.includes(kind)) {
+    if (kind === null || !isShownKind(kind)) {
       return [];
     }
 
@@ -409,7 +413,7 @@ export function renderReport(summary: Summary): string {
     '',
     ...listOrNone(summary.a1.map(({ model, reached, runs }) => `- ${model}: ${fraction(reached, runs)} finished runs reach tddux-tpp first or through tddux-green`)),
     '',
-    '## GK-12 and GK-16 cases',
+    '## GK-12, GK-16 and green-kind cases',
     '',
     '| Arm | Model | Case | Kind | Passed | k |',
     '|-----|-------|------|------|--------|---|',

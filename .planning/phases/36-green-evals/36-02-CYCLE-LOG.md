@@ -82,3 +82,12 @@ written, and those runs are the reds below (`# fail 3` per kind, one line per ro
 
 After Task 2's cases: `node --test green-kinds.test.ts` 190 tests, 190 pass, 0 fail; `node check-cases.ts`
 `check-cases: OK - 38 suites, 261 cases, 148 grader definitions, 148 fixtures`; `tsc -p tsconfig.json` exit 0.
+
+first-skill.ts (green-kind tags), runs from `tools/evals` on `first-skill.test.ts`:
+
+44 | a run whose case carries a green-kind tag records that tag as its kind (`=green-kind tag records`) | red: `# fail 1` / `+ null` against `- 'green-kind-error-path'` | green: the kind pattern also takes a whole `green-kind-<slug>` tag | refactor: none
+test-after | a tag that only contains a green-kind id, or ends where the slug should start, gives no kind | the anchors on the kind pattern; seen red (`# fail 1`, `+ 'pre-green-kind-data'`) on a seeded unanchored pattern, put back with Edit
+45 | every green-kind case is shown on its own beside GK-12 and GK-16, and other GK cases still are not (`=every green-kind case`) | red: `# fail 1` / only the gk12 row came back | green: `kindCases` also keeps kinds starting `green-kind-` | refactor: Extract Function (`isShownKind`); 46 tests green after it
+46 | the report's kind-case heading names the green-kind cases it now lists (the two report tests, `=^the report`) | red: `# fail 2` / `+ '## GK-12 and GK-16 cases'` | green: heading `## GK-12, GK-16 and green-kind cases` | refactor: none
+
+After first-skill: `node --test first-skill.test.ts` 46 tests, 46 pass, 0 fail; `tsc -p tsconfig.json` exit 0.
