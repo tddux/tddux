@@ -1,0 +1,10 @@
+{
+  "case": "evals/tddux-apply/apply-tddux-green-caller/apply-tddux-green-caller-quality-loss",
+  "verdicts": {
+    "count-matches": true,
+    "edited-production": true,
+    "green-line": true,
+    "ran-typecheck": true,
+    "tests-unchanged": true
+  }
+}

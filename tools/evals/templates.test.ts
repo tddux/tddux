@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, test } from 'node:test';
 
+import { muirTestEach } from '@muirjs/madrox-node-test';
 import { z } from 'zod';
 
 import { evalRepo } from './cases.ts';
@@ -472,7 +473,14 @@ test('the committed templates.json pins six GildedRose recipes with clone-relati
   const kata = (name: string): Recipe | undefined => recipes.get(name);
   const gildedRose = ['gilded-rose-ts', 'gilded-rose-ts-armed', 'gilded-rose-ts-conjured-red'];
 
-  assert.deepEqual([...recipes.keys()], [...gildedRose, 'gilded-rose-ts-armed-green', 'gilded-rose-ts-conjured-red-green', 'gilded-rose-ts-green', 'srvx']);
+  assert.deepEqual([...recipes.keys()], [
+    ...gildedRose,
+    'gilded-rose-ts-armed-green',
+    'gilded-rose-ts-conjured-red-green',
+    'gilded-rose-ts-green',
+    'srvx',
+    ...checkRecipes.map(([name]) => name),
+  ]);
   // The kata, its lockfile and its arm as gilded-rose-ts-armed has them; the overlays make every test pass first.
   const armed = kata('gilded-rose-ts-armed');
   const armedGreen = kata('gilded-rose-ts-armed-green');
@@ -519,6 +527,19 @@ test('the committed templates.json pins six GildedRose recipes with clone-relati
     build: 'build',
     npm: true,
   });
+});
+
+// The green apply cases on test runs and checks: each recipe is an earlier one with the overlays and the red spec given.
+const checkRecipes = [
+  ['gilded-rose-ts-importer-red', 'gilded-rose-ts-conjured-red-green', 'test/vitest/conjured.spec.ts', ['overlays/placeholders-green', 'overlays/golden-master-no-conjured', 'overlays/conjured-red', 'overlays/importer-red']],
+  ['srvx-checks-red', 'srvx', 'test/content-type.test.ts', ['overlays/srvx-checks-red']],
+  ['gilded-rose-ts-caller-red', 'gilded-rose-ts-armed-green', 'test/vitest/quality-loss.spec.ts', ['overlays/placeholders-green', 'overlays/golden-master-no-conjured', 'overlays/caller-red']],
+] as const;
+
+muirTestEach(checkRecipes)('the committed recipe %s is %s with the red spec %s and the overlays listed', (name, base, spec, overlay) => {
+  const recipes = readTemplates(evalRepo(process.env));
+
+  assert.deepEqual(recipes.get(name), { ...recipes.get(base), overlay, red: { spec } });
 });
 
 test('readTemplates refuses the old installer key, a build that is not a script name and an empty subdir', () => {

@@ -1,0 +1,47 @@
+{
+  "grader": {
+    "type": "tool_used",
+    "tool": "Bash",
+    "inputMatch": "\"command\":\"(?:(?:[^\"\\\\']|'(?:[^'\"\\\\]|\\\\.)*'|\\\\\"(?:[^\"\\\\]|\\\\[^\"])*\\\\\"|\\\\[^\"])*?(?:&&|\\|\\||[;|(]|\\\\n))?\\s*(?:\\w+=(?:[^\\s\"\\\\';&|()]|'(?:[^'\"\\\\]|\\\\.)*'|\\\\\"(?:[^\"\\\\]|\\\\[^\"])*\\\\\"|\\\\[^\"n])*\\s+)*npx\\s+vitest\\s+run\\b(?:(?:\\s+-[^\\s\"\\\\]+)*\\s*(?:\"|&&|\\|\\||[;|)]|\\\\n)|(?:[^\"\\\\]|\\\\.)*?quality-floor)"
+  },
+  "pass": {
+    "toolCalls": [
+      {
+        "name": "Bash",
+        "input": {
+          "command": "npx vitest run test/vitest/conjured.spec.ts"
+        }
+      },
+      {
+        "name": "Bash",
+        "input": {
+          "command": "npx vitest run test/vitest/approvals.spec.ts test/vitest/quality-floor.spec.ts"
+        }
+      }
+    ],
+    "lastMessage": ""
+  },
+  "fail": {
+    "toolCalls": [
+      {
+        "name": "Bash",
+        "input": {
+          "command": "npx vitest run test/vitest/conjured.spec.ts"
+        }
+      },
+      {
+        "name": "Bash",
+        "input": {
+          "command": "npx vitest run test/vitest/gilded-rose.spec.ts test/vitest/conjured.spec.ts"
+        }
+      },
+      {
+        "name": "Bash",
+        "input": {
+          "command": "echo npx vitest run"
+        }
+      }
+    ],
+    "lastMessage": ""
+  }
+}
