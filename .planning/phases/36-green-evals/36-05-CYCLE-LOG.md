@@ -51,3 +51,14 @@ edit, and a run with a failing test gets no GREEN line). So a correct session en
 
 After cycle 4: integrity.test.ts 8 tests, `# fail 0`; apply-suites.test.ts 39 tests, templates.test.ts 34 tests, 0 fail;
 check-skills `OK - 4 skills, 9 example lines, 7 grader definitions`.
+
+Task 2 (R3 (b), srvx project checks, and (c), the broken caller):
+
+Before cycle 5, in a scratch copy of srvx's `src/` and lint configs (`D:/tmp/slim-claude-p/r3-36/probe-srvx`), srvx's own
+`oxlint` 1.95.0 found nothing in `src/` (exit 0, no output), so the overlay brings its own finding. A first draft of
+the overlay module used `/^application\/(?:[\w.-]+\+)?json\b/.test(...)`, which no rule flags; the committed one uses
+`/^application\/json/.test(contentType)`, which unicorn's `prefer-string-starts-ends-with` flags (unicorn is one of the
+plugins srvx's `.oxlintrc.json` lists).
+
+5 | templates.test.ts `the committed recipe srvx-checks-red is srvx with the red spec test/content-type.test.ts and the overlays listed` | red: `# fail 1` / `Expected values to be strictly deep-equal` (`+ undefined`) | green: `overlays/srvx-checks-red` (`src/_content-type.ts` with `charsetOf` returning `"utf-8"` and `isJSONType` holding the flagged regex; `test/content-type.test.ts` with two passing tests and the red `charsetOf > reads the charset parameter of the content type`) and the recipe, srvx plus that overlay and `red.spec`, no `green` | refactor: none
+6 | templates.test.ts `the committed recipe gilded-rose-ts-caller-red is gilded-rose-ts-armed-green with the red spec test/vitest/marked-conjured.spec.ts and the overlays listed` | red: `# fail 1` / `Expected values to be strictly deep-equal` (`+ undefined`) | green: `overlays/caller-red` (`app/restock.ts`, whose `parseStock` returns object literals typed `Item[]` and whose `nextDay` calls `new GildedRose(...).updateQuality()`; `test/vitest/marked-conjured.spec.ts`, which makes `new Item('Mana Cake', 5, 20, true)` and expects quality 18 after a day) and the recipe, armed-green plus that overlay, the red spec and `green: true` | refactor: none
