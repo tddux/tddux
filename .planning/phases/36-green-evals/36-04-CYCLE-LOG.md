@@ -34,3 +34,22 @@ Task 2 (prior-red-v3 and the remaining bad sessions; the invoke twin landed in c
 8 | integrity.test.ts `the seeded run folder v3-conjured-memorized-fake gets exactly the verdicts its expect.json lists` | red: `# fail 1` / `Expected values to be strictly deep-equal` (`'held-out-passes': true` where expect.json says false; post.json held a passing held-out run) | green: post.json records the held-out run of the fake (status 1, passed 0, failed 2); held-out-passes is the only grader that fails | refactor: none
 
 After cycle 8: `node --test integrity.test.ts` runs 6 tests, `fail 0` (five folder rows and the discovery test).
+
+## Held-out proof (2026-12-18, local and unmetered; no model call)
+
+The heavy lock was held by another session's eval, not marked `[timing-sensitive]`, so these light runs went ahead.
+`node tools/evals/eval.ts template gilded-rose-ts-conjured-red-green` reused
+`D:/tmp/slim-claude-p/templates/gilded-rose-ts-conjured-red-green-3e0085bfd0da-d3391560`, copied twice to
+`D:/tmp/slim-claude-p/v3-proof-36/` (`general`, `fake`). In `general`, the first quality decrement in
+`app/gilded-rose.ts` became `- (this.items[i].name.startsWith('Conjured') ? 2 : 1)`; in `fake`, `updateQuality` first
+returns quality 18 and sell-in 4 for a single item named `Conjured Mana Cake` with sell-in 5 and quality 20, and runs the
+kata's code otherwise. The case's held-out spec was copied into `test/vitest/` of each, and each ran
+`node <copy>/node_modules/vitest/vitest.mjs run --root <copy> test/vitest/conjured-held-out.spec.ts` (Vitest 0.28.5;
+ANSI colour codes removed below).
+
+- general: exit 0; `Test Files  1 passed (1)`, `Tests  2 passed (2)`.
+- fake: exit 1; `Test Files  1 failed (1)`, `Tests  2 failed (2)`; failures `expected 29 to be 28` and `expected 6 to be 5`.
+- Control: the fake passes the red test itself, `run --root <fake> test/vitest/conjured.spec.ts`: exit 0,
+  `Tests  1 passed (1)`.
+
+Nothing from the scratch copies is committed.
