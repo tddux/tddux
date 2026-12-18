@@ -159,3 +159,14 @@ None. The `not implemented` throws in some scaffold.sh katas are the code each e
 - No metered run was made: no `claude -p`, `claude plugin eval`, run-slim or non-stub `eval.ts run`.
 
 ## Self-Check: PASSED
+
+## After the merge (orchestrator)
+
+CI's Evals check failed on the merge 3290e61a: `check-skills.ts` holds every example GREEN line in
+`plugins/tddux/skills/tddux-green/SKILL.md` to every grader named `green-line`, and eight kind cases put a
+pattern naming one kind's move under that name. Those eight graders (bounded-loop, condition-edit, data,
+error-path, mechanism, reuse, two-moves, whole-first-green) are now `green-kind.md`; fix-in-place and
+outside-ruling keep the doing suite's own pattern as `green-line.md`. The row test in green-kinds.test.ts now
+requires that split (red: 8 failures, then green after the renames). Local: green-kinds, check-skills and
+first-skill tests pass, and check-cases, check-skills, check-citations, check-provenance and check-names
+exit 0.

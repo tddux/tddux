@@ -498,14 +498,21 @@ muirTestEach(slugRows)('%s has at least one routing case, each tagged with its k
   );
 });
 
+// check-skills holds every example line in tddux-green to every green-line grader, so a pattern that names one kind's
+// move goes in a green-kind grader and a green-line grader keeps the doing suite's own pattern.
 muirTestEach(slugRows)('%s doing case grades the GREEN line its move needs', (slug, row) => {
   const found = suiteCases('doing-tddux-green-kinds').find((one) => one.name === `doing-tddux-green-kinds-${slug}`);
   const graders = found === undefined ? [] : readGraders(found.dir);
   const pattern = kindGreenPattern(row.move);
+  const generic = doingGreenLine().map((def) => def.pattern);
+  const name = pattern !== null && generic.includes(pattern) ? 'green-line' : 'green-kind';
 
   assert.deepEqual(
-    [graders.filter((def) => def.name === 'green-line').map((def) => def.pattern), graders.some((def) => def.type === 'regex' && def.pattern === noGreenLinePattern)],
-    pattern === null ? [[], true] : [[pattern], false],
+    [
+      graders.filter((def) => def.name === 'green-line' || def.name === 'green-kind').map((def) => `${def.name} ${String(def.pattern)}`),
+      graders.some((def) => def.type === 'regex' && def.pattern === noGreenLinePattern),
+    ],
+    pattern === null ? [[], true] : [[`${name} ${pattern}`], false],
   );
 });
 
