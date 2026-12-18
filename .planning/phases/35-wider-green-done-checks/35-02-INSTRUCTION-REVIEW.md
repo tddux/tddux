@@ -1,5 +1,21 @@
 # 35-02 instruction review
 
+## Fix round 3 review (round 4): thermos-experimental:claude-thermo-nuclear-reviewer on 66b3e9bc..36eeeb1e
+
+No blocker or high; no pin weaker; the new order test fails on a swap; oracle round 4 passed. 2 medium, 3 low.
+
+| Id | Rating | Where | Finding | Disposition |
+|----|--------|-------|---------|-------------|
+| R4-1 | medium | the three script-body sentences | Having the tool installed stops a download only for `npx`; `pnpm dlx` and `uvx` fetch anyway | accept: "A script or target whose body installs anything, or holds `pnpm dlx`, `uvx` or `npx` without `--no` or `--no-install` for a tool not already in `node_modules/.bin`, is not the project's command." (covers R4-4 too) |
+| R4-2 | medium | tddux-green SKILL.md:131 | "When every check is clean" contradicts counting only findings on the change's lines; old findings elsewhere block step 8 | accept: "When no check that ran has a finding on the change's lines, step 8 runs the done checks." |
+| R4-3 | low | tddux-green SKILL.md:107-108 | A formatter that is lint's fix mode can still run as "the formatter" | accept: "...is its lint tool's fix mode, there is no formatter step: lint runs read-only..." |
+| R4-4 | low | same as R4-1 | An install inside a script body reads as allowed | accept, folded into R4-1 |
+| R4-5 | low | the three source-order sentences | No rule within one tier (root script against an Nx target) | no change, Claude's ruling: the order Lars approved has three tiers; inside a tier the step takes the command for the module under test by judgment, and a wrong pick costs a slower or wider run, not a wrong green |
+
+## Fix round 4 scope (35-02)
+
+R4-1 (with R4-4), R4-2, R4-3. Then a review of its diff; the oracle re-runs on the formatter paragraph.
+
 ## Fix round 2 review (round 3): thermos-experimental:claude-thermo-nuclear-reviewer on 95651ff5..fa7db1da
 
 No blocker or high; no pin weaker; oracle round 3 passed. 4 medium, 2 low, 2 notes. All accepted.
