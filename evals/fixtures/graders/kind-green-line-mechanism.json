@@ -1,0 +1,14 @@
+{
+  "grader": {
+    "type": "regex",
+    "pattern": "GREEN: mechanism -- [^\\n]+ passes[^\\n]*\\s*$"
+  },
+  "pass": {
+    "toolCalls": [],
+    "lastMessage": "I made the change.\n\nGREEN: mechanism -- processOrder tells the warehouse one second after processing passes: not run (no shell tool)\n"
+  },
+  "fail": {
+    "toolCalls": [],
+    "lastMessage": "I made the change.\n\nGREEN: statement -> statements -- processOrder tells the warehouse one second after processing passes: not run (no shell tool)\n"
+  }
+}

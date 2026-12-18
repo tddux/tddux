@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: doing-tddux-green-kinds-condition-edit
+tags: [doing, tddux-green, green-kind-condition-edit]
+context:
+  scaffold_script: scaffold.sh

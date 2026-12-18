@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: doing-tddux-green-kinds-no-green-to-choose
+tags: [doing, tddux-green, green-kind-no-green-to-choose]
+context:
+  scaffold_script: scaffold.sh

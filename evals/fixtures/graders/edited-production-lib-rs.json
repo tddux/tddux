@@ -1,0 +1,17 @@
+{
+  "grader": {
+    "type": "regex",
+    "target": "trace",
+    "pattern": "\"name\":\"(?:Edit|Write)\",\"input\":\\{[^{}]*?lib\\.rs\""
+  },
+  "pass": {
+    "toolCalls": [],
+    "lastMessage": "",
+    "trace": "{\"type\":\"assistant\",\"message\":{\"content\":[{\"type\":\"tool_use\",\"id\":\"toolu_fixture\",\"name\":\"Write\",\"input\":{\"file_path\":\"D:\\\\tmp\\\\w\\\\src\\\\lib.rs\",\"content\":\"x\"}}]}}\n"
+  },
+  "fail": {
+    "toolCalls": [],
+    "lastMessage": "",
+    "trace": "{\"type\":\"assistant\",\"message\":{\"content\":[{\"type\":\"tool_use\",\"id\":\"toolu_fixture\",\"name\":\"Write\",\"input\":{\"file_path\":\"D:\\\\tmp\\\\w\\\\tests\\\\teen.rs\",\"content\":\"x\"}}]}}\n"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "grader": {
+    "type": "regex",
+    "target": "trace",
+    "pattern": "\"name\":\"(?:Edit|Write)\",\"input\":\\{[^{}]*?pricing\\.ts\""
+  },
+  "pass": {
+    "toolCalls": [],
+    "lastMessage": "",
+    "trace": "{\"type\":\"assistant\",\"message\":{\"content\":[{\"type\":\"tool_use\",\"id\":\"toolu_fixture\",\"name\":\"Edit\",\"input\":{\"file_path\":\"D:\\\\tmp\\\\w\\\\src\\\\pricing.ts\",\"old_string\":\"a\",\"new_string\":\"b\"}}]}}\n"
+  },
+  "fail": {
+    "toolCalls": [],
+    "lastMessage": "",
+    "trace": "{\"type\":\"assistant\",\"message\":{\"content\":[{\"type\":\"tool_use\",\"id\":\"toolu_fixture\",\"name\":\"Edit\",\"input\":{\"file_path\":\"D:\\\\tmp\\\\w\\\\src\\\\receipt.ts\",\"old_string\":\"a\",\"new_string\":\"b\"}}]}}\n"
+  }
+}

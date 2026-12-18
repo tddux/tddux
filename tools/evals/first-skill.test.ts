@@ -351,6 +351,22 @@ test('A1 counts the tpp-consult-only TPP-named runs that reach tddux-tpp first o
   assert.deepEqual(summary.a1, [{ model: 'claude-sonnet-5-5', reached: 3, runs: 5 }]);
 });
 
+test('a run whose case carries a green-kind tag records that tag as its kind', () => {
+  const { dir, roots, runDir } = runSet(`${root}/green-kind-row`, '---\ntags: [kind, owner-tddux-green, green-kind-error-path]\n---\n\nmake it pass\n');
+  finish(runDir, 'C:/claude.exe', [toolUse('t1', 'Skill', { skill: 'tddux:tddux-green' })]);
+  const [row] = readRuns(dir, planRuns(readRunSet(dir), roots), { allowStub: false });
+
+  assert.equal(row?.kind, 'green-kind-error-path');
+});
+
+test('a tag that only contains a green-kind id, or ends where the slug should start, gives no kind', () => {
+  const { dir, roots, runDir } = runSet(`${root}/green-kind-near`, '---\ntags: [kind, owner-tddux-green, pre-green-kind-data, green-kind-data-old2, green-kind-]\n---\n\nmake it pass\n');
+  finish(runDir, 'C:/claude.exe', [toolUse('t1', 'Skill', { skill: 'tddux:tddux-green' })]);
+  const [row] = readRuns(dir, planRuns(readRunSet(dir), roots), { allowStub: false });
+
+  assert.equal(row?.kind, null);
+});
+
 test('GK-12 and GK-16 cases are shown on their own, per case, with passes out of finished runs and the planned k', () => {
   const summary = summarize([
     ...runsOf('gk12', ['pass', 'fail', null], { group: 'kind', kind: 'gk-12' }),
@@ -361,6 +377,21 @@ test('GK-12 and GK-16 cases are shown on their own, per case, with passes out of
   assert.deepEqual(summary.kinds, [
     { arm: 'a', model: 'claude-sonnet-5-5', caseName: 'gk12', kind: 'gk-12', passed: 1, finished: 2, runs: 3 },
     { arm: 'a', model: 'claude-sonnet-5-5', caseName: 'gk16-ws', kind: 'gk-16', passed: 3, finished: 3, runs: 3 },
+  ]);
+});
+
+test('every green-kind case is shown on its own beside GK-12 and GK-16, and other GK cases still are not', () => {
+  const summary = summarize([
+    ...runsOf('gk12', ['pass'], { group: 'kind', kind: 'gk-12' }),
+    ...runsOf('error-path', ['pass', 'fail'], { group: 'kind', kind: 'green-kind-error-path' }),
+    ...runsOf('two-moves', [null], { group: 'kind', kind: 'green-kind-two-moves' }),
+    ...runsOf('gk01', ['pass'], { group: 'kind', kind: 'gk-01' }),
+  ]);
+
+  assert.deepEqual(summary.kinds, [
+    { arm: 'a', model: 'claude-sonnet-5-5', caseName: 'error-path', kind: 'green-kind-error-path', passed: 1, finished: 2, runs: 2 },
+    { arm: 'a', model: 'claude-sonnet-5-5', caseName: 'gk12', kind: 'gk-12', passed: 1, finished: 1, runs: 1 },
+    { arm: 'a', model: 'claude-sonnet-5-5', caseName: 'two-moves', kind: 'green-kind-two-moves', passed: 0, finished: 0, runs: 1 },
   ]);
 });
 
@@ -582,7 +613,7 @@ test('the report of a run set with nothing expanded, unfinished or in A1 says No
       '',
       'None.',
       '',
-      '## GK-12 and GK-16 cases',
+      '## GK-12, GK-16 and green-kind cases',
       '',
       '| Arm | Model | Case | Kind | Passed | k |',
       '|-----|-------|------|------|--------|---|',
@@ -636,7 +667,7 @@ test('the report lists every A1 model, GK case, expanded case, unfinished and st
     '',
     '- claude-sonnet-5-5: 2/4 finished runs reach tddux-tpp first or through tddux-green',
     '',
-    '## GK-12 and GK-16 cases',
+    '## GK-12, GK-16 and green-kind cases',
     '',
     '| Arm | Model | Case | Kind | Passed | k |',
     '|-----|-------|------|------|--------|---|',
