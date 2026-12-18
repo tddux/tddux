@@ -1,5 +1,16 @@
 # 35-02 instruction review
 
+## Fix round 4 review (round 5): thermos-experimental:claude-thermo-nuclear-reviewer on 42835938..3d0fe2bf
+
+No blocker or high; no pin weaker; the step-8 gate and formatter sentences are clean; oracle round 5 passed. 1 medium,
+2 low. All accepted and fixed by Claude in fix round 5 (cycles 71 and 72, 35-02-CYCLE-LOG.md).
+
+| Id | Rating | Where | Finding | Disposition |
+|----|--------|-------|---------|-------------|
+| R5-1 | medium | the three script-body sentences | The 3d0fe2bf follow-up made the download forms a closed list of three, so `bunx`, `yarn dlx`, `npm exec`, `pipx run` pass | fixed: "...installs anything or holds a form that can download a tool, such as `pnpm dlx`, `yarn dlx`, `bunx` or `uvx`, is not the project's command; `npx` without `--no` or `--no-install` is allowed there only for a tool already in a `node_modules/.bin` of the project or its workspace root." |
+| R5-2 | low | tddux-green findings paragraph | "all three checks" when there is no formatter step | fixed: "run the test runs and the checks above again, in the same order" |
+| R5-3 | low | same as R5-1 | Package-local `node_modules/.bin` only rejects hoisted monorepo tools | fixed in the R5-1 sentence ("of the project or its workspace root") |
+
 ## Fix round 3 review (round 4): thermos-experimental:claude-thermo-nuclear-reviewer on 66b3e9bc..36eeeb1e
 
 No blocker or high; no pin weaker; the new order test fails on a swap; oracle round 4 passed. 2 medium, 3 low.

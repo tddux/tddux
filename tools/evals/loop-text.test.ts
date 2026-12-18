@@ -126,10 +126,10 @@ const projectCheckSentences: ReadonlyArray<[string, RegExp]> = [
   // Only a finding on the change's own lines counts, whichever check reports it.
   ['tddux-green', /A\s+finding\s+counts\s+against\s+the\s+change\s+only\s+when\s+it\s+is\s+on\s+a\s+line\s+the\s+change\s+added\s+or\s+changed/g],
   ['tddux-green', /a\s+finding\s+on\s+a\s+line\s+the\s+change\s+did\s+not\s+touch\s+is\s+not\s+the\s+change's,\s+whichever\s+check\s+reports\s+it/g],
-  // One round of fixes, then the tests and all three checks again.
+  // One round of fixes, then the tests and the checks that ran again.
   [
     'tddux-green',
-    /Fix\s+the\s+change's\s+findings\s+in\s+one\s+round,\s+editing\s+or\s+adding\s+only\s+lines\s+of\s+the\s+change,\s+then\s+run\s+the\s+test\s+runs\s+above\s+and\s+all\s+three\s+checks\s+again,\s+in\s+the\s+same\s+order/g,
+    /Fix\s+the\s+change's\s+findings\s+in\s+one\s+round,\s+editing\s+or\s+adding\s+only\s+lines\s+of\s+the\s+change,\s+then\s+run\s+the\s+test\s+runs\s+and\s+the\s+checks\s+above\s+again,\s+in\s+the\s+same\s+order/g,
   ],
   ['tddux-green', /That\s+fix\s+must\s+pass\s+the\s+No\s+silencing\s+check\s+in\s+green-done\.md\./g],
   [
@@ -173,7 +173,7 @@ const testCommandSentences: readonly RegExp[] = [
   /The\s+project\s+names\s+its\s+commands\s+in\s+a\s+package\s+script\s+or\s+Makefile\s+target,\s+a\s+target\s+an\s+Nx\s+workspace\s+gives\s+the\s+project\s+in\s+project\.json\s+or\s+nx\.json,\s+the\s+runner's\s+own\s+config,\s+its\s+CLAUDE\.md,\s+AGENTS\.md,\s+README\.md,\s+CONTRIBUTING\.md\s+or\s+`\.claude\/rules`\s+files,\s+a\s+file\s+one\s+of\s+those\s+names\s+for\s+tests\s+or\s+checks,\s+or\s+the\s+project's\s+own\s+skills\./g,
   /A\s+command\s+from\s+the\s+project's\s+CLAUDE\.md,\s+AGENTS\.md,\s+`\.claude\/rules`\s+files\s+or\s+skills,\s+or\s+a\s+file\s+one\s+of\s+them\s+names,\s+wins\s+over\s+one\s+from\s+its\s+README\.md\s+or\s+CONTRIBUTING\.md\s+or\s+a\s+file\s+one\s+of\s+those\s+names,\s+and\s+both\s+win\s+over\s+one\s+built\s+from\s+a\s+script,\s+target\s+or\s+config\./g,
   /Take\s+the\s+command\s+with\s+the\s+runner,\s+script,\s+target\s+and\s+options\s+the\s+project\s+gives,\s+as\s+one\s+command\s+that\s+runs\s+the\s+tests\s+or\s+a\s+check,\s+with\s+no\s+install,\s+download\s+or\s+chained\s+command\s+and\s+no\s+form\s+that\s+can\s+download\s+a\s+tool\s+\(such\s+as\s+`npx`\s+without\s+`--no`\s+or\s+`--no-install`,\s+`pnpm\s+dlx`\s+or\s+`uvx`\):\s+drop\s+a\s+pipe,\s+redirect\s+or\s+filter,\s+and\s+turn\s+a\s+`cd`\s+into\s+the\s+folder's\s+own\s+script\s+or\s+the\s+runner's\s+own\s+path\s+option;\s+a\s+line\s+that\s+holds\s+more\s+than\s+that\s+is\s+not\s+the\s+project's\s+command\./g,
-  /A\s+script\s+or\s+target\s+whose\s+body\s+installs\s+anything,\s+holds\s+`pnpm\s+dlx`\s+or\s+`uvx`,\s+or\s+holds\s+`npx`\s+without\s+`--no`\s+or\s+`--no-install`\s+for\s+a\s+tool\s+not\s+in\s+`node_modules\/\.bin`,\s+is\s+not\s+the\s+project's\s+command\./g,
+  /A\s+script\s+or\s+target\s+whose\s+body\s+installs\s+anything\s+or\s+holds\s+a\s+form\s+that\s+can\s+download\s+a\s+tool,\s+such\s+as\s+`pnpm\s+dlx`,\s+`yarn\s+dlx`,\s+`bunx`\s+or\s+`uvx`,\s+is\s+not\s+the\s+project's\s+command;\s+`npx`\s+without\s+`--no`\s+or\s+`--no-install`\s+is\s+allowed\s+there\s+only\s+for\s+a\s+tool\s+already\s+in\s+a\s+`node_modules\/\.bin`\s+of\s+the\s+project\s+or\s+its\s+workspace\s+root\./g,
   /This\s+step's\s+own\s+run\s+rules\s+win\s+over\s+the\s+form\s+the\s+project\s+gives\./g,
 ];
 
