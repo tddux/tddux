@@ -155,3 +155,32 @@ files wide, 211 verbatim; check-provenance and check-citations OK, 210 files; ch
 tools/evals exit 0; the non-ASCII scan of plugins/tddux, README.md and CHANGELOG.md exit 1 (none). tddux-green
 SKILL.md: 408 lines.
 
+## Fix round 3
+
+Base 66b3e9bc. Findings from 35-02-INSTRUCTION-REVIEW.md "Fix round 3 scope (35-02)". All pins below were written
+first and run once before any shipped edit: `node --test --test-reporter=dot tools/evals/loop-text.test.ts`, exit 1,
+15 tests failed: 12 count rows each `0 !== 1`, the two order tests `missing anchor: ...`, and the step-8 count test
+`[0, 0]` against `[1, 0]`. After the shipped edits (commit 119b3728) the file passes, 235 tests. Every reworded pin
+keeps its count of 1.
+
+56 | projectCheckSentences `When the formatter changed a line, run the test runs above again, then lint.` (replaces `When the formatter changed a line, run the test runs above again`; R3-1) | red: batch run, `0 !== 1` | green: formatter paragraph | refactor: none
+57 | 'tddux-green points to step 8 once, after the project checks': `When every check is clean, step 8 runs the done checks.` at 1 (replaces `Step 8 then runs the done checks.` at 1; the zero count of `and step 8 then runs the done checks` stays; R3-1) | red: `[0, 0]` against `[1, 0]` | green: formatter paragraph | refactor: none
+58 | 'tddux-green runs the type check, formatter and lint after the test runs pass and before the done checks' (renamed from '... type check, lint and formatter ...'; R3-N1): anchor `When every check is clean, step 8 runs the done checks` (replaces `Step 8 then runs the done checks`; R3-1) | red: `missing anchor: When every check is clean, step 8 runs the done checks` | green: formatter paragraph | refactor: none
+59 | 'tddux-green runs lint again after a formatter change, before it points to step 8' (new; R3-1): `When the formatter changed a line, run the test runs above again, then lint.` before `When every check is clean, step 8 runs the done checks.` | red: `missing anchor: When the formatter changed a line, run the test runs above again, then lint.` | green: formatter paragraph | refactor: none
+60 | projectCheckSentences `When the project's formatter is its lint tool's fix mode, lint runs read-only and its formatting findings are fixed by hand like any other.` (new; R3-5) | red: batch run, `0 !== 1` | green: checks paragraph 1, after the lint read-only sentence | refactor: re-wrapped the rest of the paragraph
+61 | projectCheckSentences stop-list row `when a finding of the type check, formatter or lint on the change's lines ...` (replaces `... type check, lint or formatter ...`; R3-N1) | red: batch run, `0 !== 1` | green: stop list | refactor: none
+62 | testCommandSentences x `['tddux-red', 'tddux-green', 'tddux-refactor']`, 3 rows: ``A command from the project's CLAUDE.md, AGENTS.md, `.claude/rules` files or skills, or a file one of them names, wins over one from its README.md or CONTRIBUTING.md or a file one of those names, and both win over one built from a script, target or config.`` (replaces the sentence without the two file clauses; R3-2) | red: batch run, 3 x `0 !== 1` | green: the run paragraph of each of the three skills, word for word the same | refactor: re-wrapped the three run paragraphs the same way
+63 | testCommandSentences x 3 skills, 3 rows: the form sentence with ``(such as `npx` without `--no` or `--no-install`, `pnpm dlx` or `uvx`)`` (replaces ``(such as `npx` without `--no`, `pnpm dlx` or `uvx`)``; R3-6) | red: batch run, 3 x `0 !== 1` | green: the run paragraph of each of the three skills | refactor: none
+64 | testCommandSentences x 3 skills, 3 rows: `A script or target whose body holds such a form runs only when its tool is already in the project; otherwise it is not the project's command.` (new; R3-3) | red: batch run, 3 x `0 !== 1` | green: the run paragraph of each of the three skills, after the form sentence | refactor: none
+
+CHANGELOG.md (R3-4) carries no pin, before or after: it now states the shipped order, with the files a rule, skill,
+README.md or CONTRIBUTING.md names ranked with them. README.md states no source order and is unchanged.
+
+Fix round 3 whole-file runs (dot reporter, exit 0): loop-text.test.ts 235 tests (230 plus the five new rows and
+tests), shipped-contract.test.ts 75, leaf-read-text.test.ts 29, green-kinds.test.ts 139, shipped-text.test.ts 21,
+identity.test.ts 53. Checkers, each equal to its base: check-skills `OK - 4 skills, 9 example lines, 6 grader
+definitions`; RGR-ROUTING GREEN, 13 cases over 3 step-1 procedures; LOOP-TABLE GREEN, 149 states; hygiene GREEN, 214
+files wide, 211 verbatim; check-provenance OK (no planning notes in 210 files); check-citations OK (no citations in
+210 files); tsc on tools/evals exit 0; the non-ASCII scan of plugins/tddux, README.md and CHANGELOG.md exit 1 (none).
+tddux-green SKILL.md: 412 lines.
+

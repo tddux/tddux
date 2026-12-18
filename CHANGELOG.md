@@ -63,10 +63,12 @@ is kept.
   formatter's changes to its own lines, and runs the tests again after any such change. A finding still on its lines
   after that one fix, a new finding the fix added, or a test that fix or the formatter turned red, stops the step with
   the change undone. A check the project names whose tool is not installed is skipped with one sentence, a check
-  nothing names is not run, and nothing is installed. `tddux-red`, `tddux-green` and `tddux-refactor` find the test command where the project
-  names it: a package script or Makefile target, an Nx target, the runner's own config, or the project's CLAUDE.md,
-  AGENTS.md, README.md, CONTRIBUTING.md, `.claude/rules` files or skills, a command from those files or skills
-  winning over one built from a script, target or config.
+  nothing names is not run, and nothing is installed. `tddux-red`, `tddux-green` and `tddux-refactor` find the test
+  command where the project names it: a package script or Makefile target, an Nx target, the runner's own config, the
+  project's CLAUDE.md, AGENTS.md, README.md, CONTRIBUTING.md or `.claude/rules` files, a file one of those names, or
+  the project's own skills. A command from CLAUDE.md, AGENTS.md, `.claude/rules` files or skills, or a file one of
+  them names, wins over one from README.md or CONTRIBUTING.md or a file one of those names, and both win over one
+  built from a script, target or config.
 
 ### Changed
 

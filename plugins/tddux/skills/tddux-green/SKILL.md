@@ -58,13 +58,16 @@ Run the tests with the project's own test command. The project names its command
 or Makefile target, a target an Nx workspace gives the project in project.json or nx.json, the
 runner's own config, its CLAUDE.md, AGENTS.md, README.md, CONTRIBUTING.md or `.claude/rules` files, a
 file one of those names for tests or checks, or the project's own skills. A command from the
-project's CLAUDE.md, AGENTS.md, `.claude/rules` files or skills wins over one from its README.md or
-CONTRIBUTING.md, and both win over one built from a script, target or config. Take the command with
-the runner, script, target and options the project gives, as one command that runs the tests or a
-check, with no install, download or chained command and no form that can download a tool (such as
-`npx` without `--no`, `pnpm dlx` or `uvx`): drop a pipe, redirect or filter, and turn a `cd` into the
+project's CLAUDE.md, AGENTS.md, `.claude/rules` files or skills, or a file one of them names, wins
+over one from its README.md or CONTRIBUTING.md or a file one of those names, and both win over one
+built from a script, target or config. Take the command with the runner, script, target and options
+the project gives, as one command that runs the tests or a check, with no install, download or
+chained command and no form that can download a tool (such as `npx` without `--no` or
+`--no-install`, `pnpm dlx` or `uvx`): drop a pipe, redirect or filter, and turn a `cd` into the
 folder's own script or the runner's own path option; a line that holds more than that is not the
-project's command. This step's own run rules win over the form the project gives. Before the change,
+project's command. A script or target whose body holds such a form runs only when its tool is
+already in the project; otherwise it is not the project's command. This step's own run rules win
+over the form the project gives. Before the change,
 run the new test alone and confirm it is red, then run the tests of the module the new test
 exercises, so a test that was already failing is seen before any code changes; when a candidate
 changes another module, run that module's tests before applying it too. After the change,
@@ -101,10 +104,11 @@ production files the change edited as its only paths, and never on a test file; 
 the project defines it, and read only its findings in those production files. Run each check with the
 project's own config and no option that turns a rule or check off. Lint runs read-only, never in its
 fix or write mode, and its findings are fixed by hand in the round of fixes below; only the formatter
-runs in a write mode, as its paragraph below says. Never run a script or target that formats or fixes
-the whole project, or a write or fix mode on any other file; a read-only check that cannot be
-narrowed to those files, lint included, runs as named, and only its findings in those files are
-read. A check the project names nowhere is not run and not mentioned. A check whose tool is not
+runs in a write mode, as its paragraph below says. When the project's formatter is its lint tool's
+fix mode, lint runs read-only and its formatting findings are fixed by hand like any other. Never run
+a script or target that formats or fixes the whole project, or a write or fix mode on any other file;
+a read-only check that cannot be narrowed to those files, lint included, runs as named, and only its
+findings in those files are read. A check the project names nowhere is not run and not mentioned. A check whose tool is not
 already in the project or its language's toolchain is not run either, and one sentence before the
 GREEN line names that check and where the project names it. Nothing is installed to run a check;
 with no shell tool, none of these checks runs.
@@ -124,7 +128,7 @@ has a diff mode that shows lines, such as `gofmt -d`, `black --diff` or `rustfmt
 and make only the changes it shows on the change's lines. Otherwise read each production file the
 change edited, run the formatter's write mode on those files, then compare each with the copy you
 read and reverse every change it made to another line. When the formatter changed a line, run the
-test runs above again. Step 8 then runs the done checks.
+test runs above again, then lint. When every check is clean, step 8 runs the done checks.
 
 Undoing a change means reversing your own edits and running the same module tests again. When a test
 that passed before the change is still red after that, compare the code with your edits, reverse any
@@ -197,7 +201,7 @@ one (step 4 says what to name); when a change turns red earlier tests that the n
 contradicts, outside tddux-red's loop (the exception paragraph says what to name); when the code is
 not open to the change outside tddux-red's loop, is still not open after a preparation, or needs a
 seam level that changes only the test (the not-open paragraph says what to name); when a finding of
-the type check, lint or formatter on the change's lines is still there after one round of fixes, that
+the type check, formatter or lint on the change's lines is still there after one round of fixes, that
 round added a finding or turned a test red, or a test is red after the formatter's change (name the
 check or formatter, the finding or test, and its file and line); when a done check fails (step 8),
 other than check 5 on an edit a preparation would make; or when code that does not compile is
