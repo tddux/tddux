@@ -2,8 +2,11 @@
 // graders and numbers only, never a path. Repository-only; nothing here ships with the plugin.
 import { existsSync, readdirSync } from 'node:fs';
 import { basename, relative, sep } from 'node:path';
+import { z } from 'zod';
 import { readRecordedGraders, recordedCaseVersion, type GraderDef } from './grade.ts';
 import { readJson } from './guards.ts';
+import { postRecordSchema } from './post-session.ts';
+import { outFiles, slimOutputSchema } from './trace.ts';
 import { recheckRuns, resultPath, resultSchema, runResultPattern, type GraderVerdict, type PlannedRun, type RecordedCell } from './run-set.ts';
 
 export interface ResultFacts {
@@ -96,10 +99,41 @@ export interface PassRate {
   readonly passHatK: number;
 }
 
+// A slim run that ended without a GREEN line and recorded raw/post.json: match when every file's hash after the session
+// equals its hash before and nothing was added.
+export interface Undo {
+  readonly suite: string;
+  readonly caseName: string;
+  readonly arm: string;
+  readonly model: string;
+  readonly k: number;
+  readonly verdict: 'match' | 'mismatch';
+  // The paths in the run folder whose hash changed, the session deleted or added, sorted.
+  readonly changed: readonly string[];
+}
+
+export interface ModelSpend {
+  readonly model: string;
+  readonly runs: number;
+  readonly usd: number;
+}
+
+// What every run folder below the run set cost, set-aside and refused runs included, read from each run's own usage
+// record rather than from result.json, which a refused run never writes.
+export interface Spend {
+  readonly runs: number;
+  readonly usd: number;
+  readonly byModel: readonly ModelSpend[];
+}
+
 export interface Summary {
   readonly runSet: string;
   readonly planned: number;
   readonly passRates: readonly PassRate[];
+  // Per suite, the grader names the substance scope counts, sorted.
+  readonly substance: readonly { readonly suite: string; readonly graders: readonly string[] }[];
+  readonly undos: readonly Undo[];
+  readonly spend: Spend;
   readonly rows: readonly RunRow[];
   readonly cells: readonly CellLine[];
   readonly counts: readonly GraderCount[];
@@ -474,6 +508,84 @@ function sideRows(
   );
 }
 
+// The GREEN line's form, as the doing suites' no-green-line graders read it.
+const greenLine = /GREEN: [^\n]+ -- /;
+
+// The runs whose post-session record holds before and after hashes and whose last reply writes no GREEN line. A
+// mid-session undo followed by a retry leaves no trace in these hashes.
+function undos(rows: readonly RunRow[]): Undo[] {
+  return rows.flatMap(({ run }): Undo[] => {
+    const rawDir = `${run.runDir}/raw`;
+    const postFile = `${rawDir}/post.json`;
+    const latest = outFiles(rawDir).at(-1);
+    const reply = latest === undefined ? '' : (readJson(latest, slimOutputSchema).result.result ?? '');
+
+    if (!existsSync(postFile) || greenLine.test(reply)) {
+      return [];
+    }
+
+    const { files, added } = readJson(postFile, postRecordSchema);
+    const changed = [...files.filter(({ before, after }) => after !== before).map(({ path }) => path), ...added].toSorted();
+
+    return [
+      {
+        suite: run.recorded.suite,
+        caseName: run.recorded.case,
+        arm: run.arm,
+        model: run.model,
+        k: run.k,
+        verdict: changed.length === 0 ? 'match' : 'mismatch',
+        changed,
+      },
+    ];
+  });
+}
+
+// A run's raw/ folder below the run set, as runFolder lays it out, directly or below a set-aside-<n> folder.
+const rawFolderPattern = /^(?:set-aside-[0-9]+\/)?[^/]+\/([^/]+)\/[^/]+\/run-[0-9]+\/raw$/;
+
+const sideCostSchema = z.object({ costUsd: z.number().catch(0), judgeCostUsd: z.number().catch(0) });
+const sideCostsSchema = z.array(sideCostSchema).nullish().transform((sides) => sides ?? []);
+
+// The side costs of raw/plugin-eval.json; a cost the CLI wrote as anything but a number reads as 0, as plugin-eval.ts
+// reads it, but a file without its cases and arms fails.
+const pluginEvalCostSchema = z.object({
+  cases: z.array(z.object({ arms: z.object({ with: sideCostsSchema, without: sideCostsSchema }) })),
+});
+
+// A plugin-eval run's agent and judge costs over both sides; a slim run's latest session cost over its --out files,
+// as slim.ts records it (a resumed session's total covers the parts before it).
+function rawCost(rawDir: string): number {
+  const pluginEvalFile = `${rawDir}/plugin-eval.json`;
+
+  if (existsSync(pluginEvalFile)) {
+    return readJson(pluginEvalFile, pluginEvalCostSchema)
+      .cases.flatMap(({ arms }) => [...arms.with, ...arms.without])
+      .reduce((total, side) => total + side.costUsd + side.judgeCostUsd, 0);
+  }
+
+  return Math.max(0, ...outFiles(rawDir).map((file) => readJson(file, slimOutputSchema).result.total_cost_usd ?? 0));
+}
+
+function spendOf(runSetDir: string): Spend {
+  const costs = readdirSync(runSetDir, { recursive: true, encoding: 'utf8' })
+    .map((path) => path.replaceAll(sep, '/'))
+    .flatMap((path) => {
+      const model = rawFolderPattern.exec(path)?.[1];
+
+      return model === undefined ? [] : [{ model, usd: rawCost(`${runSetDir}/${path}`) }];
+    });
+  const byModel = unique(costs.map(({ model }) => model))
+    .toSorted()
+    .map((model) => {
+      const ofModel = costs.filter((cost) => cost.model === model);
+
+      return { model, runs: ofModel.length, usd: ofModel.reduce((total, { usd }) => total + usd, 0) };
+    });
+
+  return { runs: costs.length, usd: costs.reduce((total, { usd }) => total + usd, 0), byModel };
+}
+
 export function assertPlanCoversResults(runSetDir: string, plan: readonly PlannedRun[]): void {
   const below = (path: string): string => path.replaceAll(sep, '/');
   const planned = new Set(plan.map((run) => below(relative(runSetDir, resultPath(run.runDir)))));
@@ -535,16 +647,24 @@ export function aggregate(runSetDir: string, plan: readonly PlannedRun[], option
   assertOneCaseVersion(rows.map(({ run, facts }) => ({ run, casesTree: facts.casesTree })));
 
   const gradersOf = recordedGraders();
-  const substanceOf = ({ run, facts }: RunRow): ((name: string) => boolean) => {
-    const names = substanceNames(run, gradersOf(run, facts.casesTree));
+  const namesOf = ({ run, facts }: RunRow): ReadonlySet<string> => substanceNames(run, gradersOf(run, facts.casesTree));
+  const substanceOf = (row: RunRow): ((name: string) => boolean) => {
+    const names = namesOf(row);
 
     return (name) => names.has(name);
   };
+  const substance = unique(rows.map(({ run }) => run.recorded.suite)).map((suite) => ({
+    suite,
+    graders: unique(rows.filter(({ run }) => run.recorded.suite === suite).flatMap((row) => [...namesOf(row)])).toSorted(),
+  }));
 
   return {
     runSet: basename(runSetDir),
     planned: plan.length,
-    passRates: passRates(rows, 'substance', substanceOf),
+    passRates: [...passRates(rows, 'substance', substanceOf), ...passRates(rows, 'all', () => () => true)],
+    substance,
+    undos: undos(rows),
+    spend: spendOf(runSetDir),
     rows,
     cells: cellLines(rows),
     counts: graderCounts(rows),
@@ -555,6 +675,68 @@ export function aggregate(runSetDir: string, plan: readonly PlannedRun[], option
 
 const fixed = (value: number): string => value.toFixed(3);
 
+function rateSection(summary: Summary, heading: string, scope: PassRate['scope'], none: string): string[] {
+  const rates = summary.passRates.filter((rate) => rate.scope === scope);
+
+  return [
+    heading,
+    '',
+    ...(rates.length === 0
+      ? [none]
+      : [
+          '| Suite | Arm | Side | Model | Pass@k | Pass^k |',
+          '|---|---|---|---|---|---|',
+          ...rates.map(
+            (rate) =>
+              `| ${rate.suite} | ${rate.arm} | ${rate.side} | ${rate.model} | ${String(rate.passAtK)}/${String(rate.cases)} | ${String(rate.passHatK)}/${String(rate.cases)} |`,
+          ),
+        ]),
+    '',
+  ];
+}
+
+// The sections RESULTS.md opens with: the substance-only headline, the same measures over all graders, the substance
+// graders they count, the undo hashes and the whole spend.
+function leadSections(summary: Summary): string[] {
+  const { substance, undos, spend } = summary;
+
+  return [
+    ...rateSection(summary, '## Substance-only (headline)', 'substance', 'No case has a substance grader.'),
+    ...rateSection(summary, '## All graders', 'all', 'No run has a verdict.'),
+    '## Substance graders',
+    '',
+    '| Suite | Graders |',
+    '|---|---|',
+    ...substance.map(({ suite, graders }) => `| ${suite} | ${graders.join(', ') || 'none'} |`),
+    '',
+    '## Undo hashes',
+    '',
+    ...(undos.length === 0
+      ? ['None: no run ended without a GREEN line and with a post-session record.']
+      : [
+          '| Suite | Case | Arm | Model | Run | Hashes | Changed or added |',
+          '|---|---|---|---|---|---|---|',
+          ...undos.map(
+            (undo) =>
+              `| ${undo.suite} | ${undo.caseName} | ${undo.arm} | ${undo.model} | ${String(undo.k)} | ${undo.verdict} | ${undo.changed.join(', ') || 'none'} |`,
+          ),
+        ]),
+    '',
+    '## Spend',
+    '',
+    `Every run folder below the run set, set-aside runs included, from its own usage record: ${String(spend.runs)} runs, $${spend.usd.toFixed(2)}.`,
+    '',
+    ...(spend.byModel.length === 0
+      ? []
+      : [
+          '| Model | Runs | USD |',
+          '|---|---|---|',
+          ...spend.byModel.map(({ model, runs, usd }) => `| ${model} | ${String(runs)} | $${usd.toFixed(2)} |`),
+          '',
+        ]),
+  ];
+}
+
 export function renderResults(summary: Summary): string {
   const lines = [`# Run set ${summary.runSet}`, ''];
 
@@ -562,22 +744,7 @@ export function renderResults(summary: Summary): string {
     lines.push(`partial: ${String(summary.rows.length)} of ${String(summary.planned)} planned runs have results`, '');
   }
 
-  const substance = summary.passRates.filter(({ scope }) => scope === 'substance');
-  lines.push(
-    '## Substance-only (headline)',
-    '',
-    ...(substance.length === 0
-      ? ['No case has a substance grader.']
-      : [
-          '| Suite | Arm | Side | Model | Pass@k | Pass^k |',
-          '|---|---|---|---|---|---|',
-          ...substance.map(
-            (rate) =>
-              `| ${rate.suite} | ${rate.arm} | ${rate.side} | ${rate.model} | ${String(rate.passAtK)}/${String(rate.cases)} | ${String(rate.passHatK)}/${String(rate.cases)} |`,
-          ),
-        ]),
-    '',
-  );
+  lines.push(...leadSections(summary));
 
   if (summary.comparisons.length > 0) {
     lines.push(

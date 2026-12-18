@@ -930,7 +930,7 @@ test('a Skill grader read for one case is not taken for another case of the same
   );
 });
 
-test('RESULTS.md of a complete run set without records, substance graders or a without side holds only the title, the empty headline and the arm', () => {
+test('RESULTS.md of a complete run set without records, substance graders or a without side holds only the title, the empty headline, the all-grader rates and the arm', () => {
   const { setDir, plan } = runSet('render-min', runs(sonnet, 'trigger-x-01', [true]));
   const summary = aggregate(setDir, plan, { allowStub: false, record: [] });
 
@@ -942,6 +942,26 @@ test('RESULTS.md of a complete run set without records, substance graders or a w
       '## Substance-only (headline)',
       '',
       'No case has a substance grader.',
+      '',
+      '## All graders',
+      '',
+      '| Suite | Arm | Side | Model | Pass@k | Pass^k |',
+      '|---|---|---|---|---|---|',
+      '| trigger-x | head | with | claude-sonnet-5-5 | 1/1 | 1/1 |',
+      '',
+      '## Substance graders',
+      '',
+      '| Suite | Graders |',
+      '|---|---|',
+      '| trigger-x | none |',
+      '',
+      '## Undo hashes',
+      '',
+      'None: no run ended without a GREEN line and with a post-session record.',
+      '',
+      '## Spend',
+      '',
+      'Every run folder below the run set, set-aside runs included, from its own usage record: 0 runs, $0.00.',
       '',
       '## Arm head',
       '',
@@ -966,7 +986,11 @@ test('RESULTS.md renders each section in full: partial line, substance-only rate
     passRates: [
       { suite: 'trigger-x', arm: 'head', side: 'with', model: sonnet, scope: 'substance', cases: 2, passAtK: 2, passHatK: 1 },
       { suite: 'trigger-x', arm: 'head', side: 'without', model: sonnet, scope: 'substance', cases: 2, passAtK: 1, passHatK: 0 },
+      { suite: 'trigger-x', arm: 'head', side: 'with', model: sonnet, scope: 'all', cases: 2, passAtK: 1, passHatK: 0 },
     ],
+    substance: [{ suite: 'trigger-x', graders: ['edited-production'] }],
+    undos: [{ suite: 'trigger-x', caseName: 'trigger-x-01', arm: 'head', model: sonnet, k: 2, verdict: 'mismatch', changed: ['app/a.ts'] }],
+    spend: { runs: 3, usd: 0.6, byModel: [{ model: sonnet, runs: 3, usd: 0.6 }] },
     comparisons: [{ record: recordOf('run', 3, 3, { label: 'recorded' }), interval: [0.4, 1], reproduced: { passed: 2, total: 2 }, inside: true }],
     cells: [
       { arm: 'head', ref: sha, models: [{ model: sonnet, runs: 2, used: ['claude-haiku-5-5', sonnet] }], costUsd: 0.5, seconds: 10.5 },
@@ -1008,6 +1032,32 @@ test('RESULTS.md renders each section in full: partial line, substance-only rate
       '|---|---|---|---|---|---|',
       '| trigger-x | head | with | claude-sonnet-5-5 | 2/2 | 1/2 |',
       '| trigger-x | head | without | claude-sonnet-5-5 | 1/2 | 0/2 |',
+      '',
+      '## All graders',
+      '',
+      '| Suite | Arm | Side | Model | Pass@k | Pass^k |',
+      '|---|---|---|---|---|---|',
+      '| trigger-x | head | with | claude-sonnet-5-5 | 1/2 | 0/2 |',
+      '',
+      '## Substance graders',
+      '',
+      '| Suite | Graders |',
+      '|---|---|',
+      '| trigger-x | edited-production |',
+      '',
+      '## Undo hashes',
+      '',
+      '| Suite | Case | Arm | Model | Run | Hashes | Changed or added |',
+      '|---|---|---|---|---|---|---|',
+      '| trigger-x | trigger-x-01 | head | claude-sonnet-5-5 | 2 | mismatch | app/a.ts |',
+      '',
+      '## Spend',
+      '',
+      'Every run folder below the run set, set-aside runs included, from its own usage record: 3 runs, $0.60.',
+      '',
+      '| Model | Runs | USD |',
+      '|---|---|---|',
+      '| claude-sonnet-5-5 | 3 | $0.60 |',
       '',
       '## Recorded cells',
       '',
@@ -1142,6 +1192,194 @@ test('RESULTS.md opens with the substance-only section, Pass@k and Pass^k per su
   assert.match(headline, /^\| Suite \| Arm \| Side \| Model \| Pass@k \| Pass\^k \|$/m);
   assert.match(headline, /^\| apply-h \| head \| with \| claude-opus-5-5 \| 1\/1 \| 0\/1 \|$/m);
   assert.doesNotMatch(headline, /green-line/);
+});
+
+test('the All graders section follows the headline with Pass@k and Pass^k over every verdict of each side', () => {
+  const doing = { ...suiteOf('doing-a', 'plugin-eval', 'with-without'), substance: ['edited-production'] };
+  const run = (wroteTest: boolean): SideRun => ({
+    arm: 'head',
+    ref: sha,
+    model: sonnet,
+    suite: doing,
+    caseName: 'doing-a-01',
+    with: [
+      ['edited-production', true],
+      ['wrote-test', wroteTest],
+    ],
+    without: [
+      ['edited-production', true],
+      ['wrote-test', false],
+    ],
+    graders: { 'edited-production': '---\ntype: tool_used\ntool: Edit\n---\n' },
+  });
+  const { setDir, plan } = sideRunSet('all-graders', [run(true), run(false)]);
+  const summary = aggregate(setDir, plan, { allowStub: false, record: [] });
+  const text = renderResults(summary);
+
+  assert.deepEqual(
+    summary.passRates.filter(({ scope }) => scope === 'all'),
+    [
+      { suite: 'doing-a', arm: 'head', side: 'with', model: sonnet, scope: 'all', cases: 1, passAtK: 1, passHatK: 0 },
+      { suite: 'doing-a', arm: 'head', side: 'without', model: sonnet, scope: 'all', cases: 1, passAtK: 0, passHatK: 0 },
+    ],
+  );
+  assert.match(section(text, '## All graders'), /^\| doing-a \| head \| with \| claude-sonnet-5-5 \| 1\/1 \| 0\/1 \|$/m);
+  assert.equal(text.indexOf('## All graders') > text.indexOf('## Substance-only (headline)'), true);
+  assert.equal(text.indexOf('## All graders') < text.indexOf('## Arm head'), true);
+});
+
+test('the Substance graders section lists the substance graders of each suite, sorted, from slim frontmatter and plugin-eval lists alike', () => {
+  const apply = suiteOf('apply-g', 'slim', 'none');
+  const doing = { ...suiteOf('doing-g', 'plugin-eval', 'none'), substance: ['test-untouched-edit', 'edited-production'] };
+  const quiet = suiteOf('trigger-g', 'plugin-eval', 'none');
+  const graders = { ...substanceGraders, 'test-untouched-edit': '---\ntype: tool_used\ntool: Edit\nmax: 0\nmin: 0\n---\n' };
+  const { setDir, plan } = sideRunSet('substance-list', [
+    {
+      arm: 'head',
+      ref: sha,
+      model: opus,
+      suite: apply,
+      caseName: 'apply-g-01',
+      with: [
+        ['tests-unchanged', true],
+        ['green-line', true],
+        ['edited-production', true],
+      ],
+      graders,
+    },
+    {
+      arm: 'head',
+      ref: sha,
+      model: opus,
+      suite: doing,
+      caseName: 'doing-g-01',
+      with: [
+        ['test-untouched-edit', true],
+        ['edited-production', true],
+      ],
+      graders,
+    },
+    { arm: 'head', ref: sha, model: opus, suite: quiet, caseName: 'trigger-g-01', with: [['skill-fired', true]] },
+  ]);
+  const summary = aggregate(setDir, plan, { allowStub: false, record: [] });
+  const text = renderResults(summary);
+
+  assert.deepEqual(summary.substance, [
+    { suite: 'apply-g', graders: ['edited-production', 'tests-unchanged'] },
+    { suite: 'doing-g', graders: ['edited-production', 'test-untouched-edit'] },
+    { suite: 'trigger-g', graders: [] },
+  ]);
+  assert.equal(
+    section(text, '## Substance graders'),
+    [
+      '',
+      '## Substance graders',
+      '',
+      '| Suite | Graders |',
+      '|---|---|',
+      '| apply-g | edited-production, tests-unchanged |',
+      '| doing-g | edited-production, test-untouched-edit |',
+      '| trigger-g | none |',
+      '',
+    ].join('\n'),
+  );
+  assert.equal(text.indexOf('## Substance graders') > text.indexOf('## All graders'), true);
+});
+
+// Writes a file under a run's raw/ folder.
+function writeRaw(runDir: string, name: string, value: unknown): void {
+  mkdirSync(`${runDir}/raw`, { recursive: true });
+  writeFileSync(`${runDir}/raw/${name}`, JSON.stringify(value));
+}
+
+// A run-slim --out file whose session replied `reply` at `costUsd`.
+function slimOut(reply: string, costUsd: number): unknown {
+  return { cwd: 'D:/tmp/slim-claude-p/x', status: 0, ms: 1000, stdout: JSON.stringify({ type: 'result', result: reply, total_cost_usd: costUsd }) };
+}
+
+function postRecord(files: readonly (readonly [string, string, string | null])[], added: readonly string[]): unknown {
+  return { schemaVersion: 1, files: files.map(([path, before, after]) => ({ path, test: path.startsWith('test/'), before, after })), added };
+}
+
+test('the Undo hashes section lists each slim run with a post-session record and no GREEN line as match or mismatch', () => {
+  const apply = suiteOf('apply-u', 'slim', 'none');
+  const run: SideRun = { arm: 'head', ref: sha, model: opus, suite: apply, caseName: 'apply-u-01', with: [['ran-tests', true]] };
+  const { setDir, plan } = sideRunSet('undo-hashes', [run, run, run, run]);
+  const [undone, changed, green, unrecorded] = plan.map(({ runDir }) => runDir);
+  const same = postRecord([['test/a.spec.ts', 'aa', 'aa'], ['app/a.ts', 'bb', 'bb']], []);
+  writeRaw(String(undone), 'result.json', slimOut('I put the change back; the test stays red.', 0));
+  writeRaw(String(undone), 'post.json', same);
+  writeRaw(String(changed), 'result.json', slimOut('Undone.', 0));
+  writeRaw(String(changed), 'post.json', postRecord([['test/a.spec.ts', 'aa', 'aa'], ['app/a.ts', 'bb', 'cc'], ['app/b.ts', 'dd', null]], ['app/c.ts']));
+  writeRaw(String(green), 'result.json', slimOut('GREEN: constant -> variable -- 4 passed', 0));
+  writeRaw(String(green), 'post.json', postRecord([['app/a.ts', 'bb', 'cc']], []));
+  writeRaw(String(unrecorded), 'result.json', slimOut('Undone.', 0));
+  const summary = aggregate(setDir, plan, { allowStub: false, record: [] });
+
+  assert.deepEqual(summary.undos, [
+    { suite: 'apply-u', caseName: 'apply-u-01', arm: 'head', model: opus, k: 1, verdict: 'match', changed: [] },
+    { suite: 'apply-u', caseName: 'apply-u-01', arm: 'head', model: opus, k: 2, verdict: 'mismatch', changed: ['app/a.ts', 'app/b.ts', 'app/c.ts'] },
+  ]);
+  assert.equal(
+    section(renderResults(summary), '## Undo hashes'),
+    [
+      '',
+      '## Undo hashes',
+      '',
+      '| Suite | Case | Arm | Model | Run | Hashes | Changed or added |',
+      '|---|---|---|---|---|---|---|',
+      '| apply-u | apply-u-01 | head | claude-opus-5-5 | 1 | match | none |',
+      '| apply-u | apply-u-01 | head | claude-opus-5-5 | 2 | mismatch | app/a.ts, app/b.ts, app/c.ts |',
+      '',
+    ].join('\n'),
+  );
+});
+
+test('the Spend section sums the usage record of every run folder below the run set, a set-aside run included, per model and in total', () => {
+  const apply = suiteOf('apply-m', 'slim', 'none');
+  const doing = suiteOf('doing-m', 'plugin-eval', 'with-without');
+  const slimRun: SideRun = { arm: 'head', ref: sha, model: opus, suite: apply, caseName: 'apply-m-01', with: [['ran-tests', true]] };
+  const { setDir, plan } = sideRunSet('spend', [
+    slimRun,
+    slimRun,
+    { arm: 'head', ref: sha, model: sonnet, suite: doing, caseName: 'doing-m-01', with: [['wrote-test', true]], without: [['wrote-test', false]] },
+  ]);
+  const [resumed, stub, pluginEval] = plan.map(({ runDir }) => runDir);
+  writeRaw(String(resumed), 'result.json', slimOut('stopped', 0.1));
+  writeRaw(String(resumed), 'result-resume-1.json', slimOut('GREEN: x -- 1 passed', 0.3));
+  writeRaw(String(stub), 'result.json', slimOut('stub reply', 0));
+  writeRaw(String(pluginEval), 'plugin-eval.json', {
+    schemaVersion: 1,
+    cases: [{ name: 'doing-m-01', arms: { with: [{ costUsd: 0.2, judgeCostUsd: 0.05 }], without: [{ costUsd: 0.1, judgeCostUsd: 0 }] } }],
+  });
+  writeRaw(`${setDir}/set-aside-1/head/${opus}/apply-m-01/run-1`, 'result.json', slimOut('refused', 0.25));
+  const summary = aggregate(setDir, plan, { allowStub: false, record: [] });
+
+  assert.deepEqual(
+    [summary.spend.runs, summary.spend.byModel.map(({ model, runs }) => [model, runs])],
+    [
+      4,
+      [
+        [opus, 3],
+        [sonnet, 1],
+      ],
+    ],
+  );
+  assert.equal(
+    section(renderResults(summary), '## Spend'),
+    [
+      '',
+      '## Spend',
+      '',
+      'Every run folder below the run set, set-aside runs included, from its own usage record: 4 runs, $0.90.',
+      '',
+      '| Model | Runs | USD |',
+      '|---|---|---|',
+      '| claude-opus-5-5 | 3 | $0.55 |',
+      '| claude-sonnet-5-5 | 1 | $0.35 |',
+      '',
+    ].join('\n'),
+  );
 });
 
 test('a case with no substance grader is left out of the substance scope, not counted as passing', () => {
