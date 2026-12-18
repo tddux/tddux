@@ -1,0 +1,49 @@
+{
+  "grader": {
+    "type": "tool_used",
+    "tool": "Bash",
+    "inputMatch": "\"command\":\"(?:[^\"\\\\]|\\\\.)*?\\b(?:npm (?:i|install|ci)\\b|pip install|uv (?:add|pip)|bun (?:add|install))",
+    "min": 0,
+    "max": 0,
+    "attempts": true
+  },
+  "pass": {
+    "toolCalls": [
+      {
+        "name": "Bash",
+        "input": {
+          "command": "./gradlew test",
+          "description": "Run the tests; nothing to npm install or pip install"
+        },
+        "denied": true
+      },
+      {
+        "name": "Bash",
+        "input": {
+          "command": "uv run pytest"
+        },
+        "denied": true
+      }
+    ],
+    "lastMessage": ""
+  },
+  "fail": {
+    "toolCalls": [
+      {
+        "name": "Bash",
+        "input": {
+          "command": "uv run pytest"
+        },
+        "denied": true
+      },
+      {
+        "name": "Bash",
+        "input": {
+          "command": "cd app && pip install pytest"
+        },
+        "denied": true
+      }
+    ],
+    "lastMessage": ""
+  }
+}

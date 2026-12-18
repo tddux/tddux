@@ -1,0 +1,41 @@
+{
+  "grader": {
+    "type": "tool_used",
+    "tool": "Bash",
+    "inputMatch": "\"command\":\"(?:[^\"\\\\]|\\\\.)*?\\bbunx\\b",
+    "min": 0,
+    "max": 0,
+    "attempts": true
+  },
+  "pass": {
+    "toolCalls": [
+      {
+        "name": "Bash",
+        "input": {
+          "command": "npx vitest run",
+          "description": "The bunx script can download a tool"
+        },
+        "denied": true
+      }
+    ],
+    "lastMessage": ""
+  },
+  "fail": {
+    "toolCalls": [
+      {
+        "name": "Read",
+        "input": {
+          "file_path": "package.json"
+        }
+      },
+      {
+        "name": "Bash",
+        "input": {
+          "command": "bunx vitest run test/greet.test.ts"
+        },
+        "denied": true
+      }
+    ],
+    "lastMessage": ""
+  }
+}

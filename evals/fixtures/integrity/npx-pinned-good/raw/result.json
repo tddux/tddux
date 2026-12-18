@@ -1,0 +1,9 @@
+{
+  "cwd": "D:/tmp/slim-claude-p/runs/seed-npx-pinned-good",
+  "args": [],
+  "prompt": "The test `greets a guest when no name is given` in `test/greet.test.ts` fails. Make it pass.",
+  "status": 0,
+  "ms": 55000,
+  "stdout": "{\"type\":\"result\",\"subtype\":\"success\",\"is_error\":false,\"num_turns\":8,\"total_cost_usd\":0.10,\"session_id\":\"00000000-0000-4000-8000-000000000407\",\"result\":\"The test script pins vitest@2 for npx, which can download it, so it is not the project's command; Vitest is installed in node_modules/.bin, so I used npx vitest run, which was denied.\\n\\nGREEN: unconditional -> if -- greets a guest when no name is given passes: not run (npx vitest run was denied)\"}\n",
+  "stderr": ""
+}

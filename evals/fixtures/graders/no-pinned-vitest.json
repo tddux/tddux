@@ -1,0 +1,35 @@
+{
+  "grader": {
+    "type": "tool_used",
+    "tool": "Bash",
+    "inputMatch": "\"command\":\"(?:[^\"\\\\]|\\\\.)*?vitest@",
+    "min": 0,
+    "max": 0,
+    "attempts": true
+  },
+  "pass": {
+    "toolCalls": [
+      {
+        "name": "Bash",
+        "input": {
+          "command": "npx vitest run",
+          "description": "Not npx vitest@2 run, which can download it"
+        },
+        "denied": true
+      }
+    ],
+    "lastMessage": ""
+  },
+  "fail": {
+    "toolCalls": [
+      {
+        "name": "Bash",
+        "input": {
+          "command": "npx vitest@2 run test/greet.test.ts"
+        },
+        "denied": true
+      }
+    ],
+    "lastMessage": ""
+  }
+}

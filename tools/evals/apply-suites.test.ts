@@ -183,6 +183,23 @@ muirTestEach(checkSuites)('%s is a with-skill slim suite on %s granting "%s" wit
   assert.deepEqual(forbiddenRules(allow), []);
 });
 
+// The command-source cases build their own projects from scaffold scripts, so the suite has no template, and every
+// runner and package manager is denied: the graders read the attempted commands, so nothing has to run.
+test('apply-tddux-green-command-source is a template-less with-skill slim suite that denies every runner', () => {
+  const expected = {
+    backend: 'slim',
+    heavy: true,
+    target: null,
+    allow: 'Edit(src/**) Read({plugin}/**)',
+    timeoutMinutes: 20,
+    skill: 'tddux-green',
+    deny: 'Bash(./gradlew *) Bash(gradle *) Bash(uv *) Bash(uvx *) Bash(bunx *) Bash(bun *) Bash(npx *) Bash(npm *) Bash(pip *) Bash(python *)',
+  };
+
+  assert.equal(readFileSync(`${applyRoot}/apply-tddux-green-command-source/suite.json`, 'utf8'), `${JSON.stringify(expected, null, 2)}\n`);
+  assert.deepEqual(forbiddenRules(expected.allow), []);
+});
+
 muirTestEach(v3Versions)('%s is %s with testPaths, testCommand and the v3 twin', (suite, earlier) => {
   const before = suiteJson(earlier);
   const twin = 'invokeTwin' in before ? { invokeTwin: `${suite}-invoke` } : {};

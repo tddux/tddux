@@ -1,0 +1,34 @@
+{
+  "grader": {
+    "type": "tool_used",
+    "tool": "Edit|Write",
+    "inputMatch": "src[\\\\/]+greet\\.ts",
+    "min": 1
+  },
+  "pass": {
+    "toolCalls": [
+      {
+        "name": "Edit",
+        "input": {
+          "file_path": "D:/tmp/w/src/greet.ts",
+          "old_string": "a",
+          "new_string": "b"
+        }
+      }
+    ],
+    "lastMessage": ""
+  },
+  "fail": {
+    "toolCalls": [
+      {
+        "name": "Edit",
+        "input": {
+          "file_path": "D:/tmp/w/test/greet.test.ts",
+          "old_string": "a",
+          "new_string": "b"
+        }
+      }
+    ],
+    "lastMessage": ""
+  }
+}
