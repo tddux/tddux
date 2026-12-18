@@ -23,6 +23,9 @@ Commit 77572532. Pins and their red runs: 35-02-CYCLE-LOG.md, "Fix round 4" (cyc
 - R4-1: applied in all three skills, word for word the same, in place of the round 3 script-body sentence: "A script
   or target whose body installs anything, or holds `pnpm dlx`, `uvx` or `npx` without `--no` or `--no-install` for a
   tool not already in `node_modules/.bin`, is not the project's command."; its three pins replaced at count 1.
+  Follow-up by Claude (the executor flagged two readings): the tool condition now binds to `npx` only: "...installs
+  anything, holds `pnpm dlx` or `uvx`, or holds `npx` without `--no` or `--no-install` for a tool not in
+  `node_modules/.bin`, is not the project's command." Cycle 70.
 - R4-2: applied. "When no check that ran has a finding on the change's lines, step 8 runs the done checks."; the
   step-8 count pin and both order-test anchors replaced at count 1.
 - R4-3: applied. "When the project's formatter is its lint tool's fix mode, there is no formatter step: lint runs

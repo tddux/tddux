@@ -209,3 +209,15 @@ step-1 procedures; LOOP-TABLE GREEN, 149 states; hygiene GREEN, 214 files wide, 
 planning notes in 210 files); check-citations OK (no citations in 210 files); tsc on tools/evals exit 0; the
 non-ASCII scan of plugins/tddux, README.md and CHANGELOG.md exit 1 (none). tddux-green SKILL.md: 414 lines.
 
+### Fix round 4 follow-up (orchestrator)
+
+The executor flagged that the R4-1 sentence reads two ways: "for a tool not already in `node_modules/.bin`" can bind to
+all three forms, which lets `pnpm dlx` and `uvx` through when the tool is installed. Claude's ruling: bind it to `npx`
+only.
+
+70 | testCommandSentences script-body row (3 rows): `A script or target whose body installs anything, holds `pnpm dlx` or `uvx`, or holds `npx` without `--no` or `--no-install` for a tool not in `node_modules/.bin`, is not the project's command.` | red: 3 failures of 235 | green: the run paragraph of tddux-green, tddux-red and tddux-refactor, same words | refactor: none
+
+Whole-file runs after it: loop-text 235, shipped-contract 75, leaf-read-text 29, green-kinds 139, shipped-text 21,
+identity 53, all 0 failures; check-skills OK; RGR-ROUTING GREEN; LOOP-TABLE GREEN (149 states); hygiene GREEN; tsc exit
+0; non-ASCII scan exit 1.
+

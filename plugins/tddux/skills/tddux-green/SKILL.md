@@ -65,8 +65,8 @@ the project gives, as one command that runs the tests or a check, with no instal
 chained command and no form that can download a tool (such as `npx` without `--no` or
 `--no-install`, `pnpm dlx` or `uvx`): drop a pipe, redirect or filter, and turn a `cd` into the
 folder's own script or the runner's own path option; a line that holds more than that is not the
-project's command. A script or target whose body installs anything, or holds `pnpm dlx`, `uvx` or
-`npx` without `--no` or `--no-install` for a tool not already in `node_modules/.bin`, is not the
+project's command. A script or target whose body installs anything, holds `pnpm dlx` or `uvx`, or
+holds `npx` without `--no` or `--no-install` for a tool not in `node_modules/.bin`, is not the
 project's command. This step's own run rules win over the form the project gives. Before the change,
 run the new test alone and confirm it is red, then run the tests of the module the new test
 exercises, so a test that was already failing is seen before any code changes; when a candidate
