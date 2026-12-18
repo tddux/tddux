@@ -156,7 +156,8 @@ steps than the test asks for.
   production code, and runs the new test and then the tests of every module the test and
   the change touch, then every other test file that imports a module the change edited, and
   then the project's fast suite, without the tests the project keeps apart as slow, unless
-  its last run took a minute or more, all with the project's own test command. Then it runs
+  its last run in the same reply took a minute or more, all with the project's own test
+  command. Then it runs
   the project's own type check, formatter and lint on the production files it changed, never
   on test files, fixes a finding on its own lines once, keeps the formatter's changes to its
   own lines, and runs the tests again after any such change. A finding still on its lines
