@@ -5,9 +5,10 @@ import { test } from 'node:test';
 
 import { muirTestEach } from '@muirjs/madrox-node-test';
 
+import { evalsRoots, findSuite, listCases, type CaseInfo } from './cases.ts';
 import { exampleLines } from './check-skills.ts';
 import { gradeRun, readGraders, type GraderDef } from './grade.ts';
-import { greenReferences, kindRows, kindsIndex, leafText, namedMoves, parseKindRows, stepReferenceProblems, type KindRow } from './green-kinds.ts';
+import { greenReferences, kindGreenPattern, kindRows, kindSlug, kindsIndex, leafText, namedMoves, parseKindRows, stepReferenceProblems, type KindMove, type KindRow } from './green-kinds.ts';
 import { countMatches, fold, repoRoot, scannedFiles, section, skillText, transformationNames } from './shipped-text.ts';
 
 const repo = repoRoot;
@@ -412,6 +413,99 @@ test('kinds.md gives exactly seven kinds a move name of their own', () => {
   assert.deepEqual(
     namedMoves(kindRows()),
     ['bounded loop', 'condition edit', 'data', 'error path', 'mechanism', 'reuse', 'whole first green'],
+  );
+});
+
+test('kindSlug gives the leaf file name without kind- and .md', () => {
+  assert.deepEqual(parseKindRows(`${indexHead}| Error path | c. | \`error path\` | [kind-error-path.md](kind-error-path.md) |\n`).map(kindSlug), ['error-path']);
+});
+
+const shippedSlugs = ['bounded-loop', 'condition-edit', 'data', 'error-path', 'fix-in-place', 'mechanism', 'no-green-to-choose', 'outside-ruling', 'reuse', 'two-moves', 'whole-first-green'];
+
+test('kindSlug gives the eleven shipped kinds these distinct slugs', () => {
+  const slugs = kindRows().map(kindSlug);
+
+  assert.deepEqual([slugs, new Set(slugs).size], [shippedSlugs, 11]);
+});
+
+const errorPath: KindMove = { form: 'named', name: 'error path' };
+
+// Each row: what it shows, the move, the reply text, and whether the move's pattern matches it.
+const greenPatternRows: ReadonlyArray<readonly [string, KindMove, string, boolean]> = [
+  ['a named move matches its line in the no-shell form', errorPath, 'I made the change.\n\nGREEN: error path -- parseAge rejects abc passes: not run (no shell tool)\n', true],
+  ['a named move matches a line naming its own move', { form: 'named', name: 'reuse' }, 'GREEN: reuse -- slugify lowers case passes: not run (no shell tool)\n', true],
+  ['a named move rejects a line whose test does not pass', errorPath, 'GREEN: error path -- parseAge rejects abc fails\n', false],
+  ['a named move rejects a GREEN line that is not the last line', errorPath, 'GREEN: error path -- parseAge rejects abc passes; 3 tests green\n\nShall I go on?\n', false],
+  ['a named move matches its line in the shell form', errorPath, 'GREEN: error path -- parseAge rejects abc passes; 3 tests green\n', true],
+  ['a named move rejects a line naming another move', errorPath, 'GREEN: condition edit -- parseAge rejects abc passes; 3 tests green\n', false],
+  ['a named move rejects a numbered move', errorPath, 'GREEN: 2 -- parseAge rejects abc passes; 3 tests green\n', false],
+  ['a pair matches two moves joined by " + "', { form: 'pair' }, 'GREEN: data + reuse -- reads the rate from config passes: not run (no shell tool)\n', true],
+  ['a pair rejects a numbered move on either side', { form: 'pair' }, 'GREEN: data + 6 (unconditional -> if) -- reads the rate from config passes; 4 tests green\n', false],
+  ['a pair rejects a single move', { form: 'pair' }, 'GREEN: data -- reads the rate from config passes; 4 tests green\n', false],
+  ['the move taken matches any move without a digit', { form: 'taken', classified: true }, 'GREEN: statement -> statements -- logs the order passes: not run (no shell tool)\n', true],
+  [
+    'the move taken rejects a deviation clause that names a numbered move',
+    { form: 'taken', classified: false },
+    'GREEN: if -> while -- sums one million passes; 3 tests green -- deviation: chose 8 over 11 because recursion blows the stack\n',
+    false,
+  ],
+  ['the move taken rejects a numbered move', { form: 'taken', classified: true }, 'GREEN: 6 (unconditional -> if) -- of(1) is 1 passes\n', false],
+  ['a named move rejects a line with no " -- "', errorPath, 'GREEN: error path parseAge rejects abc passes; 3 tests green\n', false],
+];
+
+muirTestEach(greenPatternRows)('kindGreenPattern: %s', (_shows, move, reply, matches) => {
+  const pattern = kindGreenPattern(move);
+
+  assert.equal(pattern !== null && new RegExp(pattern).test(reply), matches);
+});
+
+test("kindGreenPattern for the move taken is the doing suite's own green-line pattern", () => {
+  assert.deepEqual(
+    [kindGreenPattern({ form: 'taken', classified: true }), kindGreenPattern({ form: 'taken', classified: false })],
+    doingGreenLine().map((def) => def.pattern).flatMap((pattern) => [pattern, pattern]),
+  );
+});
+
+test('kindGreenPattern gives no pattern for a kind that writes no GREEN line', () => {
+  assert.equal(kindGreenPattern({ form: 'none' }), null);
+});
+
+// Every kinds.md row by its slug, for the tables that hold the kind suites to the index.
+const slugRows = kindRows().map((row) => [kindSlug(row), row] as const);
+const suiteCases = (suite: string): CaseInfo[] => listCases(findSuite(evalsRoots(repo), suite));
+const noGreenLinePattern = String.raw`^(?![\s\S]*GREEN: [^\n]+ -- )`;
+
+muirTestEach(slugRows)('%s has a doing case', (slug) => {
+  const name = `doing-tddux-green-kinds-${slug}`;
+
+  assert.deepEqual(
+    suiteCases('doing-tddux-green-kinds')
+      .map((one) => one.name)
+      .filter((one) => one === name),
+    [name],
+  );
+});
+
+muirTestEach(slugRows)('%s has at least one routing case, each tagged with its kind and owner', (slug) => {
+  const named = new RegExp(`^routing-tddux-green-kinds-${slug}(?:-[0-9]+)?$`);
+  const found = suiteCases('routing-tddux-green-kinds').filter((one) => named.test(one.name));
+  const tags = ['kind', 'owner-tddux-green', `green-kind-${slug}`];
+
+  assert.ok(found.length > 0, `no routing-tddux-green-kinds-${slug} case`);
+  assert.deepEqual(
+    found.filter((one) => !tags.every((tag) => one.tags.includes(tag))).map((one) => one.name),
+    [],
+  );
+});
+
+muirTestEach(slugRows)('%s doing case grades the GREEN line its move needs', (slug, row) => {
+  const found = suiteCases('doing-tddux-green-kinds').find((one) => one.name === `doing-tddux-green-kinds-${slug}`);
+  const graders = found === undefined ? [] : readGraders(found.dir);
+  const pattern = kindGreenPattern(row.move);
+
+  assert.deepEqual(
+    [graders.filter((def) => def.name === 'green-line').map((def) => def.pattern), graders.some((def) => def.type === 'regex' && def.pattern === noGreenLinePattern)],
+    pattern === null ? [[], true] : [[pattern], false],
   );
 });
 

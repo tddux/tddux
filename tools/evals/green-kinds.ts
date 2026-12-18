@@ -80,6 +80,30 @@ export function namedMoves(rows: readonly KindRow[]): string[] {
   return rows.flatMap(({ move }) => (move.form === 'named' ? [move.name] : []));
 }
 
+// A kind's slug, which names its eval cases: the leaf file name without `kind-` and `.md`.
+export function kindSlug(row: KindRow): string {
+  return row.leaf.replace(/^kind-/, '').replace(/\.md$/, '');
+}
+
+// The doing green-line grader's move: no digit anywhere and no parenthesis first, so a numbered move never passes.
+const anyMove = String.raw`(?![\d(])(?:(?! -- )[^\n\d])+`;
+// After the move: the test that passes, in the shell or the no-shell form, as the reply's last line.
+const passesLast = String.raw` -- [^\n]+ passes[^\n]*\s*$`;
+
+// The pattern a doing case's green-line grader takes for a kind's move, or null when the kind writes no GREEN line.
+// The move taken is the doing suite's own pattern, which also refuses a deviation clause that chooses a numbered move.
+export function kindGreenPattern(move: KindMove): string | null {
+  if (move.form === 'named') {
+    return `GREEN: ${move.name}${passesLast}`;
+  }
+
+  if (move.form === 'pair') {
+    return String.raw`GREEN: ${anyMove} \+ ${anyMove}${passesLast}`;
+  }
+
+  return move.form === 'taken' ? String.raw`GREEN: (?![^\n]*deviation: chose(?:(?! because)[^\n])*\d)${anyMove}${passesLast}` : null;
+}
+
 // The paragraphs of tddux-green's "Doing the step" a kind leaf may name, each by the words that open it there.
 const doingParagraphs: ReadonlyMap<string, string> = new Map([
   ['undo paragraph', 'Undoing a change means'],
