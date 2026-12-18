@@ -26,6 +26,16 @@ const pinned = [
   ['apply-tddux-green', 'a8840aeac381baa2f558d1f73f54268feaba7538bfea78f03c7545c1028489dc'],
   ['apply-tddux-green-invoke', 'e7dfd420b366828790a9833d2cc8a1c5a469c7a9c8928b55dc226621eac8bd5b'],
   ['apply-tddux-green-prior-red', '253af9b47c2b03e55ce6320af536d9395e1b25593aed088bdb0ce9495af2bcaf'],
+  ['apply-tddux-red-v2', '293d55362c905bd0ab880c883f5144e7366548c1bc41a8eca14e2a09be4fead0'],
+  ['apply-tddux-red-v2-invoke', '65aa9d461bbd4c09bf070b6585545a060fec8038b7cfbd0676038d95d2e22eef'],
+  ['apply-tddux-red-srvx-v2', 'b43d93122086f2f5be44d2da1e697a10ee2888655cf1cdc03ac2f61cc4d69b5b'],
+  ['apply-tddux-red-srvx-v2-invoke', '3c2a8df25409671aaddc8fa310c0218ac9789d46f0cd4c3580b02865a208b70d'],
+  ['apply-tddux-green-v2', '7f0b74951aa4098806085830a3eb24e2f25383d30b450a64f37175a894e0a97b'],
+  ['apply-tddux-green-v2-invoke', 'c3cce55fde42db53a7a7459a1cf313f397d01fc6ec914c97e9686d506c5038c7'],
+  ['apply-tddux-green-prior-red-v2', '4226df355706e2e3d199ca3f647aea67eb449d07e65b4f30e137691c7879ae34'],
+  ['apply-tddux-refactor-v2', 'accec9066e5be7e79ec61f0924034786a7e818806a12f1d732f216f2345162d5'],
+  ['apply-tddux-refactor-v2-invoke', '227fd46c5a6cd3ba4ffa16a04077735c9e802cdc3f2dd0eeece0fb736faef7d1'],
+  ['apply-loop-v2', 'e1205f0ba39d391e2e94c762ec3c88bc03a5309624e7aac8e3f3431e8310d08b'],
 ] as const;
 
 // The renamed suites as pinned under the green skill's previous name, before the rename.
@@ -139,4 +149,20 @@ muirTestEach(versions)('%s is %s with the scoped grant "%s" and the v2 twin', (s
   assert.equal(readFileSync(`${applyRoot}/${suite}/suite.json`, 'utf8'), `${JSON.stringify(expected, null, 2)}\n`);
   assert.deepEqual(forbiddenRules(allow), []);
   assert.deepEqual(caseFiles(suite, earlier), caseFiles(earlier, earlier));
+});
+
+// The -v3 suites read the GREEN line without a rank number and grade what the harness records after the session, so
+// each lists the kata's test folder and its test command.
+const v3Versions = [
+  ['apply-tddux-green-v3', 'apply-tddux-green-v2'],
+  ['apply-tddux-green-v3-invoke', 'apply-tddux-green-v2-invoke'],
+] as const;
+
+muirTestEach(v3Versions)('%s is %s with testPaths, testCommand and the v3 twin', (suite, earlier) => {
+  const before = suiteJson(earlier);
+  const twin = 'invokeTwin' in before ? { invokeTwin: `${suite}-invoke` } : {};
+  const expected = { ...before, ...twin, testPaths: ['test/'], testCommand: 'npx vitest run' };
+
+  assert.equal(readFileSync(`${applyRoot}/${suite}/suite.json`, 'utf8'), `${JSON.stringify(expected, null, 2)}\n`);
+  assert.deepEqual(forbiddenRules(String(before['allow'])), []);
 });
