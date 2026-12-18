@@ -406,6 +406,11 @@ Also the command-source rule from Phase 35's review rounds (35-02 R6-1, Claude's
 `./gradlew test`, `uv run pytest`, `bunx vitest run` and `npx vitest@2 run`, checking that the first two are taken as
 the project's command and the last two are not; and whether the fast suite should rerun after the one round of
 check fixes when its first run took a minute or more (R6-4, left as the spec's cost rule for now).
+Also Phase 35's own behaviour, which its spec leaves to evals (35-SPEC Boundaries, 35-VERIFICATION): after a green,
+the run of every spec that imports a changed module, then the fast suite by cost, and the undo when one of those fails;
+the project's type check, formatter and lint on the changed production files only, the formatter writing only the
+change's lines, and the one round of fixes (the srvx and ESLint/Prettier apply cases of EVAL-01); done check 6 on
+held-out suppression spellings in TS, Python and Rust, and a cast candidate dropped at step 4.
 
 **Plans**: TBD
 
