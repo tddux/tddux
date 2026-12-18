@@ -192,14 +192,15 @@ to 35 added, green asks route to it, and its graders catch a weakened test, a fa
 | Goal Clarity       | 0.85  | 0.75 | met    | kinds, carried behaviours, both models, the cap |
 | Boundary Clarity   | 0.85  | 0.70 | met    | explicit out-of-scope list |
 | Constraint Clarity | 0.85  | 0.65 | met    | cap, models, harness, run order |
-| Acceptance Criteria| 0.75  | 0.70 | met    | no numeric pass bar; see UNRESOLVED-1 |
+| Acceptance Criteria| 0.75  | 0.70 | met    | no numeric pass bar (Lars, 2026-12-18) |
 | **Ambiguity**      | 0.17  | <=0.20 | met  | |
 
-## UNRESOLVED (for Lars)
+## Resolved by Lars (2026-12-18)
 
-1. **A numeric pass bar.** The roadmap sets none. Claude's reading: no bar; every failing case gets a disposition
-   (R9), and the with-skill arm is compared with the without arm per kind. The alternative is a bar such as Pass@3 at
-   least 2 of 3 on both models per case, which would turn a measured miss into a phase gap.
+1. **A numeric pass bar.** Lars, 2026-12-18: "1. Should Phase 36 have a numeric pass bar: OK but still pause", taking
+   Claude's recommendation: no bar. Every failing case gets a disposition (R9), and the with-skill arm is compared
+   with the without arm per kind. The rejected alternative was a bar such as Pass@3 at least 2 of 3 on both models
+   per case.
 
 ## Interview Log
 
@@ -209,7 +210,7 @@ to 35 added, green asks route to it, and its graders catch a weakened test, a fa
 | 2 | Simplifier | what fits 60 USD | three runs per case per model; a run order that stops at the cap (auto, Claude's order) |
 | 3 | Boundary Keeper | which carried items stay out | EVAL-03, srvx retarget, git guard, Python and Rust runners (auto) |
 | 4 | Failure Analyst | how a grader could pass a bad session | each grader proven on seeded bad and good sessions before spend (auto) |
-| 5 | Seed Closer | what passes the phase | dispositions for every failure; a numeric bar left to Lars (UNRESOLVED-1) |
+| 5 | Seed Closer | what passes the phase | dispositions for every failure; no numeric bar (Lars, 2026-12-18) |
 
 ---
 

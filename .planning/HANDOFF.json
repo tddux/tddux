@@ -1,0 +1,43 @@
+{
+  "version": "1.0",
+  "timestamp": "2026-12-18T08:49:55Z",
+  "phase": "36",
+  "phase_name": "Green evals",
+  "phase_dir": ".planning/phases/36-green-evals",
+  "plan": null,
+  "task": null,
+  "total_tasks": null,
+  "status": "paused",
+  "completed_tasks": [
+    {"id": 1, "name": "Phase 35 learnings and phase close", "status": "done", "commit": "e276c74a"},
+    {"id": 2, "name": "Pre-planning choice in every roadmap phase", "status": "done", "commit": "9423e4fe"},
+    {"id": 3, "name": "Milestone draft PR #9 with visuals", "status": "done", "commit": "n/a (GitHub)"},
+    {"id": 4, "name": "Phase 36 SPEC, pass-bar item resolved by Lars", "status": "done", "commit": "881dea8e"}
+  ],
+  "remaining_tasks": [
+    {"id": 5, "name": "/gsd-discuss-phase 36 --analyze --auto", "status": "not_started"},
+    {"id": 6, "name": "/gsd-plan-phase 36", "status": "not_started"},
+    {"id": 7, "name": "Phase 36 execute and metered runs (each after Lars's yes, 60 USD cap)", "status": "not_started"},
+    {"id": 8, "name": "Phase 37 release docs (discuss)", "status": "not_started"}
+  ],
+  "blockers": [],
+  "async_jobs": [],
+  "human_actions_pending": [
+    {"action": "Approve each Phase 36 metered run set on its exact run count and cost", "context": "60 USD hard stop; EVAL-03 not approved", "blocking": false}
+  ],
+  "decisions": [
+    {"decision": "Phase 36 pre-planning is both, spec first (changed from discuss)", "rationale": "Phase 35 carried cases not in the success criteria, open questions, no pass bar, cap forces case choice", "phase": "36"},
+    {"decision": "No numeric pass bar for Phase 36; every failing case gets a disposition", "rationale": "Lars, 2026-12-18: \"1. Should Phase 36 have a numeric pass bar: OK but still pause\"", "phase": "36"}
+  ],
+  "uncommitted_files": [
+    " M .planning/config.json",
+    " M .planning/estimation-calibration.json",
+    "?? .planning/milestones/tddux@0.1.0-phases/23-agent-as-developer-conversion-of-lz-red-lz-tpp-and-lz-refact/.gitkeep",
+    "?? .planning/milestones/tddux@0.1.0-phases/23.1.1-sonnet-trigger-lift-for-lz-refactor-and-lz-tdd-coach/.gitkeep",
+    "?? .planning/milestones/tddux@0.1.0-phases/23.1.2-reference-reading-lift-for-lz-tdd-skills/.gitkeep",
+    "?? .planning/milestones/tddux@0.1.1-phases/28.1-dependency-and-code-scanning-alerts/.gitkeep",
+    "?? .planning/state.json"
+  ],
+  "next_action": "Run /gsd-discuss-phase 36 --analyze --auto (reads 36-SPEC.md as locked)",
+  "context_notes": "The uncommitted files are not Claude's; leave them. Update PR #9's body as Phases 36 and 37 land, through /lars-pr. Session handoff: C:\\Users\\LARSGY~1\\AppData\\Local\\Temp\\handoff-tddux-v0.2.0-phase36-spec-2026-12-18.md"
+}
