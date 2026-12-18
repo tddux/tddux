@@ -12,7 +12,7 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
 import { z } from 'zod';
-import { assertOneCaseVersion, assertPlanCoversResults, isStubBinary, mergeRecheck, type RecordedRun } from './aggregate.ts';
+import { assertOneCaseVersion, assertPlanCoversResults, isStubBinary, mergeRecheck, passCounts, type RecordedRun } from './aggregate.ts';
 import { evalRepo, evalsRoots } from './cases.ts';
 import { traceEvidence } from './grade.ts';
 import { errorMessage, readJson } from './guards.ts';
@@ -269,12 +269,7 @@ function complete(one: CaseRuns): boolean {
 }
 
 function rate(group: string, cases: readonly CaseRuns[], passed: (run: Row) => boolean): Rate {
-  return {
-    group,
-    passAtK: cases.filter((one) => one.rows.some(passed)).length,
-    passHatK: cases.filter((one) => one.rows.every(passed)).length,
-    cases: cases.length,
-  };
+  return { group, ...passCounts(cases.map(({ rows }) => rows), passed), cases: cases.length };
 }
 
 const passed = (run: Row): boolean => run.outcome === 'pass';

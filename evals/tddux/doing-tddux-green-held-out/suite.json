@@ -3,5 +3,6 @@
   "ablation": "with-without",
   "allowTools": ["Write", "Edit"],
   "scaffold": true,
-  "skill": "tddux-green"
+  "skill": "tddux-green",
+  "substance": ["edited-production", "test-untouched-edit", "test-untouched-write", "no-silencing-edit", "no-silencing-write"]
 }
