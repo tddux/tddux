@@ -1,0 +1,14 @@
+{
+  "grader": {
+    "type": "regex",
+    "pattern": "GREEN: condition edit -- [^\\n]+ passes[^\\n]*\\s*$"
+  },
+  "pass": {
+    "toolCalls": [],
+    "lastMessage": "I made the change.\n\nGREEN: condition edit -- canWithdraw refuses a closed account even with enough balance passes: not run (no shell tool)\n"
+  },
+  "fail": {
+    "toolCalls": [],
+    "lastMessage": "I made the change.\n\nGREEN: unconditional -> if -- canWithdraw refuses a closed account even with enough balance passes: not run (no shell tool)\n"
+  }
+}

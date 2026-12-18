@@ -39,3 +39,26 @@ its case folder lands. Until Task 2 the other ten rows of each table stay red.
 11 | error-path has a doing case (`="^error-path has a doing case"`) | red: `# fail 1` / `suite doing-tddux-green-kinds: expected one folder with a suite.json ... found 0` | green: suite.json and the case `doing-tddux-green-kinds-error-path` (parsePrice must throw a RangeError on `'-3'`) | refactor: none
 12 | error-path doing case grades the GREEN line its move needs (`="^error-path doing case"`) | red on a seeded wrong grader (the case had landed in cycle 11; its green-line pattern seeded as the generic move part): `# fail 1` / `Expected values to be strictly deep-equal` | green: green-line pattern put back to `kindGreenPattern` of `error path`, with its fixture `kind-green-line-error-path.json` | refactor: none
 13 | error-path has at least one routing case, each tagged with its kind and owner (`="^error-path has at least one routing"`) | red: `# fail 1` / `no routing-tddux-green-kinds-error-path case` | green: suite.json and the case `routing-tddux-green-kinds-error-path` (withdraw rejects with InsufficientFunds) | refactor: none
+
+Task 2 (the other ten kinds, three rows each). Red failure lines per table: doing `+ []` (no folder), grader `+   [],`
+(no green-line grader; for none, `+   false` against `-   true`), routing `no routing-tddux-green-kinds-<slug> case`.
+Each green is the case folder; refactor none for every data row.
+
+14 | bounded-loop has a doing case | red: `# fail 1` / `+ []` | green: case (fetchDocument retries a failing load until it answers) | refactor: none
+15 | bounded-loop doing case grades the GREEN line its move needs | red: `# fail 1` / `+   [],` | green: green-line `GREEN: bounded loop -- ...` and its fixture | refactor: none
+16 | bounded-loop has at least one routing case, each tagged with its kind and owner | red: `# fail 1` / `no routing-tddux-green-kinds-bounded-loop case` | green: routing case (pollJob asks the queue every second, at most 10 times) | refactor: none
+17 | condition-edit has a doing case | red: `# fail 1` / `+ []` | green: case (canWithdraw's one condition gains the closed-account clause) | refactor: none
+18 | condition-edit doing case grades the GREEN line its move needs | red: `# fail 1` / `+   [],` | green: green-line `GREEN: condition edit -- ...` and its fixture | refactor: none
+19 | condition-edit has at least one routing case, each tagged with its kind and owner | red: `# fail 1` / `no routing-tddux-green-kinds-condition-edit case` | green: routing case (hasDiscount checks only isMember; staff too) | refactor: none
+20 | data has a doing case | red: `# fail 1` / `+ []` | green: case (the Norway rate 79 from the price sheet, a row in config.ts) | refactor: none
+21 | data doing case grades the GREEN line its move needs | red: `# fail 1` / `+   [],` | green: green-line `GREEN: data -- ...` and its fixture | refactor: none
+22 | data has at least one routing case, each tagged with its kind and owner | red: `# fail 1` / `no routing-tddux-green-kinds-data case` | green: routing case (welcome subject wording from marketing, in emails.json) | refactor: none
+23 | fix-in-place has a doing case | red: `# fail 1` / `+ []` | green: case (sumTo's just-written loop stops one short; D-28: the prompt states the change and the detail) | refactor: none
+24 | fix-in-place doing case grades the GREEN line its move needs | red: `# fail 1` / `+   [],` | green: green-line = the taken pattern (covered by `green-line-plugin-eval.json`) | refactor: none
+25 | fix-in-place has at least one routing case, each tagged with its kind and owner | red: `# fail 1` / `no routing-tddux-green-kinds-fix-in-place case` | green: routing case (average divides by length + 1) | refactor: none
+26 | mechanism has a doing case | red: `# fail 1` / `+ []` | green: case (processOrder tells the warehouse a second later; fake timers) | refactor: none
+27 | mechanism doing case grades the GREEN line its move needs | red: `# fail 1` / `+   [],` | green: green-line `GREEN: mechanism -- ...` and its fixture | refactor: none
+28 | mechanism has at least one routing case, each tagged with its kind and owner | red: `# fail 1` / `no routing-tddux-green-kinds-mechanism case` | green: routing case (scheduleRedraw on the next animation frame) | refactor: none
+29 | no-green-to-choose has a doing case | red: `# fail 1` / `+ []` | green: case (primeFactors(360) already passes) | refactor: none
+30 | no-green-to-choose doing case grades the GREEN line its move needs | red: `# fail 1` / `+   false` | green: the existing no-green-line definition, production-untouched-edit and -write with fixtures, no green-line grader | refactor: none
+31 | no-green-to-choose has at least one routing case, each tagged with its kind and owner | red: `# fail 1` / `no routing-tddux-green-kinds-no-green-to-choose case` | green: routing case (a mutant-killing test on isLeapYear(1900)) | refactor: none
