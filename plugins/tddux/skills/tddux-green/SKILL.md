@@ -108,7 +108,9 @@ in the tool's own config file. The script, target or config only tells which too
 project uses. Run lint and the formatter as that tool's installed binary (`node_modules/.bin`,
 `npm exec --no -- <tool>`, the venv or the toolchain, never a form that can download it), with the
 production files the change edited as its only paths, and never on a test file; run the type check as
-the project defines it, and read only its findings in those production files. Run each check with the
+the project defines it, in a mode that writes no files, such as `tsc --noEmit`, and read only its
+findings in those production files; a type check that cannot run without writing files is not run,
+and one sentence before the GREEN line names it. Run each check with the
 project's own config and no option that turns a rule or check off. Lint runs read-only, never in its
 fix or write mode, and its findings are fixed by hand in the round of fixes below; only the formatter
 runs in a write mode, as its paragraph below says. When the project's formatter is its lint tool's

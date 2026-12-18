@@ -108,7 +108,10 @@ const projectCheckSentences: ReadonlyArray<[string, RegExp]> = [
     'tddux-green',
     /Run\s+lint\s+and\s+the\s+formatter\s+as\s+that\s+tool's\s+installed\s+binary\s+\(`node_modules\/\.bin`,\s+`npm\s+exec\s+--no\s+--\s+<tool>`,\s+the\s+venv\s+or\s+the\s+toolchain,\s+never\s+a\s+form\s+that\s+can\s+download\s+it\),\s+with\s+the\s+production\s+files\s+the\s+change\s+edited\s+as\s+its\s+only\s+paths,\s+and\s+never\s+on\s+a\s+test\s+file/g,
   ],
-  ['tddux-green', /run\s+the\s+type\s+check\s+as\s+the\s+project\s+defines\s+it,\s+and\s+read\s+only\s+its\s+findings\s+in\s+those\s+production\s+files/g],
+  [
+    'tddux-green',
+    /run\s+the\s+type\s+check\s+as\s+the\s+project\s+defines\s+it,\s+in\s+a\s+mode\s+that\s+writes\s+no\s+files,\s+such\s+as\s+`tsc\s+--noEmit`,\s+and\s+read\s+only\s+its\s+findings\s+in\s+those\s+production\s+files;\s+a\s+type\s+check\s+that\s+cannot\s+run\s+without\s+writing\s+files\s+is\s+not\s+run,\s+and\s+one\s+sentence\s+before\s+the\s+GREEN\s+line\s+names\s+it\./g,
+  ],
   // Each check keeps the project's own rules; lint only reads, and only the formatter writes.
   ['tddux-green', /Run\s+each\s+check\s+with\s+the\s+project's\s+own\s+config\s+and\s+no\s+option\s+that\s+turns\s+a\s+rule\s+or\s+check\s+off\./g],
   [
