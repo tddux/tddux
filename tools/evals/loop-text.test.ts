@@ -52,7 +52,7 @@ const widerRunSentences: ReadonlyArray<[string, RegExp]> = [
   ['tddux-green', /First\s+the\s+importer\s+run:\s+search\s+the\s+test\s+files\s+for\s+an\s+import\s+of\s+each\s+production\s+module\s+the\s+change\s+edited/g],
   [
     'tddux-green',
-    /run\s+together\s+every\s+test\s+file\s+that\s+imports\s+one,\s+leaving\s+out\s+those\s+among\s+the\s+module\s+runs\s+and\s+those\s+the\s+project\s+itself\s+keeps\s+apart\s+as\s+slow,\s+as\s+one\s+plain\s+command\s+with\s+the\s+project's\s+own\s+runner/g,
+    /run\s+together\s+every\s+test\s+file\s+that\s+imports\s+one,\s+leaving\s+out\s+those\s+among\s+the\s+module\s+runs\s+and\s+those\s+the\s+project\s+itself\s+keeps\s+apart\s+as\s+slow,\s+as\s+one\s+plain\s+command\s+with\s+the\s+project's\s+own\s+runner,\s+taking\s+only\s+the\s+files\s+its\s+config\s+covers,\s+so\s+a\s+package\s+with\s+its\s+own\s+runner\s+config\s+is\s+left\s+to\s+that\s+package's\s+suite;/g,
   ],
   ['tddux-green', /when\s+there\s+is\s+no\s+such\s+file,\s+there\s+is\s+no\s+importer\s+run/g],
   ['tddux-green', /When\s+the\s+importer\s+run\s+passes,\s+or\s+there\s+is\s+none,\s+run\s+the\s+fast\s+suite\s+when\s+it\s+is\s+cheap/g],

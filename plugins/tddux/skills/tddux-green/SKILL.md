@@ -87,8 +87,9 @@ again with the runner's own quieter reporter, never a filter.
 When every test in those module runs passes, widen the run. First the importer run: search the test
 files for an import of each production module the change edited, and run together every test file
 that imports one, leaving out those among the module runs and those the project itself keeps apart
-as slow, as one plain command with the project's own runner; when there is no such file, there is
-no importer run. The importer run reaches test files in other packages too. When the importer run
+as slow, as one plain command with the project's own runner, taking only the files its config
+covers, so a package with its own runner config is left to that package's suite; when there is no
+such file, there is no importer run. The importer run reaches test files in other packages too. When the importer run
 passes, or there is none, run the fast suite when it is cheap. The fast suite is the project's test
 command without the tests the project itself keeps apart as slow, in a separate script, config or
 tag for end-to-end, integration or database tests, or that whole test command when it keeps none
