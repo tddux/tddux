@@ -224,6 +224,8 @@ identity 53, all 0 failures; check-skills OK; RGR-ROUTING GREEN; LOOP-TABLE GREE
 ### Fix round 5 (orchestrator, from the round 5 review of fix round 4)
 
 71 | testCommandSentences script-body row (3 rows): `A script or target whose body installs anything or holds a form that can download a tool, such as `pnpm dlx`, `yarn dlx`, `bunx` or `uvx`, is not the project's command; `npx` without `--no` or `--no-install` is allowed there only for a tool already in a `node_modules/.bin` of the project or its workspace root.` (R5-1, R5-3) | red: 3 of the 4 failures | green: the run paragraph of the three skills, same words | refactor: none
+73 (fix round 6) | testCommandSentences script-body row (3 rows): adds "`npx` or `npm exec`" and ", named with no version and no `--package`" (R6-2, R6-3) | red: 3 of 6 failures | green: the three run paragraphs | refactor: none
+74 (fix round 6) | new testCommandSentences row (3 rows): `A project's own build tool or wrapper that fetches the dependencies or distribution the project pins, such as `./gradlew`, `./mvnw`, `uv run` or `cargo`, counts as neither.` (R6-1) | red: 3 of 6 failures | green: the three run paragraphs | refactor: none. After it: loop-text 238 (235 + 3), the other five files and every checker as before, tsc exit 0, non-ASCII scan exit 1.
 72 | projectCheckSentences fix-round row: `...then run the test runs and the checks above again, in the same order` (replaces `...test runs above and all three checks again...`; R5-2) | red: the 4th failure | green: tddux-green findings paragraph | refactor: none
 
 Whole-file runs after it: loop-text 235, shipped-contract 75, leaf-read-text 29, green-kinds 139, shipped-text 21,

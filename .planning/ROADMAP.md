@@ -402,6 +402,10 @@ TypeScript, a Python and a Rust spelling each fails done check 6, and a candidat
 undo-completeness check (Lars, 2026-12-17, "4: OK"): after every undo in an eval run, compare each edited file's
 hash with its hash before the step; if any run leaves an edit behind, add a hash check around tddux-green's undo
 (a hash of each file before the first edit, again after an undo, by one plain command each) as a follow-up.
+Also the command-source rule from Phase 35's review rounds (35-02 R6-1, Claude's ruling): fixtures whose test script is
+`./gradlew test`, `uv run pytest`, `bunx vitest run` and `npx vitest@2 run`, checking that the first two are taken as
+the project's command and the last two are not; and whether the fast suite should rerun after the one round of
+check fixes when its first run took a minute or more (R6-4, left as the spec's cost rule for now).
 
 **Plans**: TBD
 

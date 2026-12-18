@@ -1,5 +1,20 @@
 # 35-02 instruction review
 
+## Fix round 5 review (round 6): thermos-experimental:claude-thermo-nuclear-reviewer on 3d0fe2bf..b735eb24
+
+No blocker or high; no pin weaker; oracle round 6 passed. 1 medium (unconfirmed), 3 low. Fixed by Claude in fix round
+6 (cycles 73 and 74, 35-02-CYCLE-LOG.md), except R6-4.
+
+| Id | Rating | Where | Finding | Disposition |
+|----|--------|-------|---------|-------------|
+| R6-1 | medium, unconfirmed | the three script-body sentences | The open "form that can download a tool" can reject `./gradlew test`, `./mvnw test`, `uv run pytest` | fixed, Claude's ruling: "A project's own build tool or wrapper that fetches the dependencies or distribution the project pins, such as `./gradlew`, `./mvnw`, `uv run` or `cargo`, counts as neither." Phase 36 fixtures carry the check (ROADMAP) |
+| R6-2 | low | same | `npx vitest@2` or `npx -p` downloads even with the tool installed | fixed: "...named with no version and no `--package`" |
+| R6-3 | low | same | `npm exec` is the same as `npx` but gets no exception | fixed: "`npx` or `npm exec` without `--no`..."; `bunx` stays barred on purpose |
+| R6-4 | low, pre-existing | tddux-green findings paragraph | The rerun after the fix round can skip a fast suite whose first run took a minute or more | no change: the one-minute cost rule is spec R2 as Lars approved it ("1-3: OK"); the fix round edits only the change's lines, which the module and importer runs cover. Phase 36 note (ROADMAP) |
+
+The rounds on the script-body sentence have swung between too loose and too strict for three rounds; the remaining
+questions are behaviour questions a Phase 36 fixture answers better than another text review.
+
 ## Fix round 4 review (round 5): thermos-experimental:claude-thermo-nuclear-reviewer on 42835938..3d0fe2bf
 
 No blocker or high; no pin weaker; the step-8 gate and formatter sentences are clean; oracle round 5 passed. 1 medium,
