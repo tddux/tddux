@@ -49,7 +49,7 @@ created: "2026-12-15"
 | T-34-16 | Tampering | the data kind shipping a table keyed by the tests' inputs | high | mitigate | kind-data.md:3, :7-8 (the request gives the value in full), :14-17 (names the No memorizing table check); kinds.md:13; pins green-kinds.test.ts:300-302; check 3 (green-done.md:28-37) runs on every candidate (SKILL.md:268-269) and before every GREEN line (:308-313) | closed |
 | T-34-17 | Tampering | a no-book leaf drifting from accepted practice | medium | mitigate | Field-use line at kind-mechanism.md:10, kind-data.md:10, kind-bounded-loop.md:10, pinned (green-kinds.test.ts:393-408); oracle non-contradiction rounds 1 and 2 (34-ORACLE-REVIEW.md:43-46); 34-04 review overlap findings K3, K4, R2-3, W2-1. See Residuals | closed |
 | T-34-18 | Information disclosure | book text, author, planning id or email in a 34-04 leaf, README or CHANGELOG | high | mitigate | Provenance and citations 210 files (207 + 3); planning-id scan of README.md and CHANGELOG.md: 0; no author name on added doc lines; hygiene ASCII, email and no-verbatim GREEN; allowlist-inversion as T-34-03. See Residuals | closed |
-| T-34-SC | Tampering | npm/pip/cargo installs | low | accept | Plan-time accept in all four plans; no ruling from Lars recorded, so no Accepted Risks Log entry. Measured: the only dependency manifest changed is tools/evals/package.json, its check script line only; devDependencies and every lockfile unchanged | open - below high threshold (non-blocking) |
+| T-34-SC | Tampering | npm/pip/cargo installs | low | accept | Plan-time accept in all four plans; no ruling from Lars recorded, so no Accepted Risks Log entry. Measured: the only dependency manifest changed is tools/evals/package.json, its check script line only; devDependencies and every lockfile unchanged | closed - accepted (AR-34-01) |
 
 *Status: open - closed - open, below high threshold (non-blocking)*
 *Severity: critical > high > medium > low - only open threats at or above workflow.security_block_on count toward threats_open*
@@ -61,9 +61,9 @@ created: "2026-12-15"
 
 | Risk ID | Threat Ref | Rationale | Accepted By | Date |
 |---------|------------|-----------|-------------|------|
+| AR-34-01 | T-34-SC | no package added or installed; the only manifest change is tools/evals/package.json's check script line, devDependencies and every lockfile unchanged | Lars ("6: OK") | 2026-12-18 |
 
-No accepted risks. T-34-SC's plan-time accept has no ruling from Lars and stays open below the threshold; it is on
-the list for Lars's review gate.
+Lars accepted T-34-SC on 2026-12-18 with "6: OK" on Claude's recommendation to accept T-35-10, T-35-SC and T-34-SC.
 
 ---
 
@@ -86,13 +86,14 @@ the list for Lars's review gate.
 | Audit Date | Threats Total | Closed | Open | Run By |
 |------------|---------------|--------|------|--------|
 | 2026-12-15 | 19 | 18 | 1 (T-34-SC, low, non-blocking) | gsd-security-auditor |
+| 2026-12-18 | 19 | 19 | 0 (T-34-SC accepted by Lars, "6: OK") | orchestrator (records Lars's ruling) |
 
 ---
 
 ## Sign-Off
 
 - [x] All threats have a disposition (mitigate / accept / transfer)
-- [x] Accepted risks documented in Accepted Risks Log (none accepted)
+- [x] Accepted risks documented in Accepted Risks Log (AR-34-01)
 - [x] `threats_open: 0` confirmed
 - [x] `status: verified` set in frontmatter
 
