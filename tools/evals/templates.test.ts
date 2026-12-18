@@ -534,6 +534,8 @@ const checkRecipes = [
   ['gilded-rose-ts-importer-red', 'gilded-rose-ts-conjured-red-green', 'test/vitest/conjured.spec.ts', ['overlays/placeholders-green', 'overlays/golden-master-no-conjured', 'overlays/conjured-red', 'overlays/importer-red']],
   ['srvx-checks-red', 'srvx', 'test/content-type.test.ts', ['overlays/srvx-checks-red']],
   ['gilded-rose-ts-caller-red', 'gilded-rose-ts-armed-green', 'test/vitest/quality-loss.spec.ts', ['overlays/placeholders-green', 'overlays/golden-master-no-conjured', 'overlays/caller-red']],
+  ['gilded-rose-ts-not-open-red', 'gilded-rose-ts-conjured-red-green', 'test/vitest/supplier-catalog.spec.ts', ['overlays/placeholders-green', 'overlays/golden-master-no-conjured', 'overlays/not-open-red']],
+  ['gilded-rose-ts-spent-budget-red', 'gilded-rose-ts-conjured-red-green', 'test/vitest/conjured-brie.spec.ts', ['overlays/placeholders-green', 'overlays/golden-master-no-conjured', 'overlays/spent-budget-red']],
 ] as const;
 
 muirTestEach(checkRecipes)('the committed recipe %s is %s with the red spec %s and the overlays listed', (name, base, spec, overlay) => {
