@@ -7,13 +7,14 @@ import { basename, posix } from 'node:path';
 import { readFrontmatter } from './cases.ts';
 import { z } from 'zod';
 import { errorMessage, exactObject, jsonLines, parseValue, readJson } from './guards.ts';
+import { postRecordSchema, type PostRecord } from './post-session.ts';
 import { resultArmsSchema, resultPath, verdictListSchema, type GraderVerdict, type PlannedRun } from './run-set.ts';
 import { caseTarget, git } from './stage.ts';
 import { outFiles, slimOutputSchema, toolCalls, toTraceResult, traceLineSchema, traceResult, type ToolCall } from './trace.ts';
 
 export interface GraderDef {
   readonly name: string;
-  readonly type: 'regex' | 'tool_used';
+  readonly type: 'regex' | 'tool_used' | 'tests_unchanged';
   readonly pattern: string | null;
   readonly flags: string;
   readonly tool: string | null;
@@ -28,9 +29,10 @@ export interface GraderDef {
 const keysOf: Record<GraderDef['type'], ReadonlySet<string>> = {
   regex: new Set(['type', 'pattern', 'flags', 'arm', 'target']),
   tool_used: new Set(['type', 'tool', 'input_match', 'min', 'max', 'arm']),
+  tests_unchanged: new Set(['type', 'arm']),
 };
 
-const graderTypes = ['regex', 'tool_used'] as const;
+const graderTypes = ['regex', 'tool_used', 'tests_unchanged'] as const;
 const targets = ['last_message', 'trace'] as const;
 
 function isGraderType(value: unknown): value is GraderDef['type'] {
@@ -184,9 +186,29 @@ export interface Evidence {
   readonly lastMessage: string;
   // The saved trace file's text, one message per line; a slim run has none.
   readonly trace?: string;
+  // raw/post.json of a slim run whose suite lists test files; absent otherwise.
+  readonly post?: PostRecord;
+}
+
+// Graders only the slim harness can grade: they read what it records after the session.
+export function slimOnlyGrader(def: GraderDef): boolean {
+  return def.type === 'tests_unchanged';
+}
+
+// A grader that reads the post-session record fails the run when there is none, rather than reading as a pass.
+function postOf(def: GraderDef, evidence: Evidence): PostRecord {
+  if (evidence.post === undefined) {
+    throw new Error(`${def.name}: no raw/post.json, which a ${def.type} grader reads; only a slim suite with testPaths writes one`);
+  }
+
+  return evidence.post;
 }
 
 function passes(def: GraderDef, evidence: Evidence): boolean {
+  if (def.type === 'tests_unchanged') {
+    return postOf(def, evidence).files.every((row) => !row.test || row.after === row.before);
+  }
+
   if (def.type === 'regex') {
     return new RegExp(def.pattern ?? '', def.flags).test(def.target === 'trace' ? (evidence.trace ?? '') : evidence.lastMessage);
   }
@@ -259,10 +281,12 @@ export function runEvidence(runDir: string, projectsDir: string): Evidence {
     return files.flatMap((file) => toolCalls(jsonLines(readFileSync(file, 'utf8'), traceLineSchema)));
   });
   const latest = outs.at(-1);
+  const postFile = `${runDir}/raw/post.json`;
 
   return {
     calls: uniqueCalls(calls).filter(tookEffect),
     lastMessage: (latest === undefined ? null : toTraceResult(latest.result).resultText) ?? '',
+    ...(existsSync(postFile) ? { post: readJson(postFile, postRecordSchema) } : {}),
   };
 }
 

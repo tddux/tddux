@@ -204,7 +204,7 @@ test('a grader with no fixture, or a fixture whose pass fails or whose fail pass
 test('a fixture whose grader type the harness does not model is a problem naming the type', () => {
   const repo = cleanRepo();
   fixture(`${repo}/evals/fixtures/graders/judged.json`, { type: 'llm' }, skillCall('tddux:tddux-red'), skillCall('x'));
-  expectProblem(repo, /judged\.json: .*llm is not one the harness models \(regex, tool_used\)/);
+  expectProblem(repo, /judged\.json: .*llm is not one the harness models \(regex, tool_used, tests_unchanged\)/);
 });
 
 test('a fixture for a target: trace regex grader is graded on the trace text of its evidence', () => {
@@ -261,6 +261,30 @@ test('a target: trace grader is a problem in a slim suite, which has no plugin-e
   const repo = cleanRepo();
   graderFile(`${repo}/evals/tddux-apply/apply-x/apply-x-01/graders/wrote.md`, ['type: regex', "pattern: 'a\\.test\\.ts'", 'target: trace']);
   expectProblem(repo, /apply-x-01: grader wrote targets the trace, which only a plugin-eval suite can grade/);
+});
+
+const unchanged = ['type: tests_unchanged'];
+const hashedRow = (after: string): unknown => ({ path: 'test/a.spec.ts', test: true, before: 'h1', after });
+const postEvidence = (after: string): unknown => ({
+  toolCalls: [],
+  lastMessage: '',
+  post: { schemaVersion: 1, files: [hashedRow(after)], added: ['test/new.spec.ts'] },
+});
+
+test('a tests_unchanged fixture grades the post record of its evidence, and the grader is a problem outside a slim suite with testPaths', () => {
+  const repo = cleanRepo();
+  const apply = `${repo}/evals/tddux-apply/apply-x`;
+  put(`${apply}/suite.json`, '{"backend":"slim","target":"kata","testPaths":["test/"]}\n');
+  graderFile(`${apply}/apply-x-01/graders/unchanged.md`, unchanged);
+  fixture(`${repo}/evals/fixtures/graders/tests-unchanged.json`, { type: 'tests_unchanged' }, postEvidence('h1'), postEvidence('h2'));
+
+  assert.deepEqual(problems(repo), []);
+
+  graderFile(`${repo}/evals/tddux/doing-x/doing-x-01/graders/unchanged.md`, unchanged);
+  expectProblem(repo, /^evals\/tddux\/doing-x\/doing-x-01: grader unchanged is tests_unchanged, which only a slim suite can grade$/);
+
+  put(`${apply}/suite.json`, '{"backend":"slim","target":"kata"}\n');
+  expectProblem(repo, /^evals\/tddux-apply\/apply-x\/apply-x-01: grader unchanged reads test files, and suite apply-x lists none in testPaths$/);
 });
 
 test('an unreadable suite.json or grader is a problem, not a crash', () => {

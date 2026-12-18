@@ -171,10 +171,19 @@ export interface Suite {
   readonly target: string | null;
   // The tddux skill the suite measures (its invoke twin prompts `/tddux:<skill>`), or null for a suite of no one skill.
   readonly skill: string | null;
+  // Repository-relative test files of a slim suite's run folder; an entry ending in / names every file below it.
+  readonly testPaths: readonly string[];
+}
+
+// A path inside a folder: plain segments only, so no root, drive or `..` can lead out of it.
+export function isPlainRelativePath(path: string): boolean {
+  return path.split('/').every((part) => /^[A-Za-z0-9._-]+$/.test(part) && part !== '.' && part !== '..');
 }
 
 const wrongValue = { error: 'has the wrong type or value' };
 const toolNames = { error: 'must be a list of tool names' };
+const plainPath = { error: 'must be a relative path of plain segments' };
+const testPathSchema = z.string(plainPath).refine((path) => isPlainRelativePath(path.endsWith('/') ? path.slice(0, -1) : path), plainPath);
 
 // suite.json; a target needs the slim backend.
 export const suiteSchema = exactObject({
@@ -188,6 +197,7 @@ export const suiteSchema = exactObject({
   invokeTwin: z.string(wrongValue).nullable().default(null),
   target: nameSchema('template').nullable().default(null),
   skill: nameSchema('skill').nullable().default(null),
+  testPaths: z.array(testPathSchema, { error: 'must be a list of relative paths of plain segments' }).default([]),
 }).refine(({ backend, target }) => target === null || backend === 'slim', { path: ['target'], error: 'has the wrong type or value' });
 
 export function readSuite(dir: string): Suite {

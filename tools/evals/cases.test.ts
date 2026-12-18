@@ -96,6 +96,7 @@ test('readSuite fills defaults and refuses unknown keys and bad values', () => {
     invokeTwin: null,
     target: null,
     skill: null,
+    testPaths: [],
   });
   assert.throws(() => readSuite(`${root}/suites/bad-key`), /unknown keys heavyy/);
   assert.throws(() => readSuite(`${root}/suites/bad-backend`), /backend must be/);
@@ -282,6 +283,7 @@ test('readSuite reads every key, and names the file and the key of each value it
     invokeTwin: 'full-invoke',
     target: 'kata',
     skill: 'tddux-red',
+    testPaths: [],
   });
 
   const refused: Record<string, string> = {
@@ -323,6 +325,27 @@ test('readSuite reads every key, and names the file and the key of each value it
       `${file('skill')}: skill must be a string`,
       `${file('skill-name')}: skill skill name "Bad" must match /^[a-z0-9][a-z0-9-]*$/`,
       'suite name "Bad" must match /^[a-z0-9][a-z0-9-]*$/',
+    ],
+  );
+});
+
+test('readSuite reads testPaths as relative plain-segment paths, defaults them to none, and refuses any other value', () => {
+  put(`${root}/test-paths/listed/suite.json`, '{"backend":"slim","testPaths":["test/","app/a.spec.ts"]}');
+  put(`${root}/test-paths/unset/suite.json`, '{"backend":"slim"}');
+  put(`${root}/test-paths/text/suite.json`, '{"backend":"slim","testPaths":"test/"}');
+  put(`${root}/test-paths/rooted/suite.json`, '{"backend":"slim","testPaths":["/test/"]}');
+  put(`${root}/test-paths/drive/suite.json`, '{"backend":"slim","testPaths":["D:/test/"]}');
+  put(`${root}/test-paths/up/suite.json`, '{"backend":"slim","testPaths":["test/../app/"]}');
+
+  assert.deepEqual(readSuite(`${root}/test-paths/listed`).testPaths, ['test/', 'app/a.spec.ts']);
+  assert.deepEqual(readSuite(`${root}/test-paths/unset`).testPaths, []);
+  assert.deepEqual(
+    ['text', 'rooted', 'drive', 'up'].map((name) => thrown(() => readSuite(`${root}/test-paths/${name}`))),
+    [
+      `${root}/test-paths/text/suite.json: testPaths must be a list of relative paths of plain segments`,
+      `${root}/test-paths/rooted/suite.json: testPaths.0 must be a relative path of plain segments`,
+      `${root}/test-paths/drive/suite.json: testPaths.0 must be a relative path of plain segments`,
+      `${root}/test-paths/up/suite.json: testPaths.0 must be a relative path of plain segments`,
     ],
   );
 });

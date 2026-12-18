@@ -42,6 +42,7 @@ function plannedRun(ablation: Ablation): PlannedRun {
     invokeTwin: null,
     target: null,
     skill: null,
+    testPaths: [],
   };
 
   return {

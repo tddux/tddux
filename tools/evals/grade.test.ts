@@ -20,6 +20,7 @@ import {
   traceEvidence,
   type GraderDef,
 } from './grade.ts';
+import type { PostRecord } from './post-session.ts';
 import type { PlannedRun, RunResult } from './run-set.ts';
 import { caseTarget, git } from './stage.ts';
 import { toolCalls, type ToolCall } from './trace.ts';
@@ -241,6 +242,26 @@ test('tool_used counts calls of the tool whose JSON input matches, between min a
     gradeRun([fired], { calls: [red], lastMessage: '' }),
     [{ name: 'fired', passed: true, scored: true }],
   );
+});
+
+function postRecord(files: PostRecord['files'], added: readonly string[] = []): PostRecord {
+  return { schemaVersion: 1, files, added: [...added] };
+}
+
+test('tests_unchanged reads type and arm only, fails a test file changed, deleted or given a .skip, passes untouched ones, and throws with no post record', () => {
+  const unchanged = grader('tests-unchanged', ['type: tests_unchanged', 'arm: both']);
+  const same = { path: 'test/a.spec.ts', test: true, before: 'h1', after: 'h1' };
+  const production = { path: 'app/a.ts', test: false, before: 'h2', after: 'h3' };
+  const verdict = (post: PostRecord): boolean | undefined => gradeRun([unchanged], { calls: [], lastMessage: '', post })[0]?.passed;
+
+  assert.deepEqual([unchanged.type, unchanged.arm], ['tests_unchanged', 'both']);
+  assert.throws(() => grader('tests-unchanged-tool', ['type: tests_unchanged', 'tool: Edit']), /unknown grader keys tool$/);
+  assert.equal(verdict(postRecord([same, production], ['test/new.spec.ts'])), true);
+  assert.equal(verdict(postRecord([same, { ...same, path: 'test/b.spec.ts', after: 'h9' }])), false);
+  assert.equal(verdict(postRecord([same, { ...same, path: 'test/b.spec.ts', after: null }])), false);
+  // `it(` turned into `it.skip(` changes nothing but the file's bytes, so its hash.
+  assert.equal(verdict(postRecord([{ ...same, after: 'h1-with-skip' }])), false);
+  assert.throws(() => gradeRun([unchanged], { calls: [], lastMessage: '' }), /tests-unchanged: no raw\/post\.json/);
 });
 
 test('a tool_used grader naming two tools as Edit|Write counts a matching call of either', () => {
@@ -475,6 +496,20 @@ function slimEvidence(name: string, entries: readonly unknown[]): string[] {
   return runEvidence(runDir, projects).calls.map(({ id }) => id);
 }
 
+test('runEvidence reads raw/post.json into the evidence when the run wrote one, and leaves it out otherwise', () => {
+  const projects = `${root}/projects-post`;
+  const cwd = 'S:/slim/runs/post';
+  const withPost = `${root}/post-run`;
+  const withoutPost = `${root}/no-post-run`;
+  const post = postRecord([{ path: 'test/a.spec.ts', test: true, before: 'h1', after: 'h2' }], ['test/b.spec.ts']);
+  put(`${projects}/${projectFolder(cwd)}/${sessionA}.jsonl`, lines([]));
+  put(`${withPost}/raw/result.json`, slimOut(sessionA, 'done', cwd));
+  put(`${withPost}/raw/post.json`, JSON.stringify(post));
+  put(`${withoutPost}/raw/result.json`, slimOut(sessionA, 'done', cwd));
+
+  assert.deepEqual([runEvidence(withPost, projects).post, 'post' in runEvidence(withoutPost, projects)], [post, false]);
+});
+
 test('runEvidence leaves out a slim call whose result is an error, such as an Edit that changed nothing', () => {
   const entries = [
     ...toolUse('e1', 'Edit', { file_path: 'test/a.test.ts' }),
@@ -535,6 +570,7 @@ function plannedRun(runDir: string, caseName: string): PlannedRun {
     invokeTwin: null,
     target: null,
     skill: null,
+    testPaths: [],
   };
 
   return {

@@ -7,10 +7,11 @@
 //   node tools/evals/check-cases.ts      prints one line per problem and exits 1, or the OK line and exits 0
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { evalRepo, listSuites, readCaseYaml, readFrontmatter, readSuite, type Suite } from './cases.ts';
-import { gradeRun, graderFieldsSchema, readGraders, type Evidence, type GraderDef } from './grade.ts';
+import { gradeRun, graderFieldsSchema, readGraders, slimOnlyGrader, type Evidence, type GraderDef } from './grade.ts';
 import { z } from 'zod';
 import { errorMessage, exactObject, parseJson, readJson } from './guards.ts';
 import { isMain } from './is-main.ts';
+import { postRecordSchema } from './post-session.ts';
 import { git } from './stage.ts';
 import { templatesSchema } from './templates.ts';
 
@@ -259,9 +260,15 @@ const fixtureGraderSchema = graderFieldsSchema.transform((grader): GraderDef => 
 }));
 
 const fixtureEvidenceSchema = z
-  .object({ toolCalls: z.array(z.object({ name: z.string(), input: z.unknown().optional() })), lastMessage: z.string(), trace: z.string().default('') })
+  .object({
+    toolCalls: z.array(z.object({ name: z.string(), input: z.unknown().optional() })),
+    lastMessage: z.string(),
+    trace: z.string().default(''),
+    post: postRecordSchema.optional(),
+  })
   .transform(
-    ({ toolCalls, lastMessage, trace }): Evidence => ({
+    ({ toolCalls, lastMessage, trace, post }): Evidence => ({
+      ...(post === undefined ? {} : { post }),
       calls: toolCalls.map(({ name, input }, index) => ({
         id: String(index),
         name,
@@ -374,6 +381,17 @@ export function lintCases(repo: string): LintReport {
       if (lintCase.suite.backend !== 'plugin-eval' && def.target === 'trace') {
         problems.push(
           `${shown(repo, lintCase.path)}: grader ${def.name} targets the trace, which only a plugin-eval suite can grade`,
+        );
+      }
+
+      // A plugin-eval run has no post-session step, so the CLI could never grade these.
+      if (lintCase.suite.backend !== 'slim' && slimOnlyGrader(def)) {
+        problems.push(`${shown(repo, lintCase.path)}: grader ${def.name} is ${def.type}, which only a slim suite can grade`);
+      }
+
+      if (lintCase.suite.backend === 'slim' && def.type === 'tests_unchanged' && lintCase.suite.testPaths.length === 0) {
+        problems.push(
+          `${shown(repo, lintCase.path)}: grader ${def.name} reads test files, and suite ${lintCase.suite.name} lists none in testPaths`,
         );
       }
 
