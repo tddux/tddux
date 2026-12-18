@@ -192,6 +192,14 @@ step that uses it, and held by an exact pin that passes; the prohibitions hold a
 open item is a process decision for Lars (review coverage of the last fix round), which is why the status is
 human_needed rather than passed. Model-level behaviour is deferred to Phase 36 as the SPEC and ROADMAP record.
 
+## Resolution of the human_needed item (orchestrator record, 2026-12-18)
+
+The one item, no review of fix round 8, was closed without Lars accepting a substitute: fix round 8 got a thermo
+review and oracle round 8 (35-02-INSTRUCTION-REVIEW.md, round 9), fixed in fix round 9 (734809a3, oracle round 9
+pass). Later rounds (code-review fixes, Lars's ruling on caller type errors in a2df8997, follow-ups 5891666b and
+d0970d1e) each got the same gates; oracle round 13 passed SKILL.md and green-done.md. The verifier's verdict above is
+left as written.
+
 ---
 
 _Verified: 2026-12-18T02:19:30Z_
