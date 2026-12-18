@@ -125,3 +125,33 @@ GREEN, 149 states; hygiene GREEN, 214 files wide, 211 verbatim; check-provenance
 check-names OK; tsc on tools/evals exit 0; the non-ASCII scan of plugins/tddux, README.md and CHANGELOG.md exit 1
 (none). tddux-green SKILL.md: 403 lines.
 
+## Fix round 2
+
+Base 95651ff5. Findings from 35-02-INSTRUCTION-REVIEW.md "Fix round 2 scope (35-02)". All pins below were written
+first and run once before any shipped edit: `node --test --test-reporter=dot tools/evals/loop-text.test.ts`, exit 1,
+11 tests failed, each `0 !== 1` (cycles 49 to 54); `node --test --test-reporter=tap --test-name-pattern="opens no
+reference" tools/evals/leaf-read-text.test.ts`, `# fail 1`, `0 !== 1` (cycle 55). After the shipped edits both files
+pass. Every reworded pin keeps its count of 1.
+
+49 | projectCheckSentences `When the change passes, run the project's own type check, formatter and lint, in that order, so lint reads the formatted lines, each found where the test command is found (the run paragraph above), or in the tool's own config file` (replaces `... type check, lint and formatter, in that order, each found ...`; R2-L2) | red: batch run, `0 !== 1` | green: checks paragraph 1, order and reason | refactor: none
+50 | projectCheckSentences `Run each check with the project's own config and no option that turns a rule or check off.` (new; R2-L4 second half) | red: batch run, `0 !== 1` | green: checks paragraph 1 | refactor: none
+51 | projectCheckSentences `Lint runs read-only, never in its fix or write mode, and its findings are fixed by hand in the round of fixes below; only the formatter runs in a write mode, as its paragraph below says.` (new; R2-M1) | red: batch run, `0 !== 1` | green: checks paragraph 1 | refactor: none
+52 | projectCheckSentences `Never run a script or target that formats or fixes the whole project, or a write or fix mode on any other file; a read-only check that cannot be narrowed to those files, lint included, runs as named, and only its findings in those files are read` (replaces `Never run a script or target that lints or formats the whole project, ...; a read-only check that cannot be narrowed to those files runs as named, ...`; R2-L1) | red: batch run, `0 !== 1` | green: checks paragraph 1 | refactor: re-wrapped the paragraph
+53 | projectCheckSentences `8. Apply the change, run the tests and then the type check, formatter and lint as "Doing the step" says` (replaces `... type check, lint and formatter ...`; R2-L2, so step 8 names the new order) | red: batch run, `0 !== 1` | green: step 8 | refactor: none
+54 | testCommandSentences x `['tddux-red', 'tddux-green', 'tddux-refactor']`, 6 rows: ``A command from the project's CLAUDE.md, AGENTS.md, `.claude/rules` files or skills wins over one from its README.md or CONTRIBUTING.md, and both win over one built from a script, target or config.`` (replaces `A command those files or skills give wins over one built from a script, target or config.`; R2-L3) and the form sentence with ``... with no install, download or chained command and no form that can download a tool (such as `npx` without `--no`, `pnpm dlx` or `uvx`): drop a pipe, ...`` (replaces `... with no install, download or chained command: drop a pipe, ...`; R2-L4) | red: batch run, 6 x `0 !== 1` | green: the run sentence of each of the three skills, word for word the same | refactor: re-wrapped the three run paragraphs the same way
+55 | leaf-read-text 'tddux-green step 8 opens no reference between the last run and the GREEN line' (renamed from 'reads no file'): `Open no reference between the last run and the GREEN line: green-done.md is already open from step 4` (replaces `Read no file between ...`; R2-M2) | red: `# fail 1` / `0 !== 1` | green: step 8 | refactor: re-wrapped step 8
+test-after | loop-text 'tddux-green runs the type check, lint and formatter after the test runs pass and before the done checks' | unchanged, green; its anchor `When the change passes, run the project's own type check` still leads the paragraph
+test-after | projectCheckSentences `Fix the change's findings in one round, ... then run the test runs above and all three checks again, in the same order` | unchanged, green; it already says the rerun after the fix round runs the tests and all three checks (R2-L2 second half)
+test-after | projectCheckSentences ``Run lint and the formatter as that tool's installed binary ...`` | unchanged, green
+
+README.md and CHANGELOG.md (R2-L5) carry no pin, before or after: "a new finding the fix added" joins the stop they
+describe, and their check order now reads type check, formatter and lint.
+
+Fix round 2 whole-file runs (dot reporter, exit 0): loop-text.test.ts 230 tests (228 plus the two new rows),
+shipped-contract.test.ts 75, leaf-read-text.test.ts 29, green-kinds.test.ts 139, shipped-text.test.ts 21,
+identity.test.ts 53. Checkers, each equal to its base: check-skills `OK - 4 skills, 9 example lines, 6 grader
+definitions`; RGR-ROUTING GREEN, 13 cases over 3 step-1 procedures; LOOP-TABLE GREEN, 149 states; hygiene GREEN, 214
+files wide, 211 verbatim; check-provenance and check-citations OK, 210 files; check-names OK (3842 files); tsc on
+tools/evals exit 0; the non-ASCII scan of plugins/tddux, README.md and CHANGELOG.md exit 1 (none). tddux-green
+SKILL.md: 408 lines.
+
