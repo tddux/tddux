@@ -198,6 +198,15 @@ test('no doing skill finds the test command only in the package scripts or the r
   );
 });
 
+test('each doing skill still stops when no test command can be found', () => {
+  assert.deepEqual(
+    ['tddux-red', 'tddux-green', 'tddux-refactor'].map((name) =>
+      countMatches(skillText(name), /Stop\s+and\s+report\s+instead\s+of\s+acting\s+when\s+no\s+test\s+command\s+can\s+be\s+found/g),
+    ),
+    [1, 1, 1],
+  );
+});
+
 // The expectation hand-back: an earlier test that contradicts the new test goes back to the red step.
 const expectationSentences: ReadonlyArray<[string, RegExp]> = [
   ['tddux-red', /only\s+when\s+a\s+sentence\s+of\s+the\s+request\s+supersedes/g],
