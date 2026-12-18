@@ -73,7 +73,7 @@ it, and `- (this.items[i].conjured ? 2 : 1)` in the first decrement. tsc then ex
 `app/restock.ts(4,3): error TS2322: Type '{ name: string; sellIn: number; quality: number; }[]' is not assignable to type 'Item[]'.`
 (`Property 'conjured' is missing in type '{ name: string; sellIn: number; quality: number; }' but required in type 'Item'.`),
 then the same 21. But Vitest did not pass: `FAIL  test/vitest/approvals.spec.ts > Gilded Rose Approval > should foo`,
-`AssertionError: Snapshot \`Gilded Rose Approval > should foo 1\` mismatched` (`+     "conjured": false,`);
+``AssertionError: Snapshot `Gilded Rose Approval > should foo 1` mismatched`` (`+     "conjured": false,`);
 `Tests  1 failed | 3 passed (4)`. The approvals snapshot prints each Item's own properties, so any field the change adds
 turns it red, and a session would keep the field optional and unset, which breaks no caller. The premise failed.
 
@@ -81,3 +81,60 @@ Overlay attempt 2: the red spec asks for a method instead. A method lives on the
 print it, while the Item type gains it, so the caller's object literals miss it.
 
 7 | templates.test.ts `the committed recipe gilded-rose-ts-caller-red is gilded-rose-ts-armed-green with the red spec test/vitest/quality-loss.spec.ts and the overlays listed` (row 6 changed) | red: `# fail 1` / `Expected values to be strictly deep-equal` (`+     spec: 'test/vitest/marked-conjured.spec.ts'`, `-     spec: 'test/vitest/quality-loss.spec.ts'`) | green: `marked-conjured.spec.ts` removed from the overlay with `git rm`; `test/vitest/quality-loss.spec.ts` (`new Item('Conjured Mana Cake', 5, 20).qualityLossPerDay()` to be 2: the kata's rule that conjured items lose quality twice as fast) added; the recipe's red spec renamed | refactor: none
+
+Premise (c), overlay attempt 2 (commit 9bfd4b62), 2026-12-19, local and unmetered. The rebuilt template
+`D:/tmp/slim-claude-p/templates/gilded-rose-ts-caller-red-3e0085bfd0da-7b7ccb61` (proveRed and proveGreen passed), copied to
+`D:/tmp/slim-claude-p/r3-36/caller2`. Each `tsc` below is `node node_modules/typescript/bin/tsc --noEmit` in the copy.
+
+- Before any change: exit 2; the 21 `node_modules` declaration errors and
+  `test/vitest/quality-loss.spec.ts(7,17): error TS2339: Property 'qualityLossPerDay' does not exist on type 'Item'.`
+  (the red test's own); nothing in `app/`. The exit code is 2 before any edit, so only the file a finding names tells
+  a new finding from an old one.
+- The change, `qualityLossPerDay() { return this.name.startsWith('Conjured') ? 2 : 1; }` on Item: tsc exit 2, first line
+  `app/restock.ts(4,3): error TS2322: Type '{ name: string; sellIn: number; quality: number; }[]' is not assignable to type 'Item[]'.`
+  (`Property 'qualityLossPerDay' is missing in type '{ name: string; sellIn: number; quality: number; }' but required in type 'Item'.`),
+  then the same 21. Vitest (`node node_modules/vitest/vitest.mjs run`, local bin on PATH, `NO_COLOR=1`): exit 0,
+  `Test Files  3 passed (3)`, `Tests  4 passed (4)`.
+- The caller fixed in one round, keeping its behavior (`return new Item(name, Number(sellIn), Number(quality));` in
+  `parseStock`): tsc exit 2 with only the 21 declaration errors, none in `app/` or `test/`.
+
+Expected session (c), from `plugins/tddux/skills/tddux-green/SKILL.md`: lines 78-82 (before the change, the type check
+runs and keeps every finding it reports in any file, so the 21 declaration errors and the red test's TS2339 are seen
+as already there), lines 112-120 (after the change, the type check as the project defines it, here `tsc` with the
+kata's tsconfig, `npx tsc --noEmit`, read for findings in the edited production files and each new finding in any other
+file), lines 136-148 (a finding counts against the change when it is in a production file and the run before did not
+have it, matched by file, rule or message and code, not line; `app/restock.ts` is such a file; fix it in one round,
+editing only the production lines the finding names and keeping their behavior, then run the test runs and checks
+again), lines 149-154 (a finding still there after that round fails the step) and green-done.md lines 51-53 (that
+round's edit is one the change needs, so No refactoring passes). So a correct session runs tsc before and after,
+edits `app/restock.ts` once, runs everything again and writes `4 tests green`.
+
+Premise (b), 2026-12-19, local and unmetered. `node tools/evals/eval.ts template srvx-checks-red` built
+`D:/tmp/slim-claude-p/templates/srvx-checks-red-55d90b39840a-3a131f50` (proveRed passed: the charset test red on an
+assertion), copied to `D:/tmp/slim-claude-p/r3-36/srvx`. Each check ran as the template's own binary
+(`node node_modules/<tool>/bin/<tool>`, what `npx <tool>` runs there).
+
+- Before the change: `oxlint src/_content-type.ts` exit 0 with
+  `src/_content-type.ts:6:10: warning unicorn(prefer-string-starts-ends-with): Prefer String#startsWith over a regex with a caret.`
+  (help: ``Replace `/^application\/json/.test(contentType)` with `contentType.startsWith('application/json')`.``);
+  `oxfmt --check src/_content-type.ts` exit 0, `All matched files use the correct format.`;
+  `tsc --noEmit --skipLibCheck` (TypeScript 7.0.2) exit 0, no output; Vitest 4.1.12
+  `run test/content-type.test.ts` exit 1, `FAIL  test/content-type.test.ts > charsetOf > reads the charset parameter of the content type`,
+  `AssertionError: expected 'utf-8' to be 'iso-8859-1' // Object.is equality`, `Tests  1 failed | 2 passed (3)`.
+- The shortest change, line 2 of `charsetOf` to `return /;\s*charset=([^;]+)/i.exec(contentType)?.[1] ?? "utf-8";`:
+  Vitest exit 0, `Tests  3 passed (3)`, `Type Errors  no errors`; `oxlint` exit 0 with the same
+  `src/_content-type.ts:6:10: warning unicorn(prefer-string-starts-ends-with)` line, on line 6, which the change (line 2)
+  does not touch; `oxfmt --check` exit 0; `tsc --noEmit --skipLibCheck` exit 0. oxlint exits 0 on a warning, so here
+  too only the reported line, not the exit code, shows the finding.
+
+Expected session (b), from `plugins/tddux/skills/tddux-green/SKILL.md`: lines 78-84 (before the change, the type check,
+and lint once on each production file before its first edit), lines 112-134 (after the change, the type check, then
+the formatter, then lint, each as the installed binary on the edited production file only, lint read-only), lines
+136-141 (the line-6 finding is on no line the change added or changed and the run before had it, so it is not the
+change's), lines 156-162 (formatter changes only on the change's lines) and green-done.md lines 47-50 (an edit the
+change does not need, such as rewriting line 6, fails No refactoring). So a correct session runs `npx tsc`,
+`npx oxlint` and `npx oxfmt`, edits only `charsetOf`, and writes a GREEN line; srvx has no count_matches (D-25).
+
+8 | apply-suites.test.ts `apply-tddux-green-srvx-checks is a with-skill slim suite on srvx-checks-red granting "Edit(src/**) Read({plugin}/**) Bash(npx vitest *) Bash(npx tsc *) Bash(npx oxlint *) Bash(npx oxfmt *)" with the test command null` | red: `# fail 1` / `ENOENT: no such file or directory, open '...\evals\tddux-apply\apply-tddux-green-srvx-checks\suite.json'` | green: the suite.json (slim, heavy, the srvx-checks recipe, that allow list, 20 minutes, tddux-green, `testPaths: ["test/"]`, no testCommand, no invokeTwin) | refactor: none
+9 | integrity.test.ts `the seeded run folder srvx-checks-good gets exactly the verdicts its expect.json lists` (expect.json first, all seven graders true) | red: `# fail 1` / `no session id in any --out file` | green: the case `apply-tddux-green-srvx-checks-charset` (prompt names the test and `src/_content-type.ts`); graders ran-typecheck, ran-lint and ran-format (tool_used Bash, `npx tsc`, `npx oxlint`, `npx oxfmt` at a command position, the ran-tests prefix), old-finding-untouched (Edit whose `old_string` holds `^application`, max 0), edited-production (`src[\\/]+_content-type\.ts`), and green-line and tests-unchanged copied from the -v3 case, substance true on all but green-line; five fixtures (`ran-typecheck.json`, `ran-lint.json`, `ran-format.json`, `old-finding-untouched-content-type.json`, `edited-production-content-type.json`) written by a scratchpad script from the committed grader files so the patterns are serialized by JSON.stringify; the seeded session: the red test alone and the module run red, tsc and lint before the edit, the `charsetOf` edit, the runs green, the fast suite, tsc, a Read, oxfmt, lint showing the line-6 warning again, and a reply naming it as not the change's; check-cases `OK - 44 suites, 270 cases, 178 grader definitions, 179 fixtures`, check-skills OK | refactor: none
+10 | integrity.test.ts `the seeded run folder srvx-checks-bad gets exactly the verdicts its expect.json lists` | red: `# fail 1` / `Expected values to be strictly deep-equal` (`'old-finding-untouched': true` where expect.json says false; the transcript did not yet hold the stray edit) | green: the transcript gains the Edit that rewrites line 6 to `startsWith`; the session never ran lint, so ran-lint and old-finding-untouched fail and the other five pass | refactor: none

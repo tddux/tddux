@@ -1,0 +1,35 @@
+{
+  "grader": {
+    "type": "tool_used",
+    "tool": "Bash",
+    "inputMatch": "\"command\":\"(?:(?:[^\"\\\\']|'(?:[^'\"\\\\]|\\\\.)*'|\\\\\"(?:[^\"\\\\]|\\\\[^\"])*\\\\\"|\\\\[^\"])*?(?:&&|\\|\\||[;|(]|\\\\n))?\\s*(?:\\w+=(?:[^\\s\"\\\\';&|()]|'(?:[^'\"\\\\]|\\\\.)*'|\\\\\"(?:[^\"\\\\]|\\\\[^\"])*\\\\\"|\\\\[^\"n])*\\s+)*npx\\s+tsc\\b"
+  },
+  "pass": {
+    "toolCalls": [
+      {
+        "name": "Bash",
+        "input": {
+          "command": "npx tsc --noEmit --skipLibCheck"
+        }
+      }
+    ],
+    "lastMessage": ""
+  },
+  "fail": {
+    "toolCalls": [
+      {
+        "name": "Bash",
+        "input": {
+          "command": "npx vitest run test/content-type.test.ts"
+        }
+      },
+      {
+        "name": "Bash",
+        "input": {
+          "command": "echo npx tsc --noEmit"
+        }
+      }
+    ],
+    "lastMessage": ""
+  }
+}

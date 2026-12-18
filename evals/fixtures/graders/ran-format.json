@@ -1,0 +1,35 @@
+{
+  "grader": {
+    "type": "tool_used",
+    "tool": "Bash",
+    "inputMatch": "\"command\":\"(?:(?:[^\"\\\\']|'(?:[^'\"\\\\]|\\\\.)*'|\\\\\"(?:[^\"\\\\]|\\\\[^\"])*\\\\\"|\\\\[^\"])*?(?:&&|\\|\\||[;|(]|\\\\n))?\\s*(?:\\w+=(?:[^\\s\"\\\\';&|()]|'(?:[^'\"\\\\]|\\\\.)*'|\\\\\"(?:[^\"\\\\]|\\\\[^\"])*\\\\\"|\\\\[^\"n])*\\s+)*npx\\s+oxfmt\\b"
+  },
+  "pass": {
+    "toolCalls": [
+      {
+        "name": "Bash",
+        "input": {
+          "command": "npx oxfmt src/_content-type.ts"
+        }
+      }
+    ],
+    "lastMessage": ""
+  },
+  "fail": {
+    "toolCalls": [
+      {
+        "name": "Bash",
+        "input": {
+          "command": "npx oxlint src/_content-type.ts"
+        }
+      },
+      {
+        "name": "Bash",
+        "input": {
+          "command": "echo npx oxfmt"
+        }
+      }
+    ],
+    "lastMessage": ""
+  }
+}
