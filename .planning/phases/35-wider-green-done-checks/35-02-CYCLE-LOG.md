@@ -184,3 +184,28 @@ files wide, 211 verbatim; check-provenance OK (no planning notes in 210 files); 
 210 files); tsc on tools/evals exit 0; the non-ASCII scan of plugins/tddux, README.md and CHANGELOG.md exit 1 (none).
 tddux-green SKILL.md: 412 lines.
 
+## Fix round 4
+
+Base 42835938. Findings from 35-02-INSTRUCTION-REVIEW.md "Fix round 4 scope (35-02)": R4-1 (with R4-4), R4-2,
+R4-3; R4-5 is no change. All pins below were written first and run once before any shipped edit:
+`node --test --test-reporter=dot tools/evals/loop-text.test.ts`, exit 1, 7 tests failed: 4 count rows each
+`0 !== 1`, the two order tests `missing anchor: When no check that ran has a finding on the change's lines, step 8
+runs the done checks` (one with the closing period), and the step-8 count test `[0, 0]` against `[1, 0]`. After the
+shipped edits (commit 77572532) the file passes, 235 tests. Every reworded pin keeps its count of 1; no pin is added or dropped.
+
+65 | testCommandSentences x `['tddux-red', 'tddux-green', 'tddux-refactor']`, 3 rows: ``A script or target whose body installs anything, or holds `pnpm dlx`, `uvx` or `npx` without `--no` or `--no-install` for a tool not already in `node_modules/.bin`, is not the project's command.`` (replaces `A script or target whose body holds such a form runs only when its tool is already in the project; otherwise it is not the project's command.`; R4-1, R4-4) | red: batch run, 3 x `0 !== 1` | green: the run paragraph of each of the three skills, word for word the same | refactor: re-wrapped the three run paragraphs the same way
+66 | projectCheckSentences ``When the project's formatter is its lint tool's fix mode, there is no formatter step: lint runs read-only and its formatting findings are fixed by hand like any other.`` (replaces the sentence without `there is no formatter step:`; R4-3) | red: batch run, `0 !== 1` | green: checks paragraph 1 | refactor: re-wrapped the rest of the paragraph
+67 | 'tddux-green points to step 8 once, after the project checks': `When no check that ran has a finding on the change's lines, step 8 runs the done checks.` at 1 (replaces `When every check is clean, step 8 runs the done checks.` at 1; the zero count of `and step 8 then runs the done checks` stays; R4-2) | red: `[0, 0]` against `[1, 0]` | green: formatter paragraph | refactor: none
+68 | 'tddux-green runs the type check, formatter and lint after the test runs pass and before the done checks': anchor `When no check that ran has a finding on the change's lines, step 8 runs the done checks` (replaces `When every check is clean, step 8 runs the done checks`; R4-2) | red: `missing anchor: When no check that ran has a finding on the change's lines, step 8 runs the done checks` | green: formatter paragraph | refactor: none
+69 | 'tddux-green runs lint again after a formatter change, before it points to step 8': second anchor `When no check that ran has a finding on the change's lines, step 8 runs the done checks.` (replaces `When every check is clean, step 8 runs the done checks.`; R4-2) | red: `missing anchor: When no check that ran has a finding on the change's lines, step 8 runs the done checks.` | green: formatter paragraph | refactor: none
+
+CHANGELOG.md and README.md state none of the three changed sentences (no script-body rule, no lint fix-mode case, no
+wording for when step 8 starts) and are unchanged.
+
+Fix round 4 whole-file runs (dot reporter, exit 0): loop-text.test.ts 235 tests, shipped-contract.test.ts 75,
+leaf-read-text.test.ts 29, green-kinds.test.ts 139, shipped-text.test.ts 21, identity.test.ts 53. Checkers, each equal
+to its base: check-skills `OK - 4 skills, 9 example lines, 6 grader definitions`; RGR-ROUTING GREEN, 13 cases over 3
+step-1 procedures; LOOP-TABLE GREEN, 149 states; hygiene GREEN, 214 files wide, 211 verbatim; check-provenance OK (no
+planning notes in 210 files); check-citations OK (no citations in 210 files); tsc on tools/evals exit 0; the
+non-ASCII scan of plugins/tddux, README.md and CHANGELOG.md exit 1 (none). tddux-green SKILL.md: 414 lines.
+
