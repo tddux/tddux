@@ -432,7 +432,10 @@ const ranTestsColumn: Readonly<Record<string, 1 | 2>> = {
   'gilded-rose-ts-armed-green': 1,
   'gilded-rose-ts-conjured-red-green': 1,
   'gilded-rose-ts-green': 1,
+  'gilded-rose-ts-importer-red': 1,
+  'gilded-rose-ts-caller-red': 1,
   srvx: 2,
+  'srvx-checks-red': 2,
 };
 
 test("each committed ran-tests grader passes a run of its template's tests and fails a command that runs none", () => {
@@ -449,6 +452,11 @@ test("each committed ran-tests grader passes a run of its template's tests and f
     assert.ok(column !== undefined, `${suite.name}: template ${String(suite.target)} has no column in ranTestsRows`);
 
     for (const { name, dir } of listCases(suite)) {
+      // A suite with no test command may grade the project's other checks instead of a test run.
+      if (suite.testCommand === null && !existsSync(`${dir}/graders/ran-tests.md`)) {
+        continue;
+      }
+
       const ranTests = readGrader(`${dir}/graders/ran-tests.md`);
       columns.add(column);
 
