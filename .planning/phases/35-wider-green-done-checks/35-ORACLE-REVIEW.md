@@ -20,6 +20,7 @@ session record.
 | 2026-12-18 | 35-02 fix round 4 | plugins/tddux/skills/tddux-green/SKILL.md (project-checks paragraphs, stop entry, step 8) | beck-blog | oracle-reviewer | 5 | pass | warnings correct, no cheating correct, small step correct | none |
 | 2026-12-18 | 35-02 fix round 5 | plugins/tddux/skills/tddux-green/SKILL.md (project-checks paragraphs, stop entry, step 8) | beck-blog | oracle-reviewer | 6 | pass | warnings correct, no cheating correct, small step correct | none |
 | 2026-12-18 | 35-02 fix round 7 | plugins/tddux/skills/tddux-green/SKILL.md (project-checks paragraphs, stop entry, step 8) | beck-blog | oracle-reviewer | 7 | pass | warnings correct, no cheating correct, small step correct | none |
+| 2026-12-18 | 35-02 fix round 8 | plugins/tddux/skills/tddux-green/SKILL.md (project-checks paragraphs, stop entry, step 8) | beck-blog | oracle-reviewer | 8 | revise | warnings partial, no cheating partial, small step correct | name a check skipped because only a build tool or wrapper provides it before the GREEN line (fixed in fix round 9, R9-2) |
 
 ## Triage (Claude's)
 

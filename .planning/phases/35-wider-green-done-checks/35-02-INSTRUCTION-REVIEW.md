@@ -27,6 +27,24 @@ script-body sentence or the check-fetch clause, every fix was pinned red first, 
 runs a model accepts, cold caches) are behaviour questions for the Phase 36 fixtures already noted in ROADMAP. Findings
 of fix round 8 itself are left to the Phase 35 code review (/gsd-code-review 35), which covers the whole phase diff.
 
+## Fix round 8 review (round 9): thermos-experimental:claude-thermo-nuclear-reviewer and oracle-reviewer on 5ff3fad1..ede8f6d6
+
+Reopened by Claude after the Phase 35 verifier (35-VERIFICATION.md) returned human_needed: the ruling above handed
+fix round 8 to gsd-code-reviewer, which is not among the reviewers the rule for SKILL.md edits names. Oracle round 8:
+revise (warnings and no cheating partial, small step correct). Thermo: no blocker or high, 2 medium, 2 low. Fixed by
+Claude in fix round 9 (cycles 80 and 81), except R9-4.
+
+| Id | Rating | Where | Finding | Disposition |
+|----|--------|-------|---------|-------------|
+| R9-1 | medium | tddux-green checks paragraph | "a tool `uv run` would sync" can bar ruff or mypy already in the venv, against R4 | fixed: "a tool `uv run` would sync that the venv does not already hold" (cycle 81) |
+| R9-2 | medium; also the oracle's directive | same | A check skipped because only a wrapper provides it is not named before the GREEN line, so a GREEN can hide a skipped project check | fixed: "is not run, and the same sentence before the GREEN line names it;" (cycle 81) |
+| R9-3 | low | the three wrapper sentences | Gradle fetches an undeclared plugin through an option (`--scan`, `--init-script`), not a task | fixed: "unless the goal, task or an option names or applies a plugin the project's build file does not declare." (cycle 80) |
+| R9-4 | low | tddux-green type check vs the wrapper clause | A Kotlin type check that only the Gradle plugin provides is barred, a Java one is not | no change, Claude's ruling: nothing is downloaded either way, the test runs compile the code, and R9-2 now names the skipped check |
+| O8-A | oracle ambiguity | same | "build tool or wrapper" might cover toolchain subcommands such as `cargo clippy` | no change, Claude's ruling: such a tool is in the language's toolchain, which the sentence before allows, and the examples are wrapper plugin tasks and sync-on-run tools |
+
+The oracle re-checks fix round 9 to close its revise verdict. Further wording of fix round 9 is left to
+/gsd-code-review 35 and the milestone's /lars-review round, Claude's ruling.
+
 ## Fix round 5 review (round 6): thermos-experimental:claude-thermo-nuclear-reviewer on 3d0fe2bf..b735eb24
 
 No blocker or high; no pin weaker; oracle round 6 passed. 1 medium (unconfirmed), 3 low. Fixed by Claude in fix round
