@@ -148,7 +148,7 @@ mutation config at 100 in CI and merges to `main` through one PR after a `/lars-
 - [x] **Phase 32: Core green-done checks** - An always-run done step against false passes, weakened tests and leftover fakes; earlier expectations go back to red; runner output kept whole
 - [x] **Phase 33: Preparatory route** - Code that is not open to the change gets a preparatory refactoring on a green bar, one set-aside test per cycle, seams introduced only here
 - [x] **Phase 34: Green kinds and strategy** - Strategy by confidence and one own-words, oracle-reviewed leaf per green kind TPP has no transformation for
-- [ ] **Phase 35: Wider green-done checks** - Neighbouring specs and the project's own type check, lint and formatter before a green counts as done
+- [x] **Phase 35: Wider green-done checks** - Neighbouring specs and the project's own type check, lint and formatter before a green counts as done
 - [ ] **Phase 36: Green evals** - Doing, apply and routing suites per green kind on both models, with graders that catch weakened tests, false counts and memorized fakes
 - [ ] **Phase 37: Release docs** - The README, CHANGELOG (with the migration from `/tddux:tddux-tpp`), coach pointers and manifests describe `tddux-green`; the TPP suites re-run on the release candidate
 
@@ -373,8 +373,8 @@ block on me". When Phase 34 is complete, run `/gsd-pause-work`, then stop and wa
   3. A suppression comment or cast that the green added fails the check.
 
 **Plans**: 2 plans (spec 35-SPEC.md, d34eae3f; plans 2d6b2222)
-- [ ] 35-01-PLAN.md -- importer specs and the fast suite by cost, wider failures in the undo rule, count from the widest run (wave 1)
-- [ ] 35-02-PLAN.md -- the project's type check, lint and formatter, formatter scope, done check 6 No silencing, docs (wave 2, after 35-01)
+- [x] 35-01-PLAN.md -- importer specs and the fast suite by cost, wider failures in the undo rule, count from the widest run (wave 1)
+- [x] 35-02-PLAN.md -- the project's type check, lint and formatter, formatter scope, done check 6 No silencing, docs (wave 2, after 35-01)
 **Notes**: Formatting after a green has no oracle coverage; GD-8 rests on Beck's linter-warning clause and the field record (SUMMARY, Gaps to Address). The `srvx` eval template (oxlint, oxfmt, tsc, Vitest, many specs) fits these cases; Gilded Rose has no linter or formatter.
 
 ### Phase 36: Green evals
@@ -442,7 +442,7 @@ check's run before the first edit must catch the new caller error (Lars, 2026-12
 | 32. Core green-done checks | v0.2.0 | 2/2 | Complete | 2026-12-14 |
 | 33. Preparatory route | v0.2.0 | 3/3 | Complete | 2026-12-15 |
 | 34. Green kinds and strategy | v0.2.0 | 4/4 | Complete | 2026-12-15 |
-| 35. Wider green-done checks | v0.2.0 | 0/0 | Not started | - |
+| 35. Wider green-done checks | v0.2.0 | 2/2 | Complete | 2026-12-18 |
 | 36. Green evals | v0.2.0 | 0/0 | Not started | - |
 | 37. Release docs | v0.2.0 | 0/0 | Not started | - |
 

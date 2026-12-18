@@ -97,9 +97,9 @@ user-invocable: false on tddux-tpp and making the release 0.2.0 would be accepta
   update it only against a named request sentence that supersedes the old behaviour; green never edits it [GD-7]
 - [x] **DONE-03**: Every step skill's test runs keep the runner's summary lines and first failure line whole in the
   tool result: no `head`, `tail` or other filter that cuts them (from Lars's user-scope test-first rule)
-- [ ] **DONE-04**: The run scope is chosen by cost: every spec that imports a changed module, then the fast suite when
+- [x] **DONE-04**: The run scope is chosen by cost: every spec that imports a changed module, then the fast suite when
   cheap [GD-2]
-- [ ] **DONE-05**: The project's own type check, lint and formatter run on changed production files only, then the
+- [x] **DONE-05**: The project's own type check, lint and formatter run on changed production files only, then the
   tests again; a suppression comment or cast added by the green fails the check [GD-8]
 
 ### Preparatory route (PREP)
@@ -184,8 +184,8 @@ Which phases cover which requirements. Updated during roadmap creation.
 | DONE-01 | Phase 32 | Complete (run-time behaviour measured in Phase 36) |
 | DONE-02 | Phase 32 | Complete (run-time behaviour measured in Phase 36) |
 | DONE-03 | Phase 32 | Complete |
-| DONE-04 | Phase 35 | Pending |
-| DONE-05 | Phase 35 | Pending |
+| DONE-04 | Phase 35 | Complete (model-level behaviour checked by the Phase 36 evals) |
+| DONE-05 | Phase 35 | Complete (model-level behaviour checked by the Phase 36 evals) |
 | PREP-01 | Phase 33 | Complete (run-time behaviour measured in Phase 36) |
 | PREP-02 | Phase 33 | Complete (run-time behaviour measured in Phase 36) |
 | PREP-03 | Phase 33 | Complete (run-time behaviour measured in Phase 36) |

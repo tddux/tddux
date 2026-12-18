@@ -2,17 +2,17 @@
 gsd_state_version: "1.0"
 milestone: v0.2.0
 milestone_name: tddux-green skill (Phases 29-37, with 31.1)
-current_phase: 35
-current_phase_name: Wider green-done checks
-status: executing
-stopped_at: 35-01 and 35-02 done (35-02 fix rounds 1-8, oracle pass rounds 2-7, CI green at ede8f6d6); phase chain next (verify)
-last_updated: "2026-12-17T17:00:00.000Z"
-last_activity: 2026-12-17
-last_activity_desc: "Lars resolved the Phase 35 spec items (1-3 OK; 4 OK with project-scope rules, skills and Nx files); 35-01 starts"
-state_head: 3dc9989c
+current_phase: 36
+current_phase_name: Green evals
+status: ready
+stopped_at: Phase 35 complete (verify, code review, secure, validate, learnings); Phase 36 next
+last_updated: "2026-12-18T12:00:00.000Z"
+last_activity: 2026-12-18
+last_activity_desc: "Phase 35 closed: oracle round 13 pass, CI green at d0970d1e, LEARNINGS 18"
+state_head: 59bea7e6
 progress:
   total_phases: 10
-  completed_phases: 6
+  completed_phases: 7
   total_plans: 21
   completed_plans: 23
   percent: 60
@@ -25,12 +25,14 @@ progress:
 See: .planning/PROJECT.md (updated 2026-12-14 -- milestone relabelled v0.2.0 after the full fold)
 
 **Core value:** the green step makes the one failing test pass with the simplest sufficient production-code change and runs all the tests; the move follows confidence (Beck); `tddux-green` picks transformations that make code handle more cases by TPP's rough priority order, a simpler test first when one exists (Martin); no production code recognizing the test's inputs to fake a general rule; non-generalizing greens follow their own references; structure changes, including replacing a fake's constant on a green bar, are refactoring (blended Core Value, Lars 2026-12-13 "1: OK"; see PROJECT.md); explaining TPP lives in `tddux-coach`; `tddux-tpp` folds into `tddux-green` in v0.2.0 (Lars's full-fold ruling, 2026-12-13). tddux@0.1.0 shipped `tddux-red`, `tddux-tpp` and `tddux-refactor` as skills that do their step, plus `tddux-coach`.
-**Current focus:** v0.2.0 tddux-green skill -- Phase 31, Fold rename
+**Current focus:** v0.2.0 tddux-green skill -- Phase 36, Green evals
 **Milestone:** v0.2.0 (tddux-green skill; started 2026-12-13 as v0.1.2, relabelled 2026-12-14 after the full fold)
 
 ## Current Position
 
-Phase: 35 -- planned; resumed 2026-12-17 on Lars's "Resume". Spec d34eae3f (7 requirements, ambiguity 0.16, 4 UNRESOLVED items); plans 35-01, 35-02 (2d6b2222). Lars resolved all 4 items on 2026-12-17 ("1-3: OK"; "4: OK and include project-scope rules/references and skills covering a command"; "...and project.json/nx.json for an Nx workspace"); the spec's UNRESOLVED heading became "Resolved by Lars" and R4 and 35-02 now say which checks a project has. 35-01 executed (fdd5dc92) and closed after three fix rounds and a last Claude fix (0541cf5c): oracle SKILL.md pass in round 4, review rounds ended on low findings, CI green at 3b38e9bf (35-01-INSTRUCTION-REVIEW.md, 35-ORACLE-REVIEW.md). Lars ruled D2 option c (timestamps) and deferred the undo hash check to Phase 36. 35-02 executed and closed after eight fix rounds (oracle pass rounds 2-7, CI green at ede8f6d6, 2026-12-18); review rounds ended by Claude's ruling, with fix round 8 left to /gsd-code-review 35. Next: verify, code review, secure, validate, extract learnings.
+Phase: 36 -- next (Green evals; 60 USD cap, EVAL-03 not approved). Phase 36 notes in ROADMAP list the eval cases carried from Phase 35, the broken-caller case included.
+Phase 35: COMPLETE 2026-12-18 -- 2 plans; VERIFICATION human_needed, its one item (no review of fix round 8) resolved by later gates (59bea7e6); REVIEW 1 critical + 3 warnings + 4 info, all fixed (35-REVIEW-FIX.md); Lars ruled caller type errors fail the green ("By "5-6: OK", the "6" was ...", a2df8997, 5891666b, d0970d1e); oracle round 13 pass on SKILL.md and green-done.md; SECURITY verified, threats_open 0 (AR-35-01, AR-35-02, AR-34-01 accepted by Lars "6: OK"); VALIDATION nyquist_compliant; CI green at d0970d1e; LEARNINGS 18. History below:
+Phase 35 history: planned; resumed 2026-12-17 on Lars's "Resume". Spec d34eae3f (7 requirements, ambiguity 0.16, 4 UNRESOLVED items); plans 35-01, 35-02 (2d6b2222). Lars resolved all 4 items on 2026-12-17 ("1-3: OK"; "4: OK and include project-scope rules/references and skills covering a command"; "...and project.json/nx.json for an Nx workspace"); the spec's UNRESOLVED heading became "Resolved by Lars" and R4 and 35-02 now say which checks a project has. 35-01 executed (fdd5dc92) and closed after three fix rounds and a last Claude fix (0541cf5c): oracle SKILL.md pass in round 4, review rounds ended on low findings, CI green at 3b38e9bf (35-01-INSTRUCTION-REVIEW.md, 35-ORACLE-REVIEW.md). Lars ruled D2 option c (timestamps) and deferred the undo hash check to Phase 36. 35-02 executed and closed after eight fix rounds (oracle pass rounds 2-7, CI green at ede8f6d6, 2026-12-18); review rounds ended by Claude's ruling, with fix round 8 left to /gsd-code-review 35. Next: verify, code review, secure, validate, extract learnings.
 Phase 34: COMPLETE 2026-12-15 -- 4 plans; verifier gap closure (oracle re-runs, two moves to TDDbE r7 and beck-blog r6; instruction review rounds 3-4, a80c4685 and 3f1bf0c1); VERIFICATION passed 6/6 (29e08295); REVIEW 2 warnings + 6 info fixed (93446a81, f153340c); SECURITY verified 18/19, T-34-SC low open for Lars (899fdac5); VALIDATION nyquist_compliant (e5698e76); LEARNINGS 18 (84d477f0, d8f526da). Earlier: 34-01 done (merged a2ead70e, instruction review fixed 7656a1fd, error-path leaf passes both books in round 2); 34-02 done (merged a2ead70e); 34-03 done (merged f3a04b71; instruction review fixed, merge 9be6c078; oracle passes on every leaf after merge 99034abc and follow-ups 11dd980a, df55fef4; round-2 instruction review fixed cb79153a); D-22 settled UNRESOLVED-2 (10a08771); 34-04 done (merge 032c037f, oracle non-contradiction rows f13db027, review fix round 2cff831f, round 2 34f96186 and f7fabe3a). Next: verify, code review, secure, validate, learnings.
 Phase 33: COMPLETE 2026-12-15 -- 3 plans (bc0a4447, 5c204f43, 2b4aaed4), instruction reviews fixed (33-02 2f92df08, 33-03 0660da78), VERIFICATION human_needed, no gaps (7d60b830; Lars to confirm the preparatory entry adds no tidying), REVIEW 2 warnings + 4 info fixed (295035d1; loop table 149 states), SECURITY 14/14 (da740b2d; git-undo guard deferred to backlog 999.8 by Lars), VALIDATION nyquist (d9b47c9c), LEARNINGS 16.
 Phase 32: COMPLETE 2026-12-14 -- 2 plans (809bfa29, 067b8574), instruction reviews fixed (b1ab486a, a3a15873), VERIFICATION passed (f6c37191), REVIEW 3 warnings + 4 info fixed, 2 deferred (163c8d9c), SECURITY 9/9 (492efd4c), VALIDATION nyquist (e0312f34), LEARNINGS 16.
