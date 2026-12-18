@@ -16,6 +16,22 @@ No blocker or high; no pin weaker; the new order test fails on a swap; oracle ro
 
 R4-1 (with R4-4), R4-2, R4-3. Then a review of its diff; the oracle re-runs on the formatter paragraph.
 
+## Fix round 4 result
+
+Commit 77572532. Pins and their red runs: 35-02-CYCLE-LOG.md, "Fix round 4" (cycles 65 to 69).
+
+- R4-1: applied in all three skills, word for word the same, in place of the round 3 script-body sentence: "A script
+  or target whose body installs anything, or holds `pnpm dlx`, `uvx` or `npx` without `--no` or `--no-install` for a
+  tool not already in `node_modules/.bin`, is not the project's command."; its three pins replaced at count 1.
+- R4-2: applied. "When no check that ran has a finding on the change's lines, step 8 runs the done checks."; the
+  step-8 count pin and both order-test anchors replaced at count 1.
+- R4-3: applied. "When the project's formatter is its lint tool's fix mode, there is no formatter step: lint runs
+  read-only and its formatting findings are fixed by hand like any other."; its pin replaced at count 1.
+- R4-4: applied with R4-1 (the sentence now names an install in a script body).
+- R4-5: no change, as disposed.
+
+CHANGELOG.md and README.md state none of these sentences and are unchanged.
+
 ## Fix round 2 review (round 3): thermos-experimental:claude-thermo-nuclear-reviewer on 95651ff5..fa7db1da
 
 No blocker or high; no pin weaker; oracle round 3 passed. 4 medium, 2 low, 2 notes. All accepted.
@@ -95,8 +111,8 @@ Commit 40fa817c. Pins and their red runs: 35-02-CYCLE-LOG.md, "Fix round 2" (cyc
   shared sentences stay identical across the three skills.
 
 Status: round 1 reviewed; fix round 1 applied and reviewed (round 2); fix round 2 applied and reviewed (round 3);
-fix round 3 applied (its diff review and the oracle re-run on the formatter paragraph and step-8 sentence still to
-run).
+fix round 3 applied and reviewed (round 4); fix round 4 applied (its diff review and the oracle re-run on the
+formatter paragraph still to run).
 
 Diff: 1cc23a26..3a8cb27f, the three tddux SKILL.md files, plugins/tddux/references/green-done.md, README.md,
 CHANGELOG.md and the pins in tools/evals. Reviewers run at most two at a time (Lars's two-agent cap).
