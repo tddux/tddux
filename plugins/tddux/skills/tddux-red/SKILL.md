@@ -94,9 +94,11 @@ folder's own script or the runner's own path option; a line that holds more than
 project's command. A script or target whose body installs anything or holds a form that can
 download a tool, such as `pnpm dlx`, `yarn dlx`, `bunx` or `uvx`, is not the project's command;
 `npx` or `npm exec` without `--no` or `--no-install` is allowed there only for a tool already in a
-`node_modules/.bin` of the project or its workspace root, named with no version and no `--package`.
-A project's own build tool or wrapper that fetches the dependencies or distribution the project
-pins, such as `./gradlew`, `./mvnw`, `uv run` or `cargo`, counts as neither.
+`node_modules/.bin` of the project or its workspace root, named with no version and no `--package`
+or `-p`. A project's own build tool or wrapper that fetches the dependencies or distribution the
+project pins, such as `./gradlew <task>`, `./mvnw <goal>`, `uv run` without `--with` or `cargo test`,
+counts as neither an install nor a form that can download a tool, as the command itself or in a
+script or target's body.
 This step's own run rules win over the form the project gives. Run it narrowed to
 that one test, as one plain command -- no pipe, no redirect, no chained `cd`, no `head`, `tail`,
 `grep` or other filter, and never watch mode, which does not exit, so the runner's summary lines and

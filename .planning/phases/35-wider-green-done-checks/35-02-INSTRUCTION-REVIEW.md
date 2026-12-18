@@ -1,5 +1,19 @@
 # 35-02 instruction review
 
+## Fix round 6 review (round 7): thermos-experimental:claude-thermo-nuclear-reviewer on b735eb24..870777aa
+
+No blocker or high; no pin weaker. 1 medium, 3 low. All fixed by Claude in fix round 7 (cycles 75 to 77).
+
+| Id | Rating | Where | Finding | Disposition |
+|----|--------|-------|---------|-------------|
+| R7-1 | medium | tddux-green checks paragraph vs the wrapper sentence | The wrapper exemption reaches the project's checks through "found where the test command is found", against spec R4 "runs with nothing installed" (`./gradlew checkstyleMain` fetches Checkstyle) | fixed, keeping R4 as approved: "Nothing is installed to run a check, and a build tool or wrapper that would fetch the check's tool is not run for it;" (cycle 77) |
+| R7-2 | low | the three wrapper sentences | Bare `cargo` and `uv run` examples cover `cargo install` and `uv run --with` | fixed: "`./gradlew <task>`, `./mvnw <goal>`, `uv run` without `--with` or `cargo test`" (cycle 76) |
+| R7-3 | low | same | "counts as neither" is unclear and may not reach a direct command | fixed: "counts as neither an install nor a form that can download a tool, as the command itself or in a script or target's body" (cycle 76) |
+| R7-4 | low | the three npx sentences | `-p` is the same as `--package` | fixed: "no `--package` or `-p`" (cycle 75) |
+
+Review rounds on 35-02's text end here: the last two rounds found only wording around one sentence, each fix checked
+by a failing pin first, and the open behaviour questions are Phase 36 fixtures (ROADMAP).
+
 ## Fix round 5 review (round 6): thermos-experimental:claude-thermo-nuclear-reviewer on 3d0fe2bf..b735eb24
 
 No blocker or high; no pin weaker; oracle round 6 passed. 1 medium (unconfirmed), 3 low. Fixed by Claude in fix round
