@@ -19,6 +19,25 @@ No blocker or high; no pin weaker; oracle round 3 passed. 4 medium, 2 low, 2 not
 
 R3-1 to R3-6 and R3-N1. Then a review of its diff; the oracle re-runs on the formatter paragraph and step-8 sentence.
 
+## Fix round 3 result
+
+Commit 119b3728. Pins and their red runs: 35-02-CYCLE-LOG.md, "Fix round 3" (cycles 56 to 64).
+
+- R3-1: applied. "When the formatter changed a line, run the test runs above again, then lint. When every check is
+  clean, step 8 runs the done checks."; both pins replaced at count 1, and a new order pin puts "then lint" before the
+  step-8 sentence.
+- R3-2: applied in all three skills, word for word the same: "... or skills, or a file one of them names, wins over one
+  from its README.md or CONTRIBUTING.md or a file one of those names, and both win ...".
+- R3-3: applied in all three skills, after the form sentence: "A script or target whose body holds such a form runs
+  only when its tool is already in the project; otherwise it is not the project's command."
+- R3-4: applied. CHANGELOG states the shipped order, with the files those sources name, re-wrapped.
+- R3-5: applied in tddux-green after the lint read-only sentence: "When the project's formatter is its lint tool's fix
+  mode, lint runs read-only and its formatting findings are fixed by hand like any other."
+- R3-6: applied in all three skills: "`npx` without `--no` or `--no-install`".
+- R3-N1: applied. The stop list reads "type check, formatter or lint"; the loop-text comment and test name read "type
+  check, formatter and lint".
+- R3-N2: no change, as disposed.
+
 ## Fix round 1 review (round 2): thermos-experimental:claude-thermo-nuclear-reviewer on 968ac0cf..569ec0bb
 
 No blocker or high; no pin weaker; oracle round 2 passed both drafts. 2 medium, 4 low, 1 wording note. All accepted
@@ -59,8 +78,9 @@ Commit 40fa817c. Pins and their red runs: 35-02-CYCLE-LOG.md, "Fix round 2" (cyc
 - R2-L5: README/CHANGELOG half applied ("a new finding the fix added"; their check order now matches R2-L2); the
   shared sentences stay identical across the three skills.
 
-Status: round 1 reviewed; fix round 1 applied and reviewed (round 2); fix round 2 applied (its diff review and the
-oracle re-run on the project-checks paragraphs still to run).
+Status: round 1 reviewed; fix round 1 applied and reviewed (round 2); fix round 2 applied and reviewed (round 3);
+fix round 3 applied (its diff review and the oracle re-run on the formatter paragraph and step-8 sentence still to
+run).
 
 Diff: 1cc23a26..3a8cb27f, the three tddux SKILL.md files, plugins/tddux/references/green-done.md, README.md,
 CHANGELOG.md and the pins in tools/evals. Reviewers run at most two at a time (Lars's two-agent cap).
