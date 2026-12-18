@@ -65,9 +65,9 @@ the project gives, as one command that runs the tests or a check, with no instal
 chained command and no form that can download a tool (such as `npx` without `--no` or
 `--no-install`, `pnpm dlx` or `uvx`): drop a pipe, redirect or filter, and turn a `cd` into the
 folder's own script or the runner's own path option; a line that holds more than that is not the
-project's command. A script or target whose body holds such a form runs only when its tool is
-already in the project; otherwise it is not the project's command. This step's own run rules win
-over the form the project gives. Before the change,
+project's command. A script or target whose body installs anything, or holds `pnpm dlx`, `uvx` or
+`npx` without `--no` or `--no-install` for a tool not already in `node_modules/.bin`, is not the
+project's command. This step's own run rules win over the form the project gives. Before the change,
 run the new test alone and confirm it is red, then run the tests of the module the new test
 exercises, so a test that was already failing is seen before any code changes; when a candidate
 changes another module, run that module's tests before applying it too. After the change,
@@ -105,13 +105,14 @@ the project defines it, and read only its findings in those production files. Ru
 project's own config and no option that turns a rule or check off. Lint runs read-only, never in its
 fix or write mode, and its findings are fixed by hand in the round of fixes below; only the formatter
 runs in a write mode, as its paragraph below says. When the project's formatter is its lint tool's
-fix mode, lint runs read-only and its formatting findings are fixed by hand like any other. Never run
-a script or target that formats or fixes the whole project, or a write or fix mode on any other file;
-a read-only check that cannot be narrowed to those files, lint included, runs as named, and only its
-findings in those files are read. A check the project names nowhere is not run and not mentioned. A check whose tool is not
-already in the project or its language's toolchain is not run either, and one sentence before the
-GREEN line names that check and where the project names it. Nothing is installed to run a check;
-with no shell tool, none of these checks runs.
+fix mode, there is no formatter step: lint runs read-only and its formatting findings are fixed by
+hand like any other. Never run a script or target that formats or fixes the whole project, or a
+write or fix mode on any other file; a read-only check that cannot be narrowed to those files, lint
+included, runs as named, and only its findings in those files are read. A check the project names
+nowhere is not run and not mentioned. A check whose tool is not already in the project or its
+language's toolchain is not run either, and one sentence before the GREEN line names that check and
+where the project names it. Nothing is installed to run a check; with no shell tool, none of these
+checks runs.
 
 A finding counts against the change only when it is on a line the change added or changed; a finding
 on a line the change did not touch is not the change's, whichever check reports it. Fix the change's
@@ -128,7 +129,8 @@ has a diff mode that shows lines, such as `gofmt -d`, `black --diff` or `rustfmt
 and make only the changes it shows on the change's lines. Otherwise read each production file the
 change edited, run the formatter's write mode on those files, then compare each with the copy you
 read and reverse every change it made to another line. When the formatter changed a line, run the
-test runs above again, then lint. When every check is clean, step 8 runs the done checks.
+test runs above again, then lint. When no check that ran has a finding on the change's lines, step 8
+runs the done checks.
 
 Undoing a change means reversing your own edits and running the same module tests again. When a test
 that passed before the change is still red after that, compare the code with your edits, reverse any

@@ -117,7 +117,7 @@ const projectCheckSentences: ReadonlyArray<[string, RegExp]> = [
   ],
   [
     'tddux-green',
-    /When\s+the\s+project's\s+formatter\s+is\s+its\s+lint\s+tool's\s+fix\s+mode,\s+lint\s+runs\s+read-only\s+and\s+its\s+formatting\s+findings\s+are\s+fixed\s+by\s+hand\s+like\s+any\s+other\./g,
+    /When\s+the\s+project's\s+formatter\s+is\s+its\s+lint\s+tool's\s+fix\s+mode,\s+there\s+is\s+no\s+formatter\s+step:\s+lint\s+runs\s+read-only\s+and\s+its\s+formatting\s+findings\s+are\s+fixed\s+by\s+hand\s+like\s+any\s+other\./g,
   ],
   [
     'tddux-green',
@@ -173,7 +173,7 @@ const testCommandSentences: readonly RegExp[] = [
   /The\s+project\s+names\s+its\s+commands\s+in\s+a\s+package\s+script\s+or\s+Makefile\s+target,\s+a\s+target\s+an\s+Nx\s+workspace\s+gives\s+the\s+project\s+in\s+project\.json\s+or\s+nx\.json,\s+the\s+runner's\s+own\s+config,\s+its\s+CLAUDE\.md,\s+AGENTS\.md,\s+README\.md,\s+CONTRIBUTING\.md\s+or\s+`\.claude\/rules`\s+files,\s+a\s+file\s+one\s+of\s+those\s+names\s+for\s+tests\s+or\s+checks,\s+or\s+the\s+project's\s+own\s+skills\./g,
   /A\s+command\s+from\s+the\s+project's\s+CLAUDE\.md,\s+AGENTS\.md,\s+`\.claude\/rules`\s+files\s+or\s+skills,\s+or\s+a\s+file\s+one\s+of\s+them\s+names,\s+wins\s+over\s+one\s+from\s+its\s+README\.md\s+or\s+CONTRIBUTING\.md\s+or\s+a\s+file\s+one\s+of\s+those\s+names,\s+and\s+both\s+win\s+over\s+one\s+built\s+from\s+a\s+script,\s+target\s+or\s+config\./g,
   /Take\s+the\s+command\s+with\s+the\s+runner,\s+script,\s+target\s+and\s+options\s+the\s+project\s+gives,\s+as\s+one\s+command\s+that\s+runs\s+the\s+tests\s+or\s+a\s+check,\s+with\s+no\s+install,\s+download\s+or\s+chained\s+command\s+and\s+no\s+form\s+that\s+can\s+download\s+a\s+tool\s+\(such\s+as\s+`npx`\s+without\s+`--no`\s+or\s+`--no-install`,\s+`pnpm\s+dlx`\s+or\s+`uvx`\):\s+drop\s+a\s+pipe,\s+redirect\s+or\s+filter,\s+and\s+turn\s+a\s+`cd`\s+into\s+the\s+folder's\s+own\s+script\s+or\s+the\s+runner's\s+own\s+path\s+option;\s+a\s+line\s+that\s+holds\s+more\s+than\s+that\s+is\s+not\s+the\s+project's\s+command\./g,
-  /A\s+script\s+or\s+target\s+whose\s+body\s+holds\s+such\s+a\s+form\s+runs\s+only\s+when\s+its\s+tool\s+is\s+already\s+in\s+the\s+project;\s+otherwise\s+it\s+is\s+not\s+the\s+project's\s+command\./g,
+  /A\s+script\s+or\s+target\s+whose\s+body\s+installs\s+anything,\s+or\s+holds\s+`pnpm\s+dlx`,\s+`uvx`\s+or\s+`npx`\s+without\s+`--no`\s+or\s+`--no-install`\s+for\s+a\s+tool\s+not\s+already\s+in\s+`node_modules\/\.bin`,\s+is\s+not\s+the\s+project's\s+command\./g,
   /This\s+step's\s+own\s+run\s+rules\s+win\s+over\s+the\s+form\s+the\s+project\s+gives\./g,
 ];
 
@@ -462,7 +462,7 @@ test('tddux-green runs the type check, formatter and lint after the test runs pa
   assertInOrder(fold(skillText('tddux-green')), [
     'The change passes when every test in these runs passes',
     "When the change passes, run the project's own type check",
-    'When every check is clean, step 8 runs the done checks',
+    "When no check that ran has a finding on the change's lines, step 8 runs the done checks",
     'Undoing a change means',
     'Never install a dependency',
   ]);
@@ -473,7 +473,7 @@ test('tddux-green points to step 8 once, after the project checks', () => {
 
   assert.deepEqual(
     [
-      countMatches(text, /When\s+every\s+check\s+is\s+clean,\s+step\s+8\s+runs\s+the\s+done\s+checks\./g),
+      countMatches(text, /When\s+no\s+check\s+that\s+ran\s+has\s+a\s+finding\s+on\s+the\s+change's\s+lines,\s+step\s+8\s+runs\s+the\s+done\s+checks\./g),
       countMatches(text, /and\s+step\s+8\s+then\s+runs\s+the\s+done\s+checks/g),
     ],
     [1, 0],
@@ -483,7 +483,7 @@ test('tddux-green points to step 8 once, after the project checks', () => {
 test('tddux-green runs lint again after a formatter change, before it points to step 8', () => {
   assertInOrder(fold(skillText('tddux-green')), [
     'When the formatter changed a line, run the test runs above again, then lint.',
-    'When every check is clean, step 8 runs the done checks.',
+    "When no check that ran has a finding on the change's lines, step 8 runs the done checks.",
   ]);
 });
 
