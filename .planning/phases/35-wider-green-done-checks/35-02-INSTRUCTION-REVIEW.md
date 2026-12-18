@@ -11,8 +11,21 @@ No blocker or high; no pin weaker. 1 medium, 3 low. All fixed by Claude in fix r
 | R7-3 | low | same | "counts as neither" is unclear and may not reach a direct command | fixed: "counts as neither an install nor a form that can download a tool, as the command itself or in a script or target's body" (cycle 76) |
 | R7-4 | low | the three npx sentences | `-p` is the same as `--package` | fixed: "no `--package` or `-p`" (cycle 75) |
 
-Review rounds on 35-02's text end here: the last two rounds found only wording around one sentence, each fix checked
-by a failing pin first, and the open behaviour questions are Phase 36 fixtures (ROADMAP).
+## Fix round 7 review (round 8): thermos-experimental:claude-thermo-nuclear-reviewer on 870777aa..5ff3fad1
+
+No blocker or high; no pin weaker; oracle round 7 passed. 1 medium (unconfirmed), 2 low. All fixed by Claude in fix
+round 8 (cycles 78 and 79).
+
+| Id | Rating | Where | Finding | Disposition |
+|----|--------|-------|---------|-------------|
+| R8-1 | medium, unconfirmed | tddux-green checks paragraph | "would fetch the check's tool" depends on the cache, which the model cannot see before the run | fixed: "a check whose tool only a build tool or wrapper provides, such as a `./gradlew` or `./mvnw` plugin task or a tool `uv run` would sync, is not run;" (cycle 79) |
+| R8-2 | low | the three wrapper sentences | "`uv run` without `--with` or `cargo test`" can lose the fourth example | fixed: reordered to "`cargo test` or `uv run` without `--with`" (cycle 78) |
+| R8-3 | low | same | A goal or task naming an undeclared plugin downloads it | fixed: "...unless the goal or task names a plugin the project's build file does not declare." (cycle 78) |
+
+Review rounds on 35-02's text end with this round, Claude's ruling: rounds 5 to 8 each found wording around the one
+script-body sentence or the check-fetch clause, every fix was pinned red first, and the open questions (which wrapper
+runs a model accepts, cold caches) are behaviour questions for the Phase 36 fixtures already noted in ROADMAP. Findings
+of fix round 8 itself are left to the Phase 35 code review (/gsd-code-review 35), which covers the whole phase diff.
 
 ## Fix round 5 review (round 6): thermos-experimental:claude-thermo-nuclear-reviewer on 3d0fe2bf..b735eb24
 

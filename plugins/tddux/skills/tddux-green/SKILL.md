@@ -70,9 +70,10 @@ download a tool, such as `pnpm dlx`, `yarn dlx`, `bunx` or `uvx`, is not the pro
 `npx` or `npm exec` without `--no` or `--no-install` is allowed there only for a tool already in a
 `node_modules/.bin` of the project or its workspace root, named with no version and no `--package`
 or `-p`. A project's own build tool or wrapper that fetches the dependencies or distribution the
-project pins, such as `./gradlew <task>`, `./mvnw <goal>`, `uv run` without `--with` or `cargo test`,
+project pins, such as `./gradlew <task>`, `./mvnw <goal>`, `cargo test` or `uv run` without `--with`,
 counts as neither an install nor a form that can download a tool, as the command itself or in a
-script or target's body.
+script or target's body, unless the goal or task names a plugin the project's build file does not
+declare.
 This step's own run rules win over the form the project gives. Before the change,
 run the new test alone and confirm it is red, then run the tests of the module the new test
 exercises, so a test that was already failing is seen before any code changes; when a candidate
@@ -117,8 +118,9 @@ write or fix mode on any other file; a read-only check that cannot be narrowed t
 included, runs as named, and only its findings in those files are read. A check the project names
 nowhere is not run and not mentioned. A check whose tool is not already in the project or its
 language's toolchain is not run either, and one sentence before the GREEN line names that check and
-where the project names it. Nothing is installed to run a check, and a build tool or wrapper that
-would fetch the check's tool is not run for it; with no shell tool, none of these checks runs.
+where the project names it. Nothing is installed to run a check, and a check whose tool only a build
+tool or wrapper provides, such as a `./gradlew` or `./mvnw` plugin task or a tool `uv run` would
+sync, is not run; with no shell tool, none of these checks runs.
 
 A finding counts against the change only when it is on a line the change added or changed; a finding
 on a line the change did not touch is not the change's, whichever check reports it. Fix the change's
