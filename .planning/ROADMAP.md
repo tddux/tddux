@@ -134,8 +134,10 @@ fixed by its criteria; the rename sweep, preservation check and suite renames ar
 and discuss ("behaviour beyond the test" and "a fake left at the goal's end" need checkable definitions; where the
 done step lives is a how-choice); 33 spec and discuss (the route is a design on paper: skip budget and loop ending need
 acceptance, per-runner skip mechanics are how); 34 discuss (the eleven kinds are a fixed list; leaf content and oracle
-review are how); 35 spec ("the fast suite when it is cheap" needs a checkable rule; how is small); 36 discuss (EVAL-01
-and EVAL-02 fix what; case design and counts are how); 37 discuss (release docs follow the earlier phases). A high-impact question that is
+review are how); 35 spec ("the fast suite when it is cheap" needs a checkable rule; how is small); 36 both, spec first
+(changed from discuss on 2026-12-18, Claude's ruling: see its section); 37 discuss (release docs follow the earlier
+phases). Each phase's section repeats its choice on a **Pre-planning** line, backlog phases included (Lars,
+2026-12-18: "All Phases in the roadmap needs a decision on whether to use spec-phase and/or discuss-phase"). A high-impact question that is
 not high-confidence goes to the `oracle` agent before it is decided (AGENTS.md). Every shipped `SKILL.md` or reference
 change passes the instruction-file review: the thermos bug and quality reviewers and the plugin-dev skill-reviewer. No
 metered eval run starts without Lars's yes. A phase may close below mutation score 100; the milestone ends with every
@@ -392,6 +394,12 @@ block on me". When Phase 34 is complete, run `/gsd-pause-work`, then stop and wa
 
 **Gate before this phase**: the pause moved to before Phase 35 (see its gate); Phase 36 waits behind it.
 
+**Pre-planning**: both, spec first (`/gsd-spec-phase 36 --auto`, then `/gsd-discuss-phase 36 --analyze --auto`).
+Claude's ruling, 2026-12-18, replacing "36 discuss" of 2026-12-14: what is open again, because the cases Phase 35
+carried here (the Notes below) are not in the success criteria (35-VERIFICATION), some are questions (R6-4, the undo
+hash follow-up), no pass bar is set, and the 60 USD cap forces a choice of which cases run. How is open too: fixtures,
+graders, case counts and the run order.
+
 **Notes**: Carried from Phase 33 (33-VERIFICATION, 33-VALIDATION): the apply suites also cover the preparation route
 and the skip budget -- a seam-needed case inside and outside the loop, an impasse with the hard test set aside through
 the simpler test's refactor step, a pass right after a preparation, a spent budget, and whether a model reaches for a
@@ -426,6 +434,10 @@ check's run before the first edit must catch the new caller error (Lars, 2026-12
   1. The README, CHANGELOG, `tddux-coach` pointers and manifests describe `tddux-green` under version 0.2.0, and the CHANGELOG names the breaking change: `/tddux:tddux-tpp` is gone, use `/tddux:tddux-green`.
   2. The renamed TPP suites re-run on the release candidate at or above their 0.1.1 numbers (EVAL-03), after Lars's yes on the exact run count and cost.
   3. Lars receives a list of his user-scope files that name `tddux:tddux-tpp` for the green step; none of those files is edited.
+
+**Pre-planning**: discuss (`/gsd-discuss-phase 37 --analyze --auto`). Claude's choice, 2026-12-14, confirmed
+2026-12-18: the success criteria fix what the release delivers; the doc wording and the order of work are how. The
+EVAL-03 re-run in criterion 2 is not approved yet and waits for Lars's yes on its exact run count and cost.
 
 **Plans**: TBD
 
@@ -476,6 +488,9 @@ which apply, to confirm at discuss):**
 - PR lookup says "`gh` or `glab`" with no `origin` host check (Enterprise, self-hosted and fork setups).
 - Let reviewers run `git diff` themselves; diff compression (such as `rtk`) is a user's own setup, not skill text.
 - Prove behaviour with `claude -p --plugin-dir` probes on each supported model before claiming it.
+**Pre-planning:** both, spec first (Claude, 2026-12-18; check again at promotion). What is open: the two skills exist
+only as a goal, and "cut agent-loop cost and wall-clock time" has no measure. How is open: the coach-or-inline choice
+and the prior-art points above.
 **Requirements:** TBD
 **Plans:** 0 plans
 
@@ -489,6 +504,8 @@ tests in one red step), alongside single-change steps. Prior art: Charted Coding
 skills and `marmicode/charted-coding-workshop`). Motivation, Lars 2026-11-24: sessions take far more wall-clock time
 since tddux was adopted; bulk mode is the first proposal to sample, so the milestone measures wall-clock time against
 single-step mode before shipping.
+**Pre-planning:** both, spec first (Claude, 2026-12-18; check again at promotion). What is open: which changes count
+as "similar" for one step and what wall-clock gain ships the mode. How is open: how the three skills batch.
 **Requirements:** TBD
 **Plans:** 0 plans
 
@@ -508,6 +525,8 @@ eval cases on a `node:test` repository and a Jest repository (paid, needs Lars's
 runner-specific reference is written only if those cases show misses, for facts that change by version (such as
 `mock.module` behind `--experimental-test-module-mocks`). Claude's reasoning, 2026-12-09: the runner APIs are well
 known to the model; the gap is steering, since nothing tells the skill to translate the Vitest names.
+**Pre-planning:** both, spec first (Claude, 2026-12-18; check again at promotion). What is open: the list of red kinds
+is a survey with no acceptance per kind. How is open: where each kind lives (SKILL.md line, reference, eval case).
 **Requirements:** TBD
 **Plans:** 0 plans
 
@@ -520,6 +539,8 @@ Plans:
 missing leaves (Replace Magic Literal, type assertions, Replace Loop with Recursion), a step-4 cost count that weighs
 mutation cost and churn, a loop audit that respects house rules, survey and preparatory-refactoring routes, and not
 trusting a green suite whose conditions are unpinned.
+**Pre-planning:** both, spec first (Claude, 2026-12-18; check again at promotion). What is open: which test smells and
+refactorings are in, and what "respects house rules" means. How is open: leaf layout and the step-4 cost count.
 **Requirements:** TBD
 **Plans:** 0 plans
 
@@ -534,6 +555,8 @@ a961c16 has `undici ^8.12.3`), new suite versions under SEC-01's rule so recorde
 GitHub alerts on the old lockfile closed. Today's pinned srvx commit 55d90b3 pins `undici` at exactly 8.4.0, so the
 old lockfile cannot be patched in place (Phase 28.1 audit, `28.1-ALERTS-AUDIT.md`). A baseline paid run on the new
 suites waits for Lars's yes.
+**Pre-planning:** discuss (Claude, 2026-12-18; check again at promotion). What is fixed: the alerts closed, new suite
+versions under SEC-01, old records kept. How is open: which upstream commit and how the suites are versioned.
 **Requirements:** TBD
 **Plans:** 0 plans
 
@@ -547,6 +570,8 @@ tree of a local clone of emilybache/GildedRose-Refactoring-Kata, where the file 
 clone breaks every gilded-rose run before a session starts (found 2026-12-12 during the tddux@0.1.1 smoke run, AFK
 log). Commit the byte-identical lockfile in this repository and point the templates' `lockfile.from` at it, keeping
 the sha256 pin.
+**Pre-planning:** discuss (Claude, 2026-12-18; check again at promotion). Neither is open: the goal names the file, the
+target and the pin; discuss is the cheaper run and its CONTEXT.md satisfies plan-phase.
 **Requirements:** TBD
 **Plans:** 0 plans
 
@@ -565,6 +590,9 @@ design: a mod armed on a tddux `skill.prompt` and disarmed at `turn.complete`, w
 before letting an undo run instead of blocking it. Before planning: a spike of about 1 USD on the arm and disarm
 timing, the snapshot path, and whether a marketplace-installed plugin's mod loads without a consent prompt; and Phase
 36's undo-path evals, which show whether a model reaches for git unprompted.
+**Pre-planning:** both, spec first (Claude, 2026-12-18; check again at promotion). What is open: which undo forms the
+guard must catch and whether it blocks or snapshots. How is open: hook or mod, and the arm and disarm points (after
+the spike above).
 **Requirements:** TBD
 **Plans:** 0 plans
 
@@ -580,6 +608,8 @@ other projects like Nuenen and OOdour". Before planning: study the oracle setups
 (ask their sessions, or read their repositories' committed agent and hook files, never their `.oracle/` folders),
 then pick the guard; candidate: a PreToolUse hook keyed on the caller's `agent_type`, since a deny rule would also
 block the oracles. May share a hook design with 999.8.
+**Pre-planning:** discuss (Claude, 2026-12-18; check again at promotion). What is fixed: only the two oracle agents
+read `.oracle/`. How is open: the guard, chosen after the Nuenen and OOdour study.
 **Requirements:** TBD
 **Plans:** 0 plans
 
