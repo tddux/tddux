@@ -72,7 +72,7 @@ const doneCheckPhrases = [
   'code a whole first green writes for the new unit, including a module for each layer the test crosses',
   'such as the argument a `constant -> scalar` change returns',
   "the project's formatter changing the lines the change added or changed is not such an edit; its change to any other line is",
-  'an edit to a call site the type check named, keeping the behavior it had, is one the change needs',
+  "an edit the round of fixes makes to a production line a check's new finding names, keeping the behavior that line had, is one the change needs",
   'anything that switches a check off: a comment, attribute, annotation, pragma or lint-config entry, such as a lint-disable or type-ignore comment, `@ts-expect-error`, `noqa`, `#[allow(...)]`, `@suppresswarnings` or `#pragma warning disable`',
   'a type assertion that tells the checker to trust a type it cannot prove',
   'a typescript `as` other than `as const`, a non-null `!`, an angle-bracket assertion, an `any` the change introduces, `typing.cast` or a downcast of an object',

@@ -129,12 +129,13 @@ const projectCheckSentences: ReadonlyArray<[string, RegExp]> = [
   // A check never fetches its tool, not even through the project's build wrapper.
   ['tddux-green', /Nothing\s+is\s+installed\s+to\s+run\s+a\s+check,\s+and\s+a\s+check\s+whose\s+tool\s+only\s+a\s+build\s+tool\s+or\s+wrapper\s+provides,\s+such\s+as\s+a\s+`\.\/gradlew`\s+or\s+`\.\/mvnw`\s+plugin\s+task\s+or\s+a\s+tool\s+`uv\s+run`\s+would\s+sync\s+that\s+the\s+venv\s+does\s+not\s+already\s+hold,\s+is\s+not\s+run,\s+and\s+the\s+same\s+sentence\s+before\s+the\s+GREEN\s+line\s+names\s+it;/g],
   // The type check runs before the change, and lint before each production file's first edit.
-  ['tddux-green', /then\s+the\s+type\s+check\s+as\s+the\s+checks\s+paragraph\s+below\s+says,\s+so\s+a\s+finding\s+already\s+there\s+is\s+seen\s+too;\s+before\s+the\s+first\s+edit\s+to\s+each\s+production\s+file,\s+lint\s+that\s+file\s+once\s+the\s+same\s+way;/g],
+  ['tddux-green', /then\s+the\s+type\s+check\s+as\s+the\s+checks\s+paragraph\s+below\s+says,\s+keeping\s+every\s+finding\s+it\s+reports\s+in\s+any\s+file,\s+so\s+a\s+finding\s+already\s+there\s+is\s+seen\s+too;\s+before\s+the\s+first\s+edit\s+to\s+each\s+production\s+file,\s+lint\s+that\s+file\s+once\s+as\s+the\s+checks\s+paragraph\s+says\s+\(a\s+lint\s+that\s+cannot\s+be\s+narrowed\s+runs\s+once,\s+before\s+the\s+first\s+edit\);/g],
   // A finding on the change's own lines counts, and so does one in a production file the run before lacked.
   ['tddux-green', /A\s+finding\s+counts\s+against\s+the\s+change\s+only\s+when\s+it\s+is\s+on\s+a\s+line\s+the\s+change\s+added\s+or\s+changed,\s+or\s+is\s+in\s+a\s+production\s+file\s+and\s+the\s+check's\s+run\s+before\s+the\s+change\s+did\s+not\s+have\s+it;/g],
-  ['tddux-green', /When\s+a\s+check\s+had\s+no\s+run\s+before\s+the\s+change,\s+only\s+its\s+findings\s+on\s+the\s+change's\s+lines\s+count,\s+and\s+one\s+sentence\s+before\s+the\s+GREEN\s+line\s+says\s+so\./g],
-  ['tddux-green', /A\s+new\s+finding\s+in\s+a\s+test\s+file\s+is\s+never\s+fixed:\s+it\s+fails\s+the\s+step\s+as\s+below\./g],
-  ['tddux-green', /A\s+finding\s+in\s+the\s+new\s+test's\s+own\s+file\s+in\s+the\s+run\s+before\s+the\s+change\s+is\s+the\s+red\s+test's,\s+not\s+code\s+that\s+does\s+not\s+compile\./g],
+  ['tddux-green', /Match\s+a\s+finding\s+to\s+the\s+run\s+before\s+by\s+its\s+file,\s+its\s+rule\s+or\s+message\s+and\s+the\s+code\s+it\s+points\s+at,\s+not\s+its\s+line\s+number,\s+so\s+a\s+finding\s+the\s+change\s+only\s+moved\s+is\s+the\s+same\s+finding\./g],
+  ['tddux-green', /When\s+the\s+type\s+check,\s+or\s+lint\s+on\s+a\s+file\s+that\s+existed\s+before\s+the\s+change,\s+had\s+no\s+run\s+before\s+the\s+change,\s+only\s+its\s+findings\s+on\s+the\s+change's\s+lines\s+count,\s+and\s+one\s+sentence\s+before\s+the\s+GREEN\s+line\s+says\s+so\./g],
+  ['tddux-green', /A\s+new\s+finding\s+in\s+test\s+code\s+\(done\s+check\s+2\s+says\s+what\s+test\s+code\s+is\)\s+is\s+never\s+fixed:\s+it\s+fails\s+the\s+step\s+as\s+below\./g],
+  ['tddux-green', /A\s+finding\s+the\s+type\s+check's\s+run\s+before\s+the\s+change\s+already\s+has\s+does\s+not\s+contradict\s+step\s+2's\s+assumption\s+that\s+the\s+code\s+compiles:\s+it\s+is\s+not\s+the\s+change's,\s+and\s+one\s+in\s+the\s+new\s+test's\s+own\s+code\s+is\s+the\s+red\s+test's\./g],
   ['tddux-green', /any\s+other\s+finding\s+is\s+not\s+the\s+change's,\s+whichever\s+check\s+reports\s+it/g],
   // One round of fixes, then the tests and the checks that ran again.
   [
@@ -144,7 +145,7 @@ const projectCheckSentences: ReadonlyArray<[string, RegExp]> = [
   ['tddux-green', /That\s+fix\s+must\s+pass\s+the\s+No\s+silencing\s+check\s+in\s+green-done\.md\./g],
   [
     'tddux-green',
-    /A\s+finding\s+that\s+counts\s+against\s+the\s+change\s+after\s+that\s+round,\s+a\s+new\s+one\s+the\s+round\s+added,\s+a\s+new\s+finding\s+in\s+a\s+test\s+file,\s+a\s+test\s+the\s+round\s+turned\s+red,\s+or\s+a\s+test\s+red\s+after\s+the\s+formatter's\s+change\s+fails\s+the\s+step:\s+undo\s+the\s+change,\s+the\s+fixes\s+and\s+the\s+formatter's\s+edits\s+as\s+the\s+undo\s+paragraph\s+says,\s+try\s+no\s+other\s+candidate,\s+write\s+no\s+GREEN\s+line,\s+and\s+stop,\s+naming\s+the\s+check\s+or\s+formatter,\s+the\s+finding\s+or\s+test,\s+and\s+its\s+file\s+and\s+line/g,
+    /A\s+finding\s+that\s+counts\s+against\s+the\s+change\s+after\s+that\s+round,\s+a\s+new\s+one\s+the\s+round\s+added,\s+a\s+new\s+finding\s+in\s+test\s+code,\s+a\s+test\s+the\s+round\s+turned\s+red,\s+or\s+a\s+test\s+red\s+after\s+the\s+formatter's\s+change\s+fails\s+the\s+step:\s+undo\s+the\s+change,\s+the\s+fixes\s+and\s+the\s+formatter's\s+edits\s+as\s+the\s+undo\s+paragraph\s+says,\s+try\s+no\s+other\s+candidate,\s+write\s+no\s+GREEN\s+line,\s+and\s+stop,\s+naming\s+the\s+check\s+or\s+formatter,\s+the\s+finding\s+or\s+test,\s+and\s+its\s+file\s+and\s+line/g,
   ],
   // The formatter's changes: which may stay is done check 5's rule; the procedure shows or reverses the rest.
   ['tddux-green', /Keep\s+only\s+the\s+formatter\s+changes\s+the\s+No\s+refactoring\s+check\s+in\s+green-done\.md\s+allows/g],
@@ -168,7 +169,7 @@ const projectCheckSentences: ReadonlyArray<[string, RegExp]> = [
   // The stop list names this stop and what its sentence names.
   [
     'tddux-green',
-    /when\s+a\s+finding\s+of\s+the\s+type\s+check,\s+formatter\s+or\s+lint\s+that\s+counts\s+against\s+the\s+change\s+is\s+still\s+there\s+after\s+one\s+round\s+of\s+fixes,\s+the\s+type\s+check\s+has\s+a\s+new\s+finding\s+in\s+a\s+test\s+file,\s+that\s+round\s+added\s+a\s+finding\s+or\s+turned\s+a\s+test\s+red,\s+or\s+a\s+test\s+is\s+red\s+after\s+the\s+formatter's\s+change\s+\(name\s+the\s+check\s+or\s+formatter,\s+the\s+finding\s+or\s+test,\s+and\s+its\s+file\s+and\s+line\);/g,
+    /when\s+a\s+finding\s+of\s+the\s+type\s+check,\s+formatter\s+or\s+lint\s+that\s+counts\s+against\s+the\s+change\s+is\s+still\s+there\s+after\s+one\s+round\s+of\s+fixes,\s+the\s+type\s+check\s+has\s+a\s+new\s+finding\s+in\s+test\s+code,\s+that\s+round\s+added\s+a\s+finding\s+or\s+turned\s+a\s+test\s+red,\s+or\s+a\s+test\s+is\s+red\s+after\s+the\s+formatter's\s+change\s+\(name\s+the\s+check\s+or\s+formatter,\s+the\s+finding\s+or\s+test,\s+and\s+its\s+file\s+and\s+line\);/g,
   ],
   ['tddux-green', /8\.\s+Apply\s+the\s+change,\s+run\s+the\s+tests\s+and\s+then\s+the\s+type\s+check,\s+formatter\s+and\s+lint\s+as\s+"Doing\s+the\s+step"\s+says/g],
 ];

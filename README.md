@@ -162,9 +162,9 @@ steps than the test asks for.
   and lint on the production files it changed, never on test files, fixes once a finding on
   its own lines or a new one it caused in another production file, keeps the formatter's
   changes to its own lines, and runs the tests again after any such change. Such a finding
-  still there after that one fix, a new finding the fix added, a new type error in a test
-  file, or a test that fix or the formatter turned red, stops the step with the change undone. A check the project names whose tool is not
-  installed is skipped with one sentence, a check nothing names is not run, and nothing is
+  still there after that one fix, a new finding the fix added, a new type error in test
+  code, or a test that fix or the formatter turned red, stops the step with the change
+  undone. A check the project names whose tool is not installed is skipped with one sentence, a check nothing names is not run, and nothing is
   installed. It ends with one line,
   `GREEN: <move> -- <test name> passes; <n> tests green`, where the move is the
   transformation's name or, for a green the transformation list has no transformation for,

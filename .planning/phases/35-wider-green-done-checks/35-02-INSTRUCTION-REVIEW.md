@@ -27,6 +27,27 @@ script-body sentence or the check-fetch clause, every fix was pinned red first, 
 runs a model accepts, cold caches) are behaviour questions for the Phase 36 fixtures already noted in ROADMAP. Findings
 of fix round 8 itself are left to the Phase 35 code review (/gsd-code-review 35), which covers the whole phase diff.
 
+## D-A follow-up review (round 11): thermos-experimental:claude-thermo-nuclear-reviewer on 9a5de176..5891666b
+
+Oracle round 12 passed both files. Thermo: no blocker or high, 4 medium, 5 low. Fixed by Claude in cycle 85 except
+R11-7 and R11-8.
+
+| Id | Rating | Where | Finding | Disposition |
+|----|--------|-------|---------|-------------|
+| R11-1 | medium | findings paragraph vs step 2 and the stop list | the before-run puts existing type errors in view, and only the new test's file was exempt from "code that does not compile" | fixed: "A finding the type check's run before the change already has does not contradict step 2's assumption that the code compiles: it is not the change's, and one in the new test's own code is the red test's." |
+| R11-2 | medium | findings paragraph | no rule matches a finding to the run before; a moved finding reads as new | fixed: "Match a finding to the run before by its file, its rule or message and the code it points at, not its line number, so a finding the change only moved is the same finding." |
+| R11-3 | medium | fix round vs green-done check 5 | check 5 exempted only a type-check call site, not a lint finding or another type finding the round fixes | fixed: check 5 "An edit the round of fixes makes to a production line a check's new finding names, keeping the behavior that line had, is one the change needs." |
+| R11-4 | medium | "test file" vs done check 2's "test code" | shared files (Rust test modules, single-file katas, doctests) | fixed: "in test code (done check 2 says what test code is)" in the findings sentence, fail sentence, stop entry, README and CHANGELOG |
+| R11-5 | low | no-run-before sentence | fired on every formatter run and every added file | fixed: "When the type check, or lint on a file that existed before the change, had no run before the change" |
+| R11-6 | low | pre-change run sentence | "the same way" read two ways; an unnarrowable lint repeated per file | fixed: "keeping every finding it reports in any file"; "lint that file once as the checks paragraph says (a lint that cannot be narrowed runs once, before the first edit)" |
+| R11-7 | low | caller module | a module the fix round reaches has no run before the change | no change, Claude's ruling: the importer run and its undo-and-rerun path already tell a test the change broke from one already red |
+| R11-8 | low | shipped-contract pin | the phrase pin passes if the sentence moves to another check | no change: the existing practice for every phrase in that list |
+| R11-9 | low | README, CHANGELOG, SKILL.md | overlong lines | fixed: the three named lines rewrapped |
+
+Review rounds on this text end here, Claude's ruling: findings fell from high (round 10) to medium and low, every fix
+was pinned red first, and the oracle re-checks cycle 85. Any further wording goes to the milestone's /lars-review round,
+whose thermos reviewers cover every milestone change before the merge.
+
 ## D-A round review (round 10): thermos-experimental:claude-thermo-nuclear-reviewer and oracle-reviewer on 9a5de176..a2df8997
 
 a2df8997 applied Lars's ruling (2026-12-18, reversing "3: OK"): a new type error the change causes in an unchanged
