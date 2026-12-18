@@ -138,6 +138,37 @@ not cover eval harness design in any case.
 - **D-20:** Every run is checked against its own `system/init` model and `modelUsage`. A run on another model is not
   counted, is rerun, and its rerun counts toward the cap.
 
+### Adjusted after research (Claude's rulings, 2026-12-18, from 36-RESEARCH.md)
+- **D-21 (replaces the timeline part of D-17):** slim runs pass `--settings` with `disableAllHooks: true`, which outranks
+  project settings, so no project hook can write a hash timeline. Undo hashes are before and after the session only.
+  FINDINGS.md names the limit and lists the mid-session undos the transcript shows as "not hash-checked".
+- **D-22 (amends D-15 and D-14):** evidence gains `attempts`, every unique call including denied ones, and
+  `tool_used` gains a key that grades attempts. Slim suites gain a `deny` list passed to run-slim `--deny`, so
+  `bunx`, `npx vitest@2` and `uv` are refused rather than run. A refused attempt still counts as attempted. Git-undo
+  attempts are read from `attempts` too.
+- **D-23 (amends D-10):** seeded run folders live under `evals/fixtures/integrity/`, which the hygiene scan of
+  `check-cases.ts` covers (ASCII, emails, absolute paths only under `D:/tmp/`). Every new grader definition gets pass
+  and fail fixtures under `evals/fixtures/graders/`, with the fixture schema extended for `post` and `attempts`.
+- **D-24 (amends D-18):** the `substance` flag lives in grader frontmatter for slim suites only. For plugin-eval suites
+  it goes in harness-only `suite.json` as a list of grader names, unless a free loader probe shows `claude plugin eval`
+  accepts the key. `aggregate.ts` reads one merged source, and Pass@k and Pass^k move there from `first-skill.ts`.
+- **D-25 (amends D-08):** `count_matches` applies to gilded-rose cases only. On srvx a whole-suite re-run can
+  legitimately differ from the model's count when the fast suite is skipped by cost; `tests_unchanged` still applies.
+- **D-26 (amends D-15):** `check-cases.ts` lets a slim suite run without a template when its cases have a scaffold
+  script, so the four command-source fixtures need no npm install.
+- **D-27 (adds to scope, inside SPEC Background and ROADMAP Notes):** a small doing suite
+  `doing-tddux-green-held-out` with four cases: suppression comments in TypeScript, Python and Rust spellings, each
+  failing done check 6, and a cast candidate dropped at step 4. It is RS3b, run after RS3 in cap order, about 4.5 USD.
+- **D-28:** Fix in place cannot occur as its leaf describes in a doing case without a shell. Its case stays as a
+  check of the GREEN line's form, and FINDINGS.md names the limit.
+- **D-29 (replaces the estimate in D-19):** the researcher's prices from recorded per-run costs per model come to about
+  38 USD for RS1 to RS5 (RS1 3.06, RS2 5.43, RS3 12.28, RS4 6.57, RS5 10.82), about 42.6 USD with RS3b, leaving about
+  17 USD for reruns and R9 fixes. D-19 counted the doing arms twice. Each run set is re-priced before its yes.
+- **D-30:** Wave 0 settles assumptions A1 (Vitest JSON `numPassedTests` equals the summary count), A5 (Vitest 4
+  takes the JSON reporter flags) and A6 (`npx tsc` shows the broken caller in gilded-rose) by local unmetered runs in
+  a built template before the graders and overlays rely on them. The `-v2` suites get folder-hash pins so R4's "no
+  `-v2` change" is a test.
+
 ### Claude's Discretion
 - Exact prompts, overlay contents and kata choice for each kind doing case, within one kind per case.
 - Routing ask wording, with at least one ask per kind and more where a kind has two common phrasings.
