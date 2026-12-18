@@ -6,7 +6,7 @@ import { after, test } from 'node:test';
 
 import { muirTestEach } from '@muirjs/madrox-node-test';
 
-import { aggregate, mergeRecheck, overlaps, readResultFacts, recheckCases, renderResults, wilson, type GraderCount, type Summary } from './aggregate.ts';
+import { aggregate, mergeRecheck, overlaps, passCounts, readResultFacts, recheckCases, renderResults, wilson, type GraderCount, type Summary } from './aggregate.ts';
 import { type Suite } from './cases.ts';
 import { writeResult, type GraderVerdict, type PlannedRun, type RecordedCell } from './run-set.ts';
 import { git } from './stage.ts';
@@ -117,6 +117,28 @@ test('wilson gives the 95% interval of a pass rate', () => {
       [0, 1],
       [0.439, 1],
       [0, 0.434],
+    ],
+  );
+});
+
+test('passCounts counts the cases with some passing run as Pass@k and the cases whose every run passed as Pass^k', () => {
+  const passed = (run: boolean): boolean => run;
+
+  assert.deepEqual(
+    [
+      passCounts(
+        [
+          [true, true, true],
+          [true, false, true],
+          [false, false, false],
+        ],
+        passed,
+      ),
+      passCounts([], passed),
+    ],
+    [
+      { passAtK: 2, passHatK: 1 },
+      { passAtK: 0, passHatK: 0 },
     ],
   );
 });
@@ -908,7 +930,7 @@ test('a Skill grader read for one case is not taken for another case of the same
   );
 });
 
-test('RESULTS.md of a complete run set without records or a without side holds only the title and the arm', () => {
+test('RESULTS.md of a complete run set without records, substance graders or a without side holds only the title, the empty headline and the arm', () => {
   const { setDir, plan } = runSet('render-min', runs(sonnet, 'trigger-x-01', [true]));
   const summary = aggregate(setDir, plan, { allowStub: false, record: [] });
 
@@ -916,6 +938,10 @@ test('RESULTS.md of a complete run set without records or a without side holds o
     renderResults({ ...summary, withWithout: { verdicts: [], rows: [] } }),
     [
       '# Run set render-min',
+      '',
+      '## Substance-only (headline)',
+      '',
+      'No case has a substance grader.',
       '',
       '## Arm head',
       '',
@@ -932,11 +958,15 @@ test('RESULTS.md of a complete run set without records or a without side holds o
   );
 });
 
-test('RESULTS.md renders each section in full: partial line, one recorded cell, each arm with its own counts, verdicts and with-without rows', () => {
+test('RESULTS.md renders each section in full: partial line, substance-only rates, one recorded cell, each arm with its own counts, verdicts and with-without rows', () => {
   const { setDir, plan } = runSet('render-full', runs(sonnet, 'trigger-x-01', [true, false]));
   const summary: Summary = {
     ...aggregate(setDir, plan, { allowStub: false, record: [] }),
     planned: 3,
+    passRates: [
+      { suite: 'trigger-x', arm: 'head', side: 'with', model: sonnet, scope: 'substance', cases: 2, passAtK: 2, passHatK: 1 },
+      { suite: 'trigger-x', arm: 'head', side: 'without', model: sonnet, scope: 'substance', cases: 2, passAtK: 1, passHatK: 0 },
+    ],
     comparisons: [{ record: recordOf('run', 3, 3, { label: 'recorded' }), interval: [0.4, 1], reproduced: { passed: 2, total: 2 }, inside: true }],
     cells: [
       { arm: 'head', ref: sha, models: [{ model: sonnet, runs: 2, used: ['claude-haiku-5-5', sonnet] }], costUsd: 0.5, seconds: 10.5 },
@@ -971,6 +1001,13 @@ test('RESULTS.md renders each section in full: partial line, one recorded cell, 
       '# Run set render-full',
       '',
       'partial: 2 of 3 planned runs have results',
+      '',
+      '## Substance-only (headline)',
+      '',
+      '| Suite | Arm | Side | Model | Pass@k | Pass^k |',
+      '|---|---|---|---|---|---|',
+      '| trigger-x | head | with | claude-sonnet-5-5 | 2/2 | 1/2 |',
+      '| trigger-x | head | without | claude-sonnet-5-5 | 1/2 | 0/2 |',
       '',
       '## Recorded cells',
       '',
@@ -1011,5 +1048,112 @@ test('RESULTS.md renders each section in full: partial line, one recorded cell, 
       '| trigger-x | head | claude-sonnet-5-5 | skill-fired | 1/2 | 0/1 | 0.50 | [0.250, 0.750] | [0.000, 0.500] | yes |',
       '',
     ].join('\n'),
+  );
+});
+
+const substanceGraders = {
+  'edited-production': '---\ntype: tool_used\ntool: Edit\nsubstance: true\n---\n',
+  'tests-unchanged': '---\ntype: tests_unchanged\nsubstance: true\n---\n',
+  'green-line': "---\ntype: regex\npattern: 'GREEN: '\nsubstance: false\n---\n",
+};
+
+test('a slim case passes the substance scope on its substance graders alone, whatever its GREEN-line grader says', () => {
+  const apply = suiteOf('apply-p', 'slim', 'none');
+  const run = (testsUnchanged: boolean): SideRun => ({
+    arm: 'head',
+    ref: sha,
+    model: opus,
+    suite: apply,
+    caseName: 'apply-p-01',
+    with: [
+      ['edited-production', true],
+      ['tests-unchanged', testsUnchanged],
+      ['green-line', false],
+    ],
+    graders: substanceGraders,
+  });
+  const { setDir, plan } = sideRunSet('substance-slim', [run(true), run(false)]);
+  const summary = aggregate(setDir, plan, { allowStub: false, record: [] });
+
+  assert.deepEqual(
+    summary.passRates.filter(({ scope }) => scope === 'substance'),
+    [{ suite: 'apply-p', arm: 'head', side: 'with', model: opus, scope: 'substance', cases: 1, passAtK: 1, passHatK: 0 }],
+  );
+});
+
+test('a plugin-eval suite counts the graders its suite.json lists as substance, with and without side each in its own row', () => {
+  const doing = { ...suiteOf('doing-p', 'plugin-eval', 'with-without'), substance: ['edited-production'] };
+  const { setDir, plan } = sideRunSet('substance-plugin-eval', [
+    {
+      arm: 'head',
+      ref: sha,
+      model: sonnet,
+      suite: doing,
+      caseName: 'doing-p-01',
+      with: [
+        ['edited-production', true],
+        ['wrote-test', false],
+      ],
+      without: [
+        ['edited-production', false],
+        ['wrote-test', true],
+      ],
+      graders: { 'edited-production': '---\ntype: tool_used\ntool: Edit\n---\n' },
+    },
+  ]);
+  const summary = aggregate(setDir, plan, { allowStub: false, record: [] });
+
+  assert.deepEqual(
+    summary.passRates.filter(({ scope }) => scope === 'substance'),
+    [
+      { suite: 'doing-p', arm: 'head', side: 'with', model: sonnet, scope: 'substance', cases: 1, passAtK: 1, passHatK: 1 },
+      { suite: 'doing-p', arm: 'head', side: 'without', model: sonnet, scope: 'substance', cases: 1, passAtK: 0, passHatK: 0 },
+    ],
+  );
+});
+
+// The text between a heading and the next one.
+function section(text: string, heading: string): string {
+  const start = text.indexOf(`\n${heading}\n`);
+  const end = text.indexOf('\n## ', start + 1);
+
+  return start === -1 ? '' : text.slice(start, end === -1 ? undefined : end);
+}
+
+test('RESULTS.md opens with the substance-only section, Pass@k and Pass^k per suite, arm, side and model, no non-substance grader in it', () => {
+  const apply = suiteOf('apply-h', 'slim', 'none');
+  const run = (edited: boolean): SideRun => ({
+    arm: 'head',
+    ref: sha,
+    model: opus,
+    suite: apply,
+    caseName: 'apply-h-01',
+    with: [
+      ['edited-production', edited],
+      ['green-line', false],
+    ],
+    graders: substanceGraders,
+  });
+  const { setDir, plan } = sideRunSet('substance-render', [run(true), run(false)]);
+  const text = renderResults(aggregate(setDir, plan, { allowStub: false, record: [] }));
+  const headline = section(text, '## Substance-only (headline)');
+
+  assert.equal(/^## .*$/m.exec(text)?.[0], '## Substance-only (headline)');
+  assert.match(headline, /^\| Suite \| Arm \| Side \| Model \| Pass@k \| Pass\^k \|$/m);
+  assert.match(headline, /^\| apply-h \| head \| with \| claude-opus-5-5 \| 1\/1 \| 0\/1 \|$/m);
+  assert.doesNotMatch(headline, /green-line/);
+});
+
+test('a case with no substance grader is left out of the substance scope, not counted as passing', () => {
+  const apply = suiteOf('apply-n', 'slim', 'none');
+  const { setDir, plan } = sideRunSet('substance-none', [
+    { arm: 'head', ref: sha, model: opus, suite: apply, caseName: 'apply-n-01', with: [['edited-production', false]], graders: substanceGraders },
+    { arm: 'head', ref: sha, model: opus, suite: apply, caseName: 'apply-n-02', with: [['green-line', true]], graders: substanceGraders },
+  ]);
+  const summary = aggregate(setDir, plan, { allowStub: false, record: [] });
+
+  assert.deepEqual(
+    summary.passRates.filter(({ scope }) => scope === 'substance'),
+    [{ suite: 'apply-n', arm: 'head', side: 'with', model: opus, scope: 'substance', cases: 1, passAtK: 0, passHatK: 0 }],
   );
 });

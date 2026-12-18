@@ -2,7 +2,7 @@
 // graders and numbers only, never a path. Repository-only; nothing here ships with the plugin.
 import { existsSync, readdirSync } from 'node:fs';
 import { basename, relative, sep } from 'node:path';
-import { readRecordedGraders, recordedCaseVersion } from './grade.ts';
+import { readRecordedGraders, recordedCaseVersion, type GraderDef } from './grade.ts';
 import { readJson } from './guards.ts';
 import { recheckRuns, resultPath, resultSchema, runResultPattern, type GraderVerdict, type PlannedRun, type RecordedCell } from './run-set.ts';
 
@@ -84,9 +84,22 @@ export interface WithWithout {
   readonly rows: readonly WithWithoutRow[];
 }
 
+export interface PassRate {
+  readonly suite: string;
+  readonly arm: string;
+  readonly side: 'with' | 'without';
+  readonly model: string;
+  // substance: a run passes when every substance verdict of the side passed; all: when every verdict did.
+  readonly scope: 'substance' | 'all';
+  readonly cases: number;
+  readonly passAtK: number;
+  readonly passHatK: number;
+}
+
 export interface Summary {
   readonly runSet: string;
   readonly planned: number;
+  readonly passRates: readonly PassRate[];
   readonly rows: readonly RunRow[];
   readonly cells: readonly CellLine[];
   readonly counts: readonly GraderCount[];
@@ -123,6 +136,19 @@ export function wilson(passed: number, total: number, z = 1.959964): readonly [n
 
   // With 0 < passed < total both ends lie strictly inside [0, 1].
   return [centre - half, centre + half];
+}
+
+export interface PassCounts {
+  readonly passAtK: number;
+  readonly passHatK: number;
+}
+
+// Pass@k: the cases where some run passed. Pass^k: the cases where every run passed.
+export function passCounts<T>(cases: readonly (readonly T[])[], passed: (run: T) => boolean): PassCounts {
+  return {
+    passAtK: cases.filter((runs) => runs.some(passed)).length,
+    passHatK: cases.filter((runs) => runs.every(passed)).length,
+  };
 }
 
 interface CaseRate {
@@ -232,16 +258,15 @@ function cellLines(rows: readonly RunRow[]): CellLine[] {
   });
 }
 
+function sidesOf(facts: ResultFacts): readonly { readonly side: 'with' | 'without'; readonly verdicts: readonly GraderVerdict[] }[] {
+  return [{ side: 'with', verdicts: facts.with }, ...(facts.without === null ? [] : [{ side: 'without' as const, verdicts: facts.without }])];
+}
+
 function graderCounts(rows: readonly RunRow[]): GraderCount[] {
   const counts = new Map<string, GraderCount>();
 
   for (const { run, facts } of rows) {
-    const sides: { side: 'with' | 'without'; verdicts: readonly GraderVerdict[] }[] = [
-      { side: 'with', verdicts: facts.with },
-      ...(facts.without === null ? [] : [{ side: 'without' as const, verdicts: facts.without }]),
-    ];
-
-    for (const { side, verdicts } of sides) {
+    for (const { side, verdicts } of sidesOf(facts)) {
       for (const verdict of verdicts) {
         const key = JSON.stringify([run.arm, run.recorded.suite, side, run.model, verdict.name]);
         const before = counts.get(key) ?? {
@@ -259,6 +284,53 @@ function graderCounts(rows: readonly RunRow[]): GraderCount[] {
   }
 
   return [...counts.values()];
+}
+
+// The grader names a run's case counts as substance: the slim graders whose own frontmatter says substance: true, as
+// the cases tree its result records holds them, or the list of a plugin-eval suite's suite.json, since the CLI's
+// graders carry no such key.
+export function substanceNames(run: PlannedRun, defs: readonly GraderDef[]): ReadonlySet<string> {
+  return new Set(run.suite.backend === 'slim' ? defs.filter(({ substance }) => substance).map(({ name }) => name) : run.suite.substance);
+}
+
+interface RateGroup {
+  readonly suite: string;
+  readonly arm: string;
+  readonly side: 'with' | 'without';
+  readonly model: string;
+  // Per case, whether each run's counted verdicts all passed.
+  readonly cases: Map<string, boolean[]>;
+}
+
+// Per suite, arm, side and model: Pass@k and Pass^k over the cases, a run passing when every verdict `counted` keeps
+// passed. A run of a side with no counted verdict is left out, so a case with none is no case of the row.
+function passRates(rows: readonly RunRow[], scope: PassRate['scope'], counted: (row: RunRow) => (name: string) => boolean): PassRate[] {
+  const groups = new Map<string, RateGroup>();
+
+  for (const row of rows) {
+    const { run, facts } = row;
+    const isCounted = counted(row);
+
+    for (const { side, verdicts } of sidesOf(facts)) {
+      const scoped = verdicts.filter(({ name }) => isCounted(name));
+
+      if (scoped.length === 0) {
+        continue;
+      }
+
+      const key = JSON.stringify([run.recorded.suite, run.arm, side, run.model]);
+      const group = groups.get(key) ?? { suite: run.recorded.suite, arm: run.arm, side, model: run.model, cases: new Map<string, boolean[]>() };
+      groups.set(key, group);
+      group.cases.set(run.recorded.case, [...(group.cases.get(run.recorded.case) ?? []), scoped.every(({ passed }) => passed)]);
+    }
+  }
+
+  return [...groups.values()].map(({ cases, ...fields }) => ({
+    ...fields,
+    scope,
+    cases: cases.size,
+    ...passCounts([...cases.values()], (passed) => passed),
+  }));
 }
 
 interface SideEntry {
@@ -285,36 +357,41 @@ function tally(entries: readonly SideEntry[]): Map<string, Map<string, SideCount
   return byModel;
 }
 
-// A Skill grader says whether the plugin loaded, which the without side never can, so it says nothing about whether
-// the skill changes the outcome. Read once per case from the cases tree its results record, and excluded only in that
-// case.
-function skillGraders(): (run: PlannedRun, casesTree: string | null) => ReadonlySet<string> {
-  const byCase = new Map<string, ReadonlySet<string>>();
+type GradersOf = (run: PlannedRun, casesTree: string | null) => readonly GraderDef[];
+
+// A case's graders, read once per case and cases tree from the cases tree its results record.
+function recordedGraders(): GradersOf {
+  const byCase = new Map<string, readonly GraderDef[]>();
 
   return (run, casesTree) => {
     const recorded = `${run.recorded.suite}/${run.recorded.case}`;
     const key = `${recorded}\n${String(casesTree)}`;
-    // A regex grader has no tool, which String() reads as "null".
-    const names =
-      byCase.get(key) ??
-      new Set(
-        readRecordedGraders(run.caseInfo.dir, recorded, casesTree)
-          .filter((def) => String(def.tool).split('|').includes('Skill'))
-          .map((def) => def.name),
-      );
-    // Stryker disable next-line CallExpression: the cache only spares a second read of the same case's graders, which gives the same set
-    byCase.set(key, names);
+    const defs = byCase.get(key) ?? readRecordedGraders(run.caseInfo.dir, recorded, casesTree);
+    // Stryker disable next-line CallExpression: the cache only spares a second read of the same case's graders, which gives the same list
+    byCase.set(key, defs);
 
-    return names;
+    return defs;
   };
+}
+
+// A Skill grader says whether the plugin loaded, which the without side never can, so it says nothing about whether
+// the skill changes the outcome. Excluded only in its own case.
+function skillGraders(gradersOf: GradersOf): (run: PlannedRun, casesTree: string | null) => ReadonlySet<string> {
+  // A regex grader has no tool, which String() reads as "null".
+  return (run, casesTree) =>
+    new Set(
+      gradersOf(run, casesTree)
+        .filter((def) => String(def.tool).split('|').includes('Skill'))
+        .map((def) => def.name),
+    );
 }
 
 // Per suite and plugin arm: the with side is that arm's runs, never pooled with another arm's. The without side is the
 // CLI's without arm for a with-without suite, the runs of a cell without a ref for any other suite, and an invoke
 // twin's natural suite's without side.
-function withWithout(rows: readonly RunRow[]): WithWithout {
+function withWithout(rows: readonly RunRow[], gradersOf: GradersOf): WithWithout {
   const suites = unique(rows.map(({ run }) => run.recorded.suite));
-  const skillOf = skillGraders();
+  const skillOf = skillGraders(gradersOf);
   const entry = ({ run, facts }: RunRow, verdicts: readonly GraderVerdict[]): SideEntry => ({
     model: run.model,
     verdicts,
@@ -457,14 +534,22 @@ export function aggregate(runSetDir: string, plan: readonly PlannedRun[], option
 
   assertOneCaseVersion(rows.map(({ run, facts }) => ({ run, casesTree: facts.casesTree })));
 
+  const gradersOf = recordedGraders();
+  const substanceOf = ({ run, facts }: RunRow): ((name: string) => boolean) => {
+    const names = substanceNames(run, gradersOf(run, facts.casesTree));
+
+    return (name) => names.has(name);
+  };
+
   return {
     runSet: basename(runSetDir),
     planned: plan.length,
+    passRates: passRates(rows, 'substance', substanceOf),
     rows,
     cells: cellLines(rows),
     counts: graderCounts(rows),
     comparisons: options.record.map((record) => compare(rows, record)),
-    withWithout: withWithout(rows),
+    withWithout: withWithout(rows, gradersOf),
   };
 }
 
@@ -476,6 +561,23 @@ export function renderResults(summary: Summary): string {
   if (summary.rows.length < summary.planned) {
     lines.push(`partial: ${String(summary.rows.length)} of ${String(summary.planned)} planned runs have results`, '');
   }
+
+  const substance = summary.passRates.filter(({ scope }) => scope === 'substance');
+  lines.push(
+    '## Substance-only (headline)',
+    '',
+    ...(substance.length === 0
+      ? ['No case has a substance grader.']
+      : [
+          '| Suite | Arm | Side | Model | Pass@k | Pass^k |',
+          '|---|---|---|---|---|---|',
+          ...substance.map(
+            (rate) =>
+              `| ${rate.suite} | ${rate.arm} | ${rate.side} | ${rate.model} | ${String(rate.passAtK)}/${String(rate.cases)} | ${String(rate.passHatK)}/${String(rate.cases)} |`,
+          ),
+        ]),
+    '',
+  );
 
   if (summary.comparisons.length > 0) {
     lines.push(
