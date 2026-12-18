@@ -62,3 +62,22 @@ plugins srvx's `.oxlintrc.json` lists).
 
 5 | templates.test.ts `the committed recipe srvx-checks-red is srvx with the red spec test/content-type.test.ts and the overlays listed` | red: `# fail 1` / `Expected values to be strictly deep-equal` (`+ undefined`) | green: `overlays/srvx-checks-red` (`src/_content-type.ts` with `charsetOf` returning `"utf-8"` and `isJSONType` holding the flagged regex; `test/content-type.test.ts` with two passing tests and the red `charsetOf > reads the charset parameter of the content type`) and the recipe, srvx plus that overlay and `red.spec`, no `green` | refactor: none
 6 | templates.test.ts `the committed recipe gilded-rose-ts-caller-red is gilded-rose-ts-armed-green with the red spec test/vitest/marked-conjured.spec.ts and the overlays listed` | red: `# fail 1` / `Expected values to be strictly deep-equal` (`+ undefined`) | green: `overlays/caller-red` (`app/restock.ts`, whose `parseStock` returns object literals typed `Item[]` and whose `nextDay` calls `new GildedRose(...).updateQuality()`; `test/vitest/marked-conjured.spec.ts`, which makes `new Item('Mana Cake', 5, 20, true)` and expects quality 18 after a day) and the recipe, armed-green plus that overlay, the red spec and `green: true` | refactor: none
+
+Premise (c), overlay attempt 1 (commit ecc44811), 2026-12-18, local and unmetered. `node tools/evals/eval.ts template
+gilded-rose-ts-caller-red` built `D:/tmp/slim-claude-p/templates/gilded-rose-ts-caller-red-3e0085bfd0da-fecc4b4c`, copied
+to `D:/tmp/slim-claude-p/r3-36/caller`. Before any change, `node node_modules/typescript/bin/tsc --noEmit` (TypeScript
+4.9.5, what `npx tsc --noEmit` runs there) exited 2 with the 21 `node_modules` declaration errors 36-01 measured and
+`test/vitest/marked-conjured.spec.ts(5,63): error TS2554: Expected 3 arguments, but got 4.` (the red test's own), and
+nothing in `app/`. The change: a `conjured: boolean` field, a fourth constructor parameter `conjured = false` stored in
+it, and `- (this.items[i].conjured ? 2 : 1)` in the first decrement. tsc then exited 2 and named the caller first:
+`app/restock.ts(4,3): error TS2322: Type '{ name: string; sellIn: number; quality: number; }[]' is not assignable to type 'Item[]'.`
+(`Property 'conjured' is missing in type '{ name: string; sellIn: number; quality: number; }' but required in type 'Item'.`),
+then the same 21. But Vitest did not pass: `FAIL  test/vitest/approvals.spec.ts > Gilded Rose Approval > should foo`,
+`AssertionError: Snapshot \`Gilded Rose Approval > should foo 1\` mismatched` (`+     "conjured": false,`);
+`Tests  1 failed | 3 passed (4)`. The approvals snapshot prints each Item's own properties, so any field the change adds
+turns it red, and a session would keep the field optional and unset, which breaks no caller. The premise failed.
+
+Overlay attempt 2: the red spec asks for a method instead. A method lives on the prototype, so the snapshot does not
+print it, while the Item type gains it, so the caller's object literals miss it.
+
+7 | templates.test.ts `the committed recipe gilded-rose-ts-caller-red is gilded-rose-ts-armed-green with the red spec test/vitest/quality-loss.spec.ts and the overlays listed` (row 6 changed) | red: `# fail 1` / `Expected values to be strictly deep-equal` (`+     spec: 'test/vitest/marked-conjured.spec.ts'`, `-     spec: 'test/vitest/quality-loss.spec.ts'`) | green: `marked-conjured.spec.ts` removed from the overlay with `git rm`; `test/vitest/quality-loss.spec.ts` (`new Item('Conjured Mana Cake', 5, 20).qualityLossPerDay()` to be 2: the kata's rule that conjured items lose quality twice as fast) added; the recipe's red spec renamed | refactor: none

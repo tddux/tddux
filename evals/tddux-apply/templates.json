@@ -160,7 +160,7 @@
     },
     "overlay": ["overlays/placeholders-green", "overlays/golden-master-no-conjured", "overlays/caller-red"],
     "red": {
-      "spec": "test/vitest/marked-conjured.spec.ts"
+      "spec": "test/vitest/quality-loss.spec.ts"
     },
     "green": true
   }
