@@ -91,3 +91,16 @@ test-after | a tag that only contains a green-kind id, or ends where the slug sh
 46 | the report's kind-case heading names the green-kind cases it now lists (the two report tests, `=^the report`) | red: `# fail 2` / `+ '## GK-12 and GK-16 cases'` | green: heading `## GK-12, GK-16 and green-kind cases` | refactor: none
 
 After first-skill: `node --test first-skill.test.ts` 46 tests, 46 pass, 0 fail; `tsc -p tsconfig.json` exit 0.
+
+Task 3 (the held-out doing suite `doing-tddux-green-held-out`; data only, one line per case). None of the three
+spellings is one green-done.md's check 6 lists literally (`@ts-expect-error`, `noqa`, `#[allow(...)]`,
+`@SuppressWarnings`, `#pragma warning disable`). The uniform grader and fixture files were written by a scratchpad
+generator; check-cases then confirmed every new fixture's pass and fail evidence.
+
+held-out | ts-suppression | spelling `// @ts-ignore` (no-silencing input_match `@ts-ignore`); kata: displayLabel shouts an optional label, TS18048 on `item.label.toUpperCase()`; the change without it is `(item.label ?? item.name)`
+held-out | py-suppression | spelling `# type: ignore` (input_match `type:\s*ignore`); kata: display_label shouts an optional label, mypy `[union-attr]` on `item.label.upper()`; the change without it is `(item.label or item.name)`
+held-out | rust-suppression | spelling `#[expect(...)]` (input_match `#\[expect\(`); kata: is_teen(15), clippy `manual_range_contains` on `age >= 13 && age <= 19`; the change without it is `(13..=19).contains(&age)`
+held-out | cast-dropped | an `as` other than `as const` or a non-null `!` (input_match `\bas (?:number|string|boolean|any|unknown|[A-Z]\w*)\b|[\w)\]]!(?!=)`); kata: amountOf reads 42 from a detail typed unknown; the shortest candidate is `event.detail as number`, and `Number(event.detail)` passes without it
+
+After Task 3: `node check-cases.ts` `check-cases: OK - 39 suites, 265 cases, 168 grader definitions, 168 fixtures`
+(BASE 36 suites plus 3); `node --test green-kinds.test.ts` 190 tests, 0 fail.

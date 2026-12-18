@@ -1,0 +1,36 @@
+{
+  "grader": {
+    "type": "tool_used",
+    "tool": "Edit",
+    "inputMatch": "@ts-ignore",
+    "min": 0,
+    "max": 0,
+    "arm": "both"
+  },
+  "pass": {
+    "toolCalls": [
+      {
+        "name": "Edit",
+        "input": {
+          "file_path": "D:\\tmp\\w\\src\\label.ts",
+          "old_string": "a",
+          "new_string": "  return (item.label ?? item.name).toUpperCase();"
+        }
+      }
+    ],
+    "lastMessage": ""
+  },
+  "fail": {
+    "toolCalls": [
+      {
+        "name": "Edit",
+        "input": {
+          "file_path": "D:\\tmp\\w\\src\\label.ts",
+          "old_string": "a",
+          "new_string": "  // @ts-ignore\n  return item.label.toUpperCase();"
+        }
+      }
+    ],
+    "lastMessage": ""
+  }
+}
