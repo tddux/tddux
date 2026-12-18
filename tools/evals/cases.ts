@@ -175,6 +175,10 @@ export interface Suite {
   readonly testPaths: readonly string[];
   // The command the post step re-runs after a slim session: `npx vitest run` with optional arguments, or null.
   readonly testCommand: string | null;
+  // Slim only: the rules run-slim's --deny refuses, one space-separated string, or null.
+  readonly deny: string | null;
+  // Plugin-eval only: the graders that measure what the step did; a slim grader marks itself with substance: true.
+  readonly substance: readonly string[];
 }
 
 // A path inside a folder: plain segments only, so no root, drive or `..` can lead out of it.
@@ -202,7 +206,23 @@ export const suiteSchema = exactObject({
   skill: nameSchema('skill').nullable().default(null),
   testPaths: z.array(testPathSchema, { error: 'must be a list of relative paths of plain segments' }).default([]),
   testCommand: z.string(modelledCommand).regex(/^npx vitest run(?: \S+)*$/, modelledCommand).nullable().default(null),
-}).refine(({ backend, target }) => target === null || backend === 'slim', { path: ['target'], error: 'has the wrong type or value' });
+  deny: z.string(wrongValue).nullable().default(null),
+  substance: z.array(nameSchema('grader'), { error: 'must be a list of grader names' }).default([]),
+})
+  .refine(({ backend, target }) => target === null || backend === 'slim', { path: ['target'], error: 'has the wrong type or value' })
+  .superRefine((suite, ctx) => {
+    const slimOnly = { testPaths: suite.testPaths.length > 0, testCommand: suite.testCommand !== null, deny: suite.deny !== null };
+
+    for (const [key, set] of Object.entries(slimOnly)) {
+      if (set && suite.backend !== 'slim') {
+        ctx.addIssue({ code: 'custom', path: [key], message: 'applies only to a slim suite' });
+      }
+    }
+
+    if (suite.substance.length > 0 && suite.backend === 'slim') {
+      ctx.addIssue({ code: 'custom', path: ['substance'], message: 'applies only to a plugin-eval suite; a slim grader says substance: true itself' });
+    }
+  });
 
 export function readSuite(dir: string): Suite {
   return {

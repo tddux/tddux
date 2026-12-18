@@ -39,11 +39,12 @@ export const emailShaped = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+[.][A-Za-z]{2,}/g;
 const drivePath = /(?<![A-Za-z0-9])[A-Za-z]:[\\/][^\s"'`)]*/g;
 const rootedPath = /(?<![\w.~:\\-])\/(?:home|Users|root|mnt|tmp|[A-Za-z])\//;
 
-// The stable form of a grader definition: every field but the name, keys sorted. An entry sorts by its "key,value"
-// text, which orders the entries by key, since no field name is the start of another.
+// The stable form of a grader definition: every field but the name and substance, which changes no verdict, keys
+// sorted. An entry sorts by its "key,value" text, which orders the entries by key, since no field name is the start of
+// another.
 export function graderKey(def: GraderDef): string {
   const fields = Object.entries(def)
-    .filter(([key]) => key !== 'name')
+    .filter(([key]) => key !== 'name' && key !== 'substance')
     .sort();
 
   return JSON.stringify(Object.fromEntries(fields));
@@ -169,9 +170,11 @@ function readCase(repo: string, suite: Suite, name: string, problems: string[]):
     problems.push(`${where}/prompt.md: ${errorMessage(error)}`);
   }
 
+  let script: string | null = null;
+
   if (existsSync(`${path}/case.yaml`)) {
     try {
-      const script = readCaseYaml(readFileSync(`${path}/case.yaml`, 'utf8')).scaffoldScript;
+      script = readCaseYaml(readFileSync(`${path}/case.yaml`, 'utf8')).scaffoldScript;
 
       if (script !== null && (!/^[A-Za-z0-9._-]+$/.test(script) || !existsSync(`${path}/${script}`))) {
         problems.push(`${where}: scaffold_script ${script} is missing from the case folder`);
@@ -179,6 +182,10 @@ function readCase(repo: string, suite: Suite, name: string, problems: string[]):
     } catch (error) {
       problems.push(`${where}/case.yaml: ${errorMessage(error)}`);
     }
+  }
+
+  if (suite.backend === 'slim' && suite.target === null && script === null) {
+    problems.push(`${where}: suite ${suite.name} has no target, so the case needs a scaffold_script to build its folder`);
   }
 
   let graders: GraderDef[] = [];
@@ -204,7 +211,8 @@ function readSuites(repo: string, problems: string[]): Suite[] {
     try {
       const suite = readSuite(dir);
 
-      if (suite.backend === 'slim' && (suite.target === null || !templates.has(suite.target))) {
+      // A slim suite with no target builds each run folder from its case's scaffold script alone (checked per case).
+      if (suite.backend === 'slim' && suite.target !== null && !templates.has(suite.target)) {
         problems.push(`${shown(repo, suite.dir)}: target ${String(suite.target)} is not in templates.json`);
       }
 
@@ -233,6 +241,18 @@ function namesSkill(def: GraderDef, skill: string): boolean {
 // Both sides come from readGraders in name order, and filtering keeps that order.
 function graderSet(defs: readonly GraderDef[]): string {
   return JSON.stringify(defs.map((def) => [def.name, graderKey(def)]));
+}
+
+// A plugin-eval suite names its substance graders, since the CLI's graders carry no substance key; each name must be a
+// grader some case of the suite has, or the substance score would leave it out unnoticed.
+function checkSubstance(repo: string, suites: readonly Suite[], cases: readonly LintCase[], problems: string[]): void {
+  for (const suite of suites) {
+    const names = new Set(cases.filter((lintCase) => lintCase.suite === suite).flatMap(({ graders }) => graders.map(({ name }) => name)));
+
+    for (const name of suite.substance.filter((listed) => !names.has(listed))) {
+      problems.push(`${shown(repo, suite.dir)}: substance names grader ${name}, which no case of suite ${suite.name} has`);
+    }
+  }
 }
 
 function checkTwins(repo: string, suites: readonly Suite[], cases: readonly LintCase[], problems: string[]): void {
@@ -287,28 +307,31 @@ const fixtureGraderSchema = graderFieldsSchema.transform((grader): GraderDef => 
 
 const fixtureEvidenceSchema = z
   .object({
-    toolCalls: z.array(z.object({ name: z.string(), input: z.unknown().optional() })),
+    // A denied call is an attempt that took no effect, as a permission refusal in a slim transcript.
+    toolCalls: z.array(z.object({ name: z.string(), input: z.unknown().optional(), denied: z.boolean().default(false) })),
     lastMessage: z.string(),
     trace: z.string().default(''),
     post: postRecordSchema.optional(),
   })
-  .transform(
-    ({ toolCalls, lastMessage, trace, post }): Evidence => ({
+  .transform(({ toolCalls, lastMessage, trace, post }): Evidence => {
+    const attempts = toolCalls.map(({ name, input, denied }, index) => ({
+      id: String(index),
+      name,
+      input: input ?? null,
+      // Stryker disable next-line BooleanLiteral: gradeRun counts a call by its name and input only, so isError changes no verdict
+      isError: false,
+      denied,
+      exitCode: null,
+    }));
+
+    return {
       ...(post === undefined ? {} : { post }),
-      calls: toolCalls.map(({ name, input }, index) => ({
-        id: String(index),
-        name,
-        input: input ?? null,
-        // Stryker disable next-line BooleanLiteral: gradeRun counts a call by its name and input only, so isError and denied change no verdict
-        isError: false,
-        // Stryker disable next-line BooleanLiteral: gradeRun counts a call by its name and input only, so isError and denied change no verdict
-        denied: false,
-        exitCode: null,
-      })),
+      calls: attempts.filter(({ denied }) => !denied),
+      attempts,
       lastMessage,
       trace,
-    }),
-  );
+    };
+  });
 
 // A grader fixture under evals/fixtures/graders.
 const fixtureSchema = exactObject({ grader: fixtureGraderSchema, pass: fixtureEvidenceSchema, fail: fixtureEvidenceSchema });
@@ -391,6 +414,7 @@ export function lintCases(repo: string): LintReport {
   }
 
   checkTwins(repo, suites, cases, problems);
+  checkSubstance(repo, suites, cases, problems);
   const { covered, count: fixtures } = checkFixtures(repo, problems);
   const used = new Map<string, string>();
 
@@ -412,7 +436,8 @@ export function lintCases(repo: string): LintReport {
 
       // A plugin-eval run has no post-session step, so the CLI could never grade these.
       if (lintCase.suite.backend !== 'slim' && slimOnlyGrader(def)) {
-        problems.push(`${shown(repo, lintCase.path)}: grader ${def.name} is ${def.type}, which only a slim suite can grade`);
+        const what = def.attempts ? 'counts denied attempts' : `is ${def.type}`;
+        problems.push(`${shown(repo, lintCase.path)}: grader ${def.name} ${what}, which only a slim suite can grade`);
       }
 
       if (lintCase.suite.backend === 'slim') {

@@ -73,6 +73,8 @@ function plannedRun(runDir: string, heavy = false): PlannedRun {
     skill: null,
     testPaths: [],
     testCommand: null,
+    deny: null,
+    substance: [],
   };
 
   return {
@@ -128,6 +130,7 @@ const input = {
   timeoutMinutes: 20,
   pluginDir: null,
   allow: null,
+  deny: null,
 };
 
 test('slimArgs passes cwd, prompt, out, model, no rules, the timeout and --offline always, and the plugin and allow rules only when set', () => {
@@ -153,6 +156,16 @@ test('slimArgs passes cwd, prompt, out, model, no rules, the timeout and --offli
     '--allow',
     'Bash(npm test)',
   ]);
+});
+
+test('slimArgs passes --deny with the suite deny rules after the allow rules, and nothing when deny is null', () => {
+  assert.deepEqual(slimArgs({ ...input, allow: 'Bash(npm test)', deny: 'Bash(./gradlew test) Bash(gradle test)' }).slice(13), [
+    '--allow',
+    'Bash(npm test)',
+    '--deny',
+    'Bash(./gradlew test) Bash(gradle test)',
+  ]);
+  assert.equal(slimArgs({ ...input, deny: null }).includes('--deny'), false);
 });
 
 test('slimArgs turns {plugin} into the staged plugin folder as a drive-rooted rule path, and drops its rules with no plugin', () => {
@@ -336,7 +349,7 @@ test('settleSlim grades with the graders it is handed, not the ones in the case 
   put(`${projects}/${projectFolder(cwd)}/${sessionA}.jsonl`, '{"type":"user","message":{"content":"Make it pass."}}\n');
   put(`${run.runDir}/raw/started.json`, JSON.stringify({ startedAt: '2026-11-25T00:00:00.000Z', cwd }));
   put(`${run.runDir}/raw/result.json`, outFile(sessionA, 'Done.').replace('"cwd":"S:/cwd"', `"cwd":"${cwd}"`));
-  const snapshot = [{ name: 'said-done', type: 'regex' as const, pattern: 'Done', flags: '', tool: null, inputMatch: null, min: 1, max: null, arm: null, target: 'last_message' as const }];
+  const snapshot = [{ name: 'said-done', type: 'regex' as const, pattern: 'Done', flags: '', tool: null, inputMatch: null, min: 1, max: null, arm: null, target: 'last_message' as const, attempts: false, substance: false }];
 
   assert.equal(settleSlim(run, `${run.runDir}/raw/result.json`, 0, meta, projects, snapshot, noPost), 'done');
   assert.deepEqual(readJson(`${run.runDir}/result.json`, writtenArmsSchema), {

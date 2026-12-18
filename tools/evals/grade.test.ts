@@ -73,6 +73,8 @@ test('readGrader reads tool_used and regex graders with their defaults, named af
     max: null,
     arm: null,
     target: 'last_message',
+    attempts: false,
+    substance: false,
   });
   assert.deepEqual(grader('quiet', ['type: tool_used', 'tool: Skill', 'min: 0', 'max: 0', 'arm: both']), {
     name: 'quiet',
@@ -85,6 +87,8 @@ test('readGrader reads tool_used and regex graders with their defaults, named af
     max: 0,
     arm: 'both',
     target: 'last_message',
+    attempts: false,
+    substance: false,
   });
   assert.deepEqual(grader('red-line', ['type: regex', "pattern: 'RED: [^\\n]+ -- fails: [^\\n]+\\s*$'", 'flags: i']), {
     name: 'red-line',
@@ -97,6 +101,8 @@ test('readGrader reads tool_used and regex graders with their defaults, named af
     max: null,
     arm: null,
     target: 'last_message',
+    attempts: false,
+    substance: false,
   });
 });
 
@@ -186,6 +192,8 @@ const regexDef: GraderDef = {
   max: null,
   arm: null,
   target: 'last_message',
+  attempts: false,
+  substance: false,
 };
 
 test('a grader definition built with no pattern or no tool reads them as empty', () => {
@@ -294,6 +302,30 @@ test('held_out_passes passes a held-out run that exits 0 with one or more passed
   assert.throws(() => grader('held-out-passes-min', ['type: held_out_passes', 'min: 1']), /unknown grader keys min$/);
   assert.deepEqual([verdict(held(0, 2, 0)), verdict(held(1, 2, 0)), verdict(held(1, 1, 1)), verdict(held(0, 0, 0))], [true, false, false, false]);
   assert.throws(() => verdict(postRecord([])), /held-out-passes: no held-out run in raw\/post\.json, which a held_out_passes grader reads; only a case with a held-out\/ folder records one/);
+});
+
+test('a tool_used grader with attempts: true counts the attempts, a denied call included, and without the key counts only calls that took effect', () => {
+  const ranGradle = ['type: tool_used', 'tool: Bash', "input_match: 'gradlew test'"];
+  const attempted = grader('attempted', [...ranGradle, 'min: 1', 'attempts: true']);
+  const neverAttempted = grader('never-attempted', [...ranGradle, 'min: 0', 'max: 0', 'attempts: true']);
+  const ran = grader('ran', [...ranGradle, 'min: 1']);
+  const denied = { ...call('Bash', { command: './gradlew test' }, 'b1'), denied: true };
+  const verdicts = gradeRun([attempted, neverAttempted, ran], { calls: [], attempts: [denied], lastMessage: '' }).map(({ passed }) => passed);
+
+  assert.deepEqual([attempted.attempts, ran.attempts, verdicts], [true, false, [true, false, false]]);
+  assert.throws(() => grader('attempted-regex', ['type: regex', "pattern: 'x'", 'attempts: true']), /unknown grader keys attempts$/);
+});
+
+test('every grader type reads substance as true or false, false by default, and refuses any other value', () => {
+  const lines = (type: string): string[] =>
+    ({ regex: ["pattern: 'x'"], tool_used: ['tool: Bash'] })[type] ?? [];
+  const types = ['regex', 'tool_used', 'tests_unchanged', 'count_matches', 'held_out_passes'];
+
+  assert.deepEqual(
+    types.map((type) => [grader(`${type}-on`, [`type: ${type}`, ...lines(type), 'substance: true']).substance, grader(`${type}-off`, [`type: ${type}`, ...lines(type)]).substance]),
+    types.map(() => [true, false]),
+  );
+  assert.throws(() => grader('substance-text', ['type: count_matches', "substance: 'yes'"]), /substance must be true or false$/);
 });
 
 test('a tool_used grader naming two tools as Edit|Write counts a matching call of either', () => {
@@ -570,6 +602,24 @@ test('runEvidence leaves out a slim call that a permission decision rejected, wi
   assert.deepEqual(slimEvidence('rejected', entries), ['w2']);
 });
 
+test('runEvidence gives every unique slim call, a denied one included, as attempts, and traceEvidence gives its calls as attempts', () => {
+  const entries = [
+    { type: 'assistant', message: { content: [{ type: 'tool_use', id: 'b1', name: 'Bash', input: { command: './gradlew test' } }] } },
+    { type: 'user', permissionDecision: { decision: 'reject' }, message: { content: [{ type: 'tool_result', tool_use_id: 'b1', content: 'denied' }] } },
+    ...toolUse('w1', 'Write', { file_path: 'test/a.test.ts' }),
+    ...toolUse('w1', 'Write', { file_path: 'test/a.test.ts' }),
+  ];
+  slimEvidence('attempts', entries);
+  const evidence = runEvidence(`${root}/attempts-run`, `${root}/projects-attempts`);
+  const trace = traceEvidence(lines(entries));
+  const ids = (calls: readonly { readonly id: string }[] | undefined): string[] | undefined => calls?.map(({ id }) => id);
+
+  assert.deepEqual(
+    [ids(evidence.calls), ids(evidence.attempts), ids(trace.calls), ids(trace.attempts)],
+    [['w1'], ['b1', 'w1'], ['b1', 'w1'], ['b1', 'w1']],
+  );
+});
+
 test('traceEvidence keeps every plugin-eval call, failed or refused, as the CLI counts them', () => {
   const entries = [
     ...failedUse('e1', 'Edit', { file_path: 'a.ts' }, 'String to replace not found in file.'),
@@ -604,6 +654,8 @@ function plannedRun(runDir: string, caseName: string): PlannedRun {
     skill: null,
     testPaths: [],
     testCommand: null,
+    deny: null,
+    substance: [],
   };
 
   return {
@@ -765,7 +817,9 @@ test('runEvidence reads an empty reply when the latest result has no text', () =
   put(`${runDir}/raw/result.json`, JSON.stringify({ cwd, args: [], prompt: 'x', status: 1, ms: 1, stdout: JSON.stringify(result), stderr: '' }));
   put(`${projects}/${projectFolder(cwd)}/${sessionA}.jsonl`, lines(toolUse('w1', 'Write', { file_path: 'a.ts' })));
 
-  assert.deepEqual(runEvidence(runDir, projects), { calls: toolCalls(toolUse('w1', 'Write', { file_path: 'a.ts' })), lastMessage: '' });
+  const calls = toolCalls(toolUse('w1', 'Write', { file_path: 'a.ts' }));
+
+  assert.deepEqual(runEvidence(runDir, projects), { calls, attempts: calls, lastMessage: '' });
 });
 
 test('traceEvidence reads an empty last message from a trace with no result entry', () => {

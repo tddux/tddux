@@ -44,7 +44,7 @@ import { join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { aggregate, isStubBinary, mergeRecheck, recheckCases, renderResults } from './aggregate.ts';
 import { evalRepo, evalsRoots, type Backend } from './cases.ts';
-import { crosscheckRunSet } from './grade.ts';
+import { crosscheckRunSet, readGraders, slimOnlyGrader } from './grade.ts';
 import { assertName, readJson } from './guards.ts';
 import { isMain } from './is-main.ts';
 import { claudeCommand, startPluginEvalRun, type PluginEvalContext } from './plugin-eval.ts';
@@ -405,6 +405,15 @@ if (isMain(import.meta.main, import.meta.filename)) {
     // Every refusal comes before the first spawn and before the lock is taken.
     if (done.length > 0) {
       throw new Error(`each of these runs has a result, which ${String(command)} never replaces: ${done.map((run) => shortName(runSet, run.runDir)).join(', ')}`);
+    }
+
+    // The CLI grades a plugin-eval run, and it records nothing after the session and keeps no denied attempts apart.
+    const slimOnly = [...new Map(todo.filter((run) => run.suite.backend === 'plugin-eval').map((run) => [run.caseInfo.dir, run.caseInfo.name]))]
+      .map(([dir, name]) => [name, readGraders(dir).filter(slimOnlyGrader).map((def) => def.name)] as const)
+      .filter(([, names]) => names.length > 0);
+
+    if (slimOnly.length > 0) {
+      throw new Error(`a plugin-eval run cannot grade these slim-only graders: ${slimOnly.map(([name, names]) => `${name} (${names.join(', ')})`).join(', ')}`);
     }
 
     if (lockMode(runSet, todo, process.env) !== 'none') {

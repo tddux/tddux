@@ -98,6 +98,8 @@ test('readSuite fills defaults and refuses unknown keys and bad values', () => {
     skill: null,
     testPaths: [],
     testCommand: null,
+    deny: null,
+    substance: [],
   });
   assert.throws(() => readSuite(`${root}/suites/bad-key`), /unknown keys heavyy/);
   assert.throws(() => readSuite(`${root}/suites/bad-backend`), /backend must be/);
@@ -286,6 +288,8 @@ test('readSuite reads every key, and names the file and the key of each value it
     skill: 'tddux-red',
     testPaths: [],
     testCommand: null,
+    deny: null,
+    substance: [],
   });
 
   const refused: Record<string, string> = {
@@ -368,6 +372,38 @@ test('readSuite reads testCommand as npx vitest run with optional arguments, def
   assert.deepEqual(
     ['npm test', 'npx jest', 'npx vitest@2 run'].map((command, index) => thrown(() => readSuite(suite(`refused-${String(index)}`, command)))),
     [0, 1, 2].map((index) => `${root}/test-command/refused-${String(index)}/suite.json: ${modelled}`),
+  );
+});
+
+test('readSuite reads deny and substance with their defaults, and refuses slim-only keys on plugin-eval and a substance list on slim', () => {
+  const suite = (name: string, json: Record<string, unknown>): string => {
+    put(`${root}/deny-substance/${name}/suite.json`, JSON.stringify(json));
+
+    return `${root}/deny-substance/${name}`;
+  };
+  const slim = readSuite(suite('slim', { backend: 'slim', deny: 'Bash(./gradlew test)' }));
+  const pluginEval = readSuite(suite('plugin-eval', { backend: 'plugin-eval', substance: ['ran-tests'] }));
+  const bare = readSuite(suite('bare', { backend: 'slim' }));
+  const refused = (name: string, json: Record<string, unknown>): string => thrown(() => readSuite(suite(name, json)));
+  const file = (name: string): string => `${root}/deny-substance/${name}/suite.json`;
+
+  assert.deepEqual(
+    [slim.deny, slim.substance, pluginEval.deny, pluginEval.substance, bare.deny, bare.substance],
+    ['Bash(./gradlew test)', [], null, ['ran-tests'], null, []],
+  );
+  assert.deepEqual(
+    [
+      refused('pe-paths', { backend: 'plugin-eval', testPaths: ['test/'] }),
+      refused('pe-command', { backend: 'plugin-eval', testCommand: 'npx vitest run' }),
+      refused('pe-deny', { backend: 'plugin-eval', deny: 'Bash(npm test)' }),
+      refused('slim-substance', { backend: 'slim', substance: ['ran-tests'] }),
+    ],
+    [
+      `${file('pe-paths')}: testPaths applies only to a slim suite`,
+      `${file('pe-command')}: testCommand applies only to a slim suite`,
+      `${file('pe-deny')}: deny applies only to a slim suite`,
+      `${file('slim-substance')}: substance applies only to a plugin-eval suite; a slim grader says substance: true itself`,
+    ],
   );
 });
 

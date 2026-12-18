@@ -59,6 +59,8 @@ function runSet(name: string, specs: readonly RunSpec[]): { setDir: string; plan
         skill: null,
         testPaths: [],
         testCommand: null,
+        deny: null,
+        substance: [],
       },
       caseInfo: { name: spec.caseName, dir: `${spec.repo ?? 'W:/repo'}/evals/tddux/trigger-x/${spec.caseName}`, tags: spec.tags ?? [], body: '' },
       recorded: { suite: 'trigger-x', case: spec.caseName },
@@ -288,6 +290,8 @@ function suiteOf(name: string, backend: Suite['backend'], ablation: Suite['ablat
     skill: null,
     testPaths: [],
     testCommand: null,
+    deny: null,
+    substance: [],
   };
 }
 

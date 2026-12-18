@@ -24,14 +24,18 @@ export interface GraderDef {
   // with-only, both or unset; the CLI applies it when it scores, so the model only carries it.
   readonly arm: string | null;
   readonly target: 'last_message' | 'trace';
+  // tool_used only: count every attempted call, a denied one included, instead of the calls that took effect.
+  readonly attempts: boolean;
+  // Names the grader as one that measures what the step did rather than how it reported it.
+  readonly substance: boolean;
 }
 
 const keysOf: Record<GraderDef['type'], ReadonlySet<string>> = {
-  regex: new Set(['type', 'pattern', 'flags', 'arm', 'target']),
-  tool_used: new Set(['type', 'tool', 'input_match', 'min', 'max', 'arm']),
-  tests_unchanged: new Set(['type', 'arm']),
-  count_matches: new Set(['type', 'arm']),
-  held_out_passes: new Set(['type', 'arm']),
+  regex: new Set(['type', 'pattern', 'flags', 'arm', 'target', 'substance']),
+  tool_used: new Set(['type', 'tool', 'input_match', 'min', 'max', 'arm', 'attempts', 'substance']),
+  tests_unchanged: new Set(['type', 'arm', 'substance']),
+  count_matches: new Set(['type', 'arm', 'substance']),
+  held_out_passes: new Set(['type', 'arm', 'substance']),
 };
 
 const graderTypes = ['regex', 'tool_used', 'tests_unchanged', 'count_matches', 'held_out_passes'] as const;
@@ -68,6 +72,8 @@ export const graderFieldsSchema = exactObject({
   max: whole.nullable().default(null),
   arm: text.default(null),
   target: z.enum(targets, { error: (issue) => notModelled(issue.input, targets) }).default('last_message'),
+  attempts: z.boolean({ error: 'must be true or false' }).default(false),
+  substance: z.boolean({ error: 'must be true or false' }).default(false),
 }).superRefine((fields, ctx) => {
   if (fields.type === 'regex' && fields.pattern === null) {
     ctx.addIssue({ code: 'custom', path: ['pattern'], message: 'is required for a regex grader' });
@@ -185,6 +191,8 @@ export function readRecordedGraders(caseDir: string, recorded: string, casesTree
 
 export interface Evidence {
   readonly calls: readonly ToolCall[];
+  // Every call the model made, each once, a denied or failed one included; absent, it is `calls`.
+  readonly attempts?: readonly ToolCall[];
   readonly lastMessage: string;
   // The saved trace file's text, one message per line; a slim run has none.
   readonly trace?: string;
@@ -192,9 +200,10 @@ export interface Evidence {
   readonly post?: PostRecord;
 }
 
-// Graders only the slim harness can grade: they read what it records after the session.
+// Graders only the slim harness can grade: they read what it records after the session, or the denied calls only its
+// transcripts keep apart.
 export function slimOnlyGrader(def: GraderDef): boolean {
-  return def.type === 'tests_unchanged' || def.type === 'count_matches' || def.type === 'held_out_passes';
+  return def.attempts || def.type === 'tests_unchanged' || def.type === 'count_matches' || def.type === 'held_out_passes';
 }
 
 // A grader that reads the post-session record fails the run when there is none, rather than reading as a pass.
@@ -243,7 +252,7 @@ function passes(def: GraderDef, evidence: Evidence): boolean {
 
   const inputMatch = def.inputMatch === null ? null : new RegExp(def.inputMatch);
   const tools = (def.tool ?? '').split('|');
-  const count = evidence.calls.filter(
+  const count = (def.attempts ? (evidence.attempts ?? evidence.calls) : evidence.calls).filter(
     (call) => tools.includes(call.name) && (inputMatch === null || inputMatch.test(JSON.stringify(call.input ?? null))),
   ).length;
 
@@ -310,9 +319,11 @@ export function runEvidence(runDir: string, projectsDir: string): Evidence {
   });
   const latest = outs.at(-1);
   const postFile = `${runDir}/raw/post.json`;
+  const attempts = uniqueCalls(calls);
 
   return {
-    calls: uniqueCalls(calls).filter(tookEffect),
+    calls: attempts.filter(tookEffect),
+    attempts,
     lastMessage: (latest === undefined ? null : toTraceResult(latest.result).resultText) ?? '',
     ...(existsSync(postFile) ? { post: readJson(postFile, postRecordSchema) } : {}),
   };
@@ -322,8 +333,9 @@ export function runEvidence(runDir: string, projectsDir: string): Evidence {
 // text is what the CLI gives a regex grader with target: trace.
 export function traceEvidence(text: string): Evidence {
   const entries = jsonLines(text, traceLineSchema);
+  const calls = uniqueCalls(toolCalls(entries));
 
-  return { calls: uniqueCalls(toolCalls(entries)), lastMessage: traceResult(entries)?.resultText ?? '', trace: text };
+  return { calls, attempts: calls, lastMessage: traceResult(entries)?.resultText ?? '', trace: text };
 }
 
 export interface Disagreement {

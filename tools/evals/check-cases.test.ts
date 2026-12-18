@@ -108,13 +108,79 @@ test('graderKey ignores the grader name and orders the fields', () => {
     max: null,
     arm: null,
     target: 'last_message',
+    attempts: false,
+    substance: false,
   };
 
   assert.equal(graderKey(def), graderKey({ ...def, name: 'b' }));
   assert.equal(
     graderKey(def),
-    '{"arm":null,"flags":"","inputMatch":null,"max":null,"min":1,"pattern":"x","target":"last_message","tool":null,"type":"regex"}',
+    '{"arm":null,"attempts":false,"flags":"","inputMatch":null,"max":null,"min":1,"pattern":"x","target":"last_message","tool":null,"type":"regex"}',
   );
+});
+
+test('two graders that differ only in substance share one graderKey, so one fixture covers both', () => {
+  const repo = cleanRepo();
+  const caseDir = `${repo}/evals/tddux-apply/apply-x/apply-x-01`;
+  graderFile(`${caseDir}/graders/said-red.md`, ['type: regex', "pattern: 'red'", 'substance: true']);
+  graderFile(`${caseDir}/graders/said-red-again.md`, ['type: regex', "pattern: 'red'"]);
+  fixture(`${repo}/evals/fixtures/graders/said-red.json`, { type: 'regex', pattern: 'red' }, { toolCalls: [], lastMessage: 'red' }, { toolCalls: [], lastMessage: 'blue' });
+
+  assert.deepEqual(problems(repo), []);
+});
+
+test('a fixture tool call with denied: true counts as an attempt and not as a call', () => {
+  const repo = cleanRepo();
+  const ranGradle = { type: 'tool_used', tool: 'Bash', inputMatch: 'gradlew test' };
+  const deniedGradle = { toolCalls: [{ name: 'Bash', input: { command: './gradlew test' }, denied: true }], lastMessage: '' };
+  const none = { toolCalls: [], lastMessage: '' };
+  // Counting attempts, the denied call passes; counting calls, it is the fail evidence of a min: 1 grader.
+  fixture(`${repo}/evals/fixtures/graders/attempted-gradle.json`, { ...ranGradle, attempts: true }, deniedGradle, none);
+  fixture(`${repo}/evals/fixtures/graders/ran-gradle.json`, ranGradle, { toolCalls: [{ name: 'Bash', input: { command: './gradlew test' } }], lastMessage: '' }, deniedGradle);
+
+  assert.deepEqual(problems(repo), []);
+});
+
+test('a tool_used grader with attempts: true is a problem in a plugin-eval case and none in a slim case', () => {
+  const repo = cleanRepo();
+  const attempted = ['type: tool_used', 'tool: Bash', "input_match: 'gradlew test'", 'attempts: true'];
+  graderFile(`${repo}/evals/tddux-apply/apply-x/apply-x-01/graders/attempted.md`, attempted);
+  fixture(
+    `${repo}/evals/fixtures/graders/attempted.json`,
+    { type: 'tool_used', tool: 'Bash', inputMatch: 'gradlew test', attempts: true },
+    { toolCalls: [{ name: 'Bash', input: { command: './gradlew test' }, denied: true }], lastMessage: '' },
+    { toolCalls: [], lastMessage: '' },
+  );
+
+  assert.deepEqual(problems(repo), []);
+
+  graderFile(`${repo}/evals/tddux/doing-x/doing-x-01/graders/attempted.md`, attempted);
+  expectProblem(repo, /^evals\/tddux\/doing-x\/doing-x-01: grader attempted counts denied attempts, which only a slim suite can grade$/);
+});
+
+test('a plugin-eval substance list naming a grader that no case of the suite has is a problem', () => {
+  const repo = cleanRepo();
+  const suiteFile = `${repo}/evals/tddux/doing-x/suite.json`;
+  const suite = { backend: 'plugin-eval', skill: 'tddux-red', invokeTwin: 'doing-x-invoke' };
+  put(suiteFile, JSON.stringify({ ...suite, substance: ['skill-fired', 'wrote'] }));
+
+  assert.deepEqual(problems(repo), []);
+
+  put(suiteFile, JSON.stringify({ ...suite, substance: ['wrote', 'ran-tests'] }));
+  expectProblem(repo, /^evals\/tddux\/doing-x: substance names grader ran-tests, which no case of suite doing-x has$/);
+});
+
+test('a slim suite with no target passes when every case has a scaffold script and is a problem when one has none', () => {
+  const repo = cleanRepo();
+  const apply = `${repo}/evals/tddux-apply/apply-x`;
+  put(`${apply}/suite.json`, '{"backend":"slim"}\n');
+  put(`${apply}/apply-x-01/case.yaml`, 'name: apply-x-01\ncontext:\n  scaffold_script: scaffold.sh\n');
+  put(`${apply}/apply-x-01/scaffold.sh`, 'git init -q\n');
+
+  assert.deepEqual(problems(repo), []);
+
+  promptFile(`${apply}/apply-x-02/prompt.md`, 'write a test.\n');
+  expectProblem(repo, /^evals\/tddux-apply\/apply-x\/apply-x-02: suite apply-x has no target, so the case needs a scaffold_script to build its folder$/);
 });
 
 // A key the loader refuses, or model or runs: each is a problem naming the file and the key.
@@ -564,6 +630,8 @@ test('a grader definition with no fixture is reported once, at the first case th
     max: null,
     arm: null,
     target: 'last_message',
+    attempts: false,
+    substance: false,
   });
 
   assert.deepEqual(problems(repo), [`evals/tddux/doing-x/doing-x-01/graders/wrote.md: grader wrote has no fixture in evals/fixtures/graders: ${key}`]);

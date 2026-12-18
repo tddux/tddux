@@ -44,6 +44,8 @@ function plannedRun(ablation: Ablation): PlannedRun {
     skill: null,
     testPaths: [],
     testCommand: null,
+    deny: null,
+    substance: [],
   };
 
   return {

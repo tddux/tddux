@@ -37,6 +37,7 @@ export interface SlimInput {
   readonly timeoutMinutes: number;
   readonly pluginDir: string | null;
   readonly allow: string | null;
+  readonly deny: string | null;
 }
 
 // A suite's allow list names the staged plugin folder as {plugin}, since its path depends on the checkout and the
@@ -65,6 +66,7 @@ export function slimArgs(input: SlimInput): string[] {
     ...['--model', input.model, '--rules', 'none', '--timeout-min', String(input.timeoutMinutes), '--offline'],
     ...(input.pluginDir === null ? [] : ['--plugin-dir', input.pluginDir]),
     ...(input.allow === null ? [] : ['--allow', expandAllow(input.allow, input.pluginDir)]),
+    ...(input.deny === null ? [] : ['--deny', input.deny]),
   ];
 }
 
@@ -364,6 +366,7 @@ export function slimInput(run: PlannedRun, ctx: SlimContext): SlimInput {
     timeoutMinutes: run.suite.timeoutMinutes,
     pluginDir: slimPluginDir(ctx.stageRoot, run),
     allow: run.suite.allow,
+    deny: run.suite.deny,
   };
 }
 

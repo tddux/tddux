@@ -820,6 +820,8 @@ const plannedStub: PlannedRun = {
     skill: null,
     testPaths: [],
     testCommand: null,
+    deny: null,
+    substance: [],
   },
   caseInfo: { name: 'demo-01', dir: 'W:/repo/evals/tddux/demo/demo-01', tags: [], body: '' },
   recorded: { suite: 'demo', case: 'demo-01' },
