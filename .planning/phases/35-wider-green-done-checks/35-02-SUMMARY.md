@@ -167,6 +167,15 @@ named No silencing and step 4's "done checks 2 to 5" filter is unchanged; the su
    the two green files.
 4. The fix round, its own review, and CI success on the fix push; then the phase chain AGENTS.md requires.
 
+## After the gates
+
+Recorded by the orchestrator, 2026-12-18. The plan merged and was pushed; fix rounds 1 to 8 followed, each test-first
+in tools/evals/loop-text.test.ts (cycle log 35-02-CYCLE-LOG.md). The oracle review passed with warnings at rounds 2 to
+7 (35-ORACLE-REVIEW.md). Every instruction-review finding of rounds 1 to 7 is fixed or has a recorded disposition
+(35-02-INSTRUCTION-REVIEW.md). Fix round 8 (ede8f6d6) has no review of its own by Claude's ruling: `/gsd-code-review
+35` covers the whole phase diff. CI on ede8f6d6: Names check, Evals check, Evals mutation and Workspace mutation all
+success. Earlier heads were superseded and their unfinished runs cancelled.
+
 ## Known Stubs
 
 None.
