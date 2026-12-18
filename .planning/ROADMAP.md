@@ -422,7 +422,23 @@ held-out suppression spellings in TS, Python and Rust, and a cast candidate drop
 changes a signature and breaks an unchanged caller's types, with a runner that does not type-check, where the type
 check's run before the first edit must catch the new caller error (Lars, 2026-12-18, oracle round 10 D-A).
 
-**Plans**: TBD
+**Plans**: 14 plans
+
+Plans:
+- [ ] 36-01-PLAN.md -- harness integrity: before and after hashes, the post-session re-run and held-out run, tests_unchanged, count_matches, held_out_passes, attempts, deny and substance (wave 1)
+- [ ] 36-02-PLAN.md -- kind doing and routing suites from kinds.md, and the held-out suppression and cast doing suite (wave 1)
+- [ ] 36-03-PLAN.md -- RESULTS.md led by substance-only Pass@k and Pass^k, with the substance list, undo hashes and spend (wave 2)
+- [ ] 36-04-PLAN.md -- `-v3` green apply suites, `-v2` folder-hash pins, seeded integrity sessions (wave 2)
+- [ ] 36-05-PLAN.md -- R3 (a) to (c): importer, srvx project checks, broken caller (wave 3)
+- [ ] 36-06-PLAN.md -- R3 (d) and (e): preparatory route, spent budget, command sources (wave 4)
+- [ ] 36-07-PLAN.md -- green-36 run set, stub dry run of all run sets, RS1 after Lars's yes (wave 5)
+- [ ] 36-08-PLAN.md -- RS2 after Lars's yes (wave 6)
+- [ ] 36-09-PLAN.md -- RS3 after Lars's yes (wave 7)
+- [ ] 36-10-PLAN.md -- RS3b after Lars's yes (wave 8)
+- [ ] 36-11-PLAN.md -- RS4 and the first-skill report after Lars's yes (wave 9)
+- [ ] 36-12-PLAN.md -- RS5 after Lars's yes (wave 10)
+- [ ] 36-13-PLAN.md -- FINDINGS: headline, undo hashes, ledger, dispositions, and test-first fixes (wave 11)
+- [ ] 36-14-PLAN.md -- R9 re-run of fixed cases after Lars's yes (wave 12)
 
 ### Phase 37: Release docs
 
