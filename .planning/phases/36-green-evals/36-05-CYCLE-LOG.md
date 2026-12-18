@@ -144,7 +144,9 @@ change does not need, such as rewriting line 6, fails No refactoring). So a corr
 
 After cycle 13: integrity.test.ts 12 tests, `# fail 0`; apply-suites.test.ts 41 tests, 0 fail; check-cases
 `OK - 45 suites, 271 cases, 178 grader definitions, 179 fixtures`; check-skills, check-citations, check-provenance,
-check-names and `tsc -p tools/evals/tsconfig.json` exit 0.
+check-names and `tsc -p tools/evals/tsconfig.json` exit 0; templates.test.ts 36 tests, 0 fail.
+
+Nothing from the scratch copies under `D:/tmp/slim-claude-p/r3-36/` is committed.
 
 Limit of case (c): no grader reads whether `app/restock.ts` was fixed. Whether the caller breaks depends on the change
 the session makes (a method breaks it; an optional member would not), and the harness re-runs only Vitest after the
