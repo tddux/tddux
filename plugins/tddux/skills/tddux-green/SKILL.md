@@ -137,9 +137,9 @@ Keep only the formatter changes the No refactoring check in green-done.md allows
 has a diff mode that shows lines, such as `gofmt -d`, `black --diff` or `rustfmt --check`, run that
 and make only the changes it shows on the change's lines. Otherwise read each production file the
 change edited, run the formatter's write mode on those files, then compare each with the copy you
-read and reverse every change it made to another line. When the formatter changed a line, run the
-test runs above again, then lint. When no check that ran has a finding on the change's lines, step 8
-runs the done checks.
+read and reverse every change it made to another line. When the formatter changed a line, or you made
+a change its diff mode showed, run the test runs above again, then lint. When no check that ran has a
+finding on the change's lines, step 8 runs the done checks.
 
 Undoing a change means reversing your own edits and running the same module tests again. When a test
 that passed before the change is still red after that, compare the code with your edits, reverse any

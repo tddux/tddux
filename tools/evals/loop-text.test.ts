@@ -148,7 +148,7 @@ const projectCheckSentences: ReadonlyArray<[string, RegExp]> = [
     'tddux-green',
     /Otherwise\s+read\s+each\s+production\s+file\s+the\s+change\s+edited,\s+run\s+the\s+formatter's\s+write\s+mode\s+on\s+those\s+files,\s+then\s+compare\s+each\s+with\s+the\s+copy\s+you\s+read\s+and\s+reverse\s+every\s+change\s+it\s+made\s+to\s+another\s+line/g,
   ],
-  ['tddux-green', /When\s+the\s+formatter\s+changed\s+a\s+line,\s+run\s+the\s+test\s+runs\s+above\s+again,\s+then\s+lint\./g],
+  ['tddux-green', /When\s+the\s+formatter\s+changed\s+a\s+line,\s+or\s+you\s+made\s+a\s+change\s+its\s+diff\s+mode\s+showed,\s+run\s+the\s+test\s+runs\s+above\s+again,\s+then\s+lint\./g],
   // A check nothing names is silent; a named one whose tool is missing gets one sentence; nothing is installed.
   ['tddux-green', /A\s+check\s+the\s+project\s+names\s+nowhere\s+is\s+not\s+run\s+and\s+not\s+mentioned/g],
   [
@@ -485,7 +485,7 @@ test('tddux-green points to step 8 once, after the project checks', () => {
 
 test('tddux-green runs lint again after a formatter change, before it points to step 8', () => {
   assertInOrder(fold(skillText('tddux-green')), [
-    'When the formatter changed a line, run the test runs above again, then lint.',
+    'When the formatter changed a line, or you made a change its diff mode showed, run the test runs above again, then lint.',
     "When no check that ran has a finding on the change's lines, step 8 runs the done checks.",
   ]);
 });
