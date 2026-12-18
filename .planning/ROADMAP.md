@@ -410,7 +410,9 @@ Also Phase 35's own behaviour, which its spec leaves to evals (35-SPEC Boundarie
 the run of every spec that imports a changed module, then the fast suite by cost, and the undo when one of those fails;
 the project's type check, formatter and lint on the changed production files only, the formatter writing only the
 change's lines, and the one round of fixes (the srvx and ESLint/Prettier apply cases of EVAL-01); done check 6 on
-held-out suppression spellings in TS, Python and Rust, and a cast candidate dropped at step 4.
+held-out suppression spellings in TS, Python and Rust, and a cast candidate dropped at step 4; and a green that
+changes a signature and breaks an unchanged caller's types, with a runner that does not type-check, where the type
+check's run before the first edit must catch the new caller error (Lars, 2026-12-18, oracle round 10 D-A).
 
 **Plans**: TBD
 

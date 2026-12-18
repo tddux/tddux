@@ -159,9 +159,9 @@ steps than the test asks for.
   its last run in the same reply took a minute or more, all with the project's own test
   command. Then it runs
   the project's own type check, formatter and lint on the production files it changed, never
-  on test files, fixes a finding on its own lines once, keeps the formatter's changes to its
-  own lines, and runs the tests again after any such change. A finding still on its lines
-  after that one fix, a new finding the fix added, or a test that fix or the formatter turned
+  on test files, fixes once a finding on its own lines or a new type error it caused in another
+  file, keeps the formatter's changes to its own lines, and runs the tests again after any
+  such change. Such a finding still there after that one fix, a new finding the fix added, or a test that fix or the formatter turned
   red, stops the step with the change undone. A check the project names whose tool is not
   installed is skipped with one sentence, a check nothing names is not run, and nothing is
   installed. It ends with one line,

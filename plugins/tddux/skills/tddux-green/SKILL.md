@@ -111,8 +111,9 @@ in the tool's own config file. The script, target or config only tells which too
 project uses. Run lint and the formatter as that tool's installed binary (`node_modules/.bin`,
 `npm exec --no -- <tool>`, the venv or the toolchain, never a form that can download it), with the
 production files the change edited as its only paths, and never on a test file; run the type check as
-the project defines it, in a mode that writes no files, such as `tsc --noEmit`, and read only its
-findings in those production files; a type check that cannot run without writing files is not run,
+the project defines it, in a mode that writes no files, such as `tsc --noEmit`, once before the
+change's first edit and again now, and read its findings in those production files and, in any other
+file, each finding the run before the change did not have; a type check that cannot run without writing files is not run,
 and one sentence before the GREEN line names it. Run each check with the
 project's own config and no option that turns a rule or check off. Lint runs read-only, never in its
 fix or write mode, and its findings are fixed by hand in the round of fixes below; only the formatter
@@ -128,11 +129,12 @@ tool or wrapper provides, such as a `./gradlew` or `./mvnw` plugin task or a too
 sync that the venv does not already hold, is not run, and the same sentence before the GREEN line
 names it; with no shell tool, none of these checks runs.
 
-A finding counts against the change only when it is on a line the change added or changed; a finding
-on a line the change did not touch is not the change's, whichever check reports it. Fix the change's
-findings in one round, editing or adding only lines of the change, then run the test runs and the
-checks above again, in the same order. That fix must pass the No silencing check in
-green-done.md. A finding on the change's lines after that round, a new one the round added, a test the
+A finding counts against the change only when it is on a line the change added or changed, or is a
+type-check finding in another file that the run before the change did not have; any other finding is
+not the change's, whichever check reports it. Fix the change's findings in one round, editing or
+adding only lines of the change and, for a type-check finding in another file, only the lines that
+finding names, then run the test runs and the checks above again, in the same order. That fix must
+pass the No silencing check in green-done.md. A finding that counts against the change after that round, a new one the round added, a test the
 round turned red, or a test red after the formatter's change fails the step: undo the change, the
 fixes and the formatter's edits as the undo paragraph says, try no other candidate, write no GREEN
 line, and stop, naming the check or formatter, the finding or test, and its file and line.
@@ -143,7 +145,7 @@ and make only the changes it shows on the change's lines. Otherwise read each pr
 change edited, run the formatter's write mode on those files, then compare each with the copy you
 read and reverse every change it made to another line. When the formatter changed a line, or you made
 a change its diff mode showed, run the test runs above again, then lint. When no check that ran has a
-finding on the change's lines, step 8 runs the done checks.
+finding that counts against the change, step 8 runs the done checks.
 
 Undoing a change means reversing your own edits and running the same module tests again. When a test
 that passed before the change is still red after that, compare the code with your edits, reverse any
@@ -216,7 +218,8 @@ one (step 4 says what to name); when a change turns red earlier tests that the n
 contradicts, outside tddux-red's loop (the exception paragraph says what to name); when the code is
 not open to the change outside tddux-red's loop, is still not open after a preparation, or needs a
 seam level that changes only the test (the not-open paragraph says what to name); when a finding of
-the type check, formatter or lint on the change's lines is still there after one round of fixes, that
+the type check, formatter or lint that counts against the change is still there after one round of
+fixes, that
 round added a finding or turned a test red, or a test is red after the formatter's change (name the
 check or formatter, the finding or test, and its file and line); when a done check fails (step 8),
 other than check 5 on an edit a preparation would make; or when code that does not compile is

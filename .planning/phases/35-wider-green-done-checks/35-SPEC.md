@@ -185,7 +185,7 @@ with no suppression comment or type assertion added by the green.
 | precision | R6 | resolved (explicit) | AC 6: assertion versus value conversion |
 | encoding | R6 | resolved (backstop) | held-out edge test: suppression comments in TS, Python and Rust spellings each fail the check |
 | empty | R7 | resolved (explicit) | AC 7: no fast-suite run means module plus importer runs |
-| unclassified | R4 | resolved (Lars, 3: OK) | a type error the change causes in an unchanged production file (a caller) is left to the test runs |
+| unclassified | R4 | resolved (Lars, 2026-12-18, reversing 3: OK) | a type error the change causes in an unchanged production file (a caller) counts against the change: the type check runs once before the first edit, and a finding in another file that run did not have is fixed in the one round or fails the step |
 
 ## Prohibitions (must-NOT)
 
@@ -221,7 +221,10 @@ Lars: "1-3: OK", then "4: OK and include project-scope rules/references and skil
 - Importer specs as the first wider scope rest on DONE-04 and the field record, not on a book: xunit-testing-patterns
   finds tests by naming and location, and an importer search also catches tests that use the module only for setup.
   (2: OK)
-- A type error the change causes in an unchanged caller (edge table) is left to the test runs. (3: OK)
+- A type error the change causes in an unchanged caller (edge table) is left to the test runs. (3: OK) Reversed by
+  Lars on 2026-12-18 after oracle round 10 (directive D-A): "5-6: OK", then "By "5-6: OK", the "6" was "6. A new type
+  error in an unchanged caller fails the green (oracle round 10, D-A)"". The type check now runs once before the
+  change's first edit, and a finding in another file that run did not have counts against the change.
 - Which checks a project has (R4): named by a script, an Nx target (`project.json`, `nx.json`), the tool's config,
   or a project-scope rule, reference or skill, and runnable with nothing installed; a check nothing names is skipped
   silently, a named one whose tool is missing gets one sentence. (4: OK, with project-scope rules, references and
