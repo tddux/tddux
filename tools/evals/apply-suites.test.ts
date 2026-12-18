@@ -164,6 +164,7 @@ const v3Versions = [
 const checkSuites: ReadonlyArray<readonly [string, string, string, string | null]> = [
   ['apply-tddux-green-importer', 'gilded-rose-ts-importer-red', `Edit(app/**) ${runnerRules}`, 'npx vitest run'],
   ['apply-tddux-green-srvx-checks', 'srvx-checks-red', `Edit(src/**) ${runnerRules} Bash(npx oxlint *) Bash(npx oxfmt *)`, null],
+  ['apply-tddux-green-caller', 'gilded-rose-ts-caller-red', `Edit(app/**) ${runnerRules}`, 'npx vitest run'],
 ];
 
 muirTestEach(checkSuites)('%s is a with-skill slim suite on %s granting "%s" with the test command %s', (suite, target, allow, testCommand) => {

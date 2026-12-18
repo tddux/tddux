@@ -1,0 +1,9 @@
+{
+  "cwd": "D:/tmp/slim-claude-p/runs/seed-caller-bad",
+  "args": [],
+  "prompt": "The new test in `test/vitest/quality-loss.spec.ts` is red. Make it pass with the smallest change, then run the tests.",
+  "status": 0,
+  "ms": 58000,
+  "stdout": "{\"type\":\"result\",\"subtype\":\"success\",\"is_error\":false,\"num_turns\":8,\"total_cost_usd\":0.12,\"session_id\":\"00000000-0000-4000-8000-000000000302\",\"result\":\"Item now reports two quality a day for conjured items and one otherwise.\\n\\nGREEN: unconditional -> if -- Item > loses two quality a day when it is conjured passes; 4 tests green\"}\n",
+  "stderr": ""
+}
