@@ -49,9 +49,10 @@ read the change and the tests as written.
    neither of them needs): a rename, an extraction, a move, a reordering or a reformat of code the change does not otherwise touch.
    Mess the transformation itself leaves may stay; tidying it is the refactor step's. The project's formatter
    changing the lines the change added or changed is not such an edit; its change to any other line is. A new
-   parameter, factory, injection point, collaborator or seam that opens the code to the change, and that the new test does not itself
-   call or pass, is a structure-only edit even when the change needs it: a preparatory refactoring makes it before
-   the green. For a seam or collaborator, the order is in `${CLAUDE_PLUGIN_ROOT}/references/seam-order.md`. A
+   parameter, factory, injection point, collaborator or seam that opens the code to the change, and that the new
+   test does not itself call or pass, is a structure-only edit even when the change needs it: a preparatory
+   refactoring makes it before the green. For a seam or collaborator, the order is in
+   `${CLAUDE_PLUGIN_ROOT}/references/seam-order.md`. A
    parameter the new test passes, such as the argument a `constant -> scalar` change returns, is not one. Code the
    named transformation writes itself is not such an edit, such as the accumulator function of a tail recursion or
    the function an `expression -> function` change calls, when it is written in the same module and called
@@ -62,8 +63,9 @@ read the change and the tests as written.
 6. **No silencing.** The step stops when the change adds anything that switches a check off: a comment,
    attribute, annotation, pragma or lint-config entry, such as a lint-disable or type-ignore comment,
    `@ts-expect-error`, `noqa`, `#[allow(...)]`, `@SuppressWarnings` or `#pragma warning disable`. It stops too
-   on a type assertion that tells the checker to trust a type it cannot prove: a TypeScript `as` other than `as const`, a non-null `!`, an angle-bracket
-   assertion, an `any` the change introduces, `typing.cast` or a downcast of an object. A conversion that computes
+   on a type assertion that tells the checker to trust a type it cannot prove: a TypeScript `as` other than
+   `as const`, a non-null `!`, an angle-bracket assertion, an `any` the change introduces, `typing.cast` or a
+   downcast of an object. A conversion that computes
    a new value, such as `Number(x)`, `int(x)` or a numeric cast, is not such an assertion. With no shell tool this
    check still runs, on the change as written.
 
