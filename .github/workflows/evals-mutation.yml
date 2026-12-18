@@ -86,7 +86,7 @@ jobs:
               !cases.ts,!templates.ts,!trace.ts,!slim.ts,!grade.ts,!check-cases.ts"
             seen: ":(exclude)tools/evals/aggregate.ts :(exclude)tools/evals/check-citations.ts \
               :(exclude)tools/evals/check-names.ts :(exclude)tools/evals/check-provenance.ts :(exclude)tools/evals/check-skills.ts \
-              :(exclude)tools/evals/first-skill.ts :(exclude)tools/evals/green-asks.ts :(exclude)tools/evals/green-kinds.ts :(exclude)tools/evals/is-main.ts :(exclude)tools/evals/names.ts :(exclude)tools/evals/parity-0-1-1.ts :(exclude)tools/evals/port-cases.ts \
+              :(exclude)tools/evals/first-skill.ts :(exclude)tools/evals/green-asks.ts :(exclude)tools/evals/green-kinds.ts :(exclude)tools/evals/is-main.ts :(exclude)tools/evals/names.ts :(exclude)tools/evals/parity-0-1-1.ts :(exclude)tools/evals/port-cases.ts :(exclude)tools/evals/post-session.ts \
               :(exclude)tools/evals/run-folders.ts :(exclude)tools/evals/shipped-text.ts :(exclude)tools/evals/spawn.ts :(exclude)tools/evals/step-skills.ts \
               :(exclude)tools/evals/variants.ts"
           - { config: test-code, shard: t, mutate: '*.test.ts', seen: '' }

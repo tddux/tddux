@@ -442,6 +442,25 @@ test('harnessRoots takes each folder from its environment variable, else from it
   );
 });
 
+test('run refuses a plugin-eval case with a slim-only grader before it stages or spawns anything, naming the case and the grader', () => {
+  const repo = `${root}/slim-only`;
+  const stageRoot = `${root}/slim-only-stage`;
+  const stubDir = `${root}/slim-only-stub`;
+  const setDir = `${root}/sets/slim-only`;
+  demoRepo(repo);
+  put(`${repo}/evals/tddux/demo/demo-01/graders/count.md`, '---\ntype: count_matches\n---\n');
+  git(repo, ['add', '-A']);
+  git(repo, ['-c', 'user.name=tddux-eval', '-c', 'user.email=larsbrinknielsen@gmail.com', 'commit', '-q', '-m', 'count']);
+  writeRunSet(setDir, git(repo, ['rev-parse', 'HEAD']), { 'claude-sonnet-5-5': 1 }, [{ suite: 'demo' }]);
+  const env = { _TDDUX_INTERNAL_EVAL_REPO: repo, _TDDUX_INTERNAL_EVAL_STAGE_ROOT: stageRoot, _TDDUX_INTERNAL_EVAL_CLAUDE: join(import.meta.dirname, 'stubs.ts'), _TDDUX_INTERNAL_EVAL_STUB_DIR: stubDir };
+
+  const refused = evalCli(['run', setDir], env);
+  assert.deepEqual(
+    [refused.status, errorLine(refused.output), existsSync(`${stubDir}/argv.jsonl`), existsSync(stageRoot)],
+    [1, 'Error: a plugin-eval run cannot grade these slim-only graders: demo-01 (count)', false, false],
+  );
+});
+
 test('run refuses plugin-eval runs of a case the stage lacks, naming each missing case once, before any spawn', () => {
   const repo = `${root}/missing`;
   const stubDir = `${root}/missing-stub`;

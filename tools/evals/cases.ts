@@ -171,10 +171,26 @@ export interface Suite {
   readonly target: string | null;
   // The tddux skill the suite measures (its invoke twin prompts `/tddux:<skill>`), or null for a suite of no one skill.
   readonly skill: string | null;
+  // Repository-relative test files of a slim suite's run folder; an entry ending in / names every file below it.
+  readonly testPaths: readonly string[];
+  // The command the post step re-runs after a slim session: `npx vitest run` with optional arguments, or null.
+  readonly testCommand: string | null;
+  // Slim only: the rules run-slim's --deny refuses, one space-separated string, or null.
+  readonly deny: string | null;
+  // Plugin-eval only: the graders that measure what the step did; a slim grader marks itself with substance: true.
+  readonly substance: readonly string[];
+}
+
+// A path inside a folder: plain segments only, so no root, drive or `..` can lead out of it.
+export function isPlainRelativePath(path: string): boolean {
+  return path.split('/').every((part) => /^[A-Za-z0-9._-]+$/.test(part) && part !== '.' && part !== '..');
 }
 
 const wrongValue = { error: 'has the wrong type or value' };
 const toolNames = { error: 'must be a list of tool names' };
+const plainPath = { error: 'must be a relative path of plain segments' };
+const testPathSchema = z.string(plainPath).refine((path) => isPlainRelativePath(path.endsWith('/') ? path.slice(0, -1) : path), plainPath);
+const modelledCommand = { error: 'must be "npx vitest run" with optional arguments, the only command the harness models' };
 
 // suite.json; a target needs the slim backend.
 export const suiteSchema = exactObject({
@@ -188,7 +204,25 @@ export const suiteSchema = exactObject({
   invokeTwin: z.string(wrongValue).nullable().default(null),
   target: nameSchema('template').nullable().default(null),
   skill: nameSchema('skill').nullable().default(null),
-}).refine(({ backend, target }) => target === null || backend === 'slim', { path: ['target'], error: 'has the wrong type or value' });
+  testPaths: z.array(testPathSchema, { error: 'must be a list of relative paths of plain segments' }).default([]),
+  testCommand: z.string(modelledCommand).regex(/^npx vitest run(?: \S+)*$/, modelledCommand).nullable().default(null),
+  deny: z.string(wrongValue).nullable().default(null),
+  substance: z.array(nameSchema('grader'), { error: 'must be a list of grader names' }).default([]),
+})
+  .refine(({ backend, target }) => target === null || backend === 'slim', { path: ['target'], error: 'has the wrong type or value' })
+  .superRefine((suite, ctx) => {
+    const slimOnly = { testPaths: suite.testPaths.length > 0, testCommand: suite.testCommand !== null, deny: suite.deny !== null };
+
+    for (const [key, set] of Object.entries(slimOnly)) {
+      if (set && suite.backend !== 'slim') {
+        ctx.addIssue({ code: 'custom', path: [key], message: 'applies only to a slim suite' });
+      }
+    }
+
+    if (suite.substance.length > 0 && suite.backend === 'slim') {
+      ctx.addIssue({ code: 'custom', path: ['substance'], message: 'applies only to a plugin-eval suite; a slim grader says substance: true itself' });
+    }
+  });
 
 export function readSuite(dir: string): Suite {
   return {
