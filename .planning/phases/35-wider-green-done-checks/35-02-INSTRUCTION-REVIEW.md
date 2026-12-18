@@ -1,5 +1,24 @@
 # 35-02 instruction review
 
+## Fix round 2 review (round 3): thermos-experimental:claude-thermo-nuclear-reviewer on 95651ff5..fa7db1da
+
+No blocker or high; no pin weaker; oracle round 3 passed. 4 medium, 2 low, 2 notes. All accepted.
+
+| Id | Rating | Where | Finding | Disposition |
+|----|--------|-------|---------|-------------|
+| R3-1 | medium | SKILL.md:126-127 | After the reorder the formatter paragraph still ends "Step 8 then runs the done checks", so lint can be skipped | accept: "When the formatter changed a line, run the test runs above again, then lint. When every check is clean, step 8 runs the done checks." plus a pin ordering "then lint" before the step-8 sentence |
+| R3-2 | medium | the three source-order sentences | The order leaves out the files those sources point to | accept: "...or skills, or a file one of them names, wins over one from its README.md or CONTRIBUTING.md or a file one of those names, and both win..." |
+| R3-3 | medium, unconfirmed | the three run paragraphs | A script whose body holds `npx` passes the no-download rule | accept: "A script or target whose body holds such a form runs only when its tool is already in the project; otherwise it is not the project's command." |
+| R3-4 | medium | CHANGELOG.md:66-69 | CHANGELOG states the old flat source order | accept: state the shipped order; re-wrap |
+| R3-5 | low | SKILL.md:102-104 | A formatter that is lint's fix mode (`eslint --fix`) | accept: "When the project's formatter is its lint tool's fix mode, lint runs read-only and its formatting findings are fixed by hand like any other." |
+| R3-6 | low | the three form sentences | `npx --no-install` also cannot download | accept: "`npx` without `--no` or `--no-install`" |
+| R3-N1 | note | SKILL.md:200; loop-text test names | "type check, lint or formatter" in the old order | accept: reorder to the shipped order |
+| R3-N2 | note | step-8 pin | "Open no reference" allows more than "Read no file" | no change: on purpose (R2-M2); done check 2 already bars judging from `git diff` |
+
+## Fix round 3 scope (35-02)
+
+R3-1 to R3-6 and R3-N1. Then a review of its diff; the oracle re-runs on the formatter paragraph and step-8 sentence.
+
 ## Fix round 1 review (round 2): thermos-experimental:claude-thermo-nuclear-reviewer on 968ac0cf..569ec0bb
 
 No blocker or high; no pin weaker; oracle round 2 passed both drafts. 2 medium, 4 low, 1 wording note. All accepted

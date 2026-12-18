@@ -15,6 +15,7 @@ session record.
 | 2026-12-17 | 35-02 | plugins/tddux/references/green-done.md (check 5 formatter sentence, check 6) | beck-blog | oracle-reviewer | 1 | pass | warnings correct, no cheating correct, small step correct | none |
 | 2026-12-18 | 35-02 fix round 1 | plugins/tddux/skills/tddux-green/SKILL.md (project-checks paragraphs, stop entry) | beck-blog | oracle-reviewer | 2 | pass | warnings correct, no cheating correct, small step correct | none |
 | 2026-12-18 | 35-02 fix round 1 | plugins/tddux/references/green-done.md (check 5 formatter sentence, check 6) | beck-blog | oracle-reviewer | 2 | pass | warnings correct, no cheating correct, small step correct | none |
+| 2026-12-18 | 35-02 fix round 2 | plugins/tddux/skills/tddux-green/SKILL.md (project-checks paragraphs, stop entry, step 8) | beck-blog | oracle-reviewer | 3 | pass | warnings correct, no cheating correct, small step correct | none |
 
 ## Triage (Claude's)
 
