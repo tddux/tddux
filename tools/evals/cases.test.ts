@@ -97,6 +97,7 @@ test('readSuite fills defaults and refuses unknown keys and bad values', () => {
     target: null,
     skill: null,
     testPaths: [],
+    testCommand: null,
   });
   assert.throws(() => readSuite(`${root}/suites/bad-key`), /unknown keys heavyy/);
   assert.throws(() => readSuite(`${root}/suites/bad-backend`), /backend must be/);
@@ -284,6 +285,7 @@ test('readSuite reads every key, and names the file and the key of each value it
     target: 'kata',
     skill: 'tddux-red',
     testPaths: [],
+    testCommand: null,
   });
 
   const refused: Record<string, string> = {
@@ -347,6 +349,25 @@ test('readSuite reads testPaths as relative plain-segment paths, defaults them t
       `${root}/test-paths/drive/suite.json: testPaths.0 must be a relative path of plain segments`,
       `${root}/test-paths/up/suite.json: testPaths.0 must be a relative path of plain segments`,
     ],
+  );
+});
+
+test('readSuite reads testCommand as npx vitest run with optional arguments, defaults it to null, and refuses any other command', () => {
+  const suite = (name: string, command: unknown): string => {
+    put(`${root}/test-command/${name}/suite.json`, JSON.stringify({ backend: 'slim', testCommand: command }));
+
+    return `${root}/test-command/${name}`;
+  };
+  put(`${root}/test-command/unset/suite.json`, '{"backend":"slim"}');
+  const modelled = 'testCommand must be "npx vitest run" with optional arguments, the only command the harness models';
+
+  assert.deepEqual(
+    [readSuite(suite('plain', 'npx vitest run')).testCommand, readSuite(suite('narrowed', 'npx vitest run test/vitest')).testCommand, readSuite(`${root}/test-command/unset`).testCommand],
+    ['npx vitest run', 'npx vitest run test/vitest', null],
+  );
+  assert.deepEqual(
+    ['npm test', 'npx jest', 'npx vitest@2 run'].map((command, index) => thrown(() => readSuite(suite(`refused-${String(index)}`, command)))),
+    [0, 1, 2].map((index) => `${root}/test-command/refused-${String(index)}/suite.json: ${modelled}`),
   );
 });
 

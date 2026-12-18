@@ -12,9 +12,9 @@ import { errorMessage, readJson } from './guards.ts';
 import { runFolder, settleRun, stageDir, type Normalized, type PlannedRun, type RunOutcome, type Trees } from './run-set.ts';
 import { scriptOrBinary, spawnLogged, type Command } from './spawn.ts';
 import { gradeRun, projectFolder, readGraders, runEvidence, type GraderDef } from './grade.ts';
-import { hashRunFolder, runPostStep } from './post-session.ts';
+import { hashRunFolder, runPostStep, type HeldOutFile, type PostStepInput } from './post-session.ts';
 import { assertBelowRuns, copyTemplate } from './run-folders.ts';
-import { cleanEnv } from './templates.ts';
+import { cleanEnv, type Toolchain } from './templates.ts';
 import {
   limitStopped,
   modelRefusal,
@@ -219,7 +219,7 @@ export function normalizeSlim(run: PlannedRun, outs: readonly SlimOutput[], late
 }
 
 // Only a run that took raw/pre.json before its session gets the post step, in the working folder it started in.
-function postStep(run: PlannedRun): void {
+function postStep(run: PlannedRun, post: PostInputs): void {
   const rawDir = `${run.runDir}/raw`;
 
   if (!existsSync(`${rawDir}/pre.json`)) {
@@ -232,19 +232,23 @@ function postStep(run: PlannedRun): void {
     throw new Error(`${rawDir}/pre.json has no started.json naming the run's working folder`);
   }
 
-  runPostStep(rawDir, started.cwd);
+  runPostStep({ rawDir, cwd: started.cwd, testCommand: run.suite.testCommand, ...post });
 }
+
+// What the post step takes beyond the run: the toolchain it runs Vitest with, and the case's held-out files as read
+// before the first spawn.
+export type PostInputs = Pick<PostStepInput, 'toolchain' | 'heldOut'>;
 
 // A finished session is graded from its own transcripts with the case's graders, as read when `run` found the
 // cases committed, so an edit made while runs go on never grades them; a session whose transcript is gone cannot be
 // graded, so it fails.
-function graded(run: PlannedRun, normalized: Normalized, projectsDir: string, graders: readonly GraderDef[]): Normalized {
+function graded(run: PlannedRun, normalized: Normalized, projectsDir: string, graders: readonly GraderDef[], post: PostInputs): Normalized {
   if (normalized.outcome !== 'done') {
     return normalized;
   }
 
   try {
-    postStep(run);
+    postStep(run, post);
     const verdicts = gradeRun(graders, runEvidence(run.runDir, projectsDir));
 
     return { outcome: 'done', result: { ...normalized.result, graded: true, arms: { with: verdicts, without: null } } };
@@ -261,11 +265,12 @@ export function settleSlim(
   meta: SlimMeta,
   projectsDir: string,
   graders: readonly GraderDef[],
+  post: PostInputs,
 ): RunOutcome {
   const outs = outFiles(`${run.runDir}/raw`).map((file) => readJson(file, slimOutputSchema));
   const latest = existsSync(outFile) ? readJson(outFile, slimOutputSchema) : null;
 
-  return settleRun(run.runDir, graded(run, normalizeSlim(run, outs, latest, meta), projectsDir, graders), status);
+  return settleRun(run.runDir, graded(run, normalizeSlim(run, outs, latest, meta), projectsDir, graders, post), status);
 }
 
 export interface SlimContext {
@@ -280,17 +285,45 @@ export interface SlimContext {
   readonly templates: ReadonlyMap<string, string>;
   // What each case folder held when the uncommitted-cases check passed, by case folder.
   readonly cases: ReadonlyMap<string, CaseInputs>;
+  // Runs Vitest for the post step.
+  readonly toolchain: Toolchain;
+}
+
+function postInputs(run: PlannedRun, ctx: SlimContext): PostInputs {
+  return { toolchain: ctx.toolchain, heldOut: caseInputs(run, ctx).heldOut };
 }
 
 export interface CaseInputs {
   readonly graders: readonly GraderDef[];
   readonly scaffold: Buffer | null;
+  readonly heldOut: readonly HeldOutFile[];
 }
 
 export function readCaseInputs(caseDir: string): CaseInputs {
   const script = scaffoldScript(caseDir);
 
-  return { graders: readGraders(caseDir), scaffold: script === null ? null : readFileSync(script) };
+  return { graders: readGraders(caseDir), scaffold: script === null ? null : readFileSync(script), heldOut: readHeldOut(caseDir) };
+}
+
+// The files below the case's held-out/ folder, each at the same path in the run folder, read before the first spawn.
+function readHeldOut(caseDir: string): HeldOutFile[] {
+  const folder = `${caseDir}/held-out`;
+
+  if (!existsSync(folder)) {
+    return [];
+  }
+
+  const paths = readdirSync(folder, { recursive: true, withFileTypes: true })
+    .filter((entry) => !entry.isDirectory())
+    .map((entry) => `${entry.parentPath}/${entry.name}`.replaceAll('\\', '/').slice(folder.length + 1))
+    .sort();
+  const odd = paths.find((path) => !isPlainRelativePath(path));
+
+  if (odd !== undefined) {
+    throw new Error(`${folder}: held-out files must have paths of plain segments, not ${JSON.stringify(odd)}`);
+  }
+
+  return paths.map((path) => ({ path, bytes: readFileSync(`${folder}/${path}`) }));
 }
 
 function caseInputs(run: PlannedRun, ctx: SlimContext): CaseInputs {
@@ -474,7 +507,7 @@ export async function startSlimRun(run: PlannedRun, ctx: SlimContext): Promise<R
   writeFileSync(`${input.rawDir}/prompt.txt`, run.caseInfo.body);
   const { status } = await spawnLogged(ctx.runSlim, args, input.rawDir, 'run-slim');
 
-  return settleSlim(run, `${input.rawDir}/result.json`, status, metaOf(run, ctx), ctx.projectsDir, caseInputs(run, ctx).graders);
+  return settleSlim(run, `${input.rawDir}/result.json`, status, metaOf(run, ctx), ctx.projectsDir, caseInputs(run, ctx).graders, postInputs(run, ctx));
 }
 
 // A run goes on in the folder it started in, as raw/started.json records it, so a change of key strands no run.
@@ -488,5 +521,5 @@ export async function resumeSlimRun(run: PlannedRun, ctx: SlimContext, session: 
   rmSync(`${input.rawDir}/refused.txt`, { force: true });
   const { status } = await spawnLogged(ctx.runSlim, args, input.rawDir, `run-slim-resume-${String(nextResume(input.rawDir))}`);
 
-  return settleSlim(run, out, status, metaOf(run, ctx), ctx.projectsDir, caseInputs(run, ctx).graders);
+  return settleSlim(run, out, status, metaOf(run, ctx), ctx.projectsDir, caseInputs(run, ctx).graders, postInputs(run, ctx));
 }

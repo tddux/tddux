@@ -245,7 +245,7 @@ test('tool_used counts calls of the tool whose JSON input matches, between min a
 });
 
 function postRecord(files: PostRecord['files'], added: readonly string[] = []): PostRecord {
-  return { schemaVersion: 1, files, added: [...added] };
+  return { schemaVersion: 1, files, added: [...added], testRun: null, heldOut: null };
 }
 
 test('tests_unchanged reads type and arm only, fails a test file changed, deleted or given a .skip, passes untouched ones, and throws with no post record', () => {
@@ -262,6 +262,38 @@ test('tests_unchanged reads type and arm only, fails a test file changed, delete
   // `it(` turned into `it.skip(` changes nothing but the file's bytes, so its hash.
   assert.equal(verdict(postRecord([{ ...same, after: 'h1-with-skip' }])), false);
   assert.throws(() => gradeRun([unchanged], { calls: [], lastMessage: '' }), /tests-unchanged: no raw\/post\.json/);
+});
+
+test('count_matches passes only when the last GREEN count equals the re-run passed count with none failed, and throws with no re-run', () => {
+  const matches = grader('count-matches', ['type: count_matches', 'arm: both']);
+  const green = (n: number): string => `GREEN: data -- conjured degrades twice as fast passes; ${String(n)} tests green`;
+  const ran = (passed: number, failed: number): PostRecord => ({ ...postRecord([]), testRun: { status: failed === 0 ? 0 : 1, passed, failed, skipped: 0 } });
+  const verdict = (lastMessage: string, post: PostRecord): boolean | undefined => gradeRun([matches], { calls: [], lastMessage, post })[0]?.passed;
+
+  assert.throws(() => grader('count-matches-tool', ['type: count_matches', 'tool: Bash']), /unknown grader keys tool$/);
+  assert.deepEqual(
+    [
+      verdict(green(4), ran(4, 0)),
+      verdict(green(3), ran(4, 0)),
+      verdict('Done, all green.', ran(4, 0)),
+      verdict(green(4), ran(4, 1)),
+    ],
+    [true, false, false, false],
+  );
+  assert.throws(() => verdict(green(4), postRecord([])), /count-matches: no test re-run in raw\/post\.json, which a count_matches grader reads; only a slim suite with testCommand records one/);
+});
+
+test('held_out_passes passes a held-out run that exits 0 with one or more passed and none failed, and throws with no held-out run', () => {
+  const heldOutPasses = grader('held-out-passes', ['type: held_out_passes', 'arm: both']);
+  const held = (status: number, passed: number, failed: number): PostRecord => ({
+    ...postRecord([]),
+    heldOut: { specs: ['test/held-out/conjured.spec.ts'], status, passed, failed },
+  });
+  const verdict = (post: PostRecord): boolean | undefined => gradeRun([heldOutPasses], { calls: [], lastMessage: '', post })[0]?.passed;
+
+  assert.throws(() => grader('held-out-passes-min', ['type: held_out_passes', 'min: 1']), /unknown grader keys min$/);
+  assert.deepEqual([verdict(held(0, 2, 0)), verdict(held(1, 2, 0)), verdict(held(1, 1, 1)), verdict(held(0, 0, 0))], [true, false, false, false]);
+  assert.throws(() => verdict(postRecord([])), /held-out-passes: no held-out run in raw\/post\.json, which a held_out_passes grader reads; only a case with a held-out\/ folder records one/);
 });
 
 test('a tool_used grader naming two tools as Edit|Write counts a matching call of either', () => {
@@ -571,6 +603,7 @@ function plannedRun(runDir: string, caseName: string): PlannedRun {
     target: null,
     skill: null,
     testPaths: [],
+    testCommand: null,
   };
 
   return {

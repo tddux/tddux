@@ -17,6 +17,7 @@ import {
   npmCliPath,
   packageJsonSchema,
   readTemplates,
+  readVitestReport,
   recipeSchema,
   templateDir,
   templateMarkerSchema,
@@ -794,6 +795,21 @@ test('the template takes the exec bit from the clone tree even where git does no
       }
     });
   }
+});
+
+test('readVitestReport keeps the passed and pending counts beside the failed one, each 0 when the report lacks it', () => {
+  put(`${root}/reports/counted.json`, '{"numPassedTests":3,"numFailedTests":1,"numPendingTests":2,"testResults":[]}');
+  put(`${root}/reports/bare.json`, '{"numFailedTests":0}');
+  const counts = (file: string): unknown => {
+    const { numPassedTests, numFailedTests, numPendingTests } = readVitestReport(file);
+
+    return [numPassedTests, numFailedTests, numPendingTests];
+  };
+
+  assert.deepEqual(
+    [counts(`${root}/reports/counted.json`), counts(`${root}/reports/bare.json`), counts(`${root}/reports/missing.json`)],
+    [[3, 1, 2], [0, 0, 0], [0, 0, 0]],
+  );
 });
 
 test('a failed build reports its own error exactly when the half-built folder is removed', () => {

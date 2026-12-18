@@ -71,6 +71,32 @@ function shown(repo: string, path: string): string {
   return path.startsWith(`${repo}/`) ? path.slice(repo.length + 1) : path;
 }
 
+// What a slim grader that reads raw/post.json needs: testPaths for the record at all, a testCommand for the re-run,
+// and a held-out/ folder for the held-out run; without them the run would fail when it is graded.
+function postStepProblems(repo: string, lintCase: LintCase, def: GraderDef): string[] {
+  const where = shown(repo, lintCase.path);
+  const { suite } = lintCase;
+  const problems: string[] = [];
+
+  if (def.type === 'tests_unchanged' && suite.testPaths.length === 0) {
+    problems.push(`${where}: grader ${def.name} reads test files, and suite ${suite.name} lists none in testPaths`);
+  }
+
+  if ((def.type === 'count_matches' || def.type === 'held_out_passes') && suite.testPaths.length === 0) {
+    problems.push(`${where}: grader ${def.name} reads raw/post.json, and suite ${suite.name} lists no testPaths, so it writes none`);
+  }
+
+  if ((def.type === 'count_matches' || def.type === 'held_out_passes') && suite.testCommand === null) {
+    problems.push(`${where}: grader ${def.name} reads the test re-run, and suite ${suite.name} sets no testCommand`);
+  }
+
+  if (def.type === 'held_out_passes' && !existsSync(`${lintCase.path}/held-out`)) {
+    problems.push(`${where}: grader ${def.name} runs the case's held-out files, and the case has no held-out/ folder`);
+  }
+
+  return problems;
+}
+
 function subfolders(dir: string): string[] {
   return readdirSync(dir, { withFileTypes: true })
     .filter((entry) => entry.isDirectory())
@@ -389,10 +415,8 @@ export function lintCases(repo: string): LintReport {
         problems.push(`${shown(repo, lintCase.path)}: grader ${def.name} is ${def.type}, which only a slim suite can grade`);
       }
 
-      if (lintCase.suite.backend === 'slim' && def.type === 'tests_unchanged' && lintCase.suite.testPaths.length === 0) {
-        problems.push(
-          `${shown(repo, lintCase.path)}: grader ${def.name} reads test files, and suite ${lintCase.suite.name} lists none in testPaths`,
-        );
+      if (lintCase.suite.backend === 'slim') {
+        problems.push(...postStepProblems(repo, lintCase, def));
       }
 
       if (!used.has(key)) {

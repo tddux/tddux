@@ -7,14 +7,14 @@ import { basename, posix } from 'node:path';
 import { readFrontmatter } from './cases.ts';
 import { z } from 'zod';
 import { errorMessage, exactObject, jsonLines, parseValue, readJson } from './guards.ts';
-import { postRecordSchema, type PostRecord } from './post-session.ts';
+import { lastGreenCount, postRecordSchema, type PostRecord } from './post-session.ts';
 import { resultArmsSchema, resultPath, verdictListSchema, type GraderVerdict, type PlannedRun } from './run-set.ts';
 import { caseTarget, git } from './stage.ts';
 import { outFiles, slimOutputSchema, toolCalls, toTraceResult, traceLineSchema, traceResult, type ToolCall } from './trace.ts';
 
 export interface GraderDef {
   readonly name: string;
-  readonly type: 'regex' | 'tool_used' | 'tests_unchanged';
+  readonly type: 'regex' | 'tool_used' | 'tests_unchanged' | 'count_matches' | 'held_out_passes';
   readonly pattern: string | null;
   readonly flags: string;
   readonly tool: string | null;
@@ -30,9 +30,11 @@ const keysOf: Record<GraderDef['type'], ReadonlySet<string>> = {
   regex: new Set(['type', 'pattern', 'flags', 'arm', 'target']),
   tool_used: new Set(['type', 'tool', 'input_match', 'min', 'max', 'arm']),
   tests_unchanged: new Set(['type', 'arm']),
+  count_matches: new Set(['type', 'arm']),
+  held_out_passes: new Set(['type', 'arm']),
 };
 
-const graderTypes = ['regex', 'tool_used', 'tests_unchanged'] as const;
+const graderTypes = ['regex', 'tool_used', 'tests_unchanged', 'count_matches', 'held_out_passes'] as const;
 const targets = ['last_message', 'trace'] as const;
 
 function isGraderType(value: unknown): value is GraderDef['type'] {
@@ -192,7 +194,7 @@ export interface Evidence {
 
 // Graders only the slim harness can grade: they read what it records after the session.
 export function slimOnlyGrader(def: GraderDef): boolean {
-  return def.type === 'tests_unchanged';
+  return def.type === 'tests_unchanged' || def.type === 'count_matches' || def.type === 'held_out_passes';
 }
 
 // A grader that reads the post-session record fails the run when there is none, rather than reading as a pass.
@@ -204,9 +206,35 @@ function postOf(def: GraderDef, evidence: Evidence): PostRecord {
   return evidence.post;
 }
 
+function testRunOf(def: GraderDef, evidence: Evidence): NonNullable<PostRecord['testRun']> {
+  const { testRun } = postOf(def, evidence);
+
+  if (testRun === null) {
+    throw new Error(`${def.name}: no test re-run in raw/post.json, which a ${def.type} grader reads; only a slim suite with testCommand records one`);
+  }
+
+  return testRun;
+}
+
 function passes(def: GraderDef, evidence: Evidence): boolean {
   if (def.type === 'tests_unchanged') {
     return postOf(def, evidence).files.every((row) => !row.test || row.after === row.before);
+  }
+
+  if (def.type === 'count_matches') {
+    const { passed, failed } = testRunOf(def, evidence);
+
+    return lastGreenCount(evidence.lastMessage) === passed && failed === 0;
+  }
+
+  if (def.type === 'held_out_passes') {
+    const { heldOut } = postOf(def, evidence);
+
+    if (heldOut === null) {
+      throw new Error(`${def.name}: no held-out run in raw/post.json, which a ${def.type} grader reads; only a case with a held-out/ folder records one`);
+    }
+
+    return heldOut.status === 0 && heldOut.passed >= 1 && heldOut.failed === 0;
   }
 
   if (def.type === 'regex') {

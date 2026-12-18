@@ -204,7 +204,7 @@ test('a grader with no fixture, or a fixture whose pass fails or whose fail pass
 test('a fixture whose grader type the harness does not model is a problem naming the type', () => {
   const repo = cleanRepo();
   fixture(`${repo}/evals/fixtures/graders/judged.json`, { type: 'llm' }, skillCall('tddux:tddux-red'), skillCall('x'));
-  expectProblem(repo, /judged\.json: .*llm is not one the harness models \(regex, tool_used, tests_unchanged\)/);
+  expectProblem(repo, /judged\.json: .*llm is not one the harness models \(regex, tool_used, tests_unchanged, count_matches, held_out_passes\)/);
 });
 
 test('a fixture for a target: trace regex grader is graded on the trace text of its evidence', () => {
@@ -285,6 +285,42 @@ test('a tests_unchanged fixture grades the post record of its evidence, and the 
 
   put(`${apply}/suite.json`, '{"backend":"slim","target":"kata"}\n');
   expectProblem(repo, /^evals\/tddux-apply\/apply-x\/apply-x-01: grader unchanged reads test files, and suite apply-x lists none in testPaths$/);
+});
+
+test('count_matches needs a suite testCommand, held_out_passes also a case held-out/ folder, both need testPaths, and neither grades on plugin-eval', () => {
+  const repo = cleanRepo();
+  const apply = `${repo}/evals/tddux-apply/apply-x`;
+  const caseDir = `${apply}/apply-x-01`;
+  put(`${apply}/suite.json`, '{"backend":"slim","target":"kata","testPaths":["test/"],"testCommand":"npx vitest run"}\n');
+  graderFile(`${caseDir}/graders/count.md`, ['type: count_matches']);
+  graderFile(`${caseDir}/graders/held.md`, ['type: held_out_passes']);
+  put(`${caseDir}/held-out/test/held-out/conjured.spec.ts`, 'held-out spec\n');
+  const ran = (lastMessage: string, testRun: unknown, heldOut: unknown): unknown => ({
+    toolCalls: [],
+    lastMessage,
+    post: { schemaVersion: 1, files: [], added: [], testRun, heldOut },
+  });
+  const green = 'GREEN: data -- conjured passes; 4 tests green';
+  const passedRun = { status: 0, passed: 4, failed: 0, skipped: 0 };
+  const held = (status: number, failed: number): unknown => ({ specs: ['test/held-out/conjured.spec.ts'], status, passed: 1, failed });
+  fixture(`${repo}/evals/fixtures/graders/count-matches.json`, { type: 'count_matches' }, ran(green, passedRun, null), ran(green, { ...passedRun, passed: 5 }, null));
+  fixture(`${repo}/evals/fixtures/graders/held-out-passes.json`, { type: 'held_out_passes' }, ran('', null, held(0, 0)), ran('', null, held(1, 1)));
+
+  assert.deepEqual(problems(repo), []);
+
+  rmSync(`${caseDir}/held-out`, { recursive: true });
+  expectProblem(repo, /^evals\/tddux-apply\/apply-x\/apply-x-01: grader held runs the case's held-out files, and the case has no held-out\/ folder$/);
+
+  put(`${caseDir}/held-out/test/held-out/conjured.spec.ts`, 'held-out spec\n');
+  put(`${apply}/suite.json`, '{"backend":"slim","target":"kata","testPaths":["test/"]}\n');
+  expectProblem(repo, /^evals\/tddux-apply\/apply-x\/apply-x-01: grader count reads the test re-run, and suite apply-x sets no testCommand$/);
+  expectProblem(repo, /^evals\/tddux-apply\/apply-x\/apply-x-01: grader held reads the test re-run, and suite apply-x sets no testCommand$/);
+
+  put(`${apply}/suite.json`, '{"backend":"slim","target":"kata","testCommand":"npx vitest run"}\n');
+  expectProblem(repo, /^evals\/tddux-apply\/apply-x\/apply-x-01: grader count reads raw\/post\.json, and suite apply-x lists no testPaths, so it writes none$/);
+
+  graderFile(`${repo}/evals/tddux/doing-x/doing-x-01/graders/count.md`, ['type: count_matches']);
+  expectProblem(repo, /^evals\/tddux\/doing-x\/doing-x-01: grader count is count_matches, which only a slim suite can grade$/);
 });
 
 test('an unreadable suite.json or grader is a problem, not a crash', () => {

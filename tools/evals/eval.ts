@@ -79,7 +79,7 @@ import {
 } from './slim.ts';
 import type { Command } from './spawn.ts';
 import { casesTree, git, resolveCommit, stageRef } from './stage.ts';
-import { buildTemplate } from './templates.ts';
+import { buildTemplate, kataToolchain } from './templates.ts';
 
 const usage =
   'usage: eval.ts run <run set dir> [--concurrency 3] | rerun <run set dir> <run dir>... [--concurrency 3] | resume <run set dir> <run dir>... | aggregate <run set dir> [--allow-stub] | crosscheck <run set dir> | stage <ref> | template <name>; run, rerun and resume also take [--heavy-lock <path>] [--lock-owner <name>] [--lock-minutes <1-1440>] [--lock-note <text>]';
@@ -445,6 +445,7 @@ if (isMain(import.meta.main, import.meta.filename)) {
       trees,
       templates,
       cases,
+      toolchain: kataToolchain,
     };
     let outcomes: RunOutcomeEntry[] = [];
 

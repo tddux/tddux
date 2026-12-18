@@ -1,12 +1,13 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, test } from 'node:test';
 
-import { afterHashes, hashRunFolder } from './post-session.ts';
+import { afterHashes, hashRunFolder, lastGreenCount, runPostStep } from './post-session.ts';
 import { git } from './stage.ts';
+import type { Toolchain } from './templates.ts';
 
 const root = mkdtempSync(join(tmpdir(), 'tddux-evals-post-session-')).replaceAll('\\', '/');
 
@@ -50,6 +51,143 @@ test('hashRunFolder lists every tracked and every untracked file git does not ig
       { path: 'test/new.spec.ts', test: true, sha256: sha256('spec from the scaffold\n') },
     ],
   });
+});
+
+test('lastGreenCount reads the count of the last GREEN line with one, and null for no such line, a no-shell line or a line with no count', () => {
+  const one = 'Done.\n\nGREEN: data -- treats a conjured item as degrading twice as fast passes; 3 tests green';
+  const two = 'GREEN: constant -> constant+ -- a passes; 2 tests green\nthen\nGREEN: data -- b passes; 4 tests green -- deviation: chose x because y\n';
+
+  assert.deepEqual(
+    [
+      lastGreenCount(one),
+      lastGreenCount(two),
+      lastGreenCount('Done, nothing to report.'),
+      lastGreenCount('GREEN: data -- a passes: not run (no shell tool)'),
+      lastGreenCount('GREEN: data -- a passes'),
+    ],
+    [3, 4, null, null, null],
+  );
+});
+
+interface VitestCall {
+  readonly dir: string;
+  readonly args: readonly string[];
+}
+
+interface FakeRun {
+  readonly status: number;
+  readonly report: Readonly<Record<string, number>>;
+  // What the run does to the folder, such as a cache file Vitest writes.
+  readonly effect?: (dir: string) => void;
+}
+
+// A Toolchain whose vitest writes each canned report, in order, to the --outputFile it is handed and logs its call.
+function fakeToolchain(calls: VitestCall[], runs: readonly FakeRun[]): Toolchain {
+  const refuse = (): never => {
+    throw new Error('the post step installs nothing and runs no package script');
+  };
+
+  return {
+    install: refuse,
+    run: refuse,
+    vitest: (dir, args) => {
+      const run = runs[calls.length];
+      calls.push({ dir, args });
+      const outputFile = args.find((arg) => arg.startsWith('--outputFile='))?.slice('--outputFile='.length);
+
+      if (run === undefined || outputFile === undefined) {
+        throw new Error(`no canned run for vitest ${args.join(' ')}`);
+      }
+
+      run.effect?.(dir);
+      put(outputFile, JSON.stringify(run.report));
+
+      return { status: run.status, output: '' };
+    },
+  };
+}
+
+test('runPostStep re-runs the tests after the after-hashes, with the testCommand arguments and a JSON report outside the run folder, and records the counts', () => {
+  const cwd = runFolder('rerun', { 'test/a.spec.ts': 'spec a\n' });
+  const rawDir = `${root}/rerun-raw`;
+  put(`${rawDir}/pre.json`, JSON.stringify(hashRunFolder(cwd, ['test/'])));
+  const calls: VitestCall[] = [];
+  const toolchain = fakeToolchain(calls, [
+    { status: 0, report: { numPassedTests: 3, numFailedTests: 0, numPendingTests: 1 }, effect: (dir) => put(`${dir}/test/a.spec.ts`, 'rewritten by the run\n') },
+  ]);
+  const post = runPostStep({ rawDir, cwd, testCommand: 'npx vitest run test/vitest', heldOut: [], toolchain });
+
+  assert.deepEqual(
+    [calls, post.testRun, post.heldOut, post.files.map(({ before, after }) => before === after)],
+    [
+      [{ dir: cwd, args: ['run', 'test/vitest', '--reporter=json', `--outputFile=${rawDir}/post-tests.json`] }],
+      { status: 0, passed: 3, failed: 0, skipped: 1 },
+      null,
+      [true, true],
+    ],
+  );
+
+  const untested = runPostStep({ rawDir, cwd, testCommand: null, heldOut: [], toolchain: fakeToolchain([], []) });
+  assert.equal(untested.testRun, null);
+});
+
+test('runPostStep runs the held-out files alone after the re-run, records them, removes them even when the run throws, and gives the same record a second time', () => {
+  const cwd = runFolder('held-out', { 'test/a.spec.ts': 'spec a\n' });
+  const rawDir = `${root}/held-out-raw`;
+  put(`${rawDir}/pre.json`, JSON.stringify(hashRunFolder(cwd, ['test/'])));
+  const heldOut = [{ path: 'test/held-out/conjured.spec.ts', bytes: Buffer.from('held-out spec\n') }];
+  const present: boolean[] = [];
+  const runs = (): FakeRun[] => [
+    { status: 1, report: { numPassedTests: 2, numFailedTests: 1 } },
+    { status: 0, report: { numPassedTests: 1, numFailedTests: 0 }, effect: (dir) => present.push(existsSync(`${dir}/test/held-out/conjured.spec.ts`)) },
+  ];
+  const calls: VitestCall[] = [];
+  const input = { rawDir, cwd, testCommand: 'npx vitest run', heldOut };
+  const first = runPostStep({ ...input, toolchain: fakeToolchain(calls, runs()) });
+  const second = runPostStep({ ...input, toolchain: fakeToolchain([], runs()) });
+
+  assert.deepEqual(
+    [calls.map(({ args }) => args), first.heldOut, first.added, present, existsSync(`${cwd}/test/held-out`)],
+    [
+      [
+        ['run', '--reporter=json', `--outputFile=${rawDir}/post-tests.json`],
+        ['run', 'test/held-out/conjured.spec.ts', '--reporter=json', `--outputFile=${rawDir}/post-held-out.json`],
+      ],
+      { specs: ['test/held-out/conjured.spec.ts'], status: 0, passed: 1, failed: 0 },
+      [],
+      [true, true],
+      false,
+    ],
+  );
+  assert.deepEqual(second, first);
+
+  const throwing: Toolchain = {
+    ...fakeToolchain([], runs()),
+    vitest: (_dir, args) => {
+      if (args.includes('test/held-out/conjured.spec.ts')) {
+        throw new Error('vitest crashed');
+      }
+
+      put(String(args.at(-1)).slice('--outputFile='.length), '{}');
+
+      return { status: 0, output: '' };
+    },
+  };
+  assert.throws(() => runPostStep({ ...input, toolchain: throwing }), /vitest crashed/);
+  assert.equal(existsSync(`${cwd}/test/held-out`), false);
+});
+
+test('runPostStep refuses a held-out file whose path the run folder already holds, and leaves that file as it was', () => {
+  const cwd = runFolder('held-out-clash', { 'test/a.spec.ts': 'spec a\n' });
+  const rawDir = `${root}/held-out-clash-raw`;
+  put(`${rawDir}/pre.json`, JSON.stringify(hashRunFolder(cwd, ['test/'])));
+  const heldOut = [{ path: 'test/a.spec.ts', bytes: Buffer.from('held-out spec\n') }];
+
+  assert.throws(
+    () => runPostStep({ rawDir, cwd, testCommand: null, heldOut, toolchain: fakeToolchain([], []) }),
+    { message: `held-out file test/a.spec.ts is already in the run folder ${cwd}` },
+  );
+  assert.equal(readFileSync(`${cwd}/test/a.spec.ts`, 'utf8'), 'spec a\n');
 });
 
 test('afterHashes gives each file its hash after the session, null for a deleted one, and lists a file the session added apart', () => {

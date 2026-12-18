@@ -173,6 +173,8 @@ export interface Suite {
   readonly skill: string | null;
   // Repository-relative test files of a slim suite's run folder; an entry ending in / names every file below it.
   readonly testPaths: readonly string[];
+  // The command the post step re-runs after a slim session: `npx vitest run` with optional arguments, or null.
+  readonly testCommand: string | null;
 }
 
 // A path inside a folder: plain segments only, so no root, drive or `..` can lead out of it.
@@ -184,6 +186,7 @@ const wrongValue = { error: 'has the wrong type or value' };
 const toolNames = { error: 'must be a list of tool names' };
 const plainPath = { error: 'must be a relative path of plain segments' };
 const testPathSchema = z.string(plainPath).refine((path) => isPlainRelativePath(path.endsWith('/') ? path.slice(0, -1) : path), plainPath);
+const modelledCommand = { error: 'must be "npx vitest run" with optional arguments, the only command the harness models' };
 
 // suite.json; a target needs the slim backend.
 export const suiteSchema = exactObject({
@@ -198,6 +201,7 @@ export const suiteSchema = exactObject({
   target: nameSchema('template').nullable().default(null),
   skill: nameSchema('skill').nullable().default(null),
   testPaths: z.array(testPathSchema, { error: 'must be a list of relative paths of plain segments' }).default([]),
+  testCommand: z.string(modelledCommand).regex(/^npx vitest run(?: \S+)*$/, modelledCommand).nullable().default(null),
 }).refine(({ backend, target }) => target === null || backend === 'slim', { path: ['target'], error: 'has the wrong type or value' });
 
 export function readSuite(dir: string): Suite {

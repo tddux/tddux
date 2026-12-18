@@ -935,7 +935,7 @@ test('a grader the harness cannot read gives a problem naming it, never a skippe
   put(`${repo}/evals/tddux/doing-x/doing-x-01/graders/red-line.md`, ['---', 'type: llm', '---', ''].join('\n'));
 
   assert.deepEqual(lintSkills(repo, ['tddux-red']).problems, [
-    'evals/tddux/doing-x/doing-x-01/graders/red-line.md: grader type llm is not one the harness models (regex, tool_used, tests_unchanged)',
+    'evals/tddux/doing-x/doing-x-01/graders/red-line.md: grader type llm is not one the harness models (regex, tool_used, tests_unchanged, count_matches, held_out_passes)',
     'no red-line grader for backend plugin-eval',
   ]);
 });

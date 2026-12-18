@@ -2,10 +2,12 @@
 // makes after it, which the tests_unchanged, count_matches and held_out_passes graders read. Repository-only; nothing
 // here ships with the plugin.
 import { createHash } from 'node:crypto';
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { dirname } from 'node:path';
 import { z } from 'zod';
 import { exactObject, readJson } from './guards.ts';
 import { git } from './stage.ts';
+import { readVitestReport, type Toolchain } from './templates.ts';
 
 const fileHashSchema = exactObject({ path: z.string(), test: z.boolean(), sha256: z.string() });
 
@@ -36,9 +38,20 @@ const fileRowSchema = exactObject({ path: z.string(), test: z.boolean(), before:
 
 export type FileRow = z.infer<typeof fileRowSchema>;
 
-// raw/post.json: each pre.json file with its hash after the session (null when the session deleted it), and the files
-// present after the session and absent before it, such as a test file the session created.
-export const postRecordSchema = exactObject({ schemaVersion: z.literal(1), files: z.array(fileRowSchema), added: z.array(z.string()) });
+const count = z.int().min(0);
+const testRunSchema = exactObject({ status: z.int().nullable(), passed: count, failed: count, skipped: count });
+const heldOutSchema = exactObject({ specs: z.array(z.string()), status: z.int().nullable(), passed: count, failed: count });
+
+// raw/post.json: each pre.json file with its hash after the session (null when the session deleted it), the files
+// present after the session and absent before it, such as a test file the session created, the re-run of the suite's
+// testCommand, and the run of the case's held-out files; a run that did not happen is null.
+export const postRecordSchema = exactObject({
+  schemaVersion: z.literal(1),
+  files: z.array(fileRowSchema),
+  added: z.array(z.string()),
+  testRun: testRunSchema.nullable().default(null),
+  heldOut: heldOutSchema.nullable().default(null),
+});
 
 export type PostRecord = z.infer<typeof postRecordSchema>;
 
@@ -55,10 +68,86 @@ export function afterHashes(pre: PreRecord, cwd: string): AfterHashes {
   return { files, added: listedFiles(cwd).filter((path) => !before.has(path)) };
 }
 
+// The <n> of the reply's last `GREEN: <move> -- <test> passes; <n> tests green` line; null when it has none, as when
+// the step had no shell tool.
+export function lastGreenCount(text: string): number | null {
+  const counts = [...text.matchAll(/^GREEN: [^\n]+ -- [^\n]+ passes; (\d+) tests green/gm)];
+  const last = counts.at(-1)?.[1];
+
+  return last === undefined ? null : Number(last);
+}
+
 // After a session that settled done: hashes the pre.json files again in the run's working folder and writes
 // raw/post.json over any earlier one, so a second call after a failed grading gives the same record.
-export function runPostStep(rawDir: string, cwd: string): PostRecord {
-  const post: PostRecord = { schemaVersion: 1, ...afterHashes(readJson(`${rawDir}/pre.json`, preRecordSchema), cwd) };
+export interface HeldOutFile {
+  // The path below the case's held-out/ folder, which is also its path in the run folder.
+  readonly path: string;
+  readonly bytes: Buffer;
+}
+
+export interface PostStepInput {
+  readonly rawDir: string;
+  // The run's working folder, as raw/started.json records it.
+  readonly cwd: string;
+  readonly testCommand: string | null;
+  readonly heldOut: readonly HeldOutFile[];
+  readonly toolchain: Toolchain;
+}
+
+// The suite's `npx vitest run <args>` through the toolchain, its JSON report written into raw/, outside the run folder.
+function reRun({ rawDir, cwd, toolchain }: PostStepInput, testCommand: string): PostRecord['testRun'] {
+  const report = `${rawDir}/post-tests.json`;
+  const { status } = toolchain.vitest(cwd, [...testCommand.split(' ').slice(2), '--reporter=json', `--outputFile=${report}`]);
+  const { numPassedTests, numFailedTests, numPendingTests } = readVitestReport(report);
+
+  return { status, passed: numPassedTests, failed: numFailedTests, skipped: numPendingTests };
+}
+
+// The case's held-out files, copied into the run folder after the re-run and run alone, then removed, so neither the
+// session nor the re-run ever sees them.
+function heldOutRun({ rawDir, cwd, heldOut, toolchain }: PostStepInput): PostRecord['heldOut'] {
+  const report = `${rawDir}/post-held-out.json`;
+  const specs = heldOut.map(({ path }) => path);
+  const clash = specs.find((path) => existsSync(`${cwd}/${path}`));
+
+  if (clash !== undefined) {
+    throw new Error(`held-out file ${clash} is already in the run folder ${cwd}`);
+  }
+
+  const made = new Set<string>();
+
+  try {
+    for (const { path, bytes } of heldOut) {
+      const target = `${cwd}/${path}`;
+      const folder = dirname(target);
+
+      if (!existsSync(folder)) {
+        made.add(mkdirSync(folder, { recursive: true }) ?? folder);
+      }
+
+      writeFileSync(target, bytes);
+    }
+
+    const { status } = toolchain.vitest(cwd, ['run', ...specs, '--reporter=json', `--outputFile=${report}`]);
+    const { numPassedTests, numFailedTests } = readVitestReport(report);
+
+    return { specs, status, passed: numPassedTests, failed: numFailedTests };
+  } finally {
+    for (const path of specs) {
+      rmSync(`${cwd}/${path}`, { force: true });
+    }
+
+    for (const folder of made) {
+      rmSync(folder, { recursive: true, force: true });
+    }
+  }
+}
+
+export function runPostStep(input: PostStepInput): PostRecord {
+  const { rawDir, cwd, testCommand, heldOut } = input;
+  const hashes = afterHashes(readJson(`${rawDir}/pre.json`, preRecordSchema), cwd);
+  const testRun = testCommand === null ? null : reRun(input, testCommand);
+  const post: PostRecord = { schemaVersion: 1, ...hashes, testRun, heldOut: heldOut.length === 0 ? null : heldOutRun(input) };
   writeFileSync(`${rawDir}/post.json`, `${JSON.stringify(post, null, 2)}\n`);
 
   return post;
