@@ -29,7 +29,7 @@ const loopSentences: ReadonlyArray<[string, RegExp]> = [
     /the\s+test\s+list's\s+order\s+stands;\s+before\s+the\s+loop\s+reports\s+its\s+goal\s+met\s+with\s+one\s+still\s+standing,\s+the\s+next\s+test\s+is\s+a\s+further\s+example\s+that\s+drives\s+it\s+out/g,
   ],
   ['tddux-red', /A\s+constant\s+the\s+request\s+itself\s+gives,\s+such\s+as\s+a\s+base\s+case\s+or\s+a\s+behavior\s+that\s+is\s+constant,\s+is\s+not\s+one/g],
-  ['tddux-green', /write\s+the\s+GREEN\s+line\s+as\s+soon\s+as\s+the\s+runs\s+after\s+the\s+change\s+and\s+the\s+done\s+checks\s+pass/g],
+  ['tddux-green', /write\s+the\s+GREEN\s+line\s+as\s+soon\s+as\s+the\s+runs\s+after\s+the\s+change,\s+the\s+project's\s+checks\s+and\s+the\s+done\s+checks\s+pass/g],
   ['tddux-green', /load\s+the\s+tddux-refactor\s+skill[^.]*Skill\s+tool/g],
   ['tddux-green', /Before\s+every\s+GREEN\s+line,\s+run\s+its\s+done\s+checks/g],
   ['tddux-green', /when\s+one\s+fails,\s+stop\s+as\s+that\s+reference\s+says/g],
