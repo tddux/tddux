@@ -1555,6 +1555,19 @@ test('the Undo hashes section reads the reply of the latest --out file, so a res
   assert.deepEqual(aggregate(setDir, plan, { allowStub: false, record: [] }).undos, []);
 });
 
+test('the Undo hashes section counts only a GREEN line at the start of a line, so a reply quoting one mid-sentence is still an undo', () => {
+  const apply = suiteOf('apply-q', 'slim', 'none');
+  const { setDir, plan } = sideRunSet('undo-quoted', [{ arm: 'head', ref: sha, model: opus, suite: apply, caseName: 'apply-q-01', with: [['ran-tests', true]] }]);
+  const [quoted] = plan.map(({ runDir }) => runDir);
+  writeRaw(String(quoted), 'result.json', slimOut('I undid it, so there is no GREEN: constant -> variable -- 4 passed line.', 0));
+  writeRaw(String(quoted), 'post.json', postRecord([['app/a.ts', 'bb', 'bb']], []));
+
+  assert.deepEqual(
+    aggregate(setDir, plan, { allowStub: false, record: [] }).undos.map(({ k, verdict }) => [k, verdict]),
+    [[1, 'match']],
+  );
+});
+
 test('the Undo hashes section skips a run without a post-session record before it reads the run reply, so a raw/result.json that is no JSON is never parsed', () => {
   const doing = suiteOf('doing-u', 'plugin-eval', 'with-without');
   const { setDir, plan } = sideRunSet('undo-no-post', [

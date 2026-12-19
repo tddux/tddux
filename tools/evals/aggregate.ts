@@ -510,8 +510,9 @@ function sideRows(
   );
 }
 
-// The GREEN line's form, as the doing suites' no-green-line graders read it.
-const greenLine = /GREEN: [^\n]+ -- /;
+// A line that starts with the GREEN line's form, anchored as post-session.ts lastGreenCount reads it, so a reply that
+// quotes one mid-sentence writes none.
+const greenLine = /^GREEN: [^\n]+ -- /m;
 
 // The runs whose post-session record holds before and after hashes and whose last reply writes no GREEN line. A
 // mid-session undo followed by a retry leaves no trace in these hashes.
