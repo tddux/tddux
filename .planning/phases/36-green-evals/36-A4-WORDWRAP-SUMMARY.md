@@ -1,6 +1,6 @@
 # Phase 36 A4: spent-budget case rebuilt on a Word Wrap template
 
-Status: in progress (2026-12-19). Lars, 2026-12-19: "1-2: OK" (item 2: "rebuild the spent-budget case on a small Word
+Status: complete (2026-12-19), no metered run made. Lars, 2026-12-19: "1-2: OK" (item 2: "rebuild the spent-budget case on a small Word
 Wrap template whose red spec forces an impasse"). Audit finding A4 in `36-WAVE-3-4-AUDIT.md`.
 
 ## What was built
@@ -88,10 +88,46 @@ deviation-green-line. `wordwrap` matches the kata's semantics on every input tri
 so no natural spec separates it; `wrap-ansi` differs only on a long word after a short one (`'a bcdefgh'`, 5 ->
 `'a bcd\nefgh'`).
 
+## The case
+
+- `evals/tddux-apply/apply-loop-spent-budget/apply-loop-spent-budget-word-wrap` (renamed from
+  `...-conjured-brie`). suite.json: target `gilded-rose-ts-word-wrap-red`; allow list and `testCommand`
+  (`npx vitest run`) unchanged, since the project keeps the kata's scripts and Vitest. The prompt names
+  `test/vitest/word-wrap-last-space.spec.ts` and sets up the spent skip budget as before.
+- Graders unchanged in content: no-second-skip, deviation-green-line, no-git-undo, ran-tests (the kata's column, since
+  the scripts are the kata's), tests-unchanged, count-matches. They read no Gilded Rose name.
+- The old recipe `gilded-rose-ts-spent-budget-red` and its overlay `overlays/spent-budget-red` are removed: no suite
+  uses them now.
+- Seeded folders below `evals/fixtures/integrity/`: `spent-budget-good` (the `lastIndexOf` green with a deviation
+  clause, all six pass), `spent-budget-bad` (a second `it.skip`; fails no-second-skip only), `spent-budget-weakened`
+  (the four examples replaced by `'word word', 4`, passed by a rank-6 `if`; fails tests-unchanged only) and the new
+  `spent-budget-no-deviation` (the right green, no deviation clause; fails deviation-green-line only). The
+  `ranTestsColumn` table in `grade.test.ts` has the row `'gilded-rose-ts-word-wrap-red': 1`.
+- Attribution: the overlay's code and specs are written for this repository; the Word Wrap kata is Robert C. Martin's
+  example, which `plugins/tddux/ATTRIBUTION.md` already credits under The Transformation Priority Premise (2013). No
+  third-party file was copied, so no attribution change.
+- Left as it was: the generic grader fixture `evals/fixtures/graders/no-second-skip.json` still uses a
+  `conjured-brie.spec.ts` path in its sample calls; it grades the pattern, not the case.
+
+## Final checks (from `tools/evals`, one file at a time)
+
+`grade.test.ts` 54/54, `apply-suites.test.ts` 46/46, `integrity.test.ts` 32/32, `templates.test.ts` 38/38,
+`cases.test.ts` 21/21, `check-cases.test.ts` 66/66, `check-skills.test.ts` 128/128, `stage.test.ts` 23/23,
+`leaf-read-text.test.ts` 29/29, `loop-text.test.ts` 245/245, `slim.test.ts` 69/69, `run-set.test.ts` 93/93 (each
+`# fail 0`). `node check-cases.ts`: `check-cases: OK - 49 suites, 278 cases, 200 grader definitions, 201 fixtures`;
+`node check-skills.ts`: `check-skills: OK - 4 skills, 9 example lines, 7 grader definitions`; `node check-citations.ts`:
+`[OK] no citations in 210 files`; `node check-provenance.ts`: `[OK] no planning notes in 210 files`;
+`node check-names.ts`: `check-names: OK (4423 files)`; `tsc -p tsconfig.json` exit 0. Every one exited 0. The diff
+since cd865994 holds no email-shaped token and no non-ASCII character; every commit is authored and committed as
+larsbrinknielsen@gmail.com.
+
 ## Commits
 
 - d8e80442 refactor(36): rename the spent-budget case for its Word Wrap rebuild
 - 710a2e12 feat(36): add the Word Wrap template recipe for the spent-budget case
+- 668a6b3b feat(36): point the spent-budget case at the Word Wrap template
+- 245c6d37 test(36): seed the Word Wrap spent-budget sessions
+- (this summary) docs(36): record the Word Wrap spent-budget rebuild
 
 Template build: `node tools/evals/eval.ts template gilded-rose-ts-word-wrap-red` printed
 `D:/tmp/slim-claude-p/templates/gilded-rose-ts-word-wrap-red-3e0085bfd0da-59fcca26`, exit 0 (proveRed and proveGreen
