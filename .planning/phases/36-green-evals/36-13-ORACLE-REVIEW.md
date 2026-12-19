@@ -41,3 +41,28 @@ behavior change), and check 5 names it so. The check claims no book source for t
   question.
 
 Verdict: pass. No book contradicts the committed text; the plain-value exemption rests on TPP, not on the book.
+
+## U1 revisited: TDD by Example (after R9)
+
+R9 showed the U1 rule broke the mechanism kind on Sonnet (3/3 to 0/3), so the question went to the book about the
+green step itself, TDD by Example (Beck), through the `oracle` agent. Its answer, in its own words, by chapter
+number:
+
+- A parameter the new test passes is added when the test needs it to run, and the green fakes or uses it; real
+  use waits for refactoring (Ch.12, 14, 18, 23). Leans: shown by example, never stated as a rule.
+- A parameter only the code needs internally is added on a green bar as a refactoring (Ch.9, 13, 14). Settled by
+  example.
+- The book draws no line between a plain value and a collaborator: both appear on both paths (a name string, a
+  Bank, a collecting parameter in the red step; a currency, a Bank, an array on green). Silent.
+- One to Many changes a signature on green before the next test (Ch.28): a stated route, for a parameter the
+  existing tests do not pass yet.
+- Confidence 80; the other Money and xUnit chapters were not read.
+
+Ruling (Claude's, on Lars's behalf, recorded as reversible): TDD by Example is the source on the green step, and
+it backs the measured mechanism behaviour, so it outranks Refactoring 2e's lean. Check 5 now adds a parameter the
+new test passes with the green, with a default for existing callers, and keeps every other new parameter,
+collaborator or seam a preparation (42645065, e6db98bd). The not-open catalog case (rows 41, 45) expects the
+opposite and goes to the case-redesign list.
+
+Verdict: pass. The reverted text follows the book's examples; the default for existing callers is the skill's
+own rule (the book is silent on it), matching seam-order.md level 3.
