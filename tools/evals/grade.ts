@@ -160,6 +160,18 @@ export function recordedCaseVersion(caseDir: string, recorded: string, casesTree
   return `${objectId(recorded)}:${objectId(`${posix.dirname(recorded)}/suite.json`)}`;
 }
 
+// The paths of a case folder and of its suite's suite.json that differ between two recorded cases trees, outside the
+// case's graders/: what a session saw of its case, which must be the same for its transcript to be graded at `to`.
+export function changedBeyondGraders(caseDir: string, recorded: string, from: string, to: string): string[] {
+  const before = recordedRoot(caseDir, from, 'the case');
+  const after = recordedRoot(caseDir, to, 'the case');
+  const paths = [recorded, `${posix.dirname(recorded)}/suite.json`];
+
+  return git(before.repo, ['diff-tree', '-r', '-z', '--name-only', before.tree, after.tree, '--', ...paths])
+    .split('\0')
+    .filter((path) => path !== '' && !path.startsWith(`${recorded}/graders/`));
+}
+
 // A case's graders as the cases tree a result records holds them: stage.ts's casesTree, `<plain root tree>+<-apply
 // root tree>`, read from the repository's objects. The case path is `<repo>/evals/<root>/<suite>/<case>`; the root may
 // have any name, and an `-apply` suffix selects the second tree. `recorded` is the `<suite>/<case>` the result's run

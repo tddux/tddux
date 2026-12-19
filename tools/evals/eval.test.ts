@@ -366,6 +366,7 @@ test('a command line the harness cannot read prints a usage line that names ever
     'run <run set dir> [--concurrency 3]',
     'rerun <run set dir> <run dir>... [--concurrency 3]',
     'resume <run set dir> <run dir>...',
+    'regrade <run set dir> <run dir>...',
     'aggregate <run set dir> [--allow-stub]',
     'crosscheck <run set dir>',
     'stage <ref>',
@@ -717,28 +718,39 @@ test('run names each died run with the rerun that starts it over, and a slim one
   );
 });
 
-test('rerun and resume without a run folder, a run folder after run, and an unknown command print the usage line', () => {
-  const refusals = [['rerun', 'set'], ['resume', 'set'], ['run', 'set', 'head/m/c/run-1'], ['grade', 'set']].map((args) => {
+test('rerun, resume and regrade without a run folder, a run folder after run, and an unknown command print the usage line', () => {
+  const refusals = [['rerun', 'set'], ['resume', 'set'], ['regrade', 'set'], ['run', 'set', 'head/m/c/run-1'], ['grade', 'set']].map((args) => {
     const { status, output } = evalCli(args, {});
 
     return [status, errorLine(output).startsWith('Error: usage: eval.ts run <run set dir> ')];
   });
 
-  assert.deepEqual(refusals, [[1, true], [1, true], [1, true], [1, true]]);
+  assert.deepEqual(refusals, [[1, true], [1, true], [1, true], [1, true], [1, true]]);
 });
 
-test('run, rerun, resume and template refuse uncommitted cases; stage does not', () => {
+test('regrade refuses run folders the plan does not have, naming each, before it reads any run', () => {
+  const s = stubScenario(`${root}/regrade-unknown`);
+  writeRunSet(s.setDir, null, { 'claude-sonnet-5-5': 1 }, [{ suite: 'sl' }]);
+  const run = `${s.setDir}/head/claude-sonnet-5-5/sl-01`;
+
+  const unknown = evalCli(['regrade', s.setDir, 'head/claude-sonnet-5-5/sl-01/run-2'], s.env);
+
+  assert.deepEqual([unknown.status, errorLine(unknown.output)], [1, `Error: not planned runs of set: ${run}/run-2`]);
+});
+
+test('run, rerun, resume, regrade and template refuse uncommitted cases; stage does not', () => {
   const repo = `${root}/dirty-commands`;
   demoRepo(repo);
   put(`${repo}/evals/tddux/demo/demo-02/prompt.md`, 'Not committed.\n');
   const env = { _TDDUX_INTERNAL_EVAL_REPO: repo, _TDDUX_INTERNAL_EVAL_STAGE_ROOT: `${root}/dirty-commands-stage` };
-  const refused = [['run', 'set'], ['rerun', 'set', 'run-1'], ['resume', 'set', 'run-1'], ['template', 'kata']].map((args) => {
+  const commands = [['run', 'set'], ['rerun', 'set', 'run-1'], ['resume', 'set', 'run-1'], ['regrade', 'set', 'run-1'], ['template', 'kata']];
+  const refused = commands.map((args) => {
     const { status, output } = evalCli(args, env);
 
     return [status, errorLine(output)];
   });
 
-  assert.deepEqual(refused, Array.from({ length: 4 }, () => [1, 'Error: commit the cases first; uncommitted under evals/:']));
+  assert.deepEqual(refused, Array.from({ length: 5 }, () => [1, 'Error: commit the cases first; uncommitted under evals/:']));
   assert.equal(evalCli(['stage', 'HEAD'], env).status, 0);
 });
 
@@ -846,6 +858,47 @@ test('resume continues died slim sessions one at a time in one heavy-lock slot, 
       acquired[acquired.indexOf('--task') + 1],
     ],
     [0, [true, true], false, 'tddux eval set: resume 2 slim claude -p runs (part 1 of 1)'],
+  );
+});
+
+test('regrade grades a recorded slim run with the committed graders, so aggregate takes it beside a run recorded at the new cases', () => {
+  const s = stubScenario(`${root}/regrade`);
+  const grader = `${s.repo}/evals/tddux-apply/sl/sl-01/graders/replied.md`;
+  const commitCases = (message: string): void => {
+    git(s.repo, ['add', '-A']);
+    git(s.repo, ['-c', 'user.name=tddux-eval', '-c', 'user.email=larsbrinknielsen@gmail.com', 'commit', '-q', '-m', message]);
+  };
+  put(grader, "---\ntype: regex\npattern: 'no such reply'\n---\n");
+  commitCases('grader');
+  writeRunSet(s.setDir, null, { 'claude-sonnet-5-5': 1 }, [{ suite: 'sl' }]);
+  assert.equal(evalCli(['run', s.setDir], s.env).status, 0);
+  put(grader, "---\ntype: regex\npattern: 'stub reply'\n---\n");
+  commitCases('fix the grader');
+  writeRunSet(s.setDir, null, { 'claude-sonnet-5-5': 2 }, [{ suite: 'sl' }]);
+  assert.equal(evalCli(['run', s.setDir], s.env).status, 0);
+  const run = `${s.setDir}/head/claude-sonnet-5-5/sl-01/run-1`;
+  const stale = evalCli(['aggregate', s.setDir, '--allow-stub'], s.env);
+
+  const regraded = evalCli(['regrade', s.setDir, 'head/claude-sonnet-5-5/sl-01/run-1'], s.env);
+  const aggregated = evalCli(['aggregate', s.setDir, '--allow-stub'], s.env);
+
+  assert.deepEqual(
+    [
+      stale.status,
+      regraded.status,
+      outputLines(regraded.output),
+      readJson(`${run}/result.json`, resultSchema).arms.with,
+      readJson(`${run}/result.prev-1.json`, resultSchema).arms.with,
+      aggregated.status,
+    ],
+    [
+      1,
+      0,
+      ['regraded: head/claude-sonnet-5-5/sl-01/run-1', ''],
+      [{ name: 'replied', passed: true, scored: true }],
+      [{ name: 'replied', passed: false, scored: true }],
+      0,
+    ],
   );
 });
 
