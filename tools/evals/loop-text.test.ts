@@ -46,16 +46,21 @@ muirTestEach(loopSentences)('%s keeps the loop sentence %s exactly once', (name,
   assert.equal(countMatches(skillText(name), pattern), 1);
 });
 
-// The walk-through presents a green pick as a transformation or a kind, and the green list points to the kinds index
-// and the done checks.
-test('tddux-coach presents a green pick as the named transformation or the named kind', () => {
-  assert.equal(
-    countMatches(
-      skillText('tddux-coach'),
-      /for\s+green,\s+the\s+named\s+transformation,\s+or\s+the\s+named\s+kind\s+for\s+a\s+green\s+the\s+transformation\s+list\s+has\s+no\s+transformation\s+for,\s+and\s+the\s+smallest\s+change\s+that\s+makes\s+the\s+test\s+pass;/g,
-    ),
-    1,
-  );
+// The coach classifies a change kind beside transformations and refactorings, its walk-through presents a green pick
+// as a transformation or a kind, and its green list points to the kinds index and the done checks.
+const coachKindSentences: ReadonlyArray<[string, RegExp]> = [
+  [
+    'classify',
+    /A\s+change\s+kind\s+also\s+changes\s+behavior,\s+but\s+the\s+transformation\s+list\s+has\s+no\s+transformation\s+for\s+the\s+change\s+as\s+a\s+whole/g,
+  ],
+  [
+    'walk-through',
+    /for\s+green,\s+the\s+named\s+move,\s+a\s+transformation\s+or\s+a\s+change\s+kind,\s+and\s+the\s+smallest\s+change\s+that\s+makes\s+the\s+test\s+pass;/g,
+  ],
+];
+
+muirTestEach(coachKindSentences)('tddux-coach keeps its %s sentence on change kinds exactly once', (_, pattern) => {
+  assert.equal(countMatches(skillText('tddux-coach'), pattern), 1);
 });
 
 test('tddux-coach points to kinds.md and green-done.md in its green list', () => {
@@ -63,7 +68,13 @@ test('tddux-coach points to kinds.md and green-done.md in its green list', () =>
   const kindsPath = '${CLAUDE_PLUGIN_ROOT}/skills/tddux-green/references/kinds.md';
   const greenDonePath = '${CLAUDE_PLUGIN_ROOT}/references/green-done.md';
 
-  assert.deepEqual([coachText.split(kindsPath).length - 1, coachText.split(greenDonePath).length - 1], [1, 1]);
+  assert.deepEqual(
+    [
+      countMatches(coachText, /\$\{CLAUDE_PLUGIN_ROOT\}\/skills\/tddux-green\/references\/kinds\.md/g),
+      countMatches(coachText, /\$\{CLAUDE_PLUGIN_ROOT\}\/references\/green-done\.md/g),
+    ],
+    [1, 1],
+  );
   assertInOrder(coachText, [
     'Green step, making a failing test pass:',
     kindsPath,
