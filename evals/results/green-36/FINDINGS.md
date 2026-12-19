@@ -88,6 +88,12 @@ first with `node tools/evals/eval.ts template <name>` (no model call), so no par
 changes while a run set is in flight; run in the main checkout, since run folders are git-ignored and would leave
 with a removed worktree.
 
+RS5 runs without `apply-loop-spent-budget` (Claude's call, 2026-12-19, reversible): audit finding A4 measured two
+high-priority `(unconditional -> if)` greens that pass its red spec, so the case holds no impasse and its
+`deviation-green-line` grader would fail a session that follows the skill. RS5 is then 6 cases, 36 runs, inside the
+approved 42; its price is re-figured before it starts. The spent-budget half of R3 (d) waits for a redesign (Blocked on
+Lars).
+
 ## Recheck
 
 A case that `aggregate` lists in recheck.json gets 2 more Opus runs only under a later yes from Lars, priced here
