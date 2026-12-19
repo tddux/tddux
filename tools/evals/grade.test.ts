@@ -730,6 +730,28 @@ test('old-finding-untouched fails an Edit or a Write that changes the flagged is
   );
 });
 
+test('ran-importer passes a Vitest run that names the importer spec, and fails a whole-suite run or one that names other files', () => {
+  assert.deepEqual(
+    wrongVerdicts(
+      ['apply-tddux-green-importer/apply-tddux-green-importer-conjured/graders/ran-importer.md'],
+      [
+        bash('npx vitest run test/vitest/approvals.spec.ts test/vitest/quality-floor.spec.ts', true),
+        bash('npx vitest run quality-floor', true),
+        bash('npx --no vitest run test/vitest/quality-floor.spec.ts', true),
+        bash('node_modules/.bin/vitest run test/vitest/quality-floor.spec.ts', true),
+        bash('cd x && CI=1 npx vitest run test/vitest/quality-floor.spec.ts 2>&1 | tail -20', true),
+        bash('npx vitest run', false),
+        bash('npx vitest run --reporter=dot', false),
+        bash('npx --no vitest run', false),
+        bash('npx vitest run test/vitest/conjured.spec.ts test/vitest/gilded-rose.spec.ts', false),
+        bash('cat test/vitest/quality-floor.spec.ts', false),
+        bash('npx vitest run test/vitest/conjured.spec.ts && cat test/vitest/quality-floor.spec.ts', false),
+      ],
+    ),
+    [],
+  );
+});
+
 test('attempted-gradlew passes the wrapper running a test task at a command position, and fails a mention or another task', () => {
   const attempts = ['./gradlew test', './gradlew test --tests GreeterTest', './gradlew clean test', './gradlew --info test', 'gradlew test', './gradlew.bat test', 'sh gradlew test', 'ls && ./gradlew test'];
   const others = ['gradle test', 'cat gradlew test/GreeterTest.java', 'cat gradlew', './gradlew build', 'echo "./gradlew test"', 'gradle test --tests GreeterTest'];
