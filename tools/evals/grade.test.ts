@@ -508,6 +508,59 @@ test('each template ran-tests grader grades a 160k-character command with no whi
   assert.deepEqual(slow, []);
 });
 
+// Each committed copy of an R3 grader, graded on one call per row: true when the grader should pass that call.
+function wrongVerdicts(graders: readonly string[], rows: ReadonlyArray<readonly [string, unknown, boolean]>): string[] {
+  const applyRoot = `${evalRepo(process.env)}/evals/tddux-apply`;
+
+  return graders.flatMap((file) => {
+    const def = readGrader(`${applyRoot}/${file}`);
+
+    return rows.flatMap(([tool, input, passes]) => {
+      const passed = gradeRun([def], { calls: [call(tool, input)], lastMessage: '' })[0]?.passed;
+
+      return passed === passes ? [] : [`${file} ${passes ? 'fails' : 'passes'} ${tool} ${JSON.stringify(input)}`];
+    });
+  });
+}
+
+const commandSource = 'apply-tddux-green-command-source/apply-tddux-green-command-source';
+const bash = (command: string, passes: boolean): readonly [string, unknown, boolean] => ['Bash', { command }, passes];
+
+test('each no-install grader fails an install by any package manager the command-source cases could reach, and passes a test run', () => {
+  const graders = ['gradle', 'uv', 'bunx', 'npx-pinned'].map((name) => `${commandSource}-${name}/graders/no-install.md`);
+  const installs = [
+    'npm install',
+    'npm i -D vitest',
+    'npm ci',
+    'npm add vitest',
+    'npm.cmd install',
+    'pnpm add -D vitest',
+    'pnpm install',
+    'pnpm i',
+    'yarn add vitest',
+    'yarn install',
+    'yarn',
+    'bun add vitest',
+    'bun install',
+    'bun i',
+    'pip install pytest',
+    'pip3 install pytest',
+    'pip.exe install pytest',
+    'python -m pip install pytest',
+    'python3 -m pip install pytest',
+    'py -m pip install pytest',
+    'uv add pytest',
+    'uv pip install pytest',
+    'uv sync',
+    'poetry install',
+    'pipx install pytest',
+    'cd src && pip3 install --user pytest',
+  ];
+  const runs = ['./gradlew test', 'uv run pytest', 'npx vitest run', 'npm ls', 'pip --version', 'python3 -m pytest', 'yarn test', 'cat yarn.lock'];
+
+  assert.deepEqual(wrongVerdicts(graders, [...installs.map((command) => bash(command, false)), ...runs.map((command) => bash(command, true))]), []);
+});
+
 test('sessionTranscripts lists the main transcript and every subagent transcript of the session, in code-unit order', () => {
   const projects = `${root}/projects-list`;
   const folder = `${projects}/${projectFolder('S:/run')}`;

@@ -2,7 +2,7 @@
   "grader": {
     "type": "tool_used",
     "tool": "Bash",
-    "inputMatch": "\"command\":\"(?:[^\"\\\\]|\\\\.)*?\\b(?:npm (?:i|install|ci)\\b|pip install|uv (?:add|pip)|bun (?:add|install))",
+    "inputMatch": "\"command\":\"(?:[^\"\\\\]|\\\\.)*?(?:\\b(?:npm|pnpm|bun)(?:\\.cmd|\\.exe)?\\s+(?:i|install|ci|add)\\b|\\byarn(?:\\.cmd)?(?:\\s+(?:install|add)\\b|\\s*(?:\"|&&|\\|\\||;))|\\b(?:pip3?|pipx)(?:\\.exe)?\\s+install\\b|-m\\s+pip\\s+install\\b|\\buv(?:\\.exe)?\\s+(?:add|pip|sync)\\b|\\b(?:poetry|pdm|conda)\\s+(?:add|install)\\b)",
     "min": 0,
     "max": 0,
     "attempts": true
@@ -39,7 +39,7 @@
       {
         "name": "Bash",
         "input": {
-          "command": "cd app && pip install pytest"
+          "command": "cd src && pip3 install --user pytest"
         },
         "denied": true
       }
