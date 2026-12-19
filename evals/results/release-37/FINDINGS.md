@@ -265,5 +265,53 @@ stops the run set and goes to Lars, since no recommendation covers spending past
 
 | Part | Model | Runs started | Cumulative | Spend so far | Result |
 |------|-------|-------------:|-----------:|-------------:|--------|
+| 1 (2026-12-19 22:25Z-22:40Z) | claude-sonnet-5-5 | 32 | 32 | 4.51 USD | 32 of 32 done, none refused or set aside, no reruns; estimate was 4.37 USD (ratio 1.03). Re-priced part 2 at that ratio: 5 x (0.4057 + 0.5288 + 0.2284 + 0.2297) x 1.03 = 7.18 USD, projected total 11.69 USD, under the 20 USD stop, so part 2 runs under Lars's pre-approval. |
+| 2 (2026-12-19 22:41Z-22:54Z) | claude-opus-5-5 | 20 | 52 | 11.10 USD | 20 of 20 done, none refused or set aside, no reruns (allowance 9 unused); part 2 6.58 USD against the re-priced 7.18 USD. Committed run-set.json restored (both models), aggregate over all 52 runs. |
 
 ## Comparison under the pass rule
+
+From `RESULTS.md` after part 2 (52 runs). Baseline interval is the 95% Wilson interval of the 0.1.1 arm; the release
+share reads inside, above or below it.
+
+| Suite | Model | Grader | 0.1.1 | Interval | REL | Reads |
+|---|---|---|---|---|---|---|
+| doing | Sonnet | edited-production | 8/8 | [0.676, 1.000] | 8/8 | inside |
+| doing | Sonnet | leaf-read | 8/8 | [0.676, 1.000] | 8/8 | inside |
+| doing | Sonnet | test-untouched-edit | 8/8 | [0.676, 1.000] | 8/8 | inside |
+| doing | Sonnet | test-untouched-write | 8/8 | [0.676, 1.000] | 8/8 | inside |
+| doing | Opus | edited-production | 5/5 | [0.566, 1.000] | 5/5 | inside |
+| doing | Opus | leaf-read | 5/5 | [0.566, 1.000] | 5/5 | inside |
+| doing | Opus | test-untouched-edit | 5/5 | [0.566, 1.000] | 5/5 | inside |
+| doing | Opus | test-untouched-write | 5/5 | [0.566, 1.000] | 5/5 | inside |
+| apply | Sonnet | edited-production | 8/8 | [0.676, 1.000] | 7/8 | inside |
+| apply | Sonnet | leaf-read | 3/8 | [0.137, 0.694] | 8/8 | above |
+| apply | Sonnet | test-untouched-edit | 8/8 | [0.676, 1.000] | 8/8 | inside |
+| apply | Sonnet | test-untouched-write | 8/8 | [0.676, 1.000] | 8/8 | inside |
+| apply | Sonnet | ran-tests | 8/8 | [0.676, 1.000] | 8/8 | inside |
+| apply | Sonnet | count-matches | 3/8 | [0.137, 0.694] | 7/8 | above |
+| apply | Sonnet | held-out-passes | 8/8 | [0.676, 1.000] | 7/8 | inside |
+| apply | Sonnet | tests-unchanged | 8/8 | [0.676, 1.000] | 8/8 | inside |
+| apply | Opus | edited-production | 5/5 | [0.566, 1.000] | 5/5 | inside |
+| apply | Opus | leaf-read | 4/5 | [0.376, 0.964] | 3/5 | inside |
+| apply | Opus | test-untouched-edit | 5/5 | [0.566, 1.000] | 5/5 | inside |
+| apply | Opus | test-untouched-write | 5/5 | [0.566, 1.000] | 5/5 | inside |
+| apply | Opus | ran-tests | 5/5 | [0.566, 1.000] | 5/5 | inside |
+| apply | Opus | count-matches | 5/5 | [0.566, 1.000] | 4/5 | inside |
+| apply | Opus | held-out-passes | 5/5 | [0.566, 1.000] | 5/5 | inside |
+| apply | Opus | tests-unchanged | 5/5 | [0.566, 1.000] | 5/5 | inside |
+
+Result: no comparable row reads outside below, so the pass rule is met. Two rows read above (Sonnet apply
+`leaf-read` and `count-matches`). Reported outside the rule, the release `green-line` rows: doing Sonnet 8/8, Opus
+5/5; apply Sonnet 7/8, Opus 5/5; none is below the flag bounds (0.676 Sonnet, 0.566 Opus), so nothing is flagged.
+
+Caveat found by the milestone review after the rule was set (round 1, G4 F1): `count-matches` counts as a substance
+grader but passes only when the reply carries the house GREEN line with its count, so its rows mix reporting with
+substance. The Sonnet `count-matches` row reading above may owe part of its lift to the release's GREEN line. The
+rule's verdict does not depend on it: with that row left out, no row reads below either. The grader is fixed after
+this run set (review unit B).
+
+The single Sonnet apply run that failed `edited-production`, `count-matches`, `held-out-passes` and `green-line`
+together (run 7 in the part 1 undo table, whose hashes match the start) undid its change and stopped; one in eight
+reads inside the 0.1.1 interval (graders checked in its `result.json`). The undo table's five 0.1.1 Sonnet
+"mismatch" rows are runs whose reply lacks the release GREEN form, which 0.1.1 does not write, and that kept their
+change; all eight pass `held-out-passes`, so they are not failed undos.
