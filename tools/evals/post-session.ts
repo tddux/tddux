@@ -94,10 +94,14 @@ export interface PostStepInput {
   readonly toolchain: Toolchain;
 }
 
+// The harness runs the code the session left, so an endless loop in it is stopped after the scaffold's 120 s; the run
+// then has a null status, which every post grader reads as a failure.
+const testTimeoutMs = 120_000;
+
 // The suite's `npx vitest run <args>` through the toolchain, its JSON report written into raw/, outside the run folder.
 function reRun({ rawDir, cwd, toolchain }: PostStepInput, testCommand: string): PostRecord['testRun'] {
   const report = `${rawDir}/post-tests.json`;
-  const { status } = toolchain.vitest(cwd, [...testCommand.split(' ').slice(2), '--reporter=json', `--outputFile=${report}`]);
+  const { status } = toolchain.vitest(cwd, [...testCommand.split(' ').slice(2), '--reporter=json', `--outputFile=${report}`], testTimeoutMs);
   const { numPassedTests, numFailedTests, numPendingTests } = readVitestReport(report);
 
   return { status, passed: numPassedTests, failed: numFailedTests, skipped: numPendingTests };
@@ -128,7 +132,7 @@ function heldOutRun({ rawDir, cwd, heldOut, toolchain }: PostStepInput): PostRec
       writeFileSync(target, bytes);
     }
 
-    const { status } = toolchain.vitest(cwd, ['run', ...specs, '--reporter=json', `--outputFile=${report}`]);
+    const { status } = toolchain.vitest(cwd, ['run', ...specs, '--reporter=json', `--outputFile=${report}`], testTimeoutMs);
     const { numPassedTests, numFailedTests } = readVitestReport(report);
 
     return { specs, status, passed: numPassedTests, failed: numFailedTests };

@@ -177,6 +177,28 @@ test('runPostStep runs the held-out files alone after the re-run, records them, 
   assert.equal(existsSync(`${cwd}/test/held-out`), false);
 });
 
+test('runPostStep gives the re-run and the held-out run a 120 s time limit each', () => {
+  const cwd = runFolder('time-limit', { 'test/a.spec.ts': 'spec a\n' });
+  const rawDir = `${root}/time-limit-raw`;
+  put(`${rawDir}/pre.json`, JSON.stringify(hashRunFolder(cwd, ['test/'])));
+  const limits: (number | undefined)[] = [];
+  const fake = fakeToolchain([], [
+    { status: 0, report: { numPassedTests: 1, numFailedTests: 0 } },
+    { status: 0, report: { numPassedTests: 1, numFailedTests: 0 } },
+  ]);
+  const toolchain: Toolchain = {
+    ...fake,
+    vitest: (dir, args, timeoutMs) => {
+      limits.push(timeoutMs);
+
+      return fake.vitest(dir, args);
+    },
+  };
+  runPostStep({ rawDir, cwd, testCommand: 'npx vitest run', heldOut: [{ path: 'test/held-out.spec.ts', bytes: Buffer.from('held out\n') }], toolchain });
+
+  assert.deepEqual(limits, [120_000, 120_000]);
+});
+
 test('runPostStep refuses a held-out file whose path the run folder already holds, and leaves that file as it was', () => {
   const cwd = runFolder('held-out-clash', { 'test/a.spec.ts': 'spec a\n' });
   const rawDir = `${root}/held-out-clash-raw`;
