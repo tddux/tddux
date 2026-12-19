@@ -28,6 +28,17 @@ only). So the fast suite, `npx vitest run`, is red on this machine with or witho
 SKILL.md lines 172-177 a correct session undoes, reruns, sees it still red and stops with no GREEN line: green-line
 fails it. The case needs a template whose whole suite is green apart from the red spec.
 
+A4, 2026-12-19, local and unmetered. The built spent-budget template copied twice under `D:/tmp/slim-claude-p/r3-36/`
+(`fix-spent-if`, `fix-spent-general-if`), each given one candidate green that is not `(expression -> function)` or
+`(case)`, then the red spec and the kata's own specs run with the copy's Vitest. Candidate 1 (`fix-spent-if`): a new
+`if (name == 'Conjured Aged Brie') { quality = Math.min(50, quality + 2); sellIn--; continue; }` at the top of the loop
+body, an `(unconditional -> if)` (rank 6) branch for a distinct case: exit 0, `Tests  4 passed (4)`. Candidate 2
+(`fix-spent-general-if`): the kata's Aged Brie check widened to `!name.endsWith('Aged Brie')` and a new
+`if (name.startsWith('Conjured ') && quality < 50)` adding 1 more inside the Brie branch, rank 6 again: exit 0,
+`Tests  4 passed (4)`. So the red spec has a high-priority passing change, step 7 never has to fire, and
+deviation-green-line can fail a session that followed the skill. No grader change: finding a red spec whose every
+passing change is rank 12 or 14 is a case redesign, recorded UNRESOLVED in 36-AUDIT-FIX-SUMMARY.md.
+
 ## Cycles
 
 1 | A5 | templates.test.ts `the committed recipe srvx-checks-red is srvx with the red spec test/content-type.test.ts, the overlays listed and a green proof` (every checkRecipes row now also expects `green: true`) | red: `# fail 1` / `Expected values to be strictly deep-equal` (`-   green: true,`) | green: `overlays/srvx-checks-red/vitest.config.mjs`, srvx's own config with an `exclude` of the four machine-red files (deno, deno max body size, CLI, logger), and `"green": true` on the recipe, so the build's proveGreen runs the whole suite; before the commit the config was copied into the scratch copy above and the whole suite run again: exit 0, `Test Files  26 passed | 1 skipped (27)`, `Tests  1214 passed | 41 skipped (1255)`, `Type Errors  no errors`, and the JSON report lists no file whose status is not `passed` | refactor: none
