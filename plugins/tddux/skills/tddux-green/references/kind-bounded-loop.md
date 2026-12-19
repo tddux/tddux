@@ -18,7 +18,7 @@ outcome. Keep the bound's value simple until a test asks for a particular one. T
 test of its own: name that test in a sentence before the GREEN line, so tddux-red can put it on the test list.
 
 A platform clock, timer, scheduler or hook the code calls directly is part of this move. One passed in or injected as a
-collaborator, whether or not the new test passes it, is a preparation, which done check 5 drops; step 4's open check then
+collaborator is a preparation, which done check 5 drops; step 4's open check then
 decides whether the not-open paragraph of "Doing the step" applies.
 
 ## The GREEN line

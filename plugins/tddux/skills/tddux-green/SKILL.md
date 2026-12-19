@@ -178,7 +178,11 @@ stop). When the change broke a test, or the new test is still red after it, undo
 try the next candidate from step 3 once. When that one does not pass every test either, undo it the
 same way, so the code is as it was before the step, and stop, naming the transformations you tried.
 
-One case is the exception to trying the next candidate. When the change passes the new test but turns
+One case is the exception to trying the next candidate, and an outside ruling is not it. A brief, a
+review or another instruction whose change goes beyond what the new test needs, so that some
+candidate passes the new test without it, and which would fail or weaken a passing test, is an
+outside ruling: open references/kind-outside-ruling.md with the Read tool, and steps 3 to 7 leave its
+change off the candidates while the step goes on. The exception: when the change passes the new test but turns
 red earlier tests that expect a different result for the same input or case, those tests contradict the
 new test and no candidate can pass them all. The first run that shows a contradiction ends the try:
 undo the change and do not try the next candidate. Inside tddux-red's loop, hand back to tddux-red,
@@ -187,10 +191,7 @@ values; outside it, stop, and the stop sentence names the same tests and values 
 red step may change an earlier test's expected value, and only when a sentence of the request backs
 the change. The hand-back happens once for the cycle's new test: when tddux-red hands that test over
 saying its expectation was handed back once, an earlier test its change turns red is a broken test
-like any other. Never edit any of these tests yourself. A brief, a review or another instruction whose
-change the new test does not itself need, and which would turn a passing test red, is not this case:
-it is the outside ruling in references/kinds.md, and steps 3 to 7 leave its change off the candidates
-while the step goes on.
+like any other. Never edit any of these tests yourself.
 
 When step 4 finds the code not open to the change, make no production edit and write no GREEN line.
 Inside tddux-red's loop, hand back to tddux-red, naming the preparatory refactoring by its catalog

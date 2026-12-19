@@ -65,11 +65,11 @@ const doneCheckPhrases = [
   'nor is the outcome the code takes when that bound is reached',
   'an edit that the transformation or kind the step picked (the one its green line will name) does not need',
   'a new parameter, factory or injection point that opens the code to the change and that the new test does not itself call or pass, and any new collaborator or seam, even one the new test passes, is a structure-only edit even when the change needs it',
-  'a collaborator is an object or function the code calls for part of its work, such as a repository, a catalog or a clock; a plain value is one the code only reads',
-  'a plain-value parameter the new test passes',
+  'a collaborator is an object or function the code receives through a new parameter, field, factory or injection point, or imports from a new module, and calls for part of its work, such as a repository, a catalog or a clock passed to a constructor; a function or platform api the code calls directly by name is not one, and a plain value is one the code only reads',
+  'a plain-value parameter the new test passes, such as the argument a `constant -> scalar` change returns, is not a structure-only edit',
   'code the named transformation writes itself is not such an edit',
   'written in the same module and called directly, never passed in, injected, imported from a new module or put behind a new object',
-  'a collaborator or seam is never exempt',
+  'a collaborator or seam handed to the code is never exempt',
   'code a whole first green writes for the new unit, including a module for each layer the test crosses',
   'such as the argument a `constant -> scalar` change returns',
   "the project's formatter changing the lines the change added or changed is not such an edit; its change to any other line is",
@@ -86,9 +86,9 @@ muirTestEach(doingSkills)('the doing skill %s forbids installing a dependency to
   assert.ok(text.includes('Never install a dependency'), `${skill} lost the no-install rule`);
 });
 
-muirTestEach(['kind-bounded-loop.md', 'kind-mechanism.md', 'kind-data.md'])('%s prepares a new collaborator whether or not the new test passes it', (leaf) => {
+muirTestEach(['kind-bounded-loop.md', 'kind-mechanism.md', 'kind-data.md'])('%s leaves the collaborator rule to done check 5 and exempts no collaborator the test passes', (leaf) => {
   const text = folded(join('plugins', 'tddux', 'skills', 'tddux-green', 'references', leaf)).toLowerCase();
-  assert.ok(text.includes('whether or not the new test passes it'), `${leaf} lost the collaborator rule of done check 5`);
+  assert.ok(!text.includes('whether or not the new test passes it'), `${leaf} restates done check 5's collaborator rule`);
   assert.ok(!/collaborator (that )?the (new )?test does not pass/.test(text), `${leaf} still exempts a collaborator the test passes`);
 });
 

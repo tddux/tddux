@@ -133,6 +133,12 @@ Rows 1 to 3: 4.12 USD; all of 1 to 6: 10.08 USD; with C1 and C2: 13.10 USD, insi
 
 No fix was made for either.
 
+Orchestrator, after the executor: the oracle answered both. U1 (Refactoring 2e, leans prepare-first) was fixed in
+check 5 and settled over two review rounds (36-13-INSTRUCTION-REVIEW.md); C1 runs in 36-14. U2 (the TPP article
+names a library call `(expression -> function)`) clashed with the reuse kind; the gloss was reverted, U2 stays
+UNRESOLVED for Lars (FINDINGS rows 37 and 42), and C2 is dropped from 36-14. Re-run total: rows 1-6 and C1,
+10.66 USD.
+
 ## ROADMAP follow-up (R6; Lars, 2026-12-17, "4: OK")
 
 RESULTS.md lists three undo mismatches, so the text for the orchestrator to add to ROADMAP.md is:
@@ -149,6 +155,8 @@ the aggregate's undo list also takes in runs with no GREEN line in their last re
 - apply-loop-prep: a prompt that starts tddux-red's loop (row 36).
 - gilded-rose template: the approval spec needs `ts-node` on the PATH; direct `node_modules/.bin/vitest` runs see it red.
 - command-source suite: the deny list hides `node_modules/.bin`, so sessions cannot see the installed Vitest.
+- routing-tddux-green: a near-miss case for the new description clause, a type or CI error with no red test, which
+  must not fire tddux-green (instruction review R6).
 
 ## Deviations from Plan
 

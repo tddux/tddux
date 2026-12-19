@@ -17,5 +17,21 @@ Reviewers: `thermos-experimental:claude-thermo-nuclear-reviewer` and
 | T5 | check 5's same-module exemption does not cover the import a library `expression -> function` change needs | bug | Low | Moot after the T1 revert |
 | T6 | the pins check wording, not the boundary each fix is about | quality | Low | Fixed with T2: the pins hold the defining sentence and the leaves; the leaf test also fails on the old exempting wording |
 
-Pins went red first (cycle 6 in 36-13-CYCLE-LOG.md). Round 2 (plugin-dev:skill-reviewer and
-lars-review-agent-instructions on the result) follows.
+Pins went red first (cycle 6 in 36-13-CYCLE-LOG.md).
+
+## Round 2 (2026-12-19)
+
+Reviewers: lars-review-agent-instructions, its behavior and writing reviewers (Opus, medium), on
+`git diff d5287c51 ff8d1828 -- plugins/`. Mechanical checks: lint-frontmatter 0 errors, 0 warnings;
+`claude plugin validate --strict plugins/tddux` passed.
+
+| Id | Finding | Raised by | Rating | Disposition |
+|---|---|---|---|---|
+| R1 (B1, W1) | the new collaborator definition ("an object or function the code calls for part of its work") covers the same-module function an `expression -> function` change writes, a whole first green's layer modules, a clock the code calls directly, and the reuse kind's call, and "never exempt" then cancels their exemptions | both | Major | Fixed: a collaborator is one the code receives through a new parameter, field, factory or injection point, or imports from a new module; a function or platform API called directly by name is not one; the closing sentence reads "handed to the code" |
+| R2 (W2) | "is not one" after the seam-order pointer has no clear referent | writing | Minor | Fixed: the plain-value exemption follows the definition and reads "is not a structure-only edit" |
+| R3 (W3) | "turn a passing test red" is narrower than the leaf's "fail or weaken" | writing | Minor | Fixed |
+| R4 (W4, B2) | the outside-ruling pointer named the index, came after the stop instructions, and "does not itself need" was ambiguous for the row-22 prompt | both | Minor | Fixed: the sentence opens the paragraph, uses the test "some candidate passes the new test without it", and says to open references/kind-outside-ruling.md with the Read tool |
+| R5 (W5) | the collaborator rule was restated in three leaves | writing | Minor | Fixed: the leaves say a collaborator passed in or injected is a preparation and leave the rule to check 5; the leaf test now fails on a restatement or an exemption |
+| R6 (B3) | the fixes are unmeasured, and no near-miss case covers the new description clause (a type or CI error with no red test) | behavior | Minor | 36-14 re-runs the held-out suppression, outside-ruling and not-open cases. The near-miss routing case is a new eval case, recorded as a follow-up in 36-13-SUMMARY.md, not added here |
+
+Pins went red first (cycle 7). Round 3 (plugin-dev:skill-reviewer) follows.

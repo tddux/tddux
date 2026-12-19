@@ -327,12 +327,12 @@ const leafRules: ReadonlyArray<[string, string, RegExp]> = [
   ],
   ['kind-bounded-loop.md', 'The move', /allows\s+that\s+bound\s+and\s+that\s+outcome/g],
   ['kind-mechanism.md', 'The move', /A\s+platform\s+clock,\s+timer,\s+scheduler\s+or\s+hook\s+the\s+code\s+calls\s+directly\s+is\s+part\s+of\s+this\s+move/g],
-  ['kind-mechanism.md', 'The move', /One\s+passed\s+in\s+or\s+injected\s+as\s+a\s+collaborator,\s+whether\s+or\s+not\s+the\s+new\s+test\s+passes\s+it,\s+is\s+a\s+preparation/g],
+  ['kind-mechanism.md', 'The move', /One\s+passed\s+in\s+or\s+injected\s+as\s+a\s+collaborator\s+is\s+a\s+preparation/g],
   ['kind-bounded-loop.md', 'The move', /A\s+platform\s+clock,\s+timer,\s+scheduler\s+or\s+hook\s+the\s+code\s+calls\s+directly\s+is\s+part\s+of\s+this\s+move/g],
   [
     'kind-bounded-loop.md',
     'The move',
-    /One\s+passed\s+in\s+or\s+injected\s+as\s+a\s+collaborator,\s+whether\s+or\s+not\s+the\s+new\s+test\s+passes\s+it,\s+is\s+a\s+preparation,\s+which\s+done\s+check\s+5\s+drops;\s+step\s+4's\s+open\s+check\s+then\s+decides/g,
+    /One\s+passed\s+in\s+or\s+injected\s+as\s+a\s+collaborator\s+is\s+a\s+preparation,\s+which\s+done\s+check\s+5\s+drops;\s+step\s+4's\s+open\s+check\s+then\s+decides/g,
   ],
   [
     'kind-mechanism.md',
@@ -355,7 +355,7 @@ const leafRules: ReadonlyArray<[string, string, RegExp]> = [
   [
     'kind-data.md',
     'The move',
-    /When\s+the\s+code\s+does\s+not\s+read\s+that\s+source\s+yet,\s+data\s+alone\s+cannot\s+pass:\s+the\s+read\s+is\s+a\s+move\s+of\s+its\s+own,\s+so\s+the\s+data\s+edit\s+and\s+the\s+read\s+make\s+a\s+two-moves\s+green,\s+or\s+the\s+not-open\s+paragraph\s+of\s+"Doing\s+the\s+step"\s+applies\s+when\s+the\s+read\s+needs\s+a\s+new\s+collaborator,\s+whether\s+or\s+not\s+the\s+new\s+test\s+passes\s+it/g,
+    /When\s+the\s+code\s+does\s+not\s+read\s+that\s+source\s+yet,\s+data\s+alone\s+cannot\s+pass:\s+the\s+read\s+is\s+a\s+move\s+of\s+its\s+own,\s+so\s+the\s+data\s+edit\s+and\s+the\s+read\s+make\s+a\s+two-moves\s+green,\s+or\s+the\s+not-open\s+paragraph\s+of\s+"Doing\s+the\s+step"\s+applies\s+when\s+the\s+read\s+needs\s+a\s+new\s+collaborator\./g,
   ],
   ['kind-reuse.md', 'When it applies', /is\s+the\s+transformation\s+the\s+new\s+code\s+makes;\s+the\s+call\s+is\s+how\s+that\s+transformation\s+avoids\s+duplicating\s+the\s+code\s+that\s+owns\s+that\s+part/g],
 ];
