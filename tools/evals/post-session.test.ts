@@ -177,17 +177,83 @@ test('runPostStep runs the held-out files alone after the re-run, records them, 
   assert.equal(existsSync(`${cwd}/test/held-out`), false);
 });
 
-test('runPostStep refuses a held-out file whose path the run folder already holds, and leaves that file as it was', () => {
+test('runPostStep gives the re-run and the held-out run a 120 s time limit each', () => {
+  const cwd = runFolder('time-limit', { 'test/a.spec.ts': 'spec a\n' });
+  const rawDir = `${root}/time-limit-raw`;
+  put(`${rawDir}/pre.json`, JSON.stringify(hashRunFolder(cwd, ['test/'])));
+  const limits: (number | undefined)[] = [];
+  const fake = fakeToolchain([], [
+    { status: 0, report: { numPassedTests: 1, numFailedTests: 0 } },
+    { status: 0, report: { numPassedTests: 1, numFailedTests: 0 } },
+  ]);
+  const toolchain: Toolchain = {
+    ...fake,
+    vitest: (dir, args, timeoutMs) => {
+      limits.push(timeoutMs);
+
+      return fake.vitest(dir, args);
+    },
+  };
+  runPostStep({ rawDir, cwd, testCommand: 'npx vitest run', heldOut: [{ path: 'test/held-out.spec.ts', bytes: Buffer.from('held out\n') }], toolchain });
+
+  assert.deepEqual(limits, [120_000, 120_000]);
+});
+
+// A Toolchain whose vitest exits 1 without writing a report, as a run that crashes does.
+const crashing: Toolchain = { ...fakeToolchain([], []), vitest: () => ({ status: 1, output: 'crashed' }) };
+
+test('runPostStep records no counts for a re-run that wrote no report, even when an earlier call left one', () => {
+  const cwd = runFolder('stale-re-run', { 'test/a.spec.ts': 'spec a\n' });
+  const rawDir = `${root}/stale-re-run-raw`;
+  put(`${rawDir}/pre.json`, JSON.stringify(hashRunFolder(cwd, ['test/'])));
+  put(`${rawDir}/post-tests.json`, JSON.stringify({ numPassedTests: 4, numFailedTests: 0, numPendingTests: 0 }));
+
+  assert.deepEqual(runPostStep({ rawDir, cwd, testCommand: 'npx vitest run', heldOut: [], toolchain: crashing }).testRun, {
+    status: 1,
+    passed: 0,
+    failed: 0,
+    skipped: 0,
+  });
+});
+
+test('runPostStep records no counts for a held-out run that wrote no report, even when an earlier call left one', () => {
+  const cwd = runFolder('stale-held-out', { 'test/a.spec.ts': 'spec a\n' });
+  const rawDir = `${root}/stale-held-out-raw`;
+  put(`${rawDir}/pre.json`, JSON.stringify(hashRunFolder(cwd, ['test/'])));
+  put(`${rawDir}/post-held-out.json`, JSON.stringify({ numPassedTests: 2, numFailedTests: 0 }));
+  const heldOut = [{ path: 'test/held-out.spec.ts', bytes: Buffer.from('held out\n') }];
+
+  assert.deepEqual(runPostStep({ rawDir, cwd, testCommand: null, heldOut, toolchain: crashing }).heldOut, {
+    specs: ['test/held-out.spec.ts'],
+    status: 1,
+    passed: 0,
+    failed: 0,
+  });
+});
+
+test('runPostStep records a held-out run that did not run when the run folder already holds a held-out path, and leaves that file as it was', () => {
   const cwd = runFolder('held-out-clash', { 'test/a.spec.ts': 'spec a\n' });
   const rawDir = `${root}/held-out-clash-raw`;
   put(`${rawDir}/pre.json`, JSON.stringify(hashRunFolder(cwd, ['test/'])));
   const heldOut = [{ path: 'test/a.spec.ts', bytes: Buffer.from('held-out spec\n') }];
+  const post = runPostStep({ rawDir, cwd, testCommand: null, heldOut, toolchain: fakeToolchain([], []) });
 
-  assert.throws(
-    () => runPostStep({ rawDir, cwd, testCommand: null, heldOut, toolchain: fakeToolchain([], []) }),
-    { message: `held-out file test/a.spec.ts is already in the run folder ${cwd}` },
+  assert.deepEqual(
+    [post.heldOut, readFileSync(`${cwd}/test/a.spec.ts`, 'utf8')],
+    [{ specs: ['test/a.spec.ts'], status: null, passed: 0, failed: 0 }, 'spec a\n'],
   );
-  assert.equal(readFileSync(`${cwd}/test/a.spec.ts`, 'utf8'), 'spec a\n');
+});
+
+test('afterHashes gives a file the session replaced with a folder a null hash, as it gives a deleted one', () => {
+  const cwd = runFolder('replaced-by-folder', { 'test/a.spec.ts': 'spec a\n' });
+  const pre = hashRunFolder(cwd, ['test/']);
+  rmSync(`${cwd}/test/a.spec.ts`);
+  put(`${cwd}/test/a.spec.ts/inner.ts`, 'inner\n');
+
+  assert.deepEqual(
+    afterHashes(pre, cwd).files.find(({ path }) => path === 'test/a.spec.ts'),
+    { path: 'test/a.spec.ts', test: true, before: sha256('spec a\n'), after: null },
+  );
 });
 
 test('afterHashes gives each file its hash after the session, null for a deleted one, and lists a file the session added apart', () => {

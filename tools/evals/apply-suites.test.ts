@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 
@@ -300,6 +300,22 @@ test('the command-source deny list refuses every runner, installer, interpreter 
     [],
   );
   assert.ok(String(deny).split(' ').includes('PowerShell'), 'the PowerShell tool runs commands too');
+});
+
+// A suite that lets the session edit test files runs a step that may restructure them on a green bar, so a failed
+// tests_unchanged verdict there is no proof of a weakened test.
+test('every tests_unchanged grader of a suite that grants an Edit of test files says to read a failing run by hand', () => {
+  const suites = readdirSync(applyRoot).filter((suite) => existsSync(`${applyRoot}/${suite}/suite.json`) && String(suiteJson(suite)['allow']).includes('Edit(test/'));
+  const graders = suites.flatMap((suite) =>
+    readdirSync(`${applyRoot}/${suite}`)
+      .map((caseName) => `${applyRoot}/${suite}/${caseName}/graders/tests-unchanged.md`)
+      .filter((grader) => existsSync(grader) && readFileSync(grader, 'utf8').includes('type: tests_unchanged')),
+  );
+
+  assert.deepEqual(
+    [graders.length > 0, graders.filter((grader) => !readFileSync(grader, 'utf8').includes('read such a run by hand'))],
+    [true, []],
+  );
 });
 
 muirTestEach(v3Versions)('%s is %s with testPaths, testCommand and the v3 twin', (suite, earlier) => {

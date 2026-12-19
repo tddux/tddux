@@ -124,6 +124,8 @@ export interface Spend {
   readonly runs: number;
   readonly usd: number;
   readonly byModel: readonly ModelSpend[];
+  // The run folders, below the run set and sorted, whose usage record could not be read; each counts at $0.
+  readonly unread: readonly string[];
 }
 
 export interface Summary {
@@ -336,8 +338,8 @@ interface RateGroup {
   readonly cases: Map<string, boolean[]>;
 }
 
-// Per suite, arm, side and model: Pass@k and Pass^k over the cases, a run passing when every verdict `counted` keeps
-// passed. A run of a side with no counted verdict is left out, so a case with none is no case of the row.
+// Per suite, arm, side and model: Pass@k and Pass^k over the cases, a run passing when every scored verdict `counted`
+// keeps passed. A run of a side with no counted verdict is left out, so a case with none is no case of the row.
 function passRates(rows: readonly RunRow[], scope: PassRate['scope'], counted: (row: RunRow) => (name: string) => boolean): PassRate[] {
   const groups = new Map<string, RateGroup>();
 
@@ -346,7 +348,7 @@ function passRates(rows: readonly RunRow[], scope: PassRate['scope'], counted: (
     const isCounted = counted(row);
 
     for (const { side, verdicts } of sidesOf(facts)) {
-      const scoped = verdicts.filter(({ name }) => isCounted(name));
+      const scoped = verdicts.filter(({ name, scored }) => scored && isCounted(name));
 
       if (scoped.length === 0) {
         continue;
@@ -548,20 +550,25 @@ const sideCostSchema = z.object({ costUsd: z.number().catch(0), judgeCostUsd: z.
 const sideCostsSchema = z.array(sideCostSchema).nullish().transform((sides) => sides ?? []);
 
 // The side costs of raw/plugin-eval.json; a cost the CLI wrote as anything but a number reads as 0, as plugin-eval.ts
-// reads it, but a file without its cases and arms fails.
+// reads it, and a file without its cases and arms has no cost to read.
 const pluginEvalCostSchema = z.object({
   cases: z.array(z.object({ arms: z.object({ with: sideCostsSchema, without: sideCostsSchema }) })),
 });
 
-// A plugin-eval run's agent and judge costs over both sides; a slim run's latest session cost over its --out files,
-// as slim.ts records it (a resumed session's total covers the parts before it).
-function rawCost(rawDir: string): number {
+// A plugin-eval run's agent and judge costs over both sides, null when a refused run's file is no JSON or has no
+// cases; a slim run's latest session cost over its --out files, as slim.ts records it (a resumed session's total
+// covers the parts before it).
+function rawCost(rawDir: string): number | null {
   const pluginEvalFile = `${rawDir}/plugin-eval.json`;
 
   if (existsSync(pluginEvalFile)) {
-    return readJson(pluginEvalFile, pluginEvalCostSchema)
-      .cases.flatMap(({ arms }) => [...arms.with, ...arms.without])
-      .reduce((total, side) => total + side.costUsd + side.judgeCostUsd, 0);
+    try {
+      return readJson(pluginEvalFile, pluginEvalCostSchema)
+        .cases.flatMap(({ arms }) => [...arms.with, ...arms.without])
+        .reduce((total, side) => total + side.costUsd + side.judgeCostUsd, 0);
+    } catch {
+      return null;
+    }
   }
 
   return Math.max(0, ...outFiles(rawDir).map((file) => readJson(file, slimOutputSchema).result.total_cost_usd ?? 0));
@@ -573,17 +580,22 @@ function spendOf(runSetDir: string): Spend {
     .flatMap((path) => {
       const model = rawFolderPattern.exec(path)?.[1];
 
-      return model === undefined ? [] : [{ model, usd: rawCost(`${runSetDir}/${path}`) }];
+      return model === undefined ? [] : [{ model, run: path.slice(0, -'/raw'.length), usd: rawCost(`${runSetDir}/${path}`) }];
     });
+  const sum = (some: typeof costs): number => some.reduce((total, { usd }) => total + (usd ?? 0), 0);
   const byModel = unique(costs.map(({ model }) => model))
     .toSorted()
     .map((model) => {
       const ofModel = costs.filter((cost) => cost.model === model);
 
-      return { model, runs: ofModel.length, usd: ofModel.reduce((total, { usd }) => total + usd, 0) };
+      return { model, runs: ofModel.length, usd: sum(ofModel) };
     });
+  const unread = costs
+    .filter(({ usd }) => usd === null)
+    .map(({ run }) => run)
+    .toSorted();
 
-  return { runs: costs.length, usd: costs.reduce((total, { usd }) => total + usd, 0), byModel };
+  return { runs: costs.length, usd: sum(costs), byModel, unread };
 }
 
 export function assertPlanCoversResults(runSetDir: string, plan: readonly PlannedRun[]): void {
@@ -726,6 +738,7 @@ function leadSections(summary: Summary): string[] {
     '',
     `Every run folder below the run set, set-aside runs included, from its own usage record: ${String(spend.runs)} runs, $${spend.usd.toFixed(2)}.`,
     '',
+    ...(spend.unread.length === 0 ? [] : [`Cost not read, counted as $0.00: ${spend.unread.join(', ')}.`, '']),
     ...(spend.byModel.length === 0
       ? []
       : [

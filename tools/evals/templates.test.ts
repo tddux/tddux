@@ -15,6 +15,7 @@ import { copyTemplate } from './run-folders.ts';
 import {
   buildTemplate,
   cleanEnv,
+  kataToolchain,
   npmCliPath,
   packageJsonSchema,
   readTemplates,
@@ -436,6 +437,16 @@ test('copyTemplate copies a built template into an empty run folder below the sl
   assert.throws(() => copyTemplate(dir, `${f.slimRoot}/elsewhere`, f.slimRoot), /is not below/);
   assert.throws(() => copyTemplate(dir, `${f.slimRoot}/runs/../escape`, f.slimRoot), /is not below/);
   assert.throws(() => copyTemplate(`${f.slimRoot}/templates`, `${f.slimRoot}/runs/other`, f.slimRoot), /is not a built template/);
+});
+
+test('the kata toolchain stops a vitest run that outlasts the given time limit and reports it with a null status', () => {
+  const dir = `${root}/hanging-vitest`;
+  // A stand-in for vitest that would run for 20 s, as code stuck in a loop does.
+  put(`${dir}/node_modules/vitest/vitest.mjs`, 'setTimeout(() => {}, 20_000);\n');
+  const startedAt = Date.now();
+  const { status } = kataToolchain.vitest(dir, ['run'], 1000);
+
+  assert.deepEqual([status, Date.now() - startedAt < 10_000], [null, true]);
 });
 
 test('cleanEnv keeps PATH, SystemRoot and the given HOME, and drops every other variable', () => {

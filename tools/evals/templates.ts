@@ -125,7 +125,8 @@ export interface TestRun {
 // The install and the test runs, replaceable so the unit tests stay offline.
 export interface Toolchain {
   readonly install: (dir: string) => void;
-  readonly vitest: (dir: string, args: readonly string[]) => TestRun;
+  // A run that outlasts timeoutMs is stopped and has a null status.
+  readonly vitest: (dir: string, args: readonly string[], timeoutMs?: number) => TestRun;
   // Starts a package script in dir (`npm run <script>`).
   readonly run: (dir: string, script: string) => TestRun;
 }
@@ -179,13 +180,14 @@ export const kataToolchain: Toolchain = {
       throw new Error(`npm ci in ${dir} exited ${String(result.status)}: ${(result.stderr ?? '').slice(-1500)}`);
     }
   },
-  vitest: (dir, args) => {
+  vitest: (dir, args, timeoutMs) => {
     const home = mkdtempSync(join(tmpdir(), 'tddux-eval-home-'));
     const result = spawnSync(process.execPath, ['node_modules/vitest/vitest.mjs', ...args], {
       cwd: dir,
       env: withLocalBin(dir, cleanEnv(process.env, home)),
       encoding: 'utf8',
       maxBuffer: 64 * 1024 * 1024,
+      timeout: timeoutMs,
       windowsHide: true,
     });
     rmSync(home, { recursive: true, force: true });

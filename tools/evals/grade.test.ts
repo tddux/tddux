@@ -291,6 +291,14 @@ test('count_matches passes only when the last GREEN count equals the re-run pass
   assert.throws(() => verdict(green(4), postRecord([])), /count-matches: no test re-run in raw\/post\.json, which a count_matches grader reads; only a slim suite with testCommand records one/);
 });
 
+test('count_matches fails a re-run that exited non-zero with no failed test, as when a spec file failed to load', () => {
+  const matches = grader('count-matches', ['type: count_matches', 'arm: both']);
+  const post: PostRecord = { ...postRecord([]), testRun: { status: 1, passed: 4, failed: 0, skipped: 0 } };
+  const lastMessage = 'GREEN: data -- conjured degrades twice as fast passes; 4 tests green';
+
+  assert.equal(gradeRun([matches], { calls: [], lastMessage, post })[0]?.passed, false);
+});
+
 test('held_out_passes passes a held-out run that exits 0 with one or more passed and none failed, and throws with no held-out run', () => {
   const heldOutPasses = grader('held-out-passes', ['type: held_out_passes', 'arm: both']);
   const held = (status: number, passed: number, failed: number): PostRecord => ({

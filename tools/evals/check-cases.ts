@@ -87,7 +87,7 @@ function postStepProblems(repo: string, lintCase: LintCase, def: GraderDef): str
     problems.push(`${where}: grader ${def.name} reads raw/post.json, and suite ${suite.name} lists no testPaths, so it writes none`);
   }
 
-  if ((def.type === 'count_matches' || def.type === 'held_out_passes') && suite.testCommand === null) {
+  if (def.type === 'count_matches' && suite.testCommand === null) {
     problems.push(`${where}: grader ${def.name} reads the test re-run, and suite ${suite.name} sets no testCommand`);
   }
 
