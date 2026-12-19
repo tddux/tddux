@@ -77,7 +77,7 @@ function sumTo(n: number, acc: number): number {
 
 Because the deep-input test is red, stack safety is behavioral -- so the transformation has
 to be stack-safe. The functional path pays for it with a trampoline (Pattern 1 below): the
-endpoint is `trampoline(sumTo(n, 0))`, where `sumTo` returns a thunk instead of recursing.
+endpoint is `trampoline(sumTo(n, 0))`, where `sumTo` returns its next step instead of recursing.
 
 Imperative path (TS/JS overlay ordering). The overlay promotes `(if -> while)` #10 and
 `(variable -> assignment)` #13 above the recursion transformations, so the first move after
@@ -144,9 +144,7 @@ yields leaves (Pattern 2 below), consumed with `[...gen]`.
 function* flattenGen(node: Item): Generator<number, void, void> {
   const stack: Item[] = [node];
 
-  while (stack.length > 0) {
-    const top = stack.pop()!;
-
+  for (let top = stack.pop(); top !== undefined; top = stack.pop()) {
     if (isNested(top)) {
       for (let i = top.length - 1; i >= 0; i--) {
         stack.push(top[i]);
@@ -169,9 +167,7 @@ function flattenIterative(root: Nested): number[] {
   const out: number[] = [];
   const stack: Item[] = [root];
 
-  while (stack.length > 0) {
-    const top = stack.pop()!;
-
+  for (let top = stack.pop(); top !== undefined; top = stack.pop()) {
     if (isNested(top)) {
       for (let i = top.length - 1; i >= 0; i--) {
         stack.push(top[i]);
@@ -249,7 +245,7 @@ naive recursion overflows at roughly 10,000. What the skill should teach vs mere
 | Pattern | Treatment | Why |
 |---------|-----------|-----|
 | Iterative route (`if -> while` + `variable -> assignment`) | TEACH (default for TS/JS) | It IS two transformations already on the list; sidesteps TCO entirely; most idiomatic. |
-| Trampoline (`Thunk<T>` / `Bounce<T>`) | TEACH (first-class) | Canonical stack-safety refactoring when a recursive shape is kept; small and reusable. |
+| Trampoline (`Bounce<T>`) | TEACH (first-class) | Canonical stack-safety refactoring when a recursive shape is kept; small and reusable. |
 | Generator as state machine | TEACH (secondary) | Best for tree recursion and lazy/streaming sequences. |
 | Fold / reduce | TEACH (secondary) | Idiomatic functional linear iteration, no explicit recursion or mutation. |
 | CPS (with a trampoline) | MENTION | Real but heavy and low-readability; note it exists and that it REQUIRES a trampoline. |
@@ -260,36 +256,6 @@ naive recursion overflows at roughly 10,000. What the skill should teach vs mere
 A tail-recursive function is rewritten to RETURN a thunk (a zero-arg function that does the
 next step) instead of calling itself. A driver loop repeatedly invokes thunks until a plain
 value pops out; the recursion never nests.
-
-```ts
-type Thunk<T> = () => Trampoline<T>;
-type Trampoline<T> = T | Thunk<T>;
-
-function trampoline<T>(initial: Trampoline<T>): T {
-  let result = initial;
-
-  while (typeof result === 'function') {
-    result = (result as Thunk<T>)();
-  }
-
-  return result;
-}
-
-// The tail-recursive body: return a thunk instead of recursing.
-function sumTo(n: number, acc: number): Trampoline<number> {
-  if (n === 0) {
-    return acc;
-  }
-
-  return () => sumTo(n - 1, acc + n);
-}
-
-trampoline(sumTo(1_000_000, 0)); // 500000500000, no overflow
-```
-
-Typing gotcha. The `T | Thunk<T>` union plus `typeof result === 'function'` misclassifies
-results when `T` is itself a function type (a legitimate function return would be run as a
-thunk). When the payload can be a function, use a tagged union `Bounce<T>` instead:
 
 ```ts
 type Bounce<T> =
@@ -308,7 +274,24 @@ function trampoline<T>(start: Bounce<T>): T {
 
   return bounce.value;
 }
+
+// The tail-recursive body: return the next step instead of recursing.
+function sumTo(n: number, acc: number): Bounce<number> {
+  if (n === 0) {
+    return done(acc);
+  }
+
+  return more(() => sumTo(n - 1, acc + n));
+}
+
+trampoline(sumTo(1_000_000, 0)); // 500000500000, no overflow
 ```
+
+Typing note. The shorter form `type Trampoline<T> = T | (() => Trampoline<T>)`, driven by
+`typeof result === 'function'`, needs an `as` to call the thunk, because that check does not
+narrow a generic `T`, and it runs a function-typed result as if it were a thunk. The tagged
+union `Bounce<T>` needs neither. At the green step, write every form in this file without `!`
+or `as`: the No silencing done check in `green-done.md` stops on them.
 
 Trade-offs: allocates one closure (or one small object) per step -- measurable GC and speed
 overhead versus a raw loop. Best when a recursive SHAPE is genuinely clearer than a loop and
@@ -387,8 +370,8 @@ generator (Pattern 2). Not applicable to tree recursion without first flattening
 ### Pattern 6: Mutual-recursion trampolining (MENTION)
 
 Two or more functions that tail-call each other (`isEven`/`isOdd`, state machines) still
-overflow; the fix is the same trampoline -- each function returns a thunk for the other and
-one driver loop bounces between them (same `Thunk`/`Bounce` types as Pattern 1).
+overflow; the fix is the same trampoline -- each function returns its next step as a call to
+the other and one driver loop bounces between them (the `Bounce` type of Pattern 1).
 
 ## Transformation vs refactoring, and the decision guide
 

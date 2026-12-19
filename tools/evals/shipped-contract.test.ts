@@ -50,7 +50,9 @@ const doneCheckPhrases = [
   'the passed count of the fast suite when it ran, plus that of each module run or importer run whose test files the fast suite leaves out',
   'else the sum of the passed counts of the module runs and the importer run, with runs that share a test file made together as one command and its one summary read',
   'never from the run of the new test alone, and never from output a filter cut',
-  'the check fails when a run it reads shows no summary to read',
+  "when a runner's summary gives no passed count",
+  'the count is the number of tests its own verbose or json output reports as passed',
+  'the check fails only when a run it reads reports neither',
   'a skipped test is never counted',
   'an expected value replaced with what the code returns',
   'the edits tddux-red and tddux-refactor made earlier in the reply do not count',
@@ -158,6 +160,15 @@ test('every GREEN example line names a listed transformation as its move, and so
 
   assert.ok(greenExamples.some(({ line }) => line.includes('-- deviation:')), 'no GREEN example line carries a deviation clause');
   assert.deepEqual(problems, []);
+});
+
+test('the TypeScript forms tddux-green references teach hold no assertion the No silencing check stops on', () => {
+  const text = readFileSync(join(skills, 'tddux-green', 'references', 'typescript-and-tco.md'), 'utf8');
+  const fences = [...text.matchAll(/```ts\r?\n([\s\S]*?)```/g)].map((match) => match[1] ?? '');
+  const assertions = fences.flatMap((fence) => [...fence.matchAll(/[\w)\]]!(?=[.;,)\]])|\bas (?!const\b)\w+/g)].map((match) => match[0]));
+
+  assert.ok(fences.length > 0, 'no ts fence found');
+  assert.deepEqual(assertions, []);
 });
 
 test('exactly one file under plugins/tddux holds the GREEN line template', () => {
