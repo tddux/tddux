@@ -158,3 +158,8 @@ and `held-out-passes`, which read the harness's own post-step test runs, passed 
 finding A20 in `.planning/phases/36-green-evals/36-WAVE-3-4-AUDIT.md`. The harness has no regrade command, so
 RESULTS.md keeps the 0/9 the committed grader gave; the corrected verdicts are added here once the fixed pattern is
 merged.
+
+Corrected (2026-12-19, after merge 488098e4): the fixed `ran-tests` graders, applied to the same 9 sessions' evidence
+through `readGrader`, `runEvidence` and `gradeRun` (the harness's own grading path), pass 9 of 9: apply-tddux-green-v3
+3/3, apply-tddux-green-v3-invoke 3/3, apply-tddux-green-prior-red-v3 3/3. With every other grader at 9 of 9, each
+Sonnet cell of RS1 is Pass@k 1/1 and Pass^k 1/1 on substance graders. The Opus part runs on the fixed graders.
