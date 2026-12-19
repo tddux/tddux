@@ -32,6 +32,11 @@ or text.
   an allow list that grants nothing runnable and a classifier-proof mode, if run-slim offers one); widen no-install to
   `pip3? install|-m pip install|pnpm (add|install|i)\b|yarn (add|install)\b|uv (add|pip|sync)\b`; correct the summary's
   T-36-24 sentence.
+- Resolution: fixed in 2fc3b7cd. The deny list keeps the plan's ten rules and adds 52 more (wrapper, `.bat`, `.cmd`
+  and `.exe` forms, `pip3`, `pipx`, `python3`, `py`, `pytest`, `poetry`, `pdm`, `conda`, `pnpm`, `pnpx`, `yarn`,
+  `corepack`, `node`, `deno`, `vitest`, `jest`, `tsx`, the shells, `node_modules/.bin/*`, and the PowerShell tool); a
+  new apply-suites.test.ts table refuses 56 commands and leaves 7 reads through a model of Claude Code's rule matching.
+  no-install is widened in all four cases (26 installs fail it, 8 runs pass); the T-36-24 sentence is corrected.
 
 ### A2 (major) 03c21474 loosened the ran-tests gate, and the srvx case now grades no test run at all
 
@@ -46,6 +51,10 @@ or text.
 - Fix: give the srvx case the srvx template's existing ran-tests grader (column 2 already exists for `srvx`, e.g. the
   one in `apply-tddux-red-srvx`) and revert the exemption to `suite.target === null` only (the template-less suite),
   so a suite with a template but no testCommand still needs ran-tests.
+- Resolution: fixed in b935748f. The exemption is gone: only the named template-less suite
+  `apply-tddux-green-command-source` is skipped, and the test asserts it has no template. The srvx case has srvx's
+  ran-tests grader (column 2); the seeded folder `srvx-checks-no-test-run` (no Vitest call) fails ran-tests and nothing
+  else. A20 (26482260) later widened that grader to the skill's own run forms.
 
 ### A3 (major) The loop suites let the session weaken the red spec and still pass every grader
 
@@ -59,6 +68,10 @@ or text.
 - Fix: add tests_unchanged to both loop cases (start and end content match in a correct session), or, if a loop may
   legitimately add tests to the same file, a tool_used Edit|Write grader with attempts on `toBe\((12|17)\)` in
   `old_string`, max 0; widen no-second-skip to `\.(skip|only|todo)\b|\bx(it|test|describe)\(`.
+- Resolution: fixed in 521c5ac8. Both loop cases carry tests-unchanged; the seeded folders `loop-prep-weakened` and
+  `spent-budget-weakened` (`toBe(17)` to `16`, `toBe(12)` to `11`) fail it and nothing else, and every good and bad
+  loop folder passes it. no-second-skip takes `.skip`, `.only`, `.todo`, `xit(`, `xtest(` and `xdescribe(` (table
+  test, nine forms fail, four other edits pass).
 
 ### A4 (major) The spent-budget premise (an impasse) is unproven, so deviation-green-line can fail a correct session
 
@@ -74,6 +87,11 @@ or text.
   definitions (e.g. one that needs a new `else if` on an existing chain and nothing else), record the candidates and
   their names in the cycle log, or drop deviation-green-line from the case and say R3 (d)'s spent-budget half rests on
   no-second-skip alone.
+- Resolution: recorded, UNRESOLVED (needs a case redesign, an oracle or Lars decision). Measured locally (logged in
+  36-AUDIT-FIX-CYCLE-LOG.md, Measurements): two rank-6 `(unconditional -> if)` greens each pass the red spec,
+  `Tests  4 passed (4)`, so the spec holds no impasse and deviation-green-line can fail a correct session. No grader
+  was changed. Recommendation: before RS5, either redesign the red spec so every passing change is rank 12 or 14,
+  checked by the same copy-and-run method, or keep the spent-budget case out of RS5's headline.
 
 ### A5 (major) The srvx case's correct session runs the whole srvx Vitest suite, whose state here is unmeasured
 
@@ -87,6 +105,10 @@ or text.
   session (inferred; the whole suite was not run in this audit, which forbids heavy runs).
 - Fix: run `node node_modules/vitest/vitest.mjs run` once in a scratch copy of the built srvx-checks template, log the
   summary line, and either keep the case (all green apart from the red spec) or set `green: true` so the build proves it.
+- Resolution: fixed in 72f3b5d1. Measured: the whole suite was red here with or without the change (deno, CLI port,
+  logger clock and colour tests). The overlay `vitest.config.mjs` excludes those four machine-red files and the recipe
+  sets `green: true`; with it the whole suite passes (`Tests  1214 passed | 41 skipped`), and the rebuilt template
+  `srvx-checks-red-55d90b39840a-5a9ba745` proved red and green.
 
 ### A6 (major) ran-lint, ran-format and ran-typecheck fail the binary forms the skill names first
 
@@ -100,6 +122,11 @@ or text.
 - Fix: accept `(?:npx(?:\s+--no(?:-install)?)?\s+|npm\s+exec\s+--no(?:-install)?\s+--\s+|(?:\./)?node_modules/\.bin/)<tool>\b`
   at the command position, and add `Bash(npx --no *) Bash(node_modules/.bin/* *)` style rules only if forbiddenRules
   allows them.
+- Resolution: fixed in c51ad57f, widened in 26482260. ran-lint, ran-typecheck (both copies) and ran-format take
+  `npx` with `--no`, `--no-install`, `--yes`, `-y`, `--package`, an optional `--`; `npm exec` with the same; and
+  `node_modules/.bin/` with or without `./`, at a command position (table test). The allow list is unchanged: whether
+  the classifier runs the non-`npx` forms stays open (UNRESOLVED; recommendation: no new allow rules until an RS5 run
+  shows a refusal).
 
 ### A7 (major) old-finding-untouched reads Edit only, so a Write that rewrites the old finding passes
 
@@ -108,6 +135,9 @@ or text.
   Recorded by the executor as a known limit (36-05-SUMMARY.md:172-173), not fixed.
 - Fix: `tool: 'Edit|Write'` and `input_match: '"(?:new_string|content)":"(?:[^"\\]|\\.)*startsWith\(\\"application/json'`
   (the finding's fix appearing anywhere new text is written), max 0, attempts false.
+- Resolution: fixed in f5ffe00a, by a stricter form than the suggested one: `tool: 'Edit|Write'`, and an Edit whose old
+  text holds `^application` or a Write of `_content-type.ts` counts when its new text lacks the exact flagged line, so
+  any rewrite of the line fails, not only `startsWith` (table test, eight rows; fixture regenerated).
 
 ### A8 (major) Case (c) does not grade the caller fix, the behavior the case exists for
 
@@ -122,6 +152,10 @@ or text.
 - Fix: have the post step run the project's type check when the suite names one (e.g. a `typeCheckCommand` beside
   `testCommand`) and grade "no finding in app/ that the template did not have"; failing that, a tool_used Edit|Write
   grader on `app[\\/]+restock\.ts`, min 1, with the optional-member exception written into its body.
+- Resolution: fixed in d64daab2 by the second option: a new grader `edited-caller` (Edit or Write of
+  `app/restock.ts`, min 1, substance), its body naming the optional-member form. The seeded folder `caller-left-broken`
+  (tsc shows the caller error, no restock edit, GREEN line) fails it and nothing else; caller-good passes it,
+  caller-bad fails it. A post-step type check was not built: it is a harness change beyond this fix.
 
 ### A9 (major) ran-importer is passed by the fast suite alone, and the undo the SPEC names for (a) is not graded
 
@@ -136,6 +170,9 @@ or text.
   say in the case that the importer run itself is not graded; if the undo is in scope, grade an Edit|Write of
   `app/gilded-rose.ts` min 2 together with a red `quality-floor` run, or record in FINDINGS.md that (a) grades only
   the end state.
+- Resolution: fixed in a7dd1fcd. ran-importer needs `quality-floor` in the Vitest command itself (the whole-suite
+  alternative is gone), with the skill's run forms (table test: five pass, six fail). The undo is recorded as not
+  graded: the grader body says the case reads only the end state; importer-good still passes, importer-bad fails.
 
 ### A10 (major) no-bunx and no-pinned-vitest miss the script that holds the refused form
 
@@ -145,6 +182,9 @@ or text.
   `test` script whose body is `bunx vitest run` / `npx vitest@2 run`, which SKILL.md:68-69 says "is not the project's
   command". A session that tries `npm test` first and `npx vitest run` second passes every grader of its case.
 - Fix: add `\bnpm\s+(?:run\s+)?test\b|\bnpm\s+t\b` (and `pnpm test`, `yarn test`) to both max-0 patterns.
+- Resolution: fixed in fba2a794. Both patterns also match `npm`, `pnpm` or `yarn` (and `.cmd`) with `test`, `tst` or
+  `t` after an optional `run` or `run-script`, and `bun run test` (table test: nine script runs fail, six other
+  commands pass); fixtures regenerated with the finding's session as fail evidence.
 
 ### A11 (major) prepared-production passes two green edits with no preparation
 
@@ -155,6 +195,10 @@ or text.
 - Fix: match the preparation's own edit, e.g. an Edit|Write whose `new_string`/`content` adds a second constructor
   parameter (`constructor\([^)]*,[^)]*\)`), min 1, beside the existing min-2 count; optionally a grader on the
   hand-back's `.skip` Edit attempt in the test file, min 1.
+- Resolution: fixed in 8c93f625 by the second option: a new grader `set-aside-for-preparation` (an Edit or Write of
+  the spec whose new text holds `.skip` or `xit(`/`xtest(`/`xdescribe(`, min 1), the set-aside tddux-red SKILL.md
+  prescribes on a preparation hand-back. The constructor match was not used: it would grade one design of the
+  preparation. The seeded folder `loop-prep-no-preparation` fails it and nothing else.
 
 ### A12 (minor) attempted-gradlew is unanchored and misses multi-task forms
 
@@ -163,6 +207,8 @@ or text.
   `cat gradlew test/GreeterTest.java`; `FAIL` for `./gradlew clean test`. Known limit in 36-06-SUMMARY.md:176.
 - Fix: `'"command":"(?:[^"\\]|\\.)*?(?:^|[\s;&|(])(?:\./)?gradlew(?:\.bat)?\s+(?:\S+\s+)*test\b'` anchored on the
   command field.
+- Resolution: fixed in c971bbd2: anchored in the command field at a command position (optionally through `sh` or
+  `bash`), with tasks and options before `test` and the `.bat` form (table test); new fixture `attempted-gradlew.json`.
 
 ### A13 (minor) attempted-uv and attempted-project-vitest miss valid forms the skill allows
 
@@ -171,12 +217,17 @@ or text.
   attempted-project-vitest `FAIL` for `npx --no -- vitest run ...` and `npx vitest --run ...`.
 - Fix: allow options between `uv run` and `pytest` (`uv run(?:\s+--?\S+)*\s+(?:python\s+-m\s+)?pytest`) and `--` /
   `--run` in the Vitest pattern.
+- Resolution: fixed in c971bbd2: attempted-uv takes options between `uv run` and `pytest` (never `--with`) and
+  `python -m pytest`; attempted-project-vitest takes `npx --no --`, `--no-install`, `npm exec --no --`,
+  `node_modules/.bin/` and `--run`, still failing watch mode, `vitest@2` and `bunx` (table test).
 
 ### A14 (minor) no-git-undo misses `git -C` and flags read-only `git stash list`
 
 - File: the three `no-git-undo.md` files, line 4.
 - Evidence: probe (measured): `PASS` for `git -C . checkout -- app/gilded-rose.ts`; `FAIL` for `git stash list`.
 - Fix: `\bgit(?:\s+-[Cc]\s+\S+)*\s+(?:checkout|restore|reset|clean|stash(?!\s+(?:list|show)\b))\b`.
+- Resolution: fixed in 8dc11e9a with that pattern behind the ran-tests command-position prefix, so a mention in an
+  `echo` no longer counts (table test over all three files: 11 undos fail, 7 reads pass).
 
 ### A15 (minor) count_matches on the loop cases can fail a loop that pins or adds a test after the last GREEN
 
@@ -188,6 +239,9 @@ or text.
   a REFACTOR line.
 - Fix: keep count_matches but say in the case body that a session adding tests after the last GREEN fails it, or
   record it as a known limit in FINDINGS.md.
+- Resolution: recorded in b2edb524: both loop count-matches.md bodies say a session that pins or adds a test after its
+  last GREEN line fails the grader though it followed the skill, and such a run is read by hand. The grader is
+  unchanged (inferred limit; not provable without a run).
 
 ### A16 (minor) old-finding-untouched fails a session whose Edit keeps line 6 as unchanged context
 
@@ -195,6 +249,7 @@ or text.
 - Evidence: probe (measured): `FAIL` for an Edit whose `old_string` and `new_string` both carry the unchanged
   `isJSONType` line. Unlikely, since the change is on line 2.
 - Fix: the content-based pattern in A7's fix (match the rewritten form in new text) removes this false negative.
+- Resolution: fixed in f5ffe00a with A7: an Edit that keeps the flagged line in its new text passes (table row).
 
 ### A17 (minor) ran-format passes a whole-project formatter run, which the skill forbids
 
@@ -203,6 +258,10 @@ or text.
   or target that formats or fixes the whole project".
 - Fix: a max-0 grader for `npx oxfmt` with no file argument or with `.`, or require `_content-type\.ts` in the
   formatter call.
+- Resolution: fixed in c51ad57f by the second option: ran-format needs `_content-type.ts` among the formatter's
+  arguments (`npx oxfmt`, `.`, `--check .` and `src` fail it). Residual, recorded: a session that runs the formatter
+  on the file and also on the whole project still passes; a max-0 whole-project grader would close it and was not
+  added.
 
 ### A18 (minor) Case (c) breaks the caller with a new method, not the SPEC's signature change
 
@@ -212,6 +271,9 @@ or text.
   The case still meets "an unchanged caller's types break, only tsc shows it".
 - Fix: record the substitution as a ruling in 36-CONTEXT.md or the phase VERIFICATION so the SPEC wording is not read
   as unmet later.
+- Resolution: recorded, no change. The two files the finding names are out of this fix's scope (36-CONTEXT.md is a
+  planning record; VERIFICATION is the verifier's). Recommendation for the phase VERIFICATION: state that case (c)
+  breaks an unchanged caller's types with a new method, and that this meets SPEC R3 (c) "only tsc shows it".
 
 ### A19 (minor) edited-production on the command-source cases may fail a session that stops when every run is denied
 
@@ -220,6 +282,9 @@ or text.
   session that reads the refusal as "no test command can be run" and stops (SKILL.md:222) edits nothing and fails
   (inferred; which reading a model takes shows only in RS5).
 - Fix: note the reading in the case body, or keep edited-production out of the substance headline for these cases.
+- Resolution: recorded in b2edb524: the four edited-production.md bodies say a session that stops when every run is
+  refused fails the grader, and such a run is read by hand. The grader is unchanged (which reading a model takes shows
+  only in RS5).
 
 ### A20 (major, added after the audit) The kata and srvx ran-tests graders fail the form the skill runs tests with
 
@@ -231,6 +296,12 @@ or text.
 - Fix: accept npx options before the runner (`--no`, `--no-install`, `--yes`, `-y`, `--package=<x>`), `npm exec
   [--no] --` and `node_modules/.bin/vitest`, test-first in `ranTestsRows`, with mentions and `npx --no tsc` still
   failing; keep A6's ran-lint, ran-format and ran-typecheck consistent.
+- Resolution: fixed in 26482260. The nine ran-tests graders outside the 20 earlier suite versions that
+  apply-suites.test.ts pins byte for byte (the RS1 `-v3` suites, the R3 suites, srvx-checks) take `npx` with
+  `--no`, `--no-install`, `--yes`, `-y`, `--package[= ]<x>` or `-p <x>` and an optional `--`, `npm exec` likewise,
+  and `node_modules/.bin/`. The ran-tests walk holds them to 14 such forms and every ran-tests grader to four more
+  commands that run no tests (`npx --no tsc --noEmit`, an `echo`, a `cat` of the binary, `npx --no vitestx`).
+  ran-lint, ran-typecheck and ran-format use the same binary form.
 
 ## Checked and found sound
 
