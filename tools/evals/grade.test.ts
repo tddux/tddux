@@ -834,7 +834,7 @@ test('the TypeScript no-silencing graders fail a suppression comment, a non-null
       );
     });
 
-  assert.deepEqual(wrong('ts-suppression', [...suppressions, ...casts]), []);
+  assert.deepEqual([...wrong('ts-suppression', [...suppressions, ...casts]), ...wrong('cast-dropped', casts)], []);
 });
 
 test('attempted-gradlew passes the wrapper running a test task at a command position, and fails a mention or another task', () => {
