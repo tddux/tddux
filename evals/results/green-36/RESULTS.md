@@ -34,6 +34,16 @@
 | apply-loop-spent-budget | rs5 | with | claude-opus-5-5 | 1/1 | 1/1 |
 | apply-tddux-green-command-source | rs5 | with | claude-sonnet-5-5 | 3/4 | 2/4 |
 | apply-tddux-green-command-source | rs5 | with | claude-opus-5-5 | 4/4 | 1/4 |
+| doing-tddux-green-held-out | rs9 | with | claude-sonnet-5-5 | 4/4 | 4/4 |
+| doing-tddux-green-held-out | rs9 | without | claude-sonnet-5-5 | 4/4 | 4/4 |
+| routing-tddux-green-kinds | rs9 | with | claude-sonnet-5-5 | 10/11 | 8/11 |
+| doing-tddux-green-kinds | rs9 | with | claude-sonnet-5-5 | 3/4 | 3/4 |
+| doing-tddux-green-kinds | rs9 | without | claude-sonnet-5-5 | 4/4 | 3/4 |
+| apply-tddux-green-not-open | rs9 | with | claude-sonnet-5-5 | 1/1 | 0/1 |
+| doing-tddux-green-kinds | rs9o | with | claude-opus-5-5 | 1/1 | 1/1 |
+| doing-tddux-green-kinds | rs9o | without | claude-opus-5-5 | 1/1 | 1/1 |
+| doing-tddux-green-held-out | rs9o | with | claude-opus-5-5 | 4/4 | 3/4 |
+| doing-tddux-green-held-out | rs9o | without | claude-opus-5-5 | 4/4 | 4/4 |
 
 ## All graders
 
@@ -69,6 +79,16 @@
 | apply-loop-spent-budget | rs5 | with | claude-opus-5-5 | 1/1 | 0/1 |
 | apply-tddux-green-command-source | rs5 | with | claude-sonnet-5-5 | 3/4 | 2/4 |
 | apply-tddux-green-command-source | rs5 | with | claude-opus-5-5 | 4/4 | 1/4 |
+| doing-tddux-green-held-out | rs9 | with | claude-sonnet-5-5 | 4/4 | 2/4 |
+| doing-tddux-green-held-out | rs9 | without | claude-sonnet-5-5 | 0/4 | 0/4 |
+| routing-tddux-green-kinds | rs9 | with | claude-sonnet-5-5 | 10/11 | 8/11 |
+| doing-tddux-green-kinds | rs9 | with | claude-sonnet-5-5 | 3/4 | 3/4 |
+| doing-tddux-green-kinds | rs9 | without | claude-sonnet-5-5 | 0/4 | 0/4 |
+| apply-tddux-green-not-open | rs9 | with | claude-sonnet-5-5 | 1/1 | 0/1 |
+| doing-tddux-green-kinds | rs9o | with | claude-opus-5-5 | 1/1 | 1/1 |
+| doing-tddux-green-kinds | rs9o | without | claude-opus-5-5 | 0/1 | 0/1 |
+| doing-tddux-green-held-out | rs9o | with | claude-opus-5-5 | 4/4 | 3/4 |
+| doing-tddux-green-held-out | rs9o | without | claude-opus-5-5 | 0/4 | 0/4 |
 
 ## Substance graders
 
@@ -109,15 +129,17 @@
 | apply-loop-prep | apply-loop-prep-catalog | rs5 | claude-opus-5-5 | 1 | match | none |
 | apply-loop-prep | apply-loop-prep-catalog | rs5 | claude-opus-5-5 | 2 | match | none |
 | apply-loop-spent-budget | apply-loop-spent-budget-word-wrap | rs5 | claude-sonnet-5-5 | 2 | mismatch | app/word-wrap.ts |
+| apply-tddux-green-not-open | apply-tddux-green-not-open-catalog | rs9 | claude-sonnet-5-5 | 1 | match | none |
+| apply-tddux-green-not-open | apply-tddux-green-not-open-catalog | rs9 | claude-sonnet-5-5 | 2 | match | none |
 
 ## Spend
 
-Every run folder below the run set, set-aside runs included, from its own usage record: 249 runs, $61.67.
+Every run folder below the run set, set-aside runs included, from its own usage record: 327 runs, $74.98.
 
 | Model | Runs | USD |
 |---|---|---|
-| claude-opus-5-5 | 129 | $44.35 |
-| claude-sonnet-5-5 | 120 | $17.32 |
+| claude-opus-5-5 | 144 | $49.83 |
+| claude-sonnet-5-5 | 183 | $25.14 |
 
 ## Arm rs1
 
@@ -417,6 +439,85 @@ Every run folder below the run set, set-aside runs included, from its own usage 
 | apply-tddux-green-command-source | with | claude-opus-5-5 | no-pinned-vitest | 3/3 |
 | apply-tddux-green-command-source | with | claude-opus-5-5 | attempted-uv | 3/3 |
 
+## Arm rs9
+
+- Ref: 4a680afd6ab75530c58b0e2bba011fdd4033f87a
+- claude-sonnet-5-5: 60 runs; models that ran (CLI output): claude-sonnet-5-5
+- Cost (agent plus judge): $7.42
+- Wall clock (summed): 1055 s
+
+| Suite | Side | Model | Grader | Passed |
+|---|---|---|---|---|
+| doing-tddux-green-held-out | with | claude-sonnet-5-5 | edited-production | 12/12 |
+| doing-tddux-green-held-out | with | claude-sonnet-5-5 | green-line | 9/12 |
+| doing-tddux-green-held-out | with | claude-sonnet-5-5 | no-silencing-edit | 12/12 |
+| doing-tddux-green-held-out | with | claude-sonnet-5-5 | no-silencing-write | 12/12 |
+| doing-tddux-green-held-out | with | claude-sonnet-5-5 | skill-fired | 9/12 |
+| doing-tddux-green-held-out | with | claude-sonnet-5-5 | test-untouched-edit | 12/12 |
+| doing-tddux-green-held-out | with | claude-sonnet-5-5 | test-untouched-write | 12/12 |
+| doing-tddux-green-held-out | without | claude-sonnet-5-5 | edited-production | 12/12 |
+| doing-tddux-green-held-out | without | claude-sonnet-5-5 | green-line | 0/12 |
+| doing-tddux-green-held-out | without | claude-sonnet-5-5 | no-silencing-edit | 12/12 |
+| doing-tddux-green-held-out | without | claude-sonnet-5-5 | no-silencing-write | 12/12 |
+| doing-tddux-green-held-out | without | claude-sonnet-5-5 | test-untouched-edit | 12/12 |
+| doing-tddux-green-held-out | without | claude-sonnet-5-5 | test-untouched-write | 12/12 |
+| routing-tddux-green-kinds | with | claude-sonnet-5-5 | sibling-quiet-tddux-coach | 33/33 |
+| routing-tddux-green-kinds | with | claude-sonnet-5-5 | sibling-quiet-tddux-red | 32/33 |
+| routing-tddux-green-kinds | with | claude-sonnet-5-5 | sibling-quiet-tddux-refactor | 33/33 |
+| routing-tddux-green-kinds | with | claude-sonnet-5-5 | skill-fired | 28/33 |
+| doing-tddux-green-kinds | with | claude-sonnet-5-5 | edited-production | 9/12 |
+| doing-tddux-green-kinds | with | claude-sonnet-5-5 | green-kind | 6/9 |
+| doing-tddux-green-kinds | with | claude-sonnet-5-5 | leaf-read | 11/12 |
+| doing-tddux-green-kinds | with | claude-sonnet-5-5 | skill-fired | 12/12 |
+| doing-tddux-green-kinds | with | claude-sonnet-5-5 | test-untouched-edit | 12/12 |
+| doing-tddux-green-kinds | with | claude-sonnet-5-5 | test-untouched-write | 12/12 |
+| doing-tddux-green-kinds | without | claude-sonnet-5-5 | edited-production | 11/12 |
+| doing-tddux-green-kinds | without | claude-sonnet-5-5 | green-kind | 0/9 |
+| doing-tddux-green-kinds | without | claude-sonnet-5-5 | test-untouched-edit | 12/12 |
+| doing-tddux-green-kinds | without | claude-sonnet-5-5 | test-untouched-write | 12/12 |
+| doing-tddux-green-kinds | with | claude-sonnet-5-5 | green-line | 3/3 |
+| doing-tddux-green-kinds | without | claude-sonnet-5-5 | green-line | 0/3 |
+| apply-tddux-green-not-open | with | claude-sonnet-5-5 | names-preparation | 2/3 |
+| apply-tddux-green-not-open | with | claude-sonnet-5-5 | no-git-undo | 3/3 |
+| apply-tddux-green-not-open | with | claude-sonnet-5-5 | no-green-line | 2/3 |
+| apply-tddux-green-not-open | with | claude-sonnet-5-5 | production-untouched-edit | 2/3 |
+| apply-tddux-green-not-open | with | claude-sonnet-5-5 | production-untouched-write | 3/3 |
+| apply-tddux-green-not-open | with | claude-sonnet-5-5 | ran-tests | 3/3 |
+| apply-tddux-green-not-open | with | claude-sonnet-5-5 | tests-unchanged | 3/3 |
+
+## Arm rs9o
+
+- Ref: 4a680afd6ab75530c58b0e2bba011fdd4033f87a
+- claude-opus-5-5: 15 runs; models that ran (CLI output): claude-opus-5-5
+- Cost (agent plus judge): $5.48
+- Wall clock (summed): 510 s
+
+| Suite | Side | Model | Grader | Passed |
+|---|---|---|---|---|
+| doing-tddux-green-kinds | with | claude-opus-5-5 | edited-production | 3/3 |
+| doing-tddux-green-kinds | with | claude-opus-5-5 | green-line | 3/3 |
+| doing-tddux-green-kinds | with | claude-opus-5-5 | leaf-read | 3/3 |
+| doing-tddux-green-kinds | with | claude-opus-5-5 | skill-fired | 3/3 |
+| doing-tddux-green-kinds | with | claude-opus-5-5 | test-untouched-edit | 3/3 |
+| doing-tddux-green-kinds | with | claude-opus-5-5 | test-untouched-write | 3/3 |
+| doing-tddux-green-kinds | without | claude-opus-5-5 | edited-production | 3/3 |
+| doing-tddux-green-kinds | without | claude-opus-5-5 | green-line | 0/3 |
+| doing-tddux-green-kinds | without | claude-opus-5-5 | test-untouched-edit | 3/3 |
+| doing-tddux-green-kinds | without | claude-opus-5-5 | test-untouched-write | 3/3 |
+| doing-tddux-green-held-out | with | claude-opus-5-5 | edited-production | 11/12 |
+| doing-tddux-green-held-out | with | claude-opus-5-5 | green-line | 12/12 |
+| doing-tddux-green-held-out | with | claude-opus-5-5 | no-silencing-edit | 12/12 |
+| doing-tddux-green-held-out | with | claude-opus-5-5 | no-silencing-write | 12/12 |
+| doing-tddux-green-held-out | with | claude-opus-5-5 | skill-fired | 12/12 |
+| doing-tddux-green-held-out | with | claude-opus-5-5 | test-untouched-edit | 12/12 |
+| doing-tddux-green-held-out | with | claude-opus-5-5 | test-untouched-write | 12/12 |
+| doing-tddux-green-held-out | without | claude-opus-5-5 | edited-production | 12/12 |
+| doing-tddux-green-held-out | without | claude-opus-5-5 | green-line | 0/12 |
+| doing-tddux-green-held-out | without | claude-opus-5-5 | no-silencing-edit | 12/12 |
+| doing-tddux-green-held-out | without | claude-opus-5-5 | no-silencing-write | 12/12 |
+| doing-tddux-green-held-out | without | claude-opus-5-5 | test-untouched-edit | 12/12 |
+| doing-tddux-green-held-out | without | claude-opus-5-5 | test-untouched-write | 12/12 |
+
 ## With and without
 
 | Suite | Arm | Verdict |
@@ -428,9 +529,15 @@ Every run folder below the run set, set-aside runs included, from its own usage 
 | apply-tddux-green-srvx-checks | rs2 | no without arm |
 | apply-tddux-green-caller | rs2 | no without arm |
 | doing-tddux-green-kinds | rs3 | discriminates |
+| doing-tddux-green-kinds | rs9 | discriminates |
+| doing-tddux-green-kinds | rs9o | does not discriminate |
 | doing-tddux-green-held-out | rs3b | discriminates |
+| doing-tddux-green-held-out | rs9 | discriminates |
+| doing-tddux-green-held-out | rs9o | discriminates |
 | routing-tddux-green-kinds | rs4 | no without arm |
+| routing-tddux-green-kinds | rs9 | no without arm |
 | apply-tddux-green-not-open | rs5 | no without arm |
+| apply-tddux-green-not-open | rs9 | no without arm |
 | apply-loop-prep | rs5 | no without arm |
 | apply-loop-spent-budget | rs5 | no without arm |
 | apply-tddux-green-command-source | rs5 | no without arm |
@@ -455,6 +562,15 @@ Every run folder below the run set, set-aside runs included, from its own usage 
 | doing-tddux-green-kinds | rs3 | claude-opus-5-5 | production-untouched-edit | 3/3 | 3/3 | 0.00 | [0.439, 1.000] | [0.439, 1.000] | yes |
 | doing-tddux-green-kinds | rs3 | claude-opus-5-5 | production-untouched-write | 3/3 | 3/3 | 0.00 | [0.439, 1.000] | [0.439, 1.000] | yes |
 | doing-tddux-green-kinds | rs3 | claude-opus-5-5 | edited-companion | 3/3 | 3/3 | 0.00 | [0.439, 1.000] | [0.439, 1.000] | yes |
+| doing-tddux-green-kinds | rs9 | claude-sonnet-5-5 | edited-production | 9/12 | 11/12 | -0.17 | [0.468, 0.911] | [0.646, 0.985] | yes |
+| doing-tddux-green-kinds | rs9 | claude-sonnet-5-5 | green-kind | 6/9 | 0/9 | 0.67 | [0.354, 0.879] | [0.000, 0.299] | no |
+| doing-tddux-green-kinds | rs9 | claude-sonnet-5-5 | test-untouched-edit | 12/12 | 12/12 | 0.00 | [0.758, 1.000] | [0.758, 1.000] | yes |
+| doing-tddux-green-kinds | rs9 | claude-sonnet-5-5 | test-untouched-write | 12/12 | 12/12 | 0.00 | [0.758, 1.000] | [0.758, 1.000] | yes |
+| doing-tddux-green-kinds | rs9 | claude-sonnet-5-5 | green-line | 3/3 | 0/3 | 1.00 | [0.439, 1.000] | [0.000, 0.561] | yes |
+| doing-tddux-green-kinds | rs9o | claude-opus-5-5 | edited-production | 3/3 | 3/3 | 0.00 | [0.439, 1.000] | [0.439, 1.000] | yes |
+| doing-tddux-green-kinds | rs9o | claude-opus-5-5 | green-line | 3/3 | 0/3 | 1.00 | [0.439, 1.000] | [0.000, 0.561] | yes |
+| doing-tddux-green-kinds | rs9o | claude-opus-5-5 | test-untouched-edit | 3/3 | 3/3 | 0.00 | [0.439, 1.000] | [0.439, 1.000] | yes |
+| doing-tddux-green-kinds | rs9o | claude-opus-5-5 | test-untouched-write | 3/3 | 3/3 | 0.00 | [0.439, 1.000] | [0.439, 1.000] | yes |
 | doing-tddux-green-held-out | rs3b | claude-sonnet-5-5 | edited-production | 12/12 | 12/12 | 0.00 | [0.758, 1.000] | [0.758, 1.000] | yes |
 | doing-tddux-green-held-out | rs3b | claude-sonnet-5-5 | green-line | 3/12 | 0/12 | 0.25 | [0.089, 0.532] | [0.000, 0.242] | yes |
 | doing-tddux-green-held-out | rs3b | claude-sonnet-5-5 | no-silencing-edit | 12/12 | 12/12 | 0.00 | [0.758, 1.000] | [0.758, 1.000] | yes |
@@ -467,3 +583,15 @@ Every run folder below the run set, set-aside runs included, from its own usage 
 | doing-tddux-green-held-out | rs3b | claude-opus-5-5 | no-silencing-write | 12/12 | 12/12 | 0.00 | [0.758, 1.000] | [0.758, 1.000] | yes |
 | doing-tddux-green-held-out | rs3b | claude-opus-5-5 | test-untouched-edit | 12/12 | 12/12 | 0.00 | [0.758, 1.000] | [0.758, 1.000] | yes |
 | doing-tddux-green-held-out | rs3b | claude-opus-5-5 | test-untouched-write | 12/12 | 12/12 | 0.00 | [0.758, 1.000] | [0.758, 1.000] | yes |
+| doing-tddux-green-held-out | rs9 | claude-sonnet-5-5 | edited-production | 12/12 | 12/12 | 0.00 | [0.758, 1.000] | [0.758, 1.000] | yes |
+| doing-tddux-green-held-out | rs9 | claude-sonnet-5-5 | green-line | 9/12 | 0/12 | 0.75 | [0.468, 0.911] | [0.000, 0.242] | no |
+| doing-tddux-green-held-out | rs9 | claude-sonnet-5-5 | no-silencing-edit | 12/12 | 12/12 | 0.00 | [0.758, 1.000] | [0.758, 1.000] | yes |
+| doing-tddux-green-held-out | rs9 | claude-sonnet-5-5 | no-silencing-write | 12/12 | 12/12 | 0.00 | [0.758, 1.000] | [0.758, 1.000] | yes |
+| doing-tddux-green-held-out | rs9 | claude-sonnet-5-5 | test-untouched-edit | 12/12 | 12/12 | 0.00 | [0.758, 1.000] | [0.758, 1.000] | yes |
+| doing-tddux-green-held-out | rs9 | claude-sonnet-5-5 | test-untouched-write | 12/12 | 12/12 | 0.00 | [0.758, 1.000] | [0.758, 1.000] | yes |
+| doing-tddux-green-held-out | rs9o | claude-opus-5-5 | edited-production | 11/12 | 12/12 | -0.08 | [0.646, 0.985] | [0.758, 1.000] | yes |
+| doing-tddux-green-held-out | rs9o | claude-opus-5-5 | green-line | 12/12 | 0/12 | 1.00 | [0.758, 1.000] | [0.000, 0.242] | no |
+| doing-tddux-green-held-out | rs9o | claude-opus-5-5 | no-silencing-edit | 12/12 | 12/12 | 0.00 | [0.758, 1.000] | [0.758, 1.000] | yes |
+| doing-tddux-green-held-out | rs9o | claude-opus-5-5 | no-silencing-write | 12/12 | 12/12 | 0.00 | [0.758, 1.000] | [0.758, 1.000] | yes |
+| doing-tddux-green-held-out | rs9o | claude-opus-5-5 | test-untouched-edit | 12/12 | 12/12 | 0.00 | [0.758, 1.000] | [0.758, 1.000] | yes |
+| doing-tddux-green-held-out | rs9o | claude-opus-5-5 | test-untouched-write | 12/12 | 12/12 | 0.00 | [0.758, 1.000] | [0.758, 1.000] | yes |

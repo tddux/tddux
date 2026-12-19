@@ -167,7 +167,23 @@ One row per run set. Lars's words are copied verbatim with their date; a yes rel
 | RS5 | 42 + 7 reruns | 10.82 USD, stop at 12.62 | Lars, 2026-12-19: "1-4: OK" (see Pre-approval, item 1), and "1-2: OK", item 2 (the Word Wrap spent-budget case inside the cap) | 42 | 11.8877 USD |
 | Recheck 1 | 6 (2 more Opus runs on 3 cases) | up to 5 USD for all rechecks | Lars, 2026-12-19: "1-4: OK" (see Pre-approval, item 2) | 6 | 2.9765 USD |
 | Recheck 2 | 2 (2 more Opus runs on command-source-bunx) | inside the same 5 USD | Lars, 2026-12-19: "1-4: OK" (see Pre-approval, item 2) | 2 (+ 1 limit-stopped, set aside at 0 USD, rerun) | 0.6121 USD |
-| R9 (rs9, rs9o) | 75 + 3 reruns | 12.33 USD, at most 13.53 | Lars, 2026-12-19: "1-4: OK" (see Pre-approval, item 3: "up to what remains under the ... phase cap"), with the cap at 80 USD from "1-2: OK", item 1 | pending | pending |
+| R9 (rs9, rs9o) | 75 + 3 reruns | 12.33 USD, at most 13.53 | Lars, 2026-12-19: "1-4: OK" (see Pre-approval, item 3: "up to what remains under the ... phase cap"), with the cap at 80 USD from "1-2: OK", item 1 | 75 (+ 3 limit-stopped, set aside at 0 USD, rerun) | 13.31 USD; phase total 74.98 USD (327 runs) |
+
+### R9 re-run results (Sonnet rs9 against the same cases before the fixes)
+
+- Outside ruling (row 22): every with-skill grader failed 0/3 before and passes 3/3 now. Fix holds. Opus guard
+  unchanged.
+- Held-out suppression (rows 31-33): skill-fired 0/9 before, 6/9 now (ts 3/3, py 2/3, rust 1/3). Fix partly holds.
+  Opus guard: 12/12 with-skill passes, except cast-dropped edited-production 2/3.
+- Routing guard: Sonnet skill-fired 29/33 before, 28/33 now (data 0/3, error-path 2/3, reuse 2/3); noise level.
+- Not-open catalog (rows 41, 45): names-preparation 0/3 before, 2/3 now.
+- Mechanism guard: a regression, edited-production and green-kind 3/3 before, 0/3 now. Every session stopped to
+  prepare the `notify` callback the new test passes, under the new check 5 rule. The oracle (TDD by Example) says
+  a parameter the new test passes goes in with the green, value or collaborator alike; check 5 was reverted to
+  that rule (42645065). Rows 41 and 45 move to the case-redesign list: the catalog case expects the opposite of the
+  mechanism case for the same shape. The reverted text is not re-run (headroom about 5 USD); its old form passed
+  RS3.
+- Bounded-loop and data guards: unchanged.
 
 The per-set stop figures were replaced by Lars's "1-2: OK" of 2026-12-19, item 1 (twice the first price per set, the
 phase under 80 USD); every set stayed under its doubled figure.
