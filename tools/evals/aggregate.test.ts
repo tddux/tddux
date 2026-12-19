@@ -1555,6 +1555,19 @@ test('the Undo hashes section reads the reply of the latest --out file, so a res
   assert.deepEqual(aggregate(setDir, plan, { allowStub: false, record: [] }).undos, []);
 });
 
+test('the Undo hashes section skips a run without a post-session record before it reads the run reply, so a raw/result.json that is no JSON is never parsed', () => {
+  const doing = suiteOf('doing-u', 'plugin-eval', 'with-without');
+  const { setDir, plan } = sideRunSet('undo-no-post', [
+    { arm: 'head', ref: sha, model: sonnet, suite: doing, caseName: 'doing-u-01', with: [['wrote-test', true]], without: [['wrote-test', false]] },
+  ]);
+  const [run] = plan.map(({ runDir }) => runDir);
+  mkdirSync(`${String(run)}/raw`, { recursive: true });
+  writeFileSync(`${String(run)}/raw/result.json`, 'not json\n');
+  writeRaw(String(run), 'plugin-eval.json', { schemaVersion: 1, cases: [] });
+
+  assert.deepEqual(aggregate(setDir, plan, { allowStub: false, record: [] }).undos, []);
+});
+
 test('the All graders section says so when no run has a verdict', () => {
   const { setDir, plan } = runSet('render-no-verdict', runs(sonnet, 'trigger-x-01', [true]));
   const summary = aggregate(setDir, plan, { allowStub: false, record: [] });

@@ -519,11 +519,16 @@ function undos(rows: readonly RunRow[]): Undo[] {
   return rows.flatMap(({ run }): Undo[] => {
     const rawDir = `${run.runDir}/raw`;
     const postFile = `${rawDir}/post.json`;
+
+    if (!existsSync(postFile)) {
+      return [];
+    }
+
     const latest = outFiles(rawDir).at(-1);
     // Stryker disable next-line StringLiteral: the reply is only tested for a GREEN line, which no stand-in text for a missing reply holds
     const reply = latest === undefined ? '' : (readJson(latest, slimOutputSchema).result.result ?? '');
 
-    if (!existsSync(postFile) || greenLine.test(reply)) {
+    if (greenLine.test(reply)) {
       return [];
     }
 
