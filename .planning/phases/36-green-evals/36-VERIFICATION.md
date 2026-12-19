@@ -1,8 +1,8 @@
 ---
 phase: 36-green-evals
 verified: 2026-12-19T16:56:00Z
-status: human_needed
-score: 12/13 must-haves verified
+status: passed
+score: 13/13 must-haves verified (truth 4 by Lars's "1-6: OK", 2026-12-19T19:43Z)
 covered_files:
   - .planning/REQUIREMENTS.md
   - .planning/ROADMAP.md
@@ -205,6 +205,13 @@ REQUIREMENTS.md still marks both `[ ]` Pending; updating that is for the orchest
    `(unconditional -> if)` for a branch that calls a library search. Why human: the oracle and the skill text disagree.
 3. **Prohibition on shipped text (unverified-prohibition, human review recommended).** Test: accept 3396cb59 and
    559b57c3 as R9 fixes. Why human: they fix review findings, not a failing case; R9b now measures their result.
+
+### Human verification result (orchestrator record)
+
+Lars, 2026-12-19T19:43Z: "1-6: OK" (36-AFK-LOG.md). Item 1: he accepts R9b after the fact, and R9 and the rechecks
+count as SC4's yes on exact counts. Item 3: 3396cb59 and 559b57c3 count as R9 fixes. Item 6: U2 keeps the reuse rule;
+the Word Wrap case is redesigned under backlog 999.10. All three human items are answered as the "expected" lines
+asked; truth 4 (SC4) is met by Lars's ruling.
 
 ### Gaps Summary
 

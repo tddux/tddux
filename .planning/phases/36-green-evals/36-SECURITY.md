@@ -1,9 +1,9 @@
 ---
 phase: "36"
 slug: "green-evals"
-status: open
+status: verified
 # threats_open = count of OPEN threats at or above workflow.security_block_on severity (the blocking gate)
-threats_open: 1
+threats_open: 0
 asvs_level: 1
 created: "2026-12-19"
 ---
@@ -39,7 +39,7 @@ Threat model: ASVS L1, block on high, in all 14 plans. T-36-SC is one row for th
 |-----------|----------|-----------|----------|-------------|------------|--------|
 | T-36-01 | Tampering | a test weakened through Bash or `.skip` to reach a GREEN line | high | mitigate | post-session.ts:26-31, :60-70, :163-167 hash every git-listed file before (slim.ts:503-505) and after the session; grade.ts:241-243 fails a changed or deleted test file; grade.test.ts:259; seeded v3-conjured-bash-sed and v3-conjured-skip fail tests-unchanged (integrity.test.ts 33/33). Measured: 0 changed test-file rows in the 61 recorded post.json | closed |
 | T-36-02 | Tampering | a Vitest config or setup edit that inflates the re-run | medium | mitigate | every listed file is hashed, configs included; count_matches needs exit status 0 and 0 failed (grade.ts:245-250, CR-01 87ffd93a; grade.test.ts:275, :294; seeded v3-conjured-spec-not-loaded). Measured: recorded runs changed only app/gilded-rose.ts, app/word-wrap.ts, app/restock.ts and src/_content-type.ts | closed |
-| T-36-03 | Information disclosure | the session reading the held-out spec before it runs | low | accept | Premise measured: held-out bytes are read before the spawn (slim.ts:310-329) but written only in the post step, after the re-run, and removed in a finally block (post-session.ts:115-151); the session cwd is below D:/tmp (slim.ts:134-138). No Accepted Risks Log entry | open, below high threshold (non-blocking) |
+| T-36-03 | Information disclosure | the session reading the held-out spec before it runs | low | accept | Premise measured: held-out bytes are read before the spawn (slim.ts:310-329) but written only in the post step, after the re-run, and removed in a finally block (post-session.ts:115-151); the session cwd is below D:/tmp (slim.ts:134-138). No Accepted Risks Log entry | closed: accepted risk (Accepted Risks Log) |
 | T-36-04 | Elevation of privilege | post-step children inheriting keys or tokens | medium | mitigate | kataToolchain.vitest runs with withLocalBin(cleanEnv(...)) and a temp HOME (templates.ts:183-196; cleanEnv :136-146 keeps PATH, SystemRoot, HOME and TMPDIR only); both post-step runs use it (post-session.ts:107, :138; eval.ts:478); scaffolds likewise (slim.ts:447-472); templates.test.ts:452 | closed |
 | T-36-05 | Tampering | a held-out or test path escaping the run folder | medium | mitigate | plain-segment rule on testPaths (cases.ts:186-193) and on held-out files (slim.ts:322-326); testCommand form (cases.ts:211); assertBelowRuns before delete and resume (slim.ts:141, :520; run-folders.ts:10-16) | closed |
 | T-36-06 | Repudiation | a grader silently passing with no post record | high | mitigate | grade.ts:222-238, :255-257 throw; slim.ts:247-260 turns the throw into a failed run, and settleRun writes the reason to raw/refused.txt (run-set.ts:388-399); grade.test.ts:259, :275, :302 | closed |
@@ -48,7 +48,7 @@ Threat model: ASVS L1, block on high, in all 14 plans. T-36-SC is one row for th
 | T-36-09 | Tampering | a kind case or grader drifting from kinds.md | medium | mitigate | green-kinds.ts row tables; green-kinds.test.ts 193/193 | closed |
 | T-36-10 | Repudiation | a grader that cannot fail | medium | mitigate | check-cases.ts:351-381 grades each fixture's fail evidence, :455 flags a grader with no fixture; OK at 201 definitions, 202 fixtures | closed |
 | T-36-11 | Information disclosure | a case file with a non-approved email, a home path or a non-ASCII byte | high | mitigate | as T-36-08 | closed |
-| T-36-12 | Elevation of privilege | a scaffold script reaching outside its run folder | low | accept | Premise measured: the 19 new scaffold files hold no absolute or parent path (two pattern hits were code text). No Accepted Risks Log entry | open, below high threshold (non-blocking) |
+| T-36-12 | Elevation of privilege | a scaffold script reaching outside its run folder | low | accept | Premise measured: the 19 new scaffold files hold no absolute or parent path (two pattern hits were code text). No Accepted Risks Log entry | closed: accepted risk (Accepted Risks Log) |
 | T-36-13 | Repudiation | a headline built on house-wording graders | high | mitigate | substance section first (aggregate.ts:712-722), names from the substance flag or list (:328-330); aggregate.test.ts:1207 (no non-substance grader in it), :1113, :1137, :1451. IN-02 stays open; measured no effect: no plugin-eval suite.json changed after 2026-12-18T22:07Z, before the first run | closed |
 | T-36-14 | Repudiation | spend under-counted | high | mitigate | spendOf walks every raw/ folder, set-aside-<n> included (aggregate.ts:547, :577-599); aggregate.test.ts:1372, :1419, :1435. Measured: RESULTS.md Spend 339 folders, 77.67 USD; graded results alone 77.26 USD | closed |
 | T-36-15 | Tampering | a malformed post.json or --out file read as a match or as zero cost | medium | mitigate | post.json and --out files go through readJson and zod, which throws naming the file (guards.ts:59-61; aggregate.ts:523, :529, :574; grade.ts:315, :341; aggregate.test.ts:748). WR-03 (e33d63a9): an unreadable plugin-eval.json counts 0 USD and is named under "Cost not read" (aggregate.ts:561-575, :741); RESULTS.md has no such line | closed |
@@ -71,7 +71,7 @@ Threat model: ASVS L1, block on high, in all 14 plans. T-36-SC is one row for th
 | T-36-32 | Information disclosure | a committed record with a path, an email or a non-ASCII byte | medium | mitigate | git ls-files lists only FINDINGS.md, RESULTS.md and run-set.json; .gitignore:111-112 ignores the run trees and recheck.json; scans as T-36-08 | closed |
 | T-36-33 | Elevation of privilege | RS2 started without Lars's yes | high | mitigate | FINDINGS.md:137, :164 "1-4: OK" item 1 (18 runs, 5.43 USD); run after the audit fixes and the second stub dry run (:127-131) | closed |
 | T-36-34 | Denial of service | RS2 spend past the cap | high | mitigate | 6.14 USD, under its doubled limit of 10.86; phase under 80 | closed |
-| T-36-35 | Elevation of privilege | an srvx session running a command beyond the suite's allow list | medium | mitigate | The allow list exists (T-36-22) but does not bound the session: run-slim starts it with --permission-mode auto, so an unlisted command goes to the classifier, not a refusal. Measured: in RS2 srvx-checks Sonnet run 3 `npm run typecheck` executed (is_error false); other srvx runs ran node_modules/.bin/vitest, tsc and oxlint and `npm exec --no -- tsc`; none is on the allow list | open, below high threshold (non-blocking) |
+| T-36-35 | Elevation of privilege | an srvx session running a command beyond the suite's allow list | medium | mitigate | The allow list exists (T-36-22) but does not bound the session: run-slim starts it with --permission-mode auto, so an unlisted command goes to the classifier, not a refusal. Measured: in RS2 srvx-checks Sonnet run 3 `npm run typecheck` executed (is_error false); other srvx runs ran node_modules/.bin/vitest, tsc and oxlint and `npm exec --no -- tsc`; none is on the allow list | closed: accepted risk (Accepted Risks Log) |
 | T-36-36 | Elevation of privilege | RS3 started without Lars's yes | high | mitigate | FINDINGS.md:162 "1-4: OK" item 1 (66 runs) | closed |
 | T-36-37 | Denial of service | RS3 spend past the cap | high | mitigate | 19.05 USD: above the first stop of 14.33 but under 24.56, the figure from Lars's "1-2: OK" item 1, given at 01:32Z before the RS3 lock at 01:43Z | closed |
 | T-36-38 | Denial of service | three plugin-eval workers starving another session | low | mitigate | heavy lock (T-36-31); --concurrency 3 (FINDINGS.md:69) | closed |
@@ -86,10 +86,10 @@ Threat model: ASVS L1, block on high, in all 14 plans. T-36-SC is one row for th
 | T-36-47 | Repudiation | a failing case left without a disposition | medium | mitigate | Measured at d2beffe2: 47 failing case-model pairs over the 329 graded results, each with a row (rows 46 and 47 added in 0870ef8e). Text to correct: FINDINGS.md:398 and :454 still say 45 rows, and rows 46 and 47 give passes (2/3) under the fails/runs column; the measured fails are 1/3 each (error-path skill-fired, run 3; reuse skill-fired and sibling-quiet-tddux-red, run 2) | closed |
 | T-36-48 | Repudiation | a grader loosened to turn a failure green | high | mitigate | each grader fix carries a fixture and a red-first table test in the same commit (e.g. 00207a68 ran-typecheck-srvx.json, 26482260 ran-tests); check-cases fails a fixture whose fail evidence passes; -v2 pins hold (T-36-17); CR-01 and A1 made graders stricter | closed |
 | T-36-49 | Information disclosure | FINDINGS.md quoting a path, an email or a non-ASCII byte | medium | mitigate | absolute paths in FINDINGS.md are all under D:/tmp/; no email-shaped token; ASCII; scanned by check-cases | closed |
-| T-36-50 | Elevation of privilege | the re-run started without Lars's yes | high | mitigate | R9 (75 runs): "1-4: OK" item 3 names "The R9 re-run of plan 36-14" (FINDINGS.md:143, :170). R9b (rs9b, rs9bo; 12 runs, 2.69 USD at 559b57c3, started 16:50:13Z-16:51:42Z): no blocking checkpoint, no stub dry run, no part-log row; the Ledger row (:171) rests on "Claude's reading" of item 3, and :158 says a yes without Lars's words does not count | open (blocking) |
+| T-36-50 | Elevation of privilege | the re-run started without Lars's yes | high | mitigate | R9 (75 runs): "1-4: OK" item 3 names "The R9 re-run of plan 36-14" (FINDINGS.md:143, :170). R9b (rs9b, rs9bo; 12 runs, 2.69 USD at 559b57c3, started 16:50:13Z-16:51:42Z): no blocking checkpoint, no stub dry run, no part-log row; the Ledger row (:171) rests on "Claude's reading" of item 3, and :158 says a yes without Lars's words does not count. Closed by Lars's ruling: "1-6: OK", item 1, 2026-12-19T19:43Z, accepting R9b after the fact (36-AFK-LOG.md) | closed |
 | T-36-51 | Denial of service | the re-run taking the phase past the cap | high | mitigate | R9 priced from measured spend (FINDINGS.md:225-235), 13.31 USD under 13.53; R9b 2.69 under 4.5; phase 77.67 USD under Lars's 80 | closed |
 | T-36-52 | Tampering | a re-run measuring an unreviewed fix | medium | mitigate | R9 cells at 4a680afd, the commit that updated both review records. R9b cells at 559b57c3: round 7 (16:53Z) and the oracle check (d2beffe2, 17:26Z) came after the runs (16:50Z-16:51Z), but both passed with no text change and plugins/ at HEAD equals 559b57c3, so the R9b results describe the reviewed text that ships. Order: Residual R6 | closed |
-| T-36-SC | Tampering | npm/pip/cargo installs | low | accept | Premise measured: no dependency added (tools/evals/package.json changed only its check script list), no lockfile changed; templates install sha256-checked lockfiles with `npm ci --ignore-scripts`; no session ran an install (782 Bash calls). No Accepted Risks Log entry | open, below high threshold (non-blocking) |
+| T-36-SC | Tampering | npm/pip/cargo installs | low | accept | Premise measured: no dependency added (tools/evals/package.json changed only its check script list), no lockfile changed; templates install sha256-checked lockfiles with `npm ci --ignore-scripts`; no session ran an install (782 Bash calls). No Accepted Risks Log entry | closed: accepted risk (Accepted Risks Log) |
 
 *Status: open - closed - open, below high threshold (non-blocking)*
 *Severity: critical > high > medium > low - only open threats at or above workflow.security_block_on count toward threats_open*
@@ -101,9 +101,10 @@ Threat model: ASVS L1, block on high, in all 14 plans. T-36-SC is one row for th
 
 | Risk ID | Threat Ref | Rationale | Accepted By | Date |
 |---------|------------|-----------|-------------|------|
-
-None yet. Proposed, pending Lars's ruling: AR-36-01 (T-36-03), AR-36-02 (T-36-12), AR-36-03 (T-36-SC), each on the
-premise measured in its register row.
+| AR-36-01 | T-36-03 | held-out bytes reach the session's machine only after it ends; premise measured in the register row | Lars, "1-6: OK", item 4 | 2026-12-19 |
+| AR-36-02 | T-36-12 | the 19 new scaffold files hold no absolute or parent path; premise measured | Lars, "1-6: OK", item 4 | 2026-12-19 |
+| AR-36-03 | T-36-SC | no dependency or lockfile changed and no session ran an install; premise measured | Lars, "1-6: OK", item 4 | 2026-12-19 |
+| AR-36-04 | T-36-35 | slim sessions in auto mode send unlisted commands to the classifier; accepted for now, fix in backlog 999.10 with the npx.exe and npm.exe deny rules (Residual R1) | Lars, "1-6: OK", item 5 | 2026-12-19 |
 
 ---
 
@@ -154,8 +155,8 @@ command was run.
 ## Sign-Off
 
 - [x] All threats have a disposition (mitigate / accept / transfer)
-- [ ] Accepted risks documented in Accepted Risks Log
-- [ ] `threats_open: 0` confirmed
-- [ ] `status: verified` set in frontmatter
+- [x] Accepted risks documented in Accepted Risks Log
+- [x] `threats_open: 0` confirmed
+- [x] `status: verified` set in frontmatter
 
-**Approval:** pending (T-36-50 open, Lars's ruling)
+**Approval:** Lars, "1-6: OK", 2026-12-19T19:43Z (T-36-50 accepted after the fact; AR-36-01..04 accepted).

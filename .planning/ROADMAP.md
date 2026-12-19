@@ -672,7 +672,10 @@ the case-redesign list in that file's "Case-redesign list" section: the not-open
 Word Wrap case (after Lars rules on U2), a near-miss routing case for tddux-green, a DI-registered fake and a red
 test that passes a new argument, and the other follow-ups in 36-13-SUMMARY.md. Also the maintainability findings of
 36-13-INSTRUCTION-REVIEW.md round 7 (Q1-Q7): one home for the passed-or-not routing and for level 3, a shorter check 5
-default sentence, and one pin per rule.
+default sentence, and one pin per rule. Also, from 36-SECURITY.md (Lars, 2026-12-19, "1-6: OK", item 5): slim
+eval sessions run in auto mode, so a command outside a suite's allow list goes to the classifier instead of being
+refused (AR-36-04, T-36-35); move them to a mode that refuses it, and add `Bash(npx.exe *)`, `Bash(npm.exe *)` and
+the other `.exe`/`.cmd` spellings to the command-source deny list with table-test rows (Residual R1).
 **Pre-planning:** discuss (Claude, 2026-12-19; check again at promotion).
 **Requirements:** TBD
 **Plans:** 0 plans
