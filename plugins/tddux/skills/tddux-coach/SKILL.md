@@ -148,10 +148,10 @@ the green step or a question about a smell, is answered here, in place.
 Present the pick with its reason and what to expect: for red, the test to write and the failure it
 should produce; for green, the named move, a transformation or a change kind, and the smallest change
 that makes the test pass; for refactor, the named refactoring, or no refactoring and why. Say which
-test command to run and what result shows the step worked. Then wait for the person's result before the next step, because it decides that step: a
-red that fails for the wrong reason, or a green that turns another test red, is fixed by the person,
-with your guidance, before the cycle moves on. The walk-through ends when the test list is empty or
-the person stops.
+test command to run and what result shows the step worked. Then wait for the person's result before
+the next step, because it decides that step: a red that fails for the wrong reason, or a green that
+turns another test red, is fixed by the person, with your guidance, before the cycle moves on. The
+walk-through ends when the test list is empty or the person stops.
 
 Those procedures are written for an agent that makes the change itself; here the person makes every
 change and runs every command a procedure names.

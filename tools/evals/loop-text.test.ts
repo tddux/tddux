@@ -65,16 +65,10 @@ muirTestEach(coachKindSentences)('tddux-coach keeps its %s sentence on change ki
 
 test('tddux-coach points to kinds.md and green-done.md in its green list', () => {
   const coachText = skillText('tddux-coach');
-  const kindsPath = '${CLAUDE_PLUGIN_ROOT}/skills/tddux-green/references/kinds.md';
-  const greenDonePath = '${CLAUDE_PLUGIN_ROOT}/references/green-done.md';
+  const kindsPath = /\$\{CLAUDE_PLUGIN_ROOT\}\/skills\/tddux-green\/references\/kinds\.md/g;
+  const greenDonePath = /\$\{CLAUDE_PLUGIN_ROOT\}\/references\/green-done\.md/g;
 
-  assert.deepEqual(
-    [
-      countMatches(coachText, /\$\{CLAUDE_PLUGIN_ROOT\}\/skills\/tddux-green\/references\/kinds\.md/g),
-      countMatches(coachText, /\$\{CLAUDE_PLUGIN_ROOT\}\/references\/green-done\.md/g),
-    ],
-    [1, 1],
-  );
+  assert.deepEqual([countMatches(coachText, kindsPath), countMatches(coachText, greenDonePath)], [1, 1]);
   assertInOrder(coachText, [
     'Green step, making a failing test pass:',
     kindsPath,
