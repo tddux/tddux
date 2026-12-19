@@ -66,3 +66,22 @@ opposite and goes to the case-redesign list.
 
 Verdict: pass. The reverted text follows the book's examples; the default for existing callers is the skill's
 own rule (the book is silent on it), matching seam-order.md level 3.
+
+## Fidelity check of the shipped text (559b57c3)
+
+The security audit (T-36-46, T-36-52) found that no oracle review named 3396cb59 or 559b57c3. The `oracle` agent read
+green-done.md checks 4 and 5 and the seam-order.md paragraph before the levels at 559b57c3, against TDD by Example
+(Ch.9, 13, 14, 27, 31 re-read; Ch.12, 18, 23 from the earlier answer), in its own words:
+
+- A parameter the new test passes is added by the green, value or collaborator: agrees, firmly (Ch.12, 18, 23; the
+  Ch.23 results object is a collaborator; Ch.31 treats Add Parameter as an extension step).
+- The default for existing callers, and the preparation when no default fits: the book is silent on defaults (Java,
+  callers are fixed through compiler errors, Ch.9, 14, 31); the default is the skill's own rule and does not conflict.
+- A parameter or seam the test does not pass is a refactoring on a green bar: agrees that it is a refactoring on
+  green; the book allows it before or after the green, and its Ch.14 example adds it after an ugly green. The skill's
+  before-the-green order is the preparatory refactoring idea, which the book does not forbid.
+- A function or library API called by name is not a collaborator: the book is silent; skill policy, no conflict.
+- Copyright: no sentence follows Beck's wording or structure. Firm.
+- Confidence 80.
+
+Verdict: pass. No claim contradicts the book; two are the skill's own rules, labelled as such here.
