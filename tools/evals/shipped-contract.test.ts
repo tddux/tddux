@@ -14,6 +14,7 @@ import { fold, scannedFiles, section, transformationNames } from './shipped-text
 
 const marketplaceSchema = z.object({ plugins: z.array(z.object({ name: z.string(), description: z.string() })) });
 const pluginManifestSchema = z.object({ description: z.string() });
+const pluginVersionSchema = z.object({ version: z.string() });
 
 const repo = evalRepo(process.env);
 const skills = join(repo, 'plugins', 'tddux', 'skills');
@@ -305,8 +306,26 @@ muirTestEach(doingSkills)('the step skill %s names the GREEN line reference', (s
 });
 
 test('the version lives in plugin.json only', () => {
-  assert.ok(folded('plugins/tddux/.claude-plugin/plugin.json').includes('"version": "0.1.1"'));
+  assert.ok(folded('plugins/tddux/.claude-plugin/plugin.json').includes('"version": "0.2.0"'));
   assert.ok(!folded('.claude-plugin/marketplace.json').includes('"version"'));
+});
+
+test("the CHANGELOG's newest release heading carries plugin.json's version and names both green commands", () => {
+  const pluginFile = 'plugins/tddux/.claude-plugin/plugin.json';
+  const { version } = parseJson(folded(pluginFile), pluginVersionSchema, pluginFile);
+  const lines = readFileSync(join(repo, 'CHANGELOG.md'), 'utf8').split(/\r?\n/);
+  const heading = lines.findIndex((line) => line.startsWith('## ['));
+
+  assert.ok(heading >= 0, 'CHANGELOG.md has no release heading');
+  assert.match(lines[heading] ?? '', new RegExp(`^## \\[${version.replaceAll('.', '\\.')}\\] - \\d{4}-\\d{2}-\\d{2}$`), `the newest CHANGELOG heading is not the ${version} release`);
+
+  const next = lines.findIndex((line, index) => index > heading && line.startsWith('## ['));
+  const release = lines.slice(heading, next < 0 ? undefined : next).join('\n');
+
+  ['/tddux:tddux-tpp', '/tddux:tddux-green'].forEach((command) => {
+    assert.ok(release.includes(command), `the ${version} section does not name ${command}`);
+  });
+  assert.ok(lines.includes(`[${version}]: https://github.com/tddux/tddux/releases/tag/v${version}`), `CHANGELOG.md has no release link line for ${version}`);
 });
 
 test('PROJECT.md marks the old core value superseded', () => {

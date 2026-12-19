@@ -15,3 +15,9 @@ In Claude Code, add the marketplace and install the plugin:
 /plugin marketplace add tddux/tddux
 /plugin install tddux@tddux
 ```
+
+## Upgrading from 0.1.x
+
+In 0.2.0 the green-step skill is `tddux-green` (`/tddux:tddux-green`), and its GREEN line names the move with no
+rank number. The 0.2.0 migration note in the [CHANGELOG](https://github.com/tddux/tddux/blob/main/CHANGELOG.md) lists
+what to change and how to update an installed copy.
