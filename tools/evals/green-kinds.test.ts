@@ -423,6 +423,18 @@ test('kindSlug gives the leaf file name without kind- and .md', () => {
   assert.deepEqual(parseKindRows(`${indexHead}| Error path | c. | \`error path\` | [kind-error-path.md](kind-error-path.md) |\n`).map(kindSlug), ['error-path']);
 });
 
+test('kindSlug takes kind- off the start only and .md off the end only', () => {
+  const rows = parseKindRows(
+    [
+      `${indexHead}| Error path | c. | \`error path\` | [old-kind-error-path.md](old-kind-error-path.md) |`,
+      '| Data | c. | `data` | [kind-data.md-notes.md](kind-data.md-notes.md) |',
+      '',
+    ].join('\n'),
+  );
+
+  assert.deepEqual(rows.map(kindSlug), ['old-kind-error-path', 'data.md-notes']);
+});
+
 const shippedSlugs = ['bounded-loop', 'condition-edit', 'data', 'error-path', 'fix-in-place', 'mechanism', 'no-green-to-choose', 'outside-ruling', 'reuse', 'two-moves', 'whole-first-green'];
 
 test('kindSlug gives the eleven shipped kinds these distinct slugs', () => {

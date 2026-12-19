@@ -520,6 +520,7 @@ function undos(rows: readonly RunRow[]): Undo[] {
     const rawDir = `${run.runDir}/raw`;
     const postFile = `${rawDir}/post.json`;
     const latest = outFiles(rawDir).at(-1);
+    // Stryker disable next-line StringLiteral: the reply is only tested for a GREEN line, which no stand-in text for a missing reply holds
     const reply = latest === undefined ? '' : (readJson(latest, slimOutputSchema).result.result ?? '');
 
     if (!existsSync(postFile) || greenLine.test(reply)) {
@@ -571,7 +572,8 @@ function rawCost(rawDir: string): number | null {
     }
   }
 
-  return Math.max(0, ...outFiles(rawDir).map((file) => readJson(file, slimOutputSchema).result.total_cost_usd ?? 0));
+  // A part that records no cost adds nothing.
+  return Math.max(0, ...outFiles(rawDir).flatMap((file) => readJson(file, slimOutputSchema).result.total_cost_usd ?? []));
 }
 
 function spendOf(runSetDir: string): Spend {
