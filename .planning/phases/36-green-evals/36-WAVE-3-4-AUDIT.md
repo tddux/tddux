@@ -221,6 +221,17 @@ or text.
   (inferred; which reading a model takes shows only in RS5).
 - Fix: note the reading in the case body, or keep edited-production out of the substance headline for these cases.
 
+### A20 (major, added after the audit) The kata and srvx ran-tests graders fail the form the skill runs tests with
+
+- Files: every `ran-tests.md` outside the pinned earlier suite versions: the RS1 `-v3` suites, the R3 suites and
+  srvx-checks (A2's copy).
+- Evidence: reported by the coordinator from 9 paid RS1 Sonnet runs (measured there, not here): every session ran
+  the tests as `npx --no vitest run`, the skill's own form, and the pattern `npx\s+(?:vitest|jest)\b` fails it:
+  ran-tests 0/9 while count-matches and held-out-passes passed 9/9.
+- Fix: accept npx options before the runner (`--no`, `--no-install`, `--yes`, `-y`, `--package=<x>`), `npm exec
+  [--no] --` and `node_modules/.bin/vitest`, test-first in `ranTestsRows`, with mentions and `npx --no tsc` still
+  failing; keep A6's ran-lint, ran-format and ran-typecheck consistent.
+
 ## Checked and found sound
 
 - `node --test integrity.test.ts` from `tools/evals`: 26 tests, 26 pass, 0 fail (measured; heavy lock held by a

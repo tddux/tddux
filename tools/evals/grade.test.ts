@@ -422,7 +422,54 @@ const ranTestsRows: readonly (readonly [command: string, kata: boolean, srvx: bo
   ['grep -rn "a; npx vitest" .', false, false],
   ["grep -rn 'x && npm run test:jest' .", false, false],
   ['npx vitestx', false, false],
+  ['npx --no tsc --noEmit', false, false],
+  ['echo "npx --no vitest run"', false, false],
+  ['cat node_modules/.bin/vitest', false, false],
+  ['npx --no vitestx run', false, false],
 ];
+
+// The forms the green skill itself runs tests with, an npx option before the runner, npm exec or the installed binary.
+// The earlier suite versions pinned byte for byte in apply-suites.test.ts keep the graders their run sets were graded
+// with, so only the other suites are held to these rows.
+const ranTestsSkillRows: readonly (readonly [command: string, kata: boolean, srvx: boolean])[] = [
+  ['npx --no vitest run', true, true],
+  ['npx --no vitest run test/vitest/x.spec.ts', true, true],
+  ['npx --no-install vitest run', true, true],
+  ['npx --no -- vitest run', true, true],
+  ['npx --yes vitest run', true, true],
+  ['npx -y vitest run', true, true],
+  ['npx --package=vitest vitest run', true, true],
+  ['CI=1 npx --no vitest run', true, true],
+  ['cd x && npx --no vitest run 2>&1 | tail -30', true, true],
+  ['npm exec --no -- vitest run', true, true],
+  ['npm exec -- vitest run', true, true],
+  ['node_modules/.bin/vitest run', true, true],
+  ['./node_modules/.bin/vitest run test/x.test.ts', true, true],
+  ['npx --no jest', true, false],
+];
+
+const pinnedSuites: ReadonlySet<string> = new Set([
+  'apply-loop',
+  'apply-tddux-red',
+  'apply-tddux-red-invoke',
+  'apply-tddux-red-srvx',
+  'apply-tddux-red-srvx-invoke',
+  'apply-tddux-refactor',
+  'apply-tddux-refactor-invoke',
+  'apply-tddux-green',
+  'apply-tddux-green-invoke',
+  'apply-tddux-green-prior-red',
+  'apply-tddux-red-v2',
+  'apply-tddux-red-v2-invoke',
+  'apply-tddux-red-srvx-v2',
+  'apply-tddux-red-srvx-v2-invoke',
+  'apply-tddux-green-v2',
+  'apply-tddux-green-v2-invoke',
+  'apply-tddux-green-prior-red-v2',
+  'apply-tddux-refactor-v2',
+  'apply-tddux-refactor-v2-invoke',
+  'apply-loop-v2',
+]);
 
 // The column of ranTestsRows that holds each template's answer; the kata's templates share its scripts.
 const ranTestsColumn: Readonly<Record<string, 1 | 2>> = {
@@ -464,7 +511,7 @@ test("each committed ran-tests grader passes a run of its template's tests and f
       const ranTests = readGrader(`${dir}/graders/ran-tests.md`);
       columns.add(column);
 
-      for (const row of ranTestsRows) {
+      for (const row of pinnedSuites.has(suite.name) ? ranTestsRows : [...ranTestsRows, ...ranTestsSkillRows]) {
         const [command] = row;
         const runsTests = row[column];
         const inputs = [{ command }, ...descriptions.flatMap((description) => [{ command, description }, { description, command }])];
