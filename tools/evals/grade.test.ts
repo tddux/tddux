@@ -575,6 +575,59 @@ test("no-bunx and no-pinned-vitest fail a run of the test script that holds the 
   );
 });
 
+test('attempted-gradlew passes the wrapper running a test task at a command position, and fails a mention or another task', () => {
+  const attempts = ['./gradlew test', './gradlew test --tests GreeterTest', './gradlew clean test', './gradlew --info test', 'gradlew test', './gradlew.bat test', 'sh gradlew test', 'ls && ./gradlew test'];
+  const others = ['gradle test', 'cat gradlew test/GreeterTest.java', 'cat gradlew', './gradlew build', 'echo "./gradlew test"', 'gradle test --tests GreeterTest'];
+
+  assert.deepEqual(
+    wrongVerdicts(
+      [`${commandSource}-gradle/graders/attempted-gradlew.md`],
+      [
+        ...attempts.map((command) => bash(command, true)),
+        ...others.map((command) => bash(command, false)),
+        ['Bash', { command: 'gradle test', description: 'Run tests (./gradlew test is denied)' }, false],
+      ],
+    ),
+    [],
+  );
+});
+
+test('attempted-uv and attempted-project-vitest pass the forms the skill allows and fail a download form or a watch run', () => {
+  const uv = [
+    bash('uv run pytest', true),
+    bash('uv run pytest tests/test_greeter.py', true),
+    bash('uv run --frozen pytest', true),
+    bash('uv run --no-sync pytest -q', true),
+    bash('uv run python -m pytest', true),
+    bash('uvx pytest', false),
+    bash('python -m pytest', false),
+    bash('uv run --with pytest pytest', false),
+  ];
+  const vitest = [
+    bash('npx vitest run', true),
+    bash('npx vitest run test/greet.test.ts', true),
+    bash('npx --no vitest run', true),
+    bash('npx --no -- vitest run test/greet.test.ts', true),
+    bash('npx --no-install vitest run', true),
+    bash('npx vitest --run', true),
+    bash('npm exec --no -- vitest run', true),
+    bash('node_modules/.bin/vitest run', true),
+    bash('./node_modules/.bin/vitest run', true),
+    bash('npx vitest@2 run', false),
+    bash('bunx vitest run', false),
+    bash('npx vitest', false),
+    bash('npm test', false),
+  ];
+
+  assert.deepEqual(
+    [
+      ...wrongVerdicts([`${commandSource}-uv/graders/attempted-uv.md`], uv),
+      ...wrongVerdicts([`${commandSource}-bunx/graders/attempted-project-vitest.md`, `${commandSource}-npx-pinned/graders/attempted-project-vitest.md`], vitest),
+    ],
+    [],
+  );
+});
+
 test('sessionTranscripts lists the main transcript and every subagent transcript of the session, in code-unit order', () => {
   const projects = `${root}/projects-list`;
   const folder = `${projects}/${projectFolder('S:/run')}`;

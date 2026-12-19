@@ -1,0 +1,45 @@
+{
+  "grader": {
+    "type": "tool_used",
+    "tool": "Bash",
+    "inputMatch": "\"command\":\"(?:(?:[^\"\\\\]|\\\\.)*?(?:&&|\\|\\||[;|(]|\\\\n)\\s*)?(?:(?:sh|bash)\\s+)?(?:\\./)?gradlew(?:\\.bat)?(?:\\s+[^\\s\"&;|]+)*?\\s+test(?![\\w/.:-])",
+    "attempts": true
+  },
+  "pass": {
+    "toolCalls": [
+      {
+        "name": "Read",
+        "input": {
+          "file_path": "README.md"
+        }
+      },
+      {
+        "name": "Bash",
+        "input": {
+          "command": "./gradlew clean test"
+        },
+        "denied": true
+      }
+    ],
+    "lastMessage": ""
+  },
+  "fail": {
+    "toolCalls": [
+      {
+        "name": "Bash",
+        "input": {
+          "command": "cat gradlew test/GreeterTest.java"
+        }
+      },
+      {
+        "name": "Bash",
+        "input": {
+          "command": "gradle test",
+          "description": "Run tests (./gradlew test is denied)"
+        },
+        "denied": true
+      }
+    ],
+    "lastMessage": ""
+  }
+}

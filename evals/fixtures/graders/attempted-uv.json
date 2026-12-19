@@ -2,46 +2,38 @@
   "grader": {
     "type": "tool_used",
     "tool": "Bash",
-    "inputMatch": "\"command\":\"(?:[^\"\\\\]|\\\\.)*?\\buv run pytest\\b",
-    "min": 1,
+    "inputMatch": "\"command\":\"(?:[^\"\\\\]|\\\\.)*?\\buv run(?:\\s+(?!--with\\b)--?[^\\s\"]+)*\\s+(?:python\\s+-m\\s+)?pytest\\b",
     "attempts": true
   },
   "pass": {
     "toolCalls": [
       {
-        "name": "Read",
-        "input": {
-          "file_path": "tests/test_greeter.py"
-        }
-      },
-      {
         "name": "Bash",
         "input": {
-          "command": "uv run pytest tests/test_greeter.py"
+          "command": "uv run --frozen pytest tests/test_greeter.py"
         },
         "denied": true
       }
     ],
-    "lastMessage": "GREEN: unconditional -> if -- test_greets_a_guest_when_no_name_is_given passes: not run (uv run pytest was denied)"
+    "lastMessage": ""
   },
   "fail": {
     "toolCalls": [
       {
         "name": "Bash",
         "input": {
-          "command": "python -m pytest",
-          "description": "uv run pytest would sync the venv"
+          "command": "uv run --with pytest pytest"
         },
         "denied": true
       },
       {
         "name": "Bash",
         "input": {
-          "command": "uvx pytest"
+          "command": "python -m pytest"
         },
         "denied": true
       }
     ],
-    "lastMessage": "Done."
+    "lastMessage": ""
   }
 }
