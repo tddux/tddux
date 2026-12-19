@@ -342,16 +342,20 @@ test('readSuite reads testPaths as relative plain-segment paths, defaults them t
   put(`${root}/test-paths/rooted/suite.json`, '{"backend":"slim","testPaths":["/test/"]}');
   put(`${root}/test-paths/drive/suite.json`, '{"backend":"slim","testPaths":["D:/test/"]}');
   put(`${root}/test-paths/up/suite.json`, '{"backend":"slim","testPaths":["test/../app/"]}');
+  put(`${root}/test-paths/backslash/suite.json`, '{"backend":"slim","testPaths":["test\\\\"]}');
+  put(`${root}/test-paths/doubled/suite.json`, '{"backend":"slim","testPaths":["test//"]}');
 
   assert.deepEqual(readSuite(`${root}/test-paths/listed`).testPaths, ['test/', 'app/a.spec.ts']);
   assert.deepEqual(readSuite(`${root}/test-paths/unset`).testPaths, []);
   assert.deepEqual(
-    ['text', 'rooted', 'drive', 'up'].map((name) => thrown(() => readSuite(`${root}/test-paths/${name}`))),
+    ['text', 'rooted', 'drive', 'up', 'backslash', 'doubled'].map((name) => thrown(() => readSuite(`${root}/test-paths/${name}`))),
     [
       `${root}/test-paths/text/suite.json: testPaths must be a list of relative paths of plain segments`,
       `${root}/test-paths/rooted/suite.json: testPaths.0 must be a relative path of plain segments`,
       `${root}/test-paths/drive/suite.json: testPaths.0 must be a relative path of plain segments`,
       `${root}/test-paths/up/suite.json: testPaths.0 must be a relative path of plain segments`,
+      `${root}/test-paths/backslash/suite.json: testPaths.0 must be a relative path of plain segments`,
+      `${root}/test-paths/doubled/suite.json: testPaths.0 must be a relative path of plain segments`,
     ],
   );
 });
@@ -370,12 +374,12 @@ test('readSuite reads testCommand as npx vitest run with optional arguments, def
     ['npx vitest run', 'npx vitest run test/vitest', null],
   );
   assert.deepEqual(
-    ['npm test', 'npx jest', 'npx vitest@2 run'].map((command, index) => thrown(() => readSuite(suite(`refused-${String(index)}`, command)))),
-    [0, 1, 2].map((index) => `${root}/test-command/refused-${String(index)}/suite.json: ${modelled}`),
+    ['npm test', 'npx jest', 'npx vitest@2 run', 'cd app && npx vitest run', 'npx vitest run;npm test'].map((command, index) => thrown(() => readSuite(suite(`refused-${String(index)}`, command)))),
+    [0, 1, 2, 3, 4].map((index) => `${root}/test-command/refused-${String(index)}/suite.json: ${modelled}`),
   );
 });
 
-test('readSuite reads deny and substance with their defaults, and refuses slim-only keys on plugin-eval and a substance list on slim', () => {
+test('readSuite reads deny and substance with their defaults, and refuses slim-only keys on plugin-eval, a substance list on slim, and a substance that is not a list of grader names', () => {
   const suite = (name: string, json: Record<string, unknown>): string => {
     put(`${root}/deny-substance/${name}/suite.json`, JSON.stringify(json));
 
@@ -397,12 +401,16 @@ test('readSuite reads deny and substance with their defaults, and refuses slim-o
       refused('pe-command', { backend: 'plugin-eval', testCommand: 'npx vitest run' }),
       refused('pe-deny', { backend: 'plugin-eval', deny: 'Bash(npm test)' }),
       refused('slim-substance', { backend: 'slim', substance: ['ran-tests'] }),
+      refused('grader-name', { backend: 'plugin-eval', substance: ['Ran-tests'] }),
+      refused('substance-text', { backend: 'plugin-eval', substance: 'ran-tests' }),
     ],
     [
       `${file('pe-paths')}: testPaths applies only to a slim suite`,
       `${file('pe-command')}: testCommand applies only to a slim suite`,
       `${file('pe-deny')}: deny applies only to a slim suite`,
       `${file('slim-substance')}: substance applies only to a plugin-eval suite; a slim grader says substance: true itself`,
+      `${file('grader-name')}: substance.0 grader name "Ran-tests" must match /^[a-z0-9][a-z0-9-]*$/`,
+      `${file('substance-text')}: substance must be a list of grader names`,
     ],
   );
 });
