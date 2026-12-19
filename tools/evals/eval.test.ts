@@ -450,6 +450,9 @@ test('run refuses a plugin-eval case with a slim-only grader before it stages or
   const setDir = `${root}/sets/slim-only`;
   demoRepo(repo);
   put(`${repo}/evals/tddux/demo/demo-01/graders/count.md`, '---\ntype: count_matches\n---\n');
+  put(`${repo}/evals/tddux/demo/demo-01/graders/held.md`, '---\ntype: held_out_passes\n---\n');
+  put(`${repo}/evals/tddux/demo/demo-02/prompt.md`, '---\ntags: [demo]\n---\n\nSay hello.\n');
+  put(`${repo}/evals/tddux/demo/demo-02/graders/count.md`, '---\ntype: count_matches\n---\n');
   git(repo, ['add', '-A']);
   git(repo, ['-c', 'user.name=tddux-eval', '-c', 'user.email=larsbrinknielsen@gmail.com', 'commit', '-q', '-m', 'count']);
   writeRunSet(setDir, git(repo, ['rev-parse', 'HEAD']), { 'claude-sonnet-5-5': 1 }, [{ suite: 'demo' }]);
@@ -458,8 +461,20 @@ test('run refuses a plugin-eval case with a slim-only grader before it stages or
   const refused = evalCli(['run', setDir], env);
   assert.deepEqual(
     [refused.status, errorLine(refused.output), existsSync(`${stubDir}/argv.jsonl`), existsSync(stageRoot)],
-    [1, 'Error: a plugin-eval run cannot grade these slim-only graders: demo-01 (count)', false, false],
+    [1, 'Error: a plugin-eval run cannot grade these slim-only graders: demo-01 (count, held), demo-02 (count)', false, false],
   );
+});
+
+test('run takes a slim case with a slim-only grader past the slim-only refusal', () => {
+  const s = stubScenario(`${root}/slim-only-slim`, '{"backend":"slim","heavy":true}');
+  put(`${s.repo}/evals/tddux-apply/sl/sl-01/graders/count.md`, '---\ntype: count_matches\n---\n');
+  git(s.repo, ['add', '-A']);
+  git(s.repo, ['-c', 'user.name=tddux-eval', '-c', 'user.email=larsbrinknielsen@gmail.com', 'commit', '-q', '-m', 'count']);
+  writeRunSet(s.setDir, git(s.repo, ['rev-parse', 'HEAD']), { 'claude-sonnet-5-5': 1 }, [{ suite: 'sl' }]);
+
+  // The heavy slim suite needs the heavy lock: the next refusal after the slim-only one, still before any spawn.
+  const refused = evalCli(['run', s.setDir], s.env);
+  assert.deepEqual([refused.status, errorLine(refused.output), existsSync(`${s.stubDir}/argv.jsonl`)], [1, 'Error: pass --heavy-lock <path to heavy-lock.ts>', false]);
 });
 
 test('run refuses plugin-eval runs of a case the stage lacks, naming each missing case once, before any spawn', () => {
@@ -735,7 +750,11 @@ test('regrade refuses run folders the plan does not have, naming each, before it
 
   const unknown = evalCli(['regrade', s.setDir, 'head/claude-sonnet-5-5/sl-01/run-2'], s.env);
 
-  assert.deepEqual([unknown.status, errorLine(unknown.output)], [1, `Error: not planned runs of set: ${run}/run-2`]);
+  // The refusal comes after the run set lock is taken; the lock is released on that exit too.
+  assert.deepEqual(
+    [unknown.status, errorLine(unknown.output), existsSync(`${s.setDir}/.lock`)],
+    [1, `Error: not planned runs of set: ${run}/run-2`, false],
+  );
 });
 
 test('run, rerun, resume, regrade and template refuse uncommitted cases; stage does not', () => {
@@ -880,6 +899,7 @@ test('regrade grades a recorded slim run with the committed graders, so aggregat
   const stale = evalCli(['aggregate', s.setDir, '--allow-stub'], s.env);
 
   const regraded = evalCli(['regrade', s.setDir, 'head/claude-sonnet-5-5/sl-01/run-1'], s.env);
+  const again = evalCli(['regrade', s.setDir, 'head/claude-sonnet-5-5/sl-01/run-1'], s.env);
   const aggregated = evalCli(['aggregate', s.setDir, '--allow-stub'], s.env);
 
   assert.deepEqual(
@@ -887,6 +907,7 @@ test('regrade grades a recorded slim run with the committed graders, so aggregat
       stale.status,
       regraded.status,
       outputLines(regraded.output),
+      outputLines(again.output),
       readJson(`${run}/result.json`, resultSchema).arms.with,
       readJson(`${run}/result.prev-1.json`, resultSchema).arms.with,
       aggregated.status,
@@ -895,6 +916,7 @@ test('regrade grades a recorded slim run with the committed graders, so aggregat
       1,
       0,
       ['regraded: head/claude-sonnet-5-5/sl-01/run-1', ''],
+      ['already at the current cases tree: head/claude-sonnet-5-5/sl-01/run-1', ''],
       [{ name: 'replied', passed: true, scored: true }],
       [{ name: 'replied', passed: false, scored: true }],
       0,

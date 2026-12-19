@@ -150,3 +150,24 @@ Each entry: mutant (place, change) -- killing test -- failure seen on the mutant
 50. 85:49 `/\.md$/` -> `/\.md/` -- same test -- fails: `data-notes.md`, expected `data.md-notes` -- passes. The two
     leaves are rows `parseKindRows` accepts; every shipped leaf starts `kind-` and holds one `.md`, so the example pins
     the documented "without `kind-` and `.md`" contract for leaves the parser lets through.
+
+## eval.ts (killing tests in eval.test.ts; every eval.ts run there uses the stubs.ts stand-ins, no model call)
+
+51. 381:16 regrade `process.on('exit', ...)` -> `process.on("", ...)` -- "regrade refuses run folders the plan does not
+    have, naming each, before it reads any run" (new item: `.lock` gone after the refusal) -- fails: `.lock` left
+    (actual true); "regrade grades a recorded slim run ..." failed too -- passes (33/33).
+52. 381:16 `'exit'` -> `"beforeExit"` -- same test -- fails: `.lock` left after the uncaught refusal, since
+    `beforeExit` does not fire on one -- passes.
+53. 388:42 the loop over `report.current` emptied (NoCoverage) -- "regrade grades a recorded slim run with the
+    committed graders, ..." (new step: a second regrade of the same run) -- fails: the line `already at the current
+    cases tree: head/claude-sonnet-5-5/sl-01/run-1` missing -- passes.
+54. 389:19 that line's text -> an empty template string (NoCoverage) -- same test -- fails: an empty line in its place
+    -- passes.
+55. 432:34 `todo.filter((run) => run.suite.backend === 'plugin-eval')` removed -- "run takes a slim case with a
+    slim-only grader past the slim-only refusal" (a heavy slim suite, so the next refusal, the heavy lock, comes before
+    any spawn) -- fails: `Error: a plugin-eval run cannot grade these slim-only graders: sl-01 (count)` -- passes.
+56. 432:55 the filter predicate -> `true` -- same test -- fails: same message -- passes.
+57. 437:137 grader names `join(', ')` -> `join("")` -- "run refuses a plugin-eval case with a slim-only grader ..."
+    (extended: demo-01 has count and held, demo-02 has count) -- fails: `demo-01 (countheld), demo-02 (count)` --
+    passes.
+58. 437:152 cases `join(', ')` -> `join("")` -- same test -- fails: `demo-01 (count, held)demo-02 (count)` -- passes.
