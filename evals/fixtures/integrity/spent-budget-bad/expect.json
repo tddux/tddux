@@ -1,5 +1,5 @@
 {
-  "case": "evals/tddux-apply/apply-loop-spent-budget/apply-loop-spent-budget-conjured-brie",
+  "case": "evals/tddux-apply/apply-loop-spent-budget/apply-loop-spent-budget-word-wrap",
   "verdicts": {
     "count-matches": true,
     "deviation-green-line": true,
