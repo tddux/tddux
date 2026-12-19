@@ -689,7 +689,14 @@ refused (AR-36-04, T-36-35); move them to a mode that refuses it, and add `Bash(
 the other `.exe`/`.cmd` spellings to the command-source deny list with table-test rows (Residual R1). Also, from
 37-04-REVIEW-LOG.md: a coach eval case where the next green is a change kind (F2), a trigger eval before adding a
 kind question to the tddux-coach description (W1), and whether the coach heading "Transformations are a heuristic"
-should name the classification it now holds (S3).
+should name the classification it now holds (S3). Also the items the milestone review deferred
+(.planning/v0.2.0-LARS-REVIEW.md, "Deferred to backlog 999.10 with price"): one restructuring of tddux-green/SKILL.md
+(step 4 as one ordered list, kinds.md split into kinds and situations, headed "Doing the step" paragraphs, the
+decision procedure inside the first 5,000 tokens) with its own eval run (about 5 USD); a one-home-per-fact pass over
+the step skills (capitals as emphasis, copied test-command and routing rules, the collaborator and deviation
+duplicates); a git-undo guard hook; measuring a fast-suite run before the change; the harness refactors (grader specs
+in one record, one spend module, retiring the Phase 29 spike code) and the workspace-tool refactors; grader notes
+G4 F6, W2, W5; and the phase 37 review's Info items IN-01 to IN-04 (37-REVIEW.md).
 **Pre-planning:** discuss (Claude, 2026-12-19; check again at promotion).
 **Requirements:** TBD
 **Plans:** 0 plans
