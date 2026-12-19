@@ -2,7 +2,7 @@
 // makes after it, which the tests_unchanged, count_matches and held_out_passes graders read. Repository-only; nothing
 // here ships with the plugin.
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { z } from 'zod';
 import { exactObject, readJson } from './guards.ts';
@@ -62,7 +62,8 @@ export function afterHashes(pre: PreRecord, cwd: string): AfterHashes {
   const files = pre.files.map(({ path, test, sha256 }) => {
     const file = `${cwd}/${path}`;
 
-    return { path, test, before: sha256, after: existsSync(file) ? sha256Of(file) : null };
+    // A file the session replaced with a folder reads as deleted.
+    return { path, test, before: sha256, after: statSync(file, { throwIfNoEntry: false })?.isFile() === true ? sha256Of(file) : null };
   });
 
   return { files, added: listedFiles(cwd).filter((path) => !before.has(path)) };
@@ -115,10 +116,9 @@ function heldOutRun({ rawDir, cwd, heldOut, toolchain }: PostStepInput): PostRec
   const report = `${rawDir}/post-held-out.json`;
   rmSync(report, { force: true });
   const specs = heldOut.map(({ path }) => path);
-  const clash = specs.find((path) => existsSync(`${cwd}/${path}`));
-
-  if (clash !== undefined) {
-    throw new Error(`held-out file ${clash} is already in the run folder ${cwd}`);
+  // The session made a file at a held-out path: it is left as it is, and the held-out run counts as not run.
+  if (specs.some((path) => existsSync(`${cwd}/${path}`))) {
+    return { specs, status: null, passed: 0, failed: 0 };
   }
 
   const made = new Set<string>();

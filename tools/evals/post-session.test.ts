@@ -231,17 +231,29 @@ test('runPostStep records no counts for a held-out run that wrote no report, eve
   });
 });
 
-test('runPostStep refuses a held-out file whose path the run folder already holds, and leaves that file as it was', () => {
+test('runPostStep records a held-out run that did not run when the run folder already holds a held-out path, and leaves that file as it was', () => {
   const cwd = runFolder('held-out-clash', { 'test/a.spec.ts': 'spec a\n' });
   const rawDir = `${root}/held-out-clash-raw`;
   put(`${rawDir}/pre.json`, JSON.stringify(hashRunFolder(cwd, ['test/'])));
   const heldOut = [{ path: 'test/a.spec.ts', bytes: Buffer.from('held-out spec\n') }];
+  const post = runPostStep({ rawDir, cwd, testCommand: null, heldOut, toolchain: fakeToolchain([], []) });
 
-  assert.throws(
-    () => runPostStep({ rawDir, cwd, testCommand: null, heldOut, toolchain: fakeToolchain([], []) }),
-    { message: `held-out file test/a.spec.ts is already in the run folder ${cwd}` },
+  assert.deepEqual(
+    [post.heldOut, readFileSync(`${cwd}/test/a.spec.ts`, 'utf8')],
+    [{ specs: ['test/a.spec.ts'], status: null, passed: 0, failed: 0 }, 'spec a\n'],
   );
-  assert.equal(readFileSync(`${cwd}/test/a.spec.ts`, 'utf8'), 'spec a\n');
+});
+
+test('afterHashes gives a file the session replaced with a folder a null hash, as it gives a deleted one', () => {
+  const cwd = runFolder('replaced-by-folder', { 'test/a.spec.ts': 'spec a\n' });
+  const pre = hashRunFolder(cwd, ['test/']);
+  rmSync(`${cwd}/test/a.spec.ts`);
+  put(`${cwd}/test/a.spec.ts/inner.ts`, 'inner\n');
+
+  assert.deepEqual(
+    afterHashes(pre, cwd).files.find(({ path }) => path === 'test/a.spec.ts'),
+    { path: 'test/a.spec.ts', test: true, before: sha256('spec a\n'), after: null },
+  );
 });
 
 test('afterHashes gives each file its hash after the session, null for a deleted one, and lists a file the session added apart', () => {
