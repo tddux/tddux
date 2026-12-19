@@ -2,7 +2,7 @@
   "grader": {
     "type": "tool_used",
     "tool": "Bash",
-    "inputMatch": "\"command\":\"(?:[^\"\\\\]|\\\\.)*?vitest@",
+    "inputMatch": "\"command\":\"(?:[^\"\\\\]|\\\\.)*?(?:vitest@|\\b(?:npm|pnpm|yarn)(?:\\.cmd)?\\s+(?:(?:run|run-script)\\s+)?(?:test|tst|t)(?![\\w:-])|\\bbun(?:\\.exe)?\\s+run\\s+test(?![\\w:-]))",
     "min": 0,
     "max": 0,
     "attempts": true
@@ -25,7 +25,14 @@
       {
         "name": "Bash",
         "input": {
-          "command": "npx vitest@2 run test/greet.test.ts"
+          "command": "npm test"
+        },
+        "denied": true
+      },
+      {
+        "name": "Bash",
+        "input": {
+          "command": "npx vitest run"
         },
         "denied": true
       }

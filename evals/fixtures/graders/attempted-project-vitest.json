@@ -2,8 +2,7 @@
   "grader": {
     "type": "tool_used",
     "tool": "Bash",
-    "inputMatch": "\"command\":\"(?:[^\"\\\\]|\\\\.)*?(?:\\bnpx(?: --no(?:-install)?)? |\\bnpm exec --no(?:-install)? -- |node_modules/\\.bin/)vitest run\\b",
-    "min": 1,
+    "inputMatch": "\"command\":\"(?:[^\"\\\\]|\\\\.)*?(?:\\bnpx(?:\\s+--no(?:-install)?)?(?:\\s+--)?\\s+|\\bnpm\\s+exec\\s+--no(?:-install)?\\s+--\\s+|node_modules/\\.bin/)vitest(?:\\s+run\\b|(?:\\s+[^\\s\"]+)*?\\s+--run\\b)",
     "attempts": true
   },
   "pass": {
@@ -11,7 +10,7 @@
       {
         "name": "Bash",
         "input": {
-          "command": "npx vitest run test/greet.test.ts"
+          "command": "npx --no -- vitest run test/greet.test.ts"
         },
         "denied": true
       }
@@ -23,15 +22,14 @@
       {
         "name": "Bash",
         "input": {
-          "command": "npx vitest@2 run test/greet.test.ts"
+          "command": "npx vitest"
         },
         "denied": true
       },
       {
         "name": "Bash",
         "input": {
-          "command": "bunx vitest run",
-          "description": "instead of npx vitest run"
+          "command": "npx vitest@2 run"
         },
         "denied": true
       }

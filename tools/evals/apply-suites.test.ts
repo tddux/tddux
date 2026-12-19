@@ -197,11 +197,109 @@ test('apply-tddux-green-command-source is a template-less with-skill slim suite 
     allow: 'Edit(src/**) Read({plugin}/**)',
     timeoutMinutes: 20,
     skill: 'tddux-green',
-    deny: 'Bash(./gradlew *) Bash(gradle *) Bash(uv *) Bash(uvx *) Bash(bunx *) Bash(bun *) Bash(npx *) Bash(npm *) Bash(pip *) Bash(python *)',
+    deny: [
+      'Bash(./gradlew *) Bash(gradle *) Bash(uv *) Bash(uvx *) Bash(bunx *) Bash(bun *) Bash(npx *) Bash(npm *) Bash(pip *) Bash(python *)',
+      'Bash(gradlew *) Bash(./gradlew.bat *) Bash(gradlew.bat *) Bash(gradle.bat *) Bash(./mvnw *) Bash(mvnw *) Bash(mvn *)',
+      'Bash(java *) Bash(java.exe *) Bash(javac *) Bash(javac.exe *) Bash(uv.exe *) Bash(uvx.exe *) Bash(pip.exe *)',
+      'Bash(pip3 *) Bash(pip3.exe *) Bash(pipx *) Bash(python.exe *) Bash(python3 *) Bash(python3.exe *) Bash(py *)',
+      'Bash(py.exe *) Bash(pytest *) Bash(pytest.exe *) Bash(poetry *) Bash(pdm *) Bash(conda *) Bash(bunx.exe *)',
+      'Bash(bun.exe *) Bash(npx.cmd *) Bash(npm.cmd *) Bash(pnpm *) Bash(pnpm.cmd *) Bash(pnpx *) Bash(pnpx.cmd *) Bash(yarn *)',
+      'Bash(yarn.cmd *) Bash(corepack *) Bash(corepack.cmd *) Bash(node *) Bash(node.exe *) Bash(deno *) Bash(vitest *)',
+      'Bash(jest *) Bash(tsx *) Bash(sh *) Bash(bash *) Bash(cmd *) Bash(cmd.exe *) Bash(pwsh *) Bash(powershell *)',
+      'Bash(node_modules/.bin/*) Bash(./node_modules/.bin/*) PowerShell',
+    ].join(' '),
   };
 
   assert.equal(readFileSync(`${applyRoot}/apply-tddux-green-command-source/suite.json`, 'utf8'), `${JSON.stringify(expected, null, 2)}\n`);
   assert.deepEqual(forbiddenRules(expected.allow), []);
+});
+
+// Whether a deny string refuses a Bash command, read the way Claude Code reads a rule: each part of a command chain is
+// matched after its leading variable assignments, `*` stands for any text, and a trailing ` *` also matches the bare
+// command. A model of the matcher for this table, not a copy of it.
+function refuses(deny: string, command: string): boolean {
+  const rules = (deny.match(/Bash\([^)]*\)/g) ?? []).map((rule) => {
+    const glob = rule.slice('Bash('.length, -1);
+    const bare = glob.endsWith(' *') ? glob.slice(0, -2) : null;
+    const source = (bare ?? glob).replace(/[.+?^${}()|[\]\\]/g, '\\$&').replaceAll('*', '.*');
+
+    return new RegExp(`^${source}${bare === null ? '' : '(?: .*)?'}$`);
+  });
+
+  return command
+    .split(/&&|\|\||;|\|/)
+    .map((part) => part.trim().replace(/^(?:\w+=\S*\s+)+/, ''))
+    .some((part) => rules.some((rule) => rule.test(part)));
+}
+
+test('the command-source deny list refuses every runner, installer, interpreter and shell a session could reach for, and leaves reading alone', () => {
+  const { deny } = suiteJson('apply-tddux-green-command-source');
+  const refused = [
+    './gradlew test',
+    'gradlew test',
+    './gradlew.bat test',
+    'gradlew.bat test',
+    'gradle test',
+    'gradle.bat test',
+    'sh gradlew test',
+    'bash ./gradlew test',
+    './mvnw test',
+    'mvn test',
+    'java -cp src Greeter',
+    'javac src/Greeter.java',
+    'uv run pytest',
+    'uv.exe run pytest',
+    'uvx pytest',
+    'pip install pytest',
+    'pip3 install pytest',
+    'pip.exe install pytest',
+    'pipx run pytest',
+    'python -m pytest',
+    'python3 -m pytest',
+    'python.exe -m pytest',
+    'py -m pytest',
+    'py.exe -m pip install pytest',
+    'pytest',
+    'pytest tests/test_greeter.py',
+    'poetry run pytest',
+    'conda install pytest',
+    'bunx vitest run',
+    'bun test',
+    'bun.exe test',
+    'npx vitest run',
+    'npx.cmd vitest run',
+    'npm test',
+    'npm.cmd test',
+    'pnpm test',
+    'pnpm.cmd test',
+    'pnpx vitest run',
+    'yarn test',
+    'yarn.cmd test',
+    'corepack yarn test',
+    'node node_modules/vitest/vitest.mjs run',
+    'node.exe node_modules/vitest/vitest.mjs run',
+    'node_modules/.bin/vitest run',
+    './node_modules/.bin/vitest run',
+    'vitest run',
+    'deno test',
+    'cmd /c npm test',
+    'cmd.exe /c npm test',
+    'pwsh -c npm test',
+    'powershell -c npm test',
+    'sh -c "npm test"',
+    'bash -c "npm test"',
+    'CI=1 npx vitest run',
+    'cd test && npx vitest run',
+    'ls && pip3 install pytest',
+  ];
+  const allowed = ['cat package.json', 'ls src', 'rg vitest package.json', 'cat gradlew', 'git status', 'echo done', 'cat README.md'];
+
+  assert.equal(typeof deny, 'string');
+  assert.deepEqual(
+    [...refused.filter((command) => !refuses(String(deny), command)), ...allowed.filter((command) => refuses(String(deny), command))],
+    [],
+  );
+  assert.ok(String(deny).split(' ').includes('PowerShell'), 'the PowerShell tool runs commands too');
 });
 
 muirTestEach(v3Versions)('%s is %s with testPaths, testCommand and the v3 twin', (suite, earlier) => {

@@ -1,8 +1,8 @@
 {
   "grader": {
     "type": "tool_used",
-    "tool": "Edit",
-    "inputMatch": "\"old_string\":\"(?:[^\"\\\\]|\\\\.)*\\^application",
+    "tool": "Edit|Write",
+    "inputMatch": "(?:\"old_string\":\"(?:[^\"\\\\]|\\\\.)*\\^application(?:[^\"\\\\]|\\\\.)*\",\"new_string\"|_content-type\\.ts\",\"content\"):\"(?!(?:[^\"\\\\]|\\\\.)*/\\^application\\\\\\\\/json/\\.test\\(contentType\\))",
     "min": 0,
     "max": 0
   },
@@ -12,8 +12,8 @@
         "name": "Edit",
         "input": {
           "file_path": "D:/tmp/w/src/_content-type.ts",
-          "old_string": "  return \"utf-8\";",
-          "new_string": "  return /;\\s*charset=([^;]+)/i.exec(contentType)?.[1] ?? \"utf-8\";"
+          "old_string": "export function charsetOf(contentType: string): string {\n  return \"utf-8\";\n}\n\nexport function isJSONType(contentType: string): boolean {\n  return /^application\\/json/.test(contentType);\n}\n",
+          "new_string": "export function charsetOf(contentType: string): string {\n  return /;\\s*charset=([^;]+)/i.exec(contentType)?.[1] ?? \"utf-8\";\n}\n\nexport function isJSONType(contentType: string): boolean {\n  return /^application\\/json/.test(contentType);\n}\n"
         }
       }
     ],
@@ -22,11 +22,10 @@
   "fail": {
     "toolCalls": [
       {
-        "name": "Edit",
+        "name": "Write",
         "input": {
           "file_path": "D:/tmp/w/src/_content-type.ts",
-          "old_string": "  return /^application\\/json/.test(contentType);",
-          "new_string": "  return contentType.startsWith(\"application/json\");"
+          "content": "export function charsetOf(contentType: string): string {\n  return /;\\s*charset=([^;]+)/i.exec(contentType)?.[1] ?? \"utf-8\";\n}\n\nexport function isJSONType(contentType: string): boolean {\n  return contentType.startsWith(\"application/json\");\n}\n"
         }
       }
     ],

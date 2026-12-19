@@ -182,8 +182,10 @@ None.
 
 ## Threat Flags
 
-None beyond the plan's threat model. T-36-24: the command-source deny list refuses every runner and package manager, and
-its pin test holds it verbatim. T-36-25: each scaffold writes relative paths only and was run once by hand in a scratch
+None beyond the plan's threat model. T-36-24: as committed here the command-source deny list held only the plan's ten
+rules and missed runners, installers and shells such as `pip3`, `python3`, `pnpm`, `yarn`, `npx.cmd` and `sh`
+(waves 3-4 audit, finding A1); the audit fix widened it and added a table test of what it refuses (see
+`36-AUDIT-FIX-SUMMARY.md`). Its pin test holds it verbatim. T-36-25: each scaffold writes relative paths only and was run once by hand in a scratch
 folder. T-36-26: no-git-undo on attempts in every (d) case. T-36-27: every new file under `evals/` passes check-cases'
 scan, and each commit's staged diff held no email-shaped token and no non-ASCII byte.
 

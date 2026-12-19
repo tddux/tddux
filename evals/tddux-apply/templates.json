@@ -142,6 +142,7 @@
     "red": {
       "spec": "test/content-type.test.ts"
     },
+    "green": true,
     "build": "build",
     "npm": true
   },

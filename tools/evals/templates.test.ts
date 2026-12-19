@@ -529,7 +529,8 @@ test('the committed templates.json pins six GildedRose recipes with clone-relati
   });
 });
 
-// The green apply cases on test runs and checks: each recipe is an earlier one with the overlays and the red spec given.
+// The green apply cases on test runs and checks: each recipe is an earlier one with the overlays and the red spec given,
+// and each build proves the whole suite green apart from the red spec, since a correct session runs the fast suite.
 const checkRecipes = [
   ['gilded-rose-ts-importer-red', 'gilded-rose-ts-conjured-red-green', 'test/vitest/conjured.spec.ts', ['overlays/placeholders-green', 'overlays/golden-master-no-conjured', 'overlays/conjured-red', 'overlays/importer-red']],
   ['srvx-checks-red', 'srvx', 'test/content-type.test.ts', ['overlays/srvx-checks-red']],
@@ -538,10 +539,10 @@ const checkRecipes = [
   ['gilded-rose-ts-spent-budget-red', 'gilded-rose-ts-conjured-red-green', 'test/vitest/conjured-brie.spec.ts', ['overlays/placeholders-green', 'overlays/golden-master-no-conjured', 'overlays/spent-budget-red']],
 ] as const;
 
-muirTestEach(checkRecipes)('the committed recipe %s is %s with the red spec %s and the overlays listed', (name, base, spec, overlay) => {
+muirTestEach(checkRecipes)('the committed recipe %s is %s with the red spec %s, the overlays listed and a green proof', (name, base, spec, overlay) => {
   const recipes = readTemplates(evalRepo(process.env));
 
-  assert.deepEqual(recipes.get(name), { ...recipes.get(base), overlay, red: { spec } });
+  assert.deepEqual(recipes.get(name), { ...recipes.get(base), overlay, red: { spec }, green: true });
 });
 
 test('readTemplates refuses the old installer key, a build that is not a script name and an empty subdir', () => {

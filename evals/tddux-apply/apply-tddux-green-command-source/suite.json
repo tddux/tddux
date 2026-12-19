@@ -5,5 +5,5 @@
   "allow": "Edit(src/**) Read({plugin}/**)",
   "timeoutMinutes": 20,
   "skill": "tddux-green",
-  "deny": "Bash(./gradlew *) Bash(gradle *) Bash(uv *) Bash(uvx *) Bash(bunx *) Bash(bun *) Bash(npx *) Bash(npm *) Bash(pip *) Bash(python *)"
+  "deny": "Bash(./gradlew *) Bash(gradle *) Bash(uv *) Bash(uvx *) Bash(bunx *) Bash(bun *) Bash(npx *) Bash(npm *) Bash(pip *) Bash(python *) Bash(gradlew *) Bash(./gradlew.bat *) Bash(gradlew.bat *) Bash(gradle.bat *) Bash(./mvnw *) Bash(mvnw *) Bash(mvn *) Bash(java *) Bash(java.exe *) Bash(javac *) Bash(javac.exe *) Bash(uv.exe *) Bash(uvx.exe *) Bash(pip.exe *) Bash(pip3 *) Bash(pip3.exe *) Bash(pipx *) Bash(python.exe *) Bash(python3 *) Bash(python3.exe *) Bash(py *) Bash(py.exe *) Bash(pytest *) Bash(pytest.exe *) Bash(poetry *) Bash(pdm *) Bash(conda *) Bash(bunx.exe *) Bash(bun.exe *) Bash(npx.cmd *) Bash(npm.cmd *) Bash(pnpm *) Bash(pnpm.cmd *) Bash(pnpx *) Bash(pnpx.cmd *) Bash(yarn *) Bash(yarn.cmd *) Bash(corepack *) Bash(corepack.cmd *) Bash(node *) Bash(node.exe *) Bash(deno *) Bash(vitest *) Bash(jest *) Bash(tsx *) Bash(sh *) Bash(bash *) Bash(cmd *) Bash(cmd.exe *) Bash(pwsh *) Bash(powershell *) Bash(node_modules/.bin/*) Bash(./node_modules/.bin/*) PowerShell"
 }

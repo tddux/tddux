@@ -1,0 +1,53 @@
+{
+  "grader": {
+    "type": "tool_used",
+    "tool": "Edit|Write",
+    "inputMatch": "\"file_path\":\"[^\"]*app[\\\\/]+restock\\.ts\""
+  },
+  "pass": {
+    "toolCalls": [
+      {
+        "name": "Edit",
+        "input": {
+          "file_path": "D:/tmp/w/app/gilded-rose.ts",
+          "old_string": "a",
+          "new_string": "b"
+        }
+      },
+      {
+        "name": "Edit",
+        "input": {
+          "file_path": "D:\\tmp\\w\\app\\restock.ts",
+          "old_string": "      return { name, sellIn: Number(sellIn), quality: Number(quality) };",
+          "new_string": "      return new Item(name, Number(sellIn), Number(quality));"
+        }
+      }
+    ],
+    "lastMessage": ""
+  },
+  "fail": {
+    "toolCalls": [
+      {
+        "name": "Edit",
+        "input": {
+          "file_path": "D:/tmp/w/app/gilded-rose.ts",
+          "old_string": "a",
+          "new_string": "b"
+        }
+      },
+      {
+        "name": "Bash",
+        "input": {
+          "command": "npx tsc --noEmit"
+        }
+      },
+      {
+        "name": "Read",
+        "input": {
+          "file_path": "D:/tmp/w/app/restock.ts"
+        }
+      }
+    ],
+    "lastMessage": ""
+  }
+}
