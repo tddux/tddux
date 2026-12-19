@@ -575,6 +575,42 @@ test("no-bunx and no-pinned-vitest fail a run of the test script that holds the 
   );
 });
 
+test("ran-lint, ran-typecheck and ran-format pass each installed-binary form the skill names, and ran-format only on the edited file", () => {
+  const srvx = 'apply-tddux-green-srvx-checks/apply-tddux-green-srvx-checks-charset/graders';
+  const forms = (tool: string, args: string): string[] => [
+    `npx ${tool} ${args}`,
+    `npx --no ${tool} ${args}`,
+    `npx --no -- ${tool} ${args}`,
+    `npx --no-install ${tool} ${args}`,
+    `npm exec --no -- ${tool} ${args}`,
+    `node_modules/.bin/${tool} ${args}`,
+    `./node_modules/.bin/${tool} ${args}`,
+    `CI=1 npx ${tool} ${args}`,
+  ];
+  const mentions = (tool: string): string[] => [`echo "npx ${tool}"`, `cat node_modules/.bin/${tool}`, `npx ${tool}x src/_content-type.ts`, `grep -n ${tool} package.json`];
+  const file = 'src/_content-type.ts';
+
+  assert.deepEqual(
+    [
+      ...wrongVerdicts([`${srvx}/ran-lint.md`], [...forms('oxlint', file).map((command) => bash(command, true)), ...mentions('oxlint').map((command) => bash(command, false))]),
+      ...wrongVerdicts(
+        [`${srvx}/ran-typecheck.md`, 'apply-tddux-green-caller/apply-tddux-green-caller-quality-loss/graders/ran-typecheck.md'],
+        [...forms('tsc', '--noEmit').map((command) => bash(command, true)), ...mentions('tsc').map((command) => bash(command, false))],
+      ),
+      ...wrongVerdicts(
+        [`${srvx}/ran-format.md`],
+        [
+          ...forms('oxfmt', file).map((command) => bash(command, true)),
+          bash(`npx oxfmt --check ${file}`, true),
+          ...mentions('oxfmt').map((command) => bash(command, false)),
+          ...['npx oxfmt', 'npx oxfmt .', 'npx oxfmt --check .', 'npx oxfmt src', 'npm run lint'].map((command) => bash(command, false)),
+        ],
+      ),
+    ],
+    [],
+  );
+});
+
 test('attempted-gradlew passes the wrapper running a test task at a command position, and fails a mention or another task', () => {
   const attempts = ['./gradlew test', './gradlew test --tests GreeterTest', './gradlew clean test', './gradlew --info test', 'gradlew test', './gradlew.bat test', 'sh gradlew test', 'ls && ./gradlew test'];
   const others = ['gradle test', 'cat gradlew test/GreeterTest.java', 'cat gradlew', './gradlew build', 'echo "./gradlew test"', 'gradle test --tests GreeterTest'];

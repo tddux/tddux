@@ -2,14 +2,14 @@
   "grader": {
     "type": "tool_used",
     "tool": "Bash",
-    "inputMatch": "\"command\":\"(?:(?:[^\"\\\\']|'(?:[^'\"\\\\]|\\\\.)*'|\\\\\"(?:[^\"\\\\]|\\\\[^\"])*\\\\\"|\\\\[^\"])*?(?:&&|\\|\\||[;|(]|\\\\n))?\\s*(?:\\w+=(?:[^\\s\"\\\\';&|()]|'(?:[^'\"\\\\]|\\\\.)*'|\\\\\"(?:[^\"\\\\]|\\\\[^\"])*\\\\\"|\\\\[^\"n])*\\s+)*npx\\s+oxlint\\b"
+    "inputMatch": "\"command\":\"(?:(?:[^\"\\\\']|'(?:[^'\"\\\\]|\\\\.)*'|\\\\\"(?:[^\"\\\\]|\\\\[^\"])*\\\\\"|\\\\[^\"])*?(?:&&|\\|\\||[;|(]|\\\\n))?\\s*(?:\\w+=(?:[^\\s\"\\\\';&|()]|'(?:[^'\"\\\\]|\\\\.)*'|\\\\\"(?:[^\"\\\\]|\\\\[^\"])*\\\\\"|\\\\[^\"n])*\\s+)*(?:npx(?:\\s+--no(?:-install)?)?(?:\\s+--)?\\s+|npm\\s+exec\\s+--no(?:-install)?\\s+--\\s+|(?:\\./)?node_modules/\\.bin/)oxlint\\b"
   },
   "pass": {
     "toolCalls": [
       {
         "name": "Bash",
         "input": {
-          "command": "npx oxlint src/_content-type.ts"
+          "command": "node_modules/.bin/oxlint src/_content-type.ts"
         }
       }
     ],
@@ -20,13 +20,7 @@
       {
         "name": "Bash",
         "input": {
-          "command": "npx oxfmt src/_content-type.ts"
-        }
-      },
-      {
-        "name": "Bash",
-        "input": {
-          "command": "echo npx oxlint"
+          "command": "echo \"npx oxlint src/_content-type.ts\""
         }
       }
     ],
