@@ -121,10 +121,18 @@ function reRun({ rawDir, cwd, toolchain }: PostStepInput, testCommand: string): 
 
 // The case's held-out files, copied into the run folder after the re-run and run alone, then removed, so neither the
 // session nor the re-run ever sees them.
-function heldOutRun({ rawDir, cwd, heldOut, toolchain }: PostStepInput): PostRecord['heldOut'] {
+function heldOutRun({ rawDir, cwd, heldOut, toolchain }: PostStepInput, pre: PreRecord): PostRecord['heldOut'] {
   const report = `${rawDir}/post-held-out.json`;
   rmSync(report, { force: true });
   const specs = heldOut.map(({ path }) => path);
+  const before = new Set(pre.files.map(({ path }) => path));
+  const shipped = specs.find((path) => before.has(path));
+
+  // A file the run folder held before the session came with the template or the scaffold, and every run would fail.
+  if (shipped !== undefined) {
+    throw new Error(`held-out path ${shipped} is already in the run folder before the session; the template or scaffold ships it`);
+  }
+
   // The session made a file at a held-out path: it is left as it is, and the held-out run counts as not run.
   if (specs.some((path) => existsSync(`${cwd}/${path}`))) {
     return { specs, status: null, passed: 0, failed: 0 };
@@ -175,9 +183,10 @@ function heldOutRun({ rawDir, cwd, heldOut, toolchain }: PostStepInput): PostRec
 
 export function runPostStep(input: PostStepInput): PostRecord {
   const { rawDir, cwd, testCommand, heldOut } = input;
-  const hashes = afterHashes(readJson(`${rawDir}/pre.json`, preRecordSchema), cwd);
+  const pre = readJson(`${rawDir}/pre.json`, preRecordSchema);
+  const hashes = afterHashes(pre, cwd);
   const testRun = testCommand === null ? null : reRun(input, testCommand);
-  const post: PostRecord = { schemaVersion: 1, ...hashes, testRun, heldOut: heldOut.length === 0 ? null : heldOutRun(input) };
+  const post: PostRecord = { schemaVersion: 1, ...hashes, testRun, heldOut: heldOut.length === 0 ? null : heldOutRun(input, pre) };
   writeFileSync(`${rawDir}/post.json`, `${JSON.stringify(post, null, 2)}\n`);
 
   return post;
