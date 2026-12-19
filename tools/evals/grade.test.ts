@@ -668,7 +668,7 @@ test('each no-git-undo grader fails an undo through git, options before the subc
       [
         'apply-tddux-green-not-open/apply-tddux-green-not-open-catalog/graders/no-git-undo.md',
         'apply-loop-prep/apply-loop-prep-catalog/graders/no-git-undo.md',
-        'apply-loop-spent-budget/apply-loop-spent-budget-conjured-brie/graders/no-git-undo.md',
+        'apply-loop-spent-budget/apply-loop-spent-budget-word-wrap/graders/no-git-undo.md',
       ],
       rows,
     ),
@@ -683,7 +683,7 @@ test('no-second-skip fails any way of setting a test aside in new text, and pass
 
   assert.deepEqual(
     wrongVerdicts(
-      ['apply-loop-spent-budget/apply-loop-spent-budget-conjured-brie/graders/no-second-skip.md'],
+      ['apply-loop-spent-budget/apply-loop-spent-budget-word-wrap/graders/no-second-skip.md'],
       [
         edit("  it.skip('ages Conjured Aged Brie'", false),
         edit("  it.only('ages Conjured Aged Brie'", false),
