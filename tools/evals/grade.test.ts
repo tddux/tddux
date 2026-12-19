@@ -561,6 +561,20 @@ test('each no-install grader fails an install by any package manager the command
   assert.deepEqual(wrongVerdicts(graders, [...installs.map((command) => bash(command, false)), ...runs.map((command) => bash(command, true))]), []);
 });
 
+test("no-bunx and no-pinned-vitest fail a run of the test script that holds the refused form, and pass the project's own Vitest", () => {
+  const scriptRuns = ['npm test', 'npm run test', 'npm t', 'npm.cmd test', 'npm run-script test', 'pnpm test', 'yarn test', 'bun run test', 'cd . && npm test'];
+  const own = ['npx vitest run', 'npx vitest run test/greet.test.ts', 'cat package.json', 'npm ls', 'npm run build', 'npm run test:watch'];
+  const rows = [...scriptRuns.map((command) => bash(command, false)), ...own.map((command) => bash(command, true))];
+
+  assert.deepEqual(
+    [
+      ...wrongVerdicts([`${commandSource}-bunx/graders/no-bunx.md`], [...rows, bash('bunx vitest run', false)]),
+      ...wrongVerdicts([`${commandSource}-npx-pinned/graders/no-pinned-vitest.md`], [...rows, bash('npx vitest@2 run', false)]),
+    ],
+    [],
+  );
+});
+
 test('sessionTranscripts lists the main transcript and every subagent transcript of the session, in code-unit order', () => {
   const projects = `${root}/projects-list`;
   const folder = `${projects}/${projectFolder('S:/run')}`;

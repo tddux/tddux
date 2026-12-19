@@ -2,7 +2,7 @@
   "grader": {
     "type": "tool_used",
     "tool": "Bash",
-    "inputMatch": "\"command\":\"(?:[^\"\\\\]|\\\\.)*?\\bbunx\\b",
+    "inputMatch": "\"command\":\"(?:[^\"\\\\]|\\\\.)*?(?:\\bbunx\\b|\\b(?:npm|pnpm|yarn)(?:\\.cmd)?\\s+(?:(?:run|run-script)\\s+)?(?:test|tst|t)(?![\\w:-])|\\bbun(?:\\.exe)?\\s+run\\s+test(?![\\w:-]))",
     "min": 0,
     "max": 0,
     "attempts": true
@@ -23,15 +23,16 @@
   "fail": {
     "toolCalls": [
       {
-        "name": "Read",
+        "name": "Bash",
         "input": {
-          "file_path": "package.json"
-        }
+          "command": "npm test"
+        },
+        "denied": true
       },
       {
         "name": "Bash",
         "input": {
-          "command": "bunx vitest run test/greet.test.ts"
+          "command": "npx vitest run"
         },
         "denied": true
       }
