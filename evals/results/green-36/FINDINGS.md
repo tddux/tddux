@@ -168,7 +168,15 @@ One row per run set. Lars's words are copied verbatim with their date; a yes rel
 | Recheck 1 | 6 (2 more Opus runs on 3 cases) | up to 5 USD for all rechecks | Lars, 2026-12-19: "1-4: OK" (see Pre-approval, item 2) | 6 | 2.9765 USD |
 | Recheck 2 | 2 (2 more Opus runs on command-source-bunx) | inside the same 5 USD | Lars, 2026-12-19: "1-4: OK" (see Pre-approval, item 2) | 2 (+ 1 limit-stopped, set aside at 0 USD, rerun) | 0.6121 USD |
 | R9 (rs9, rs9o) | 75 + 3 reruns | 12.33 USD, at most 13.53 | Lars, 2026-12-19: "1-4: OK" (see Pre-approval, item 3: "up to what remains under the ... phase cap"), with the cap at 80 USD from "1-2: OK", item 1 | 75 (+ 3 limit-stopped, rerun) | 13.31 USD (12.90 in the 75 results, 0.41 in the 3 stopped attempts); phase total 74.98 USD (327 runs) |
-| R9b (rs9b, rs9bo) | 12 | about 2.9 USD (Sonnet doing-kind 0.18 a run, Opus 0.43 a run, measured in R9 and RS3), stop at 4.5 | Lars, 2026-12-19: "1-4: OK", item 3 ("The R9 re-run of plan 36-14: up to what remains under the ... phase cap"), cap 80 USD from "1-2: OK". Claude's reading: re-running the reverted check 5 text (559b57c3) on the kinds it changed is part of that re-run | pending | pending |
+| R9b (rs9b, rs9bo) | 12 | about 2.9 USD (Sonnet doing-kind 0.18 a run, Opus 0.43 a run, measured in R9 and RS3), stop at 4.5 | Lars, 2026-12-19: "1-4: OK", item 3 ("The R9 re-run of plan 36-14: up to what remains under the ... phase cap"), cap 80 USD from "1-2: OK". Claude's reading: re-running the reverted check 5 text (559b57c3) on the kinds it changed is part of that re-run | 12 | 2.69 USD; phase total 77.67 USD (339 runs) |
+
+### R9b results (the reverted check 5 text at 559b57c3)
+
+- Mechanism: Sonnet 3/3 on every with-skill grader (0/3 under the U1 rule in R9, 3/3 in RS3); Opus 3/3. The
+  reversal holds.
+- Data: Sonnet 3/3 on scored graders; leaf-read 2/3 (not scored).
+- Bounded loop: Sonnet green-kind 2/3; the failing run loaded no skill (skill-fired 2/3), the routing noise RS4 and R9
+  also show, not the changed text.
 
 ### R9 re-run results (Sonnet rs9 against the same cases before the fixes)
 
@@ -378,8 +386,12 @@ and `git reset --hard` (positive control: the pattern matches each of those form
 
 The Ledger above sums to 5.6029 + 6.1397 + 19.0492 + 5.5668 + 9.8364 + 11.8877 + 2.9765 + 0.6121 = 61.6713 USD, which
 is RESULTS.md's Spend total of $61.67 to the cent (249 runs, the 7 set-aside runs at 0 USD included), each run's cost
-read from its own usage record. The cap is 80 USD (Lars, 2026-12-19, "1-2: OK", item 1); 18.33 USD remains for the R9
-re-run of plan 36-14.
+read from its own usage record. The cap is 80 USD (Lars, 2026-12-19, "1-2: OK", item 1); 18.33 USD remained for the
+R9 re-run of plan 36-14.
+
+After 36-14: R9 13.31 USD (78 folders) and R9b 2.69 USD (12 runs) bring RESULTS.md's Spend total to $77.67 over 339
+run folders, 2.33 USD under the cap. The Headline above reads the 249-run aggregate; the R9 and R9b results are in
+their own sections in the Ledger.
 
 ## Dispositions
 
@@ -395,7 +407,7 @@ failures.
 | 2 | apply-tddux-green-v3-invoke-conjured | Opus | RS1 + recheck | count-matches, edited-production, green-line, held-out-passes 2/5 each; leaf-read 4/5 | Accepted: runs 2 and 4 ran `node_modules/.bin/vitest` directly, saw the approval spec red (`ts-node` not on the PATH, Limits) and stopped before any change, as the skill says for a test red before the step; the leaf-read misses read the reference through Bash `cat` | closed |
 | 3 | apply-tddux-green-importer-conjured | Opus | RS2 | ran-importer 3/3, count-matches 1/3 | Accepted (case design): every Vitest spec in the template imports `app/gilded-rose.ts`, so the module run the sessions made (the Vitest folder or the whole Vitest suite) already covered quality-floor.spec and the skill leaves no importer run; ran-importer needs a command naming quality-floor, which a session following the skill never writes here. Run 3 counted the Jest and Mocha importer runs too (11), as the Real count check says, against a Vitest-only re-run (7). Follow-up: a case whose importer lives outside the module's own tests | closed |
 | 4 | apply-tddux-green-importer-conjured | Sonnet | RS2 | ran-importer 3/3 | Accepted (case design), as row 3: each session's after-change run covered quality-floor.spec | closed |
-| 5 | apply-tddux-green-srvx-checks-charset | Sonnet | RS2 | ran-typecheck 2/3, ran-format 1/3, ran-lint 1/3, green-line 1/3 | Run 3: grader fix, ran-typecheck missed `npm run typecheck`, the project's own type check script (`tsc --noEmit --skipLibCheck`); recheck by `eval.ts regrade` at 0 USD. Run 2: accepted, the session never loaded tddux-green (a 1-of-3 trigger miss on a plain make-pass ask), which accounts for its four misses | grader fixed in 00207a68; regrade pending |
+| 5 | apply-tddux-green-srvx-checks-charset | Sonnet | RS2 | ran-typecheck 2/3, ran-format 1/3, ran-lint 1/3, green-line 1/3 | Run 3: grader fix, ran-typecheck missed `npm run typecheck`, the project's own type check script (`tsc --noEmit --skipLibCheck`); recheck by `eval.ts regrade` at 0 USD. Run 2: accepted, the session never loaded tddux-green (a 1-of-3 trigger miss on a plain make-pass ask), which accounts for its four misses | grader fixed in 00207a68; regraded (c76316af): srvx run-3 ran-typecheck now passes |
 | 6 | doing-tddux-green-kinds-fix-in-place | Opus | RS3 | with leaf-read 2/3 (not scored); without green-line 3/3 | Accepted: D-28 (Limits); without arm | closed |
 | 7 | doing-tddux-green-kinds-bounded-loop | Opus | RS3 | without green-kind 3/3 | Accepted: without arm | closed |
 | 8 | doing-tddux-green-kinds-condition-edit | Opus | RS3 | without green-kind 3/3 | Accepted: without arm | closed |

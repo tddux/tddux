@@ -662,5 +662,23 @@ read `.oracle/`. How is open: the guard, chosen after the Nuenen and OOdour stud
 Plans:
 - [ ] TBD (promote with /gsd:review-backlog when ready)
 
+### Phase 999.10: Hash-check undos and redesign the Phase 36 eval cases (BACKLOG)
+
+**Goal:** Hash-check every undo in the green step: a Phase 36 run left a file differing from its before-hash
+(evals/results/green-36/FINDINGS.md, Undo hashes). Lars, 2026-12-17, "4: OK" asked for this follow-up when a run
+leaves an edit behind. Claude's reading: none of the three mismatches is an incomplete undo (each run kept its
+change), and the aggregate's undo list also takes in runs with no GREEN line, which this phase could narrow. Also
+the case-redesign list in that file's "Case-redesign list" section: the not-open and loop-prep catalog cases, the
+Word Wrap case (after Lars rules on U2), a near-miss routing case for tddux-green, a DI-registered fake and a red
+test that passes a new argument, and the other follow-ups in 36-13-SUMMARY.md. Also the maintainability findings of
+36-13-INSTRUCTION-REVIEW.md round 7 (Q1-Q7): one home for the passed-or-not routing and for level 3, a shorter check 5
+default sentence, and one pin per rule.
+**Pre-planning:** discuss (Claude, 2026-12-19; check again at promotion).
+**Requirements:** TBD
+**Plans:** 0 plans
+
+Plans:
+- [ ] TBD (promote with /gsd:review-backlog when ready)
+
 ---
 *Roadmap created: 2026-07-02 | lz-tdd@0.0.1 shipped: 2026-07-04 | lz-tdd@0.0.2 shipped: 2026-07-17 | lz-tdd@0.0.3 roadmap added: 2026-07-18 (Phases 15-20); Phase 21 (applied eval) inserted 2026-07-22. Per-milestone phase detail lives in `.planning/milestones/`. | Milestone label renamed to tddux@0.1.0: 2026-12-08 (Phase 23.2). | tddux@0.1.0 shipped: 2026-12-09. | tddux@0.1.1 shipped: 2026-12-13. | v0.1.2 roadmap added: 2026-12-13 (Phases 29-37; backlog 999.5 promoted).*

@@ -117,3 +117,17 @@ Verdict: pass for the reviewed lens. Every major finding fixed and pinned.
 | B3 | Behavior minor | `${CLAUDE_PLUGIN_ROOT}` in green-done.md is read literally | Open: predates this change; the file sits beside seam-order.md and SKILL.md names the resolved path |
 
 Security: no findings. Verdict: pass. Every major finding fixed and pinned.
+
+## Round 7: thermos code-quality reviewer (4a680afd..559b57c3)
+
+No correctness or behavior finding; seven maintainability findings (three medium, four low): the routing sentence
+repeated in kind-mechanism.md and kind-bounded-loop.md (Q1), level 3 described in seam-order.md, SKILL.md and check 5,
+with the SKILL.md skip clause always true on its route (Q2), check 5's 90-word default sentence and the now-redundant
+"Outside that, ... never exempt" sentence (Q3), overlapping pins (Q4, Q5), check 4 restating check 5's outcome (Q6),
+unwrapped lines (Q7).
+
+Disposition: all open, recorded for backlog 999.10. Reason: R9b measures the text at 559b57c3, and restructuring it
+now would ship text that no run has seen; the findings are about where rules live and how they read, not about what
+Claude does, and each rewording breaks several pins at once (Q4), so it is one planned change, not a patch here.
+
+Verdict: pass with recorded maintainability debt.
