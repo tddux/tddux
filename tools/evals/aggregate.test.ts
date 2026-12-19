@@ -1502,6 +1502,19 @@ test('the Spend section counts a slim run with no --out file, or with no cost in
   assert.deepEqual([spend.runs, spend.usd], [2, 0]);
 });
 
+test('the Spend section lists a slim run whose --out file is truncated or not JSON as unread, not a failed aggregate', () => {
+  const apply = suiteOf('apply-t', 'slim', 'none');
+  const { setDir, plan } = sideRunSet('spend-slim-truncated', [{ arm: 'head', ref: sha, model: opus, suite: apply, caseName: 'apply-t-01', with: [['ran-tests', true]] }]);
+  const [counted] = plan.map(({ runDir }) => runDir);
+  writeRaw(String(counted), 'result.json', slimOut('Done.', 0.5));
+  const killed = `${setDir}/set-aside-1/head/${opus}/apply-t-01/run-1/raw`;
+  mkdirSync(killed, { recursive: true });
+  writeFileSync(`${killed}/result.json`, '{"cwd":"D:/tmp/slim-claude-p/x","status":0,"stdo');
+  const { spend } = aggregate(setDir, plan, { allowStub: false, record: [] });
+
+  assert.deepEqual([spend.runs, spend.usd, spend.unread], [2, 0.5, [`set-aside-1/head/${opus}/apply-t-01/run-1`]]);
+});
+
 test('the Spend section counts a run folder below a set-aside folder or with a run number of any length, and no folder deeper in the run set', () => {
   const apply = suiteOf('apply-l', 'slim', 'none');
   const { setDir, plan } = sideRunSet('spend-layout', [{ arm: 'head', ref: sha, model: opus, suite: apply, caseName: 'apply-l-01', with: [['ran-tests', true]] }]);

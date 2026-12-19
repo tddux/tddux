@@ -558,7 +558,7 @@ const pluginEvalCostSchema = z.object({
 
 // A plugin-eval run's agent and judge costs over both sides, null when a refused run's file is no JSON or has no
 // cases; a slim run's latest session cost over its --out files, as slim.ts records it (a resumed session's total
-// covers the parts before it).
+// covers the parts before it), null when one of them is no JSON, as a killed session can leave it.
 function rawCost(rawDir: string): number | null {
   const pluginEvalFile = `${rawDir}/plugin-eval.json`;
 
@@ -572,8 +572,12 @@ function rawCost(rawDir: string): number | null {
     }
   }
 
-  // A part that records no cost adds nothing.
-  return Math.max(0, ...outFiles(rawDir).flatMap((file) => readJson(file, slimOutputSchema).result.total_cost_usd ?? []));
+  try {
+    // A part that records no cost adds nothing.
+    return Math.max(0, ...outFiles(rawDir).flatMap((file) => readJson(file, slimOutputSchema).result.total_cost_usd ?? []));
+  } catch {
+    return null;
+  }
 }
 
 function spendOf(runSetDir: string): Spend {
