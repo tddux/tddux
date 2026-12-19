@@ -253,6 +253,14 @@ Claude's reading, per Lars's standing rule that "OK" to an item approves the rec
 the run set as committed (rel-doing, rel-apply at REL; base-doing, base-apply at tddux@0.1.1), 52 runs, rerun
 allowance 9, estimate 11.33 USD, stop at 20 USD. No design change, so no second dry run.
 
+Lars, 2026-12-19, during part 1 (about 23:40 local):
+
+> Pre-approve all paid milestone runs as recommended
+
+Claude's reading: part 2 and reruns inside the rerun allowance of 9 proceed without a further checkpoint, as long as
+the stop rules above hold (no run past 52 plus 9, no projected spend past 20 USD); a stop rule that fires still
+stops the run set and goes to Lars, since no recommendation covers spending past it.
+
 ## Part log
 
 | Part | Model | Runs started | Cumulative | Spend so far | Result |
