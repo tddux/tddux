@@ -2,20 +2,20 @@
 gsd_state_version: "1.0"
 milestone: v0.2.0
 milestone_name: tddux-green skill (Phases 29-37, with 31.1)
-current_phase: 36
-current_phase_name: Green evals
+current_phase: 37
+current_phase_name: Release docs
 status: ready
-stopped_at: Phase 36 planned (14 plans, 12 waves, checker passed after one revision); execute next
-last_updated: "2026-12-18T16:20:33.742Z"
-last_activity: 2026-12-18
-last_activity_desc: "Phase 35 closed: oracle round 13 pass, CI green at d0970d1e, LEARNINGS 18"
-state_head: ebde9549ee6a1bdc6b08979552248c4681482775
+stopped_at: Phase 36 complete; Phase 37 pre-planning next
+last_updated: "2026-12-19T20:15:00.000Z"
+last_activity: 2026-12-19
+last_activity_desc: "Phase 36 closed: VERIFICATION passed 13/13, SECURITY verified, VALIDATION nyquist_compliant, LEARNINGS 21"
+state_head: 79b0d5a4
 progress:
   total_phases: 10
-  completed_phases: 8
+  completed_phases: 9
   total_plans: 46
-  completed_plans: 32
-  percent: 70
+  completed_plans: 46
+  percent: 90
 ---
 
 # Project State
@@ -25,12 +25,13 @@ progress:
 See: .planning/PROJECT.md (updated 2026-12-14 -- milestone relabelled v0.2.0 after the full fold)
 
 **Core value:** the green step makes the one failing test pass with the simplest sufficient production-code change and runs all the tests; the move follows confidence (Beck); `tddux-green` picks transformations that make code handle more cases by TPP's rough priority order, a simpler test first when one exists (Martin); no production code recognizing the test's inputs to fake a general rule; non-generalizing greens follow their own references; structure changes, including replacing a fake's constant on a green bar, are refactoring (blended Core Value, Lars 2026-12-13 "1: OK"; see PROJECT.md); explaining TPP lives in `tddux-coach`; `tddux-tpp` folds into `tddux-green` in v0.2.0 (Lars's full-fold ruling, 2026-12-13). tddux@0.1.0 shipped `tddux-red`, `tddux-tpp` and `tddux-refactor` as skills that do their step, plus `tddux-coach`.
-**Current focus:** v0.2.0 tddux-green skill -- Phase 36, Green evals
+**Current focus:** v0.2.0 tddux-green skill -- Phase 37, Release docs
 **Milestone:** v0.2.0 (tddux-green skill; started 2026-12-13 as v0.1.2, relabelled 2026-12-14 after the full fold)
 
 ## Current Position
 
-Phase: 36 (Green evals) -- READY TO EXECUTE. Spec 881dea8e; context e8f4eebc, D-21 to D-30 after research (6e8d8f7c); pattern map bb28ddf8; 14 plans in 12 waves (b36a408a), plan checker 0 blockers, 2 warnings fixed in revision 1 (ebde9549), re-check passed; requirement coverage 2/2, decision coverage 30/30. Run sets RS1-RS5 and RS3b each wait for Lars's yes on exact count and cost (first price about 42.6 USD, 60 USD cap, EVAL-03 not approved). Branch rebased onto main 2026-12-18 at Lars's word, ids rewritten per commit. Next: /gsd-execute-phase 36 (36-01, 36-02 first). Milestone draft PR #9 open; update it as Phases 36 and 37 land.
+Phase: 37 (Release docs) -- NEXT: pre-planning (spec or discuss per AGENTS.md); EVAL-03 approved within 78 runs, about 12 USD, stop at 20 USD.
+Phase 36: COMPLETE 2026-12-19 -- 14 plans; VERIFICATION passed 13/13 (truth 4 by Lars's "1-6: OK", 783ec812); REVIEW 1 critical + 6 warnings fixed (e8466d31); SECURITY verified, 53 threats, AR-36-01..04 accepted (783ec812); VALIDATION nyquist_compliant (79b0d5a4); LEARNINGS 21; spend 77.67 of 80 USD; follow-ups in backlog 999.10. Earlier: Spec 881dea8e; context e8f4eebc, D-21 to D-30 after research (6e8d8f7c); pattern map bb28ddf8; 14 plans in 12 waves (b36a408a), plan checker 0 blockers, 2 warnings fixed in revision 1 (ebde9549), re-check passed; requirement coverage 2/2, decision coverage 30/30. Run sets RS1-RS5 and RS3b each wait for Lars's yes on exact count and cost (first price about 42.6 USD, 60 USD cap, EVAL-03 not approved). Branch rebased onto main 2026-12-18 at Lars's word, ids rewritten per commit. Next: /gsd-execute-phase 36 (36-01, 36-02 first). Milestone draft PR #9 open; update it as Phases 36 and 37 land.
 Phase 35: COMPLETE 2026-12-18 -- 2 plans; VERIFICATION human_needed, its one item (no review of fix round 8) resolved by later gates (59bea7e6); REVIEW 1 critical + 3 warnings + 4 info, all fixed (35-REVIEW-FIX.md); Lars ruled caller type errors fail the green ("By "5-6: OK", the "6" was ...", a2df8997, 5891666b, d0970d1e); oracle round 13 pass on SKILL.md and green-done.md; SECURITY verified, threats_open 0 (AR-35-01, AR-35-02, AR-34-01 accepted by Lars "6: OK"); VALIDATION nyquist_compliant; CI green at d0970d1e; LEARNINGS 18. History below:
 Phase 35 history: planned; resumed 2026-12-17 on Lars's "Resume". Spec d34eae3f (7 requirements, ambiguity 0.16, 4 UNRESOLVED items); plans 35-01, 35-02 (2d6b2222). Lars resolved all 4 items on 2026-12-17 ("1-3: OK"; "4: OK and include project-scope rules/references and skills covering a command"; "...and project.json/nx.json for an Nx workspace"); the spec's UNRESOLVED heading became "Resolved by Lars" and R4 and 35-02 now say which checks a project has. 35-01 executed (fdd5dc92) and closed after three fix rounds and a last Claude fix (0541cf5c): oracle SKILL.md pass in round 4, review rounds ended on low findings, CI green at 3b38e9bf (35-01-INSTRUCTION-REVIEW.md, 35-ORACLE-REVIEW.md). Lars ruled D2 option c (timestamps) and deferred the undo hash check to Phase 36. 35-02 executed and closed after eight fix rounds (oracle pass rounds 2-7, CI green at ede8f6d6, 2026-12-18); review rounds ended by Claude's ruling, with fix round 8 left to /gsd-code-review 35. Next: verify, code review, secure, validate, extract learnings.
 Phase 34: COMPLETE 2026-12-15 -- 4 plans; verifier gap closure (oracle re-runs, two moves to TDDbE r7 and beck-blog r6; instruction review rounds 3-4, a80c4685 and 3f1bf0c1); VERIFICATION passed 6/6 (29e08295); REVIEW 2 warnings + 6 info fixed (93446a81, f153340c); SECURITY verified 18/19, T-34-SC low open for Lars (899fdac5); VALIDATION nyquist_compliant (e5698e76); LEARNINGS 18 (84d477f0, d8f526da). Earlier: 34-01 done (merged a2ead70e, instruction review fixed 7656a1fd, error-path leaf passes both books in round 2); 34-02 done (merged a2ead70e); 34-03 done (merged f3a04b71; instruction review fixed, merge 9be6c078; oracle passes on every leaf after merge 99034abc and follow-ups 11dd980a, df55fef4; round-2 instruction review fixed cb79153a); D-22 settled UNRESOLVED-2 (10a08771); 34-04 done (merge 032c037f, oracle non-contradiction rows f13db027, review fix round 2cff831f, round 2 34f96186 and f7fabe3a). Next: verify, code review, secure, validate, learnings.
