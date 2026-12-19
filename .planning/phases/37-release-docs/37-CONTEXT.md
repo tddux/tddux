@@ -21,10 +21,11 @@ Not in this phase: the tag, the GitHub Release and the PR #9 merge (human-only g
 
 ### Release documents
 
-- **D-01:** The CHANGELOG's `[Unreleased]` section becomes `## [0.2.0] - <date of the Phase 37 docs commit>`, with
-  compare links at the bottom for `[0.2.0]` (v0.1.1...v0.2.0) and `[Unreleased]` (v0.2.0...HEAD). If the release date
-  slips, the tag step updates the date. Claude's choice: SC1 asks for the docs "under version 0.2.0", and Keep a
-  Changelog gives every released heading a date.
+- **D-01:** The CHANGELOG's `[Unreleased]` section becomes `## [0.2.0] - <date of the Phase 37 docs commit>`, with a
+  release-tag link at the bottom in the file's existing form: `[0.2.0]: https://github.com/tddux/tddux/releases/tag/v0.2.0`.
+  The tag name is Lars's ruling (ROADMAP Release line: "The milestone, its tag and its GitHub Release are `v0.2.0`",
+  2026-12-14, "1-4: OK"); earlier headings keep their `tddux@0.1.x` form. If the release date slips, the tag step
+  updates the date. Corrected after research (37-RESEARCH.md): no `v0.1.1` tag exists, so no compare link.
 - **D-02:** Every CHANGELOG bullet is checked against the shipped text at the release candidate, not rewritten from
   memory. Known drift to fix: the "Preparatory route" bullet says a seam or collaborator the new test does not "call
   or pass" never enters a green; after Phase 36 (559b57c3) the rule is that a parameter or collaborator the new test
@@ -40,21 +41,29 @@ Not in this phase: the tag, the GitHub Release and the PR #9 merge (human-only g
   rewritten only where it is wrong; keywords gain `tddux-green` only if the validator and the description cap allow.
 - **D-05:** Root `README.md` and `plugins/tddux/README.md` name `tddux-green` and `/tddux:tddux-green` wherever they
   name the green step, and each carries a short upgrade note pointing to the CHANGELOG's migration note rather than
-  repeating it. Claude's choice: one source for the migration text (one-truth rule).
-- **D-06:** `tddux-coach` keeps explaining TPP and the green step; its pointers name `tddux-green` as the skill that
-  does the step. Any change to `plugins/tddux/skills/tddux-coach/SKILL.md` is a skill-text change: pins first, then the
+  repeating it. Claude's choice: one source for the migration text (one-truth rule). Neither README may spell the old
+  slug (`identity.test.ts`, `retired-names.test.ts`); only the CHANGELOG names the old command. Both manifests'
+  descriptions and the README lines that say "highest-priority transformation" are rewritten for what the skill does
+  now; the CHANGELOG fixes every stale statement in 37-RESEARCH.md's list (done-check stop vs the not-open route,
+  kinds vs situations, type-check wording, download-form rule, CI-clean trigger), not only the Preparatory route.
+- **D-06:** `tddux-coach` keeps explaining TPP and the green step; its pointers already name `tddux-green` as the skill
+  that does the step (37-RESEARCH.md), so it stays unchanged unless the docs audit finds a stale line. Any change to `plugins/tddux/skills/tddux-coach/SKILL.md` is a skill-text change: pins first, then the
   two thermos-experimental agent types, `plugin-dev:skill-reviewer` and `/lars-review-agent-instructions` review it
   before acceptance (Lars, 2026-12-01 and 2026-12-15; memory "Agent/skill instruction changes need agent review").
 - **D-07:** `claude plugin validate .` passes on the release candidate, and the repo's existing doc and name checkers
-  (check-names, check-citations, check-provenance, shipped-contract and the old-slug guard) stay green; any checker
-  that pins the old version or the old slug in a doc is updated test-first.
+  (check-names, check-citations, check-provenance, shipped-contract, identity and retired-names) stay green; any check
+  that pins the old version is updated test-first: `shipped-contract.test.ts` pins `"version": "0.1.1"`, so it changes
+  to 0.2.0 and goes red before `plugin.json` is bumped. check-names guards only `lz` names, so the heading rename does
+  not touch it (corrected after research).
 
 ### User-scope list (DOC-01, third part)
 
 - **D-08:** The list covers files under `~/.claude/` (skills, references, CLAUDE.md, agents, playbooks) that name
   `tddux:tddux-tpp` or `tddux-tpp` for the green step, found with `rg` and a positive control. Each entry gives the
   path relative to `~/.claude/`, the line number and whether it names the green step. No file is edited (SC3). Known
-  entry: `~/.claude/skills/lars-mode/SKILL.md` (Test-first line) and its `references/test-first.md`.
+  entries (37-RESEARCH.md, 13 hits in 4 files plus one memory file): `~/.claude/skills/lars-mode/SKILL.md`,
+  `references/test-first.md`, and `~/.claude/skills/lars-mode-hooks/context/subagent-start.md` and `session-start.md`
+  (these two route every session and subagent to the old command). The executor re-runs the search at execution time.
 - **D-09:** The list is committed as `.planning/phases/37-release-docs/37-USER-SCOPE-TPP-LIST.md` with paths written
   as `~/.claude/...`, never an absolute home-folder path, and no quoted file contents beyond the matching phrase; it
   is also given to Lars in the phase report. Claude's choice: the repo is public.
@@ -96,9 +105,16 @@ Not in this phase: the tag, the GitHub Release and the PR #9 merge (human-only g
   other substance graders), leaving green-line out of the pass rule.
   Why confidence is low: the choice decides what "at or above their 0.1.1 numbers" measures, Lars approved a budget
   shaped like (a), and no recorded artifact says whether (a) is buildable. The oracle books do not cover eval harness
-  design, so no oracle question is asked. Default for planning: the researcher measures what the harness supports and
-  prices (a), (b) and (c); the EVAL-03 plan ends in a blocking checkpoint where Lars picks the option and its exact
-  count. Nothing is spent before that.
+  design, so no oracle question is asked.
+  Research result (37-RESEARCH.md, measured): option (a) needs no harness change. Cells pin only the plugin, every
+  cell is graded at HEAD's cases tree, and `assertOneCaseVersion` checks one arm at a time. Probed graders: the doing
+  and v3 `green-line` reject the numbered form, v2 `green-line` accepts both, v2 `ran-tests` rejects the release's
+  `npx --no vitest run`. Its recommendation (a'): a same-day 0.1.1 arm on the same suites as the release arm
+  (`doing-tddux-green-01`, `apply-tddux-green-v3-conjured`), doing and apply cells only, `skill-fired` and `green-line`
+  left out of the rule (so (c) holds): 52 runs, about 11.33 USD, stop at 20 USD, 24 comparable rows. Alternatives:
+  (a) with invoke cells 78 runs, about 17.31 USD; (b) release arm alone 52 runs, about 13.58 USD.
+  Default for planning: the plan builds (a') and its stub dry run, and ends in a blocking checkpoint that shows Lars
+  (a') and the alternatives with exact counts; nothing is spent before his words. Claude's recommendation there: (a').
 - **UNRESOLVED-2: a skill-text change after the release run.** The milestone `/lars-review` round runs after this
   phase and may change shipped skill text, which the release run would then not have measured. Options: re-run the
   affected cells after the review (more spend, needs Lars's yes); or list every later shipped-text change in the PR
