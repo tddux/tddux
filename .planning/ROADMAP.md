@@ -686,7 +686,10 @@ test that passes a new argument, and the other follow-ups in 36-13-SUMMARY.md. A
 default sentence, and one pin per rule. Also, from 36-SECURITY.md (Lars, 2026-12-19, "1-6: OK", item 5): slim
 eval sessions run in auto mode, so a command outside a suite's allow list goes to the classifier instead of being
 refused (AR-36-04, T-36-35); move them to a mode that refuses it, and add `Bash(npx.exe *)`, `Bash(npm.exe *)` and
-the other `.exe`/`.cmd` spellings to the command-source deny list with table-test rows (Residual R1).
+the other `.exe`/`.cmd` spellings to the command-source deny list with table-test rows (Residual R1). Also, from
+37-04-REVIEW-LOG.md: a coach eval case where the next green is a change kind (F2), a trigger eval before adding a
+kind question to the tddux-coach description (W1), and whether the coach heading "Transformations are a heuristic"
+should name the classification it now holds (S3).
 **Pre-planning:** discuss (Claude, 2026-12-19; check again at promotion).
 **Requirements:** TBD
 **Plans:** 0 plans

@@ -131,6 +131,21 @@ Otherwise Task 1 ran as written.
 
 None.
 
+## Reviews
+
+Task 2 (orchestrator): all four D-06 reviews passed; full record in `37-04-REVIEW-LOG.md`.
+
+| Review | Verdict | Fixes |
+|---|---|---|
+| thermos-experimental claude-thermo-nuclear-reviewer | pass | cc72f4f5, 98e49fc4 |
+| thermos-experimental claude-thermo-nuclear-code-quality-reviewer | pass | cc72f4f5, 98e49fc4 |
+| /lars-review-agent-instructions (behavior, writing) | pass | 9c253d50 (F1); F2, W1 to backlog 999.10 |
+| plugin-dev:skill-reviewer | pass | none; S1-S3 recorded with reasons |
+
+Final plugin commit (REL for 37-03, D-12): 9c253d50f097e836fbdf89112f8123ed83bc7dd7. Verify set at that commit:
+loop-text 252, check-skills 129, step-skills 10, shipped-contract 88, identity 53 pass; check-skills,
+check-citations, check-provenance, check-names OK; tsc 0; `claude plugin validate .` passed.
+
 ## Self-Check: PASSED
 
 - FOUND: plugins/tddux/skills/tddux-coach/SKILL.md, tools/evals/loop-text.test.ts
