@@ -243,9 +243,10 @@ function passes(def: GraderDef, evidence: Evidence): boolean {
   }
 
   if (def.type === 'count_matches') {
-    const { passed, failed } = testRunOf(def, evidence);
+    // A spec file that fails to load fails the run with no failed test, so the exit status counts too.
+    const { status, passed, failed } = testRunOf(def, evidence);
 
-    return lastGreenCount(evidence.lastMessage) === passed && failed === 0;
+    return status === 0 && failed === 0 && lastGreenCount(evidence.lastMessage) === passed;
   }
 
   if (def.type === 'held_out_passes') {
