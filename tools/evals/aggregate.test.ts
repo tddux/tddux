@@ -1448,6 +1448,89 @@ test('the Spend section names each run folder whose cost could not be read', () 
   );
 });
 
+test('the Spend section lists several unread run folders on one line, comma-separated, and a blank line after it', () => {
+  const doing = suiteOf('doing-p', 'plugin-eval', 'with-without');
+  const run: SideRun = { arm: 'head', ref: sha, model: sonnet, suite: doing, caseName: 'doing-p-01', with: [['wrote-test', true]], without: [['wrote-test', false]] };
+  const { setDir, plan } = sideRunSet('spend-unread-two', [run, run]);
+
+  for (const { runDir } of plan) {
+    writeRaw(runDir, 'plugin-eval.json', { error: 'no cases' });
+  }
+
+  assert.equal(
+    section(renderResults(aggregate(setDir, plan, { allowStub: false, record: [] })), '## Spend'),
+    [
+      '',
+      '## Spend',
+      '',
+      'Every run folder below the run set, set-aside runs included, from its own usage record: 2 runs, $0.00.',
+      '',
+      `Cost not read, counted as $0.00: head/${sonnet}/doing-p-01/run-1, head/${sonnet}/doing-p-01/run-2.`,
+      '',
+      '| Model | Runs | USD |',
+      '|---|---|---|',
+      '| claude-sonnet-5-5 | 2 | $0.00 |',
+      '',
+    ].join('\n'),
+  );
+});
+
+test('the Spend section reads a plugin-eval side cost that is not a number as 0', () => {
+  const doing = suiteOf('doing-o', 'plugin-eval', 'with-without');
+  const { setDir, plan } = sideRunSet('spend-odd-cost', [
+    { arm: 'head', ref: sha, model: sonnet, suite: doing, caseName: 'doing-o-01', with: [['wrote-test', true]], without: [['wrote-test', false]] },
+  ]);
+  const [run] = plan.map(({ runDir }) => runDir);
+  writeRaw(String(run), 'plugin-eval.json', {
+    schemaVersion: 1,
+    cases: [{ name: 'doing-o-01', arms: { with: [{ costUsd: 'n/a', judgeCostUsd: 0.25 }], without: [{ costUsd: 0.5, judgeCostUsd: null }] } }],
+  });
+
+  assert.equal(aggregate(setDir, plan, { allowStub: false, record: [] }).spend.usd, 0.75);
+});
+
+test('the Spend section counts a slim run with no --out file, or with no cost in it, at no cost', () => {
+  const apply = suiteOf('apply-o', 'slim', 'none');
+  const run: SideRun = { arm: 'head', ref: sha, model: opus, suite: apply, caseName: 'apply-o-01', with: [['ran-tests', true]] };
+  const { setDir, plan } = sideRunSet('spend-slim-none', [run, run]);
+  const [noOut, noCost] = plan.map(({ runDir }) => runDir);
+  writeRaw(String(noOut), 'pre.json', { schemaVersion: 1, files: [] });
+  writeRaw(String(noCost), 'result.json', { cwd: 'D:/tmp/slim-claude-p/x', status: 0, ms: 1000, stdout: JSON.stringify({ type: 'result', result: 'Done.' }) });
+
+  const { spend } = aggregate(setDir, plan, { allowStub: false, record: [] });
+
+  assert.deepEqual([spend.runs, spend.usd], [2, 0]);
+});
+
+test('the Spend section counts a run folder below a set-aside folder or with a run number of any length, and no folder deeper in the run set', () => {
+  const apply = suiteOf('apply-l', 'slim', 'none');
+  const { setDir, plan } = sideRunSet('spend-layout', [{ arm: 'head', ref: sha, model: opus, suite: apply, caseName: 'apply-l-01', with: [['ran-tests', true]] }]);
+  writeRaw(`${setDir}/set-aside-12/head/${opus}/apply-l-01/run-1`, 'result.json', slimOut('refused', 0.25));
+  writeRaw(`${setDir}/head/${opus}/apply-l-01/run-12`, 'result.json', slimOut('refused', 0.5));
+  writeRaw(`${setDir}/copies/head/${opus}/apply-l-01/run-1`, 'result.json', slimOut('copied', 1));
+  const { spend } = aggregate(setDir, plan, { allowStub: false, record: [] });
+
+  assert.deepEqual([spend.runs, spend.usd], [2, 0.75]);
+});
+
+test('the Undo hashes section reads the reply of the latest --out file, so a resumed run that ends on a GREEN line is no undo', () => {
+  const apply = suiteOf('apply-r', 'slim', 'none');
+  const { setDir, plan } = sideRunSet('undo-resumed', [{ arm: 'head', ref: sha, model: opus, suite: apply, caseName: 'apply-r-01', with: [['ran-tests', true]] }]);
+  const [resumed] = plan.map(({ runDir }) => runDir);
+  writeRaw(String(resumed), 'result.json', slimOut('Stopped before the test passed.', 0));
+  writeRaw(String(resumed), 'result-resume-1.json', slimOut('GREEN: constant -> variable -- 4 passed', 0));
+  writeRaw(String(resumed), 'post.json', postRecord([['app/a.ts', 'bb', 'cc']], []));
+
+  assert.deepEqual(aggregate(setDir, plan, { allowStub: false, record: [] }).undos, []);
+});
+
+test('the All graders section says so when no run has a verdict', () => {
+  const { setDir, plan } = runSet('render-no-verdict', runs(sonnet, 'trigger-x-01', [true]));
+  const summary = aggregate(setDir, plan, { allowStub: false, record: [] });
+
+  assert.equal(section(renderResults({ ...summary, passRates: [] }), '## All graders'), ['', '## All graders', '', 'No run has a verdict.', ''].join('\n'));
+});
+
 test('a case with no substance grader is left out of the substance scope, not counted as passing', () => {
   const apply = suiteOf('apply-n', 'slim', 'none');
   const { setDir, plan } = sideRunSet('substance-none', [

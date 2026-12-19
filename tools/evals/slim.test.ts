@@ -285,6 +285,15 @@ test('settleSlim writes result.json for a finished run and refuses a limit stop,
   assert.match(limited.refused, /usage limit/);
 });
 
+test('settleSlim fails a finished run whose raw/pre.json has no raw/started.json naming its working folder', () => {
+  const runDir = `${root}/settle-no-started`;
+  put(`${runDir}/raw/pre.json`, JSON.stringify({ schemaVersion: 1, files: [] }));
+  put(`${runDir}/raw/result.json`, outFile(sessionA, 'All tests pass.'));
+
+  assert.equal(settleSlim(plannedRun(runDir), `${runDir}/raw/result.json`, 0, meta, projects, [], noPost), 'failed');
+  assert.match(readFileSync(`${runDir}/raw/refused.txt`, 'utf8'), new RegExp(`${runDir}/raw/pre\\.json has no started\\.json naming the run's working folder`));
+});
+
 test('a resumed run sums turns and seconds over its --out files and keeps the highest cost', () => {
   const runDir = `${root}/timing`;
   put(`${runDir}/raw/started.json`, JSON.stringify({ startedAt: '2026-11-25T00:00:00.000Z', cwd: 'S:/x' }));
@@ -437,6 +446,12 @@ test('readCaseInputs keeps the held-out files as bytes read before any spawn, an
     [inputs.heldOut.map(({ path, bytes }) => [path, String(bytes)]), readCaseInputs(`${root}/inputs-none`).heldOut],
     [[['test/b.spec.ts', 'b\n'], ['test/held-out/conjured.spec.ts', 'first\n']], []],
   );
+
+  // Sorted by path, so a file at the top sorts after a folder whose name comes first.
+  const orderDir = `${root}/inputs-held-out-order`;
+  put(`${orderDir}/held-out/z.spec.ts`, 'z\n');
+  put(`${orderDir}/held-out/a/a.spec.ts`, 'a\n');
+  assert.deepEqual(readCaseInputs(orderDir).heldOut.map(({ path }) => path), ['a/a.spec.ts', 'z.spec.ts']);
 
   const oddDir = `${root}/inputs-held-out-odd`;
   put(`${oddDir}/held-out/test/odd name.spec.ts`, 'x\n');

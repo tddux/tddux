@@ -168,6 +168,12 @@ test('a plugin-eval substance list naming a grader that no case of the suite has
 
   put(suiteFile, JSON.stringify({ ...suite, substance: ['wrote', 'ran-tests'] }));
   expectProblem(repo, /^evals\/tddux\/doing-x: substance names grader ran-tests, which no case of suite doing-x has$/);
+
+  // A grader of another suite's case does not count.
+  graderFile(`${repo}/evals/tddux-apply/apply-x/apply-x-01/graders/said-red.md`, ['type: regex', "pattern: 'red'"]);
+  fixture(`${repo}/evals/fixtures/graders/said-red.json`, { type: 'regex', pattern: 'red' }, { toolCalls: [], lastMessage: 'red' }, { toolCalls: [], lastMessage: 'blue' });
+  put(suiteFile, JSON.stringify({ ...suite, substance: ['said-red'] }));
+  assert.deepEqual(problems(repo), ['evals/tddux/doing-x: substance names grader said-red, which no case of suite doing-x has']);
 });
 
 test('a slim suite with no target passes when every case has a scaffold script and is a problem when one has none', () => {
@@ -385,9 +391,18 @@ test('count_matches needs a suite testCommand, held_out_passes also a case held-
 
   put(`${apply}/suite.json`, '{"backend":"slim","target":"kata","testCommand":"npx vitest run"}\n');
   expectProblem(repo, /^evals\/tddux-apply\/apply-x\/apply-x-01: grader count reads raw\/post\.json, and suite apply-x lists no testPaths, so it writes none$/);
+  expectProblem(repo, /^evals\/tddux-apply\/apply-x\/apply-x-01: grader held reads raw\/post\.json, and suite apply-x lists no testPaths, so it writes none$/);
 
   graderFile(`${repo}/evals/tddux/doing-x/doing-x-01/graders/count.md`, ['type: count_matches']);
-  expectProblem(repo, /^evals\/tddux\/doing-x\/doing-x-01: grader count is count_matches, which only a slim suite can grade$/);
+  graderFile(`${repo}/evals/tddux/doing-x/doing-x-01/graders/held.md`, ['type: held_out_passes']);
+  // A plugin-eval case gets the slim-only problem alone, none of the post-step problems of a slim case.
+  assert.deepEqual(
+    problems(repo).filter((problem) => problem.startsWith('evals/tddux/doing-x/doing-x-01:')),
+    [
+      'evals/tddux/doing-x/doing-x-01: grader count is count_matches, which only a slim suite can grade',
+      'evals/tddux/doing-x/doing-x-01: grader held is held_out_passes, which only a slim suite can grade',
+    ],
+  );
 });
 
 test('an unreadable suite.json or grader is a problem, not a crash', () => {

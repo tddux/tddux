@@ -359,6 +359,17 @@ test('a run whose case carries a green-kind tag records that tag as its kind', (
   assert.equal(row?.kind, 'green-kind-error-path');
 });
 
+test('a green-kind tag of one word, or of three, records that tag as its kind', () => {
+  const kindOf = (name: string, tag: string): string | null | undefined => {
+    const { dir, roots, runDir } = runSet(`${root}/${name}`, `---\ntags: [kind, owner-tddux-green, ${tag}]\n---\n\nmake it pass\n`);
+    finish(runDir, 'C:/claude.exe', [toolUse('t1', 'Skill', { skill: 'tddux:tddux-green' })]);
+
+    return readRuns(dir, planRuns(readRunSet(dir), roots), { allowStub: false })[0]?.kind;
+  };
+
+  assert.deepEqual([kindOf('green-kind-one', 'green-kind-data'), kindOf('green-kind-three', 'green-kind-no-green-to')], ['green-kind-data', 'green-kind-no-green-to']);
+});
+
 test('a tag that only contains a green-kind id, or ends where the slug should start, gives no kind', () => {
   const { dir, roots, runDir } = runSet(`${root}/green-kind-near`, '---\ntags: [kind, owner-tddux-green, pre-green-kind-data, green-kind-data-old2, green-kind-]\n---\n\nmake it pass\n');
   finish(runDir, 'C:/claude.exe', [toolUse('t1', 'Skill', { skill: 'tddux:tddux-green' })]);
