@@ -75,7 +75,8 @@ const doneCheckPhrases = [
   'outside that, a collaborator or seam the new test does not pass is never exempt',
   'for a seam or collaborator the new test does not pass, the order is in',
   '(a default argument, or, where the language has none, an overload that keeps the old signature)',
-  'nor is the default that a parameter the new test passes gets for existing callers, as the no refactoring check says',
+  'nor is the default that the no refactoring check lets a parameter the new test passes keep for existing callers and earlier tests',
+  'a parameter, seam or collaborator the new test does not pass is left to the no refactoring check',
   'code a whole first green writes for the new unit, including a module for each layer the test crosses',
   'such as the argument a `constant -> scalar` change returns',
   "the project's formatter changing the lines the change added or changed is not such an edit; its change to any other line is",
@@ -287,7 +288,7 @@ test('seam-order.md takes the first level the codebase supports and says which l
     'a level the codebase already uses elsewhere',
     'levels 3 and 6 change production code, and so does level 2 when the code under test does not yet receive the dependency through the injection point',
     'level 1 needs no seam, and levels 4, 5 and 7, and level 2 when the code already receives the dependency, change only the test',
-    'a level-3 parameter or factory argument that the new test itself passes is not a seam to prepare: the green adds it with the production dependency as its default',
+    'a level-3 parameter or factory argument that the new test itself passes is added by the green, not prepared, except where the no refactoring check in green-done.md says it is a preparation',
   ].filter((phrase) => !text.includes(phrase));
 
   assert.deepEqual(missing, []);

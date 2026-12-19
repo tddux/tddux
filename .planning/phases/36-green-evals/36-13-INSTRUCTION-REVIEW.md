@@ -103,3 +103,17 @@ Verdict: pass for the reviewed lens. V1-V4 fixed and pinned; V5 and V6 recorded 
 | K8, K9 | Minor | Double negative; unwrapped long lines | Open: cosmetic |
 
 Verdict: pass for the reviewed lens. Every major finding fixed and pinned.
+
+## Round 6: lars-review-agent-instructions, behavior and writing lenses (4a680afd..3396cb59)
+
+| Id | Lens, rating | Finding | Disposition |
+|----|--------------|---------|-------------|
+| W1 (= B4) | Writing major, behavior minor | Check 5's default rule copied, shortened, into seam-order.md, two kind leaves and check 4, each dropping "when no default can keep them unchanged, adding it is a preparation" | Fixed: each copy is now a pointer to the No refactoring check; pinned |
+| B2 | Behavior minor | Check 4 could stop on a parameter the test does not pass before check 5 routes it | Fixed: check 4 leaves it to the No refactoring check; pinned |
+| W2 | Writing minor | On the not-open route, level 3 can be picked though the test passes nothing through it | Fixed: SKILL.md skips level 3 then; pinned |
+| W3 | Writing minor | Kind leaves put step 4 after done check 5 and used "drops" | Fixed: step 4 routes it, and when the change made it, done check 5 stops and the not-open paragraph takes it; pinned |
+| W4 (= K4) | Writing minor | "call or pass" | Open, as K4 |
+| B1 (= V5) | Behavior minor | A fake registered through a DI framework: passed or not | Open, as V5: needs a DI case |
+| B3 | Behavior minor | `${CLAUDE_PLUGIN_ROOT}` in green-done.md is read literally | Open: predates this change; the file sits beside seam-order.md and SKILL.md names the resolved path |
+
+Security: no findings. Verdict: pass. Every major finding fixed and pinned.

@@ -43,8 +43,9 @@ read the change and the tests as written.
    Nor is the bound that a loop waiting on I/O or time gets in the same green, even when no test reaches it, so
    that a wrong change fails a test instead of hanging the run. Nor is the outcome the code takes when that bound is
    reached, when the step names, in a sentence before the GREEN line, the test still to be written that will reach
-   the bound. Nor is the default that a parameter the new test passes gets for existing callers, as the No
-   refactoring check says. Judge it by reading the change against the tests that ran; no coverage tool is run or installed for it.
+   the bound. Nor is the default that the No refactoring check lets a parameter the new test passes keep for
+   existing callers and earlier tests. A parameter, seam or collaborator the new test does not pass is left to the
+   No refactoring check, which routes it to a preparation. Judge it by reading the change against the tests that ran; no coverage tool is run or installed for it.
 5. **No refactoring.** The step stops when the change carries an edit that the transformation or kind the step
    picked (the one its GREEN line will name) does not need (when one change applies two transformations, an edit
    neither of them needs): a rename, an extraction, a move, a reordering or a reformat of code the change does not otherwise touch.

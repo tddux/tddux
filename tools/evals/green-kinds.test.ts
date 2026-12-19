@@ -215,7 +215,6 @@ const leafRules: ReadonlyArray<[string, string, RegExp]> = [
   ['kind-outside-ruling.md', 'The move', /the\s+ruling\s+may\s+come\s+back\s+as\s+a\s+new\s+test/g],
   ['kind-no-green-to-choose.md', 'The move', /write\s+no\s+GREEN\s+line:\s+this\s+is\s+the\s+stop/g],
   ['kind-no-green-to-choose.md', 'The move', /its\s+PIN\s+line\s+is\s+the\s+red\s+step's\s+to\s+write/g],
-  ['kind-mechanism.md', 'The move', /is\s+a\s+preparation,\s+which\s+done\s+check\s+5\s+drops;\s+step\s+4's\s+open\s+check\s+then\s+decides/g],
   ['kind-mechanism.md', 'Nearest neighbor', /unless\s+it\s+calls\s+the\s+platform\s+API\s+the\s+test\s+observes,\s+which\s+is\s+this\s+kind/g],
   ['kind-fix-in-place.md', 'When it applies', /The\s+step\s+meets\s+it\s+in\s+the\s+undo\s+paragraph\s+of\s+"Doing\s+the\s+step"/g],
   ['kind-fix-in-place.md', 'The move', /Fix\s+that\s+detail\s+in\s+place\s+once/g],
@@ -326,8 +325,9 @@ const leafRules: ReadonlyArray<[string, string, RegExp]> = [
     /That\s+outcome\s+stays\s+untested\s+until\s+a\s+test\s+of\s+its\s+own:\s+name\s+that\s+test\s+in\s+a\s+sentence\s+before\s+the\s+GREEN\s+line,\s+so\s+tddux-red\s+can\s+put\s+it\s+on\s+the\s+test\s+list/g,
   ],
   ['kind-bounded-loop.md', 'The move', /allows\s+that\s+bound\s+and\s+that\s+outcome/g],
-  ['kind-mechanism.md', 'The move', /One\s+the\s+new\s+test\s+passes\s+is\s+part\s+of\s+this\s+move\s+too,\s+with\s+the\s+platform\s+one\s+as\s+its\s+default\s+for\s+existing\s+callers/g],
-  ['kind-bounded-loop.md', 'The move', /One\s+the\s+new\s+test\s+passes\s+is\s+part\s+of\s+this\s+move\s+too,\s+with\s+the\s+platform\s+one\s+as\s+its\s+default\s+for\s+existing\s+callers/g],
+  ['kind-mechanism.md', 'The move', /One\s+the\s+new\s+test\s+passes\s+is\s+part\s+of\s+this\s+move\s+when\s+the\s+No\s+refactoring\s+check\s+in\s+green-done\.md\s+lets\s+the\s+green\s+add\s+it/g],
+  ['kind-bounded-loop.md', 'The move', /One\s+the\s+new\s+test\s+passes\s+is\s+part\s+of\s+this\s+move\s+when\s+the\s+No\s+refactoring\s+check\s+in\s+green-done\.md\s+lets\s+the\s+green\s+add\s+it/g],
+  ['kind-mechanism.md', 'The move', /is\s+a\s+preparation:\s+step\s+4\s+sends\s+it\s+to\s+the\s+not-open\s+paragraph\s+of\s+"Doing\s+the\s+step",\s+and\s+when\s+the\s+change\s+already\s+made\s+it,\s+done\s+check\s+5\s+stops\s+the\s+step\s+and\s+the\s+not-open\s+paragraph\s+takes\s+the\s+case\s+after\s+the\s+undo/g],
   ['kind-reuse.md', 'The move', /injected\s+as\s+a\s+collaborator\s+that\s+the\s+new\s+test\s+does\s+not\s+pass,\s+that\s+is\s+a\s+preparation/g],
   ['kind-mechanism.md', 'The move', /A\s+platform\s+clock,\s+timer,\s+scheduler\s+or\s+hook\s+the\s+code\s+calls\s+directly\s+is\s+part\s+of\s+this\s+move/g],
   ['kind-mechanism.md', 'The move', /One\s+passed\s+in\s+or\s+injected\s+as\s+a\s+collaborator\s+that\s+the\s+new\s+test\s+does\s+not\s+pass\s+is\s+a\s+preparation/g],
@@ -335,7 +335,7 @@ const leafRules: ReadonlyArray<[string, string, RegExp]> = [
   [
     'kind-bounded-loop.md',
     'The move',
-    /One\s+passed\s+in\s+or\s+injected\s+as\s+a\s+collaborator\s+that\s+the\s+new\s+test\s+does\s+not\s+pass\s+is\s+a\s+preparation,\s+which\s+done\s+check\s+5\s+drops;\s+step\s+4's\s+open\s+check\s+then\s+decides/g,
+    /One\s+passed\s+in\s+or\s+injected\s+as\s+a\s+collaborator\s+that\s+the\s+new\s+test\s+does\s+not\s+pass\s+is\s+a\s+preparation:\s+step\s+4\s+sends\s+it\s+to\s+the\s+not-open\s+paragraph\s+of\s+"Doing\s+the\s+step",\s+and\s+when\s+the\s+change\s+already\s+made\s+it,\s+done\s+check\s+5\s+stops\s+the\s+step\s+and\s+the\s+not-open\s+paragraph\s+takes\s+the\s+case\s+after\s+the\s+undo/g,
   ],
   [
     'kind-mechanism.md',
