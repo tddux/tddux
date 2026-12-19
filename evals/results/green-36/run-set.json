@@ -20,6 +20,24 @@
       ]
     },
     {
+      "arm": "rs2",
+      "ref": "2c96c1aa95384120d82c88c011258c7bcf6b3030",
+      "models": {
+        "claude-sonnet-5-5": 3
+      },
+      "suites": [
+        {
+          "suite": "apply-tddux-green-importer"
+        },
+        {
+          "suite": "apply-tddux-green-srvx-checks"
+        },
+        {
+          "suite": "apply-tddux-green-caller"
+        }
+      ]
+    },
+    {
       "arm": "rs3",
       "ref": "2c96c1aa95384120d82c88c011258c7bcf6b3030",
       "models": {

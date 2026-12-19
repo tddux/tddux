@@ -174,6 +174,11 @@ Times UTC. Runs started counts raw/ folders under this run set, set-aside folder
 
 | RS3 | 2 of 2 | Opus | 33 + 3 limit-stopped (set aside, 0 USD) | 81 | 20.72 USD | the first try stopped at the usage limit after 3 runs started (01:51Z); the other 30 ran 03:01-03:08Z, the 3 reran 03:27-03:3xZ; Opus 13.15 USD, 0.398 a run against 0.244 priced (1.6x); RS3 total 19.05 USD, under its 24.56 limit; recheck.json lists doing-tddux-green-kinds-whole-first-green for 5 Opus runs |
 
+| RS1 | 2 of 2 | Opus | 9 | 90 | about 24.65 USD | all 9 finished (lock 03:42-03:52Z, booked 14 min); 3.93 USD, 0.436 a run; RS1 total 5.61 USD, under its 6.12 limit; aggregate refuses the arm because the Sonnet part was graded at the cases tree before the A20 grader fix (`... has results from 2 versions of the case`); the Sonnet runs get a zero-cost regrade (new `eval.ts regrade`) instead of a 1.68 USD rerun that would pass the RS1 limit |
+
+| RS1 | regrade | Sonnet | 0 (regrade) | 99 | 26.45 USD | `eval.ts regrade` (merged from the A20 follow-up branch) regraded the 9 Sonnet runs at the current cases tree, 0 USD; old results kept as `result.prev-1.json`; ran-tests 9/9, matching the hand regrade below; aggregate accepts rs1 |
+| RS2 | 1 of 2 | Sonnet | 9 | 99 | 26.45 USD | all 9 finished (lock 04:13-04:4xZ, booked 16 min); 1.80 USD, 0.200 a run; ran-importer 0/3: every session ran the whole suite (`npx --no vitest run`, `vitest run test/vitest`) and never named `quality-floor`, though SKILL.md says the importer run comes before the fast suite; a skill-adherence miss for 36-13, not a grader defect (the grader text excludes whole-suite runs on purpose) |
+
 ### RS1 part 1: the ran-tests defect
 
 Every session ran the kata's tests as `npx --no vitest run`, the form the skill's done check names, and the `ran-tests`
