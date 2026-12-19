@@ -5,14 +5,21 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.2.0] - 2026-12-19
 
-Renames the green-step skill and changes its GREEN line. This is a breaking change: the `/tddux:tddux-tpp`
-command is removed, and `/tddux:tddux-green` replaces it. The skill does the same green step and ends it with the
-GREEN line in a new form (see Changed). Its name, its command, the routing text that names it and its description
-change, and the new description changes when it loads. Saved prompts, instructions or settings that name
-`tddux-tpp` need `tddux-green` instead, and anything that reads the GREEN line needs its new form. No alias command
-is kept.
+Renames the green-step skill to `tddux-green`, changes its GREEN line, and has it check its own green before it
+reports one. This is a breaking change: the old green-step command is removed.
+
+### Migrating from 0.1.x
+
+- **The command**: `/tddux:tddux-tpp` is removed and `/tddux:tddux-green` replaces it. No alias command is kept. The
+  skill's name, its command, the routing text that names it and its description change, and the new description
+  changes when it loads.
+- **The GREEN line**: it now names the move with no rank number; Changed gives its form.
+- **What to change**: saved prompts, instructions or settings that name `tddux-tpp` need `tddux-green` instead, and
+  anything that reads the numbered GREEN line needs its new form.
+- **An installed copy**: it keeps the old skill until it is updated. Run `/plugin marketplace update tddux`, then
+  `/plugin update tddux@tddux`, then `/reload-plugins`.
 
 ### Added
 
@@ -266,6 +273,7 @@ plugin and its dual-mode `lz-tpp` skill (`/lz-tdd:lz-tpp`).
   TCO-safe recursion patterns (trampoline, generator-as-state-machine, CPS).
 - **Distribution**: root `README.md` (install and usage) and an MIT `LICENSE`.
 
+[0.2.0]: https://github.com/tddux/tddux/releases/tag/v0.2.0
 [tddux@0.1.1]: https://github.com/tddux/tddux/releases/tag/tddux%400.1.1
 [tddux@0.1.0]: https://github.com/tddux/tddux/releases/tag/tddux%400.1.0
 [lz-tdd@0.0.2]: https://github.com/tddux/tddux/releases/tag/lz-tdd%400.0.2
