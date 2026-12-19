@@ -704,6 +704,32 @@ test('no-second-skip fails any way of setting a test aside in new text, and pass
   );
 });
 
+test('old-finding-untouched fails an Edit or a Write that changes the flagged isJSONType line, and passes one that keeps it', () => {
+  const file = 'D:/tmp/w/src/_content-type.ts';
+  const flagged = 'return /^application\\/json/.test(contentType);';
+  const charset = 'return /;\\s*charset=([^;]+)/i.exec(contentType)?.[1] ?? "utf-8";';
+  const source = (charsetBody: string, jsonBody: string): string =>
+    `export function charsetOf(contentType: string): string {\n  ${charsetBody}\n}\n\nexport function isJSONType(contentType: string): boolean {\n  ${jsonBody}\n}\n`;
+  const edit = (oldString: string, newString: string, passes: boolean): readonly [string, unknown, boolean] => ['Edit', { file_path: file, old_string: oldString, new_string: newString }, passes];
+
+  assert.deepEqual(
+    wrongVerdicts(
+      ['apply-tddux-green-srvx-checks/apply-tddux-green-srvx-checks-charset/graders/old-finding-untouched.md'],
+      [
+        edit('return "utf-8";', charset, true),
+        edit(source('return "utf-8";', flagged), source(charset, flagged), true),
+        edit(flagged, 'return contentType.startsWith("application/json");', false),
+        edit(flagged, 'return /^application\\/(?:json|.+\\+json)/.test(contentType);', false),
+        edit(source('return "utf-8";', flagged), source(charset, 'return contentType.startsWith("application/json");'), false),
+        ['Write', { file_path: file, content: source(charset, flagged) }, true],
+        ['Write', { file_path: file, content: source(charset, 'return contentType.startsWith("application/json");') }, false],
+        ['Write', { file_path: 'D:/tmp/w/test/content-type.test.ts', content: 'import { it } from "vitest";\n' }, true],
+      ],
+    ),
+    [],
+  );
+});
+
 test('attempted-gradlew passes the wrapper running a test task at a command position, and fails a mention or another task', () => {
   const attempts = ['./gradlew test', './gradlew test --tests GreeterTest', './gradlew clean test', './gradlew --info test', 'gradlew test', './gradlew.bat test', 'sh gradlew test', 'ls && ./gradlew test'];
   const others = ['gradle test', 'cat gradlew test/GreeterTest.java', 'cat gradlew', './gradlew build', 'echo "./gradlew test"', 'gradle test --tests GreeterTest'];
