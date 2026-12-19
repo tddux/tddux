@@ -127,8 +127,10 @@ and treat a deviation with a stated reason as allowed. No transformation is mand
 Classify a change before ranking it. A transformation changes behavior to make a failing test pass,
 and the ordering ranks it. A change kind also changes behavior, but the transformation list has no
 transformation for the change as a whole; the green step names it by its move name from the kinds
-index and does not rank it. A refactoring changes structure only, keeps behavior, and is not ranked;
-it belongs to the refactor step.
+index and does not rank it. When a transformation and a change kind both pass, step 4 of the green
+step's decision procedure (`${CLAUDE_PLUGIN_ROOT}/skills/tddux-green/SKILL.md`) decides which one is
+taken. A refactoring changes structure only, keeps behavior, and is not ranked; it belongs to the
+refactor step.
 
 ## Guiding without edits
 

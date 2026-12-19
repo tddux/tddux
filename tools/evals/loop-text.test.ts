@@ -54,6 +54,10 @@ const coachKindSentences: ReadonlyArray<[string, RegExp]> = [
     /A\s+change\s+kind\s+also\s+changes\s+behavior,\s+but\s+the\s+transformation\s+list\s+has\s+no\s+transformation\s+for\s+the\s+change\s+as\s+a\s+whole/g,
   ],
   [
+    'precedence',
+    /When\s+a\s+transformation\s+and\s+a\s+change\s+kind\s+both\s+pass,\s+step\s+4\s+of\s+the\s+green\s+step's\s+decision\s+procedure\s+\(`\$\{CLAUDE_PLUGIN_ROOT\}\/skills\/tddux-green\/SKILL\.md`\)\s+decides\s+which\s+one\s+is\s+taken/g,
+  ],
+  [
     'walk-through',
     /for\s+green,\s+the\s+named\s+move,\s+a\s+transformation\s+or\s+a\s+change\s+kind,\s+and\s+the\s+smallest\s+change\s+that\s+makes\s+the\s+test\s+pass;/g,
   ],
