@@ -185,6 +185,16 @@ One row per run set. Lars's words are copied verbatim with their date; a yes rel
   RS3.
 - Bounded-loop and data guards: unchanged.
 
+### Code review fixes (36-REVIEW-FIX.md)
+
+The harness fixes from the phase code review merged at e8466d31. `eval.ts regrade` regraded all 87 slim runs onto
+the new cases tree at no model cost and changed no verdict, so CR-01 (count_matches now needs a clean re-run exit)
+moves no recorded result. WR-04 (Pass@k counts only scored verdicts) changes two RESULTS.md cells: RS3
+doing-tddux-green-kinds with-skill Sonnet 8/11 and 6/11 become 10/11 and 9/11, Opus 9/11 becomes 10/11 in the second
+column; the unscored skill-fired rows had counted before. WR-06: a failed `tests-unchanged` grader in the two loop
+suites (apply-loop-prep, apply-loop-spent-budget) is read by hand, since the suites allow edits to test files; no
+row above rests on one.
+
 ### Case-redesign list (follow-ups, not run this phase)
 
 - apply-tddux-green-not-open-catalog and apply-loop-prep-catalog (rows 36, 41, 45): their prompts pass the catalog

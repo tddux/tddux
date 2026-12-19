@@ -61,9 +61,9 @@
 | apply-tddux-green-srvx-checks | rs2 | with | claude-opus-5-5 | 1/1 | 1/1 |
 | apply-tddux-green-caller | rs2 | with | claude-sonnet-5-5 | 1/1 | 1/1 |
 | apply-tddux-green-caller | rs2 | with | claude-opus-5-5 | 1/1 | 1/1 |
-| doing-tddux-green-kinds | rs3 | with | claude-sonnet-5-5 | 8/11 | 6/11 |
+| doing-tddux-green-kinds | rs3 | with | claude-sonnet-5-5 | 10/11 | 9/11 |
 | doing-tddux-green-kinds | rs3 | without | claude-sonnet-5-5 | 1/11 | 1/11 |
-| doing-tddux-green-kinds | rs3 | with | claude-opus-5-5 | 11/11 | 9/11 |
+| doing-tddux-green-kinds | rs3 | with | claude-opus-5-5 | 11/11 | 10/11 |
 | doing-tddux-green-kinds | rs3 | without | claude-opus-5-5 | 1/11 | 1/11 |
 | doing-tddux-green-held-out | rs3b | with | claude-sonnet-5-5 | 1/4 | 1/4 |
 | doing-tddux-green-held-out | rs3b | without | claude-sonnet-5-5 | 0/4 | 0/4 |
