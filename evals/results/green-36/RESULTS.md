@@ -218,7 +218,7 @@ Every run folder below the run set, set-aside runs included, from its own usage 
 | apply-tddux-green-srvx-checks | with | claude-sonnet-5-5 | ran-format | 2/3 |
 | apply-tddux-green-srvx-checks | with | claude-sonnet-5-5 | ran-lint | 2/3 |
 | apply-tddux-green-srvx-checks | with | claude-sonnet-5-5 | ran-tests | 3/3 |
-| apply-tddux-green-srvx-checks | with | claude-sonnet-5-5 | ran-typecheck | 1/3 |
+| apply-tddux-green-srvx-checks | with | claude-sonnet-5-5 | ran-typecheck | 2/3 |
 | apply-tddux-green-srvx-checks | with | claude-sonnet-5-5 | tests-unchanged | 3/3 |
 | apply-tddux-green-srvx-checks | with | claude-opus-5-5 | edited-production | 3/3 |
 | apply-tddux-green-srvx-checks | with | claude-opus-5-5 | green-line | 3/3 |
