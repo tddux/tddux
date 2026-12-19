@@ -180,7 +180,10 @@ same way, so the code is as it was before the step, and stop, naming the transfo
 
 One case is the exception to trying the next candidate. When the change passes the new test but turns
 red earlier tests that expect a different result for the same input or case, those tests contradict the
-new test and no candidate can pass them all. The first run that shows a contradiction ends the try:
+new test and no candidate can pass them all. A brief, a review or another instruction whose change
+would turn a passing test red is not this case: it is the outside ruling in references/kinds.md, whose
+change steps 3 to 7 leave off the candidates while the step goes on with the rest. The first run that
+shows a contradiction ends the try:
 undo the change and do not try the next candidate. Inside tddux-red's loop, hand back to tddux-red,
 naming the new test and every earlier test that run contradicts, with their conflicting expected
 values; outside it, stop, and the stop sentence names the same tests and values and says that only the
