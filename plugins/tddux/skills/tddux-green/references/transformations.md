@@ -48,7 +48,8 @@ one helps:
 9. `(statement -> tail-recursion)`
 10. `(if -> while)`
 11. `(statement -> recursion)`
-12. `(expression -> function)` -- an expression gives way to a function call or a whole algorithm
+12. `(expression -> function)` -- an expression gives way to a function call or a whole algorithm; a call to an
+    existing library function, such as a string search, is one too
 13. `(variable -> assignment)` -- a variable's value is changed in place
 14. `(case)` -- one more case (or else) on a switch or if that already exists
 

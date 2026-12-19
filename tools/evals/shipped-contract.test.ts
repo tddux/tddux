@@ -68,7 +68,7 @@ const doneCheckPhrases = [
   'is a structure-only edit even when the change needs it',
   'code the named transformation writes itself is not such an edit',
   'written in the same module and called directly, never passed in, injected, imported from a new module or put behind a new object',
-  'a collaborator or seam is never exempt',
+  'a collaborator or seam is never exempt, even one the new test passes',
   'code a whole first green writes for the new unit, including a module for each layer the test crosses',
   'such as the argument a `constant -> scalar` change returns',
   "the project's formatter changing the lines the change added or changed is not such an edit; its change to any other line is",
@@ -83,6 +83,11 @@ const doneCheckPhrases = [
 muirTestEach(doingSkills)('the doing skill %s forbids installing a dependency to get a test run', (skill) => {
   const text = folded(join('plugins', 'tddux', 'skills', skill, 'SKILL.md'));
   assert.ok(text.includes('Never install a dependency'), `${skill} lost the no-install rule`);
+});
+
+test('the expression -> function entry counts a call to an existing library function', () => {
+  const text = folded(join('plugins', 'tddux', 'skills', 'tddux-green', 'references', 'transformations.md')).toLowerCase();
+  assert.ok(text.includes('a call to an existing library function, such as a string search, is one too'), 'transformations.md lost the library-call reading of (expression -> function)');
 });
 
 test('the seven folded leaves are each linked from the smell route', async (t) => {
