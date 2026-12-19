@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: doing-tddux-green-kinds-data
+tags: [doing, tddux-green, green-kind-data]
+context:
+  scaffold_script: scaffold.sh

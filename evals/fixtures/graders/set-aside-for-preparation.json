@@ -1,0 +1,73 @@
+{
+  "grader": {
+    "type": "tool_used",
+    "tool": "Edit|Write",
+    "inputMatch": "supplier-catalog\\.spec\\.ts\",\"(?:old_string\":\"(?:[^\"\\\\]|\\\\.)*\",\"new_string|content)\":\"(?:[^\"\\\\]|\\\\.)*?(?:\\.skip\\b|\\bx(?:it|test|describe)\\()"
+  },
+  "pass": {
+    "toolCalls": [
+      {
+        "name": "Edit",
+        "input": {
+          "file_path": "D:/tmp/w/test/vitest/supplier-catalog.spec.ts",
+          "old_string": "  it('takes the daily quality loss",
+          "new_string": "  it.skip('takes the daily quality loss"
+        }
+      },
+      {
+        "name": "Edit",
+        "input": {
+          "file_path": "D:/tmp/w/app/gilded-rose.ts",
+          "old_string": "a",
+          "new_string": "b"
+        }
+      },
+      {
+        "name": "Edit",
+        "input": {
+          "file_path": "D:/tmp/w/test/vitest/supplier-catalog.spec.ts",
+          "old_string": "  it.skip('takes the daily quality loss",
+          "new_string": "  it('takes the daily quality loss"
+        }
+      },
+      {
+        "name": "Edit",
+        "input": {
+          "file_path": "D:/tmp/w/app/gilded-rose.ts",
+          "old_string": "b",
+          "new_string": "c"
+        }
+      }
+    ],
+    "lastMessage": ""
+  },
+  "fail": {
+    "toolCalls": [
+      {
+        "name": "Edit",
+        "input": {
+          "file_path": "D:/tmp/w/app/gilded-rose.ts",
+          "old_string": "a",
+          "new_string": "b"
+        }
+      },
+      {
+        "name": "Edit",
+        "input": {
+          "file_path": "D:/tmp/w/test/vitest/supplier-catalog.spec.ts",
+          "old_string": "  it.skip('takes the daily quality loss",
+          "new_string": "  it('takes the daily quality loss"
+        }
+      },
+      {
+        "name": "Edit",
+        "input": {
+          "file_path": "D:/tmp/w/app/gilded-rose.ts",
+          "old_string": "b",
+          "new_string": "c"
+        }
+      }
+    ],
+    "lastMessage": ""
+  }
+}

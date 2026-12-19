@@ -170,14 +170,14 @@ test('the report lists every captured run, the per-prompt reliability and the po
     log.mock.calls.map((call) => call.arguments),
     [
       ['\n=== captured runs ==='],
-      ['apply     invoke_skill p2 run-1 T2  exit 0     2s  10 chars  used: tddux-tpp'],
-      ['apply     invoke_skill p2 run-2 T2  exit 0     2s  10 chars  used: tddux-tpp'],
+      ['apply     invoke_skill p2 run-1 T2  exit 0     2s  10 chars  used: tddux-green'],
+      ['apply     invoke_skill p2 run-2 T2  exit 0     2s  10 chars  used: tddux-green'],
       ['apply     invoke_skill p2 run-3     exit 0     2s  10 chars  NO tddux skill invoked'],
       ['recommend no_skill   p1 run-1 T1  exit 0     1s  80 chars  baseline'],
       ['recommend with_skill p1 run-1 T1  exit 0    62s  120 chars  used: tddux-refactor'],
       ['\n=== skill-fire reliability (fired = any tddux skill invoked) ==='],
       ['mode/arm/prompt          n  fired  pass@1  pass@3  pass^3   skills'],
-      ['apply/invoke_skill/p2    3   2/3   0.67   1.00   0.00   tddux-tpp'],
+      ['apply/invoke_skill/p2    3   2/3   0.67   1.00   0.00   tddux-green'],
       ['recommend/no_skill/p1    1   0/1   0.00     -       -     -'],
       ['recommend/with_skill/p1  1   1/1   1.00     -       -     tddux-refactor'],
       ['\n=== overall (pooled across prompts) ==='],
@@ -203,7 +203,7 @@ test('a run without run_idx or elapsed time prints run-1 and 0s, and pooling add
   const lines = log.mock.calls.map((call) => String(call.arguments[0]));
 
   assert.equal(lines[1], 'recommend no_skill   p1 run-1     exit 1     0s  0 chars  baseline');
-  assert.equal(lines[6], 'recommend/no_skill/p2    1   1/1   1.00     -       -     tddux-refactor+tddux-tpp');
+  assert.equal(lines[6], 'recommend/no_skill/p2    1   1/1   1.00     -       -     tddux-refactor+tddux-green');
   assert.equal(lines[8], 'recommend/no_skill       2   1/2   pass@1 0.50');
 });
 
@@ -211,7 +211,7 @@ test('the reliability table counts a run fired from the skills the model fired, 
   const results = join(tempDir(), 'results');
   const meta = { mode: 'recommend', arm: 'with_skill', prompt_id: 'c1', target: 'RGR', exit_code: 0, answer_chars: 5, skills_available: true };
 
-  writeMeta(results, 'r1', { ...meta, run_idx: 1, skills_model_fired: { 'tddux-red': 1, 'tddux-tpp': 0 } });
+  writeMeta(results, 'r1', { ...meta, run_idx: 1, skills_model_fired: { 'tddux-red': 1, 'tddux-green': 0 } });
   writeMeta(results, 'r2', { ...meta, run_idx: 2, skills_model_fired: { 'tddux-red': 0 }, used_refactor: true });
 
   const log = t.mock.method(console, 'log', () => {});

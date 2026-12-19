@@ -5,7 +5,7 @@
 // the two have different signatures, and grading must not move when the gate's parser changes.
 
 // The closed label set, in the corpus's reading order.
-export const skillLabels = ['tddux-red', 'tddux-tpp', 'tddux-refactor'] as const;
+export const skillLabels = ['tddux-red', 'tddux-green', 'tddux-refactor'] as const;
 export const noneLabel = 'NONE';
 export const hop = ' -> ';
 
@@ -24,7 +24,7 @@ function nameReAll(name: string): RegExp {
   return new RegExp(`(?<![a-z0-9-])${name}(?![a-z0-9-])`, 'gi');
 }
 
-// Answers are dense with contrastive phrasing ("not this skill's job, use tddux-tpp instead"); a bare regex test
+// Answers are dense with contrastive phrasing ("not this skill's job, use tddux-green instead"); a bare regex test
 // would credit the skill the answer excluded. The clause and sentence rules are the routing parser's, written as
 // matches: the text past the last mark before a name, and the text up to the first mark after it.
 const neg = /\b(?:not|no|never|neither|nor|without|isn't|aren't|wasn't|weren't|doesn't|don't|didn't|cannot|n't)\b/i;

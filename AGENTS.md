@@ -53,6 +53,21 @@ code review -> secure -> validate -> extract learnings. The `gsd-code-reviewer` 
 orchestrator. Fix findings that would block a merge through `/gsd-code-review <phase> --fix` (the `gsd-code-fixer`
 agent) before the chain moves on; record any finding left open, with its reason, in the phase's REVIEW.md.
 
+## GSD phases: spec or discuss, chosen per phase
+
+Lars, 2026-12-13: "Use /gsd-spec-phase <phase-number> --auto instead of/before /gsd-discuss-phase <phase-number>
+--analyze --auto for this and future milestones". Then Lars, 2026-12-14: "Decide whether to use /gsd-spec-phase
+<phase-number> --auto or /gsd-discuss-phase <phase-number> --analyze --auto for each phase", then "...and/or". So each phase starts with
+spec, discuss, or spec then discuss, chosen per phase and recorded in ROADMAP.md. The conditions for each choice and
+the GSD Core behaviour behind them live in the user-scope GSD house rules
+(`~/.claude/references/gsd-house-rules.md`, section "Spec, discuss, or both: chosen per phase").
+
+Lars, 2026-12-13: "Consult the oracle on questions in the auto-trap quadrant", then "...throughout this milestone".
+Throughout milestone v0.1.2, at every step (research, requirements, roadmap, spec, discuss, plan, execute, review),
+a question that is high-impact and not high-confidence (the trap quadrant in GSD house rules) goes to the `oracle`
+agent (the owned books in `.oracle/`) before it is decided. An answer the books settle becomes the decision, cited as
+the oracle's; a question the books do not settle stays UNRESOLVED in CONTEXT.md as before (Claude's reading).
+
 ## Milestones merge to main through a PR
 
 Lars, 2026-11-29: "Every Milestone should be merged to `main` via a PR with a PR description created by combining
@@ -71,6 +86,11 @@ Lars, 2026-11-29: "Every milestone should receive a /lars-review round before be
 security review"
 
 - Before a milestone closes and merges, run a `/lars-review` round over the milestone's changes.
-- Its code review uses `/thermos` and `/open-code-review:delegate-review`; its security review uses
-  `/security-review` and `/security-audit:security-audit`.
+- Its code review uses `/thermos-experimental:thermos-claude` and `/open-code-review:delegate-review`; its security
+  review uses `/security-review` and `/security-audit:security-audit`.
+- Lars, 2026-12-14: "Use the experimental /thermos-claude instead of /thermos for /lars-review rounds and anywhere
+  else you would use /thermos". So every review that would run `/thermos` or its two agent types runs
+  `/thermos-experimental:thermos-claude` or its agent types (`thermos-experimental:claude-thermo-nuclear-reviewer`,
+  `thermos-experimental:claude-thermo-nuclear-code-quality-reviewer`) instead, including the instruction-file review
+  of `SKILL.md` and reference changes.
 - Resolve or record every finding before the milestone closes.

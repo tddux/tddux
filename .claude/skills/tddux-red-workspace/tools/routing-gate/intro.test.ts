@@ -12,7 +12,7 @@ const introLines = [
   '# tddux-fixture: Fixture coach',
   '',
   'This skill drives the fixture step. An ask to add a new behavior opens the red step first in',
-  'tddux-red, because Law 1 gates production code behind a failing test, and reaches tddux-tpp once that',
+  'tddux-red, because Law 1 gates production code behind a failing test, and reaches tddux-green once that',
   'test is red.',
   '',
   '## Two modes',
@@ -21,7 +21,7 @@ const introLines = [
 ].join('\n');
 
 const introHopSpan =
-  'opens the red step first in\ntddux-red, because Law 1 gates production code behind a failing test, and reaches tddux-tpp once that\ntest is red.';
+  'opens the red step first in\ntddux-red, because Law 1 gates production code behind a failing test, and reaches tddux-green once that\ntest is red.';
 
 const mutate = (text: string, from: string, to: string): string => {
   const next = text.replace(from, to);
@@ -33,8 +33,8 @@ const mutate = (text: string, from: string, to: string): string => {
 
 const hopsOf = (text: string): string[] => destinationsIn(flatten(introBody(text)));
 
-test('PRISTINE intro affirms tddux-red before tddux-tpp (the two-hop order) and the hop-order predicate passes', () => {
-  assert.deepEqual([hopsOf(introLines), hopsOrderedOk(hopsOf(introLines))], [['tddux-red', 'tddux-tpp'], true]);
+test('PRISTINE intro affirms tddux-red before tddux-green (the two-hop order) and the hop-order predicate passes', () => {
+  assert.deepEqual([hopsOf(introLines), hopsOrderedOk(hopsOf(introLines))], [['tddux-red', 'tddux-green'], true]);
 });
 
 test('PRISTINE intro keys on the ask only', () => {
@@ -42,35 +42,35 @@ test('PRISTINE intro keys on the ask only', () => {
 });
 
 test("mutation 9a the first hop is gone and the hop-order predicate FAILS -- the shape this rule exists to catch", () => {
-  const hops = hopsOf(mutate(introLines, introHopSpan, 'reaches tddux-tpp once that test is red.'));
+  const hops = hopsOf(mutate(introLines, introHopSpan, 'reaches tddux-green once that test is red.'));
 
-  assert.deepEqual([hops, hopsOrderedOk(hops)], [['tddux-tpp'], false]);
+  assert.deepEqual([hops, hopsOrderedOk(hops)], [['tddux-green'], false]);
 });
 
-test('mutation 9b both hops are still present but the hop-order predicate FAILS -- tddux-tpp now precedes tddux-red', () => {
+test('mutation 9b both hops are still present but the hop-order predicate FAILS -- tddux-green now precedes tddux-red', () => {
   const hops = hopsOf(
-    mutate(introLines, introHopSpan, 'reaches tddux-tpp once a test is red, tracing back to\ntddux-red, because Law 1 gates production code behind a failing test.'),
+    mutate(introLines, introHopSpan, 'reaches tddux-green once a test is red, tracing back to\ntddux-red, because Law 1 gates production code behind a failing test.'),
   );
 
-  assert.deepEqual([hops, hopsOrderedOk(hops)], [['tddux-tpp', 'tddux-red'], false]);
+  assert.deepEqual([hops, hopsOrderedOk(hops)], [['tddux-green', 'tddux-red'], false]);
 });
 
 test('mutation 9c reworded-but-correct still affirms the ordered pair and the hop-order predicate still PASSES', () => {
   const hops = hopsOf(
-    mutate(introLines, introHopSpan, 'starts in tddux-red first -- Law 1 forbids production code before a failing test -- and moves on to\ntddux-tpp once that test is red.'),
+    mutate(introLines, introHopSpan, 'starts in tddux-red first -- Law 1 forbids production code before a failing test -- and moves on to\ntddux-green once that test is red.'),
   );
 
-  assert.deepEqual([hops, hopsOrderedOk(hops)], [['tddux-red', 'tddux-tpp'], true]);
+  assert.deepEqual([hops, hopsOrderedOk(hops)], [['tddux-red', 'tddux-green'], true]);
 });
 
 test('hopsOrderedOk needs both hops, tddux-red first', () => {
   assert.deepEqual(
     [
       hopsOrderedOk(['tddux-red']),
-      hopsOrderedOk(['tddux-tpp']),
+      hopsOrderedOk(['tddux-green']),
       hopsOrderedOk([]),
-      hopsOrderedOk(['tddux-refactor', 'tddux-red', 'tddux-tpp']),
-      hopsOrderedOk(['tddux-red', 'tddux-tpp', 'tddux-refactor']),
+      hopsOrderedOk(['tddux-refactor', 'tddux-red', 'tddux-green']),
+      hopsOrderedOk(['tddux-red', 'tddux-green', 'tddux-refactor']),
     ],
     [false, false, false, true, true],
   );
@@ -91,9 +91,9 @@ test('mutation 9e wrap-tolerance -- RAW text MISSES the wrapped phrase and the S
 const skillDoc = (intro: string): string => `---\nname: x\n---\n\n# Title\n\n${intro}\n\n## Two modes\n`;
 
 const contextWith = (texts: Readonly<Record<string, string>>): GateContext =>
-  buildContext({ corpusShown: '', cases: [], corpusProblems: [], surfaces: [], texts: new Map(Object.entries(texts)), markdown: new Map() });
+  buildContext({ corpusShown: '', cases: [], corpusProblems: [], surfaces: [], markdown: new Map(Object.entries(texts)), skillFolders: [] });
 
-const refactorIntro = 'An ask to add a new behavior opens the red step first in tddux-red, and then tddux-tpp.';
+const refactorIntro = 'An ask to add a new behavior opens the red step first in tddux-red, and then tddux-green.';
 
 test('the first-hop claim phrases', () => {
   assert.deepEqual(firstHopClaimPhrases, ['opens the red step', 'red step first', 'starts in the red step', 'starts with the red step', 'goes to the red step first']);
@@ -102,14 +102,14 @@ test('the first-hop claim phrases', () => {
 test('intro single-axis: each skill intro keys on the ask, carries a token, or has no H1', () => {
   const context = contextWith({
     [skillFile('tddux-red')]: skillDoc('Pick the next test.'),
-    [skillFile('tddux-tpp')]: skillDoc('Once the bar is green, move on.'),
+    [skillFile('tddux-green')]: skillDoc('Once the bar is green, move on.'),
     [refactorSkillFile]: 'no heading here',
   });
 
   assert.deepEqual(introSingleAxis(context).map(formatLine), [
     '[cls-03] intro prose -- the blind spot above the first heading',
     "  [PASS] [cls-03] intro single-axis -- tddux-red's intro keys on the ask only -- no test-state token in the intro paragraph",
-    "  [FAIL] [cls-03] intro single-axis -- tddux-tpp's intro keys on the ask only -- keys on [the bar is green | once the bar is green]",
+    "  [FAIL] [cls-03] intro single-axis -- tddux-green's intro keys on the ask only -- keys on [the bar is green | once the bar is green]",
     '  [FAIL] [cls-03] intro single-axis -- tddux-refactor -- no H1 heading found; intro is unreachable',
     '',
   ]);
@@ -118,11 +118,11 @@ test('intro single-axis: each skill intro keys on the ask, carries a token, or h
 const twoHop = (intro: string | null): string | undefined =>
   introTwoHop(contextWith({ [refactorSkillFile]: intro === null ? 'no heading' : skillDoc(intro) })).map(formatLine)[0];
 
-const label = "[cls-03] intro two-hop rule -- tddux-refactor's intro routes the first hop to tddux-red before tddux-tpp";
+const label = "[cls-03] intro two-hop rule -- tddux-refactor's intro routes the first hop to tddux-red before tddux-green";
 
 test('intro two-hop: the hops in order with the first hop claimed pass', () => {
   assert.deepEqual(introTwoHop(contextWith({ [refactorSkillFile]: skillDoc(refactorIntro) })).map(formatLine), [
-    `  [PASS] ${label} -- hops [tddux-red, tddux-tpp] claimed via "opens the red step", "red step first" -- the two-hop rule`,
+    `  [PASS] ${label} -- hops [tddux-red, tddux-green] claimed via "opens the red step", "red step first" -- the two-hop rule`,
     '',
   ]);
 });
@@ -131,25 +131,25 @@ test('intro two-hop: a missing intro, reversed hops and an unclaimed first hop e
   assert.deepEqual(
     [
       twoHop(null),
-      twoHop('Send it to tddux-tpp, and after that opens the red step in tddux-red.'),
-      twoHop('This is its own work: tddux-red and tddux-tpp cover the other beats, so continue here.'),
-      twoHop('It does not take the red step first. tddux-red, then tddux-tpp.'),
+      twoHop('Send it to tddux-green, and after that opens the red step in tddux-red.'),
+      twoHop('This is its own work: tddux-red and tddux-green cover the other beats, so continue here.'),
+      twoHop('It does not take the red step first. tddux-red, then tddux-green.'),
     ],
     [
       `  [FAIL] ${label} -- intro unreachable -- no H1 heading found in tddux-refactor/SKILL.md`,
-      `  [FAIL] ${label} -- hops [tddux-tpp, tddux-red] -- expected tddux-red before tddux-tpp`,
-      `  [FAIL] ${label} -- hops [tddux-red, tddux-tpp] are named in order but the sentence affirming tddux-red CLAIMS no first hop -- mention order is not a hop; expected one of [opens the red step | red step first | starts in the red step | starts with the red step | goes to the red step first]`,
-      `  [FAIL] ${label} -- hops [tddux-red, tddux-tpp] are named in order but the sentence affirming tddux-red CLAIMS no first hop -- mention order is not a hop; expected one of [opens the red step | red step first | starts in the red step | starts with the red step | goes to the red step first]`,
+      `  [FAIL] ${label} -- hops [tddux-green, tddux-red] -- expected tddux-red before tddux-green`,
+      `  [FAIL] ${label} -- hops [tddux-red, tddux-green] are named in order but the sentence affirming tddux-red CLAIMS no first hop -- mention order is not a hop; expected one of [opens the red step | red step first | starts in the red step | starts with the red step | goes to the red step first]`,
+      `  [FAIL] ${label} -- hops [tddux-red, tddux-green] are named in order but the sentence affirming tddux-red CLAIMS no first hop -- mention order is not a hop; expected one of [opens the red step | red step first | starts in the red step | starts with the red step | goes to the red step first]`,
     ],
   );
 });
 
 test('intro two-hop: one claim phrase is enough, and only the sentence affirming tddux-red is read for it', () => {
   assert.deepEqual(
-    [twoHop('An ask to add a new behavior starts in the red step with tddux-red, and then tddux-tpp.'), twoHop('This opens the red step. It goes to tddux-red then tddux-tpp.')],
+    [twoHop('An ask to add a new behavior starts in the red step with tddux-red, and then tddux-green.'), twoHop('This opens the red step. It goes to tddux-red then tddux-green.')],
     [
-      `  [PASS] ${label} -- hops [tddux-red, tddux-tpp] claimed via "starts in the red step" -- the two-hop rule`,
-      `  [FAIL] ${label} -- hops [tddux-red, tddux-tpp] are named in order but the sentence affirming tddux-red CLAIMS no first hop -- mention order is not a hop; expected one of [opens the red step | red step first | starts in the red step | starts with the red step | goes to the red step first]`,
+      `  [PASS] ${label} -- hops [tddux-red, tddux-green] claimed via "starts in the red step" -- the two-hop rule`,
+      `  [FAIL] ${label} -- hops [tddux-red, tddux-green] are named in order but the sentence affirming tddux-red CLAIMS no first hop -- mention order is not a hop; expected one of [opens the red step | red step first | starts in the red step | starts with the red step | goes to the red step first]`,
     ],
   );
 });

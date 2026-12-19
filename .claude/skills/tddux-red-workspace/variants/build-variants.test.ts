@@ -93,16 +93,16 @@ function section(text: string, heading: string): { readonly lines: string[]; rea
 const tableCite = '`${CLAUDE_PLUGIN_ROOT}/references/rgr-routing.md`';
 
 const headings: Readonly<Record<string, string>> = {
-  'tddux-red': 'RED vs the green step (tddux-tpp) and the refactor step (tddux-refactor)',
-  'tddux-tpp': 'The green step vs the red step (tddux-red) and the refactor step (tddux-refactor)',
-  'tddux-refactor': 'Refactoring vs the red step (tddux-red) and the green step (tddux-tpp)',
+  'tddux-red': 'RED vs the green step (tddux-green) and the refactor step (tddux-refactor)',
+  'tddux-green': 'The green step vs the red step (tddux-red) and the refactor step (tddux-refactor)',
+  'tddux-refactor': 'Refactoring vs the red step (tddux-red) and the green step (tddux-green)',
 };
 
 const rationale = [
   'Classify the request before acting, by what the developer is asking for and never by the state of',
   'the suite. Classifying first is what keeps exactly one owner per request: the red step (choosing',
   'and writing the next failing test) is tddux-red, the green step (making a failing test pass by',
-  'changing behavior) is tddux-tpp, and the refactor step (changing structure without changing behavior)',
+  'changing behavior) is tddux-green, and the refactor step (changing structure without changing behavior)',
   'is tddux-refactor. A request outside all three is not a red-green-refactor-loop request and no skill',
   'in this loop owns it. The full case-to-owner table, the two-hop rule and the edge cases live in the',
   `plugin-wide routing reference ${tableCite}; read it`,
@@ -113,7 +113,7 @@ const pointers: Readonly<Record<string, readonly [readonly string[], readonly st
   'tddux-red': [
     [
       '1. Classify the request by what the developer is asking for, never by the state of the suite. See',
-      '   "RED vs the green step (tddux-tpp) and the refactor step (tddux-refactor)" above.',
+      '   "RED vs the green step (tddux-green) and the refactor step (tddux-refactor)" above.',
       '   Take the FIRST branch that matches:',
     ],
     [
@@ -123,7 +123,7 @@ const pointers: Readonly<Record<string, readonly [readonly string[], readonly st
       '   restating it here. Take the FIRST branch that matches:',
     ],
   ],
-  'tddux-tpp': [
+  'tddux-green': [
     [
       '1. Classify the request by what the developer is asking for, never by the state of the suite. A',
       '   cleanup ask is a structure-only refactoring that belongs to tddux-refactor, so it is never',
@@ -141,7 +141,7 @@ const pointers: Readonly<Record<string, readonly [readonly string[], readonly st
   'tddux-refactor': [
     [
       '1. Classify the request by what the developer is asking for, never by the state of the suite. See',
-      '   "Refactoring vs the red step (tddux-red) and the green step (tddux-tpp)" above.',
+      '   "Refactoring vs the red step (tddux-red) and the green step (tddux-green)" above.',
       '   Take the FIRST branch that matches:',
     ],
     [
@@ -228,16 +228,16 @@ test('a destination sits under out/ at the repo root, and the artifact under ref
 });
 
 test('the declared deltas, skills and variants', () => {
-  assert.deepEqual(skillNames, ['tddux-red', 'tddux-tpp', 'tddux-refactor']);
+  assert.deepEqual(skillNames, ['tddux-red', 'tddux-green', 'tddux-refactor']);
   assert.deepEqual(skillRels, {
     'tddux-red': join('skills', 'tddux-red', 'SKILL.md'),
-    'tddux-tpp': join('skills', 'tddux-tpp', 'SKILL.md'),
+    'tddux-green': join('skills', 'tddux-green', 'SKILL.md'),
     'tddux-refactor': join('skills', 'tddux-refactor', 'SKILL.md'),
   });
   assert.deepEqual(expectedDeltas, [
     `added   ${join('references', 'rgr-routing.md')}`,
     `edited  ${join('skills', 'tddux-red', 'SKILL.md')}`,
-    `edited  ${join('skills', 'tddux-tpp', 'SKILL.md')}`,
+    `edited  ${join('skills', 'tddux-green', 'SKILL.md')}`,
     `edited  ${join('skills', 'tddux-refactor', 'SKILL.md')}`,
   ]);
   assert.deepEqual(
@@ -287,9 +287,9 @@ test('the builder writes both variant trees, each the shipped tree with the tabl
   const result = repo.run();
   const deltaLines = (id: string) => [
     `[OK] ${id} delta: added   ${join('references', 'rgr-routing.md')}`,
+    `[OK] ${id} delta: edited  ${join('skills', 'tddux-green', 'SKILL.md')}`,
     `[OK] ${id} delta: edited  ${join('skills', 'tddux-red', 'SKILL.md')}`,
     `[OK] ${id} delta: edited  ${join('skills', 'tddux-refactor', 'SKILL.md')}`,
-    `[OK] ${id} delta: edited  ${join('skills', 'tddux-tpp', 'SKILL.md')}`,
   ];
   const frontmatter = (name: string) => {
     const lines = (shipped.get(join('skills', name, 'SKILL.md')) ?? '').split('\n');
@@ -308,7 +308,7 @@ test('the builder writes both variant trees, each the shipped tree with the tabl
       '[OK] pairwise DISTINCT: all 3 pairs differ for each of the 3 SKILL.md files (9 comparisons)',
       `[OK] shared table BYTE-IDENTICAL in variant-b and variant-c (${sha256(table).slice(0, 12)})`,
       '[OK] no generated tree carries the staging note',
-      ...['tddux-red', 'tddux-tpp', 'tddux-refactor'].map((name) => `[OK] ${name} frontmatter IDENTICAL across all 3 trees -- ${frontmatter(name)}`),
+      ...['tddux-red', 'tddux-green', 'tddux-refactor'].map((name) => `[OK] ${name} frontmatter IDENTICAL across all 3 trees -- ${frontmatter(name)}`),
       '',
       'SUMMARY: variants GREEN -- 2 tree(s) built, each with 4 declared delta(s) matched exactly; source untouched; 3 arms pairwise distinct per SKILL.md; frontmatter byte-identical across all 3 trees',
       '',
@@ -320,7 +320,7 @@ test('the builder writes both variant trees, each the shipped tree with the tabl
   const expected = (edit: (text: string, name: string) => string) =>
     [...shippedFiles, tableFile]
       .map(([rel, text]): [string, string] => {
-        const name = ['tddux-red', 'tddux-tpp', 'tddux-refactor'].find((skill) => rel === join('skills', skill, 'SKILL.md'));
+        const name = ['tddux-red', 'tddux-green', 'tddux-refactor'].find((skill) => rel === join('skills', skill, 'SKILL.md'));
 
         return [rel, name === undefined ? text : edit(text, name)];
       })
@@ -477,11 +477,11 @@ test('distinctLine names the first pair of arms with an identical SKILL.md', () 
     ['b', skillTree(b)],
     ['c', skillTree(c)],
   ];
-  const identical = (pair: string, name: 'tddux-red' | 'tddux-tpp' | 'tddux-refactor') => ({ message: `${pair}: ${skillRels[name]} is IDENTICAL, so those arms are not distinct` });
+  const identical = (pair: string, name: 'tddux-red' | 'tddux-green' | 'tddux-refactor') => ({ message: `${pair}: ${skillRels[name]} is IDENTICAL, so those arms are not distinct` });
 
   assert.equal(distinctLine(trees(['a1', 'a2', 'a3'], ['b1', 'b2', 'b3'], ['c1', 'c2', 'c3'])), '[OK] pairwise DISTINCT: all 3 pairs differ for each of the 3 SKILL.md files (9 comparisons)');
   assert.throws(() => distinctLine(trees(['a1', 'a2', 'a3'], ['b1', 'b2', 'x'], ['c1', 'c2', 'x'])), identical('b vs c', 'tddux-refactor'));
-  assert.throws(() => distinctLine(trees(['a1', 'x', 'a3'], ['b1', 'x', 'b3'], ['c1', 'c2', 'c3'])), identical('a vs b', 'tddux-tpp'));
+  assert.throws(() => distinctLine(trees(['a1', 'x', 'a3'], ['b1', 'x', 'b3'], ['c1', 'c2', 'c3'])), identical('a vs b', 'tddux-green'));
   assert.throws(() => distinctLine(trees(['x', 'a2', 'a3'], ['b1', 'b2', 'b3'], ['x', 'c2', 'c3'])), identical('a vs c', 'tddux-red'));
 });
 
@@ -515,7 +515,7 @@ test('frontmatterLines reports each skill frontmatter hash, or every tree hash w
 
   const blocks: readonly (readonly [string, string])[] = [
     ['tddux-red', '---\nname: r\n---'],
-    ['tddux-tpp', '---\nname: t\n---'],
+    ['tddux-green', '---\nname: t\n---'],
     ['tddux-refactor', '---\nname: f\n---'],
   ];
 
@@ -525,7 +525,7 @@ test('frontmatterLines reports each skill frontmatter hash, or every tree hash w
   );
   assert.throws(() => frontmatterLines([...same, ['c', skillTree(['---\nname: r\n---\n', '---\nname: other\n---\n', '---\nname: f\n---\n'])]]), {
     message:
-      'tddux-tpp: frontmatter differs across the three trees, so the A/B would measure triggering rather than placement:\n  ' +
+      'tddux-green: frontmatter differs across the three trees, so the A/B would measure triggering rather than placement:\n  ' +
       [`a ${sha256('---\nname: t\n---')}`, `b ${sha256('---\nname: t\n---')}`, `c ${sha256('---\nname: other\n---')}`].join('\n  '),
   });
 });
@@ -533,7 +533,7 @@ test('frontmatterLines reports each skill frontmatter hash, or every tree hash w
 test('a reworded narrative heading fails the build with exit 1, naming variant, operation, file and heading', () => {
   const repo = copyRepo();
   const skill = join(repo.plugin, skillRels['tddux-red']);
-  const heading = 'RED vs the green step (tddux-tpp) and the refactor step (tddux-refactor)';
+  const heading = 'RED vs the green step (tddux-green) and the refactor step (tddux-refactor)';
 
   put(skill, readFileSync(skill, 'utf8').replace(`## ${heading}`, '## RED and its siblings'));
 

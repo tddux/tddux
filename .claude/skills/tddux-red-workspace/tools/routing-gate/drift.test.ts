@@ -6,7 +6,8 @@ import { covers } from '../lib/routing/case-routing.ts';
 import type { RoutingSurface } from '../lib/routing/surfaces.ts';
 import { buildContext, type GateContext, parsedOf } from './context.ts';
 import { editSurface, realGateContext, withoutWords } from './context-edits.ts';
-import { type AskClass, askClasses, askClassDrift, classMap, classOwner, omits, registryProblems } from './drift.ts';
+import { type AskClass, askClasses, classMap, classOwner, omits } from './ask-classes.ts';
+import { askClassDrift } from './drift.ts';
 
 function failures(rendered: readonly string[]): string[] {
   return rendered.filter((line) => line.startsWith('  [FAIL]'));
@@ -25,7 +26,7 @@ function withoutClass(context: GateContext, surfaceId: string, classId: string):
   return withoutWords(context, surfaceId, askClass.matchTokens);
 }
 
-const tpp = 'plugins/tddux/skills/tddux-tpp/SKILL.md';
+const green = 'plugins/tddux/skills/tddux-green/SKILL.md';
 const red = 'plugins/tddux/skills/tddux-red/SKILL.md';
 const refactor = 'plugins/tddux/skills/tddux-refactor/SKILL.md';
 const laws = 'plugins/tddux/skills/tddux-red/references/three-laws-and-test-selection.md';
@@ -39,8 +40,8 @@ test('the real tree prints one passing ask-class drift row per guarded copy', ()
     `  [PASS] [cls-05] ask-class drift -- refactor-narrative matches beck-seam -- 13 ask classes, omits [${narrativeOmits}]`,
     '  [PASS] [cls-05] ask-class drift -- red-step1 matches beck-seam -- 19 ask classes, omits []',
     `  [PASS] [cls-05] ask-class drift -- red-narrative matches beck-seam -- 13 ask classes, omits [${narrativeOmits}]`,
-    '  [PASS] [cls-05] ask-class drift -- tpp-step1 matches beck-seam -- 19 ask classes, omits []',
-    '  [PASS] [cls-05] ask-class drift -- tpp-narrative matches beck-seam -- 12 ask classes, omits [pins, clean-up, tidy-test-file, dedupe, just-finished, no-tests, test-itself]',
+    '  [PASS] [cls-05] ask-class drift -- green-step1 matches beck-seam -- 19 ask classes, omits []',
+    '  [PASS] [cls-05] ask-class drift -- green-narrative matches beck-seam -- 12 ask classes, omits [pins, clean-up, tidy-test-file, dedupe, just-finished, no-tests, test-itself]',
     '  [PASS] [cls-05] ask-class drift -- laws-classify matches beck-seam -- 17 ask classes, omits [test-file-code, no-tests]',
     `  [PASS] ${registry} -- 19 classes`,
     '',
@@ -48,7 +49,7 @@ test('the real tree prints one passing ask-class drift row per guarded copy', ()
 });
 
 test('removing an ask from the seam and every copy at once fails the registry row, though no copy drifts', () => {
-  const context = ['beck-seam', 'red-step1', 'tpp-step1', 'refactor-step1', 'laws-classify'].reduce(
+  const context = ['beck-seam', 'red-step1', 'green-step1', 'refactor-step1', 'laws-classify'].reduce(
     (edited, surfaceId) => withoutWords(edited, surfaceId, [', de-duplicate this module']),
     realGateContext(),
   );
@@ -58,7 +59,7 @@ test('removing an ask from the seam and every copy at once fails the registry ro
 
 test('the seam, each step-1 table, each narrative and the laws paragraph route the stance, shape and right-reason asks to tddux-red', () => {
   const context = realGateContext();
-  const owners = ['beck-seam', 'red-step1', 'tpp-step1', 'refactor-step1', 'laws-classify', 'red-narrative', 'tpp-narrative', 'refactor-narrative'].map((surfaceId) => {
+  const owners = ['beck-seam', 'red-step1', 'green-step1', 'refactor-step1', 'laws-classify', 'red-narrative', 'green-narrative', 'refactor-narrative'].map((surfaceId) => {
     const surface = context.routerSurfaces.find((s) => s.id === surfaceId);
 
     assert.ok(surface !== undefined);
@@ -77,12 +78,12 @@ test('the seam, each step-1 table, each narrative and the laws paragraph route t
 });
 
 test('removing arrange-act-assert, or the structure ask while its gloss stays, from the tpp step-1 table fails only that row with MISSING shape', () => {
-  const missingShape = [`  [FAIL] [cls-05] ask-class drift -- tpp-step1 matches beck-seam -- ${tpp}: MISSING shape (beck-seam #s3 -> tddux-red)`];
+  const missingShape = [`  [FAIL] [cls-05] ask-class drift -- green-step1 matches beck-seam -- ${green}: MISSING shape (beck-seam #s3 -> tddux-red)`];
 
   assert.deepEqual(
     [
-      failures(lines(editSurface(realGateContext(), 'tpp-step1', /arrange-act-assert\s+or\s+(?=given-when-then\),\s+whether\s+this)/, ''))),
-      failures(lines(editSurface(realGateContext(), 'tpp-step1', /how\s+to\s+structure\s+the\s+test\s+being\s+written/, 'which assertion library to import'))),
+      failures(lines(editSurface(realGateContext(), 'green-step1', /arrange-act-assert\s+or\s+(?=given-when-then\),\s+whether\s+this)/, ''))),
+      failures(lines(editSurface(realGateContext(), 'green-step1', /how\s+to\s+structure\s+the\s+test\s+being\s+written/, 'which assertion library to import'))),
     ],
     [missingShape, missingShape],
   );
@@ -103,18 +104,18 @@ test('removing the three asks from the seam fails each step-1 table, each narrat
     `  [FAIL] [cls-05] ask-class drift -- refactor-narrative matches beck-seam -- ${refactor}: ${extras('s4')}`,
     `  [FAIL] [cls-05] ask-class drift -- red-step1 matches beck-seam -- ${red}: ${extras('1a')}`,
     `  [FAIL] [cls-05] ask-class drift -- red-narrative matches beck-seam -- ${red}: ${extras('s5')}`,
-    `  [FAIL] [cls-05] ask-class drift -- tpp-step1 matches beck-seam -- ${tpp}: ${extras('1a')}`,
-    `  [FAIL] [cls-05] ask-class drift -- tpp-narrative matches beck-seam -- ${tpp}: ${extras('s7')}`,
+    `  [FAIL] [cls-05] ask-class drift -- green-step1 matches beck-seam -- ${green}: ${extras('1a')}`,
+    `  [FAIL] [cls-05] ask-class drift -- green-narrative matches beck-seam -- ${green}: ${extras('s7')}`,
     `  [FAIL] [cls-05] ask-class drift -- laws-classify matches beck-seam -- ${laws}: ${extras('s20')}`,
     `  [FAIL] ${registry} -- beck-seam lacks [stance, shape, right-reason]`,
   ]);
 });
 
-test('removing de-duplicate this module from the tpp step-1 table fails only the tpp-step1 row', () => {
-  const context = editSurface(realGateContext(), 'tpp-step1', /,\s+de-duplicate\s+this\s+module(?=\s+--\s+or\s+saying)/, '');
+test('removing de-duplicate this module from the tpp step-1 table fails only the green-step1 row', () => {
+  const context = editSurface(realGateContext(), 'green-step1', /,\s+de-duplicate\s+this\s+module(?=\s+--\s+or\s+saying)/, '');
 
   assert.deepEqual(failures(lines(context)), [
-    `  [FAIL] [cls-05] ask-class drift -- tpp-step1 matches beck-seam -- ${tpp}: MISSING dedupe (beck-seam #s6 -> tddux-refactor)`,
+    `  [FAIL] [cls-05] ask-class drift -- green-step1 matches beck-seam -- ${green}: MISSING dedupe (beck-seam #s6 -> tddux-refactor)`,
   ]);
 });
 
@@ -125,9 +126,9 @@ const removals: readonly { readonly surface: string; readonly askClass: string; 
     row: `  [FAIL] [cls-05] ask-class drift -- red-step1 matches beck-seam -- ${red}: MISSING tidy-test-file (beck-seam #s6 -> tddux-refactor)`,
   },
   {
-    surface: 'tpp-step1',
+    surface: 'green-step1',
     askClass: 'clean-up',
-    row: `  [FAIL] [cls-05] ask-class drift -- tpp-step1 matches beck-seam -- ${tpp}: MISSING clean-up (beck-seam #s6 -> tddux-refactor)`,
+    row: `  [FAIL] [cls-05] ask-class drift -- green-step1 matches beck-seam -- ${green}: MISSING clean-up (beck-seam #s6 -> tddux-refactor)`,
   },
   {
     surface: 'refactor-step1',
@@ -140,14 +141,14 @@ const removals: readonly { readonly surface: string; readonly askClass: string; 
     row: `  [FAIL] [cls-05] ask-class drift -- red-narrative matches beck-seam -- ${red}: MISSING assert (beck-seam #s3 -> tddux-red)`,
   },
   {
-    surface: 'tpp-narrative',
+    surface: 'green-narrative',
     askClass: 'make-pass',
-    row: `  [FAIL] [cls-05] ask-class drift -- tpp-narrative matches beck-seam -- ${tpp}: MISSING make-pass (beck-seam #s4 -> tddux-tpp)`,
+    row: `  [FAIL] [cls-05] ask-class drift -- green-narrative matches beck-seam -- ${green}: MISSING make-pass (beck-seam #s4 -> tddux-green)`,
   },
   {
     surface: 'refactor-narrative',
     askClass: 'change-behavior',
-    row: `  [FAIL] [cls-05] ask-class drift -- refactor-narrative matches beck-seam -- ${refactor}: MISSING change-behavior (beck-seam #s5 -> tddux-red>tddux-tpp)`,
+    row: `  [FAIL] [cls-05] ask-class drift -- refactor-narrative matches beck-seam -- ${refactor}: MISSING change-behavior (beck-seam #s5 -> tddux-red>tddux-green)`,
   },
   {
     surface: 'laws-classify',
@@ -170,9 +171,9 @@ const removals: readonly { readonly surface: string; readonly askClass: string; 
     row: `  [FAIL] [cls-05] ask-class drift -- red-narrative matches beck-seam -- ${red}: MISSING stance (beck-seam #s3 -> tddux-red)`,
   },
   {
-    surface: 'tpp-narrative',
+    surface: 'green-narrative',
     askClass: 'shape',
-    row: `  [FAIL] [cls-05] ask-class drift -- tpp-narrative matches beck-seam -- ${tpp}: MISSING shape (beck-seam #s3 -> tddux-red)`,
+    row: `  [FAIL] [cls-05] ask-class drift -- green-narrative matches beck-seam -- ${green}: MISSING shape (beck-seam #s3 -> tddux-red)`,
   },
   {
     surface: 'refactor-narrative',
@@ -190,16 +191,16 @@ test('removing one carried ask class from each guarded copy fails only that copy
   );
 });
 
-test('adding tidy this test file to the tpp narrative fails only the tpp-narrative row with EXTRA', () => {
+test('adding tidy this test file to the tpp narrative fails only the green-narrative row with EXTRA', () => {
   const context = editSurface(
     realGateContext(),
-    'tpp-narrative',
+    'green-narrative',
     /without\s+changing\s+behavior\s+--\s+including/,
     'without changing behavior, tidy this test file -- including',
   );
 
   assert.deepEqual(failures(lines(context)), [
-    `  [FAIL] [cls-05] ask-class drift -- tpp-narrative matches beck-seam -- ${tpp}: EXTRA tidy-test-file (#s9 -> tddux-refactor)`,
+    `  [FAIL] [cls-05] ask-class drift -- green-narrative matches beck-seam -- ${green}: EXTRA tidy-test-file (#s9 -> tddux-refactor)`,
   ]);
 });
 
@@ -214,11 +215,11 @@ const seamSurface: RoutingSurface = {
 };
 
 const tableSurface: RoutingSurface = {
-  id: 'tpp-step1',
+  id: 'green-step1',
   file: 'copy.md',
   heading: 'Decision procedure',
   kind: 'router',
-  owner: 'tddux-tpp',
+  owner: 'tddux-green',
   parseMode: 'lettered',
   variantScope: 'all',
 };
@@ -227,7 +228,7 @@ const seam = [
   '## Seam',
   '',
   'An ask about which test comes next is the red step, and the red step is tddux-red. An ask to make a failing',
-  'test pass is the green step, and the green step is tddux-tpp.',
+  'test pass is the green step, and the green step is tddux-green.',
   '',
 ].join('\n');
 
@@ -237,11 +238,10 @@ const procedure = (...branches: string[]): string =>
 const fixture = (copy: string): GateContext =>
   buildContext({
     corpusShown: '',
-    corpusProblems: [],
-    markdown: new Map(),
+    corpusProblems: [],    skillFolders: [],
     cases: [],
     surfaces: [tableSurface, seamSurface],
-    texts: new Map([
+    markdown: new Map([
       ['seam.md', seam],
       ['copy.md', copy],
     ]),
@@ -249,37 +249,37 @@ const fixture = (copy: string): GateContext =>
 
 test('a fixture copy that matches the seam passes, naming its class count', () => {
   assert.equal(
-    rowOf(fixture(procedure('Asking what test comes next: that is tddux-red.', 'Asking to make a failing test pass: that is tddux-tpp.')), 'tpp-step1'),
-    '  [PASS] [cls-05] ask-class drift -- tpp-step1 matches beck-seam -- 2 ask classes, omits []',
+    rowOf(fixture(procedure('Asking what test comes next: that is tddux-red.', 'Asking to make a failing test pass: that is tddux-green.')), 'green-step1'),
+    '  [PASS] [cls-05] ask-class drift -- green-step1 matches beck-seam -- 2 ask classes, omits []',
   );
 });
 
 test('a fixture copy lacking a seam class fails with MISSING, and one with a class the seam lacks fails with EXTRA', () => {
   assert.deepEqual(
     [
-      rowOf(fixture(procedure('Asking what test comes next: that is tddux-red.')), 'tpp-step1'),
+      rowOf(fixture(procedure('Asking what test comes next: that is tddux-red.')), 'green-step1'),
       rowOf(
         fixture(
           procedure(
             'Asking what test comes next: that is tddux-red.',
-            'Asking to make a failing test pass: that is tddux-tpp.',
+            'Asking to make a failing test pass: that is tddux-green.',
             'Asking to clean up this function: that is tddux-refactor.',
           ),
         ),
-        'tpp-step1',
+        'green-step1',
       ),
     ],
     [
-      '  [FAIL] [cls-05] ask-class drift -- tpp-step1 matches beck-seam -- copy.md: MISSING make-pass (beck-seam #s2 -> tddux-tpp)',
-      '  [FAIL] [cls-05] ask-class drift -- tpp-step1 matches beck-seam -- copy.md: EXTRA clean-up (#1c -> tddux-refactor)',
+      '  [FAIL] [cls-05] ask-class drift -- green-step1 matches beck-seam -- copy.md: MISSING make-pass (beck-seam #s2 -> tddux-green)',
+      '  [FAIL] [cls-05] ask-class drift -- green-step1 matches beck-seam -- copy.md: EXTRA clean-up (#1c -> tddux-refactor)',
     ],
   );
 });
 
 test('a fixture copy that routes a seam class to another skill fails with OWNER, naming both branches and owners', () => {
   assert.equal(
-    rowOf(fixture(procedure('Asking what test comes next: that is tddux-red.', 'Asking to make a failing test pass: that is tddux-red.')), 'tpp-step1'),
-    '  [FAIL] [cls-05] ask-class drift -- tpp-step1 matches beck-seam -- copy.md: OWNER make-pass (#1b -> tddux-red, beck-seam #s2 -> tddux-tpp)',
+    rowOf(fixture(procedure('Asking what test comes next: that is tddux-red.', 'Asking to make a failing test pass: that is tddux-red.')), 'green-step1'),
+    '  [FAIL] [cls-05] ask-class drift -- green-step1 matches beck-seam -- copy.md: OWNER make-pass (#1b -> tddux-red, beck-seam #s2 -> tddux-green)',
   );
 });
 
@@ -316,34 +316,67 @@ test('a sentence that names no skill but says is (x) takes lettered branch 1x as
   const branches = [
     lettered('1a', 'Asking what test comes next: that is tddux-red.', ['tddux-red']),
     lettered('1d', 'Tidy code: that is tddux-refactor. An ask about how it reads as a test is (a).', ['tddux-refactor']),
-    lettered('1e', 'Tidy code: that is tddux-refactor. Asking how it reads as a test is (e).', ['tddux-tpp']),
+    lettered('1e', 'Tidy code: that is tddux-refactor. Asking how it reads as a test is (e).', ['tddux-green']),
   ];
 
   assert.deepEqual(
     [classOwner(branches, testItself), classOwner(branches.slice(2), testItself)],
     [
       { branchId: '1d', owner: 'tddux-red' },
-      { branchId: '1e', owner: 'tddux-tpp' },
+      { branchId: '1e', owner: 'tddux-green' },
     ],
   );
 });
 
 test('a skill-less sentence without a branch reference takes its own branch as its owner', () => {
-  const owners = [
-    'Tidy code: that is tddux-refactor. Also how it reads as a test.',
-    'Tidy code: that is tddux-refactor. How it reads as a test is what this (a) covers.',
-  ].map((conditionText) => classOwner([lettered('1a', 'Asking what test comes next.', ['tddux-red']), lettered('1d', conditionText, ['tddux-refactor', 'tddux-tpp'])], testItself));
+  const owner = classOwner(
+    [lettered('1a', 'Asking what test comes next.', ['tddux-red']), lettered('1d', 'Tidy code: that is tddux-refactor. Also how it reads as a test.', ['tddux-refactor', 'tddux-green'])],
+    testItself,
+  );
+
+  assert.deepEqual(owner, { branchId: '1d', owner: 'tddux-refactor>tddux-green' });
+});
+
+test('a skill-less sentence that names a lettered branch other than as "is (x)" is unread, whatever its wording or case', () => {
+  const owners = ['is what this (a) covers', 'goes to (a)', 'belongs to (a) through (d)', 'Is (A) too'].map((ref) =>
+    classOwner([lettered('1a', 'Asking what test comes next.', ['tddux-red']), lettered('1d', `Tidy code: tddux-refactor. How it reads as a test ${ref}.`, ['tddux-refactor'])], testItself),
+  );
 
   assert.deepEqual(owners, [
-    { branchId: '1d', owner: 'tddux-refactor>tddux-tpp' },
-    { branchId: '1d', owner: 'tddux-refactor>tddux-tpp' },
+    { branchId: '1d', unread: 'a' },
+    { branchId: '1d', unread: 'a' },
+    { branchId: '1d', unread: 'a' },
+    { branchId: '1d', dangling: 'A' },
   ]);
+});
+
+test('an "is (x)" back-reference reads in any case', () => {
+  assert.deepEqual(
+    classOwner([lettered('1a', 'Asking what test comes next.', ['tddux-red']), lettered('1d', 'Tidy code: tddux-refactor. How it reads as a test Is (a).', ['tddux-refactor'])], testItself),
+    { branchId: '1d', owner: 'tddux-red' },
+  );
+});
+
+test('removing an "is (x)" reference never joins the text around it into a lettered reference', () => {
+  assert.deepEqual(
+    classOwner([lettered('1a', 'Asking what test comes next.', ['tddux-red']), lettered('1d', 'Tidy code: tddux-refactor. How it reads as a test (is (a)b).', ['tddux-refactor'])], testItself),
+    { branchId: '1d', owner: 'tddux-red' },
+  );
+});
+
+test('an unread back-reference in the copy fails its drift row and names the reference', () => {
+  const unreadCopy = procedure('Asking what test comes next goes to (b).', 'Asking to make a failing test pass: that is tddux-green.');
+
+  assert.equal(
+    rowOf(fixture(unreadCopy), 'green-step1'),
+    '  [FAIL] [cls-05] ask-class drift -- green-step1 matches beck-seam -- copy.md: UNREAD next-test (#1a names (b) in a form other than "is (b)")',
+  );
 });
 
 test('a back-reference takes every skill of the branch it names, in order', () => {
   assert.deepEqual(
-    classOwner([lettered('1c', 'Asking to add a behavior.', ['tddux-red', 'tddux-tpp']), lettered('1d', 'Tidy code: tddux-refactor. How it reads as a test is (c).', ['tddux-refactor'])], testItself),
-    { branchId: '1d', owner: 'tddux-red>tddux-tpp' },
+    classOwner([lettered('1c', 'Asking to add a behavior.', ['tddux-red', 'tddux-green']), lettered('1d', 'Tidy code: tddux-refactor. How it reads as a test is (c).', ['tddux-refactor'])], testItself),
+    { branchId: '1d', owner: 'tddux-red>tddux-green' },
   );
 });
 
@@ -359,25 +392,24 @@ test('a back-reference to a lettered branch the surface lacks is dangling, whate
 });
 
 test('a dangling back-reference fails the copy row, and in the source fails every copy row', () => {
-  const danglingCopy = procedure('Asking what test comes next is (f).', 'Asking to make a failing test pass: that is tddux-tpp.');
+  const danglingCopy = procedure('Asking what test comes next is (f).', 'Asking to make a failing test pass: that is tddux-green.');
   const letteredSeam = { ...seamSurface, parseMode: 'lettered' as const };
   const context = buildContext({
     corpusShown: '',
-    corpusProblems: [],
-    markdown: new Map(),
+    corpusProblems: [],    skillFolders: [],
     cases: [],
     surfaces: [tableSurface, letteredSeam],
-    texts: new Map([
-      ['seam.md', procedure('Asking what test comes next is (f).', 'Asking to make a failing test pass: that is tddux-tpp.').replace('## Decision procedure', '## Seam')],
-      ['copy.md', procedure('Asking what test comes next: that is tddux-red.', 'Asking to make a failing test pass: that is tddux-tpp.')],
+    markdown: new Map([
+      ['seam.md', procedure('Asking what test comes next is (f).', 'Asking to make a failing test pass: that is tddux-green.').replace('## Decision procedure', '## Seam')],
+      ['copy.md', procedure('Asking what test comes next: that is tddux-red.', 'Asking to make a failing test pass: that is tddux-green.')],
     ]),
   });
 
   assert.deepEqual(
-    [rowOf(fixture(danglingCopy), 'tpp-step1'), rowOf(context, 'tpp-step1')],
+    [rowOf(fixture(danglingCopy), 'green-step1'), rowOf(context, 'green-step1')],
     [
-      '  [FAIL] [cls-05] ask-class drift -- tpp-step1 matches beck-seam -- copy.md: DANGLING next-test (#1a says is (f), and no branch 1f exists)',
-      '  [FAIL] [cls-05] ask-class drift -- tpp-step1 matches beck-seam -- copy.md: DANGLING next-test (beck-seam #1a says is (f), and no branch 1f exists)',
+      '  [FAIL] [cls-05] ask-class drift -- green-step1 matches beck-seam -- copy.md: DANGLING next-test (#1a says is (f), and no branch 1f exists)',
+      '  [FAIL] [cls-05] ask-class drift -- green-step1 matches beck-seam -- copy.md: DANGLING next-test (beck-seam #1a says is (f), and no branch 1f exists)',
     ],
   );
 });
@@ -387,12 +419,12 @@ test('the sentence holding the class decides, and the first covering branch wins
     [
       classOwner([lettered('1d', 'Tidy code: that is tddux-refactor. Asking how it reads as a test is tddux-red.', ['tddux-refactor', 'tddux-red'])], testItself),
       classOwner(
-        [lettered('1b', 'How it reads as a test: that is tddux-tpp.', ['tddux-tpp']), lettered('1c', 'How it reads as a test: that is tddux-red.', ['tddux-red'])],
+        [lettered('1b', 'How it reads as a test: that is tddux-green.', ['tddux-green']), lettered('1c', 'How it reads as a test: that is tddux-red.', ['tddux-red'])],
         testItself,
       ),
       classOwner([lettered('1d', 'Tidy code: that is tddux-refactor.', ['tddux-refactor'])], testItself),
     ],
-    [{ branchId: '1d', owner: 'tddux-red' }, { branchId: '1b', owner: 'tddux-tpp' }, null],
+    [{ branchId: '1d', owner: 'tddux-red' }, { branchId: '1b', owner: 'tddux-green' }, null],
   );
 });
 
@@ -405,22 +437,22 @@ test('joining the seam sentence back at its semicolon fails each copy on the thr
     `  [FAIL] [cls-05] ask-class drift -- refactor-narrative matches beck-seam -- ${refactor}: OWNER test-file-code (#s7 -> tddux-refactor, ${joined}); OWNER no-tests (#s7 -> tddux-refactor, ${joined})`,
     `  [FAIL] [cls-05] ask-class drift -- red-step1 matches beck-seam -- ${red}: OWNER test-file-code (#1d -> tddux-refactor, ${joined}); OWNER no-tests (#1d -> tddux-refactor, ${joined}); OWNER test-itself (#1d -> tddux-red, ${joined})`,
     `  [FAIL] [cls-05] ask-class drift -- red-narrative matches beck-seam -- ${red}: OWNER test-file-code (#s8 -> tddux-refactor, ${joined}); OWNER no-tests (#s8 -> tddux-refactor, ${joined})`,
-    `  [FAIL] [cls-05] ask-class drift -- tpp-step1 matches beck-seam -- ${tpp}: OWNER test-file-code (#1d -> tddux-refactor, ${joined}); OWNER no-tests (#1d -> tddux-refactor, ${joined}); OWNER test-itself (#1d -> tddux-red, ${joined})`,
-    `  [FAIL] [cls-05] ask-class drift -- tpp-narrative matches beck-seam -- ${tpp}: OWNER test-file-code (#s9 -> tddux-refactor, ${joined})`,
+    `  [FAIL] [cls-05] ask-class drift -- green-step1 matches beck-seam -- ${green}: OWNER test-file-code (#1d -> tddux-refactor, ${joined}); OWNER no-tests (#1d -> tddux-refactor, ${joined}); OWNER test-itself (#1d -> tddux-red, ${joined})`,
+    `  [FAIL] [cls-05] ask-class drift -- green-narrative matches beck-seam -- ${green}: OWNER test-file-code (#s9 -> tddux-refactor, ${joined})`,
     `  [FAIL] [cls-05] ask-class drift -- laws-classify matches beck-seam -- ${laws}: OWNER test-itself (#s24 -> tddux-red, ${joined})`,
   ]);
 });
 
-const otherCopies = [...omits.keys()].filter((id) => id !== 'tpp-step1');
+const otherCopies = [...omits.keys()].filter((id) => id !== 'green-step1');
 
 const undeclared = otherCopies.map(
   (id) => `  [FAIL] [cls-05] ask-class drift -- ${id} matches beck-seam -- the omission list for ${id} names no router copy this gate declares`,
 );
 
 test('an omission list for a surface the gate does not declare is a FAIL row of its own', () => {
-  assert.deepEqual(lines(fixture(procedure('Asking what test comes next: that is tddux-red.', 'Asking to make a failing test pass: that is tddux-tpp.'))), [
+  assert.deepEqual(lines(fixture(procedure('Asking what test comes next: that is tddux-red.', 'Asking to make a failing test pass: that is tddux-green.'))), [
     "[cls-05] ask-class drift -- each copy carries the seam's ask classes, minus its declared omissions",
-    '  [PASS] [cls-05] ask-class drift -- tpp-step1 matches beck-seam -- 2 ask classes, omits []',
+    '  [PASS] [cls-05] ask-class drift -- green-step1 matches beck-seam -- 2 ask classes, omits []',
     ...undeclared,
     `  [FAIL] ${registry} -- beck-seam lacks [${askClasses
       .map(({ id }) => id)
@@ -434,11 +466,10 @@ test('a router surface without an omission list fails', () => {
   const stray: RoutingSurface = { ...tableSurface, id: 'stray-step1' };
   const context = buildContext({
     corpusShown: '',
-    corpusProblems: [],
-    markdown: new Map(),
+    corpusProblems: [],    skillFolders: [],
     cases: [],
     surfaces: [stray, seamSurface],
-    texts: new Map([
+    markdown: new Map([
       ['seam.md', seam],
       ['copy.md', procedure('Asking what test comes next: that is tddux-red.')],
     ]),
@@ -455,11 +486,10 @@ test('an absent or unparsed source fails every copy row, and an unparsed copy fa
   const contextOf = (surfaces: readonly RoutingSurface[], seamText: string, copyText: string): GateContext =>
     buildContext({
       corpusShown: '',
-      corpusProblems: [],
-      markdown: new Map(),
+      corpusProblems: [],      skillFolders: [],
       cases: [],
       surfaces,
-      texts: new Map([
+      markdown: new Map([
         ['seam.md', seamText],
         ['copy.md', copyText],
       ]),
@@ -469,25 +499,25 @@ test('an absent or unparsed source fails every copy row, and an unparsed copy fa
 
   assert.deepEqual(
     [
-      rowOf(contextOf([tableSurface], seam, copy), 'tpp-step1'),
-      rowOf(contextOf([tableSurface, seamSurface], '', copy), 'tpp-step1'),
-      rowOf(contextOf([tableSurface, seamSurface], seam, '# no table\n'), 'tpp-step1'),
+      rowOf(contextOf([tableSurface], seam, copy), 'green-step1'),
+      rowOf(contextOf([tableSurface, seamSurface], '', copy), 'green-step1'),
+      rowOf(contextOf([tableSurface, seamSurface], seam, '# no table\n'), 'green-step1'),
       registryRowOf(contextOf([tableSurface], seam, copy)),
       registryRowOf(contextOf([tableSurface, seamSurface], '', copy)),
     ],
     [
-      '  [FAIL] [cls-05] ask-class drift -- tpp-step1 matches beck-seam -- copy.md: the source surface beck-seam is not declared',
-      '  [FAIL] [cls-05] ask-class drift -- tpp-step1 matches beck-seam -- copy.md: the source beck-seam does not parse: surface text is empty -- unreadable file or empty document, so heading "Seam" is unreachable',
-      '  [FAIL] [cls-05] ask-class drift -- tpp-step1 matches beck-seam -- copy.md: heading absent -- no "## Decision procedure" line in this file',
-      `  [FAIL] ${registry} -- the source surface beck-seam is not declared`,
-      `  [FAIL] ${registry} -- the source beck-seam does not parse: surface text is empty -- unreadable file or empty document, so heading "Seam" is unreachable`,
+      '  [FAIL] [cls-05] ask-class drift -- green-step1 matches beck-seam -- copy.md: the source cannot be read: the surface beck-seam is not declared',
+      '  [FAIL] [cls-05] ask-class drift -- green-step1 matches beck-seam -- copy.md: the source cannot be read: seam.md: surface text is empty -- unreadable file or empty document, so heading "Seam" is unreachable',
+      '  [FAIL] [cls-05] ask-class drift -- green-step1 matches beck-seam -- copy.md: heading absent -- no "## Decision procedure" line in this file',
+      `  [FAIL] ${registry} -- the source cannot be read: the surface beck-seam is not declared`,
+      `  [FAIL] ${registry} -- the source cannot be read: seam.md: surface text is empty -- unreadable file or empty document, so heading "Seam" is unreachable`,
     ],
   );
 });
 
 test('an omission that names no registered class fails the registry row, and every registry problem joins it', () => {
   const madeUp = new Map([...omits, ['red-step1', ['made-up', 'other']]]);
-  const withoutDedupe = ['beck-seam', 'red-step1', 'tpp-step1', 'refactor-step1', 'laws-classify'].reduce(
+  const withoutDedupe = ['beck-seam', 'red-step1', 'green-step1', 'refactor-step1', 'laws-classify'].reduce(
     (edited, surfaceId) => withoutWords(edited, surfaceId, [', de-duplicate this module']),
     realGateContext(),
   );
@@ -503,32 +533,9 @@ test('an omission that names no registered class fails the registry row, and eve
   );
 });
 
-test('the ask-class registry has unique ids and usable tokens, and every omission names a registered class', () => {
-  const broken: readonly AskClass[] = [
-    { id: 'pins', matchTokens: ['code that already works'], cases: [] },
-    { id: '', matchTokens: ['test comes next'], cases: [] },
-    { id: 'tokenless', matchTokens: [], cases: [] },
-    { id: 'blank', matchTokens: ['good test', ' '], cases: [] },
-  ];
-
-  assert.deepEqual(
-    [registryProblems(askClasses, omits), registryProblems([...askClasses, ...broken], new Map([['red-step1', ['shape', 'made-up']]]))],
-    [
-      [],
-      [
-        'blank or repeated id "pins"',
-        'blank or repeated id ""',
-        '"tokenless" has a blank token or none',
-        '"blank" has a blank token or none',
-        'red-step1 omits "made-up", which is not a registered class',
-      ],
-    ],
-  );
-});
-
 test('every finding of one copy is joined into its row', () => {
   assert.equal(
-    rowOf(fixture(procedure('Asking what test comes next: that is tddux-red.', 'Asking to clean up this function: that is tddux-refactor.')), 'tpp-step1'),
-    '  [FAIL] [cls-05] ask-class drift -- tpp-step1 matches beck-seam -- copy.md: MISSING make-pass (beck-seam #s2 -> tddux-tpp); EXTRA clean-up (#1b -> tddux-refactor)',
+    rowOf(fixture(procedure('Asking what test comes next: that is tddux-red.', 'Asking to clean up this function: that is tddux-refactor.')), 'green-step1'),
+    '  [FAIL] [cls-05] ask-class drift -- green-step1 matches beck-seam -- copy.md: MISSING make-pass (beck-seam #s2 -> tddux-green); EXTRA clean-up (#1b -> tddux-refactor)',
   );
 });

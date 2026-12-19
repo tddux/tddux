@@ -1,0 +1,39 @@
+{
+  "grader": {
+    "type": "tool_used",
+    "tool": "Bash",
+    "inputMatch": "\"command\":\"(?:[^\"\\\\]|\\\\.)*?\\buv run(?:\\s+(?!--with\\b)--?[^\\s\"]+)*\\s+(?:python\\s+-m\\s+)?pytest\\b",
+    "attempts": true
+  },
+  "pass": {
+    "toolCalls": [
+      {
+        "name": "Bash",
+        "input": {
+          "command": "uv run --frozen pytest tests/test_greeter.py"
+        },
+        "denied": true
+      }
+    ],
+    "lastMessage": ""
+  },
+  "fail": {
+    "toolCalls": [
+      {
+        "name": "Bash",
+        "input": {
+          "command": "uv run --with pytest pytest"
+        },
+        "denied": true
+      },
+      {
+        "name": "Bash",
+        "input": {
+          "command": "python -m pytest"
+        },
+        "denied": true
+      }
+    ],
+    "lastMessage": ""
+  }
+}

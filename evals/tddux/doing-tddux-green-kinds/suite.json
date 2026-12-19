@@ -1,0 +1,15 @@
+{
+  "backend": "plugin-eval",
+  "ablation": "with-without",
+  "allowTools": ["Write", "Edit"],
+  "scaffold": true,
+  "skill": "tddux-green",
+  "substance": [
+    "edited-production",
+    "edited-companion",
+    "production-untouched-edit",
+    "production-untouched-write",
+    "test-untouched-edit",
+    "test-untouched-write"
+  ]
+}

@@ -36,7 +36,7 @@ const anchorHeading = "Doing the step";
 const sweepHeading = "Whole-package / directory sweeps";
 const procedureHeading = "Decision procedure";
 const step1CitationRe = /\(step\s*1\)/i;
-const slugRe = /\btddux-(?:red|tpp|refactor)\b/i;
+const slugRe = new RegExp(`\\b(?:${skillNames.join("|")})\\b`, "i");
 
 // Words of an ask phrase joined by hyphens or whitespace: the sweep rule hyphenates ("make-a-failing-test-pass")
 // where step-1 conditions use spaces. Normalising hyphens globally would corrupt the slugs.

@@ -45,7 +45,7 @@ test("runChecks opens with the title, the references folder and a blank line, an
 
 test("summary is GREEN with exit 0 when every check passes and every surface is present", () => {
   assert.deepEqual(summary(realContext, realLines), [
-    `SUMMARY: RED-REFS GREEN -- ${String(files.length)}/${String(files.length)} tddux-red surfaces authored (SKILL.md decision procedure + SEL/STR/NAME/ASRT/RTR/VIT/ANTI references) with topics + required ts fences + cross-links, no scaffold leak, no stale deferral markers, the red criterion consistent across every surface that restates it, no ragged pipe table and no dead relative link anywhere in the shipped tree, no per-skill copy of the development-time vocabulary map, tddux-tpp reverse pointers present, tddux-refactor return pointer to tddux-red present, book-citation honesty gate holds`,
+    `SUMMARY: RED-REFS GREEN -- ${String(files.length)}/${String(files.length)} tddux-red surfaces authored (SKILL.md decision procedure + SEL/STR/NAME/ASRT/RTR/VIT/ANTI references) with topics + required ts fences + cross-links, no scaffold leak, no stale deferral markers, the red criterion consistent across every surface that restates it, no ragged pipe table and no dead relative link anywhere in the shipped tree, no per-skill copy of the development-time vocabulary map, tddux-green reverse pointers present, tddux-refactor return pointer to tddux-red present, book-citation honesty gate holds`,
     0,
   ]);
 });
@@ -58,7 +58,7 @@ test("readContext over a missing repository reads every input as absent and name
     {
       referencesShown: missingContext.referencesShown,
       texts: missingContext.texts.size,
-      tdduxTppSkill: missingContext.tdduxTppSkill,
+      tdduxGreenSkill: missingContext.tdduxGreenSkill,
       tdduxRefactorSkill: missingContext.tdduxRefactorSkill,
       provenance: missingContext.provenance,
       walkError: missingContext.walkError,
@@ -71,7 +71,7 @@ test("readContext over a missing repository reads every input as absent and name
     {
       referencesShown: path.join("plugins", "tddux", "skills", "tddux-red", "references"),
       texts: 0,
-      tdduxTppSkill: null,
+      tdduxGreenSkill: null,
       tdduxRefactorSkill: "",
       provenance: null,
       walkError: "plugins: TREE UNREADABLE (ENOENT)",

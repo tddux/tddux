@@ -102,7 +102,7 @@ export function readContext(workspaceRoot: string): RedReferencesContext {
   return {
     referencesShown: path.relative(repoRoot, referencesDir),
     texts,
-    tdduxTppSkill: readIfExists(path.join(skillsDir, "tddux-tpp", "SKILL.md")),
+    tdduxGreenSkill: readIfExists(path.join(skillsDir, "tddux-green", "SKILL.md")),
     tdduxRefactorSkill: readOrEmpty(path.join(skillsDir, "tddux-refactor", "SKILL.md")),
     provenance: readIfExists(path.join(workspaceRoot, "provenance", "principle-backing-sources.md")),
     ...walkPlugins(repoRoot),
@@ -134,7 +134,7 @@ export function summary(context: RedReferencesContext, lines: readonly ReportLin
 
   if (failures === 0) {
     return [
-      `SUMMARY: RED-REFS GREEN -- ${String(filesPresent)}/${String(files.length)} tddux-red surfaces authored (SKILL.md decision procedure + SEL/STR/NAME/ASRT/RTR/VIT/ANTI references) with topics + required ts fences + cross-links, no scaffold leak, no stale deferral markers, the red criterion consistent across every surface that restates it, no ragged pipe table and no dead relative link anywhere in the shipped tree, no per-skill copy of the development-time vocabulary map, tddux-tpp reverse pointers present, tddux-refactor return pointer to tddux-red present, book-citation honesty gate holds`,
+      `SUMMARY: RED-REFS GREEN -- ${String(filesPresent)}/${String(files.length)} tddux-red surfaces authored (SKILL.md decision procedure + SEL/STR/NAME/ASRT/RTR/VIT/ANTI references) with topics + required ts fences + cross-links, no scaffold leak, no stale deferral markers, the red criterion consistent across every surface that restates it, no ragged pipe table and no dead relative link anywhere in the shipped tree, no per-skill copy of the development-time vocabulary map, tddux-green reverse pointers present, tddux-refactor return pointer to tddux-red present, book-citation honesty gate holds`,
       0,
     ];
   }

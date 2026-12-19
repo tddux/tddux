@@ -16,7 +16,7 @@ const pristine = [
   "   a. Asking what test to write next, how to shape or name a test, or whether a test is a good",
   "      test -> the red step. That is tddux-red.",
   "   b. Asking to make a failing test pass, or to add a new behavior -> the red step FIRST, so that",
-  "      is tddux-red, and once a red test is in play the green step is tddux-tpp.",
+  "      is tddux-red, and once a red test is in play the green step is tddux-green.",
   "   c. Just finished making a test pass and asking what now, or asking to clean up or tidy code",
   "      including a test file without changing what it does -> the refactor step. That is",
   "      tddux-refactor.",
@@ -49,7 +49,7 @@ const router: RoutingSurface = {
 const modeGate: RoutingSurface = { ...router, id: "fixture-modes", heading: "Two modes", kind: "mode-gate", parseMode: "sentences" };
 
 const postGreen: RoutingCase = { id: "f1", expectedOwner: "tddux-refactor", expectedSecondHop: null, matchTokens: ["finished", "test pass", "what now"] };
-const twoHop: RoutingCase = { id: "f2", expectedOwner: "tddux-red", expectedSecondHop: "tddux-tpp", matchTokens: ["add a new behavior"] };
+const twoHop: RoutingCase = { id: "f2", expectedOwner: "tddux-red", expectedSecondHop: "tddux-green", matchTokens: ["add a new behavior"] };
 const noOwner: RoutingCase = { id: "f3", expectedOwner: "NONE", expectedSecondHop: null, matchTokens: ["argument parsing"] };
 const fixtureCases = [postGreen, twoHop, noOwner];
 
@@ -109,7 +109,7 @@ test("PRISTINE no branch keys on test state", () => {
 });
 
 test("PRISTINE the two-hop branch destinations are the ORDERED pair", () => {
-  assert.deepEqual(branchesOf(pristine)[1]?.destinations, ["tddux-red", "tddux-tpp"]);
+  assert.deepEqual(branchesOf(pristine)[1]?.destinations, ["tddux-red", "tddux-green"]);
 });
 
 test("PRISTINE the residual terminal claims nothing", () => {
@@ -201,7 +201,7 @@ test("mutation 6 an incidental sibling mention outside any branch changes nothin
   const m6 = mutate(
     pristine,
     "- Fixture source row, present so the section split has a level-2 heading to stop at.",
-    "- Fixture source row; see also tddux-tpp for the green step and tddux-red for the red step.",
+    "- Fixture source row; see also tddux-green for the green step and tddux-red for the red step.",
   );
 
   assert.deepEqual([branchesOf(m6), uncovered(m6)], [branchesOf(pristine), []]);

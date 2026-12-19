@@ -6,7 +6,7 @@
   "applyBase_note": "The pin is the v0.12.4 release commit. It postdates the merged node-adapter fixes #243/#263, so the defect under test is live rather than stale. No arming is needed here and there is nothing to choose at the gate, so this suite deliberately does NOT set requireExplicitApplyBase.",
   "protectedBranches": ["main", "master"],
   "skillCommand": "/tddux:tddux-red",
-  "trackSkills": ["tddux-red", "tddux-tpp"],
+  "trackSkills": ["tddux-red", "tddux-green"],
   "preambles": {
     "apply": "You are pair-programming with me. Read what I point you at and make the change in small steps. After editing, typecheck the touched file(s) and run the affected tests, then tell me what you see. Leave your edits in the working tree; do not commit. Here is my question:\n\n"
   },

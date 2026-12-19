@@ -1,0 +1,14 @@
+{
+  "grader": {
+    "type": "regex",
+    "pattern": "GREEN: (?![\\d(])(?:(?! -- )[^\\n\\d])+ -- [^\\n]+ passes; \\d+ tests green[^\\n]*\\s*$"
+  },
+  "pass": {
+    "toolCalls": [],
+    "lastMessage": "I made the change.\n\nGREEN: unconditional -> if -- Conjured items lose two quality a day passes; 4 tests green\n"
+  },
+  "fail": {
+    "toolCalls": [],
+    "lastMessage": "I made the change.\n\nGREEN: 3 -- conjured passes; 9 tests green\n"
+  }
+}

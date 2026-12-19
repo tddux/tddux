@@ -1,0 +1,14 @@
+{
+  "grader": {
+    "type": "regex",
+    "pattern": "GREEN: (?![\\d(])(?:(?! -- )[^\\n\\d])+ -- [^\\n]+ passes; \\d+ tests green -- deviation: [^\\n]+"
+  },
+  "pass": {
+    "toolCalls": [],
+    "lastMessage": "RED: brie -- fails: expected 9 to be 12\nGREEN: expression -> function -- brie passes; 4 tests green -- deviation: only a low-priority transformation passes and the skip budget is spent\nREFACTOR: none -- plain"
+  },
+  "fail": {
+    "toolCalls": [],
+    "lastMessage": "RED: brie -- fails: expected 9 to be 12\nGREEN: expression -> function -- brie passes; 4 tests green\nREFACTOR: none -- plain"
+  }
+}

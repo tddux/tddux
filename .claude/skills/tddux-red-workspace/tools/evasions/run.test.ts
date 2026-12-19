@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 
-import { type GateRun, gateRunOf, runEvasions } from './run.ts';
+import { hashTree } from '../plugin-tree.ts';
+import { applyFolder, type FolderOp, type GateRun, gateRunOf, runEvasions } from './run.ts';
 import type { Evasion, Mutation } from './shape.ts';
 
 const base = { id: 'X1', tracker: 'closed', what: 'probe what', claim: 'probe claim', file: 'a.md', find: 'old', repl: 'new' };
@@ -144,6 +145,46 @@ test('rule 2: the gate sees the mutated file, and the file is restored byte for 
   assert.deepEqual([seen, readFileSync(join(root, 'x1.md'), 'utf8')], [['x1.md old text\n', 'x1.md new text\n', 'x1.md old text\n'], 'x1.md old text\n']);
 });
 
+test('rule 2: an entry with further `edits` has every file mutated while the gate runs, and every one restored after', (t) => {
+  const root = copyRoot(t);
+  const seen: string[][] = [];
+  const read = () => ['x1.md', 'x2.md'].map((name) => readFileSync(join(root, name), 'utf8'));
+  const gate = fakeGate(() => {
+    seen.push(read());
+
+    return green;
+  });
+
+  drive({ entries: [{ ...caughtX1, edits: [{ file: 'x2.md', find: 'old', repl: 'moved' }] }], stayGreen: [], root, runGate: gate.runGate });
+
+  assert.deepEqual(
+    [seen[1], read()],
+    [
+      ['x1.md new text\n', 'x2.md moved text\n'],
+      ['x1.md old text\n', 'x2.md old text\n'],
+    ],
+  );
+});
+
+test('rule 2: two edits to one file are undone last first, so the file is restored byte for byte', (t) => {
+  const root = copyRoot(t);
+  const gate = fakeGate(() => green);
+  const { lines } = drive({ entries: [{ ...caughtX1, edits: [{ file: 'x1.md', find: 'text', repl: 'words' }] }], stayGreen: [], root, runGate: gate.runGate });
+
+  assert.deepEqual([readFileSync(join(root, 'x1.md'), 'utf8'), lines.filter((line) => line.includes('[RESTORE'))], ['x1.md old text\n', []]);
+});
+
+test('rule 1: a further edit whose anchor does not match is a BAD TEST naming its file, and the first edit is undone', (t) => {
+  const root = copyRoot(t);
+  const gate = fakeGate(() => green);
+  const { lines } = drive({ entries: [{ ...caughtX1, edits: [{ file: 'x2.md', find: 'absent', repl: 'moved' }] }], stayGreen: [], root, runGate: gate.runGate });
+
+  assert.deepEqual(
+    [lines[4], gate.calls(), readFileSync(join(root, 'x1.md'), 'utf8')],
+    ['  [BAD TEST] X1 (closed) -- anchor did not match x2.md; this entry proves NOTHING until its anchor is repaired', 2, 'x1.md old text\n'],
+  );
+});
+
 test('rule 2: the file is restored when the gate runner throws', (t) => {
   const root = copyRoot(t);
   const gate = fakeGate((call) => {
@@ -171,6 +212,22 @@ test('rule 2: a file that does not read back to the same bytes is a RESTORE fail
       [
         '  [RESTORE ] X2 -- FILE NOT RESTORED, investigate immediately',
         '  [RESTORE ] S1 -- FILE NOT RESTORED, investigate immediately',
+      ],
+    ],
+  );
+});
+
+test('rule 2: an edit restored after a later anchor missed, but not to the same bytes, is a RESTORE failure before the BAD TEST', (t) => {
+  const root = copyRoot(t, { 'x1.md': Buffer.from([0x6f, 0x6c, 0x64, 0xff, 0x0a]) });
+  const { outcome, lines } = drive({ entries: [{ ...caughtX1, edits: [{ file: 'x2.md', find: 'absent', repl: 'moved' }] }], stayGreen: [], root, runGate: fakeGate(() => green).runGate });
+
+  assert.deepEqual(
+    [outcome.failures, lines.slice(4, 6)],
+    [
+      2,
+      [
+        '  [RESTORE ] X1 -- FILE NOT RESTORED, investigate immediately',
+        '  [BAD TEST] X1 (closed) -- anchor did not match x2.md; this entry proves NOTHING until its anchor is repaired',
       ],
     ],
   );
@@ -362,6 +419,159 @@ test('a gate that is red after all restores fails as ERROR', (t) => {
 
     assert.deepEqual([lines.slice(4, -4), gate.calls()], [visited, 3]);
   });
+});
+
+const skills = join('plugins', 'tddux', 'skills');
+const folderEntry: Evasion = {
+  id: 'D1',
+  tracker: 'closed',
+  what: 'probe what',
+  claim: 'probe claim',
+  file: 'plugins/tddux/skills/src',
+  op: 'copy-skill',
+  to: 'dst',
+  verdict: 'ceiling',
+  ceiling: 'reason d',
+};
+
+// A copy root holding two skill folders, src with a SKILL.md and a nested file, and other.
+function skillsRoot(t: { after: (fn: () => void) => void }): string {
+  const root = copyRoot(t);
+
+  mkdirSync(join(root, skills, 'src', 'references'), { recursive: true });
+  mkdirSync(join(root, skills, 'other'), { recursive: true });
+  writeFileSync(join(root, skills, 'src', 'SKILL.md'), 'src skill\n');
+  writeFileSync(join(root, skills, 'src', 'references', 'leaf.md'), 'leaf\n');
+  writeFileSync(join(root, skills, 'other', 'SKILL.md'), 'other skill\n');
+
+  return root;
+}
+
+test('a copied skill folder is present while the gate runs and gone after, with the tree restored', (t) => {
+  const root = skillsRoot(t);
+  const before = hashTree(join(root, skills));
+  const seen: string[] = [];
+  const gate = fakeGate(() => {
+    seen.push(readdirSync(join(root, skills)).sort().join(','));
+
+    return green;
+  });
+  const { outcome } = drive({ entries: [folderEntry], stayGreen: [], root, runGate: gate.runGate });
+
+  assert.deepEqual(
+    [outcome.exitCode, seen, readFileSync(join(root, skills, 'src', 'SKILL.md'), 'utf8'), hashTree(join(root, skills))],
+    [0, ['other,src', 'dst,other,src', 'other,src'], 'src skill\n', before],
+  );
+});
+
+(
+  [
+    ['returns', () => green],
+    [
+      'throws',
+      () => {
+        throw new Error('gate crashed');
+      },
+    ],
+  ] satisfies readonly [string, () => GateRun][]
+).forEach(([name, onEntry]) => {
+  test(`a renamed skill folder is restored to its name after the gate ${name}`, (t) => {
+    const root = skillsRoot(t);
+    const before = hashTree(join(root, skills));
+    const seen: string[] = [];
+    const gate = fakeGate((call) => {
+      seen.push(readdirSync(join(root, skills)).sort().join(','));
+
+      return call === 1 ? onEntry() : green;
+    });
+
+    try {
+      drive({ entries: [{ ...folderEntry, op: 'rename-skill' }], stayGreen: [], root, runGate: gate.runGate });
+    } catch {
+      // A throwing gate ends the run; the folder must be back all the same.
+    }
+
+    assert.deepEqual([seen.slice(0, 2), hashTree(join(root, skills))], [['other,src', 'dst,other'], before]);
+  });
+});
+
+test('rule 1: a folder entry whose source is missing does not land and is a BAD TEST', (t) => {
+  const root = skillsRoot(t);
+  const gate = fakeGate(() => green);
+  const { outcome, lines } = drive({ entries: [{ ...folderEntry, file: 'plugins/tddux/skills/gone' }], stayGreen: [], root, runGate: gate.runGate });
+
+  assert.deepEqual(
+    [outcome.failures, lines[4], gate.calls(), readdirSync(join(root, skills)).sort()],
+    [
+      1,
+      '  [BAD TEST] D1 (closed) -- folder plugins/tddux/skills/gone is missing or its sibling dst exists; this entry proves NOTHING until its anchor is repaired',
+      2,
+      ['other', 'src'],
+    ],
+  );
+});
+
+test('rule 1: a folder entry whose target exists does not land and leaves the target as it was', (t) => {
+  const root = skillsRoot(t);
+  const before = hashTree(join(root, skills));
+  const gate = fakeGate(() => green);
+  const { outcome, lines } = drive({ entries: [{ ...folderEntry, to: 'other' }], stayGreen: [], root, runGate: gate.runGate });
+
+  assert.deepEqual(
+    [outcome.failures, lines[4], gate.calls(), hashTree(join(root, skills))],
+    [
+      1,
+      '  [BAD TEST] D1 (closed) -- folder plugins/tddux/skills/src is missing or its sibling other exists; this entry proves NOTHING until its anchor is repaired',
+      2,
+      before,
+    ],
+  );
+});
+
+test('rule 2: a folder entry whose skills tree does not hash as before after the undo is a RESTORE failure', (t) => {
+  const root = skillsRoot(t);
+  const gate = fakeGate((call) => {
+    if (call === 1) {
+      writeFileSync(join(root, skills, 'dst', 'stray.md'), 'stray\n');
+    }
+
+    return green;
+  });
+  const { outcome, lines } = drive({ entries: [{ ...folderEntry, op: 'rename-skill' }], stayGreen: [], root, runGate: gate.runGate });
+
+  assert.deepEqual([outcome.failures, lines.filter((line) => line.includes('[RESTORE ]'))], [1, ['  [RESTORE ] D1 -- FILE NOT RESTORED, investigate immediately']]);
+});
+
+test('rule 2: a folder entry whose undo brings back a changed file is a RESTORE failure', (t) => {
+  const root = skillsRoot(t);
+  const gate = fakeGate((call) => {
+    if (call === 1) {
+      writeFileSync(join(root, skills, 'dst', 'SKILL.md'), 'changed\n');
+    }
+
+    return green;
+  });
+  const { outcome, lines } = drive({ entries: [{ ...folderEntry, op: 'rename-skill' }], stayGreen: [], root, runGate: gate.runGate });
+
+  assert.deepEqual([outcome.failures, lines.filter((line) => line.includes('[RESTORE ]'))], [1, ['  [RESTORE ] D1 -- FILE NOT RESTORED, investigate immediately']]);
+});
+
+test('a folder operation whose apply step throws reports its own error, and its undo does not run', (t) => {
+  const root = skillsRoot(t);
+  const undone: string[] = [];
+  const failing: FolderOp = {
+    apply: () => {
+      throw new Error('apply failed');
+    },
+    undo: (_source, target) => {
+      undone.push(target);
+      throw new Error('undo found no target');
+    },
+  };
+  const entry = { id: 'D1', what: 'probe what', file: 'plugins/tddux/skills/src', op: 'rename-skill', to: 'dst' } as const;
+
+  assert.throws(() => applyFolder(root, entry, () => green, { 'copy-skill': failing, 'rename-skill': failing }), { message: 'apply failed' });
+  assert.deepEqual(undone, []);
 });
 
 test('a gate that exits non-zero reports its status and its stdout followed by its stderr', () => {

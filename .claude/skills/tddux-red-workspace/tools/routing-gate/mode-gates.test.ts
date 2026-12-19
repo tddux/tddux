@@ -21,7 +21,7 @@ const gate: RoutingSurface = {
 const cases: readonly RoutingCase[] = [
   { id: 'c2', expectedOwner: 'tddux-red', expectedSecondHop: null, matchTokens: ['what test', ' '] },
   { id: 'c3', expectedOwner: 'tddux-red', expectedSecondHop: null, matchTokens: ['good test'] },
-  { id: 'c6', expectedOwner: 'tddux-tpp', expectedSecondHop: null, matchTokens: ['failing test pass'] },
+  { id: 'c6', expectedOwner: 'tddux-green', expectedSecondHop: null, matchTokens: ['failing test pass'] },
 ];
 
 const doing = '- Doing mode: asks what test comes next, or whether this is a good test; step 1 classifies the ask.';
@@ -67,17 +67,16 @@ test('an empty doing bullet fails, and an owner with no corpus case fails', () =
 test('the family prints the admitted cases, the reasons, or the absent heading', () => {
   const context = buildContext({
     corpusShown: '',
-    corpusProblems: [],
-    markdown: new Map(),
+    corpusProblems: [],    skillFolders: [],
     cases,
-    surfaces: [gate, { ...gate, id: 'tpp-modes', owner: 'tddux-tpp' }, { ...gate, id: 'gone', file: 'gone.md' }],
-    texts: new Map([['fixture.md', `## Two modes\n\n${doing}\n${explain}\n`]]),
+    surfaces: [gate, { ...gate, id: 'green-modes', owner: 'tddux-green' }, { ...gate, id: 'gone', file: 'gone.md' }],
+    markdown: new Map([['fixture.md', `## Two modes\n\n${doing}\n${explain}\n`]]),
   });
 
   assert.deepEqual(modeGates(context).map(formatLine), [
     '[cls-03] mode gates -- each admits what its own skill owns and delegates the rest',
     `  [PASS] [cls-03] mode gate admission -- fixture-modes admits tddux-red's own cases and delegates -- admits [c2, c3] and delegates via "step 1 classifies the ask"`,
-    "  [FAIL] [cls-03] mode gate admission -- tpp-modes admits tddux-tpp's own cases and delegates -- coach clause does not admit [c6], which tddux-tpp OWNS -- the gate runs before step 1, so an ask it excludes never reaches the routing branches",
+    "  [FAIL] [cls-03] mode gate admission -- green-modes admits tddux-green's own cases and delegates -- coach clause does not admit [c6], which tddux-green OWNS -- the gate runs before step 1, so an ask it excludes never reaches the routing branches",
     '  [FAIL] [cls-03] mode gate admission -- gone -- heading "## Two modes" absent',
     '',
   ]);
@@ -100,11 +99,10 @@ test('the family lists every admitted case, every delegation, every case not adm
   const twoDelegations = '- Doing mode: asks what test comes next, or whether this is a good test; step 1 classifies the ask, and step 1 classifies the request.';
   const context = buildContext({
     corpusShown: '',
-    corpusProblems: [],
-    markdown: new Map(),
+    corpusProblems: [],    skillFolders: [],
     cases,
     surfaces: [gate, { ...gate, id: 'bare', file: 'bare.md' }],
-    texts: new Map([
+    markdown: new Map([
       ['fixture.md', `## Two modes\n\n${twoDelegations}\n${explain}\n`],
       ['bare.md', '## Two modes\n\n- Doing mode: asks nothing; step 1 classifies the ask.\n'],
     ]),

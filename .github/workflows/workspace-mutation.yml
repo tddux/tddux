@@ -8,8 +8,10 @@ on:
       # The workspace scripts read tracked plugin files: check-no-new-js.ts runs git ls-files, and
       # verify-scaffold.ts reads skill trees.
       - 'plugins/**'
-      # The workspace scripts import isMain from it; its package.json makes Node.js load it as an ES module.
+      # The workspace scripts import isMain from it, and the routing gate imports the step-skill folder reader; its
+      # package.json makes Node.js load them as ES modules.
       - 'tools/evals/is-main.ts'
+      - 'tools/evals/step-skills.ts'
       - 'tools/evals/package.json'
       - '.github/workflows/workspace-mutation.yml'
   workflow_dispatch:
@@ -31,7 +33,7 @@ jobs:
       fail-fast: false
       matrix:
         # Every run is a full run, so no incremental cache. An empty `mutate` runs the config's own list.
-        # Each src row of either workspace mutates the files its `mutate` names, subfolders of tools/ get their own row as they appear, and a rest row's single-level patterns never reach a subfolder. Each workspace's tools/workspace-layout.test.ts fails when one of its sources is in no row or in two.
+        # Each src row of either workspace mutates the files its `mutate` names, subfolders of tools/ get their own row (or rows, when one outgrows the timeout) as they appear, and a rest row's single-level patterns never reach a subfolder. Each workspace's tools/workspace-layout.test.ts fails when one of its sources is in no row or in two.
         include:
           - workspace: tddux-red-workspace
             config: src
@@ -56,7 +58,12 @@ jobs:
           - workspace: tddux-red-workspace
             config: src
             shard: gate
-            mutate: 'tools/routing-gate/*.ts,!**/*.test.ts'
+            mutate: 'tools/routing-gate/*.ts,!**/*.test.ts,!tools/routing-gate/descriptions.ts,!tools/routing-gate/drift.ts,!tools/routing-gate/exhaustive.ts,!tools/routing-gate/floors.ts,!tools/routing-gate/handoffs.ts,!tools/routing-gate/intro.ts,!tools/routing-gate/mode-gates.ts,!tools/routing-gate/single-axis.ts,!tools/routing-gate/skill-list.ts,!tools/routing-gate/tie-break.ts'
+          # The routing gate is split in two by line count: one row of all of it passed the job timeout.
+          - workspace: tddux-red-workspace
+            config: src
+            shard: gate-rules
+            mutate: 'tools/routing-gate/descriptions.ts,tools/routing-gate/drift.ts,tools/routing-gate/exhaustive.ts,tools/routing-gate/floors.ts,tools/routing-gate/handoffs.ts,tools/routing-gate/intro.ts,tools/routing-gate/mode-gates.ts,tools/routing-gate/single-axis.ts,tools/routing-gate/skill-list.ts,tools/routing-gate/tie-break.ts'
           - workspace: tddux-red-workspace
             config: src
             shard: evasions
@@ -65,6 +72,10 @@ jobs:
             config: src
             shard: grading
             mutate: 'tools/grading/*.ts,!**/*.test.ts'
+          - workspace: tddux-red-workspace
+            config: src
+            shard: loop-table
+            mutate: 'tools/loop-table/*.ts,!**/*.test.ts'
           - { workspace: tddux-red-workspace, config: test-code, shard: all, mutate: '' }
           - workspace: tddux-refactor-workspace
             config: src

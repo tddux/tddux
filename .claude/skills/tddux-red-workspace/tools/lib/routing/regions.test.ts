@@ -2,10 +2,17 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { keysOnTestState } from "./vocabulary.ts";
-import { flatten, foldedBlock, foldedDescription, introBody, letteredChunks, numberedItem, sentenceChunks, step1LeadIn, step1Preamble } from "./regions.ts";
+import { firstWords, flatten, foldedBlock, foldedDescription, introBody, letteredChunks, numberedItem, sentenceChunks, step1LeadIn, step1Preamble } from "./regions.ts";
 
 test("flatten collapses every whitespace run to one space and trims; null is empty", () => {
   assert.deepEqual([flatten("  a\n\t b  c \n"), flatten(null)], ["a b c", ""]);
+});
+
+test("firstWords keeps the first eight words and marks a cut", () => {
+  assert.deepEqual(
+    [firstWords("one two three four five six seven eight nine"), firstWords("one  two\n three four five six seven eight")],
+    ["one two three four five six seven eight ...", "one two three four five six seven eight"],
+  );
 });
 
 test("foldedDescription returns null rather than throwing when the key is absent", () => {
@@ -140,7 +147,7 @@ const leadInFixture = [
   "",
   "1. Classify by the ask. Lead-in prose sits here, before any lettered branch.",
   "   a. First branch: that is the red step, and the red step is tddux-red.",
-  "   b. Second branch: that is the green step, and the green step is tddux-tpp.",
+  "   b. Second branch: that is the green step, and the green step is tddux-green.",
   "2. A later numbered step.",
   "",
 ].join("\n");
@@ -162,7 +169,7 @@ test("step1LeadIn returns the flattened prose BEFORE the first lettered branch, 
 });
 
 test("step1LeadIn excludes the lettered branches themselves", () => {
-  assert.equal(/tddux-red|tddux-tpp/.test(step1LeadIn(leadInFixture, "Fixture procedure") ?? "tddux-red"), false);
+  assert.equal(/tddux-red|tddux-green/.test(step1LeadIn(leadInFixture, "Fixture procedure") ?? "tddux-red"), false);
 });
 
 test("step1LeadIn reads null text as empty", () => {

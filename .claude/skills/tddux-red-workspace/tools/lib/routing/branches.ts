@@ -3,7 +3,8 @@
 //
 // The heading is an input to the parse: a renamed heading makes the parse fail with a reason instead of passing.
 // Each branch is whitespace-flattened on its own, which makes a multi-word phrase wrap-proof without flattening the
-// file. These records describe what the authored text says, never whether a model routes correctly.
+// file. These records describe what the authored text says, never whether a model routes correctly. `routeOf` reads
+// where one sentence of a parsed branch sends its ask.
 import { sectionBody } from "../section-body.ts";
 import { destinationsIn } from "./destinations.ts";
 import { flatten, letteredChunks, sentenceChunks } from "./regions.ts";
@@ -87,3 +88,59 @@ export const parseRoutingBranches = (text: string | null, surface: RoutingSurfac
 
   return { ok: true, why: "", branches };
 };
+
+interface Routed {
+  readonly branchId: string;
+  // The skills the sentence routes to, in order, joined with ">"; "" when it routes nowhere.
+  readonly owner: string;
+}
+
+// A sentence that says "is (x)" for a lettered branch 1x the surface does not have.
+interface DanglingRef {
+  readonly branchId: string;
+  readonly dangling: string;
+}
+
+// A sentence that names a lettered branch (x) in any form but "is (x)", which the gate cannot read as a route.
+interface UnreadRef {
+  readonly branchId: string;
+  readonly unread: string;
+}
+
+export type ClassRoute = Routed | DanglingRef | UnreadRef;
+
+export const isUnresolved = (route: ClassRoute | undefined): route is DanglingRef | UnreadRef => route !== undefined && !("owner" in route);
+
+export type OwnerBranch = Pick<RoutingBranch, "branchId" | "conditionText" | "destinations">;
+
+const isRef = /\bis \(([a-z])\)/gi;
+
+// Where a sentence of `branch` routes: the skills it names; for a sentence that names none, unresolved when it names a
+// lettered branch other than as "is (x)" (the residual marker excepted, which names the branches it excludes); for
+// "is (x)", lettered branch 1x's skills, or a dangling reference when the surface has no branch 1x; otherwise its
+// branch's skills.
+export function routeOf(branches: readonly OwnerBranch[], branch: OwnerBranch, sentence: string): ClassRoute {
+  const branchId = branch.branchId;
+  const named = destinationsIn(sentence);
+
+  if (named.length > 0) {
+    return { branchId, owner: named.join(">") };
+  }
+
+  // A space, not "", so "(is (a)b)" cannot close up into a lettered reference "(b)".
+  const unread = /\(([a-z])\)/i.exec(sentence.replace(isRef, " "))?.[1];
+
+  if (unread !== undefined && !residualMarkerRe.test(sentence)) {
+    return { branchId, unread };
+  }
+
+  const letter = new RegExp(isRef.source, "i").exec(sentence)?.[1];
+
+  if (letter === undefined) {
+    return { branchId, owner: branch.destinations.join(">") };
+  }
+
+  const target = branches.find((b) => b.branchId === `1${letter}`);
+
+  return target === undefined ? { branchId, dangling: letter } : { branchId, owner: target.destinations.join(">") };
+}

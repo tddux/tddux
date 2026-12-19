@@ -16,7 +16,7 @@ const surface: RoutingSurface = {
   variantScope: 'all',
 };
 
-const procedure = (leadIn: string): string => `## Decision procedure\n\n1. ${leadIn}\n   a. That is tddux-red.\n   b. That is tddux-tpp.\n`;
+const procedure = (leadIn: string): string => `## Decision procedure\n\n1. ${leadIn}\n   a. That is tddux-red.\n   b. That is tddux-green.\n`;
 
 const rules = 'Take the first branch that matches. A report of where they are is context. A multi-ask request goes to its primary ask.';
 
@@ -24,11 +24,10 @@ const run = (texts: Readonly<Record<string, string>>): string[] =>
   tieBreak(
     buildContext({
       corpusShown: '',
-      corpusProblems: [],
-      markdown: new Map(),
+      corpusProblems: [],      skillFolders: [],
       cases: [],
       surfaces: [surface, { ...surface, id: 'other-step1', file: 'other.md' }, { ...surface, id: 'narrative', heading: 'Narrative', parseMode: 'sentences' }],
-      texts: new Map(Object.entries(texts)),
+      markdown: new Map(Object.entries(texts)),
     }),
   ).map(formatLine);
 

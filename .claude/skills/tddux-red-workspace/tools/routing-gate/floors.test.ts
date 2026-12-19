@@ -45,7 +45,7 @@ const kase = (id: string, expectedOwner: string, expectedSecondHop: string | nul
 
 const fixtureCases = [
   kase('f1', 'tddux-refactor', null, ['finished', 'test pass', 'what now']),
-  kase('f2', 'tddux-red', 'tddux-tpp', ['add a new behavior']),
+  kase('f2', 'tddux-red', 'tddux-green', ['add a new behavior']),
   kase('f3', 'NONE', null, ['argument parsing']),
 ];
 
@@ -65,7 +65,7 @@ test('mutation 8 a case with no usable matchTokens fails the corpus floor', () =
 
 test('the corpus floor fails without exactly three step-1 procedures', () => {
   assert.deepEqual(
-    [corpusFloorOk(fixtureCases, routingSurfaces.filter((s) => s.id !== 'tpp-step1')), corpusFloorOk(fixtureCases, [...routingSurfaces, { ...router, id: 'extra-step1' }])],
+    [corpusFloorOk(fixtureCases, routingSurfaces.filter((s) => s.id !== 'green-step1')), corpusFloorOk(fixtureCases, [...routingSurfaces, { ...router, id: 'extra-step1' }])],
     [false, false],
   );
 });
@@ -93,7 +93,7 @@ test('corpusFloorReasons names every broken claim, in order', () => {
   assert.deepEqual(
     corpusFloorReasons(
       [
-        kase('a', 'NONE', 'tddux-tpp', ['x']),
+        kase('a', 'NONE', 'tddux-green', ['x']),
         kase('b', 'NONE', 'nobody', ['', ' ']),
         kase('c', 'tddux-blue', null, ['y']),
       ],
@@ -103,14 +103,14 @@ test('corpusFloorReasons names every broken claim, in order', () => {
       'case(s) with no usable matchTokens: b',
       "expected exactly 1 no-owner case (the declared residual), found 2 [a, b]",
       'expected exactly 1 ordered two-hop case, found 2 [a, b] -- the ordered-pair arm of owns() is untested without it',
-      'expectedOwner outside [tddux-red | tddux-tpp | tddux-refactor | NONE]: c:tddux-blue',
-      'expectedSecondHop outside [tddux-red | tddux-tpp | tddux-refactor]: b:nobody',
+      'expectedOwner outside [tddux-red | tddux-green | tddux-refactor | NONE]: c:tddux-blue',
+      'expectedSecondHop outside [tddux-red | tddux-green | tddux-refactor]: b:nobody',
     ],
   );
 });
 
 test('the corpus floor row names the counts and the two pinned cases, or the reasons', () => {
-  const context = (cases: readonly RoutingCase[]) => buildContext({ corpusShown: '', corpusProblems: [], markdown: new Map(), cases, surfaces: routingSurfaces, texts: new Map() });
+  const context = (cases: readonly RoutingCase[]) => buildContext({ corpusShown: '', corpusProblems: [], markdown: new Map(), skillFolders: [], cases, surfaces: routingSurfaces });
 
   assert.deepEqual(
     [corpusFloor(context(fixtureCases)).map(formatLine), corpusFloor(context([])).map(formatLine)[0]?.slice(0, 60)],
@@ -131,23 +131,23 @@ test('corpusFloorReasons lists every offending case of a reason, and a lettered 
     corpusFloorReasons(
       [
         kase('a', 'NONE', null, [' ']),
-        kase('b', 'tddux-red', 'tddux-tpp', ['']),
+        kase('b', 'tddux-red', 'tddux-green', ['']),
         kase('c', 'tddux-blue', 'nobody', ['y']),
-        kase('d', 'tddux-green', 'nowhere', ['z']),
+        kase('d', 'tddux-teal', 'nowhere', ['z']),
       ],
       [...step1, { ...modeGate, id: 'lettered-gate', parseMode: 'lettered' }],
     ),
     [
       'case(s) with no usable matchTokens: a, b',
       'expected exactly 1 ordered two-hop case, found 3 [b, c, d] -- the ordered-pair arm of owns() is untested without it',
-      'expectedOwner outside [tddux-red | tddux-tpp | tddux-refactor | NONE]: c:tddux-blue, d:tddux-green',
-      'expectedSecondHop outside [tddux-red | tddux-tpp | tddux-refactor]: c:nobody, d:nowhere',
+      'expectedOwner outside [tddux-red | tddux-green | tddux-refactor | NONE]: c:tddux-blue, d:tddux-teal',
+      'expectedSecondHop outside [tddux-red | tddux-green | tddux-refactor]: c:nobody, d:nowhere',
     ],
   );
 });
 
 test('a corpus parse problem fails the corpus floor row ahead of the shape reasons', () => {
-  const context = buildContext({ corpusShown: '', corpusProblems: ['case "a" has no string expectedOwner'], markdown: new Map(), cases: fixtureCases, surfaces: routingSurfaces, texts: new Map() });
+  const context = buildContext({ corpusShown: '', corpusProblems: ['case "a" has no string expectedOwner'], markdown: new Map(), skillFolders: [], cases: fixtureCases, surfaces: routingSurfaces });
 
   assert.deepEqual(corpusFloor(context).map(formatLine), [
     '  [FAIL] [cls] corpus floor -- cases loaded with non-empty matchTokens, declared shape intact, over a non-empty surface list -- case "a" has no string expectedOwner',
@@ -156,14 +156,14 @@ test('a corpus parse problem fails the corpus floor row ahead of the shape reaso
 });
 
 test('a failing corpus floor row joins its reasons', () => {
-  assert.deepEqual(corpusFloor(buildContext({ corpusShown: '', corpusProblems: [], markdown: new Map(), cases: [], surfaces: [], texts: new Map() })).map(formatLine), [
+  assert.deepEqual(corpusFloor(buildContext({ corpusShown: '', corpusProblems: [], markdown: new Map(), skillFolders: [], cases: [], surfaces: [] })).map(formatLine), [
     "  [FAIL] [cls] corpus floor -- cases loaded with non-empty matchTokens, declared shape intact, over a non-empty surface list -- corpus carries zero cases; surface list is empty; expected 3 step-1 router surfaces, found 0; expected exactly 1 no-owner case (the declared residual), found 0; expected exactly 1 ordered two-hop case, found 0 -- the ordered-pair arm of owns() is untested without it",
     '',
   ]);
 });
 
 test('the scan floor prints one row per surface, with the branch count or the reason', () => {
-  const context = buildContext({ corpusShown: '', corpusProblems: [], markdown: new Map(), cases: [], surfaces: [router, modeGate], texts: new Map([['fixture/coach.md', pristine.replace('## Two modes', '## Moved')]]) });
+  const context = buildContext({ corpusShown: '', corpusProblems: [], markdown: new Map([['fixture/coach.md', pristine.replace('## Two modes', '## Moved')]]), skillFolders: [], cases: [], surfaces: [router, modeGate] });
 
   assert.deepEqual(scanFloor(context).map(formatLine), [
     '[cls] scan floor -- every declared surface parses to at least one branch',
@@ -174,12 +174,12 @@ test('the scan floor prints one row per surface, with the branch count or the re
 });
 
 test('the coverage floor of each free router is the registry minus its omissions, once per case in corpus order', () => {
-  const freeRouters = ['refactor-narrative', 'red-narrative', 'tpp-narrative', 'laws-classify', 'beck-seam'];
+  const freeRouters = ['refactor-narrative', 'red-narrative', 'green-narrative', 'laws-classify', 'beck-seam'];
 
   assert.deepEqual(Object.fromEntries(freeRouters.map((id) => [id, coverageFloor(id)])), {
     'refactor-narrative': ['c3', 'c4', 'c5', 'c6', 'c11', 'c12', 'c13'],
     'red-narrative': ['c3', 'c4', 'c5', 'c6', 'c11', 'c12', 'c13'],
-    'tpp-narrative': ['c3', 'c4', 'c5', 'c6', 'c11', 'c12', 'c13'],
+    'green-narrative': ['c3', 'c4', 'c5', 'c6', 'c11', 'c12', 'c13'],
     'laws-classify': ['c1', 'c3', 'c4', 'c5', 'c6', 'c10', 'c11', 'c12', 'c13'],
     'beck-seam': ['c1', 'c3', 'c4', 'c5', 'c6', 'c10', 'c11', 'c12', 'c13'],
   });
@@ -203,7 +203,7 @@ const narrativeCases = '[c3, c4, c5, c6, c11, c12, c13]';
   { surfaceId: 'beck-seam', covered: seamCases },
   { surfaceId: 'laws-classify', covered: seamCases },
   { surfaceId: 'red-narrative', covered: narrativeCases },
-  { surfaceId: 'tpp-narrative', covered: narrativeCases },
+  { surfaceId: 'green-narrative', covered: narrativeCases },
   { surfaceId: 'refactor-narrative', covered: narrativeCases },
 ].forEach(({ surfaceId, covered }) => {
   const floor = `[cls-01] coverage floor -- ${surfaceId} still claims its measured cases`;

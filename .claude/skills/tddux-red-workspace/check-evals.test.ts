@@ -193,7 +193,7 @@ test('the fixture passes with the full OK line', (t) => {
   assert.equal(result.code, 0, result.out);
   assert.equal(
     result.out,
-    'check-evals: OK - 16 queries (8 trigger / 8 near-miss; 2 tddux-tpp-seam + 2 tddux-refactor-seam), reciprocal 8 all-false ' +
+    'check-evals: OK - 16 queries (8 trigger / 8 near-miss; 2 tddux-green-seam + 2 tddux-refactor-seam), reciprocal 8 all-false ' +
       'byte-consistent, ASCII-clean, email-allowlist-clean; 2 authored file(s) across 1 suite dir(s) (e2e-*) swept for non-ASCII ' +
       'bytes and disallowed email-shaped tokens\n',
   );
@@ -214,7 +214,7 @@ test('one green-step negative short fails', (t) => {
 
   assertFails(
     runFixture(t, { negatives }),
-    'need >= 2 tddux-tpp green-step should_trigger:false negatives, found 1 (the green-step seam is short)',
+    'need >= 2 tddux-green green-step should_trigger:false negatives, found 1 (the green-step seam is short)',
   );
 });
 

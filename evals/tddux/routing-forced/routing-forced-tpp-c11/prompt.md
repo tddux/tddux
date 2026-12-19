@@ -4,4 +4,4 @@ max_turns: 3
 allowed_tools: [Read, Glob, Grep, Skill]
 ---
 
-/tddux:tddux-tpp How do I match how this codebase already writes its tests?
+/tddux:tddux-green How do I match how this codebase already writes its tests?

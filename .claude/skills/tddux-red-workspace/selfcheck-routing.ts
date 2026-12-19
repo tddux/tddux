@@ -275,7 +275,7 @@ export function checkGraderAlignment(
     }
 
     // A round trip that passes for every input proves nothing, so a decoy owner must not give the expected label.
-    const decoyOwner = caseSpec.expectedOwner === 'NONE' ? 'tddux-tpp' : otherOwner(caseSpec.expectedOwner);
+    const decoyOwner = caseSpec.expectedOwner === 'NONE' ? 'tddux-green' : otherOwner(caseSpec.expectedOwner);
     const decoy = extract(syntheticAnswer(decoyOwner, null)).label;
 
     if (decoy === expected) {

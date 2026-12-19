@@ -6,7 +6,19 @@ import { after, test } from 'node:test';
 
 import { muirTestEach } from '@muirjs/madrox-node-test';
 
-import { countMatches, located, matches, scannedFiles } from './shipped-text.ts';
+import {
+  assertInOrder,
+  countMatches,
+  findSection,
+  fold,
+  located,
+  matches,
+  scannedFiles,
+  section,
+  skillText,
+  steps,
+  transformationNames,
+} from './shipped-text.ts';
 
 const root = mkdtempSync(join(tmpdir(), 'tddux-evals-shipped-text-')).replaceAll('\\', '/');
 
@@ -47,6 +59,55 @@ test('a hit that starts where the last one ends is kept', () => {
 
 test('a pattern without the g flag is refused, not counted', () => {
   assert.throws(() => countMatches('ab', /a(b)/), TypeError);
+});
+
+test('fold turns every whitespace run, line breaks included, into one space', () => {
+  assert.equal(fold(' a\r\n\tb  c\n'), ' a b c ');
+});
+
+test('a section runs from its heading line to the next level-2 heading, or to the end', () => {
+  const text = '# T\n\n## A\n/plugin a\n\n### A1\n\n## AB\nx\n\n## B\n/plugin b\n';
+
+  assert.equal(section(text, '## A'), '## A\n/plugin a\n\n### A1\n\n');
+  assert.equal(section(text, '## B'), '## B\n/plugin b\n');
+  assert.equal(section('## A\r\nx\r\n## B\r\n', '## A'), '## A\r\nx\r\n');
+  assert.throws(() => section(text, '## C'), /no "## C" section/);
+});
+
+test('findSection gives the section a heading with trailing spaces starts, and undefined where section throws', () => {
+  assert.equal(findSection('# T\n## A  \nx\n## B\n', '## A'), '## A  \nx\n');
+  assert.equal(findSection('# T\n## AB\nx\n', '## A'), undefined);
+});
+
+test('steps maps each numbered step of the Decision procedure to its text, up to the next step or the section end', () => {
+  const text = '## Doing the step\n\n1. Not a step.\n\n## Decision procedure\n\n1. One\n   a. inside\n2. Two\n\n## After\n';
+
+  assert.deepEqual([...steps(text)], [
+    ['1', '1. One\n   a. inside\n'],
+    ['2', '2. Two\n\n'],
+  ]);
+  assert.throws(() => steps('## Other\n1. One\n'), /no "## Decision procedure" section/);
+});
+
+test('steps reads a two-digit step whole and splits only at a step number that opens a line', () => {
+  const text = '## Decision procedure\n\nRead as in 2. below.\n9. Nine\n10. Ten, then 3. not a step\n';
+
+  assert.deepEqual([...steps(text)], [
+    ['9', '9. Nine\n'],
+    ['10', '10. Ten, then 3. not a step\n'],
+  ]);
+});
+
+test('skillText and transformationNames read the checkout repoRoot names', () => {
+  assert.match(skillText('tddux-green'), /^name: tddux-green$/m);
+  assert.deepEqual(transformationNames().slice(0, 2), ['{} -> nil', 'nil -> constant']);
+  assert.equal(transformationNames().length, 14);
+});
+
+test('transformationNames reads a name only from a numbered line that opens with it, not from one quoted mid-line', () => {
+  const dir = repo({ 'skills/tddux-green/references/transformations.md': '1. `(a -> b)` first\nSee 2. `(not a name)` here.\n2. `(c -> d)` second\n' });
+
+  assert.deepEqual(transformationNames(dir), ['a -> b', 'c -> d']);
 });
 
 test('a named folder with no Markdown in it is a problem, not a clean scan', () => {
@@ -119,4 +180,12 @@ test('a plugin.json is scanned like a Markdown file, and a .ts, .txt, .mdx or .j
     problems: [],
     files: ['plugins/tddux/.claude-plugin/plugin.json', 'plugins/tddux/notes.md'],
   });
+});
+
+test('assertInOrder passes anchors found in the order given, a string or a pattern, and fails a missing or misplaced one', () => {
+  const text = 'first, then second, then third';
+
+  assertInOrder(text, ['first', /sec\w+/, 'third']);
+  assert.throws(() => assertInOrder(text, ['first', 'fourth']), /missing anchor: fourth/);
+  assert.throws(() => assertInOrder(text, ['third', 'first']), assert.AssertionError);
 });

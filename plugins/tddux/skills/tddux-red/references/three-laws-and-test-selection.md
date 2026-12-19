@@ -3,7 +3,7 @@
 Scope: the Three Laws of TDD spine plus how to choose the NEXT failing (red) unit test --
 the running test list, taking one step at a time, starting from the degenerate or starter
 case, and triangulating with another concrete example to drive out the next test. Also the
-classify-first framing that keeps the red step distinct from the green step (tddux-tpp) and the
+classify-first framing that keeps the red step distinct from the green step (tddux-green) and the
 refactor step (tddux-refactor). This is the red step's entry point: what to test next, and why.
 
 ## Keep a running test list
@@ -66,7 +66,7 @@ describe('sumOf', () => {
 ```ts
 // sum-of.ts -- the not-implemented stand-in the red step creates in its own module, never
 // in the test file: the real export, the correct signature, nothing behind it yet.
-// tddux-tpp picks the transformation that fills it in.
+// tddux-green picks the transformation that fills it in.
 export function sumOf(values: number[]): number {
   throw new Error('not implemented');
 }
@@ -82,8 +82,8 @@ export function sumOf(values: number[]): number {
 - Boundary: adding another example here is a test-SELECTION move. It chooses the next failing test
   that the current code cannot satisfy -- that is all it does on the red side. Turning those
   examples into a general implementation (faking a constant and then generalizing, or writing the obvious implementation outright) is the GREEN step, and choosing that transformation by
-  priority is tddux-tpp's job, not this skill's. Triangulation in this reference selects the next test;
-  it never generalizes production code. tddux-red picks the test; tddux-tpp makes it pass.
+  priority is tddux-green's job, not this skill's. Triangulation in this reference selects the next test;
+  it never generalizes production code. tddux-red picks the test; tddux-green makes it pass.
 
 ## The Three Laws spine and classify-first
 
@@ -106,9 +106,9 @@ triangulation all operate inside the discipline these laws impose.
   failure-versus-error section. The two answer different questions, and the word failure does double
   duty across them -- code that does not compile satisfies Law 2's stopping rule without being the
   red you hand it forward on.
-- Law 3 -- the tddux-tpp handoff: write only as much production code as it takes to pass the one
-  failing test. That is the green step, and it is tddux-tpp's job, not this skill's. tddux-red confirms
-  the red bar fails for the right reason and hands the failing test forward; tddux-tpp then chooses the
+- Law 3 -- the tddux-green handoff: write only as much production code as it takes to pass the one
+  failing test. That is the green step, and it is tddux-green's job, not this skill's. tddux-red confirms
+  the red bar fails for the right reason and hands the failing test forward; tddux-green then chooses the
   minimal transformation that turns it green. The handoff is how this skill applies Law 3; the law
   itself only limits the production code.
 
@@ -123,9 +123,9 @@ to name it, how to structure the test being written (arrange-act-assert or given
 this test fails or will fail for the right reason, how to fit a new test to the way the codebase
 already writes its tests, whether this is a good test, or which tests to add to code that already
 works -- is the red step, and the red step is tddux-red: apply the selection moves above under the
-Three Laws. An ask to make a failing test pass is the green step, and the green step is tddux-tpp:
+Three Laws. An ask to make a failing test pass is the green step, and the green step is tddux-green:
 hand it off and stop. An ask to add a new behavior, or to change what working code does, starts in
-tddux-red, because Law 1 gates production code behind a failing test, and moves on to tddux-tpp once
+tddux-red, because Law 1 gates production code behind a failing test, and moves on to tddux-green once
 that test is red, which is the Law 3 handoff described above. An ask to improve structure or
 readability without changing behavior -- clean up this function, tidy this test file, de-duplicate
 this module -- or saying "I just finished making a test pass, what now?" is the refactor step, and

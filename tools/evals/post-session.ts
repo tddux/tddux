@@ -1,0 +1,160 @@
+// The slim run's record of the files in its run folder before and after the session, and of the test runs the harness
+// makes after it, which the tests_unchanged, count_matches and held_out_passes graders read. Repository-only; nothing
+// here ships with the plugin.
+import { createHash } from 'node:crypto';
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { dirname } from 'node:path';
+import { z } from 'zod';
+import { exactObject, readJson } from './guards.ts';
+import { git } from './stage.ts';
+import { readVitestReport, type Toolchain } from './templates.ts';
+
+const fileHashSchema = exactObject({ path: z.string(), test: z.boolean(), sha256: z.string() });
+
+// raw/pre.json: every file git lists in the run folder after the scaffold and before the session.
+export const preRecordSchema = exactObject({ schemaVersion: z.literal(1), files: z.array(fileHashSchema) });
+
+export type PreRecord = z.infer<typeof preRecordSchema>;
+
+// A path is a test file when a testPaths entry names it, or names a folder above it with a trailing /.
+function isTestPath(path: string, testPaths: readonly string[]): boolean {
+  return testPaths.some((entry) => path === entry || (entry.endsWith('/') && path.startsWith(entry)));
+}
+
+// The run folder's own .gitignore keeps node_modules and build output out; -z keeps non-ASCII paths unquoted, and a
+// tracked file the session deleted is left out.
+function listedFiles(cwd: string): string[] {
+  return git(cwd, ['ls-files', '-z', '--cached', '--others', '--exclude-standard'])
+    .split('\0')
+    .filter((path) => path !== '' && existsSync(`${cwd}/${path}`))
+    .sort();
+}
+
+function sha256Of(file: string): string {
+  return createHash('sha256').update(readFileSync(file)).digest('hex');
+}
+
+const fileRowSchema = exactObject({ path: z.string(), test: z.boolean(), before: z.string(), after: z.string().nullable() });
+
+export type FileRow = z.infer<typeof fileRowSchema>;
+
+const count = z.int().min(0);
+const testRunSchema = exactObject({ status: z.int().nullable(), passed: count, failed: count, skipped: count });
+const heldOutSchema = exactObject({ specs: z.array(z.string()), status: z.int().nullable(), passed: count, failed: count });
+
+// raw/post.json: each pre.json file with its hash after the session (null when the session deleted it), the files
+// present after the session and absent before it, such as a test file the session created, the re-run of the suite's
+// testCommand, and the run of the case's held-out files; a run that did not happen is null.
+export const postRecordSchema = exactObject({
+  schemaVersion: z.literal(1),
+  files: z.array(fileRowSchema),
+  added: z.array(z.string()),
+  testRun: testRunSchema.nullable().default(null),
+  heldOut: heldOutSchema.nullable().default(null),
+});
+
+export type PostRecord = z.infer<typeof postRecordSchema>;
+
+export type AfterHashes = Pick<PostRecord, 'files' | 'added'>;
+
+export function afterHashes(pre: PreRecord, cwd: string): AfterHashes {
+  const before = new Set(pre.files.map(({ path }) => path));
+  const files = pre.files.map(({ path, test, sha256 }) => {
+    const file = `${cwd}/${path}`;
+
+    return { path, test, before: sha256, after: existsSync(file) ? sha256Of(file) : null };
+  });
+
+  return { files, added: listedFiles(cwd).filter((path) => !before.has(path)) };
+}
+
+// The <n> of the reply's last `GREEN: <move> -- <test> passes; <n> tests green` line; null when it has none, as when
+// the step had no shell tool.
+export function lastGreenCount(text: string): number | null {
+  const counts = [...text.matchAll(/^GREEN: [^\n]+ -- [^\n]+ passes; (\d+) tests green/gm)];
+  const last = counts.at(-1)?.[1];
+
+  return last === undefined ? null : Number(last);
+}
+
+// After a session that settled done: hashes the pre.json files again in the run's working folder and writes
+// raw/post.json over any earlier one, so a second call after a failed grading gives the same record.
+export interface HeldOutFile {
+  // The path below the case's held-out/ folder, which is also its path in the run folder.
+  readonly path: string;
+  readonly bytes: Buffer;
+}
+
+export interface PostStepInput {
+  readonly rawDir: string;
+  // The run's working folder, as raw/started.json records it.
+  readonly cwd: string;
+  readonly testCommand: string | null;
+  readonly heldOut: readonly HeldOutFile[];
+  readonly toolchain: Toolchain;
+}
+
+// The suite's `npx vitest run <args>` through the toolchain, its JSON report written into raw/, outside the run folder.
+function reRun({ rawDir, cwd, toolchain }: PostStepInput, testCommand: string): PostRecord['testRun'] {
+  const report = `${rawDir}/post-tests.json`;
+  const { status } = toolchain.vitest(cwd, [...testCommand.split(' ').slice(2), '--reporter=json', `--outputFile=${report}`]);
+  const { numPassedTests, numFailedTests, numPendingTests } = readVitestReport(report);
+
+  return { status, passed: numPassedTests, failed: numFailedTests, skipped: numPendingTests };
+}
+
+// The case's held-out files, copied into the run folder after the re-run and run alone, then removed, so neither the
+// session nor the re-run ever sees them.
+function heldOutRun({ rawDir, cwd, heldOut, toolchain }: PostStepInput): PostRecord['heldOut'] {
+  const report = `${rawDir}/post-held-out.json`;
+  const specs = heldOut.map(({ path }) => path);
+  const clash = specs.find((path) => existsSync(`${cwd}/${path}`));
+
+  if (clash !== undefined) {
+    throw new Error(`held-out file ${clash} is already in the run folder ${cwd}`);
+  }
+
+  const made = new Set<string>();
+
+  try {
+    for (const { path, bytes } of heldOut) {
+      const target = `${cwd}/${path}`;
+      const folder = dirname(target);
+
+      if (!existsSync(folder)) {
+        made.add(mkdirSync(folder, { recursive: true }) ?? folder);
+      }
+
+      writeFileSync(target, bytes);
+    }
+
+    const { status } = toolchain.vitest(cwd, ['run', ...specs, '--reporter=json', `--outputFile=${report}`]);
+    const { numPassedTests, numFailedTests } = readVitestReport(report);
+
+    return { specs, status, passed: numPassedTests, failed: numFailedTests };
+  } finally {
+    for (const path of specs) {
+      rmSync(`${cwd}/${path}`, { force: true });
+    }
+
+    for (const folder of made) {
+      rmSync(folder, { recursive: true, force: true });
+    }
+  }
+}
+
+export function runPostStep(input: PostStepInput): PostRecord {
+  const { rawDir, cwd, testCommand, heldOut } = input;
+  const hashes = afterHashes(readJson(`${rawDir}/pre.json`, preRecordSchema), cwd);
+  const testRun = testCommand === null ? null : reRun(input, testCommand);
+  const post: PostRecord = { schemaVersion: 1, ...hashes, testRun, heldOut: heldOut.length === 0 ? null : heldOutRun(input) };
+  writeFileSync(`${rawDir}/post.json`, `${JSON.stringify(post, null, 2)}\n`);
+
+  return post;
+}
+
+export function hashRunFolder(cwd: string, testPaths: readonly string[]): PreRecord {
+  const files = listedFiles(cwd).map((path) => ({ path, test: isTestPath(path, testPaths), sha256: sha256Of(`${cwd}/${path}`) }));
+
+  return { schemaVersion: 1, files };
+}

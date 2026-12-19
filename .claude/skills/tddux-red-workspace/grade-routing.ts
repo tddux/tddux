@@ -1,7 +1,7 @@
 // The routing-correctness grader for the placement A/B: one closed destination label per captured answer, compared
 // with the case's expected label from tools/rgr-cases.json. Repository-only; nothing here ships with the plugin.
 //
-// Labels: tddux-red, tddux-tpp, tddux-refactor, an ordered pair `<a> -> <b>`, or NONE. Pass is label equality, with
+// Labels: tddux-red, tddux-green, tddux-refactor, an ordered pair `<a> -> <b>`, or NONE. Pass is label equality, with
 // no partial credit: a phrase-set grader once rewarded the skill's own wording and false-failed a baseline that was
 // right in other words. One affirmed name resolves deterministically (except on the two-hop case); two or more, or
 // none, go to a blind judge. It runs after a capture, offline, and calls no model. Its checks run as node:test in

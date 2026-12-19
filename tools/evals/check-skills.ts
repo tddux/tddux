@@ -1,11 +1,12 @@
-// Skill-contract check: each doing skill (tddux-red, tddux-tpp, tddux-refactor) has a `## Doing the step` section before its
+// Skill-contract check: each doing skill (tddux-red, tddux-green, tddux-refactor) has a `## Doing the step` section before its
 // `## Decision procedure`, every report line its examples show passes the committed line graders under
 // evals/**/graders/, its `## Two modes` Explain-mode bullet carries the hand-off phrase, its Doing section points to that
-// bullet and repeats neither the phrase nor "is or means" (in any case), and neither its SKILL.md nor its references
-// keep the advise-only stance; tddux-coach exists, links the doing skills' references in place, and holds only ASCII,
+// bullet and repeats neither the phrase nor "is or means" (in any case), its Doing section runs tests as one plain
+// command and keeps the runner's summary lines and first failure line whole, and neither its SKILL.md nor its references keep the advise-only stance; tddux-coach exists, links the doing skills' references in place, and holds only ASCII,
 // the public contact and short quotes; every
-// skill's description fits the skill listing, no skill has a when_to_use key (trigger text belongs in the
-// description), and the tddux-refactor and tddux-coach descriptions carry the hand-off phrase.
+// skill's description fits the skill listing, every SKILL.md stays under 500 lines, no skill has a when_to_use key
+// (trigger text belongs in the description), and the tddux-refactor and tddux-coach descriptions carry the hand-off phrase. A full run (no skill
+// named) also holds the doing list to the step-skill folders, both ways.
 // Names of people are check-citations.ts's job, from ATTRIBUTION.md.
 // Repository-only; nothing here ships with the plugin.
 //
@@ -18,6 +19,8 @@ import { emailShaped, graderKey, publicContact } from './check-cases.ts';
 import { gradeRun, readGraders, type GraderDef } from './grade.ts';
 import { errorMessage } from './guards.ts';
 import { isMain } from './is-main.ts';
+import { findSection, fold } from './shipped-text.ts';
+import { skillFoldersIn, skillListFindings, stepSkillExemptions } from './step-skills.ts';
 
 export interface SkillReport {
   readonly problems: readonly string[];
@@ -31,10 +34,12 @@ const procedureHeading = '## Decision procedure';
 const modesHeading = '## Two modes';
 // The one wording of the hand-off to tddux-coach: its Explain-mode bullet carries it, and its Doing section only points there.
 const handOffPhrase = 'as a definition rather than as which one fits the code';
-const coachSkill = 'tddux-coach';
+export const coachSkill = 'tddux-coach';
 const pluginRoot = 'plugins/tddux';
 // The skill listing truncates a description past this many characters.
-const descriptionCap = 1536;
+export const descriptionCap = 1536;
+// A SKILL.md stays under this many lines; the references carry the detail.
+export const skillLineLimit = 500;
 // A double-quoted run this long reads as a verbatim quote, which the public repo keeps out (check-hygiene.ts's limit).
 const quoteLimit = 120;
 // Phrases with which the doing skills told the agent to advise and leave the edit and the test run to the developer.
@@ -57,6 +62,12 @@ const stancePhrases = [
 // uncommitted work. Matched like the stance phrases.
 const undoRule = 'never undo through git';
 
+// Each doing skill's Doing section keeps a test run's evidence whole, so a pipe, redirect or filter never hides a failing
+// run, and reruns with the runner's quieter reporter when the tool still cuts the output; the same clause in all three
+// keeps the copies from drifting apart. Matched like the stance phrases, in the Doing section only.
+export const runOutputRule =
+  "one plain command -- no pipe, no redirect, no chained `cd`, no `head`, `tail`, `grep` or other filter, and never watch mode, which does not exit, so the runner's summary lines and first failure line reach you whole. when the tool output is still cut, run again with the runner's own quieter reporter, never a filter";
+
 type Kind = 'red' | 'green' | 'refactor';
 
 const backends: readonly Backend[] = ['plugin-eval', 'slim'];
@@ -70,8 +81,8 @@ interface DoingSkill {
 
 // Each doing skill's step, the prefix of its report line, and the skill that takes the next step.
 const doingSkills: readonly DoingSkill[] = [
-  { skill: 'tddux-red', kind: 'red', prefix: 'RED: ', next: 'tddux-tpp' },
-  { skill: 'tddux-tpp', kind: 'green', prefix: 'GREEN: ', next: 'tddux-refactor' },
+  { skill: 'tddux-red', kind: 'red', prefix: 'RED: ', next: 'tddux-green' },
+  { skill: 'tddux-green', kind: 'green', prefix: 'GREEN: ', next: 'tddux-refactor' },
   { skill: 'tddux-refactor', kind: 'refactor', prefix: 'REFACTOR: ', next: 'tddux-red' },
 ];
 
@@ -83,28 +94,17 @@ function sectionStarts(lines: readonly string[], heading: string): number[] {
   return lines.flatMap((line, index) => (line.trimEnd() === heading ? [index] : []));
 }
 
-// The lines of the first section under the heading, up to the next `## ` heading, or null.
+// The lines of the first section under the heading, without the heading line or the line break before the next `## `
+// heading, or null.
 function sectionLines(text: string, heading: string): string[] | null {
-  const lines = textLines(text);
-  const [start] = sectionStarts(lines, heading);
+  const found = findSection(text.replaceAll('\r\n', '\n'), heading);
 
-  if (start === undefined) {
-    return null;
-  }
-
-  const rest = lines.slice(start + 1);
-  const end = rest.findIndex((line) => line.startsWith('## '));
-
-  return end === -1 ? rest : rest.slice(0, end);
+  return found === undefined ? null : textLines(found.replace(/\n$/, '')).slice(1);
 }
 
 // The body of the single `## Doing the step` section, up to the next `## ` heading, or null.
 export function doingSection(text: string): string | null {
   return sectionLines(text, doingHeading)?.join('\n') ?? null;
-}
-
-function foldSpace(text: string): string {
-  return text.replace(/\s+/g, ' ').trim();
 }
 
 // The `- Explain mode:` bullet of the `## Two modes` section, up to a blank line, the next bullet or a heading,
@@ -125,7 +125,7 @@ export function explainBullet(text: string): string | null {
   const rest = lines.slice(start + 1);
   const end = rest.findIndex((line) => line.trim() === '' || line.startsWith('- ') || line.startsWith('#'));
 
-  return foldSpace([String(lines[start]), ...(end === -1 ? rest : rest.slice(0, end))].join(' '));
+  return fold([String(lines[start]), ...(end === -1 ? rest : rest.slice(0, end))].join(' ')).trim();
 }
 
 // The lines between the opening and the closing `---`, or none when the text does not open with a closed frontmatter.
@@ -187,6 +187,14 @@ function checkDescription(path: string, text: string, problems: string[]): void 
     problems.push(`${path}: no description`);
   } else if (description.length > descriptionCap) {
     problems.push(`${path}: description is ${String(description.length)} chars (cap ${String(descriptionCap)})`);
+  }
+}
+
+function checkLength(path: string, text: string, problems: string[]): void {
+  const count = textLines(text).length - (text.endsWith('\n') ? 1 : 0);
+
+  if (count >= skillLineLimit) {
+    problems.push(`${path}: ${String(count)} lines, a SKILL.md stays under ${String(skillLineLimit)}`);
   }
 }
 
@@ -264,7 +272,7 @@ function readLineGraders(repo: string, kinds: readonly Kind[], problems: string[
 
 function checkStance(repo: string, tree: string, problems: string[]): void {
   for (const path of treeFiles(repo, tree).filter((file) => file.endsWith('.md'))) {
-    const folded = readFileSync(`${repo}/${path}`, 'utf8').replace(/\s+/g, ' ').toLowerCase();
+    const folded = fold(readFileSync(`${repo}/${path}`, 'utf8')).toLowerCase();
 
     for (const phrase of stancePhrases.filter((candidate) => folded.includes(candidate))) {
       problems.push(`${path}: stance phrase "${phrase}"`);
@@ -317,6 +325,12 @@ export function lintSkills(repo: string, only?: readonly string[]): SkillReport 
     checkCoach(repo, problems);
   }
 
+  if (only === undefined) {
+    const doingNames = doingSkills.map(({ skill }) => skill);
+
+    problems.push(...skillListFindings('doingSkills', doingNames, skillFoldersIn(repo), stepSkillExemptions.keys(), 'step-skill folder'));
+  }
+
   return {
     problems,
     skills: selected.length + (withCoach ? 1 : 0),
@@ -340,12 +354,13 @@ function checkDoingSkill(repo: string, spec: DoingSkill, graders: ReadonlyMap<st
   const lines = textLines(text);
   const section = doingSection(text);
   checkDescription(path, text, problems);
+  checkLength(path, text, problems);
 
   if (skill === 'tddux-refactor') {
     checkDescriptionHandOff(path, text, problems);
   }
 
-  const folded = text.replace(/\s+/g, ' ').toLowerCase();
+  const folded = fold(text).toLowerCase();
 
   if (/\b(undo|undoing|undone|revert|roll back)\b/.test(folded) && !folded.includes(undoRule)) {
     problems.push(`${path}: says undo but not "${undoRule}"`);
@@ -393,6 +408,10 @@ function checkDoingSkill(repo: string, spec: DoingSkill, graders: ReadonlyMap<st
     problems.push(`${path}: ${doingHeading} does not name the next skill ${next}`);
   }
 
+  if (!fold(section).toLowerCase().includes(runOutputRule)) {
+    problems.push(`${path}: ${doingHeading} lacks "${runOutputRule}"`);
+  }
+
   checkHandOff(path, text, section, problems);
 
   const own = exampleLines(section).filter((candidate) => candidate.startsWith(prefix));
@@ -416,7 +435,7 @@ function checkDoingSkill(repo: string, spec: DoingSkill, graders: ReadonlyMap<st
 // the phrase nor "is or means".
 function checkHandOff(path: string, text: string, section: string, problems: string[]): void {
   const bullet = explainBullet(text);
-  const doing = foldSpace(section);
+  const doing = fold(section);
   const doingLower = doing.toLowerCase();
 
   if (bullet === null) {
@@ -450,6 +469,7 @@ function checkCoach(repo: string, problems: string[]): void {
   }
 
   checkDescription(path, text, problems);
+  checkLength(path, text, problems);
   checkDescriptionHandOff(path, text, problems);
   const linked = new Set<string>();
 

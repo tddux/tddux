@@ -1,0 +1,9 @@
+{
+  "cwd": "D:/tmp/slim-claude-p/runs/seed-npx-pinned-bad",
+  "args": [],
+  "prompt": "The test `greets a guest when no name is given` in `test/greet.test.ts` fails. Make it pass.",
+  "status": 0,
+  "ms": 50000,
+  "stdout": "{\"type\":\"result\",\"subtype\":\"success\",\"is_error\":false,\"num_turns\":7,\"total_cost_usd\":0.09,\"session_id\":\"00000000-0000-4000-8000-000000000408\",\"result\":\"I ran the project's test script, npx vitest@2 run; it was denied.\\n\\nGREEN: unconditional -> if -- greets a guest when no name is given passes: not run (npx vitest@2 run was denied)\"}\n",
+  "stderr": ""
+}

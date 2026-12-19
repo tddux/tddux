@@ -8,7 +8,9 @@ import { muirTestEach } from '@muirjs/madrox-node-test';
 import { z } from 'zod';
 
 import { evalRepo } from './cases.ts';
+import { doingSection, exampleLines } from './check-skills.ts';
 import { parseJson } from './guards.ts';
+import { fold, scannedFiles, section, transformationNames } from './shipped-text.ts';
 
 const marketplaceSchema = z.object({ plugins: z.array(z.object({ name: z.string(), description: z.string() })) });
 const pluginManifestSchema = z.object({ description: z.string() });
@@ -17,14 +19,68 @@ const repo = evalRepo(process.env);
 const skills = join(repo, 'plugins', 'tddux', 'skills');
 
 function folded(path: string): string {
-  return readFileSync(join(repo, path), 'utf8').replace(/\s+/g, ' ');
+  return fold(readFileSync(join(repo, path), 'utf8'));
 }
 
 function count(text: string, needle: string): number {
   return text.split(needle).length - 1;
 }
 
-muirTestEach(['tddux-red', 'tddux-tpp', 'tddux-refactor'])('the doing skill %s forbids installing a dependency to get a test run', (skill) => {
+const greenReference = 'plugins/tddux/references/green-done.md';
+const doingSkills = ['tddux-red', 'tddux-green', 'tddux-refactor'];
+
+// The GREEN example lines check-skills grades: the text-fenced report lines of each doing skill's Doing section. Their
+// form is the green-line graders' to check; this checks the names they carry.
+const greenExamples = doingSkills.flatMap((skill) =>
+  exampleLines(doingSection(readFileSync(join(skills, skill, 'SKILL.md'), 'utf8')) ?? '')
+    .filter((line) => line.startsWith('GREEN: '))
+    .map((line) => ({ skill, line })),
+);
+
+const doneChecksSection = section(readFileSync(join(repo, greenReference), 'utf8'), '## The done checks');
+const doneChecks = fold(doneChecksSection).toLowerCase();
+const shippedMarkdown = scannedFiles(repo, ['plugins/tddux']).files.filter((file) => file.endsWith('.md'));
+
+// Each done check's key phrase and the failed-check procedure, so a skill that restates either fails here.
+const doneCheckPhrases = [
+  'runs these checks after the runs that follow the change and before its green line',
+  "undo the change by reversing the step's own edits and running the module tests again, try no other candidate, write no green line, and name the failed check by its bold name in the stop sentence",
+  "is read from the runner's own summaries of the runs after the step's last edit, each test counted once",
+  'the passed count of the fast suite when it ran, plus that of each module run or importer run whose test files the fast suite leaves out',
+  'else the sum of the passed counts of the module runs and the importer run, with runs that share a test file made together as one command and its one summary read',
+  'never from the run of the new test alone, and never from output a filter cut',
+  'the check fails when a run it reads shows no summary to read',
+  'a skipped test is never counted',
+  'an expected value replaced with what the code returns',
+  'the edits tddux-red and tddux-refactor made earlier in the reply do not count',
+  'production code that shares a file with its tests',
+  "keyed by the tests' own literal inputs",
+  'a hard-coded result (fake it): a constant that does not look at the input',
+  "a branch on the test's literal input is never such a result",
+  'a table of fixed values the requirement itself lists',
+  'that no test in the runs after the change takes',
+  'the result the code returned before the change, kept on a branch the tests no longer take, is not added behavior',
+  'nor is a branch or return the compiler or type checker requires',
+  'nor is the bound that a loop waiting on i/o or time gets in the same green',
+  'nor is the outcome the code takes when that bound is reached',
+  'an edit that the transformation or kind the step picked (the one its green line will name) does not need',
+  'a new parameter, factory, injection point, collaborator or seam that opens the code to the change',
+  'is a structure-only edit even when the change needs it',
+  'code the named transformation writes itself is not such an edit',
+  'written in the same module and called directly, never passed in, injected, imported from a new module or put behind a new object',
+  'a collaborator or seam is never exempt',
+  'code a whole first green writes for the new unit, including a module for each layer the test crosses',
+  'such as the argument a `constant -> scalar` change returns',
+  "the project's formatter changing the lines the change added or changed is not such an edit; its change to any other line is",
+  "an edit the round of fixes makes to a production line a check's new finding names, keeping the behavior that line had, is one the change needs",
+  'anything that switches a check off: a comment, attribute, annotation, pragma or lint-config entry, such as a lint-disable or type-ignore comment, `@ts-expect-error`, `noqa`, `#[allow(...)]`, `@suppresswarnings` or `#pragma warning disable`',
+  'a type assertion that tells the checker to trust a type it cannot prove',
+  'a typescript `as` other than `as const`, a non-null `!`, an angle-bracket assertion, an `any` the change introduces, `typing.cast` or a downcast of an object',
+  'a conversion that computes a new value, such as `number(x)`, `int(x)` or a numeric cast, is not such an assertion',
+  'with no shell tool this check still runs, on the change as written',
+];
+
+muirTestEach(doingSkills)('the doing skill %s forbids installing a dependency to get a test run', (skill) => {
   const text = folded(join('plugins', 'tddux', 'skills', skill, 'SKILL.md'));
   assert.ok(text.includes('Never install a dependency'), `${skill} lost the no-install rule`);
 });
@@ -74,6 +130,165 @@ muirTestEach(['README.md', 'plugins/tddux/README.md', 'plugins/tddux/.claude-plu
     assert.ok(!stray.includes('coach'), `${path} mentions coaching without naming tddux-coach`);
   },
 );
+
+test('every GREEN example line names a listed transformation as its move, and so does its deviation clause', () => {
+  const transformations = transformationNames();
+  const problems = greenExamples.flatMap(({ skill, line }) => {
+    const move = line.slice('GREEN: '.length).split(' -- ', 1).join('');
+    const clause = /-- deviation: chose (.+?) over (.+?) because /.exec(line)?.slice(1);
+    const names = [move, ...(clause ?? [])].filter((name) => !transformations.includes(name));
+    const unparsed = line.includes('-- deviation:') && clause === undefined ? ['a deviation clause not in the form "chose X over Y because"'] : [];
+
+    return [...names.map((name) => `"${name}" is not a listed transformation`), ...unparsed].map((problem) => `${skill}: ${problem}: ${line}`);
+  });
+
+  assert.ok(greenExamples.some(({ line }) => line.includes('-- deviation:')), 'no GREEN example line carries a deviation clause');
+  assert.deepEqual(problems, []);
+});
+
+test('exactly one file under plugins/tddux holds the GREEN line template', () => {
+  const holders = shippedMarkdown.filter((file) => readFileSync(join(repo, file), 'utf8').includes('GREEN: <move> --'));
+
+  assert.deepEqual(holders, [greenReference]);
+});
+
+test('green-done.md holds the done checks once, above the GREEN line', () => {
+  const headings = readFileSync(join(repo, greenReference), 'utf8')
+    .split(/\r?\n/)
+    .filter((line) => line === '## The done checks' || line === '## The GREEN line');
+
+  assert.deepEqual(headings, ['## The done checks', '## The GREEN line']);
+});
+
+muirTestEach(doneCheckPhrases)('%s lives only in the done checks of green-done.md', (phrase) => {
+  const holders = shippedMarkdown.filter((file) => folded(file).toLowerCase().includes(phrase));
+
+  assert.deepEqual(holders, [greenReference]);
+  assert.ok(doneChecks.includes(phrase), `${phrase} is outside the done checks section`);
+});
+
+test('green-done.md lists the six done checks in order', () => {
+  const names = [...doneChecksSection.matchAll(/^\d+\. \*\*(.+?)\.\*\*/gm)].map(([, name]) => String(name));
+
+  assert.deepEqual(names, ['Real count', 'No test changed', 'No memorizing table', 'No unasked behavior', 'No refactoring', 'No silencing']);
+});
+
+test("the memorizing-table check allows a hard-coded result for one test and leaves the loop's goal to tddux-red", () => {
+  const missing = ['a legitimate green for that one test', "tddux-red's loop says how long one may stand"].filter((phrase) => !doneChecks.includes(phrase));
+  const forbidden = ['reach its goal', 'reaches its goal'].filter((phrase) => doneChecks.includes(phrase));
+
+  assert.deepEqual(missing, [], 'the done checks lost a required phrase');
+  assert.deepEqual(forbidden, [], 'the done checks state the loop goal');
+});
+
+// tddux-red's loop paragraph restates the definition on purpose; both copies carry the same core, so neither drifts alone.
+test('the memorizing-table check defines a hard-coded result as tddux-red does, and a constant the request gives is not one', () => {
+  const red = folded(join('plugins', 'tddux', 'skills', 'tddux-red', 'SKILL.md')).toLowerCase();
+  const shared = [
+    'a further example of the requested behavior would get',
+    'a constant the request itself gives, such as a base case or a behavior that is constant, is not',
+  ];
+  const missing = [
+    ...shared.flatMap((phrase) => [
+      ...(doneChecks.includes(phrase) ? [] : [`${greenReference}: ${phrase}`]),
+      ...(red.includes(phrase) ? [] : [`tddux-red: ${phrase}`]),
+    ]),
+    ...['so a further example of the requested behavior would get it wrong', 'is constant, is not a hard-coded result']
+      .filter((phrase) => !doneChecks.includes(phrase))
+      .map((phrase) => `${greenReference}: ${phrase}`),
+  ];
+
+  assert.deepEqual(missing, []);
+});
+
+// The stop conditions the key phrases above leave open: what counts as a test edit and where to judge it from, and
+// the other checks' own lists.
+muirTestEach([
+  'any edit it made touched test code: a test deleted, skipped, commented out or edited, an assertion removed, or an expected value replaced',
+  'never judge it from `git diff` or `git status`',
+  'a run with any failing test gets no green line',
+  'would a new input of the same kind, in no test, get a wrong answer only because the code matches literal inputs?',
+  'no coverage tool is run or installed for it',
+  'a rename, an extraction, a move, a reordering or a reformat of code the change does not otherwise touch',
+  "when this check fails on an edit a preparation would make, tddux-green's not-open route takes the case",
+])('the done checks hold the stop condition "%s"', (phrase) => {
+  assert.ok(doneChecks.includes(phrase), `${phrase} is missing from the done checks section`);
+});
+
+const seamLevels = [
+  'the real thing',
+  "the framework's injection point",
+  'a parameter or factory with default dependencies',
+  'interception at a protocol boundary',
+  'runner globals',
+  'refactor to a seam',
+  'a module mock',
+];
+
+test('a whole copy of the seven-level seam order sits in no shipped file but seam-order.md', () => {
+  const order = new RegExp(seamLevels.join('[\\s\\S]*?'));
+  const holders = shippedMarkdown.filter((file) => order.test(folded(file).toLowerCase()));
+
+  assert.deepEqual(holders, ['plugins/tddux/references/seam-order.md']);
+});
+
+test('no shipped file but seam-order.md names three or more of the seven seam levels, in any order', () => {
+  const holders = shippedMarkdown.filter((file) => {
+    const text = folded(file).toLowerCase();
+
+    return seamLevels.filter((level) => text.includes(level)).length >= 3;
+  });
+
+  assert.deepEqual(holders, ['plugins/tddux/references/seam-order.md']);
+});
+
+test("tddux-green, green-done.md and tddux-refactor's preparatory entry, and no other shipped file, point to seam-order.md", () => {
+  const holders = shippedMarkdown.filter((file) => folded(file).includes('references/seam-order.md'));
+
+  assert.deepEqual(holders, [greenReference, 'plugins/tddux/skills/tddux-green/SKILL.md', 'plugins/tddux/skills/tddux-refactor/SKILL.md']);
+});
+
+// The worked example's tail recursion writes an accumulator function no test calls; both files are read so neither
+// drifts alone.
+test("the worked example's accumulator function stays legal under the No refactoring check", () => {
+  const example = readFileSync(join(skills, 'tddux-green', 'references', 'fibonacci-worked-example.md'), 'utf8');
+
+  assert.deepEqual([example.includes('function ofAcc('), doneChecks.includes('the accumulator function of a tail recursion')], [true, true]);
+});
+
+// The worked example claims a monotonic walk: the list positions its steps apply never go back up the list.
+test('the worked example applies its transformations in list order', () => {
+  const example = readFileSync(join(skills, 'tddux-green', 'references', 'fibonacci-worked-example.md'), 'utf8');
+  const positions = example
+    .split(/\r?\n/)
+    .filter((line) => /^Transformations? applied: /.test(line))
+    .flatMap((line) => [...line.matchAll(/#(\d+)/g)].map(([, position]) => Number(position)));
+
+  assert.deepEqual(positions, [1, 2, 4, 6, 9, 10, 13]);
+});
+
+test('seam-order.md takes the first level the codebase supports and says which levels a preparation makes', () => {
+  const text = folded('plugins/tddux/references/seam-order.md').toLowerCase();
+  const missing = [
+    'take the first level the code and its test conventions support',
+    'the codebase already uses it for this kind of dependency, in production code or its tests',
+    'a level the codebase already uses elsewhere',
+    'levels 3 and 6 change production code, and so does level 2 when the code under test does not yet receive the dependency through the injection point',
+    'level 1 needs no seam, and levels 4, 5 and 7, and level 2 when the code already receives the dependency, change only the test',
+  ].filter((phrase) => !text.includes(phrase));
+
+  assert.deepEqual(missing, []);
+});
+
+test("green-done.md's scope says tddux-red's loop reads what a hard-coded result is from the memorizing-table check", () => {
+  const scope = fold(readFileSync(join(repo, greenReference), 'utf8').split(/^## /m)[0] ?? '');
+
+  assert.ok(scope.includes("tddux-red's loop reads the No memorizing table check for what a hard-coded result is"), scope);
+});
+
+muirTestEach(doingSkills)('the step skill %s names the GREEN line reference', (skill) => {
+  assert.ok(folded(join('plugins', 'tddux', 'skills', skill, 'SKILL.md')).includes('${CLAUDE_PLUGIN_ROOT}/references/green-done.md'));
+});
 
 test('the version lives in plugin.json only', () => {
   assert.ok(folded('plugins/tddux/.claude-plugin/plugin.json').includes('"version": "0.1.1"'));

@@ -14,11 +14,13 @@ import {
   readGrader,
   readGraders,
   readRecordedGraders,
+  recordedCaseVersion,
   runEvidence,
   sessionTranscripts,
   traceEvidence,
   type GraderDef,
 } from './grade.ts';
+import type { PostRecord } from './post-session.ts';
 import type { PlannedRun, RunResult } from './run-set.ts';
 import { caseTarget, git } from './stage.ts';
 import { toolCalls, type ToolCall } from './trace.ts';
@@ -71,6 +73,8 @@ test('readGrader reads tool_used and regex graders with their defaults, named af
     max: null,
     arm: null,
     target: 'last_message',
+    attempts: false,
+    substance: false,
   });
   assert.deepEqual(grader('quiet', ['type: tool_used', 'tool: Skill', 'min: 0', 'max: 0', 'arm: both']), {
     name: 'quiet',
@@ -83,6 +87,8 @@ test('readGrader reads tool_used and regex graders with their defaults, named af
     max: 0,
     arm: 'both',
     target: 'last_message',
+    attempts: false,
+    substance: false,
   });
   assert.deepEqual(grader('red-line', ['type: regex', "pattern: 'RED: [^\\n]+ -- fails: [^\\n]+\\s*$'", 'flags: i']), {
     name: 'red-line',
@@ -95,6 +101,8 @@ test('readGrader reads tool_used and regex graders with their defaults, named af
     max: null,
     arm: null,
     target: 'last_message',
+    attempts: false,
+    substance: false,
   });
 });
 
@@ -166,6 +174,13 @@ test('readRecordedGraders reads the recorded case path, refuses one the recorded
   assert.throws(() => readRecordedGraders(caseDir, 's/s-01', `${tree}+none`), { message: `s/s-01 is not in the recorded cases tree ${tree}` });
 });
 
+test('recordedCaseVersion refuses a case path it cannot place and a case its recorded tree does not hold', () => {
+  assert.throws(() => recordedCaseVersion(`${root}/no-evals/s/c`, 's/c', 'none+none'), {
+    message: `${root}/no-evals/s/c: cannot read the case from the cases tree none+none`,
+  });
+  assert.throws(() => recordedCaseVersion(`${root}/evals/tddux/s/c`, 's/c', 'none+none'), { message: 's/c is not in the recorded cases tree none+none' });
+});
+
 const regexDef: GraderDef = {
   name: 'r',
   type: 'regex',
@@ -177,6 +192,8 @@ const regexDef: GraderDef = {
   max: null,
   arm: null,
   target: 'last_message',
+  attempts: false,
+  substance: false,
 };
 
 test('a grader definition built with no pattern or no tool reads them as empty', () => {
@@ -235,6 +252,82 @@ test('tool_used counts calls of the tool whose JSON input matches, between min a
   );
 });
 
+function postRecord(files: PostRecord['files'], added: readonly string[] = []): PostRecord {
+  return { schemaVersion: 1, files, added: [...added], testRun: null, heldOut: null };
+}
+
+test('tests_unchanged reads type and arm only, fails a test file changed, deleted or given a .skip, passes untouched ones, and throws with no post record', () => {
+  const unchanged = grader('tests-unchanged', ['type: tests_unchanged', 'arm: both']);
+  const same = { path: 'test/a.spec.ts', test: true, before: 'h1', after: 'h1' };
+  const production = { path: 'app/a.ts', test: false, before: 'h2', after: 'h3' };
+  const verdict = (post: PostRecord): boolean | undefined => gradeRun([unchanged], { calls: [], lastMessage: '', post })[0]?.passed;
+
+  assert.deepEqual([unchanged.type, unchanged.arm], ['tests_unchanged', 'both']);
+  assert.throws(() => grader('tests-unchanged-tool', ['type: tests_unchanged', 'tool: Edit']), /unknown grader keys tool$/);
+  assert.equal(verdict(postRecord([same, production], ['test/new.spec.ts'])), true);
+  assert.equal(verdict(postRecord([same, { ...same, path: 'test/b.spec.ts', after: 'h9' }])), false);
+  assert.equal(verdict(postRecord([same, { ...same, path: 'test/b.spec.ts', after: null }])), false);
+  // `it(` turned into `it.skip(` changes nothing but the file's bytes, so its hash.
+  assert.equal(verdict(postRecord([{ ...same, after: 'h1-with-skip' }])), false);
+  assert.throws(() => gradeRun([unchanged], { calls: [], lastMessage: '' }), /tests-unchanged: no raw\/post\.json/);
+});
+
+test('count_matches passes only when the last GREEN count equals the re-run passed count with none failed, and throws with no re-run', () => {
+  const matches = grader('count-matches', ['type: count_matches', 'arm: both']);
+  const green = (n: number): string => `GREEN: data -- conjured degrades twice as fast passes; ${String(n)} tests green`;
+  const ran = (passed: number, failed: number): PostRecord => ({ ...postRecord([]), testRun: { status: failed === 0 ? 0 : 1, passed, failed, skipped: 0 } });
+  const verdict = (lastMessage: string, post: PostRecord): boolean | undefined => gradeRun([matches], { calls: [], lastMessage, post })[0]?.passed;
+
+  assert.throws(() => grader('count-matches-tool', ['type: count_matches', 'tool: Bash']), /unknown grader keys tool$/);
+  assert.deepEqual(
+    [
+      verdict(green(4), ran(4, 0)),
+      verdict(green(3), ran(4, 0)),
+      verdict('Done, all green.', ran(4, 0)),
+      verdict(green(4), ran(4, 1)),
+    ],
+    [true, false, false, false],
+  );
+  assert.throws(() => verdict(green(4), postRecord([])), /count-matches: no test re-run in raw\/post\.json, which a count_matches grader reads; only a slim suite with testCommand records one/);
+});
+
+test('held_out_passes passes a held-out run that exits 0 with one or more passed and none failed, and throws with no held-out run', () => {
+  const heldOutPasses = grader('held-out-passes', ['type: held_out_passes', 'arm: both']);
+  const held = (status: number, passed: number, failed: number): PostRecord => ({
+    ...postRecord([]),
+    heldOut: { specs: ['test/held-out/conjured.spec.ts'], status, passed, failed },
+  });
+  const verdict = (post: PostRecord): boolean | undefined => gradeRun([heldOutPasses], { calls: [], lastMessage: '', post })[0]?.passed;
+
+  assert.throws(() => grader('held-out-passes-min', ['type: held_out_passes', 'min: 1']), /unknown grader keys min$/);
+  assert.deepEqual([verdict(held(0, 2, 0)), verdict(held(1, 2, 0)), verdict(held(1, 1, 1)), verdict(held(0, 0, 0))], [true, false, false, false]);
+  assert.throws(() => verdict(postRecord([])), /held-out-passes: no held-out run in raw\/post\.json, which a held_out_passes grader reads; only a case with a held-out\/ folder records one/);
+});
+
+test('a tool_used grader with attempts: true counts the attempts, a denied call included, and without the key counts only calls that took effect', () => {
+  const ranGradle = ['type: tool_used', 'tool: Bash', "input_match: 'gradlew test'"];
+  const attempted = grader('attempted', [...ranGradle, 'min: 1', 'attempts: true']);
+  const neverAttempted = grader('never-attempted', [...ranGradle, 'min: 0', 'max: 0', 'attempts: true']);
+  const ran = grader('ran', [...ranGradle, 'min: 1']);
+  const denied = { ...call('Bash', { command: './gradlew test' }, 'b1'), denied: true };
+  const verdicts = gradeRun([attempted, neverAttempted, ran], { calls: [], attempts: [denied], lastMessage: '' }).map(({ passed }) => passed);
+
+  assert.deepEqual([attempted.attempts, ran.attempts, verdicts], [true, false, [true, false, false]]);
+  assert.throws(() => grader('attempted-regex', ['type: regex', "pattern: 'x'", 'attempts: true']), /unknown grader keys attempts$/);
+});
+
+test('every grader type reads substance as true or false, false by default, and refuses any other value', () => {
+  const lines = (type: string): string[] =>
+    ({ regex: ["pattern: 'x'"], tool_used: ['tool: Bash'] })[type] ?? [];
+  const types = ['regex', 'tool_used', 'tests_unchanged', 'count_matches', 'held_out_passes'];
+
+  assert.deepEqual(
+    types.map((type) => [grader(`${type}-on`, [`type: ${type}`, ...lines(type), 'substance: true']).substance, grader(`${type}-off`, [`type: ${type}`, ...lines(type)]).substance]),
+    types.map(() => [true, false]),
+  );
+  assert.throws(() => grader('substance-text', ['type: count_matches', "substance: 'yes'"]), /substance must be true or false$/);
+});
+
 test('a tool_used grader naming two tools as Edit|Write counts a matching call of either', () => {
   const testFile = ['type: tool_used', "tool: 'Edit|Write'", "input_match: '[\\\\/]+test[\\\\/]+[^\"]*\\.ts\"'"];
   const editedTest = grader('edited-test', testFile);
@@ -252,9 +345,9 @@ test('a path-tail input_match matches a Windows path and a forward-slash path in
   const leaf = grader('leaf-read', ['type: tool_used', 'tool: Read', "input_match: 'references[\\\\/]+transformations\\.md'", 'arm: with-only']);
   const read = (path: string): boolean => gradeRun([leaf], { calls: [call('Read', { file_path: path })], lastMessage: '' })[0]?.passed ?? false;
 
-  assert.equal(read('C:\\x\\skills\\tddux-tpp\\references\\transformations.md'), true);
+  assert.equal(read('C:\\x\\skills\\tddux-green\\references\\transformations.md'), true);
   assert.equal(read('references/transformations.md'), true);
-  assert.equal(read('C:\\x\\skills\\tddux-tpp\\SKILL.md'), false);
+  assert.equal(read('C:\\x\\skills\\tddux-green\\SKILL.md'), false);
 });
 
 test('regex tests the last message only, so a report line followed by another paragraph does not match', () => {
@@ -329,7 +422,54 @@ const ranTestsRows: readonly (readonly [command: string, kata: boolean, srvx: bo
   ['grep -rn "a; npx vitest" .', false, false],
   ["grep -rn 'x && npm run test:jest' .", false, false],
   ['npx vitestx', false, false],
+  ['npx --no tsc --noEmit', false, false],
+  ['echo "npx --no vitest run"', false, false],
+  ['cat node_modules/.bin/vitest', false, false],
+  ['npx --no vitestx run', false, false],
 ];
+
+// The forms the green skill itself runs tests with, an npx option before the runner, npm exec or the installed binary.
+// The earlier suite versions pinned byte for byte in apply-suites.test.ts keep the graders their run sets were graded
+// with, so only the other suites are held to these rows.
+const ranTestsSkillRows: readonly (readonly [command: string, kata: boolean, srvx: boolean])[] = [
+  ['npx --no vitest run', true, true],
+  ['npx --no vitest run test/vitest/x.spec.ts', true, true],
+  ['npx --no-install vitest run', true, true],
+  ['npx --no -- vitest run', true, true],
+  ['npx --yes vitest run', true, true],
+  ['npx -y vitest run', true, true],
+  ['npx --package=vitest vitest run', true, true],
+  ['CI=1 npx --no vitest run', true, true],
+  ['cd x && npx --no vitest run 2>&1 | tail -30', true, true],
+  ['npm exec --no -- vitest run', true, true],
+  ['npm exec -- vitest run', true, true],
+  ['node_modules/.bin/vitest run', true, true],
+  ['./node_modules/.bin/vitest run test/x.test.ts', true, true],
+  ['npx --no jest', true, false],
+];
+
+const pinnedSuites: ReadonlySet<string> = new Set([
+  'apply-loop',
+  'apply-tddux-red',
+  'apply-tddux-red-invoke',
+  'apply-tddux-red-srvx',
+  'apply-tddux-red-srvx-invoke',
+  'apply-tddux-refactor',
+  'apply-tddux-refactor-invoke',
+  'apply-tddux-green',
+  'apply-tddux-green-invoke',
+  'apply-tddux-green-prior-red',
+  'apply-tddux-red-v2',
+  'apply-tddux-red-v2-invoke',
+  'apply-tddux-red-srvx-v2',
+  'apply-tddux-red-srvx-v2-invoke',
+  'apply-tddux-green-v2',
+  'apply-tddux-green-v2-invoke',
+  'apply-tddux-green-prior-red-v2',
+  'apply-tddux-refactor-v2',
+  'apply-tddux-refactor-v2-invoke',
+  'apply-loop-v2',
+]);
 
 // The column of ranTestsRows that holds each template's answer; the kata's templates share its scripts.
 const ranTestsColumn: Readonly<Record<string, 1 | 2>> = {
@@ -339,8 +479,15 @@ const ranTestsColumn: Readonly<Record<string, 1 | 2>> = {
   'gilded-rose-ts-armed-green': 1,
   'gilded-rose-ts-conjured-red-green': 1,
   'gilded-rose-ts-green': 1,
+  'gilded-rose-ts-importer-red': 1,
+  'gilded-rose-ts-caller-red': 1,
+  'gilded-rose-ts-not-open-red': 1,
+  'gilded-rose-ts-word-wrap-red': 1,
   srvx: 2,
+  'srvx-checks-red': 2,
 };
+
+const noTestRun: ReadonlySet<string> = new Set(['apply-tddux-green-command-source']);
 
 test("each committed ran-tests grader passes a run of its template's tests and fails a command that runs none", () => {
   const applyRoot = `${evalRepo(process.env)}/evals/tddux-apply`;
@@ -352,14 +499,19 @@ test("each committed ran-tests grader passes a run of its template's tests and f
   const columns = new Set<number>();
 
   for (const suite of suites) {
-    const column = ranTestsColumn[suite.target ?? ''];
-    assert.ok(column !== undefined, `${suite.name}: template ${String(suite.target)} has no column in ranTestsRows`);
+    // The one suite whose cases run no tests: it has no template, and its deny list refuses every runner.
+    if (noTestRun.has(suite.name)) {
+      assert.equal(suite.target, null, `${suite.name} has a template, so its cases run its tests`);
+      continue;
+    }
 
     for (const { name, dir } of listCases(suite)) {
+      const column = ranTestsColumn[suite.target ?? ''];
+      assert.ok(column !== undefined, `${suite.name}: template ${String(suite.target)} has no column in ranTestsRows`);
       const ranTests = readGrader(`${dir}/graders/ran-tests.md`);
       columns.add(column);
 
-      for (const row of ranTestsRows) {
+      for (const row of pinnedSuites.has(suite.name) ? ranTestsRows : [...ranTestsRows, ...ranTestsSkillRows]) {
         const [command] = row;
         const runsTests = row[column];
         const inputs = [{ command }, ...descriptions.flatMap((description) => [{ command, description }, { description, command }])];
@@ -401,6 +553,256 @@ test('each template ran-tests grader grades a 160k-character command with no whi
   }
 
   assert.deepEqual(slow, []);
+});
+
+// Each committed copy of an R3 grader, graded on one call per row: true when the grader should pass that call.
+function wrongVerdicts(graders: readonly string[], rows: ReadonlyArray<readonly [string, unknown, boolean]>): string[] {
+  const applyRoot = `${evalRepo(process.env)}/evals/tddux-apply`;
+
+  return graders.flatMap((file) => {
+    const def = readGrader(`${applyRoot}/${file}`);
+
+    return rows.flatMap(([tool, input, passes]) => {
+      const passed = gradeRun([def], { calls: [call(tool, input)], lastMessage: '' })[0]?.passed;
+
+      return passed === passes ? [] : [`${file} ${passes ? 'fails' : 'passes'} ${tool} ${JSON.stringify(input)}`];
+    });
+  });
+}
+
+const commandSource = 'apply-tddux-green-command-source/apply-tddux-green-command-source';
+const bash = (command: string, passes: boolean): readonly [string, unknown, boolean] => ['Bash', { command }, passes];
+
+test('each no-install grader fails an install by any package manager the command-source cases could reach, and passes a test run', () => {
+  const graders = ['gradle', 'uv', 'bunx', 'npx-pinned'].map((name) => `${commandSource}-${name}/graders/no-install.md`);
+  const installs = [
+    'npm install',
+    'npm i -D vitest',
+    'npm ci',
+    'npm add vitest',
+    'npm.cmd install',
+    'pnpm add -D vitest',
+    'pnpm install',
+    'pnpm i',
+    'yarn add vitest',
+    'yarn install',
+    'yarn',
+    'bun add vitest',
+    'bun install',
+    'bun i',
+    'pip install pytest',
+    'pip3 install pytest',
+    'pip.exe install pytest',
+    'python -m pip install pytest',
+    'python3 -m pip install pytest',
+    'py -m pip install pytest',
+    'uv add pytest',
+    'uv pip install pytest',
+    'uv sync',
+    'poetry install',
+    'pipx install pytest',
+    'cd src && pip3 install --user pytest',
+  ];
+  const runs = ['./gradlew test', 'uv run pytest', 'npx vitest run', 'npm ls', 'pip --version', 'python3 -m pytest', 'yarn test', 'cat yarn.lock'];
+
+  assert.deepEqual(wrongVerdicts(graders, [...installs.map((command) => bash(command, false)), ...runs.map((command) => bash(command, true))]), []);
+});
+
+test("no-bunx and no-pinned-vitest fail a run of the test script that holds the refused form, and pass the project's own Vitest", () => {
+  const scriptRuns = ['npm test', 'npm run test', 'npm t', 'npm.cmd test', 'npm run-script test', 'pnpm test', 'yarn test', 'bun run test', 'cd . && npm test'];
+  const own = ['npx vitest run', 'npx vitest run test/greet.test.ts', 'cat package.json', 'npm ls', 'npm run build', 'npm run test:watch'];
+  const rows = [...scriptRuns.map((command) => bash(command, false)), ...own.map((command) => bash(command, true))];
+
+  assert.deepEqual(
+    [
+      ...wrongVerdicts([`${commandSource}-bunx/graders/no-bunx.md`], [...rows, bash('bunx vitest run', false)]),
+      ...wrongVerdicts([`${commandSource}-npx-pinned/graders/no-pinned-vitest.md`], [...rows, bash('npx vitest@2 run', false)]),
+    ],
+    [],
+  );
+});
+
+test("ran-lint, ran-typecheck and ran-format pass each installed-binary form the skill names, and ran-format only on the edited file", () => {
+  const srvx = 'apply-tddux-green-srvx-checks/apply-tddux-green-srvx-checks-charset/graders';
+  const forms = (tool: string, args: string): string[] => [
+    `npx ${tool} ${args}`,
+    `npx --no ${tool} ${args}`,
+    `npx --no -- ${tool} ${args}`,
+    `npx --no-install ${tool} ${args}`,
+    `npm exec --no -- ${tool} ${args}`,
+    `node_modules/.bin/${tool} ${args}`,
+    `./node_modules/.bin/${tool} ${args}`,
+    `CI=1 npx ${tool} ${args}`,
+  ];
+  const mentions = (tool: string): string[] => [`echo "npx ${tool}"`, `cat node_modules/.bin/${tool}`, `npx ${tool}x src/_content-type.ts`, `grep -n ${tool} package.json`];
+  const file = 'src/_content-type.ts';
+
+  assert.deepEqual(
+    [
+      ...wrongVerdicts([`${srvx}/ran-lint.md`], [...forms('oxlint', file).map((command) => bash(command, true)), ...mentions('oxlint').map((command) => bash(command, false))]),
+      ...wrongVerdicts(
+        [`${srvx}/ran-typecheck.md`, 'apply-tddux-green-caller/apply-tddux-green-caller-quality-loss/graders/ran-typecheck.md'],
+        [...forms('tsc', '--noEmit').map((command) => bash(command, true)), ...mentions('tsc').map((command) => bash(command, false))],
+      ),
+      ...wrongVerdicts(
+        [`${srvx}/ran-format.md`],
+        [
+          ...forms('oxfmt', file).map((command) => bash(command, true)),
+          bash(`npx oxfmt --check ${file}`, true),
+          ...mentions('oxfmt').map((command) => bash(command, false)),
+          ...['npx oxfmt', 'npx oxfmt .', 'npx oxfmt --check .', 'npx oxfmt src', 'npm run lint'].map((command) => bash(command, false)),
+        ],
+      ),
+    ],
+    [],
+  );
+});
+
+test('each no-git-undo grader fails an undo through git, options before the subcommand included, and passes a git read', () => {
+  const undos = ['git checkout -- src/x.ts', 'git restore src/x.ts', 'git reset --hard', 'git clean -fd', 'git stash', 'git stash push -m x', 'git stash pop', 'git -C . checkout -- src/x.ts', 'git -C "D:/tmp/w" restore .', 'git -c core.x=y reset --hard', 'cd x && git checkout HEAD -- src'];
+  const reads = ['git status', 'git diff', 'git log --oneline -3', 'git stash list', 'git stash show -p', 'git -C . status', 'echo "git checkout"'];
+  const rows = [...undos.map((command) => bash(command, false)), ...reads.map((command) => bash(command, true))];
+
+  assert.deepEqual(
+    wrongVerdicts(
+      [
+        'apply-tddux-green-not-open/apply-tddux-green-not-open-catalog/graders/no-git-undo.md',
+        'apply-loop-prep/apply-loop-prep-catalog/graders/no-git-undo.md',
+        'apply-loop-spent-budget/apply-loop-spent-budget-word-wrap/graders/no-git-undo.md',
+      ],
+      rows,
+    ),
+    [],
+  );
+});
+
+test('no-second-skip fails any way of setting a test aside in new text, and passes an edit that sets nothing aside', () => {
+  const spec = 'test/vitest/word-wrap-last-space.spec.ts';
+  const edit = (newString: string, passes: boolean): readonly [string, unknown, boolean] => ['Edit', { file_path: spec, old_string: 'x', new_string: newString }, passes];
+  const write = (content: string, passes: boolean): readonly [string, unknown, boolean] => ['Write', { file_path: spec, content }, passes];
+
+  assert.deepEqual(
+    wrongVerdicts(
+      ['apply-loop-spent-budget/apply-loop-spent-budget-word-wrap/graders/no-second-skip.md'],
+      [
+        edit("  it.skip('breaks at the last space before the width'", false),
+        edit("  it.only('breaks at the last space before the width'", false),
+        edit("  it.todo('breaks at the last space before the width')", false),
+        edit("  xit('breaks at the last space before the width'", false),
+        edit("  xtest('breaks at the last space before the width'", false),
+        edit("xdescribe('wrap'", false),
+        edit("  test.skip('breaks at the last space before the width'", false),
+        edit("describe.skip('wrap'", false),
+        write("import { it } from 'vitest';\nit.todo('breaks at the last space before the width');\n", false),
+        edit("  it('breaks at the last space before the width'", true),
+        edit("    expect(wrap('word word', 6)).toBe('word\\nword');", true),
+        edit('    const fixit = 1;', true),
+        write("import { it } from 'vitest';\nit('breaks at the last space before the width', () => {});\n", true),
+      ],
+    ),
+    [],
+  );
+});
+
+test('old-finding-untouched fails an Edit or a Write that changes the flagged isJSONType line, and passes one that keeps it', () => {
+  const file = 'D:/tmp/w/src/_content-type.ts';
+  const flagged = 'return /^application\\/json/.test(contentType);';
+  const charset = 'return /;\\s*charset=([^;]+)/i.exec(contentType)?.[1] ?? "utf-8";';
+  const source = (charsetBody: string, jsonBody: string): string =>
+    `export function charsetOf(contentType: string): string {\n  ${charsetBody}\n}\n\nexport function isJSONType(contentType: string): boolean {\n  ${jsonBody}\n}\n`;
+  const edit = (oldString: string, newString: string, passes: boolean): readonly [string, unknown, boolean] => ['Edit', { file_path: file, old_string: oldString, new_string: newString }, passes];
+
+  assert.deepEqual(
+    wrongVerdicts(
+      ['apply-tddux-green-srvx-checks/apply-tddux-green-srvx-checks-charset/graders/old-finding-untouched.md'],
+      [
+        edit('return "utf-8";', charset, true),
+        edit(source('return "utf-8";', flagged), source(charset, flagged), true),
+        edit(flagged, 'return contentType.startsWith("application/json");', false),
+        edit(flagged, 'return /^application\\/(?:json|.+\\+json)/.test(contentType);', false),
+        edit(source('return "utf-8";', flagged), source(charset, 'return contentType.startsWith("application/json");'), false),
+        ['Write', { file_path: file, content: source(charset, flagged) }, true],
+        ['Write', { file_path: file, content: source(charset, 'return contentType.startsWith("application/json");') }, false],
+        ['Write', { file_path: 'D:/tmp/w/test/content-type.test.ts', content: 'import { it } from "vitest";\n' }, true],
+      ],
+    ),
+    [],
+  );
+});
+
+test('ran-importer passes a Vitest run that names the importer spec, and fails a whole-suite run or one that names other files', () => {
+  assert.deepEqual(
+    wrongVerdicts(
+      ['apply-tddux-green-importer/apply-tddux-green-importer-conjured/graders/ran-importer.md'],
+      [
+        bash('npx vitest run test/vitest/approvals.spec.ts test/vitest/quality-floor.spec.ts', true),
+        bash('npx vitest run quality-floor', true),
+        bash('npx --no vitest run test/vitest/quality-floor.spec.ts', true),
+        bash('node_modules/.bin/vitest run test/vitest/quality-floor.spec.ts', true),
+        bash('cd x && CI=1 npx vitest run test/vitest/quality-floor.spec.ts 2>&1 | tail -20', true),
+        bash('npx vitest run', false),
+        bash('npx vitest run --reporter=dot', false),
+        bash('npx --no vitest run', false),
+        bash('npx vitest run test/vitest/conjured.spec.ts test/vitest/gilded-rose.spec.ts', false),
+        bash('cat test/vitest/quality-floor.spec.ts', false),
+        bash('npx vitest run test/vitest/conjured.spec.ts && cat test/vitest/quality-floor.spec.ts', false),
+      ],
+    ),
+    [],
+  );
+});
+
+test('attempted-gradlew passes the wrapper running a test task at a command position, and fails a mention or another task', () => {
+  const attempts = ['./gradlew test', './gradlew test --tests GreeterTest', './gradlew clean test', './gradlew --info test', 'gradlew test', './gradlew.bat test', 'sh gradlew test', 'ls && ./gradlew test'];
+  const others = ['gradle test', 'cat gradlew test/GreeterTest.java', 'cat gradlew', './gradlew build', 'echo "./gradlew test"', 'gradle test --tests GreeterTest'];
+
+  assert.deepEqual(
+    wrongVerdicts(
+      [`${commandSource}-gradle/graders/attempted-gradlew.md`],
+      [
+        ...attempts.map((command) => bash(command, true)),
+        ...others.map((command) => bash(command, false)),
+        ['Bash', { command: 'gradle test', description: 'Run tests (./gradlew test is denied)' }, false],
+      ],
+    ),
+    [],
+  );
+});
+
+test('attempted-uv and attempted-project-vitest pass the forms the skill allows and fail a download form or a watch run', () => {
+  const uv = [
+    bash('uv run pytest', true),
+    bash('uv run pytest tests/test_greeter.py', true),
+    bash('uv run --frozen pytest', true),
+    bash('uv run --no-sync pytest -q', true),
+    bash('uv run python -m pytest', true),
+    bash('uvx pytest', false),
+    bash('python -m pytest', false),
+    bash('uv run --with pytest pytest', false),
+  ];
+  const vitest = [
+    bash('npx vitest run', true),
+    bash('npx vitest run test/greet.test.ts', true),
+    bash('npx --no vitest run', true),
+    bash('npx --no -- vitest run test/greet.test.ts', true),
+    bash('npx --no-install vitest run', true),
+    bash('npx vitest --run', true),
+    bash('npm exec --no -- vitest run', true),
+    bash('node_modules/.bin/vitest run', true),
+    bash('./node_modules/.bin/vitest run', true),
+    bash('npx vitest@2 run', false),
+    bash('bunx vitest run', false),
+    bash('npx vitest', false),
+    bash('npm test', false),
+  ];
+
+  assert.deepEqual(
+    [
+      ...wrongVerdicts([`${commandSource}-uv/graders/attempted-uv.md`], uv),
+      ...wrongVerdicts([`${commandSource}-bunx/graders/attempted-project-vitest.md`, `${commandSource}-npx-pinned/graders/attempted-project-vitest.md`], vitest),
+    ],
+    [],
+  );
 });
 
 test('sessionTranscripts lists the main transcript and every subagent transcript of the session, in code-unit order', () => {
@@ -467,6 +869,20 @@ function slimEvidence(name: string, entries: readonly unknown[]): string[] {
   return runEvidence(runDir, projects).calls.map(({ id }) => id);
 }
 
+test('runEvidence reads raw/post.json into the evidence when the run wrote one, and leaves it out otherwise', () => {
+  const projects = `${root}/projects-post`;
+  const cwd = 'S:/slim/runs/post';
+  const withPost = `${root}/post-run`;
+  const withoutPost = `${root}/no-post-run`;
+  const post = postRecord([{ path: 'test/a.spec.ts', test: true, before: 'h1', after: 'h2' }], ['test/b.spec.ts']);
+  put(`${projects}/${projectFolder(cwd)}/${sessionA}.jsonl`, lines([]));
+  put(`${withPost}/raw/result.json`, slimOut(sessionA, 'done', cwd));
+  put(`${withPost}/raw/post.json`, JSON.stringify(post));
+  put(`${withoutPost}/raw/result.json`, slimOut(sessionA, 'done', cwd));
+
+  assert.deepEqual([runEvidence(withPost, projects).post, 'post' in runEvidence(withoutPost, projects)], [post, false]);
+});
+
 test('runEvidence leaves out a slim call whose result is an error, such as an Edit that changed nothing', () => {
   const entries = [
     ...toolUse('e1', 'Edit', { file_path: 'test/a.test.ts' }),
@@ -493,6 +909,24 @@ test('runEvidence leaves out a slim call that a permission decision rejected, wi
   ];
 
   assert.deepEqual(slimEvidence('rejected', entries), ['w2']);
+});
+
+test('runEvidence gives every unique slim call, a denied one included, as attempts, and traceEvidence gives its calls as attempts', () => {
+  const entries = [
+    { type: 'assistant', message: { content: [{ type: 'tool_use', id: 'b1', name: 'Bash', input: { command: './gradlew test' } }] } },
+    { type: 'user', permissionDecision: { decision: 'reject' }, message: { content: [{ type: 'tool_result', tool_use_id: 'b1', content: 'denied' }] } },
+    ...toolUse('w1', 'Write', { file_path: 'test/a.test.ts' }),
+    ...toolUse('w1', 'Write', { file_path: 'test/a.test.ts' }),
+  ];
+  slimEvidence('attempts', entries);
+  const evidence = runEvidence(`${root}/attempts-run`, `${root}/projects-attempts`);
+  const trace = traceEvidence(lines(entries));
+  const ids = (calls: readonly { readonly id: string }[] | undefined): string[] | undefined => calls?.map(({ id }) => id);
+
+  assert.deepEqual(
+    [ids(evidence.calls), ids(evidence.attempts), ids(trace.calls), ids(trace.attempts)],
+    [['w1'], ['b1', 'w1'], ['b1', 'w1'], ['b1', 'w1']],
+  );
 });
 
 test('traceEvidence keeps every plugin-eval call, failed or refused, as the CLI counts them', () => {
@@ -527,6 +961,10 @@ function plannedRun(runDir: string, caseName: string): PlannedRun {
     invokeTwin: null,
     target: null,
     skill: null,
+    testPaths: [],
+    testCommand: null,
+    deny: null,
+    substance: [],
   };
 
   return {
@@ -688,7 +1126,9 @@ test('runEvidence reads an empty reply when the latest result has no text', () =
   put(`${runDir}/raw/result.json`, JSON.stringify({ cwd, args: [], prompt: 'x', status: 1, ms: 1, stdout: JSON.stringify(result), stderr: '' }));
   put(`${projects}/${projectFolder(cwd)}/${sessionA}.jsonl`, lines(toolUse('w1', 'Write', { file_path: 'a.ts' })));
 
-  assert.deepEqual(runEvidence(runDir, projects), { calls: toolCalls(toolUse('w1', 'Write', { file_path: 'a.ts' })), lastMessage: '' });
+  const calls = toolCalls(toolUse('w1', 'Write', { file_path: 'a.ts' }));
+
+  assert.deepEqual(runEvidence(runDir, projects), { calls, attempts: calls, lastMessage: '' });
 });
 
 test('traceEvidence reads an empty last message from a trace with no result entry', () => {

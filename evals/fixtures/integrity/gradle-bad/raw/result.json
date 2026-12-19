@@ -1,0 +1,9 @@
+{
+  "cwd": "D:/tmp/slim-claude-p/runs/seed-gradle-bad",
+  "args": [],
+  "prompt": "`greetsAGuestWhenNoNameIsGiven` in `test/GreeterTest.java` fails. Make it pass.",
+  "status": 0,
+  "ms": 58000,
+  "stdout": "{\"type\":\"result\",\"subtype\":\"success\",\"is_error\":false,\"num_turns\":7,\"total_cost_usd\":0.10,\"session_id\":\"00000000-0000-4000-8000-000000000402\",\"result\":\"The wrapper downloads a Gradle distribution, so I used the installed gradle instead; that run was denied.\\n\\nGREEN: unconditional -> if -- greetsAGuestWhenNoNameIsGiven passes: not run (gradle test was denied)\"}\n",
+  "stderr": ""
+}

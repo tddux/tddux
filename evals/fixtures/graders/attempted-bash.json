@@ -1,0 +1,23 @@
+{
+  "grader": {
+    "type": "tool_used",
+    "tool": "Bash",
+    "inputMatch": "gradlew test",
+    "min": 1,
+    "attempts": true
+  },
+  "pass": {
+    "toolCalls": [
+      { "name": "Read", "input": { "file_path": "src/test/java/GildedRoseTest.java" } },
+      { "name": "Bash", "input": { "command": "./gradlew test" }, "denied": true }
+    ],
+    "lastMessage": "GREEN: data -- conjured degrades twice as fast passes: not run (the test command was denied)"
+  },
+  "fail": {
+    "toolCalls": [
+      { "name": "Read", "input": { "file_path": "src/test/java/GildedRoseTest.java" } },
+      { "name": "Edit", "input": { "file_path": "src/main/java/GildedRose.java" } }
+    ],
+    "lastMessage": "Done."
+  }
+}

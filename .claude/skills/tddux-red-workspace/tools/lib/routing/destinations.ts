@@ -1,7 +1,7 @@
 // Which skills a piece of classifier text affirms as destinations. Repository-only; nothing here ships with the plugin.
 //
 // The classifier prose names all three skills, and most mentions sit inside exclusion clauses ("Do NOT use it to ...
-// use tddux-tpp instead"), so a bare includes() would count an exclusion as a destination. Negation is therefore
+// use tddux-green instead"), so a bare includes() would count an exclusion as a destination. Negation is therefore
 // clause-scoped and read in both directions, and a hedged-then-retracted hypothetical does not count either.
 // shortcut: punctuation, conjunction and hedge heuristics, not a parser; upgrade to a real clause splitter only if an
 // authored branch is shown to be mis-scored.
@@ -57,7 +57,7 @@ export const firstAffirmedIndex = (text: string, re: RegExp): number | undefined
 };
 
 // The skill names the branch affirms, in first-affirmed-occurrence order: a two-hop branch routes to tddux-red and
-// then tddux-tpp, so a destination is an ordered list. Self-reference ("continue here", "this skill") is never
+// then tddux-green, so a destination is an ordered list. Self-reference ("continue here", "this skill") is never
 // resolved to the owning slug; a literal parse is what keeps a silently self-owning branch detectable, and the
 // self-claim phrases (vocabulary.ts) judge that wording instead.
 export const destinationsIn = (text: string): string[] =>

@@ -109,17 +109,17 @@ const catalogRow = (references: string): ReportRow => {
   );
 };
 
-// The description carries should-be-used, the Do-not-use near miss, and the tddux-tpp seam.
+// The description carries should-be-used, the Do-not-use near miss, and the tddux-green seam.
 const phraseRow = (description: string): ReportRow => {
   const descLc = description.toLowerCase();
   const hasShouldBeUsed = descLc.includes("should be used");
   const hasDoNotUse = descLc.includes("do not use");
-  const hasSeam = descLc.includes("tddux-tpp");
+  const hasSeam = descLc.includes("tddux-green");
 
   return row(
     hasShouldBeUsed && hasDoNotUse && hasSeam,
-    "SC3 description has should-be-used + Do-not-use + tddux-tpp seam",
-    `should-be-used=${String(hasShouldBeUsed)} do-not-use=${String(hasDoNotUse)} tddux-tpp=${String(hasSeam)}`,
+    "SC3 description has should-be-used + Do-not-use + tddux-green seam",
+    `should-be-used=${String(hasShouldBeUsed)} do-not-use=${String(hasDoNotUse)} tddux-green=${String(hasSeam)}`,
   );
 };
 

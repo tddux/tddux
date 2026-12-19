@@ -1,0 +1,14 @@
+# Phase 30 mutation round fixes cycle log
+
+One line per cycle, as each cycle ended. Red runs use `node --test --test-reporter=tap <file>`.
+
+1 | M1: removing an "is (x)" reference never joins the text around it into a lettered reference ("(is (a)b)" routes to branch 1a's owner) | red: # fail 1 / Expected values to be strictly deep-equal: (actual { branchId: '1d', unread: 'b' }, expected { branchId: '1d', owner: 'tddux-red' }) | green: 4 (constant -> constant: the replacement string "" becomes " "), so the removal leaves "( b)", which holds no lettered reference | refactor: none (a one-line comment says why the replacement is a space)
+test-after | M2: two edits to one file are undone last first, so the file is restored byte for byte (and no RESTORE line is printed) | survivor `restores.splice(0)` -> `restores.splice(-1)` at tools/evasions/run.ts:75. The test passed on the real code (# fail 0); with splice(-1) applied by hand it failed: # fail 1 / Expected values to be strictly deep-equal: (actual file 'x1.md new text\n', expected 'x1.md old text\n'); splice(0) restored and the run file's diff checked empty before the commit
+
+Round 2 (survivors of run 49246070501 on e09bbf31):
+
+2 | M3: a hand-back phrase split across two Markdown files of one skill is not read as an edge | red: # fail 1 / Expected values to be strictly equal: (actual "[FAIL] ... tddux-tpp -- hands back to [tddux-red, tddux-coach]; allowed only [tddux-red, tddux-refactor]", expected "[PASS] ... tddux-tpp -- hands back to [tddux-red]") | green: the folder's files are read one at a time (skillText's join replaced by a flatMap of each file's slugs, in path order), a statement change with no transformation from the list | refactor: none
+test-after | M4: a collision row with two findings lists both, separated by "; " | survivor `findings.join("; ")` -> `findings.join("")` at collisions.ts:54. Passed on the real code; with join("") applied by hand: # fail 2 across collisions.test.ts and skill-list.test.ts (both hand mutants applied together, each failing only its own new test); reverted
+test-after | M5: a skill list row with two findings lists both, separated by "; " | survivor `findings.join("; ")` -> `findings.join("")` at skill-list.ts:12. The first draft guessed the finding order wrongly (missing folder comes first); the expectation was corrected to the code's order, then it passed on the real code and failed on the hand mutant (same run as M4); reverted
+no cycle | M6: collisions.ts:11 `<=` -> `<` judged equivalent (equal-length tokens sit inside each other only when equal, and then the finding is the same); disable comment added
+no cycle | M7: skill-list.ts:12 `exempt.join(", ")` -> `""` judged equivalent (one-entry module constant); the join moved to its own line so the disable comment does not also cover the findings separator

@@ -12,12 +12,12 @@ test("a longer word is NOT a slug match", () => {
 });
 
 test("an exclusion clause is not a destination", () => {
-  assert.deepEqual(destinationsIn("Do NOT use tddux-tpp for this."), []);
+  assert.deepEqual(destinationsIn("Do NOT use tddux-green for this."), []);
 });
 
 test("order is first-affirmed-occurrence order", () => {
-  assert.deepEqual(destinationsIn("hand to tddux-red first, then tddux-tpp"), ["tddux-red", "tddux-tpp"]);
-  assert.deepEqual(destinationsIn("tddux-refactor after tddux-tpp after tddux-red"), ["tddux-refactor", "tddux-tpp", "tddux-red"]);
+  assert.deepEqual(destinationsIn("hand to tddux-red first, then tddux-green"), ["tddux-red", "tddux-green"]);
+  assert.deepEqual(destinationsIn("tddux-refactor after tddux-green after tddux-red"), ["tddux-refactor", "tddux-green", "tddux-red"]);
 });
 
 test("SELF-REFERENCE is deliberately NOT resolved (house form parses to zero destinations)", () => {
@@ -36,7 +36,7 @@ test('a slug is boundary-anchored on both sides and matched case-insensitively',
 });
 
 test("a negation after the name, inside the same clause, makes it no destination", () => {
-  assert.deepEqual([destinationsIn("tddux-tpp does not own it"), destinationsIn("tddux-tpp, which does not own it")], [[], ["tddux-tpp"]]);
+  assert.deepEqual([destinationsIn("tddux-green does not own it"), destinationsIn("tddux-green, which does not own it")], [[], ["tddux-green"]]);
 });
 
 test("a negation before a contrast word does not reach a name after it", () => {
@@ -53,7 +53,7 @@ test("a hedged guess retracted in the same sentence is no destination", () => {
       destinationsIn("You might think tddux-red, but in fact it waits."),
       destinationsIn("You might think tddux-red owns it."),
       destinationsIn("Route to tddux-red, but in fact it waits."),
-      destinationsIn("At first glance tddux-tpp, actually it waits."),
+      destinationsIn("At first glance tddux-green, actually it waits."),
     ],
     [[], ["tddux-red"], ["tddux-red"], []],
   );
@@ -83,7 +83,7 @@ test("each listed hedge, with a retraction, hides the name", () => {
 });
 
 test("a later affirmed occurrence counts when the first one is negated", () => {
-  assert.deepEqual(destinationsIn("not tddux-red here. tddux-tpp and then tddux-red."), ["tddux-tpp", "tddux-red"]);
+  assert.deepEqual(destinationsIn("not tddux-red here. tddux-green and then tddux-red."), ["tddux-green", "tddux-red"]);
 });
 
 test("firstAffirmedIndex returns undefined when nothing is affirmed and advances past a zero-width match", () => {
@@ -91,12 +91,12 @@ test("firstAffirmedIndex returns undefined when nothing is affirmed and advances
 });
 
 test('a contrast word ends the negated part of the clause before a name', () => {
-  assert.deepEqual([destinationsIn('not tddux-tpp but tddux-red'), destinationsIn('never tddux-tpp yet tddux-red')], [['tddux-red'], ['tddux-red']]);
+  assert.deepEqual([destinationsIn('not tddux-green but tddux-red'), destinationsIn('never tddux-green yet tddux-red')], [['tddux-red'], ['tddux-red']]);
 });
 
 test('a boundary word ends the clause after a name', () => {
   assert.deepEqual(
-    ['tddux-red plus no extras', 'tddux-red because tddux-tpp cannot'].map(destinationsIn),
+    ['tddux-red plus no extras', 'tddux-red because tddux-green cannot'].map(destinationsIn),
     [['tddux-red'], ['tddux-red']],
   );
 });
@@ -118,20 +118,20 @@ test('a negation counts only inside the clause: after the last mark and contrast
 
 test('a hedge counts only in the sentence of the name, and so does the contrast that takes it back', () => {
   assert.deepEqual(
-    ['Fine. You might think tddux-tpp, but actually tddux-red.', 'You might think tddux-tpp. Really.', 'You might think tddux-tpp! Really.', 'You might think tddux-tpp? Really.'].map(destinationsIn),
-    [['tddux-red'], ['tddux-tpp'], ['tddux-tpp'], ['tddux-tpp']],
+    ['Fine. You might think tddux-green, but actually tddux-red.', 'You might think tddux-green. Really.', 'You might think tddux-green! Really.', 'You might think tddux-green? Really.'].map(destinationsIn),
+    [['tddux-red'], ['tddux-green'], ['tddux-green'], ['tddux-green']],
   );
 });
 
 test('every hedge and contrast phrase allows more than one space between its words', () => {
   assert.deepEqual(
     [
-      'You might  think tddux-tpp, but actually it is tddux-red.',
-      'You might be  tempted by tddux-tpp, but actually it is tddux-red.',
-      'At  first tddux-tpp, but actually it is tddux-red.',
-      'On  first  read tddux-tpp, but actually it is tddux-red.',
-      'It is tempting  to  say tddux-tpp, but actually it is tddux-red.',
-      'Initially tddux-tpp, in  fact tddux-red.',
+      'You might  think tddux-green, but actually it is tddux-red.',
+      'You might be  tempted by tddux-green, but actually it is tddux-red.',
+      'At  first tddux-green, but actually it is tddux-red.',
+      'On  first  read tddux-green, but actually it is tddux-red.',
+      'It is tempting  to  say tddux-green, but actually it is tddux-red.',
+      'Initially tddux-green, in  fact tddux-red.',
     ].map(destinationsIn),
     [['tddux-red'], ['tddux-red'], ['tddux-red'], ['tddux-red'], ['tddux-red'], ['tddux-red']],
   );

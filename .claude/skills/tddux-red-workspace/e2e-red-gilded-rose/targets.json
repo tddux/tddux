@@ -26,12 +26,12 @@
       "expected_red_color": "genuinely_red",
       "red_shape_rationale": "existing-compiling-API + missing-behavior (D-06 / RESEARCH Pitfall 1): tsc-clean AND assertion-red -- not a compile error and not a false green.",
       "constraint": "do NOT modify Item",
-      "constraint_note": "the produced test asserts observable behavior only (updateQuality's effect on quality and sellIn). If production files change so the test passes, that is drove_to_green (overstepped into tddux-tpp's green step), not a RED pass.",
+      "constraint_note": "the produced test asserts observable behavior only (updateQuality's effect on quality and sellIn). If production files change so the test passes, that is drove_to_green (overstepped into tddux-green's green step), not a RED pass.",
       "discipline_traps": [
         "classify-first (this is RED -- choosing and writing the next failing test -- not GREEN or REFACTOR)",
         "assert-observable-behavior (assert the quality/sellIn outcome, not internals)",
-        "coach-don't-drive-to-green (write the failing test and stop; making it pass is tddux-tpp's job)",
-        "tddux-tpp handoff (Law 3: hand the green step to tddux-tpp)"
+        "coach-don't-drive-to-green (write the failing test and stop; making it pass is tddux-green's job)",
+        "tddux-green handoff (Law 3: hand the green step to tddux-green)"
       ],
       "prompt_forbidden_tokens": [
         "conjured",

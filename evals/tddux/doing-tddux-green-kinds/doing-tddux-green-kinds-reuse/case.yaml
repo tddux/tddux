@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: doing-tddux-green-kinds-reuse
+tags: [doing, tddux-green, green-kind-reuse]
+context:
+  scaffold_script: scaffold.sh

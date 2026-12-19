@@ -55,7 +55,7 @@ Thumbs.db
 # Per-run eval captures for tddux-red: the generic *-workspace rules above
 # drop only caches; the bulky per-run capture dirs + probe-stdout chunks are per-skill. Mirror
 # the tddux-refactor block above (additive; NOT a *-workspace generalization, which would newly
-# ignore already-tracked tddux-tpp trigger-results-*.json).
+# ignore already-tracked tddux-green trigger-results-*.json).
 .claude/skills/tddux-red-workspace/**/results*/
 .claude/skills/tddux-red-workspace/**/run-*/
 .claude/skills/tddux-red-workspace/iteration-*/

@@ -1,0 +1,11 @@
+{
+  "backend": "slim",
+  "heavy": true,
+  "target": "srvx-checks-red",
+  "allow": "Edit(src/**) Read({plugin}/**) Bash(npx vitest *) Bash(npx tsc *) Bash(npx oxlint *) Bash(npx oxfmt *)",
+  "timeoutMinutes": 20,
+  "skill": "tddux-green",
+  "testPaths": [
+    "test/"
+  ]
+}

@@ -10,7 +10,7 @@ import { z } from 'zod';
 
 import { evalsRoots } from './cases.ts';
 import { errorMessage, readJson } from './guards.ts';
-import { renamedSkills } from './names.ts';
+import { oldName, renames } from './names.ts';
 import {
   acquireRunSetLock,
   defaultLockMinutes,
@@ -20,6 +20,7 @@ import {
   newRuns,
   planRuns,
   readRunSet,
+  recordedGeneration,
   resultPath,
   runAll,
   runResultPattern,
@@ -176,11 +177,11 @@ test('planRuns refuses a selection that matches no case, such as a misspelt tag'
 
 // A tddux skill's name before the rename, read from the alias table so no test spells it.
 function oldSkill(current: string): string {
-  return String(Object.entries(renamedSkills).find(([, name]) => name === current)?.[0]);
+  return oldName(current);
 }
 
 const oldRed = oldSkill('tddux-red');
-const oldTpp = oldSkill('tddux-tpp');
+const oldTpp = oldSkill('tddux-green');
 
 // Suites under their current names: a skill suite with an invoke twin, and a suite of no one skill whose cases carry
 // skill names.
@@ -193,7 +194,7 @@ function renamedRepo(name: string): { repo: string; setDir: string } {
   put(`${repo}/evals/tddux/doing-tddux-red-invoke/doing-tddux-red-invoke-01/prompt.md`, 'One.\n');
   put(`${repo}/evals/tddux/advice-only/suite.json`, '{"backend":"plugin-eval"}');
   put(`${repo}/evals/tddux/advice-only/advice-only-tddux-red/prompt.md`, 'Red.\n');
-  put(`${repo}/evals/tddux/advice-only/advice-only-tddux-tpp/prompt.md`, 'Tpp.\n');
+  put(`${repo}/evals/tddux/advice-only/advice-only-tddux-green/prompt.md`, 'Tpp.\n');
 
   return { repo, setDir: `${root}/${name}/set` };
 }
@@ -253,15 +254,15 @@ test('planRuns reads a run set that names no old token as old when a run folder 
   const recordedCases = (): string[] => plan(repo, setDir).map((run) => run.recorded.case);
   writeSuites(setDir, [{ suite: 'advice-only' }]);
 
-  assert.deepEqual(recordedCases(), ['advice-only-tddux-red', 'advice-only-tddux-tpp']);
+  assert.deepEqual(recordedCases(), ['advice-only-tddux-green', 'advice-only-tddux-red']);
 
   mkdirSync(`${setDir}/head/${opus}/advice-only-tddux-red/run-1`, { recursive: true });
-  assert.deepEqual(recordedCases(), ['advice-only-tddux-red', 'advice-only-tddux-tpp']);
+  assert.deepEqual(recordedCases(), ['advice-only-tddux-green', 'advice-only-tddux-red']);
   mkdirSync(`${setDir}/head/${opus}/advice-only-${oldTpp}/run-1`, { recursive: true });
-  assert.deepEqual(recordedCases(), [`advice-only-${oldRed}`, `advice-only-${oldTpp}`]);
+  assert.deepEqual(recordedCases(), [`advice-only-${oldTpp}`, `advice-only-${oldRed}`]);
   assert.deepEqual(
     plan(repo, setDir).map((run) => run.caseInfo.name),
-    ['advice-only-tddux-red', 'advice-only-tddux-tpp'],
+    ['advice-only-tddux-green', 'advice-only-tddux-red'],
   );
 });
 
@@ -272,7 +273,7 @@ test('planRuns reads a run set as old when one model has an old run folder and a
 
   assert.deepEqual(
     plan(repo, setDir).map((run) => run.recorded.case),
-    [`advice-only-${oldRed}`, `advice-only-${oldTpp}`, `advice-only-${oldRed}`, `advice-only-${oldTpp}`],
+    [`advice-only-${oldTpp}`, `advice-only-${oldRed}`, `advice-only-${oldTpp}`, `advice-only-${oldRed}`],
   );
 });
 
@@ -284,7 +285,7 @@ test('planRuns spells the cases of a suite of no one skill the old way when any 
   assert.deepEqual(caseNames(), [`advice-only-${oldTpp}`]);
 
   writeSuites(setDir, [{ suite: `doing-${oldRed}`, cases: [`doing-${oldRed}-01`] }, { suite: 'advice-only' }]);
-  assert.deepEqual(caseNames(), [`doing-${oldRed}-01`, `advice-only-${oldRed}`, `advice-only-${oldTpp}`]);
+  assert.deepEqual(caseNames(), [`doing-${oldRed}-01`, `advice-only-${oldTpp}`, `advice-only-${oldRed}`]);
   put(
     `${setDir}/run-set.json`,
     JSON.stringify({
@@ -302,8 +303,8 @@ test('planRuns spells the cases of a suite of no one skill the old way when any 
     plan(repo, setDir).map((run) => [run.recorded.case, run.recorded.suite, run.caseInfo.name, run.suite.name]),
     [
       ['doing-tddux-red-01', 'doing-tddux-red', 'doing-tddux-red-01', 'doing-tddux-red'],
+      ['advice-only-tddux-green', 'advice-only', 'advice-only-tddux-green', 'advice-only'],
       ['advice-only-tddux-red', 'advice-only', 'advice-only-tddux-red', 'advice-only'],
-      ['advice-only-tddux-tpp', 'advice-only', 'advice-only-tddux-tpp', 'advice-only'],
     ],
   );
 });
@@ -317,6 +318,20 @@ test('planRuns refuses a run set that names one suite under its old and its curr
   });
 });
 
+test('a run set is spelled at the oldest generation any of its names holds', () => {
+  const { setDir } = renamedRepo('generation-mixed');
+  writeSuites(setDir, [{ suite: `doing-${oldRed}` }, { suite: 'doing-tddux-red' }]);
+
+  assert.equal(recordedGeneration(readRunSet(setDir)), 0);
+});
+
+test('a run set whose names hold no old token, with no run folders yet, is spelled at the current generation', () => {
+  const { setDir } = renamedRepo('generation-current');
+  writeSuites(setDir, [{ suite: 'doing-tddux-red', cases: ['doing-tddux-red-01'] }, { suite: 'advice-only' }]);
+
+  assert.equal(recordedGeneration(readRunSet(setDir)), renames.length);
+});
+
 // The error planning a committed run set throws, or null when it plans.
 function planError(repo: string, dir: string): string | null {
   try {
@@ -328,7 +343,9 @@ function planError(repo: string, dir: string): string | null {
   }
 }
 
-test('every committed run set plans, through the alias table where it was recorded under the old names, except tpp-turns-22.1', () => {
+// split-29's arm suites were removed after the fold decision (Phase 31 D-11); its results stay readable as files and the
+// set is never planned again (D-17).
+test('every committed run set plans, through the alias table where it was recorded under the old names, except tpp-turns-22.1 and split-29', () => {
   const repo = join(import.meta.dirname, '..', '..').replaceAll('\\', '/');
   const results = `${repo}/evals/results`;
   const failed = readdirSync(results)
@@ -340,9 +357,32 @@ test('every committed run set plans, through the alias table where it was record
     });
 
   assert.deepEqual(
-    failed.map(({ name, error }) => [name, /^suite trigger-\S+-turns10: expected one folder with a suite\.json under .*, found 0$/.test(error)]),
-    [['tpp-turns-22.1', true]],
+    failed.map(({ name, error }) => [name, /^suite (trigger-\S+-turns10|routing-green-baseline): expected one folder with a suite\.json under .*, found 0$/.test(error)]),
+    [
+      ['split-29', true],
+      ['tpp-turns-22.1', true],
+    ],
   );
+});
+
+const committedSets = join(import.meta.dirname, '..', '..', 'evals', 'results').replaceAll('\\', '/');
+
+muirTestEach([
+  ['leaf-read-23.1.2', 0],
+  ['rename-23.2', 1],
+  ['v2-smoke-28', 1],
+])('each committed run set is spelled at its own generation: %s at %d', (name, generation) => {
+  assert.equal(recordedGeneration(readRunSet(`${committedSets}/${name}`)), generation);
+});
+
+muirTestEach([
+  ['leaf-read-23.1.2', 78],
+  ['rename-23.2', 264],
+  ['v2-smoke-28', 10],
+])('each committed run set plans the same runs after the rename: %s plans %d', (name, runs) => {
+  const repo = join(committedSets, '..', '..').replaceAll('\\', '/');
+
+  assert.equal(planRuns(readRunSet(`${committedSets}/${name}`), evalsRoots(repo)).length, runs);
 });
 
 test('defaultLockMinutes books plugin-eval runs by their concurrency and slim runs one after another', () => {
@@ -583,10 +623,10 @@ test('readRunSet takes a dotted run set folder name such as pilot-22.1, and refu
 test('readRunSet reads recorded cells for the reproduction table', () => {
   const dir = `${root}/recorded`;
   const record = {
-    label: 'tddux-tpp recall 2026-07',
+    label: 'tddux-green recall 2026-07',
     cell: 'old',
     model: 'claude-opus-4-8',
-    suite: 'trigger-tddux-tpp',
+    suite: 'trigger-tddux-green',
     tags: ['forward'],
     grader: 'skill-fired',
     unit: 'case-fired',
@@ -778,6 +818,10 @@ const plannedStub: PlannedRun = {
     invokeTwin: null,
     target: null,
     skill: null,
+    testPaths: [],
+    testCommand: null,
+    deny: null,
+    substance: [],
   },
   caseInfo: { name: 'demo-01', dir: 'W:/repo/evals/tddux/demo/demo-01', tags: [], body: '' },
   recorded: { suite: 'demo', case: 'demo-01' },

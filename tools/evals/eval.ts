@@ -6,6 +6,12 @@
 //   run, rerun and resume take [--heavy-lock <path>]: the heavy-lock.ts script, and [--lock-owner <name>]: the slot's
 //   owner, both required whenever the lock is held; [--lock-minutes <1-1440>]: the lock slot to book, the part's
 //   measured estimate; and [--lock-note <text>]: appended to the slot's task, such as "part 2 of 6"
+//   node tools/evals/eval.ts regrade <run set dir> <run dir>...             grade recorded slim runs again, no model call
+//   regrade grades each named slim run from its recorded transcripts with the graders committed at HEAD, writes them and
+//   HEAD's cases tree into its result.json and keeps the old file as result.prev-<n>.json; it refuses the whole call,
+//   writing nothing, for a run without a result, a plugin-eval run, a result with no cases tree, a case whose files or
+//   suite.json changed beyond its graders since the run's cases tree, or a grader it cannot grade (an llm judge), and
+//   leaves a run already at HEAD's cases tree alone
 //   node tools/evals/eval.ts aggregate <run set dir> [--allow-stub]          write RESULTS.md and recheck.json
 //   aggregate writes both files into the run set, so copy a recorded run set before aggregating it again; a run set
 //   recorded under the old suite and case names is read through the alias table in names.ts
@@ -44,10 +50,11 @@ import { join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { aggregate, isStubBinary, mergeRecheck, recheckCases, renderResults } from './aggregate.ts';
 import { evalRepo, evalsRoots, type Backend } from './cases.ts';
-import { crosscheckRunSet } from './grade.ts';
+import { crosscheckRunSet, readGraders, slimOnlyGrader } from './grade.ts';
 import { assertName, readJson } from './guards.ts';
 import { isMain } from './is-main.ts';
 import { claudeCommand, startPluginEvalRun, type PluginEvalContext } from './plugin-eval.ts';
+import { regradeRuns } from './regrade.ts';
 import {
   acquireRunSetLock,
   defaultLockMinutes,
@@ -79,10 +86,10 @@ import {
 } from './slim.ts';
 import type { Command } from './spawn.ts';
 import { casesTree, git, resolveCommit, stageRef } from './stage.ts';
-import { buildTemplate } from './templates.ts';
+import { buildTemplate, kataToolchain } from './templates.ts';
 
 const usage =
-  'usage: eval.ts run <run set dir> [--concurrency 3] | rerun <run set dir> <run dir>... [--concurrency 3] | resume <run set dir> <run dir>... | aggregate <run set dir> [--allow-stub] | crosscheck <run set dir> | stage <ref> | template <name>; run, rerun and resume also take [--heavy-lock <path>] [--lock-owner <name>] [--lock-minutes <1-1440>] [--lock-note <text>]';
+  'usage: eval.ts run <run set dir> [--concurrency 3] | rerun <run set dir> <run dir>... [--concurrency 3] | resume <run set dir> <run dir>... | regrade <run set dir> <run dir>... | aggregate <run set dir> [--allow-stub] | crosscheck <run set dir> | stage <ref> | template <name>; run, rerun and resume also take [--heavy-lock <path>] [--lock-owner <name>] [--lock-minutes <1-1440>] [--lock-note <text>]';
 
 // planRuns puts every run folder below the run set's own folder, so its name there is what follows that prefix.
 function shortName(runSet: RunSet, runDir: string): string {
@@ -328,13 +335,13 @@ if (isMain(import.meta.main, import.meta.filename)) {
     },
   });
   const [command, runSetDir, ...runDirs] = positionals;
-  const takesRuns = command === 'rerun' || command === 'resume';
+  const takesRuns = command === 'rerun' || command === 'resume' || command === 'regrade';
 
   if (
     runSetDir === undefined ||
     (takesRuns && runDirs.length === 0) ||
     (!takesRuns && runDirs.length > 0) ||
-    !['run', 'rerun', 'resume', 'aggregate', 'stage', 'crosscheck', 'template'].includes(String(command))
+    !['run', 'rerun', 'resume', 'regrade', 'aggregate', 'stage', 'crosscheck', 'template'].includes(String(command))
   ) {
     throw new Error(usage);
   }
@@ -342,7 +349,8 @@ if (isMain(import.meta.main, import.meta.filename)) {
   const repo = evalRepo(process.env);
   const { stageRoot, slimRoot, clonesRoot, projectsDir } = harnessRoots(process.env, repo);
 
-  if (command === 'run' || command === 'rerun' || command === 'resume' || command === 'template') {
+  // regrade reads the graders committed at HEAD, so an uncommitted grader edit would read as applied when it is not.
+  if (command === 'run' || command === 'rerun' || command === 'resume' || command === 'regrade' || command === 'template') {
     refuseUncommittedCases(repo);
   }
 
@@ -366,6 +374,19 @@ if (isMain(import.meta.main, import.meta.filename)) {
 
     if (report.disagree.length > 0 || report.unchecked.length > 0) {
       process.exitCode = 1;
+    }
+  } else if (command === 'regrade') {
+    const runSet = readRunSet(runSetDir);
+    // Taken before anything reads the run folders, as for run: a run rerun moves aside meanwhile is not regraded.
+    process.on('exit', acquireRunSetLock(runSet.dir));
+    const report = regradeRuns(repo, projectsDir, namedRuns(runSet, planRuns(runSet, evalsRoots(repo)), runDirs));
+
+    for (const runDir of report.regraded) {
+      console.log(`regraded: ${shortName(runSet, runDir)}`);
+    }
+
+    for (const runDir of report.current) {
+      console.log(`already at the current cases tree: ${shortName(runSet, runDir)}`);
     }
   } else if (command === 'aggregate') {
     const runSet = readRunSet(runSetDir);
@@ -407,6 +428,15 @@ if (isMain(import.meta.main, import.meta.filename)) {
       throw new Error(`each of these runs has a result, which ${String(command)} never replaces: ${done.map((run) => shortName(runSet, run.runDir)).join(', ')}`);
     }
 
+    // The CLI grades a plugin-eval run, and it records nothing after the session and keeps no denied attempts apart.
+    const slimOnly = [...new Map(todo.filter((run) => run.suite.backend === 'plugin-eval').map((run) => [run.caseInfo.dir, run.caseInfo.name]))]
+      .map(([dir, name]) => [name, readGraders(dir).filter(slimOnlyGrader).map((def) => def.name)] as const)
+      .filter(([, names]) => names.length > 0);
+
+    if (slimOnly.length > 0) {
+      throw new Error(`a plugin-eval run cannot grade these slim-only graders: ${slimOnly.map(([name, names]) => `${name} (${names.join(', ')})`).join(', ')}`);
+    }
+
     if (lockMode(runSet, todo, process.env) !== 'none') {
       heavyLockOf(lockFlags);
 
@@ -445,6 +475,7 @@ if (isMain(import.meta.main, import.meta.filename)) {
       trees,
       templates,
       cases,
+      toolchain: kataToolchain,
     };
     let outcomes: RunOutcomeEntry[] = [];
 

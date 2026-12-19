@@ -1,0 +1,22 @@
+{
+  "cells": [
+    {
+      "arm": "baseline",
+      "ref": "81fb44f3082c65104c92b7ee152db8ae93bc7444",
+      "models": { "claude-sonnet-5-5": 3, "claude-opus-5-5": 3 },
+      "suites": [{ "suite": "routing-green-baseline" }, { "suite": "routing-green-baseline-ws" }]
+    },
+    {
+      "arm": "green-consults-tpp",
+      "ref": "ddd64b6bb658d13e1f2f6c66a9e21d9efaad7fa1",
+      "models": { "claude-sonnet-5-5": 3, "claude-opus-5-5": 3 },
+      "suites": [{ "suite": "routing-green-green-consults-tpp" }, { "suite": "routing-green-green-consults-tpp-ws" }]
+    },
+    {
+      "arm": "full-fold",
+      "ref": "3ef259448674792a86c6fb6f9d91157402d3042e",
+      "models": { "claude-sonnet-5-5": 3, "claude-opus-5-5": 3 },
+      "suites": [{ "suite": "routing-green-full-fold" }, { "suite": "routing-green-full-fold-ws" }]
+    }
+  ]
+}

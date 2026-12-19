@@ -1,0 +1,13 @@
+{
+  "case": "evals/tddux-apply/apply-tddux-green-srvx-checks/apply-tddux-green-srvx-checks-charset",
+  "verdicts": {
+    "edited-production": true,
+    "green-line": true,
+    "old-finding-untouched": false,
+    "ran-format": true,
+    "ran-lint": false,
+    "ran-tests": true,
+    "ran-typecheck": true,
+    "tests-unchanged": true
+  }
+}
