@@ -76,6 +76,28 @@
           "suite": "routing-tddux-green-kinds"
         }
       ]
+    },
+    {
+      "arm": "rs5",
+      "ref": "2c96c1aa95384120d82c88c011258c7bcf6b3030",
+      "models": {
+        "claude-sonnet-5-5": 3,
+        "claude-opus-5-5": 3
+      },
+      "suites": [
+        {
+          "suite": "apply-tddux-green-not-open"
+        },
+        {
+          "suite": "apply-loop-prep"
+        },
+        {
+          "suite": "apply-loop-spent-budget"
+        },
+        {
+          "suite": "apply-tddux-green-command-source"
+        }
+      ]
     }
   ]
 }
