@@ -49,6 +49,17 @@ function regradedResult(run: PlannedRun, tree: string, projectsDir: string): Rec
   return { ...recorded, casesTree: tree, arms: { with: verdicts, without: null } };
 }
 
+// The first free result.prev-<n>.json of the run, where a regrade keeps the result.json it replaces.
+function keptResultPath(runDir: string): string {
+  let number = 1;
+
+  while (existsSync(`${runDir}/result.prev-${String(number)}.json`)) {
+    number += 1;
+  }
+
+  return `${runDir}/result.prev-${String(number)}.json`;
+}
+
 // Every run is graded before any is written, so a refused run leaves the whole call unwritten.
 export function regradeRuns(repo: string, projectsDir: string, runs: readonly PlannedRun[]): RegradeReport {
   const tree = casesTree(repo);
@@ -70,7 +81,7 @@ export function regradeRuns(repo: string, projectsDir: string, runs: readonly Pl
 
   regraded.forEach(({ runDir, result }) => {
     const file = resultPath(runDir);
-    copyFileSync(file, `${runDir}/result.prev-1.json`);
+    copyFileSync(file, keptResultPath(runDir));
     writeFileSync(`${file}.tmp`, `${JSON.stringify(result, null, 2)}\n`);
     renameSync(`${file}.tmp`, file);
   });

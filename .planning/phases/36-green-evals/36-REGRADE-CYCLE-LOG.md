@@ -65,3 +65,45 @@ GREEN: regradedResult gives null for a run whose recorded tree is the current on
 current; 6 tests green
 REFACTOR: Extract Variable (accepted: the entries left once refusals are out, so regraded and current read from one
 list) -- tests green
+
+Committed as 3bb6a892.
+
+### Cycle 7 -- a second regrade (list item 6)
+
+RED: a second regrade keeps every earlier result and writes the next numbered one -- fails: ENOENT reading result.prev-2.json (the second regrade overwrote result.prev-1.json)
+GREEN: keptResultPath, the first free result.prev-<n>.json, counted as setAside counts set-aside-<n>; 7 tests green
+REFACTOR: none -- the loop is the same shape as setAside's
+
+### Cycle 8 -- an llm judge (list item 8)
+
+PIN: regradeRuns refuses a run whose current graders include an llm judge, which would need a model call -- passes: pins existing behavior
+The refusal comes from grade.ts parseGrader, which reads only the five grader types the harness grades locally and
+throws for any other; regradedResult's catch turns that into the run's refusal line. No production change.
+
+### Cycle 9 -- the CLI command (list item 9, first part)
+
+RED: regrade grades a recorded slim run with the committed graders, so aggregate takes it beside a run recorded at the new cases -- fails: ENOENT reading result.prev-1.json (eval.ts printed its usage line for the unknown command)
+GREEN: eval.ts takes `regrade <run set dir> <run dir>...`: reads the run set, takes the run set lock, resolves the run
+folders with namedRuns as rerun does, calls regradeRuns with harnessRoots' projectsDir, and prints one line per run
+regraded or already current; 1 test green (the test also shows aggregate refusing before the regrade and taking the
+run set after it)
+REFACTOR: none
+
+### Cycle 10 -- the usage line (list item 9, second part)
+
+RED: a command line the harness cannot read prints a usage line that names every command with the flags it reads -- fails: AssertionError, the command list lacks "regrade <run set dir> <run dir>..." (the expected value changed because the request adds the command)
+GREEN: the usage string names regrade after resume; the eval.ts header documents it; usage tests green
+REFACTOR: none
+
+### Cycle 11 -- uncommitted cases
+
+RED: run, rerun, resume, regrade and template refuse uncommitted cases; stage does not -- fails: AssertionError, regrade did not print "commit the cases first"
+GREEN: regrade joins the commands that call refuseUncommittedCases, since it reads the graders committed at HEAD and a
+working-tree grader edit would otherwise look applied; 1 test green
+REFACTOR: none
+
+### Cycles 12 and 13 -- reused refusals
+
+PIN: rerun, resume and regrade without a run folder, a run folder after run, and an unknown command print the usage line -- passes: pins existing behavior
+PIN: regrade refuses run folders the plan does not have, naming each, before it reads any run -- passes: pins existing behavior
+Both come from code regrade reuses (the takesRuns usage check and namedRuns).

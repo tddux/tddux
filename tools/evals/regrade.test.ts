@@ -158,6 +158,29 @@ test('regradeRuns refuses a run whose case or suite.json changed beyond the grad
   assertRefused(s, [s.run], `${s.run.runDir}: the case changed beyond its graders since the run's cases tree: sl/sl-01/prompt.md, sl/suite.json`);
 });
 
+test('regradeRuns refuses a run whose current graders include an llm judge, which would need a model call', () => {
+  const s = scenario(`${root}/llm-judge`);
+  put(`${s.repo}/evals/tddux-apply/sl/sl-01/graders/judge.md`, "---\ntype: llm\nprompt: 'Did it apply?'\n---\n");
+  fixGrader(s);
+  const kinds = 'regex, tool_used, tests_unchanged, count_matches, held_out_passes';
+
+  assertRefused(s, [s.run], `${s.run.runDir}: ${s.run.caseInfo.dir}/graders/judge.md: grader type llm is not one the harness models (${kinds})`);
+});
+
+test('a second regrade keeps every earlier result and writes the next numbered one', () => {
+  const s = scenario(`${root}/twice`);
+  const first = readText(`${s.run.runDir}/result.json`);
+  fixGrader(s);
+  regradeRuns(s.repo, s.projects, [s.run]);
+  const second = readText(`${s.run.runDir}/result.json`);
+  put(`${s.repo}/evals/tddux-apply/sl/sl-01/graders/said-done.md`, "---\ntype: regex\npattern: 'Done\\.'\n---\n");
+  commit(s.repo, 'tighten the grader');
+
+  regradeRuns(s.repo, s.projects, [s.run]);
+
+  assert.deepEqual([readText(`${s.run.runDir}/result.prev-1.json`), readText(`${s.run.runDir}/result.prev-2.json`)], [first, second]);
+});
+
 test('regradeRuns leaves a run recorded at the current cases tree as it is and reports it as current', () => {
   const s = scenario(`${root}/current`);
   const before = readText(`${s.run.runDir}/result.json`);
