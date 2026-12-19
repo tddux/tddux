@@ -168,6 +168,7 @@ One row per run set. Lars's words are copied verbatim with their date; a yes rel
 | Recheck 1 | 6 (2 more Opus runs on 3 cases) | up to 5 USD for all rechecks | Lars, 2026-12-19: "1-4: OK" (see Pre-approval, item 2) | 6 | 2.9765 USD |
 | Recheck 2 | 2 (2 more Opus runs on command-source-bunx) | inside the same 5 USD | Lars, 2026-12-19: "1-4: OK" (see Pre-approval, item 2) | 2 (+ 1 limit-stopped, set aside at 0 USD, rerun) | 0.6121 USD |
 | R9 (rs9, rs9o) | 75 + 3 reruns | 12.33 USD, at most 13.53 | Lars, 2026-12-19: "1-4: OK" (see Pre-approval, item 3: "up to what remains under the ... phase cap"), with the cap at 80 USD from "1-2: OK", item 1 | 75 (+ 3 limit-stopped, rerun) | 13.31 USD (12.90 in the 75 results, 0.41 in the 3 stopped attempts); phase total 74.98 USD (327 runs) |
+| R9b (rs9b, rs9bo) | 12 | about 2.9 USD (Sonnet doing-kind 0.18 a run, Opus 0.43 a run, measured in R9 and RS3), stop at 4.5 | Lars, 2026-12-19: "1-4: OK", item 3 ("The R9 re-run of plan 36-14: up to what remains under the ... phase cap"), cap 80 USD from "1-2: OK". Claude's reading: re-running the reverted check 5 text (559b57c3) on the kinds it changed is part of that re-run | pending | pending |
 
 ### R9 re-run results (Sonnet rs9 against the same cases before the fixes)
 

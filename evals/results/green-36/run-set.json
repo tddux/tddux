@@ -143,6 +143,38 @@
           "suite": "doing-tddux-green-held-out"
         }
       ]
+    },
+    {
+      "arm": "rs9b",
+      "ref": "559b57c3f7a3f2fead259969e4bb33f520b6ea55",
+      "models": {
+        "claude-sonnet-5-5": 3
+      },
+      "suites": [
+        {
+          "suite": "doing-tddux-green-kinds",
+          "cases": [
+            "doing-tddux-green-kinds-mechanism",
+            "doing-tddux-green-kinds-bounded-loop",
+            "doing-tddux-green-kinds-data"
+          ]
+        }
+      ]
+    },
+    {
+      "arm": "rs9bo",
+      "ref": "559b57c3f7a3f2fead259969e4bb33f520b6ea55",
+      "models": {
+        "claude-opus-5-5": 3
+      },
+      "suites": [
+        {
+          "suite": "doing-tddux-green-kinds",
+          "cases": [
+            "doing-tddux-green-kinds-mechanism"
+          ]
+        }
+      ]
     }
   ]
 }
