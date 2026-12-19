@@ -244,7 +244,14 @@ $0.00".
 
 ## Ruling
 
-Waiting for Lars.
+Lars, 2026-12-19T22:23Z (23:23 local), in reply to the checkpoint item "EVAL-03: which release re-run to buy", whose
+recommendation read "(a'), 52 runs, about 11.33 USD, stop at 20 USD":
+
+> Which EVAL-03 option to buy: OK
+
+Claude's reading, per Lars's standing rule that "OK" to an item approves the recommendation it shows: option (a'),
+the run set as committed (rel-doing, rel-apply at REL; base-doing, base-apply at tddux@0.1.1), 52 runs, rerun
+allowance 9, estimate 11.33 USD, stop at 20 USD. No design change, so no second dry run.
 
 ## Part log
 
