@@ -993,7 +993,7 @@ test('RESULTS.md renders each section in full: partial line, substance-only rate
     ],
     substance: [{ suite: 'trigger-x', graders: ['edited-production'] }],
     undos: [{ suite: 'trigger-x', caseName: 'trigger-x-01', arm: 'head', model: sonnet, k: 2, verdict: 'mismatch', changed: ['app/a.ts'] }],
-    spend: { runs: 3, usd: 0.6, byModel: [{ model: sonnet, runs: 3, usd: 0.6 }] },
+    spend: { runs: 3, usd: 0.6, byModel: [{ model: sonnet, runs: 3, usd: 0.6 }], unread: [] },
     comparisons: [{ record: recordOf('run', 3, 3, { label: 'recorded' }), interval: [0.4, 1], reproduced: { passed: 2, total: 2 }, inside: true }],
     cells: [
       { arm: 'head', ref: sha, models: [{ model: sonnet, runs: 2, used: ['claude-haiku-5-5', sonnet] }], costUsd: 0.5, seconds: 10.5 },
@@ -1413,6 +1413,38 @@ test('the Spend section sums the usage record of every run folder below the run 
       '| claude-sonnet-5-5 | 1 | $0.35 |',
       '',
     ].join('\n'),
+  );
+});
+
+test('the Spend section counts a plugin-eval run whose raw file is not JSON or has no cases at no cost, set-aside runs included', () => {
+  const doing = suiteOf('doing-r', 'plugin-eval', 'with-without');
+  const { setDir, plan } = sideRunSet('spend-refused', [
+    { arm: 'head', ref: sha, model: sonnet, suite: doing, caseName: 'doing-r-01', with: [['wrote-test', true]], without: [['wrote-test', false]] },
+  ]);
+  const [counted] = plan.map(({ runDir }) => runDir);
+  writeRaw(String(counted), 'plugin-eval.json', { schemaVersion: 1, cases: [{ name: 'doing-r-01', arms: { with: [{ costUsd: 0.2, judgeCostUsd: 0 }], without: null } }] });
+  const refused = `${setDir}/set-aside-1/head/${sonnet}/doing-r-01/run-1/raw`;
+  mkdirSync(refused, { recursive: true });
+  writeFileSync(`${refused}/plugin-eval.json`, 'Error: the CLI refused the run\n');
+  writeRaw(`${setDir}/set-aside-2/head/${sonnet}/doing-r-01/run-1`, 'plugin-eval.json', { error: 'no cases' });
+  const { spend } = aggregate(setDir, plan, { allowStub: false, record: [] });
+
+  assert.deepEqual([spend.runs, spend.usd], [3, 0.2]);
+});
+
+test('the Spend section names each run folder whose cost could not be read', () => {
+  const doing = suiteOf('doing-q', 'plugin-eval', 'with-without');
+  const { setDir, plan } = sideRunSet('spend-unread', [
+    { arm: 'head', ref: sha, model: sonnet, suite: doing, caseName: 'doing-q-01', with: [['wrote-test', true]], without: [['wrote-test', false]] },
+  ]);
+  const [unread] = plan.map(({ runDir }) => runDir);
+  writeRaw(String(unread), 'plugin-eval.json', { error: 'no cases' });
+  const summary = aggregate(setDir, plan, { allowStub: false, record: [] });
+
+  assert.deepEqual(summary.spend.unread, [`head/${sonnet}/doing-q-01/run-1`]);
+  assert.match(
+    section(renderResults(summary), '## Spend'),
+    new RegExp(`^Cost not read, counted as \\$0\\.00: head/${sonnet}/doing-q-01/run-1\\.$`, 'm'),
   );
 });
 
