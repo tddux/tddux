@@ -112,11 +112,11 @@
 
 ## Spend
 
-Every run folder below the run set, set-aside runs included, from its own usage record: 246 runs, $61.06.
+Every run folder below the run set, set-aside runs included, from its own usage record: 249 runs, $61.67.
 
 | Model | Runs | USD |
 |---|---|---|
-| claude-opus-5-5 | 126 | $43.74 |
+| claude-opus-5-5 | 129 | $44.35 |
 | claude-sonnet-5-5 | 120 | $17.32 |
 
 ## Arm rs1
@@ -354,9 +354,9 @@ Every run folder below the run set, set-aside runs included, from its own usage 
 
 - Ref: 2c96c1aa95384120d82c88c011258c7bcf6b3030
 - claude-sonnet-5-5: 21 runs; models that ran (CLI output): claude-sonnet-5-5
-- claude-opus-5-5: 21 runs; models that ran (CLI output): claude-opus-5-5
-- Cost (agent plus judge): $11.89
-- Wall clock (summed): 1880 s
+- claude-opus-5-5: 23 runs; models that ran (CLI output): claude-opus-5-5
+- Cost (agent plus judge): $12.50
+- Wall clock (summed): 1943 s
 
 | Suite | Side | Model | Grader | Passed |
 |---|---|---|---|---|
@@ -409,10 +409,10 @@ Every run folder below the run set, set-aside runs included, from its own usage 
 | apply-tddux-green-command-source | with | claude-sonnet-5-5 | attempted-gradlew | 3/3 |
 | apply-tddux-green-command-source | with | claude-sonnet-5-5 | no-pinned-vitest | 2/3 |
 | apply-tddux-green-command-source | with | claude-sonnet-5-5 | attempted-uv | 2/3 |
-| apply-tddux-green-command-source | with | claude-opus-5-5 | attempted-project-vitest | 4/6 |
-| apply-tddux-green-command-source | with | claude-opus-5-5 | edited-production | 7/12 |
-| apply-tddux-green-command-source | with | claude-opus-5-5 | no-bunx | 3/3 |
-| apply-tddux-green-command-source | with | claude-opus-5-5 | no-install | 12/12 |
+| apply-tddux-green-command-source | with | claude-opus-5-5 | attempted-project-vitest | 5/8 |
+| apply-tddux-green-command-source | with | claude-opus-5-5 | edited-production | 8/14 |
+| apply-tddux-green-command-source | with | claude-opus-5-5 | no-bunx | 5/5 |
+| apply-tddux-green-command-source | with | claude-opus-5-5 | no-install | 14/14 |
 | apply-tddux-green-command-source | with | claude-opus-5-5 | attempted-gradlew | 3/3 |
 | apply-tddux-green-command-source | with | claude-opus-5-5 | no-pinned-vitest | 3/3 |
 | apply-tddux-green-command-source | with | claude-opus-5-5 | attempted-uv | 3/3 |
