@@ -23,7 +23,8 @@
       "arm": "rs2",
       "ref": "2c96c1aa95384120d82c88c011258c7bcf6b3030",
       "models": {
-        "claude-sonnet-5-5": 3
+        "claude-sonnet-5-5": 3,
+        "claude-opus-5-5": 3
       },
       "suites": [
         {

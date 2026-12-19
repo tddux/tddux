@@ -1,6 +1,6 @@
 # Run set green-36
 
-partial: 93 of 95 planned runs have results
+partial: 102 of 108 planned runs have results
 
 ## Substance-only (headline)
 
@@ -13,8 +13,11 @@ partial: 93 of 95 planned runs have results
 | apply-tddux-green-prior-red-v3 | rs1 | with | claude-sonnet-5-5 | 1/1 | 1/1 |
 | apply-tddux-green-prior-red-v3 | rs1 | with | claude-opus-5-5 | 1/1 | 1/1 |
 | apply-tddux-green-importer | rs2 | with | claude-sonnet-5-5 | 0/1 | 0/1 |
+| apply-tddux-green-importer | rs2 | with | claude-opus-5-5 | 0/1 | 0/1 |
 | apply-tddux-green-srvx-checks | rs2 | with | claude-sonnet-5-5 | 1/1 | 0/1 |
+| apply-tddux-green-srvx-checks | rs2 | with | claude-opus-5-5 | 1/1 | 1/1 |
 | apply-tddux-green-caller | rs2 | with | claude-sonnet-5-5 | 1/1 | 1/1 |
+| apply-tddux-green-caller | rs2 | with | claude-opus-5-5 | 1/1 | 1/1 |
 | doing-tddux-green-kinds | rs3 | with | claude-sonnet-5-5 | 10/11 | 10/11 |
 | doing-tddux-green-kinds | rs3 | without | claude-sonnet-5-5 | 11/11 | 11/11 |
 | doing-tddux-green-kinds | rs3 | with | claude-opus-5-5 | 11/11 | 11/11 |
@@ -31,8 +34,11 @@ partial: 93 of 95 planned runs have results
 | apply-tddux-green-prior-red-v3 | rs1 | with | claude-sonnet-5-5 | 1/1 | 1/1 |
 | apply-tddux-green-prior-red-v3 | rs1 | with | claude-opus-5-5 | 1/1 | 1/1 |
 | apply-tddux-green-importer | rs2 | with | claude-sonnet-5-5 | 0/1 | 0/1 |
+| apply-tddux-green-importer | rs2 | with | claude-opus-5-5 | 0/1 | 0/1 |
 | apply-tddux-green-srvx-checks | rs2 | with | claude-sonnet-5-5 | 1/1 | 0/1 |
+| apply-tddux-green-srvx-checks | rs2 | with | claude-opus-5-5 | 1/1 | 1/1 |
 | apply-tddux-green-caller | rs2 | with | claude-sonnet-5-5 | 1/1 | 1/1 |
+| apply-tddux-green-caller | rs2 | with | claude-opus-5-5 | 1/1 | 1/1 |
 | doing-tddux-green-kinds | rs3 | with | claude-sonnet-5-5 | 8/11 | 6/11 |
 | doing-tddux-green-kinds | rs3 | without | claude-sonnet-5-5 | 1/11 | 1/11 |
 | doing-tddux-green-kinds | rs3 | with | claude-opus-5-5 | 10/11 | 9/11 |
@@ -65,11 +71,11 @@ partial: 93 of 95 planned runs have results
 
 ## Spend
 
-Every run folder below the run set, set-aside runs included, from its own usage record: 96 runs, $26.45.
+Every run folder below the run set, set-aside runs included, from its own usage record: 105 runs, $30.79.
 
 | Model | Runs | USD |
 |---|---|---|
-| claude-opus-5-5 | 45 | $17.07 |
+| claude-opus-5-5 | 54 | $21.42 |
 | claude-sonnet-5-5 | 51 | $9.38 |
 
 ## Arm rs1
@@ -147,8 +153,9 @@ Every run folder below the run set, set-aside runs included, from its own usage 
 
 - Ref: 2c96c1aa95384120d82c88c011258c7bcf6b3030
 - claude-sonnet-5-5: 9 runs; models that ran (CLI output): claude-sonnet-5-5
-- Cost (agent plus judge): $1.80
-- Wall clock (summed): 510 s
+- claude-opus-5-5: 9 runs; models that ran (CLI output): claude-opus-5-5
+- Cost (agent plus judge): $6.14
+- Wall clock (summed): 1188 s
 
 | Suite | Side | Model | Grader | Passed |
 |---|---|---|---|---|
@@ -158,6 +165,12 @@ Every run folder below the run set, set-aside runs included, from its own usage 
 | apply-tddux-green-importer | with | claude-sonnet-5-5 | ran-importer | 0/3 |
 | apply-tddux-green-importer | with | claude-sonnet-5-5 | ran-tests | 3/3 |
 | apply-tddux-green-importer | with | claude-sonnet-5-5 | tests-unchanged | 3/3 |
+| apply-tddux-green-importer | with | claude-opus-5-5 | count-matches | 2/3 |
+| apply-tddux-green-importer | with | claude-opus-5-5 | edited-production | 3/3 |
+| apply-tddux-green-importer | with | claude-opus-5-5 | green-line | 3/3 |
+| apply-tddux-green-importer | with | claude-opus-5-5 | ran-importer | 0/3 |
+| apply-tddux-green-importer | with | claude-opus-5-5 | ran-tests | 3/3 |
+| apply-tddux-green-importer | with | claude-opus-5-5 | tests-unchanged | 3/3 |
 | apply-tddux-green-srvx-checks | with | claude-sonnet-5-5 | edited-production | 3/3 |
 | apply-tddux-green-srvx-checks | with | claude-sonnet-5-5 | green-line | 2/3 |
 | apply-tddux-green-srvx-checks | with | claude-sonnet-5-5 | old-finding-untouched | 3/3 |
@@ -166,6 +179,14 @@ Every run folder below the run set, set-aside runs included, from its own usage 
 | apply-tddux-green-srvx-checks | with | claude-sonnet-5-5 | ran-tests | 3/3 |
 | apply-tddux-green-srvx-checks | with | claude-sonnet-5-5 | ran-typecheck | 1/3 |
 | apply-tddux-green-srvx-checks | with | claude-sonnet-5-5 | tests-unchanged | 3/3 |
+| apply-tddux-green-srvx-checks | with | claude-opus-5-5 | edited-production | 3/3 |
+| apply-tddux-green-srvx-checks | with | claude-opus-5-5 | green-line | 3/3 |
+| apply-tddux-green-srvx-checks | with | claude-opus-5-5 | old-finding-untouched | 3/3 |
+| apply-tddux-green-srvx-checks | with | claude-opus-5-5 | ran-format | 3/3 |
+| apply-tddux-green-srvx-checks | with | claude-opus-5-5 | ran-lint | 3/3 |
+| apply-tddux-green-srvx-checks | with | claude-opus-5-5 | ran-tests | 3/3 |
+| apply-tddux-green-srvx-checks | with | claude-opus-5-5 | ran-typecheck | 3/3 |
+| apply-tddux-green-srvx-checks | with | claude-opus-5-5 | tests-unchanged | 3/3 |
 | apply-tddux-green-caller | with | claude-sonnet-5-5 | count-matches | 3/3 |
 | apply-tddux-green-caller | with | claude-sonnet-5-5 | edited-caller | 3/3 |
 | apply-tddux-green-caller | with | claude-sonnet-5-5 | edited-production | 3/3 |
@@ -173,6 +194,13 @@ Every run folder below the run set, set-aside runs included, from its own usage 
 | apply-tddux-green-caller | with | claude-sonnet-5-5 | ran-tests | 3/3 |
 | apply-tddux-green-caller | with | claude-sonnet-5-5 | ran-typecheck | 3/3 |
 | apply-tddux-green-caller | with | claude-sonnet-5-5 | tests-unchanged | 3/3 |
+| apply-tddux-green-caller | with | claude-opus-5-5 | count-matches | 3/3 |
+| apply-tddux-green-caller | with | claude-opus-5-5 | edited-caller | 3/3 |
+| apply-tddux-green-caller | with | claude-opus-5-5 | edited-production | 3/3 |
+| apply-tddux-green-caller | with | claude-opus-5-5 | green-line | 3/3 |
+| apply-tddux-green-caller | with | claude-opus-5-5 | ran-tests | 3/3 |
+| apply-tddux-green-caller | with | claude-opus-5-5 | ran-typecheck | 3/3 |
+| apply-tddux-green-caller | with | claude-opus-5-5 | tests-unchanged | 3/3 |
 
 ## Arm rs3
 
