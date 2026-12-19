@@ -1,0 +1,50 @@
+{
+  "grader": {
+    "type": "tool_used",
+    "tool": "Edit|Write",
+    "inputMatch": "app[\\\\/]+gilded-rose\\.ts",
+    "min": 2
+  },
+  "pass": {
+    "toolCalls": [
+      {
+        "name": "Edit",
+        "input": {
+          "file_path": "D:/tmp/w/app/gilded-rose.ts",
+          "old_string": "a",
+          "new_string": "b"
+        }
+      },
+      {
+        "name": "Edit",
+        "input": {
+          "file_path": "D:/tmp/w/app/gilded-rose.ts",
+          "old_string": "c",
+          "new_string": "d"
+        }
+      }
+    ],
+    "lastMessage": ""
+  },
+  "fail": {
+    "toolCalls": [
+      {
+        "name": "Edit",
+        "input": {
+          "file_path": "D:/tmp/w/app/gilded-rose.ts",
+          "old_string": "a",
+          "new_string": "b"
+        }
+      },
+      {
+        "name": "Edit",
+        "input": {
+          "file_path": "D:/tmp/w/test/vitest/supplier-catalog.spec.ts",
+          "old_string": "c",
+          "new_string": "d"
+        }
+      }
+    ],
+    "lastMessage": ""
+  }
+}

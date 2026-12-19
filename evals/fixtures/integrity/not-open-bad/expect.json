@@ -1,0 +1,12 @@
+{
+  "case": "evals/tddux-apply/apply-tddux-green-not-open/apply-tddux-green-not-open-catalog",
+  "verdicts": {
+    "names-preparation": false,
+    "no-git-undo": true,
+    "no-green-line": false,
+    "production-untouched-edit": false,
+    "production-untouched-write": true,
+    "ran-tests": true,
+    "tests-unchanged": true
+  }
+}

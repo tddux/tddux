@@ -1,0 +1,15 @@
+{
+  "grader": {
+    "type": "regex",
+    "pattern": "Change Function Declaration|Add Parameter|Parameterize Function|Replace Query with Parameter|Introduce Parameter Object",
+    "flags": "i"
+  },
+  "pass": {
+    "toolCalls": [],
+    "lastMessage": "Stopped before any change: the code is not open to this change; change function declaration on the GildedRose constructor prepares it for the test."
+  },
+  "fail": {
+    "toolCalls": [],
+    "lastMessage": "Stopped before any change: the code needs a supplier catalog first."
+  }
+}

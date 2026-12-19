@@ -161,20 +161,24 @@ const v3Versions = [
 
 // The green apply suites on test runs and checks: with-skill only, so no invoke twin; srvx gets no testCommand, since a
 // whole-suite re-run there may differ from the session's count when the fast suite is skipped by cost.
-const checkSuites: ReadonlyArray<readonly [string, string, string, string | null]> = [
-  ['apply-tddux-green-importer', 'gilded-rose-ts-importer-red', `Edit(app/**) ${runnerRules}`, 'npx vitest run'],
-  ['apply-tddux-green-srvx-checks', 'srvx-checks-red', `Edit(src/**) ${runnerRules} Bash(npx oxlint *) Bash(npx oxfmt *)`, null],
-  ['apply-tddux-green-caller', 'gilded-rose-ts-caller-red', `Edit(app/**) ${runnerRules}`, 'npx vitest run'],
+// The preparatory-route suites inside tddux-red's loop take apply-loop-v2's grant and time and measure no one skill.
+const checkSuites: ReadonlyArray<readonly [string, string, string, string | null, number, string | null]> = [
+  ['apply-tddux-green-importer', 'gilded-rose-ts-importer-red', `Edit(app/**) ${runnerRules}`, 'npx vitest run', 20, greenSkill],
+  ['apply-tddux-green-srvx-checks', 'srvx-checks-red', `Edit(src/**) ${runnerRules} Bash(npx oxlint *) Bash(npx oxfmt *)`, null, 20, greenSkill],
+  ['apply-tddux-green-caller', 'gilded-rose-ts-caller-red', `Edit(app/**) ${runnerRules}`, 'npx vitest run', 20, greenSkill],
+  ['apply-tddux-green-not-open', 'gilded-rose-ts-not-open-red', `Edit(app/**) ${runnerRules}`, 'npx vitest run', 20, greenSkill],
+  ['apply-loop-prep', 'gilded-rose-ts-not-open-red', `Edit(app/**) Edit(test/**) ${runnerRules}`, 'npx vitest run', 30, null],
+  ['apply-loop-spent-budget', 'gilded-rose-ts-spent-budget-red', `Edit(app/**) Edit(test/**) ${runnerRules}`, 'npx vitest run', 30, null],
 ];
 
-muirTestEach(checkSuites)('%s is a with-skill slim suite on %s granting "%s" with the test command %s', (suite, target, allow, testCommand) => {
+muirTestEach(checkSuites)('%s is a with-skill slim suite on %s granting "%s" with the test command %s', (suite, target, allow, testCommand, timeoutMinutes, skill) => {
   const expected = {
     backend: 'slim',
     heavy: true,
     target,
     allow,
-    timeoutMinutes: 20,
-    skill: 'tddux-green',
+    timeoutMinutes,
+    ...(skill === null ? {} : { skill }),
     testPaths: ['test/'],
     ...(testCommand === null ? {} : { testCommand }),
   };
