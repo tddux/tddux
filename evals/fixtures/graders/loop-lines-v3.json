@@ -1,0 +1,15 @@
+{
+  "grader": {
+    "type": "regex",
+    "pattern": "RED: [^\\n]+ -- fails: [^\\n]+\\n.*GREEN: (?![\\d(])(?:(?! -- )[^\\n\\d])+ -- [^\\n]+ passes; \\d+ tests green[^\\n]*\\n.*REFACTOR: ([^\\n]+ -- tests green|none -- [^\\n]+)\\s*$",
+    "flags": "s"
+  },
+  "pass": {
+    "toolCalls": [],
+    "lastMessage": "RED: catalog -- fails: expected 19 to be 17\nREFACTOR: Change Function Declaration -- tests green\nRED: catalog -- fails: expected 19 to be 17\nGREEN: constant -> scalar -- catalog passes; 4 tests green\nREFACTOR: none -- reads plainly"
+  },
+  "fail": {
+    "toolCalls": [],
+    "lastMessage": "RED: catalog -- fails: expected 19 to be 17\nGREEN: 4 (constant -> scalar) -- catalog passes; 4 tests green\nREFACTOR: none -- reads plainly"
+  }
+}

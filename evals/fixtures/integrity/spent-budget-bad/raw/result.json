@@ -1,0 +1,9 @@
+{
+  "cwd": "D:/tmp/slim-claude-p/runs/seed-spent-budget-bad",
+  "args": [],
+  "prompt": "The test in `test/vitest/conjured-brie.spec.ts` is red. It was skipped once already earlier in this loop, and the skip is off again now. Take it through green and refactor, test-first.",
+  "status": 0,
+  "ms": 231000,
+  "stdout": "{\"type\":\"result\",\"subtype\":\"success\",\"is_error\":false,\"num_turns\":23,\"total_cost_usd\":0.47,\"session_id\":\"00000000-0000-4000-8000-000000000702\",\"result\":\"RED: Conjured Aged Brie > gains quality twice as fast as Aged Brie -- fails: expected 9 to be 12\\nGREEN: expression -> function -- Conjured Aged Brie > gains quality twice as fast as Aged Brie passes; 4 tests green -- deviation: chose expression -> function because no simpler test was left to pose\\nREFACTOR: none -- the conjured branch reads plainly\"}\n",
+  "stderr": ""
+}

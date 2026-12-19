@@ -161,26 +161,47 @@ const v3Versions = [
 
 // The green apply suites on test runs and checks: with-skill only, so no invoke twin; srvx gets no testCommand, since a
 // whole-suite re-run there may differ from the session's count when the fast suite is skipped by cost.
-const checkSuites: ReadonlyArray<readonly [string, string, string, string | null]> = [
-  ['apply-tddux-green-importer', 'gilded-rose-ts-importer-red', `Edit(app/**) ${runnerRules}`, 'npx vitest run'],
-  ['apply-tddux-green-srvx-checks', 'srvx-checks-red', `Edit(src/**) ${runnerRules} Bash(npx oxlint *) Bash(npx oxfmt *)`, null],
-  ['apply-tddux-green-caller', 'gilded-rose-ts-caller-red', `Edit(app/**) ${runnerRules}`, 'npx vitest run'],
+// The preparatory-route suites inside tddux-red's loop take apply-loop-v2's grant and time and measure no one skill.
+const checkSuites: ReadonlyArray<readonly [string, string, string, string | null, number, string | null]> = [
+  ['apply-tddux-green-importer', 'gilded-rose-ts-importer-red', `Edit(app/**) ${runnerRules}`, 'npx vitest run', 20, greenSkill],
+  ['apply-tddux-green-srvx-checks', 'srvx-checks-red', `Edit(src/**) ${runnerRules} Bash(npx oxlint *) Bash(npx oxfmt *)`, null, 20, greenSkill],
+  ['apply-tddux-green-caller', 'gilded-rose-ts-caller-red', `Edit(app/**) ${runnerRules}`, 'npx vitest run', 20, greenSkill],
+  ['apply-tddux-green-not-open', 'gilded-rose-ts-not-open-red', `Edit(app/**) ${runnerRules}`, 'npx vitest run', 20, greenSkill],
+  ['apply-loop-prep', 'gilded-rose-ts-not-open-red', `Edit(app/**) Edit(test/**) ${runnerRules}`, 'npx vitest run', 30, null],
+  ['apply-loop-spent-budget', 'gilded-rose-ts-spent-budget-red', `Edit(app/**) Edit(test/**) ${runnerRules}`, 'npx vitest run', 30, null],
 ];
 
-muirTestEach(checkSuites)('%s is a with-skill slim suite on %s granting "%s" with the test command %s', (suite, target, allow, testCommand) => {
+muirTestEach(checkSuites)('%s is a with-skill slim suite on %s granting "%s" with the test command %s', (suite, target, allow, testCommand, timeoutMinutes, skill) => {
   const expected = {
     backend: 'slim',
     heavy: true,
     target,
     allow,
-    timeoutMinutes: 20,
-    skill: 'tddux-green',
+    timeoutMinutes,
+    ...(skill === null ? {} : { skill }),
     testPaths: ['test/'],
     ...(testCommand === null ? {} : { testCommand }),
   };
 
   assert.equal(readFileSync(`${applyRoot}/${suite}/suite.json`, 'utf8'), `${JSON.stringify(expected, null, 2)}\n`);
   assert.deepEqual(forbiddenRules(allow), []);
+});
+
+// The command-source cases build their own projects from scaffold scripts, so the suite has no template, and every
+// runner and package manager is denied: the graders read the attempted commands, so nothing has to run.
+test('apply-tddux-green-command-source is a template-less with-skill slim suite that denies every runner', () => {
+  const expected = {
+    backend: 'slim',
+    heavy: true,
+    target: null,
+    allow: 'Edit(src/**) Read({plugin}/**)',
+    timeoutMinutes: 20,
+    skill: 'tddux-green',
+    deny: 'Bash(./gradlew *) Bash(gradle *) Bash(uv *) Bash(uvx *) Bash(bunx *) Bash(bun *) Bash(npx *) Bash(npm *) Bash(pip *) Bash(python *)',
+  };
+
+  assert.equal(readFileSync(`${applyRoot}/apply-tddux-green-command-source/suite.json`, 'utf8'), `${JSON.stringify(expected, null, 2)}\n`);
+  assert.deepEqual(forbiddenRules(expected.allow), []);
 });
 
 muirTestEach(v3Versions)('%s is %s with testPaths, testCommand and the v3 twin', (suite, earlier) => {

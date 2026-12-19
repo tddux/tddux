@@ -1,0 +1,11 @@
+{
+  "backend": "slim",
+  "heavy": true,
+  "target": "gilded-rose-ts-spent-budget-red",
+  "allow": "Edit(app/**) Edit(test/**) Read({plugin}/**) Bash(npx vitest *) Bash(npx tsc *)",
+  "timeoutMinutes": 30,
+  "testPaths": [
+    "test/"
+  ],
+  "testCommand": "npx vitest run"
+}

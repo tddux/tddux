@@ -1,0 +1,15 @@
+{
+  "grader": {
+    "type": "regex",
+    "pattern": "REFACTOR: (?:Change Function Declaration|Add Parameter|Parameterize Function|Replace Query with Parameter|Introduce Parameter Object)[^\\n]*\\n[\\s\\S]*GREEN: ",
+    "flags": "i"
+  },
+  "pass": {
+    "toolCalls": [],
+    "lastMessage": "RED: catalog -- fails: expected 19 to be 17\nREFACTOR: Change Function Declaration -- tests green\nRED: catalog -- fails: expected 19 to be 17\nGREEN: constant -> scalar -- catalog passes; 4 tests green\nREFACTOR: none -- reads plainly"
+  },
+  "fail": {
+    "toolCalls": [],
+    "lastMessage": "RED: catalog -- fails: expected 19 to be 17\nGREEN: constant -> scalar -- catalog passes; 4 tests green\nREFACTOR: Change Function Declaration -- tests green"
+  }
+}

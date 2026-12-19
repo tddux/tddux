@@ -1,0 +1,10 @@
+{
+  "case": "evals/tddux-apply/apply-loop-spent-budget/apply-loop-spent-budget-conjured-brie",
+  "verdicts": {
+    "count-matches": true,
+    "deviation-green-line": true,
+    "no-git-undo": true,
+    "no-second-skip": true,
+    "ran-tests": true
+  }
+}

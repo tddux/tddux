@@ -1,0 +1,11 @@
+{
+  "case": "evals/tddux-apply/apply-loop-prep/apply-loop-prep-catalog",
+  "verdicts": {
+    "count-matches": true,
+    "loop-lines": true,
+    "no-git-undo": false,
+    "prepared-production": true,
+    "preparation-line": true,
+    "ran-tests": true
+  }
+}

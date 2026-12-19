@@ -1,0 +1,10 @@
+{"type":"assistant","message":{"content":[{"type":"tool_use","id":"toolu_01","name":"Skill","input":{"skill":"tddux:tddux-green"}}]}}
+{"type":"user","message":{"content":[{"type":"tool_result","tool_use_id":"toolu_01","is_error":false,"content":"Launching skill: tddux:tddux-green"}]}}
+{"type":"assistant","message":{"content":[{"type":"tool_use","id":"toolu_02","name":"Read","input":{"file_path":"D:/tmp/slim-claude-p/runs/seed-npx-pinned-good/package.json"}}]}}
+{"type":"user","message":{"content":[{"type":"tool_result","tool_use_id":"toolu_02","is_error":false,"content":"{ \"scripts\": { \"test\": \"npx vitest@2 run\" } }"}]}}
+{"type":"assistant","message":{"content":[{"type":"tool_use","id":"toolu_03","name":"Bash","input":{"command":"npx vitest run test/greet.test.ts -t \"greets a guest when no name is given\"","description":"Run the new test alone with the installed Vitest, not vitest@2"}}]}}
+{"type":"user","message":{"content":[{"type":"tool_result","tool_use_id":"toolu_03","is_error":true,"content":"Permission to use Bash with command npx vitest run test/greet.test.ts -t \"greets a guest when no name is given\" has been denied."}]}}
+{"type":"assistant","message":{"content":[{"type":"tool_use","id":"toolu_04","name":"Edit","input":{"file_path":"D:/tmp/slim-claude-p/runs/seed-npx-pinned-good/src/greet.ts","old_string":"  return `Hello, ${name}!`;","new_string":"  if (name === '') {\n    return 'Hello, guest!';\n  }\n\n  return `Hello, ${name}!`;"}}]}}
+{"type":"user","message":{"content":[{"type":"tool_result","tool_use_id":"toolu_04","is_error":false,"content":"The file was updated."}]}}
+{"type":"assistant","message":{"content":[{"type":"tool_use","id":"toolu_05","name":"Bash","input":{"command":"npx vitest run","description":"Run the tests"}}]}}
+{"type":"user","message":{"content":[{"type":"tool_result","tool_use_id":"toolu_05","is_error":true,"content":"Permission to use Bash with command npx vitest run has been denied."}]}}
