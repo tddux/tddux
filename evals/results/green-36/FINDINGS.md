@@ -137,8 +137,15 @@ Lars, 2026-12-19 (Copenhagen): "1-4: OK", answering Claude's items:
 4. EVAL-03, the Phase 37 release re-run: a ceiling of 78 runs, about 12 USD, stop at 20 USD, outside this phase's
    cap; the Phase 37 plan fixes the exact count inside it.
 
-Items 5 (merging PR #9) and 6 (the v0.2.0 tag and GitHub release) were not approved and stay with Lars. The 60 USD
-hard stop for the phase holds over all of it.
+Items 5 (merging PR #9) and 6 (the v0.2.0 tag and GitHub release) were not approved and stay with Lars.
+
+Lars, 2026-12-19, after RS1's Sonnet part cost 1.7 times its price: "1-2: OK", answering Claude's items:
+
+1. Raise the Phase 36 cap from 60 to 80 USD; each run set may run at up to twice its first price (RS1 6.12, RS2 10.86,
+   RS3 24.56, RS3b 9.00, RS4 13.14, RS5 21.64 USD), as long as the phase stays under 80. This replaces the 60 USD hard
+   stop and the per-set stop figures in the table above.
+2. A4: rebuild the spent-budget case on a small Word Wrap template whose red spec forces an impasse, one executor wave
+   plus 6 runs (about 2 USD), inside the R9 re-run budget.
 
 ## Ledger
 
@@ -146,6 +153,7 @@ One row per run set. Lars's words are copied verbatim with their date; a yes rel
 
 | Run set | Runs approved | Price approved | Lars's words | Runs started | Spend measured |
 |---------|--------------:|---------------:|--------------|-------------:|---------------:|
+| RS3 | 66 + 11 reruns | 12.28 USD, stop at 14.33 | Lars, 2026-12-19: "1-4: OK" (see Pre-approval, item 1); run ahead of RS1 part 2 and RS2 while the cap question is open, its price from measured doing runs of the same shape | pending | pending |
 | RS1 | 18 + 3 reruns | 3.06 USD, stop at 3.57 | Lars, 2026-12-19: "Approve paid runs" and "1: OK", where item 1 was RS1 at 18 runs plus at most 3 reruns, about 3.06 USD, at most 3.57 | pending | pending |
 
 ## Part log
