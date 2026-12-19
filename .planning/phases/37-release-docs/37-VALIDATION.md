@@ -39,18 +39,21 @@ created: "2026-12-19"
 
 Filled by the planner per task (requirement to test map in 37-RESEARCH.md, Validation Architecture).
 
-| Requirement | Behavior | Test Type | Automated Command | File Exists | Status |
-|-------------|----------|-----------|-------------------|-------------|--------|
-| DOC-01 | plugin.json version is 0.2.0, marketplace has none | unit | `node --test shipped-contract.test.ts` (pin changed to 0.2.0 first, red before the bump) | yes | pending |
-| DOC-01 | READMEs and manifests name exactly the skill folders, no old slug | unit | `node --test identity.test.ts` | yes | pending |
-| DOC-01 | no retired name under plugins/tddux | unit | `node --test retired-names.test.ts` | yes | pending |
-| DOC-01 | CHANGELOG 0.2.0 heading equals plugin.json version and names the removed and new commands | unit | new test (Wave 0, optional) | no | pending |
-| DOC-01 | plugin text cites no source, carries no planning ids | checker | `node check-citations.ts`, `node check-provenance.ts` | yes | pending |
-| DOC-01 | manifests valid | smoke | `claude plugin validate .` | yes | pending |
-| DOC-01 | user-scope list holds no absolute home path | scan | `rg -i 'users.lars'` over the list exits 1, with a positive control | manual + scan | pending |
-| EVAL-03 | run set plans the count Lars approves | probe | `planRuns` probe prints the count | Wave 0 (scratch) | pending |
-| EVAL-03 | harness path works for both refs at zero cost | dry run | stub dry run, then `aggregate --allow-stub` with no `partial:` line | Wave 0 | pending |
-| EVAL-03 | release rows not outside below 0.1.1 | manual table | `node tools/evals/eval.ts aggregate <run set>`, then the FINDINGS comparison table | after the paid run | pending |
+| Task | Requirement | Behavior | Test Type | Automated Command (from the repo root) | File Exists | Status |
+|------|-------------|----------|-----------|----------------------------------------|-------------|--------|
+| 37-01 T1 | DOC-01 | plugin.json version is 0.2.0, marketplace has none | unit | `node --test tools/evals/shipped-contract.test.ts` (pin changed to 0.2.0 first, red before the bump) | yes | pending |
+| 37-01 T1 | DOC-01 | newest CHANGELOG release heading equals plugin.json's version, names the removed and new commands, has the v0.2.0 tag link | unit | `node --test tools/evals/shipped-contract.test.ts` (new test, red before the CHANGELOG edit) | written in T1 | pending |
+| 37-01 T1-T3 | DOC-01 | READMEs, manifests and CHANGELOG name exactly the skill folders, no old slug in READMEs or manifests | unit | `node --test tools/evals/identity.test.ts` | yes | pending |
+| 37-01 T3 | DOC-01 | no retired name under plugins/tddux | unit | `node --test tools/evals/retired-names.test.ts` | yes | pending |
+| 37-01 T3 | DOC-01 | plugin text cites no source, carries no planning ids | checker | `node tools/evals/check-citations.ts`, `node tools/evals/check-provenance.ts` | yes | pending |
+| 37-01 T1, T3 | DOC-01 | manifests valid | smoke | `claude plugin validate .` | yes | pending |
+| 37-01 T2 | DOC-01 | CHANGELOG bullets match the shipped text | manual + gates | per-bullet citation table in 37-01-SUMMARY.md; `rg -c` gates on the seven fixes | n/a | pending |
+| 37-02 T1 | DOC-01 | user-scope search works and the list holds no home path or email | scan | `bash D:/tmp/gsd-37-02/search.sh` (both controls hit, exit 0); home-path and email `rg` over the list exit 1 | written in T1 | pending |
+| 37-02 T2 | DOC-01 | no user-scope file edited (SC3) | hash | `sha256sum -c --quiet D:/tmp/gsd-37-02/hashes-before.txt` | written in T1 | pending |
+| 37-03 T1 | EVAL-03 | run set plans 52 runs for (a') | probe | `planRuns` scratch probe prints 52 | scratch | pending |
+| 37-03 T1 | EVAL-03 | harness path works for both refs at zero cost | dry run | stub `eval.ts run` on a scratch copy, then `node tools/evals/eval.ts aggregate D:/tmp/slim-claude-p/release-37-dry/release-37-dry --allow-stub`, no `partial:` line | n/a | pending |
+| 37-03 T2 | EVAL-03 | Lars's yes on the exact count and cost | human gate | blocking checkpoint; FINDINGS.md `## Ruling` quotes him | n/a | pending |
+| 37-03 T3 | EVAL-03 | release rows not outside below 0.1.1 | manual table | `node tools/evals/eval.ts aggregate evals/results/release-37`, then the FINDINGS comparison table | after the paid run | pending |
 
 *Status: pending / green / red / flaky*
 
