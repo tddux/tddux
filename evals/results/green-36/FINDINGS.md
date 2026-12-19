@@ -124,6 +124,12 @@ The audit of waves 3 and 4 (`.planning/phases/36-green-evals/36-WAVE-3-4-AUDIT.m
 this dry run; those two run sets get a fresh stub dry run on the fixed tree before their gates. RS1's suites are
 unchanged by it.
 
+Second dry run, RS2 and RS5 on the fixed tree (cases at 488098e4 and later): 2026-12-19 01:39-01:43Z under a
+heavy-lock slot (owner phase-36-dry), scratch copy `D:/tmp/slim-claude-p/green-36-dry2/green-36-dry2/`, the same four
+environment variables pointed at `green-36-dry2`. `eval.ts run` exit 0, `aggregate --allow-stub` exit 0, no `partial:`
+line. Run-level results: rs2 18, rs5 42 (this copy's rs5 cell still listed `apply-loop-spent-budget`), each at zero
+cost, none refused; `raw/post.json` for rs2 18 and rs5 18. Spend line: "60 runs, $0.00".
+
 ## Pre-approval
 
 Lars, 2026-12-19 (Copenhagen): "1-4: OK", answering Claude's items:
@@ -163,6 +169,10 @@ Times UTC. Runs started counts raw/ folders under this run set, set-aside folder
 | Run set | Part | Model | Runs started | Cumulative | Spend so far | Result |
 |---------|------|-------|-------------:|-----------:|-------------:|--------|
 | RS1 | 1 of 2 | Sonnet | 9 | 9 | 1.68 USD | all 9 finished (lock 00:50-01:00Z, booked 6 min, ran 10); 0.186 USD and 57 s a run against 0.107 USD and 27 s priced; ran-tests 0/9 is a grader defect (below); part 2 held: Opus at the measured Sonnet ratio (1.68 x 0.235) projects RS1 at about 5.2 USD, past its 3.57 stop |
+
+| RS3 | 1 of 2 | Sonnet | 33 | 42 | 7.58 USD | all 33 finished (lock 01:43-01:48Z, booked 9 min); 5.90 USD, 0.179 USD a run against 0.128 priced (1.4x); RS3 projected about 17.2 USD at the same ratio on Opus, under its 24.56 limit |
+
+| RS3 | 2 of 2 | Opus | 33 + 3 limit-stopped (set aside, 0 USD) | 81 | 20.72 USD | the first try stopped at the usage limit after 3 runs started (01:51Z); the other 30 ran 03:01-03:08Z, the 3 reran 03:27-03:3xZ; Opus 13.15 USD, 0.398 a run against 0.244 priced (1.6x); RS3 total 19.05 USD, under its 24.56 limit; recheck.json lists doing-tddux-green-kinds-whole-first-green for 5 Opus runs |
 
 ### RS1 part 1: the ran-tests defect
 
