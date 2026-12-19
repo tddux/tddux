@@ -60,7 +60,8 @@ read the change and the tests as written.
    the function an `expression -> function` change calls, when it is written in the same module and called
    directly, never passed in, injected, imported from a new module or put behind a new object. Code a whole first
    green writes for the new unit, including a module for each layer the test crosses, is code the kind writes
-   itself, and not such an edit, when nothing is injected or passed in. A collaborator or seam is never exempt. When this check fails on an edit a preparation would make, tddux-green's not-open route
+   itself, and not such an edit, when nothing is injected or passed in. A collaborator or seam is never exempt, even
+   one the new test passes: a preparatory refactoring adds it on a green bar before the green. When this check fails on an edit a preparation would make, tddux-green's not-open route
    takes the case after the undo, instead of the stop.
 6. **No silencing.** The step stops when the change adds anything that switches a check off: a comment,
    attribute, annotation, pragma or lint-config entry, such as a lint-disable or type-ignore comment,
