@@ -16,7 +16,7 @@ first the one that needs fewer new calls; when it leaves a test red, the undo pa
 other as its next candidate.
 
 A platform clock, timer, scheduler or hook the code calls directly is part of this move. One passed in or injected as a
-collaborator is a preparation, which done check 5 drops; step 4's open check then decides whether the not-open
+collaborator that the new test does not pass is a preparation, which done check 5 drops; step 4's open check then decides whether the not-open
 paragraph of "Doing the step" applies. The move handles no case the test does not reach, as the No unasked behavior
 check in green-done.md says.
 

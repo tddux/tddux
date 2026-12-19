@@ -21,7 +21,7 @@ refactor step does not remove it.
 
 When the code does not read that source yet, data alone cannot pass: the read is a move of its own, so the data edit
 and the read make a two-moves green, or the not-open paragraph of "Doing the step" applies when the read needs a new
-collaborator.
+collaborator the new test does not pass.
 
 ## The GREEN line
 
