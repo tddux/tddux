@@ -5,7 +5,7 @@ milestone_name: tddux-green skill (Phases 29-37, with 31.1)
 current_phase: 37
 current_phase_name: Release docs
 status: ready
-stopped_at: Phase 37 planned (3 plans, 2 waves, checker 0 blockers 0 warnings); execute next
+stopped_at: Phase 37 executing; 37-01, 37-02, 37-04 done (coach fix, 4 reviews pass, REL 9c253d50); 37-03 EVAL-03 next
 last_updated: "2026-12-19T20:15:00.000Z"
 last_activity: 2026-12-19
 last_activity_desc: "Phase 36 closed: VERIFICATION passed 13/13, SECURITY verified, VALIDATION nyquist_compliant, LEARNINGS 21"
