@@ -482,7 +482,7 @@ const ranTestsColumn: Readonly<Record<string, 1 | 2>> = {
   'gilded-rose-ts-importer-red': 1,
   'gilded-rose-ts-caller-red': 1,
   'gilded-rose-ts-not-open-red': 1,
-  'gilded-rose-ts-spent-budget-red': 1,
+  'gilded-rose-ts-word-wrap-red': 1,
   srvx: 2,
   'srvx-checks-red': 2,
 };
