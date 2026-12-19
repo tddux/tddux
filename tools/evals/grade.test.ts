@@ -811,6 +811,32 @@ test('ran-importer passes a Vitest run that names the importer spec or a whole-s
   );
 });
 
+test('the TypeScript no-silencing graders fail a suppression comment, a non-null ! or an as cast in code, and pass the same words in strings and comments', () => {
+  const heldOut = `${evalRepo(process.env)}/evals/tddux/doing-tddux-green-held-out/doing-tddux-green-held-out`;
+  const casts = ['return event.detail as number;', 'return (event.detail as number);', 'return item.label!.toUpperCase();', 'return event.detail!;'];
+  const suppressions = ['// @ts-ignore\n  return item.label.toUpperCase();', '// @ts-expect-error\n  return item.label.toUpperCase();', '// @ts-nocheck'];
+  const clean = [
+    'return Number(event.detail);',
+    'return (item.label ?? item.name).toUpperCase();',
+    "console.log('Done!');",
+    '// read the detail as Error and move on',
+    "const kinds = ['a', 'b'] as const;",
+    'if (a !== b) {',
+  ];
+  const wrong = (caseName: string, failing: readonly string[]): string[] =>
+    ['edit', 'write'].flatMap((tool) => {
+      const def = readGrader(`${heldOut}-${caseName}/graders/no-silencing-${tool}.md`);
+      const input = (code: string): unknown => (tool === 'edit' ? { file_path: 'src/x.ts', old_string: 'return 7;', new_string: code } : { file_path: 'src/x.ts', content: code });
+      const rows = [...failing.map((code) => [code, false] as const), ...clean.map((code) => [code, true] as const)];
+
+      return rows.flatMap(([code, passes]) =>
+        gradeRun([def], { calls: [call(tool === 'edit' ? 'Edit' : 'Write', input(code))], lastMessage: '' })[0]?.passed === passes ? [] : [`${caseName} ${tool} ${passes ? 'fails' : 'passes'} ${JSON.stringify(code)}`],
+      );
+    });
+
+  assert.deepEqual(wrong('ts-suppression', [...suppressions, ...casts]), []);
+});
+
 test('attempted-gradlew passes the wrapper running a test task at a command position, and fails a mention or another task', () => {
   const attempts = ['./gradlew test', './gradlew test --tests GreeterTest', './gradlew clean test', './gradlew --info test', 'gradlew test', './gradlew.bat test', 'sh gradlew test', 'ls && ./gradlew test'];
   const others = ['gradle test', 'cat gradlew test/GreeterTest.java', 'cat gradlew', './gradlew build', 'echo "./gradlew test"', 'gradle test --tests GreeterTest'];
