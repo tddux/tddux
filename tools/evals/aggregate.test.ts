@@ -1502,6 +1502,37 @@ test('the Spend section counts a slim run with no --out file, or with no cost in
   assert.deepEqual([spend.runs, spend.usd], [2, 0]);
 });
 
+test('the Spend section lists a slim run whose --out file is truncated or not JSON as unread, not a failed aggregate', () => {
+  const apply = suiteOf('apply-t', 'slim', 'none');
+  const { setDir, plan } = sideRunSet('spend-slim-truncated', [{ arm: 'head', ref: sha, model: opus, suite: apply, caseName: 'apply-t-01', with: [['ran-tests', true]] }]);
+  const [counted] = plan.map(({ runDir }) => runDir);
+  writeRaw(String(counted), 'result.json', slimOut('Done.', 0.5));
+  const killed = `${setDir}/set-aside-1/head/${opus}/apply-t-01/run-1/raw`;
+  mkdirSync(killed, { recursive: true });
+  writeFileSync(`${killed}/result.json`, '{"cwd":"D:/tmp/slim-claude-p/x","status":0,"stdo');
+  const { spend } = aggregate(setDir, plan, { allowStub: false, record: [] });
+
+  assert.deepEqual([spend.runs, spend.usd, spend.unread], [2, 0.5, [`set-aside-1/head/${opus}/apply-t-01/run-1`]]);
+});
+
+test('the Spend section lists a plugin-eval run that died before writing plugin-eval.json as unread, found by its started.json or its traces', () => {
+  const doing = suiteOf('doing-d', 'plugin-eval', 'with-without');
+  const run: SideRun = { arm: 'head', ref: sha, model: sonnet, suite: doing, caseName: 'doing-d-01', with: [['wrote-test', true]], without: [['wrote-test', false]] };
+  const apply = suiteOf('apply-d', 'slim', 'none');
+  const { setDir, plan } = sideRunSet('spend-plugin-eval-died', [
+    run,
+    run,
+    { arm: 'head', ref: sha, model: opus, suite: apply, caseName: 'apply-d-01', with: [['ran-tests', true]] },
+  ]);
+  const [started, traced, slim] = plan.map(({ runDir }) => runDir);
+  writeRaw(String(started), 'started.json', { startedAt: '2026-11-25T00:00:00.000Z', argv: ['W:/bin/claude.exe', 'plugin', 'eval', 'W:/stage/x', '--case', 'doing-d-01'] });
+  writeRaw(String(traced), 'trace-with.jsonl', { type: 'system', subtype: 'init' });
+  writeRaw(String(slim), 'started.json', { startedAt: '2026-11-25T00:00:00.000Z', cwd: 'D:/tmp/slim-claude-p/x', argv: ['W:/bin/run-slim.ts', '--model', opus] });
+  const { spend } = aggregate(setDir, plan, { allowStub: false, record: [] });
+
+  assert.deepEqual(spend.unread, [`head/${sonnet}/doing-d-01/run-1`, `head/${sonnet}/doing-d-01/run-2`]);
+});
+
 test('the Spend section counts a run folder below a set-aside folder or with a run number of any length, and no folder deeper in the run set', () => {
   const apply = suiteOf('apply-l', 'slim', 'none');
   const { setDir, plan } = sideRunSet('spend-layout', [{ arm: 'head', ref: sha, model: opus, suite: apply, caseName: 'apply-l-01', with: [['ran-tests', true]] }]);
@@ -1522,6 +1553,53 @@ test('the Undo hashes section reads the reply of the latest --out file, so a res
   writeRaw(String(resumed), 'post.json', postRecord([['app/a.ts', 'bb', 'cc']], []));
 
   assert.deepEqual(aggregate(setDir, plan, { allowStub: false, record: [] }).undos, []);
+});
+
+test('the Undo hashes section counts only a GREEN line at the start of a line, so a reply quoting one mid-sentence is still an undo', () => {
+  const apply = suiteOf('apply-q', 'slim', 'none');
+  const { setDir, plan } = sideRunSet('undo-quoted', [{ arm: 'head', ref: sha, model: opus, suite: apply, caseName: 'apply-q-01', with: [['ran-tests', true]] }]);
+  const [quoted] = plan.map(({ runDir }) => runDir);
+  writeRaw(String(quoted), 'result.json', slimOut('I undid it, so there is no GREEN: constant -> variable -- 4 passed line.', 0));
+  writeRaw(String(quoted), 'post.json', postRecord([['app/a.ts', 'bb', 'bb']], []));
+
+  assert.deepEqual(
+    aggregate(setDir, plan, { allowStub: false, record: [] }).undos.map(({ k, verdict }) => [k, verdict]),
+    [[1, 'match']],
+  );
+});
+
+test('the Undo hashes section skips a run without a post-session record before it reads the run reply, so a raw/result.json that is no JSON is never parsed', () => {
+  const doing = suiteOf('doing-u', 'plugin-eval', 'with-without');
+  const { setDir, plan } = sideRunSet('undo-no-post', [
+    { arm: 'head', ref: sha, model: sonnet, suite: doing, caseName: 'doing-u-01', with: [['wrote-test', true]], without: [['wrote-test', false]] },
+  ]);
+  const [run] = plan.map(({ runDir }) => runDir);
+  mkdirSync(`${String(run)}/raw`, { recursive: true });
+  writeFileSync(`${String(run)}/raw/result.json`, 'not json\n');
+  writeRaw(String(run), 'plugin-eval.json', { schemaVersion: 1, cases: [] });
+
+  assert.deepEqual(aggregate(setDir, plan, { allowStub: false, record: [] }).undos, []);
+});
+
+test('Pass@k and Pass^k leave out a case with a planned run that has no result, and list it under each table', () => {
+  const { setDir, plan } = runSet('rates-incomplete', [
+    ...runs(sonnet, 'trigger-x-01', [true, true]),
+    { model: sonnet, caseName: 'trigger-x-01', verdicts: [], written: false },
+    ...runs(sonnet, 'trigger-x-02', [true, false]),
+  ]);
+  const summary = aggregate(setDir, plan, { allowStub: false, record: [] });
+  const text = renderResults(summary);
+  const listed = `Cases left out until every planned run has a result: head/${sonnet}/trigger-x/trigger-x-01 (2 of 3 runs).`;
+
+  assert.deepEqual(
+    [summary.passRates.map(({ scope, cases, passAtK, passHatK }) => [scope, cases, passAtK, passHatK]), summary.incomplete],
+    [[['all', 1, 1, 0]], [{ arm: 'head', model: sonnet, suite: 'trigger-x', caseName: 'trigger-x-01', results: 2, planned: 3 }]],
+  );
+  assert.equal(
+    section(text, '## All graders'),
+    ['', '## All graders', '', '| Suite | Arm | Side | Model | Pass@k | Pass^k |', '|---|---|---|---|---|---|', '| trigger-x | head | with | claude-sonnet-5-5 | 1/1 | 0/1 |', '', listed, ''].join('\n'),
+  );
+  assert.match(section(text, '## Substance-only (headline)'), new RegExp(`^${listed.replaceAll(/[.()^$]/g, '\\$&')}$`, 'm'));
 });
 
 test('the All graders section says so when no run has a verdict', () => {

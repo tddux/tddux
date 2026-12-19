@@ -174,6 +174,14 @@ test('regradeRuns refuses a run whose case changed in a single path beyond the g
   assertRefused(s, [s.run], `${s.run.runDir}: the case changed beyond its graders since the run's cases tree: sl/sl-01/prompt.md`);
 });
 
+test('regradeRuns refuses a run recorded under an older name of its case, saying so, not that the case changed', () => {
+  const s = scenario(`${root}/renamed`);
+  fixGrader(s);
+  const renamed: PlannedRun = { ...s.run, recorded: { suite: 'sl', case: 'old-01' } };
+
+  assertRefused(s, [renamed], `${s.run.runDir}: the run was recorded under the case name sl/old-01, now renamed sl/sl-01; a renamed case cannot be compared with the cases tree it ran on`);
+});
+
 test('regradeRuns refuses a run whose current graders include an llm judge, which would need a model call', () => {
   const s = scenario(`${root}/llm-judge`);
   put(`${s.repo}/evals/tddux-apply/sl/sl-01/graders/judge.md`, "---\ntype: llm\nprompt: 'Did it apply?'\n---\n");

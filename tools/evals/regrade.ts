@@ -15,6 +15,16 @@ export interface RegradeReport {
 // The run's result.json with the verdicts of the graders at `tree`, every other recorded field as it was, or null for a
 // run recorded at `tree`; throws the reason a run cannot be regraded.
 function regradedResult(run: PlannedRun, tree: string, projectsDir: string): Record<string, unknown> | null {
+  const recordedName = `${run.recorded.suite}/${run.recorded.case}`;
+  const currentName = `${run.suite.name}/${run.caseInfo.name}`;
+
+  // The recorded name is absent from the current tree, so every comparison below would misread the rename.
+  if (recordedName !== currentName) {
+    throw new Error(
+      `the run was recorded under the case name ${recordedName}, now renamed ${currentName}; a renamed case cannot be compared with the cases tree it ran on`,
+    );
+  }
+
   const file = resultPath(run.runDir);
 
   if (!existsSync(file)) {
@@ -36,14 +46,13 @@ function regradedResult(run: PlannedRun, tree: string, projectsDir: string): Rec
     return null;
   }
 
-  const caseName = `${run.recorded.suite}/${run.recorded.case}`;
-  const changed = changedBeyondGraders(run.caseInfo.dir, caseName, ranOn, tree);
+  const changed = changedBeyondGraders(run.caseInfo.dir, recordedName, ranOn, tree);
 
   if (changed.length > 0) {
     throw new Error(`the case changed beyond its graders since the run's cases tree: ${changed.join(', ')}`);
   }
 
-  const graders = readRecordedGraders(run.caseInfo.dir, caseName, tree);
+  const graders = readRecordedGraders(run.caseInfo.dir, recordedName, tree);
   const verdicts = gradeRun(graders, runEvidence(run.runDir, projectsDir));
 
   return { ...recorded, casesTree: tree, arms: { with: verdicts, without: null } };

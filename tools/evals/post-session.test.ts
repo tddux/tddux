@@ -248,25 +248,36 @@ test('runPostStep records no counts for a held-out run that wrote no report, eve
   });
 });
 
-test('runPostStep records a held-out run that did not run when the run folder already holds a held-out path, and leaves that file as it was', () => {
+test('runPostStep records a held-out run that did not run when the session made a file at a held-out path, and leaves that file as it was', () => {
   const cwd = runFolder('held-out-clash', { 'test/a.spec.ts': 'spec a\n' });
   const rawDir = `${root}/held-out-clash-raw`;
   put(`${rawDir}/pre.json`, JSON.stringify(hashRunFolder(cwd, ['test/'])));
-  const heldOut = [{ path: 'test/a.spec.ts', bytes: Buffer.from('held-out spec\n') }];
+  put(`${cwd}/test/made.spec.ts`, 'made by the session\n');
+  const heldOut = [{ path: 'test/made.spec.ts', bytes: Buffer.from('held-out spec\n') }];
   const post = runPostStep({ rawDir, cwd, testCommand: null, heldOut, toolchain: fakeToolchain([], []) });
 
   assert.deepEqual(
-    [post.heldOut, readFileSync(`${cwd}/test/a.spec.ts`, 'utf8')],
-    [{ specs: ['test/a.spec.ts'], status: null, passed: 0, failed: 0 }, 'spec a\n'],
+    [post.heldOut, readFileSync(`${cwd}/test/made.spec.ts`, 'utf8')],
+    [{ specs: ['test/made.spec.ts'], status: null, passed: 0, failed: 0 }, 'made by the session\n'],
   );
 
   const oneOfTwo = [{ path: 'test/new.spec.ts', bytes: Buffer.from('new spec\n') }, ...heldOut];
   assert.deepEqual(runPostStep({ rawDir, cwd, testCommand: null, heldOut: oneOfTwo, toolchain: fakeToolchain([], []) }).heldOut, {
-    specs: ['test/new.spec.ts', 'test/a.spec.ts'],
+    specs: ['test/new.spec.ts', 'test/made.spec.ts'],
     status: null,
     passed: 0,
     failed: 0,
   });
+});
+
+test('runPostStep throws, naming the path, when the run folder held a held-out path before the session, as a template that ships it does', () => {
+  const cwd = runFolder('held-out-shipped', { 'test/a.spec.ts': 'spec a\n' });
+  const rawDir = `${root}/held-out-shipped-raw`;
+  put(`${rawDir}/pre.json`, JSON.stringify(hashRunFolder(cwd, ['test/'])));
+  const heldOut = [{ path: 'test/a.spec.ts', bytes: Buffer.from('held-out spec\n') }];
+
+  assert.throws(() => runPostStep({ rawDir, cwd, testCommand: null, heldOut, toolchain: fakeToolchain([], []) }), /held-out path test\/a\.spec\.ts/);
+  assert.equal(readFileSync(`${cwd}/test/a.spec.ts`, 'utf8'), 'spec a\n');
 });
 
 test('runPostStep removes a held-out file it wrote into a folder the run folder has, and leaves that folder and its files', () => {
@@ -300,6 +311,33 @@ test('runPostStep records a held-out run whose tests removed their own files and
   const post = runPostStep({ rawDir, cwd, testCommand: null, heldOut, toolchain: fakeToolchain([], runs) });
 
   assert.deepEqual(post.heldOut, { specs: ['test/held-out/x.spec.ts'], status: 0, passed: 1, failed: 0 });
+});
+
+test('runPostStep records a held-out file it could not remove on the held-out run, and removes the folder it made all the same', () => {
+  const cwd = runFolder('held-out-busy', { 'test/a.spec.ts': 'spec a\n' });
+  const rawDir = `${root}/held-out-busy-raw`;
+  put(`${rawDir}/pre.json`, JSON.stringify(hashRunFolder(cwd, ['test/'])));
+  const heldOut = [
+    { path: 'test/busy.spec.ts', bytes: Buffer.from('held out\n') },
+    { path: 'test/made/x.spec.ts', bytes: Buffer.from('held out\n') },
+  ];
+  // A file that turned into a folder cannot be removed as a file, as a file still held open on Windows cannot.
+  const runs = [
+    {
+      status: 0,
+      report: { numPassedTests: 2, numFailedTests: 0 },
+      effect: (dir: string) => {
+        rmSync(`${dir}/test/busy.spec.ts`);
+        put(`${dir}/test/busy.spec.ts/inner.txt`, 'x\n');
+      },
+    },
+  ];
+  const post = runPostStep({ rawDir, cwd, testCommand: null, heldOut, toolchain: fakeToolchain([], runs) });
+
+  assert.deepEqual(
+    [post.heldOut?.status, post.heldOut?.passed, /test\/busy\.spec\.ts/.test(String(post.heldOut?.cleanupError)), existsSync(`${cwd}/test/made`)],
+    [0, 2, true, false],
+  );
 });
 
 test('afterHashes gives a file the session replaced with a folder a null hash, as it gives a deleted one', () => {

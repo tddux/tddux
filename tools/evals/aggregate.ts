@@ -128,10 +128,23 @@ export interface Spend {
   readonly unread: readonly string[];
 }
 
+// A case of an arm and model with a planned run that has no result.json, as a run that settled failed leaves it.
+export interface IncompleteCase {
+  readonly arm: string;
+  readonly model: string;
+  readonly suite: string;
+  readonly caseName: string;
+  readonly results: number;
+  readonly planned: number;
+}
+
 export interface Summary {
   readonly runSet: string;
   readonly planned: number;
+  // Over the cases whose every planned run has a result, so a Pass^k is never over fewer than k runs.
   readonly passRates: readonly PassRate[];
+  // The cases left out of passRates, in plan order.
+  readonly incomplete: readonly IncompleteCase[];
   // Per suite, the grader names the substance scope counts, sorted.
   readonly substance: readonly { readonly suite: string; readonly graders: readonly string[] }[];
   readonly undos: readonly Undo[];
@@ -369,6 +382,21 @@ function passRates(rows: readonly RunRow[], scope: PassRate['scope'], counted: (
   }));
 }
 
+const caseKey = (run: PlannedRun): string => JSON.stringify([run.arm, run.model, run.recorded.suite, run.recorded.case]);
+
+function incompleteCases(plan: readonly PlannedRun[], rows: readonly RunRow[]): IncompleteCase[] {
+  const resulted = new Set(rows.map(({ run }) => run.runDir));
+
+  return [...Map.groupBy(plan, caseKey).values()].flatMap((planned): IncompleteCase[] => {
+    const [run] = planned;
+    const results = planned.filter(({ runDir }) => resulted.has(runDir)).length;
+
+    return run === undefined || results === planned.length
+      ? []
+      : [{ arm: run.arm, model: run.model, suite: run.recorded.suite, caseName: run.recorded.case, results, planned: planned.length }];
+  });
+}
+
 interface SideEntry {
   readonly model: string;
   readonly verdicts: readonly GraderVerdict[];
@@ -510,8 +538,9 @@ function sideRows(
   );
 }
 
-// The GREEN line's form, as the doing suites' no-green-line graders read it.
-const greenLine = /GREEN: [^\n]+ -- /;
+// A line that starts with the GREEN line's form, anchored as post-session.ts lastGreenCount reads it, so a reply that
+// quotes one mid-sentence writes none.
+const greenLine = /^GREEN: [^\n]+ -- /m;
 
 // The runs whose post-session record holds before and after hashes and whose last reply writes no GREEN line. A
 // mid-session undo followed by a retry leaves no trace in these hashes.
@@ -519,11 +548,16 @@ function undos(rows: readonly RunRow[]): Undo[] {
   return rows.flatMap(({ run }): Undo[] => {
     const rawDir = `${run.runDir}/raw`;
     const postFile = `${rawDir}/post.json`;
+
+    if (!existsSync(postFile)) {
+      return [];
+    }
+
     const latest = outFiles(rawDir).at(-1);
     // Stryker disable next-line StringLiteral: the reply is only tested for a GREEN line, which no stand-in text for a missing reply holds
     const reply = latest === undefined ? '' : (readJson(latest, slimOutputSchema).result.result ?? '');
 
-    if (!existsSync(postFile) || greenLine.test(reply)) {
+    if (greenLine.test(reply)) {
       return [];
     }
 
@@ -556,13 +590,31 @@ const pluginEvalCostSchema = z.object({
   cases: z.array(z.object({ arms: z.object({ with: sideCostsSchema, without: sideCostsSchema }) })),
 });
 
-// A plugin-eval run's agent and judge costs over both sides, null when a refused run's file is no JSON or has no
-// cases; a slim run's latest session cost over its --out files, as slim.ts records it (a resumed session's total
-// covers the parts before it).
+const startedArgvSchema = z.object({ argv: z.array(z.unknown()).catch([]) }).catch({ argv: [] });
+
+// A plugin-eval run that died before the CLI wrote plugin-eval.json still has its copied traces, or a started.json whose
+// argv runs `plugin eval`.
+function ranPluginEval(rawDir: string): boolean {
+  if (readdirSync(rawDir).some((name) => /^trace-.+\.jsonl$/.test(name))) {
+    return true;
+  }
+
+  try {
+    const { argv } = readJson(`${rawDir}/started.json`, startedArgvSchema);
+
+    return argv.some((arg, index) => arg === 'plugin' && argv[index + 1] === 'eval');
+  } catch {
+    return false;
+  }
+}
+
+// A plugin-eval run's agent and judge costs over both sides, null when a refused run's file is missing, no JSON or has
+// no cases; a slim run's latest session cost over its --out files, as slim.ts records it (a resumed session's total
+// covers the parts before it), null when one of them is no JSON, as a killed session can leave it.
 function rawCost(rawDir: string): number | null {
   const pluginEvalFile = `${rawDir}/plugin-eval.json`;
 
-  if (existsSync(pluginEvalFile)) {
+  if (existsSync(pluginEvalFile) || ranPluginEval(rawDir)) {
     try {
       return readJson(pluginEvalFile, pluginEvalCostSchema)
         .cases.flatMap(({ arms }) => [...arms.with, ...arms.without])
@@ -572,8 +624,12 @@ function rawCost(rawDir: string): number | null {
     }
   }
 
-  // A part that records no cost adds nothing.
-  return Math.max(0, ...outFiles(rawDir).flatMap((file) => readJson(file, slimOutputSchema).result.total_cost_usd ?? []));
+  try {
+    // A part that records no cost adds nothing.
+    return Math.max(0, ...outFiles(rawDir).flatMap((file) => readJson(file, slimOutputSchema).result.total_cost_usd ?? []));
+  } catch {
+    return null;
+  }
 }
 
 function spendOf(runSetDir: string): Spend {
@@ -671,11 +727,15 @@ export function aggregate(runSetDir: string, plan: readonly PlannedRun[], option
     suite,
     graders: unique(rows.filter(({ run }) => run.recorded.suite === suite).flatMap((row) => [...namesOf(row)])).toSorted(),
   }));
+  const incomplete = incompleteCases(plan, rows);
+  const leftOut = new Set(incomplete.map(({ arm, model, suite, caseName }) => JSON.stringify([arm, model, suite, caseName])));
+  const rated = rows.filter(({ run }) => !leftOut.has(caseKey(run)));
 
   return {
     runSet: basename(runSetDir),
     planned: plan.length,
-    passRates: [...passRates(rows, 'substance', substanceOf), ...passRates(rows, 'all', () => () => true)],
+    passRates: [...passRates(rated, 'substance', substanceOf), ...passRates(rated, 'all', () => () => true)],
+    incomplete,
     substance,
     undos: undos(rows),
     spend: spendOf(runSetDir),
@@ -691,6 +751,9 @@ const fixed = (value: number): string => value.toFixed(3);
 
 function rateSection(summary: Summary, heading: string, scope: PassRate['scope'], none: string): string[] {
   const rates = summary.passRates.filter((rate) => rate.scope === scope);
+  const leftOut = summary.incomplete.map(
+    ({ arm, model, suite, caseName, results, planned }) => `${arm}/${model}/${suite}/${caseName} (${String(results)} of ${String(planned)} runs)`,
+  );
 
   return [
     heading,
@@ -706,6 +769,7 @@ function rateSection(summary: Summary, heading: string, scope: PassRate['scope']
           ),
         ]),
     '',
+    ...(leftOut.length === 0 ? [] : [`Cases left out until every planned run has a result: ${leftOut.join(', ')}.`, '']),
   ];
 }
 

@@ -398,6 +398,22 @@ test('defaultLockMinutes books plugin-eval runs by their concurrency and slim ru
   );
 });
 
+test('defaultLockMinutes adds 4 minutes for the post step of each slim run whose suite has a testCommand or whose case has held-out files', () => {
+  const { repo, setDir } = scenario('lock-minutes-post', { [opus]: 1 });
+  const [first] = plan(repo, setDir);
+  assert.ok(first !== undefined);
+  const slimRun: PlannedRun = { ...first, suite: { ...first.suite, backend: 'slim', timeoutMinutes: 20 } };
+  const tested: PlannedRun = { ...slimRun, suite: { ...slimRun.suite, testCommand: 'npx vitest run' } };
+  const heldOutCase = `${root}/lock-minutes-post/held-out-case`;
+  mkdirSync(`${heldOutCase}/held-out`, { recursive: true });
+  const heldOut: PlannedRun = { ...slimRun, caseInfo: { ...slimRun.caseInfo, dir: heldOutCase } };
+
+  assert.deepEqual(
+    [defaultLockMinutes([slimRun], 1), defaultLockMinutes([tested], 1), defaultLockMinutes([heldOut], 1), defaultLockMinutes([tested, heldOut, slimRun], 1)],
+    [22, 26, 26, 26 + 26 + 22],
+  );
+});
+
 test('rerun refuses a default booking above 1440 minutes before it sets a run aside or calls the lock', () => {
   const { repo, setDir, env } = scenario('lock-cap', { [opus]: 1 });
   put(`${repo}/evals/tddux/demo/suite.json`, '{"backend":"plugin-eval","timeoutMinutes":1500}');
