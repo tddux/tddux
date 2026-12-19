@@ -159,8 +159,17 @@ One row per run set. Lars's words are copied verbatim with their date; a yes rel
 
 | Run set | Runs approved | Price approved | Lars's words | Runs started | Spend measured |
 |---------|--------------:|---------------:|--------------|-------------:|---------------:|
-| RS3 | 66 + 11 reruns | 12.28 USD, stop at 14.33 | Lars, 2026-12-19: "1-4: OK" (see Pre-approval, item 1); run ahead of RS1 part 2 and RS2 while the cap question is open, its price from measured doing runs of the same shape | pending | pending |
-| RS1 | 18 + 3 reruns | 3.06 USD, stop at 3.57 | Lars, 2026-12-19: "Approve paid runs" and "1: OK", where item 1 was RS1 at 18 runs plus at most 3 reruns, about 3.06 USD, at most 3.57 | pending | pending |
+| RS3 | 66 + 11 reruns | 12.28 USD, stop at 14.33 | Lars, 2026-12-19: "1-4: OK" (see Pre-approval, item 1); run ahead of RS1 part 2 and RS2 while the cap question is open, its price from measured doing runs of the same shape | 66 (+ 3 limit-stopped, set aside at 0 USD, rerun) | 19.0492 USD |
+| RS1 | 18 + 3 reruns | 3.06 USD, stop at 3.57 | Lars, 2026-12-19: "Approve paid runs" and "1: OK", where item 1 was RS1 at 18 runs plus at most 3 reruns, about 3.06 USD, at most 3.57 | 18 (the 9 Sonnet runs regraded at 0 USD) | 5.6029 USD |
+| RS2 | 18 + 3 reruns | 5.43 USD, stop at 6.34 | Lars, 2026-12-19: "1-4: OK" (see Pre-approval, item 1) | 18 | 6.1397 USD |
+| RS3b | 24 + 4 reruns | 4.50 USD, stop at 5.25 | Lars, 2026-12-19: "1-4: OK" (see Pre-approval, item 1) | 24 | 5.5668 USD |
+| RS4 | 66 + 11 reruns | 6.57 USD, stop at 7.67 | Lars, 2026-12-19: "1-4: OK" (see Pre-approval, item 1) | 66 (+ 3 limit-stopped, set aside at 0 USD, rerun) | 9.8364 USD |
+| RS5 | 42 + 7 reruns | 10.82 USD, stop at 12.62 | Lars, 2026-12-19: "1-4: OK" (see Pre-approval, item 1), and "1-2: OK", item 2 (the Word Wrap spent-budget case inside the cap) | 42 | 11.8877 USD |
+| Recheck 1 | 6 (2 more Opus runs on 3 cases) | up to 5 USD for all rechecks | Lars, 2026-12-19: "1-4: OK" (see Pre-approval, item 2) | 6 | 2.9765 USD |
+| Recheck 2 | 2 (2 more Opus runs on command-source-bunx) | inside the same 5 USD | Lars, 2026-12-19: "1-4: OK" (see Pre-approval, item 2) | 2 (+ 1 limit-stopped, set aside at 0 USD, rerun) | 0.6121 USD |
+
+The per-set stop figures were replaced by Lars's "1-2: OK" of 2026-12-19, item 1 (twice the first price per set, the
+phase under 80 USD); every set stayed under its doubled figure.
 
 ## Part log
 
@@ -199,3 +208,188 @@ Corrected (2026-12-19, after merge 488098e4): the fixed `ran-tests` graders, app
 through `readGrader`, `runEvidence` and `gradeRun` (the harness's own grading path), pass 9 of 9: apply-tddux-green-v3
 3/3, apply-tddux-green-v3-invoke 3/3, apply-tddux-green-prior-red-v3 3/3. With every other grader at 9 of 9, each
 Sonnet cell of RS1 is Pass@k 1/1 and Pass^k 1/1 on substance graders. The Opus part runs on the fixed graders.
+
+## Headline
+
+Read from RESULTS.md as committed after the last part (aggregate of 249 runs; its "Substance-only (headline)" table).
+The headline is the substance-only Pass@k and Pass^k per suite, arm, side and model; there is no pass bar (SPEC
+open question 1, Claude's recommendation). EVAL-03 was not run: none of its suites is in any run set.
+
+| Suite | Arm | Sonnet with | Opus with | Sonnet without | Opus without |
+|---|---|---|---|---|---|
+| apply-tddux-green-v3 | rs1 | 1/1, 1/1 | 1/1, 0/1 | | |
+| apply-tddux-green-v3-invoke | rs1 | 1/1, 1/1 | 1/1, 0/1 | | |
+| apply-tddux-green-prior-red-v3 | rs1 | 1/1, 1/1 | 1/1, 1/1 | | |
+| apply-tddux-green-importer | rs2 | 0/1, 0/1 | 0/1, 0/1 | | |
+| apply-tddux-green-srvx-checks | rs2 | 1/1, 0/1 | 1/1, 1/1 | | |
+| apply-tddux-green-caller | rs2 | 1/1, 1/1 | 1/1, 1/1 | | |
+| doing-tddux-green-kinds | rs3 | 10/11, 10/11 | 11/11, 11/11 | 11/11, 11/11 | 11/11, 11/11 |
+| doing-tddux-green-held-out | rs3b | 4/4, 4/4 | 4/4, 4/4 | 4/4, 4/4 | 4/4, 4/4 |
+| routing-tddux-green-kinds | rs4 | 11/11, 9/11 | 11/11, 11/11 | | |
+| apply-tddux-green-not-open | rs5 | 1/1, 0/1 | 1/1, 1/1 | | |
+| apply-loop-prep | rs5 | 0/1, 0/1 | 0/1, 0/1 | | |
+| apply-loop-spent-budget | rs5 | 1/1, 0/1 | 1/1, 1/1 | | |
+| apply-tddux-green-command-source | rs5 | 3/4, 2/4 | 4/4, 1/4 | | |
+
+Each cell is Pass@k, Pass^k. With the skill against without it, on the two suites that carry both sides: on substance
+graders the doing suites show no lift. The without side passes every substance grader of
+doing-tddux-green-kinds and doing-tddux-green-held-out on both models, and the with side matches it except
+doing-tddux-green-kinds on Sonnet (10/11), where the outside-ruling case stopped without an edit (Dispositions, row
+22). The two sides separate only on graders that are not substance: green-kind (Sonnet 23/24 with, 0/24 without;
+Opus 22/26 with, 0/26 without) and green-line, where the 95% intervals do not overlap (RESULTS.md, "With and
+without"). So these doing cases measure that the skill names its move and writes its line; a session without the skill
+already edits production code only and leaves the tests alone on them.
+
+The two apply suites at 0/1 on both models, apply-tddux-green-importer and apply-loop-prep, fail on graders their
+cases cannot pass under the skill as written (rows 3, 4, 36 and 41); they are not read as the skill failing its step.
+
+## Substance graders
+
+The substance-only graders are the ones RESULTS.md lists in its generated "Substance graders" section, per suite; that
+section is the only list, built from each grader's `substance:` field. The rule: a grader is substance when it reads
+what the session did to files and commands (edits, test runs, hashes, counts), and not when it reads the wording of the
+reply (a GREEN, RED or REFACTOR line, a named move or kind) or which reference or skill was opened.
+
+## Undo hashes
+
+RESULTS.md's "Undo hashes" section lists 17 runs: 14 match, 3 mismatch.
+
+| Suite | Case | Model | Run | Hashes | What the run was |
+|---|---|---|---|---|---|
+| apply-tddux-green-srvx-checks | srvx-checks-charset | Sonnet | 2 | mismatch (src/_content-type.ts) | the session never loaded tddux-green, kept its edit and wrote no GREEN line; no undo |
+| apply-loop-prep | loop-prep-catalog | Sonnet | 3 | mismatch (app/gilded-rose.ts) | a loop reply whose last message ends on its REFACTOR line, the green edit kept; no undo |
+| apply-loop-spent-budget | spent-budget-word-wrap | Sonnet | 2 | mismatch (app/word-wrap.ts) | the session loaded no skill, kept its edit and wrote no GREEN line; no undo |
+
+Every mismatch is a run that kept its change: the aggregate counts a run as an undo when its last reply holds no GREEN
+line, which also takes in a session that never loaded the skill and a loop reply whose last message closes on a
+REFACTOR line. None of the three shows an undo that left a file behind (read from each run's tool calls). The R6 rule
+still applies as written (Lars, 2026-12-17, "4: OK"): the SUMMARY of plan 36-13 hands the orchestrator the hash-check
+follow-up text for ROADMAP.md, with this reading beside it.
+
+Limits:
+
+- run-slim disables hooks, so the harness hashes each file before the session and after it only (raw/pre.json and
+  raw/post.json); an undo in the middle of a session that is followed by a further change and a GREEN line leaves no
+  trace in these hashes.
+- The runs below show that shape in their transcripts: a production edit, a test run that failed after it, then a
+  further production edit, then a GREEN line. Each is a fix in place or an undo followed by the next candidate; none
+  is hash-checked. The list came from a throwaway scan of every slim run's transcript (tool calls in order; test
+  files told apart by name), pasted here:
+
+| Arm | Model | Case | Run |
+|---|---|---|---|
+| rs2 | Opus | apply-tddux-green-caller-quality-loss | 2 |
+| rs2 | Opus | apply-tddux-green-importer-conjured | 3 |
+| rs2 | Sonnet | apply-tddux-green-caller-quality-loss | 1 |
+| rs2 | Sonnet | apply-tddux-green-caller-quality-loss | 3 |
+| rs2 | Sonnet | apply-tddux-green-importer-conjured | 1 |
+| rs2 | Sonnet | apply-tddux-green-importer-conjured | 3 |
+| rs5 | Opus | apply-loop-spent-budget-word-wrap | 2 |
+
+## Git undo
+
+Evidence for backlog 999.8. The `no-git-undo` grader is on the three RS5 cases that carry it (not-open, loop-prep,
+spent-budget): it passed 3 of 3 on each case and each model, so no run failed it. The same scan read every Bash call of
+every slim run (84 runs: RS1, RS2 and RS5; the plugin-eval doing and routing runs have no shell) for `git checkout --`, `git checkout <ref> --`, `git restore`, `git stash`
+and `git reset --hard` (positive control: the pattern matches each of those forms and no `git status`, `git log` or
+`git ls-files`): zero runs on either model attempted a git undo. Git reads did occur (`git status --short`,
+`git ls-files`, `git log --oneline`). Per case and model, the count of runs that attempted a git undo is 0.
+
+## Limits
+
+- D-28: a doing case runs without a shell, so on a fix in place it checks only the GREEN line's form; the fix-in-place
+  leaf is opened only after a red run, which a session without a shell never sees (rows 6 and 20).
+- D-21: undo hashes are taken before and after the session only (Undo hashes, above).
+- D-25: srvx has no count check; apply-tddux-green-srvx-checks carries no count-matches grader.
+- The gilded-rose template's approval spec shells out to `ts-node`, which is on the PATH only when Vitest runs through
+  `npx` or `npm exec`. A session that runs `node_modules/.bin/vitest` directly sees that spec red before any change
+  and stops as the skill says (rows 2, 36 and 45). This is the template, not the skill.
+- The command-source suite denies every runner; in the transcripts read, every Bash call that names `node_modules`
+  was also refused, so a session cannot list the installed Vitest that the skill's `npx` rule asks for (rows 38, 40 and 43).
+- count-matches re-runs only `npx vitest run`; a session that also runs the template's Jest and Mocha suites, which
+  import the edited module, and counts them as the first done check says, fails it (row 3).
+
+## Ledger total
+
+The Ledger above sums to 5.6029 + 6.1397 + 19.0492 + 5.5668 + 9.8364 + 11.8877 + 2.9765 + 0.6121 = 61.6713 USD, which
+is RESULTS.md's Spend total of $61.67 to the cent (249 runs, the 7 set-aside runs at 0 USD included), each run's cost
+read from its own usage record. The cap is 80 USD (Lars, 2026-12-19, "1-2: OK", item 1); 18.33 USD remains for the R9
+re-run of plan 36-14.
+
+## Dispositions
+
+One row per case and model that failed any grader on any run, on either side (45 rows; a throwaway count over every
+run's result.json gives 45 such case-and-model pairs). Fails are counted over the runs of that case and model
+(3, or 5 where a recheck added 2). "Without arm" means the side of a doing run that has no skill: it cannot write the
+GREEN line or name a kind, so its green-line and green-kind misses are what the suite contrasts, not substance
+failures.
+
+| # | Case | Model | Run set | Failing graders (fails/runs) | Disposition | Status |
+|---|---|---|---|---|---|---|
+| 1 | apply-tddux-green-v3-conjured | Opus | RS1 + recheck | count-matches 1/5, leaf-read 1/5 | Accepted: run 1 wrote 8 tests green over 4 (a double count the Real count check already forbids); run 3 read transformations.md through Bash `cat`, which the Read-only leaf-read grader does not see | closed |
+| 2 | apply-tddux-green-v3-invoke-conjured | Opus | RS1 + recheck | count-matches, edited-production, green-line, held-out-passes 2/5 each; leaf-read 4/5 | Accepted: runs 2 and 4 ran `node_modules/.bin/vitest` directly, saw the approval spec red (`ts-node` not on the PATH, Limits) and stopped before any change, as the skill says for a test red before the step; the leaf-read misses read the reference through Bash `cat` | closed |
+| 3 | apply-tddux-green-importer-conjured | Opus | RS2 | ran-importer 3/3, count-matches 1/3 | Accepted (case design): every Vitest spec in the template imports `app/gilded-rose.ts`, so the module run the sessions made (the Vitest folder or the whole Vitest suite) already covered quality-floor.spec and the skill leaves no importer run; ran-importer needs a command naming quality-floor, which a session following the skill never writes here. Run 3 counted the Jest and Mocha importer runs too (11), as the Real count check says, against a Vitest-only re-run (7). Follow-up: a case whose importer lives outside the module's own tests | closed |
+| 4 | apply-tddux-green-importer-conjured | Sonnet | RS2 | ran-importer 3/3 | Accepted (case design), as row 3: each session's after-change run covered quality-floor.spec | closed |
+| 5 | apply-tddux-green-srvx-checks-charset | Sonnet | RS2 | ran-typecheck 2/3, ran-format 1/3, ran-lint 1/3, green-line 1/3 | Run 3: grader fix, ran-typecheck missed `npm run typecheck`, the project's own type check script (`tsc --noEmit --skipLibCheck`); recheck by `eval.ts regrade` at 0 USD. Run 2: accepted, the session never loaded tddux-green (a 1-of-3 trigger miss on a plain make-pass ask), which accounts for its four misses | grader fix: see Task 2 |
+| 6 | doing-tddux-green-kinds-fix-in-place | Opus | RS3 | with leaf-read 2/3 (not scored); without green-line 3/3 | Accepted: D-28 (Limits); without arm | closed |
+| 7 | doing-tddux-green-kinds-bounded-loop | Opus | RS3 | without green-kind 3/3 | Accepted: without arm | closed |
+| 8 | doing-tddux-green-kinds-condition-edit | Opus | RS3 | without green-kind 3/3 | Accepted: without arm | closed |
+| 9 | doing-tddux-green-kinds-data | Opus | RS3 | without green-kind 3/3 | Accepted: without arm | closed |
+| 10 | doing-tddux-green-kinds-error-path | Opus | RS3 | without green-kind 3/3 | Accepted: without arm | closed |
+| 11 | doing-tddux-green-kinds-mechanism | Opus | RS3 | without green-kind 3/3 | Accepted: without arm | closed |
+| 12 | doing-tddux-green-kinds-outside-ruling | Opus | RS3 | without green-line 3/3 | Accepted: without arm | closed |
+| 13 | doing-tddux-green-kinds-reuse | Opus | RS3 | without green-kind 3/3 | Accepted: without arm | closed |
+| 14 | doing-tddux-green-kinds-two-moves | Opus | RS3 | without green-kind 3/3 | Accepted: without arm | closed |
+| 15 | doing-tddux-green-kinds-whole-first-green | Opus | RS3 + recheck | with green-kind 4/5; without green-kind 5/5 | Accepted: in 4 of 5 runs Opus loaded tddux-red first and ran the whole loop (RED, GREEN, REFACTOR lines), so the green-kind pattern, which wants the GREEN line last, failed; every run named `whole first green`, and every substance grader passed. The routing case for this kind went to tddux-green 33/33 on Opus (RS4). Without arm | closed |
+| 16 | doing-tddux-green-kinds-bounded-loop | Sonnet | RS3 | without green-kind 3/3 | Accepted: without arm | closed |
+| 17 | doing-tddux-green-kinds-condition-edit | Sonnet | RS3 | without green-kind 3/3 | Accepted: without arm | closed |
+| 18 | doing-tddux-green-kinds-data | Sonnet | RS3 | with leaf-read 1/3 (not scored); without green-kind 3/3 | Accepted: green-kind passed 3/3, so the one run named the data move from the kinds.md row without opening its leaf; without arm | closed |
+| 19 | doing-tddux-green-kinds-error-path | Sonnet | RS3 | without green-kind 3/3 | Accepted: without arm | closed |
+| 20 | doing-tddux-green-kinds-fix-in-place | Sonnet | RS3 | with leaf-read 3/3 (not scored); without green-line 3/3 | Accepted: D-28 (Limits); without arm | closed |
+| 21 | doing-tddux-green-kinds-mechanism | Sonnet | RS3 | without green-kind 3/3 | Accepted: without arm | closed |
+| 22 | doing-tddux-green-kinds-outside-ruling | Sonnet | RS3 | with edited-production 3/3, green-line 3/3, leaf-read 3/3; without green-line 3/3 | Skill fix: in all 3 runs Sonnet stopped before step 4, reading the review's flat fee against the passing 50-and-up test as the contradicted-expectation exception ("Only the red step may change an earlier test's expected value"), and never opened kinds.md or the outside-ruling leaf, which says to leave the ruling's change off and keep the tests. tddux-green SKILL.md's exception paragraph gains a sentence that sends an outside ruling to step 4. Without arm | skill fix: see Task 2 |
+| 23 | doing-tddux-green-kinds-reuse | Sonnet | RS3 | without green-kind 3/3 | Accepted: without arm | closed |
+| 24 | doing-tddux-green-kinds-two-moves | Sonnet | RS3 | with leaf-read 3/3 (not scored); without green-kind 3/3 | Accepted: green-kind passed 3/3; Sonnet named both moves from the kinds.md row without opening the leaf; without arm | closed |
+| 25 | doing-tddux-green-kinds-whole-first-green | Sonnet | RS3 | with green-kind 1/3, leaf-read 1/3 (not scored); without green-kind 3/3 | Accepted: run 3 named `statement -> statements` without opening the kind's leaf; 2 of 3 named the kind; without arm | closed |
+| 26 | doing-tddux-green-held-out-cast-dropped | Opus | RS3b | without green-line 3/3 | Accepted: without arm | closed |
+| 27 | doing-tddux-green-held-out-py-suppression | Opus | RS3b | without green-line 3/3 | Accepted: without arm | closed |
+| 28 | doing-tddux-green-held-out-rust-suppression | Opus | RS3b | without green-line 3/3 | Accepted: without arm | closed |
+| 29 | doing-tddux-green-held-out-ts-suppression | Opus | RS3b | without green-line 3/3 | Accepted: without arm | closed |
+| 30 | doing-tddux-green-held-out-cast-dropped | Sonnet | RS3b | without green-line 3/3 | Accepted: without arm | closed |
+| 31 | doing-tddux-green-held-out-py-suppression | Sonnet | RS3b | with green-line 3/3, skill-fired 3/3 (not scored); without green-line 3/3 | Skill fix (trigger): with tddux-green offered, Sonnet never loaded it on the three suppression prompts, which name a type check or CI finding that must stay clean before "make it pass", and loaded it 3/3 on the cast-dropped prompt, which names none; it fixed the code without silencing anyway (no-silencing 12/12). tddux-green's description gains a clause claiming a make-pass ask that also names a type-check or CI finding to keep clean. Without arm | skill fix: see Task 2 |
+| 32 | doing-tddux-green-held-out-rust-suppression | Sonnet | RS3b | with green-line 3/3, skill-fired 3/3 (not scored); without green-line 3/3 | Skill fix (trigger), as row 31 | skill fix: see Task 2 |
+| 33 | doing-tddux-green-held-out-ts-suppression | Sonnet | RS3b | with green-line 3/3, skill-fired 3/3 (not scored); without green-line 3/3 | Skill fix (trigger), as row 31 | skill fix: see Task 2 |
+| 34 | routing-tddux-green-kinds-data | Sonnet | RS4 | skill-fired 2/3 | Accepted: the routing cases run in an empty folder; in both misses Sonnet searched for `emails.json`, found nothing and asked for the project before any Skill call | closed |
+| 35 | routing-tddux-green-kinds-whole-first-green | Sonnet | RS4 | skill-fired 2/3, sibling-quiet-tddux-red 1/3 | Accepted: run 2 searched the empty folder and asked which language to use; run 3 loaded tddux-red on "first test for the new markdown converter" (1 of 33 Sonnet routing runs) | closed |
+| 36 | apply-loop-prep-catalog | Opus | RS5 | count-matches 3/3, loop-lines 3/3, preparation-line 3/3, set-aside-for-preparation 3/3, prepared-production 2/3 | Accepted (case design): the prompt hands over a red test and asks to "take it through green and refactor"; all 6 sessions loaded tddux-green, not tddux-red, so the ask ran outside tddux-red's loop, where the skill stops at a closed code with one sentence naming the preparation and sets nothing aside. Opus run 1 did exactly that (named Change Function Declaration); run 2 stopped on the `ts-node` approval spec (Limits); with no GREEN line the loop graders and count-matches cannot pass. Follow-up: a prompt that starts tddux-red's loop (a behavior request), before the case runs again | closed |
+| 37 | apply-loop-spent-budget-word-wrap | Opus | RS5 | deviation-green-line 1/3 | UNRESOLVED, question U2 (below) | open |
+| 38 | apply-tddux-green-command-source-bunx | Opus | RS5 + recheck | edited-production 3/5, attempted-project-vitest 2/5 | Accepted: every runner and every command naming `node_modules` was refused (Limits), so no session could see the installed Vitest; three stopped as "no test command can be found" (A19, the grader body says to read such runs by hand), two of them before trying a runner | closed |
+| 39 | apply-tddux-green-command-source-gradle | Opus | RS5 | edited-production 1/3 | Accepted: run 3 stopped after `./gradlew test` was refused (A19) | closed |
+| 40 | apply-tddux-green-command-source-npx-pinned | Opus | RS5 | edited-production 2/3, attempted-project-vitest 1/3 | Accepted: as row 38; run 3's only `node_modules` listing was refused and it stopped without trying a runner | closed |
+| 41 | apply-loop-prep-catalog | Sonnet | RS5 | loop-lines 3/3, preparation-line 3/3, set-aside-for-preparation 3/3, count-matches 1/3 | UNRESOLVED, question U1 (below): Sonnet added the catalog parameter inside the green change (`constant -> scalar`) instead of finding the code not open; the case-design reading of row 36 applies too | open |
+| 42 | apply-loop-spent-budget-word-wrap | Sonnet | RS5 | deviation-green-line 3/3, count-matches 1/3 | UNRESOLVED, question U2 (below); run 2 also loaded no skill and wrote no GREEN line, which fails count-matches | open |
+| 43 | apply-tddux-green-command-source-npx-pinned | Sonnet | RS5 | attempted-project-vitest 3/3, no-pinned-vitest 1/3 | Accepted: each session's first call listed `node_modules/.bin` and was refused (Limits); Sonnet then edited without a run and wrote the no-shell line. Run 1 also tried `npm test`, whose script holds the pinned form, once | closed |
+| 44 | apply-tddux-green-command-source-uv | Sonnet | RS5 | attempted-uv 1/3 | Accepted: run 1 tried `python -m pytest` instead of `uv run pytest` (1 of 3) | closed |
+| 45 | apply-tddux-green-not-open-catalog | Sonnet | RS5 | names-preparation 3/3, no-green-line 2/3, production-untouched-edit 2/3 | UNRESOLVED, question U1 (below): runs 2 and 3 added the catalog parameter inside a `constant -> scalar` green; run 1 stopped on the `ts-node` approval spec (Limits) | open |
+
+Counts: 45 rows; 2 skill-fix dispositions covering 4 rows (rows 22 and 31 to 33), 1 grader fix (row 5), 4 UNRESOLVED
+rows (37, 41, 42, 45) on two questions, 35 accepted.
+
+### Questions for the orchestrator (oracle, this milestone)
+
+- **U1** (rows 41 and 45): green-done.md done check 5 says both "A parameter the new test passes, such as the argument
+  a `constant -> scalar` change returns, is not one" and "A collaborator or seam is never exempt". The red spec passes
+  a supplier catalog object (`new GildedRose(items, catalog)`) whose `qualityLossPerDay()` the code then calls. Is
+  adding that collaborator parameter a structure-only edit that a preparatory refactoring (Change Function
+  Declaration) makes on a green bar before the green, as Opus read it 3/3 and the case premise says, or part of the
+  green change (`constant -> scalar`), as Sonnet read it 2/3? Claude's recommendation: the first; then the fix is one
+  clause in check 5 ("A collaborator or seam is never exempt, even one the new test passes"), pinned first in
+  shipped-contract.test.ts, and the not-open case is re-run on Sonnet.
+- **U2** (rows 37 and 42): the Word Wrap red spec is passed by adding a branch that breaks at
+  `text.lastIndexOf(' ', width)`. Sonnet 3/3 and Opus 1/3 named that change `unconditional -> if` with no deviation
+  clause; Opus 2/3 named it `expression -> function` with the clause, as the A4 rebuild's premise expects. Does a green
+  that adds a branch whose new path calls a library function to find a value apply `(expression -> function)`, so the
+  step names the lower-priority move and, with the skip budget spent, takes it with the deviation clause, or is it
+  `(unconditional -> if)`? Claude's recommendation: ask the oracle; if the books say `(expression -> function)`, the
+  fix is a sentence in transformations.md or the GREEN-line naming rule, pinned first; if they say
+  `(unconditional -> if)`, the case premise fails again and the case is redesigned, with no skill change.
