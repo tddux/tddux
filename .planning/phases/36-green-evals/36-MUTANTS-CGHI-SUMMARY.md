@@ -75,3 +75,12 @@ base commit.
 Not run: Stryker (CI runs it after push). That rows c, g, h and i now reach 100 is inferred from the hand-applied
 mutants, not measured. A Stryker run may also report new mutants on the three rewritten lines beyond the ones
 applied here.
+
+## CI result at ce19a095 (run 50537816286)
+
+Measured: shard c ended at 99.79 with one survivor, `eval.ts:436` `slimOnly.length > 0` mutated to `> 1`
+(NumericLiteral): the line-437 test names two slim-only cases, so a length of two passes the mutant. Killed by a new
+test, "run refuses a single plugin-eval case with one slim-only grader" in `eval.test.ts`: it passed on the real
+code, failed on the hand-applied mutant (actual `[ 0, '', true ]`, the run went ahead and spawned), and passed again
+after the line was restored (`git diff -- eval.ts` empty; eval.test.ts 34 pass). Shards a, b, d to h and the test-code
+shard passed; shard i was still running when this was written.

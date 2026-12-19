@@ -465,6 +465,24 @@ test('run refuses a plugin-eval case with a slim-only grader before it stages or
   );
 });
 
+test('run refuses a single plugin-eval case with one slim-only grader', () => {
+  const repo = `${root}/slim-only-one`;
+  const stubDir = `${root}/slim-only-one-stub`;
+  const setDir = `${root}/sets/slim-only-one`;
+  demoRepo(repo);
+  put(`${repo}/evals/tddux/demo/demo-01/graders/count.md`, '---\ntype: count_matches\n---\n');
+  git(repo, ['add', '-A']);
+  git(repo, ['-c', 'user.name=tddux-eval', '-c', 'user.email=larsbrinknielsen@gmail.com', 'commit', '-q', '-m', 'count']);
+  writeRunSet(setDir, git(repo, ['rev-parse', 'HEAD']), { 'claude-sonnet-5-5': 1 }, [{ suite: 'demo' }]);
+  const env = { _TDDUX_INTERNAL_EVAL_REPO: repo, _TDDUX_INTERNAL_EVAL_STAGE_ROOT: `${root}/slim-only-one-stage`, _TDDUX_INTERNAL_EVAL_CLAUDE: join(import.meta.dirname, 'stubs.ts'), _TDDUX_INTERNAL_EVAL_STUB_DIR: stubDir };
+
+  const refused = evalCli(['run', setDir], env);
+  assert.deepEqual(
+    [refused.status, errorLine(refused.output), existsSync(`${stubDir}/argv.jsonl`)],
+    [1, 'Error: a plugin-eval run cannot grade these slim-only graders: demo-01 (count)', false],
+  );
+});
+
 test('run takes a slim case with a slim-only grader past the slim-only refusal', () => {
   const s = stubScenario(`${root}/slim-only-slim`, '{"backend":"slim","heavy":true}');
   put(`${s.repo}/evals/tddux-apply/sl/sl-01/graders/count.md`, '---\ntype: count_matches\n---\n');
