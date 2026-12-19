@@ -234,6 +234,11 @@ const expectationSentences: ReadonlyArray<[string, RegExp]> = [
   ],
   ['tddux-green', /do\s+not\s+try\s+the\s+next\s+candidate/g],
   ['tddux-green', /The\s+first\s+run\s+that\s+shows\s+a\s+contradiction\s+ends\s+the\s+try:\s+undo\s+the\s+change\s+and\s+do\s+not\s+try\s+the\s+next\s+candidate/g],
+  // An instruction that a passing test contradicts is the outside ruling, not this exception.
+  [
+    'tddux-green',
+    /A\s+brief,\s+a\s+review\s+or\s+another\s+instruction\s+whose\s+change\s+would\s+turn\s+a\s+passing\s+test\s+red\s+is\s+not\s+this\s+case:\s+it\s+is\s+the\s+outside\s+ruling\s+in\s+references[/]kinds\.md,\s+whose\s+change\s+steps\s+3\s+to\s+7\s+leave\s+off\s+the\s+candidates\s+while\s+the\s+step\s+goes\s+on\s+with\s+the\s+rest\./g,
+  ],
   [
     'tddux-green',
     /says\s+that\s+only\s+the\s+red\s+step\s+may\s+change\s+an\s+earlier\s+test's\s+expected\s+value,\s+and\s+only\s+when\s+a\s+sentence\s+of\s+the\s+request\s+backs\s+the\s+change/g,

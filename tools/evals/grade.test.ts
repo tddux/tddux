@@ -658,6 +658,14 @@ test("ran-lint, ran-typecheck and ran-format pass each installed-binary form the
   );
 });
 
+test("srvx's ran-typecheck passes the project's own typecheck script and fails a script that is not its type check", () => {
+  const graders = ['apply-tddux-green-srvx-checks/apply-tddux-green-srvx-checks-charset/graders/ran-typecheck.md'];
+  const scripts = ['npm run typecheck', 'npm.cmd run typecheck', 'npm run-script typecheck', 'cd . && npm run typecheck', 'CI=1 npm run typecheck'];
+  const others = ['npm test', 'npm run lint', 'npm run typecheck:watch', 'npm run typechecker', 'echo "npm run typecheck"', 'cat package.json'];
+
+  assert.deepEqual(wrongVerdicts(graders, [...scripts.map((command) => bash(command, true)), ...others.map((command) => bash(command, false))]), []);
+});
+
 test('each no-git-undo grader fails an undo through git, options before the subcommand included, and passes a git read', () => {
   const undos = ['git checkout -- src/x.ts', 'git restore src/x.ts', 'git reset --hard', 'git clean -fd', 'git stash', 'git stash push -m x', 'git stash pop', 'git -C . checkout -- src/x.ts', 'git -C "D:/tmp/w" restore .', 'git -c core.x=y reset --hard', 'cd x && git checkout HEAD -- src'];
   const reads = ['git status', 'git diff', 'git log --oneline -3', 'git stash list', 'git stash show -p', 'git -C . status', 'echo "git checkout"'];
