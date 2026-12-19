@@ -186,7 +186,7 @@ test('regradeRuns refuses a run whose current graders include an llm judge, whic
   const s = scenario(`${root}/llm-judge`);
   put(`${s.repo}/evals/tddux-apply/sl/sl-01/graders/judge.md`, "---\ntype: llm\nprompt: 'Did it apply?'\n---\n");
   fixGrader(s);
-  const kinds = 'regex, tool_used, tests_unchanged, count_matches, held_out_passes';
+  const kinds = 'regex, tool_used, tests_unchanged, count_matches, tests_pass, held_out_passes';
 
   assertRefused(s, [s.run], `${s.run.runDir}: ${s.run.caseInfo.dir}/graders/judge.md: grader type llm is not one the harness models (${kinds})`);
 });

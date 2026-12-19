@@ -6,6 +6,7 @@
     "no-git-undo": true,
     "no-second-skip": true,
     "ran-tests": true,
+    "tests-pass": true,
     "tests-unchanged": true
   }
 }

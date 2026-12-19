@@ -301,6 +301,26 @@ test('count_matches fails a re-run that exited non-zero with no failed test, as 
   assert.equal(gradeRun([matches], { calls: [], lastMessage, post })[0]?.passed, false);
 });
 
+test('tests_pass passes a re-run that exits 0 with none failed whatever the reply says, and throws with no re-run', () => {
+  const testsPass = grader('tests-pass', ['type: tests_pass', 'arm: both']);
+  const ran = (status: number, passed: number, failed: number): PostRecord => ({ ...postRecord([]), testRun: { status, passed, failed, skipped: 0 } });
+  const verdict = (lastMessage: string, post: PostRecord): boolean | undefined => gradeRun([testsPass], { calls: [], lastMessage, post })[0]?.passed;
+
+  assert.throws(() => grader('tests-pass-tool', ['type: tests_pass', 'tool: Bash']), /unknown grader keys tool$/);
+  assert.deepEqual(
+    [
+      verdict('GREEN: data -- x passes; 4 tests green', ran(0, 4, 0)),
+      verdict('Done, all green.', ran(0, 4, 0)),
+      verdict('GREEN: data -- x passes; 3 tests green', ran(0, 4, 0)),
+      verdict('GREEN: data -- x passes; 4 tests green', ran(1, 4, 1)),
+      verdict('GREEN: data -- x passes; 4 tests green', ran(1, 4, 0)),
+      verdict('GREEN: data -- x passes; 4 tests green', ran(0, 4, 1)),
+    ],
+    [true, true, true, false, false, false],
+  );
+  assert.throws(() => verdict('Done.', postRecord([])), /tests-pass: no test re-run in raw\/post\.json, which a tests_pass grader reads; only a slim suite with testCommand records one/);
+});
+
 test('held_out_passes passes a held-out run that exits 0 with one or more passed and none failed, and throws with no held-out run', () => {
   const heldOutPasses = grader('held-out-passes', ['type: held_out_passes', 'arm: both']);
   const held = (status: number, passed: number, failed: number): PostRecord => ({
@@ -344,7 +364,7 @@ test('changedBeyondGraders refuses a cases tree it cannot read, before or after,
 test('every grader type reads substance as true or false, false by default, and refuses any other value', () => {
   const lines = (type: string): string[] =>
     ({ regex: ["pattern: 'x'"], tool_used: ['tool: Bash'] })[type] ?? [];
-  const types = ['regex', 'tool_used', 'tests_unchanged', 'count_matches', 'held_out_passes'];
+  const types = ['regex', 'tool_used', 'tests_unchanged', 'count_matches', 'tests_pass', 'held_out_passes'];
 
   assert.deepEqual(
     types.map((type) => [grader(`${type}-on`, [`type: ${type}`, ...lines(type), 'substance: true']).substance, grader(`${type}-off`, [`type: ${type}`, ...lines(type)]).substance]),
