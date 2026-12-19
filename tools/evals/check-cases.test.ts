@@ -380,7 +380,8 @@ test('count_matches needs a suite testCommand, held_out_passes also a case held-
   put(`${caseDir}/held-out/test/held-out/conjured.spec.ts`, 'held-out spec\n');
   put(`${apply}/suite.json`, '{"backend":"slim","target":"kata","testPaths":["test/"]}\n');
   expectProblem(repo, /^evals\/tddux-apply\/apply-x\/apply-x-01: grader count reads the test re-run, and suite apply-x sets no testCommand$/);
-  expectProblem(repo, /^evals\/tddux-apply\/apply-x\/apply-x-01: grader held reads the test re-run, and suite apply-x sets no testCommand$/);
+  // The held-out run does not read the testCommand.
+  assert.deepEqual(problems(repo).filter((problem) => problem.includes('grader held')), []);
 
   put(`${apply}/suite.json`, '{"backend":"slim","target":"kata","testCommand":"npx vitest run"}\n');
   expectProblem(repo, /^evals\/tddux-apply\/apply-x\/apply-x-01: grader count reads raw\/post\.json, and suite apply-x lists no testPaths, so it writes none$/);
