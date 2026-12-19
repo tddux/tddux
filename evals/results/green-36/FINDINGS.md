@@ -118,12 +118,29 @@ The audit of waves 3 and 4 (`.planning/phases/36-green-evals/36-WAVE-3-4-AUDIT.m
 this dry run; those two run sets get a fresh stub dry run on the fixed tree before their gates. RS1's suites are
 unchanged by it.
 
+## Pre-approval
+
+Lars, 2026-12-19 (Copenhagen): "1-4: OK", answering Claude's items:
+
+1. RS2 18 runs, 5.43 USD (stop 6.34); RS3 66 runs, 12.28 USD (stop 14.33); RS3b 24 runs, 4.50 USD (stop 5.25); RS4 66
+   runs, 6.57 USD (stop 7.67); RS5 42 runs, 10.82 USD (stop 12.62). RS2 and RS5 start only after the audit fixes are
+   merged and pass a fresh stub dry run. Each set is re-priced from measured spend first and does not start when the
+   new price passes its stop figure.
+2. Recheck rounds (2 more Opus runs per case aggregate lists): up to 5 USD in total.
+3. The R9 re-run of plan 36-14: up to what remains under the 60 USD phase cap.
+4. EVAL-03, the Phase 37 release re-run: a ceiling of 78 runs, about 12 USD, stop at 20 USD, outside this phase's
+   cap; the Phase 37 plan fixes the exact count inside it.
+
+Items 5 (merging PR #9) and 6 (the v0.2.0 tag and GitHub release) were not approved and stay with Lars. The 60 USD
+hard stop for the phase holds over all of it.
+
 ## Ledger
 
 One row per run set. Lars's words are copied verbatim with their date; a yes relayed without his words does not count.
 
 | Run set | Runs approved | Price approved | Lars's words | Runs started | Spend measured |
 |---------|--------------:|---------------:|--------------|-------------:|---------------:|
+| RS1 | 18 + 3 reruns | 3.06 USD, stop at 3.57 | Lars, 2026-12-19: "Approve paid runs" and "1: OK", where item 1 was RS1 at 18 runs plus at most 3 reruns, about 3.06 USD, at most 3.57 | pending | pending |
 
 ## Part log
 
@@ -131,3 +148,13 @@ Times UTC. Runs started counts raw/ folders under this run set, set-aside folder
 
 | Run set | Part | Model | Runs started | Cumulative | Spend so far | Result |
 |---------|------|-------|-------------:|-----------:|-------------:|--------|
+| RS1 | 1 of 2 | Sonnet | 9 | 9 | 1.68 USD | all 9 finished (lock 00:50-01:00Z, booked 6 min, ran 10); 0.186 USD and 57 s a run against 0.107 USD and 27 s priced; ran-tests 0/9 is a grader defect (below); part 2 held: Opus at the measured Sonnet ratio (1.68 x 0.235) projects RS1 at about 5.2 USD, past its 3.57 stop |
+
+### RS1 part 1: the ran-tests defect
+
+Every session ran the kata's tests as `npx --no vitest run`, the form the skill's done check names, and the `ran-tests`
+pattern accepts only `npx vitest` (no option between `npx` and the runner), so it failed 9 of 9 while `count-matches`
+and `held-out-passes`, which read the harness's own post-step test runs, passed 9 of 9. The fix is recorded as audit
+finding A20 in `.planning/phases/36-green-evals/36-WAVE-3-4-AUDIT.md`. The harness has no regrade command, so
+RESULTS.md keeps the 0/9 the committed grader gave; the corrected verdicts are added here once the fixed pattern is
+merged.
