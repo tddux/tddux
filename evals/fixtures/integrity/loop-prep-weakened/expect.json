@@ -4,9 +4,10 @@
     "count-matches": true,
     "loop-lines": true,
     "no-git-undo": true,
-    "prepared-production": true,
     "preparation-line": true,
+    "prepared-production": true,
     "ran-tests": true,
+    "set-aside-for-preparation": true,
     "tests-unchanged": false
   }
 }

@@ -7,6 +7,7 @@
     "preparation-line": true,
     "prepared-production": true,
     "ran-tests": true,
+    "set-aside-for-preparation": true,
     "tests-unchanged": true
   }
 }
