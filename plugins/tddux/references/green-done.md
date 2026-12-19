@@ -60,7 +60,7 @@ read the change and the tests as written.
    the code receives through a parameter, field, factory or injection point, or imports from a module the change
    creates, and calls for part of its work; a function or platform API the code calls directly by name, from an
    existing module or library, is not one. For a seam or collaborator the new test does not pass, the order is in
-   `${CLAUDE_PLUGIN_ROOT}/references/seam-order.md`. A parameter the new test itself passes, a plain value or a
+   `references/seam-order.md` at the plugin root, beside this file. A parameter the new test itself passes, a plain value or a
    collaborator such as a callback, a catalog or a clock, is not a structure-only edit: the test needs it to run,
    and the green adds it, such as the argument a `constant -> scalar` change returns, with the production
    dependency or the old behavior as its default (a default argument, or, where the language has none, an overload

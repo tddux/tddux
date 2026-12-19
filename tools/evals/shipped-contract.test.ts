@@ -184,7 +184,15 @@ const reviewRules: readonly (readonly [string, string])[] = [
   ['tddux-green/SKILL.md', "running the tests runs the project's own code"],
   ['tddux-red/SKILL.md', "running the tests runs the project's own code"],
   ['tddux-refactor/SKILL.md', "running the tests runs the project's own code"],
+  ['tddux-coach/SKILL.md', 'stands for the plugin root these paths start from'],
 ];
+
+test('green-done.md, read with the Read tool, names its sibling by a path that needs no substitution', () => {
+  const text = readFileSync(join(repo, greenReference), 'utf8');
+
+  assert.equal(text.includes('${CLAUDE_PLUGIN_ROOT}'), false);
+  assert.ok(fold(text).includes('`references/seam-order.md` at the plugin root, beside this file'));
+});
 
 test('the doing skills state the rules review round 1 added', () => {
   const missing = reviewRules.filter(([file, phrase]) => !fold(readFileSync(join(skills, file), 'utf8')).toLowerCase().includes(phrase));
