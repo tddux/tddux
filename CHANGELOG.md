@@ -17,7 +17,11 @@ reports one. This is a breaking change: the old green-step command is removed.
   changes when it loads.
 - **The GREEN line**: it now names the move with no rank number; Changed gives its form.
 - **What to change**: saved prompts, instructions or settings that name `tddux-tpp` need `tddux-green` instead, and
-  anything that reads the numbered GREEN line needs its new form.
+  anything that reads the numbered GREEN line needs its new forms, both given under Changed.
+- **Where the test command comes from**: a command the project's README.md or CONTRIBUTING.md names now wins over
+  one built from a package script, target or runner config; a command from CLAUDE.md, AGENTS.md, `.claude/rules` or
+  the project's skills wins over both.
+- **Release tags**: from 0.2.0 on, releases are tagged `vX.Y.Z`; earlier ones are tagged `tddux@X.Y.Z`.
 - **An installed copy**: it keeps the old skill until it is updated. Run `/plugin marketplace update tddux`, then
   `/plugin update tddux@tddux`, then `/reload-plugins`.
 
@@ -42,15 +46,16 @@ reports one. This is a breaking change: the old green-step command is removed.
   pass), `tddux-green` makes no edit. Inside `tddux-red`'s loop it hands the test back to `tddux-red` naming the
   preparatory refactoring, once per test; outside the loop it stops and names the refactoring and the test. The No
   refactoring done check names these edits, so a seam or collaborator that the new test does not pass never enters
-  a green. A collaborator is an object or function the code receives through a parameter, field, factory or
-  injection point, or imports from a module the change creates, and calls for part of its work. A parameter the new
-  test itself passes, a plain value or a collaborator such as a callback, a catalog or a clock, is added by the
-  green, with the production dependency or the old behavior as its default, so existing callers and earlier tests
-  stay unchanged; when no default can keep them unchanged, adding it is a preparation. For a seam, the step takes
-  the first level of the seam order the codebase supports, skipping level 3 when the new test passes nothing through
-  that parameter or factory; a level that changes only the test stops the step, inside the loop as well. `tddux-red`
-  sets the test aside, has `tddux-refactor` make the preparation, and runs the test again right after; a test that
-  passes right after a preparation stops the loop with the preparation undone.
+  a green. `tddux-red` sets the test aside, has `tddux-refactor` make the preparation, and runs the test again right
+  after; a test that passes right after a preparation stops the loop with the preparation undone.
+- **Collaborators and parameters**: a collaborator is an object or function the code receives through a parameter,
+  field, factory or injection point, or imports from a module the change creates, and calls for part of its work. A
+  parameter the new test itself passes, a plain value or a collaborator such as a callback, a catalog or a clock, is
+  added by the green, with the production dependency or the old behavior as its default, so existing callers and
+  earlier tests stay unchanged; when no default can keep them unchanged, adding it is a preparation. For a seam, the
+  step takes the first level of the seam order the codebase supports, skipping level 3 when the new test passes
+  nothing through that parameter or factory; a level that changes only the test stops the step, inside the loop as
+  well.
 - **Preparatory entry**: `tddux-refactor` takes a preparation `tddux-red` names inside its loop: it applies only the
   named refactoring, with no smell scan or loop audit, and returns to `tddux-red` for that test.
 - **Seam order**: the plugin's new shared `references/seam-order.md` gives the order of preference a preparatory
@@ -85,8 +90,13 @@ reports one. This is a breaking change: the old green-step command is removed.
   changes to its own lines, and runs the tests again after any such change. Such a finding still there after that
   one fix, a new finding the fix added, a new type error in test code, or a test that fix or the formatter turned
   red, stops the step with the change undone. A check the project names whose tool is not installed is skipped with
-  one sentence, a check nothing names is not run, and nothing is installed. `tddux-red`, `tddux-green` and
-  `tddux-refactor` find the test command where the project names it: a package script or Makefile target, an Nx
+  one sentence, a check nothing names is not run, and nothing is installed. The formatter runs in a mode that shows
+  or prints its changes when it has one, so only the change's own lines are touched.
+- **Counts and reloads**: the count in the GREEN line comes from the runner's summary, or, for a runner such as
+  `go test` whose summary has no passed count, from its own verbose or JSON output. After a compaction, a step
+  skill loads a sibling skill or `green-done.md` again when its text is no longer in view.
+- **Where the test command comes from**: `tddux-red`, `tddux-green` and `tddux-refactor` find the test command
+  where the project names it: a package script or Makefile target, an Nx
   target, the runner's own config, the project's CLAUDE.md, AGENTS.md, README.md, CONTRIBUTING.md or
   `.claude/rules` files, a file one of those names, or the project's own skills. A command from CLAUDE.md,
   AGENTS.md, `.claude/rules` files or skills, or a file one of them names, wins over one from README.md or
@@ -106,7 +116,8 @@ reports one. This is a breaking change: the old green-step command is removed.
   stay clean; a general coding request with no failing test no longer has its own exclusion line, and a test that
   broke after an unrelated change, or several failing tests at once, is excluded as a regression to diagnose.
 - **The GREEN line names the move without a rank number**: `GREEN: <move> -- <test name> passes; <n> tests green`,
-  where the move is the transformation's name as the list writes it. The deviation clause reads
+  where the move is the transformation's name as the list writes it. With no shell tool the line reads
+  `GREEN: <move> -- <test name> passes: not run (no shell tool)`. The deviation clause reads
   `-- deviation: chose <move> over <move> because <reason>` in plain words. The line is defined once, in the
   plugin's shared `references/green-done.md`, which `tddux-red` and `tddux-refactor` also point to.
 - **Test runs keep the runner's output whole**: `tddux-red`, `tddux-green` and `tddux-refactor` each run tests so that

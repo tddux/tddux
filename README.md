@@ -172,12 +172,14 @@ the test asks for.
   that cannot run without writing files is not run, and one sentence names it. It runs the
   formatter and lint on the production files it changed, never on test files, fixes once a
   finding on its own lines or a new one it caused in another production file, keeps the
-  formatter's changes to its own lines, and runs the tests again after any such change. Such a finding
-  still there after that one fix, a new finding the fix added, a new type error in test
-  code, or a test that fix or the formatter turned red, stops the step with the change
-  undone. A check the project names whose tool is not installed is skipped with one sentence, a check nothing names is not run, and nothing is
-  installed. It ends with one line,
-  `GREEN: <move> -- <test name> passes; <n> tests green`, where the move is the
+  formatter's changes to its own lines, and runs the tests again after any such change.
+  Such a finding still there after that one fix, a new finding the fix added, a new type
+  error in test code, or a test that fix or the formatter turned red, stops the step with
+  the change undone. A check the project names whose tool is not installed is skipped with
+  one sentence, a check nothing names is not run, and nothing is installed. It ends with
+  one line, `GREEN: <move> -- <test name> passes; <n> tests green`, or
+  `GREEN: <move> -- <test name> passes: not run (no shell tool)` when it has no shell
+  tool, where the move is the
   transformation's name or, for a green the transformation list has no transformation for,
   the move name of its kind from its `references/kinds.md`, adding
   `-- deviation: chose <move> over <move> because <reason>` when it picked a lower-priority
@@ -186,8 +188,8 @@ the test asks for.
   already does the job, a mechanism or timing, a data or config change, a whole first green,
   and a loop that waits on I/O or time with its bound; the situations are two moves at once,
   a fix in place of one wrong detail, an outside instruction that conflicts with passing
-  tests, and a test that already passes and leaves no green to choose. The first test of a new unit, when it is sure of a thin working
-  path through every layer and can make it pass quickly, may take that whole first slice
+  tests, and a test that already passes and leaves no green to choose. The first test of a
+  new unit, when it is sure of a thin working path through every layer and can make it pass quickly, may take that whole first slice
   without the hand-back a low-priority transformation gets. When only a low-priority
   transformation fits, it says why it was unavoidable, or, inside the cycle, hands back to
   `tddux-red` for a simpler test. When no change can pass the test without first changing
