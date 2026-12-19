@@ -133,6 +133,14 @@ test('regradeRuns refuses a run with no result.json, naming it, and writes no ru
   assertRefused(s, [s.run, { ...s.run, runDir: missing }], `${missing}: no result.json`);
 });
 
+test('regradeRuns names each refused run on a line of its own', () => {
+  const s = scenario(`${root}/no-results`);
+  fixGrader(s);
+  const [first, second] = [`${s.run.runDir}-never-1`, `${s.run.runDir}-never-2`];
+
+  assertRefused(s, [{ ...s.run, runDir: first }, { ...s.run, runDir: second }], `${first}: no result.json\n${second}: no result.json`);
+});
+
 test('regradeRuns refuses a plugin-eval run, which has no slim transcript, and writes nothing', () => {
   const s = scenario(`${root}/plugin-eval`);
   put(`${s.run.runDir}/result.json`, JSON.stringify({ ...recordedResult(s.recordedTree), backend: 'plugin-eval' }));
@@ -156,6 +164,14 @@ test('regradeRuns refuses a run whose case or suite.json changed beyond the grad
   fixGrader(s);
 
   assertRefused(s, [s.run], `${s.run.runDir}: the case changed beyond its graders since the run's cases tree: sl/sl-01/prompt.md, sl/suite.json`);
+});
+
+test('regradeRuns refuses a run whose case changed in a single path beyond the graders', () => {
+  const s = scenario(`${root}/changed-prompt`);
+  put(`${s.repo}/evals/tddux-apply/sl/sl-01/prompt.md`, 'Apply it now.\n');
+  fixGrader(s);
+
+  assertRefused(s, [s.run], `${s.run.runDir}: the case changed beyond its graders since the run's cases tree: sl/sl-01/prompt.md`);
 });
 
 test('regradeRuns refuses a run whose current graders include an llm judge, which would need a model call', () => {

@@ -76,6 +76,7 @@ export function regradeRuns(repo: string, projectsDir: string, runs: readonly Pl
     throw new Error(`cannot regrade, so nothing was written:\n${refused.join('\n')}`);
   }
 
+  // Stryker disable next-line StringLiteral: no entry is refused here, since any refusal threw above; the check only narrows the type
   const accepted = graded.flatMap((entry) => ('refused' in entry ? [] : [entry]));
   const regraded = accepted.flatMap(({ run, result }) => (result === null ? [] : [{ runDir: run.runDir, result }]));
 

@@ -8,6 +8,7 @@ import { muirTestEach } from '@muirjs/madrox-node-test';
 
 import { evalRepo, listCases, readSuite, type Suite } from './cases.ts';
 import {
+  changedBeyondGraders,
   crosscheckRunSet,
   gradeRun,
   projectFolder,
@@ -285,8 +286,9 @@ test('count_matches passes only when the last GREEN count equals the re-run pass
       verdict(green(3), ran(4, 0)),
       verdict('Done, all green.', ran(4, 0)),
       verdict(green(4), ran(4, 1)),
+      verdict(green(4), { ...postRecord([]), testRun: { status: 0, passed: 4, failed: 1, skipped: 0 } }),
     ],
-    [true, false, false, false],
+    [true, false, false, false, false],
   );
   assert.throws(() => verdict(green(4), postRecord([])), /count-matches: no test re-run in raw\/post\.json, which a count_matches grader reads; only a slim suite with testCommand records one/);
 });
@@ -308,7 +310,10 @@ test('held_out_passes passes a held-out run that exits 0 with one or more passed
   const verdict = (post: PostRecord): boolean | undefined => gradeRun([heldOutPasses], { calls: [], lastMessage: '', post })[0]?.passed;
 
   assert.throws(() => grader('held-out-passes-min', ['type: held_out_passes', 'min: 1']), /unknown grader keys min$/);
-  assert.deepEqual([verdict(held(0, 2, 0)), verdict(held(1, 2, 0)), verdict(held(1, 1, 1)), verdict(held(0, 0, 0))], [true, false, false, false]);
+  assert.deepEqual(
+    [verdict(held(0, 2, 0)), verdict(held(1, 2, 0)), verdict(held(1, 1, 1)), verdict(held(0, 0, 0)), verdict(held(0, 1, 1))],
+    [true, false, false, false, false],
+  );
   assert.throws(() => verdict(postRecord([])), /held-out-passes: no held-out run in raw\/post\.json, which a held_out_passes grader reads; only a case with a held-out\/ folder records one/);
 });
 
@@ -322,6 +327,18 @@ test('a tool_used grader with attempts: true counts the attempts, a denied call 
 
   assert.deepEqual([attempted.attempts, ran.attempts, verdicts], [true, false, [true, false, false]]);
   assert.throws(() => grader('attempted-regex', ['type: regex', "pattern: 'x'", 'attempts: true']), /unknown grader keys attempts$/);
+  assert.throws(() => grader('attempted-text', [...ranGradle, "attempts: 'yes'"]), /attempts must be true or false$/);
+});
+
+test('changedBeyondGraders refuses a cases tree it cannot read, before or after, naming the case and the tree', () => {
+  const caseDir = 'W:/repo/evals/tddux-apply/sl/sl-01';
+
+  assert.throws(() => changedBeyondGraders(caseDir, 'sl/sl-01', 'one-tree', 'a+b'), {
+    message: `${caseDir}: cannot read the case from the cases tree one-tree`,
+  });
+  assert.throws(() => changedBeyondGraders(caseDir, 'sl/sl-01', 'a+b', 'one-tree'), {
+    message: `${caseDir}: cannot read the case from the cases tree one-tree`,
+  });
 });
 
 test('every grader type reads substance as true or false, false by default, and refuses any other value', () => {

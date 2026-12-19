@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, test } from 'node:test';
 
-import { afterHashes, hashRunFolder, lastGreenCount, runPostStep } from './post-session.ts';
+import { afterHashes, hashRunFolder, lastGreenCount, postRecordSchema, runPostStep } from './post-session.ts';
 import { git } from './stage.ts';
 import type { Toolchain } from './templates.ts';
 
@@ -64,9 +64,26 @@ test('lastGreenCount reads the count of the last GREEN line with one, and null f
       lastGreenCount('Done, nothing to report.'),
       lastGreenCount('GREEN: data -- a passes: not run (no shell tool)'),
       lastGreenCount('GREEN: data -- a passes'),
+      lastGreenCount('GREEN: data -- a passes; 12 tests green'),
+      lastGreenCount('Quoted: GREEN: data -- a passes; 5 tests green'),
     ],
-    [3, 4, null, null, null],
+    [3, 4, null, null, null, 12, null],
   );
+});
+
+test('hashRunFolder reads a testPaths entry without a trailing / as one file, not as a folder', () => {
+  const cwd = runFolder('no-slash', { 'test/a.spec.ts': 'spec a\n' });
+
+  assert.deepEqual(hashRunFolder(cwd, ['test']).files.map(({ path, test }) => [path, test]), [
+    ['.gitignore', false],
+    ['test/a.spec.ts', false],
+  ]);
+});
+
+test('postRecordSchema refuses a negative test count', () => {
+  const record = { schemaVersion: 1, files: [], added: [], testRun: { status: 0, passed: -1, failed: 0, skipped: 0 }, heldOut: null };
+
+  assert.equal(postRecordSchema.safeParse(record).success, false);
 });
 
 interface VitestCall {
@@ -242,6 +259,47 @@ test('runPostStep records a held-out run that did not run when the run folder al
     [post.heldOut, readFileSync(`${cwd}/test/a.spec.ts`, 'utf8')],
     [{ specs: ['test/a.spec.ts'], status: null, passed: 0, failed: 0 }, 'spec a\n'],
   );
+
+  const oneOfTwo = [{ path: 'test/new.spec.ts', bytes: Buffer.from('new spec\n') }, ...heldOut];
+  assert.deepEqual(runPostStep({ rawDir, cwd, testCommand: null, heldOut: oneOfTwo, toolchain: fakeToolchain([], []) }).heldOut, {
+    specs: ['test/new.spec.ts', 'test/a.spec.ts'],
+    status: null,
+    passed: 0,
+    failed: 0,
+  });
+});
+
+test('runPostStep removes a held-out file it wrote into a folder the run folder has, and leaves that folder and its files', () => {
+  const cwd = runFolder('held-out-shared', { 'test/a.spec.ts': 'spec a\n' });
+  const rawDir = `${root}/held-out-shared-raw`;
+  put(`${rawDir}/pre.json`, JSON.stringify(hashRunFolder(cwd, ['test/'])));
+  const heldOut = [{ path: 'test/held-out.spec.ts', bytes: Buffer.from('held out\n') }];
+  const runs = [{ status: 0, report: { numPassedTests: 1, numFailedTests: 0 } }];
+  runPostStep({ rawDir, cwd, testCommand: null, heldOut, toolchain: fakeToolchain([], runs) });
+
+  assert.deepEqual([existsSync(`${cwd}/test/held-out.spec.ts`), existsSync(`${cwd}/test/a.spec.ts`)], [false, true]);
+});
+
+test('runPostStep makes every missing folder above a held-out file and removes the topmost one it made', () => {
+  const cwd = runFolder('held-out-deep', { 'test/a.spec.ts': 'spec a\n' });
+  const rawDir = `${root}/held-out-deep-raw`;
+  put(`${rawDir}/pre.json`, JSON.stringify(hashRunFolder(cwd, ['test/'])));
+  const heldOut = [{ path: 'test/deep/held-out/x.spec.ts', bytes: Buffer.from('held out\n') }];
+  const runs = [{ status: 0, report: { numPassedTests: 1, numFailedTests: 0 } }];
+  const post = runPostStep({ rawDir, cwd, testCommand: null, heldOut, toolchain: fakeToolchain([], runs) });
+
+  assert.deepEqual([post.heldOut, existsSync(`${cwd}/test/deep`)], [{ specs: ['test/deep/held-out/x.spec.ts'], status: 0, passed: 1, failed: 0 }, false]);
+});
+
+test('runPostStep records a held-out run whose tests removed their own files and folder', () => {
+  const cwd = runFolder('held-out-gone', { 'test/a.spec.ts': 'spec a\n' });
+  const rawDir = `${root}/held-out-gone-raw`;
+  put(`${rawDir}/pre.json`, JSON.stringify(hashRunFolder(cwd, ['test/'])));
+  const heldOut = [{ path: 'test/held-out/x.spec.ts', bytes: Buffer.from('held out\n') }];
+  const runs = [{ status: 0, report: { numPassedTests: 1, numFailedTests: 0 }, effect: (dir: string) => rmSync(`${dir}/test/held-out`, { recursive: true }) }];
+  const post = runPostStep({ rawDir, cwd, testCommand: null, heldOut, toolchain: fakeToolchain([], runs) });
+
+  assert.deepEqual(post.heldOut, { specs: ['test/held-out/x.spec.ts'], status: 0, passed: 1, failed: 0 });
 });
 
 test('afterHashes gives a file the session replaced with a folder a null hash, as it gives a deleted one', () => {

@@ -211,8 +211,9 @@ function readSuites(repo: string, problems: string[]): Suite[] {
     try {
       const suite = readSuite(dir);
 
-      // A slim suite with no target builds each run folder from its case's scaffold script alone (checked per case).
-      if (suite.backend === 'slim' && suite.target !== null && !templates.has(suite.target)) {
+      // A slim suite with no target builds each run folder from its case's scaffold script alone (checked per case);
+      // readSuite refuses a target on any other backend.
+      if (suite.target !== null && !templates.has(suite.target)) {
         problems.push(`${shown(repo, suite.dir)}: target ${String(suite.target)} is not in templates.json`);
       }
 
