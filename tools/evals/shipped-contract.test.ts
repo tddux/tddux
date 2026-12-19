@@ -65,7 +65,7 @@ const doneCheckPhrases = [
   'nor is the outcome the code takes when that bound is reached',
   'an edit that the transformation or kind the step picked (the one its green line will name) does not need',
   'a new parameter, factory or injection point that opens the code to the change and that the new test does not itself call or pass, and any new collaborator or seam, even one the new test passes, is a structure-only edit even when the change needs it',
-  'a collaborator is an object or function the code receives through a new parameter, field, factory or injection point, or imports from a new module, and calls for part of its work, such as a repository, a catalog or a clock passed to a constructor; a function or platform api the code calls directly by name is not one, and a plain value is one the code only reads',
+  'a collaborator is an object or function the code receives through a new parameter, field, factory or injection point, or imports from a module the change creates, and calls for part of its work, such as a repository, a catalog or a clock passed to a constructor; a function or platform api the code calls directly by name is not one, and a plain value is one the code only reads',
   'a plain-value parameter the new test passes, such as the argument a `constant -> scalar` change returns, is not a structure-only edit',
   'code the named transformation writes itself is not such an edit',
   'written in the same module and called directly, never passed in, injected, imported from a new module or put behind a new object',

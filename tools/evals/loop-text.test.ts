@@ -237,7 +237,7 @@ const expectationSentences: ReadonlyArray<[string, RegExp]> = [
   // An instruction that a passing test contradicts is the outside ruling, not this exception.
   [
     'tddux-green',
-    /One\s+case\s+is\s+the\s+exception\s+to\s+trying\s+the\s+next\s+candidate,\s+and\s+an\s+outside\s+ruling\s+is\s+not\s+it\.\s+A\s+brief,\s+a\s+review\s+or\s+another\s+instruction\s+whose\s+change\s+goes\s+beyond\s+what\s+the\s+new\s+test\s+needs,\s+so\s+that\s+some\s+candidate\s+passes\s+the\s+new\s+test\s+without\s+it,\s+and\s+which\s+would\s+fail\s+or\s+weaken\s+a\s+passing\s+test,\s+is\s+an\s+outside\s+ruling:\s+open\s+references[/]kind-outside-ruling\.md\s+with\s+the\s+Read\s+tool,\s+and\s+steps\s+3\s+to\s+7\s+leave\s+its\s+change\s+off\s+the\s+candidates\s+while\s+the\s+step\s+goes\s+on\.\s+The\s+exception:\s+when\s+the\s+change\s+passes/g,
+    /One\s+case\s+is\s+the\s+exception\s+to\s+trying\s+the\s+next\s+candidate\.\s+An\s+outside\s+ruling\s+is\s+not\s+it:\s+a\s+brief,\s+a\s+review\s+or\s+another\s+instruction\s+whose\s+change\s+goes\s+beyond\s+what\s+the\s+new\s+test\s+needs\s+and\s+would\s+fail\s+or\s+weaken\s+a\s+passing\s+test\s+is\s+left\s+off\s+the\s+candidates\s+\(open\s+references[/]kind-outside-ruling\.md\s+with\s+the\s+Read\s+tool\),\s+and\s+the\s+step\s+goes\s+on\.\s+The\s+exception:\s+when\s+the\s+change\s+passes/g,
   ],
   [
     'tddux-green',

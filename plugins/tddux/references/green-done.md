@@ -54,7 +54,7 @@ read the change and the tests as written.
    the new test does not itself call or pass, and any new collaborator or seam, even one the new test passes, is a
    structure-only edit even when the change needs it: a preparatory refactoring makes it on a green bar before the
    green. A collaborator is an object or function the code receives through a new parameter, field, factory or
-   injection point, or imports from a new module, and calls for part of its work, such as a repository, a catalog
+   injection point, or imports from a module the change creates, and calls for part of its work, such as a repository, a catalog
    or a clock passed to a constructor; a function or platform API the code calls directly by name is not one, and
    a plain value is one the code only reads. A plain-value parameter the new test passes, such as the argument a
    `constant -> scalar` change returns, is not a structure-only edit. For a seam or collaborator, the order is in

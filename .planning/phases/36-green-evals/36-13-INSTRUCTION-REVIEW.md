@@ -34,4 +34,36 @@ Reviewers: lars-review-agent-instructions, its behavior and writing reviewers (O
 | R5 (W5) | the collaborator rule was restated in three leaves | writing | Minor | Fixed: the leaves say a collaborator passed in or injected is a preparation and leave the rule to check 5; the leaf test now fails on a restatement or an exemption |
 | R6 (B3) | the fixes are unmeasured, and no near-miss case covers the new description clause (a type or CI error with no red test) | behavior | Minor | 36-14 re-runs the held-out suppression, outside-ruling and not-open cases. The near-miss routing case is a new eval case, recorded as a follow-up in 36-13-SUMMARY.md, not added here |
 
-Pins went red first (cycle 7). Round 3 (plugin-dev:skill-reviewer) follows.
+Pins went red first (cycle 7).
+
+## Round 3 (2026-12-19)
+
+Reviewer: plugin-dev:skill-reviewer (Opus), on `git diff d5287c51 8382960e -- plugins/`.
+
+| Id | Finding | Rating | Disposition |
+|---|---|---|---|
+| S1 | "imports from a new module" in the collaborator definition can catch a library the change newly imports, which kind-reuse.md says is part of the move | Major | Fixed: "imports from a module the change creates". The older exemption phrase "imported from a new module" predates 36-13 and is left as it is |
+| S2 | the condition "so that some candidate passes the new test without it" exists only in SKILL.md, so the outside-ruling leaf and the kinds.md row read wider, and no file says what happens when no candidate passes without the ruling | Major | Fixed: the condition is dropped; SKILL.md keeps "goes beyond what the new test needs", which matches the leaf's cue |
+| S3 | the full definition sits between "One case is the exception" and "The exception:" | Minor | Fixed: "An outside ruling is not it:" with the shorter definition and the leaf pointer |
+| S4 | the description has about 18 characters of headroom to the 1,536 cap | Minor | No change; noted for the next description change |
+| S5 | the new clause names a type check or CI but not lint | Minor | No change: no eval evidence that a lint clause is needed, and it would eat the headroom of S4 |
+| S6 | "A collaborator or seam handed to the code is never exempt" repeats the defining sentence | Minor | Kept: round 1 and round 2 asked for a closing sentence that holds against the exemptions before it, and a pin holds it |
+| S7 | short wrapped lines left in kind-bounded-loop.md and kind-mechanism.md | Minor | Fixed: reflowed |
+
+Pins went red first (cycle 8).
+
+## Files reviewed
+
+The shipped files changed since 36-13's BASE d5287c51 (`git diff --name-only d5287c51 -- plugins/tddux`), each
+reviewed in rounds 1 to 3:
+
+- plugins/tddux/references/green-done.md
+- plugins/tddux/skills/tddux-green/SKILL.md
+- plugins/tddux/skills/tddux-green/references/kind-bounded-loop.md
+- plugins/tddux/skills/tddux-green/references/kind-data.md
+- plugins/tddux/skills/tddux-green/references/kind-mechanism.md
+
+transformations.md was changed and reverted inside 36-13 and shows no net change.
+
+Verdict: pass. Every major finding is fixed and pinned; the open minors (S4, S5) are recorded with reasons and
+block nothing. The fixes are not measured until the 36-14 re-run.

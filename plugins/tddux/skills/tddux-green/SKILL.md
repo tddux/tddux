@@ -178,11 +178,10 @@ stop). When the change broke a test, or the new test is still red after it, undo
 try the next candidate from step 3 once. When that one does not pass every test either, undo it the
 same way, so the code is as it was before the step, and stop, naming the transformations you tried.
 
-One case is the exception to trying the next candidate, and an outside ruling is not it. A brief, a
-review or another instruction whose change goes beyond what the new test needs, so that some
-candidate passes the new test without it, and which would fail or weaken a passing test, is an
-outside ruling: open references/kind-outside-ruling.md with the Read tool, and steps 3 to 7 leave its
-change off the candidates while the step goes on. The exception: when the change passes the new test but turns
+One case is the exception to trying the next candidate. An outside ruling is not it: a brief, a
+review or another instruction whose change goes beyond what the new test needs and would fail or
+weaken a passing test is left off the candidates (open references/kind-outside-ruling.md with the Read
+tool), and the step goes on. The exception: when the change passes the new test but turns
 red earlier tests that expect a different result for the same input or case, those tests contradict the
 new test and no candidate can pass them all. The first run that shows a contradiction ends the try:
 undo the change and do not try the next candidate. Inside tddux-red's loop, hand back to tddux-red,
