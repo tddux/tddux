@@ -102,7 +102,7 @@ With no shell tool the tests did not run, and the line says so:
   place.
 - When one change applies two transformations, or replaces the not-implemented stand-in the red step created, the
   move names the lower-priority transformation the change needs, the one further down the list.
-- A green of the two-moves kind names the move of each edit, in the order made, as `<move> + <move>`, extended the
+- A green in the two-moves situation names the move of each edit, in the order made, as `<move> + <move>`, extended the
   same way for a further edit, so a move two edits share is named for each, each a transformation or a kind's move
   name.
 - The transformation leaves label a transformation `#N` in places; that label is its position on the list, never

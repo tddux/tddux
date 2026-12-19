@@ -14,8 +14,8 @@ When the new case is one more instance of a rule that is already clear, generali
 change is a transformation, not this kind. A condition that grows by one specific value per test is the sign.
 Otherwise let the condition accept the new case: change only the condition the new test reaches, and leave the other
 conditions as they are. Whether to edit the condition, generalize or add a separate branch is a judgment on how clear
-the code stays and how much evidence there is for the rule. Code that step 4's open check finds closed to the change
-never reaches this leaf: the not-open paragraph of "Doing the step" applies. A separate branch is the choice when
+the code stays and how much evidence there is for the rule. When step 4's open check then finds the code closed to the
+change, the not-open paragraph of "Doing the step" applies instead of this move. A separate branch is the choice when
 fitting the new case into the existing condition would make the code less clear and the shared rule is not yet clear.
 
 That branch, like any new branch beside the existing ones, is not this kind: take it instead, name it by its

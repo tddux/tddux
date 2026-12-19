@@ -205,7 +205,7 @@ const leafRules: ReadonlyArray<[string, string, RegExp]> = [
     /whose\s+branch\s+returns\s+a\s+normal\s+computed\s+value\s+is\s+the\s+`unconditional\s+->\s+if`\s+transformation/g,
   ],
   ['kind-reuse.md', 'The move', /calling\s+it\s+comes\s+before\s+any\s+transformation/g],
-  ['kind-condition-edit.md', 'The move', /never\s+reaches\s+this\s+leaf:\s+the\s+not-open\s+paragraph\s+of\s+"Doing\s+the\s+step"\s+applies/g],
+  ['kind-condition-edit.md', 'The move', /the\s+not-open\s+paragraph\s+of\s+"Doing\s+the\s+step"\s+applies\s+instead\s+of\s+this\s+move/g],
   ['kind-outside-ruling.md', 'The move', /Never\s+edit,\s+skip\s+or\s+loosen\s+a\s+test/g],
   [
     'kind-outside-ruling.md',
@@ -280,7 +280,7 @@ const leafRules: ReadonlyArray<[string, string, RegExp]> = [
     /A\s+separate\s+branch\s+is\s+the\s+choice\s+when\s+fitting\s+the\s+new\s+case\s+into\s+the\s+existing\s+condition\s+would\s+make\s+the\s+code\s+less\s+clear\s+and\s+the\s+shared\s+rule\s+is\s+not\s+yet\s+clear/g,
   ],
   ['kind-condition-edit.md', 'The move', /That\s+branch,\s+like\s+any\s+new\s+branch\s+beside\s+the\s+existing\s+ones,\s+is\s+not\s+this\s+kind/g],
-  ['kind-condition-edit.md', 'The move', /Code\s+that\s+step\s+4's\s+open\s+check\s+finds\s+closed\s+to\s+the\s+change\s+never\s+reaches\s+this\s+leaf/g],
+  ['kind-condition-edit.md', 'The move', /When\s+step\s+4's\s+open\s+check\s+then\s+finds\s+the\s+code\s+closed\s+to\s+the\s+change/g],
   ['kind-two-moves.md', 'When it applies', /the\s+count\s+of\s+edits\s+does\s+not\s+decide\s+it/g],
   ['kind-two-moves.md', 'The move', /make\s+them\s+one\s+at\s+a\s+time\s+with\s+a\s+run\s+between,\s+however\s+many\s+there\s+are/g],
   ['kind-two-moves.md', 'The move', /Otherwise\s+the\s+test\s+is\s+too\s+big\s+for\s+one\s+step:\s+an\s+edit\s+it\s+needs\s+is\s+not\s+known,\s+a\s+run\s+stops\s+naming\s+the\s+next\s+edit,\s+or\s+the\s+bar\s+stays\s+red\s+long\s+enough\s+to\s+lose\s+the\s+rhythm/g],
