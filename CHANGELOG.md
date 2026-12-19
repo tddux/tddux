@@ -112,6 +112,10 @@ reports one. This is a breaking change: the old green-step command is removed.
 - **`tddux-tpp` is now `tddux-green`** (`/tddux:tddux-green`): the skill that makes the one failing test pass, picking
   the transformation by the Transformation Priority Premise, under a name for the step it does. `tddux-red`,
   `tddux-refactor` and `tddux-coach` hand the green step to it.
+- **`tddux-coach` explains green kinds**: it classifies a change kind beside a transformation and a refactoring, and
+  when a transformation and a change kind both pass it points to step 4 of `tddux-green`'s decision procedure, which
+  decides between them. In a guided green it names the move, a transformation or a change kind, and its green
+  reading list adds `tddux-green`'s `references/kinds.md` and the shared `references/green-done.md`.
 - **`tddux-green` loads on a plain make-it-pass request**: asking to make a failing test pass now loads it even
   without TDD or Transformation Priority Premise wording, and also when the ask adds that a type check or CI must
   stay clean; a general coding request with no failing test no longer has its own exclusion line, and a test that
