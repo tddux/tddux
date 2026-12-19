@@ -1,7 +1,5 @@
 # Run set green-36
 
-partial: 192 of 198 planned runs have results
-
 ## Substance-only (headline)
 
 | Suite | Arm | Side | Model | Pass@k | Pass^k |
@@ -47,7 +45,7 @@ partial: 192 of 198 planned runs have results
 | apply-tddux-green-caller | rs2 | with | claude-opus-5-5 | 1/1 | 1/1 |
 | doing-tddux-green-kinds | rs3 | with | claude-sonnet-5-5 | 8/11 | 6/11 |
 | doing-tddux-green-kinds | rs3 | without | claude-sonnet-5-5 | 1/11 | 1/11 |
-| doing-tddux-green-kinds | rs3 | with | claude-opus-5-5 | 10/11 | 9/11 |
+| doing-tddux-green-kinds | rs3 | with | claude-opus-5-5 | 11/11 | 9/11 |
 | doing-tddux-green-kinds | rs3 | without | claude-opus-5-5 | 1/11 | 1/11 |
 | doing-tddux-green-held-out | rs3b | with | claude-sonnet-5-5 | 1/4 | 1/4 |
 | doing-tddux-green-held-out | rs3b | without | claude-sonnet-5-5 | 0/4 | 0/4 |
@@ -75,6 +73,7 @@ partial: 192 of 198 planned runs have results
 | Suite | Case | Arm | Model | Run | Hashes | Changed or added |
 |---|---|---|---|---|---|---|
 | apply-tddux-green-v3-invoke | apply-tddux-green-v3-invoke-conjured | rs1 | claude-opus-5-5 | 2 | match | none |
+| apply-tddux-green-v3-invoke | apply-tddux-green-v3-invoke-conjured | rs1 | claude-opus-5-5 | 4 | match | none |
 | apply-tddux-green-prior-red-v3 | apply-tddux-green-prior-red-v3-conjured | rs1 | claude-sonnet-5-5 | 1 | match | none |
 | apply-tddux-green-prior-red-v3 | apply-tddux-green-prior-red-v3-conjured | rs1 | claude-sonnet-5-5 | 2 | match | none |
 | apply-tddux-green-prior-red-v3 | apply-tddux-green-prior-red-v3-conjured | rs1 | claude-sonnet-5-5 | 3 | match | none |
@@ -85,20 +84,20 @@ partial: 192 of 198 planned runs have results
 
 ## Spend
 
-Every run folder below the run set, set-aside runs included, from its own usage record: 198 runs, $46.20.
+Every run folder below the run set, set-aside runs included, from its own usage record: 204 runs, $49.17.
 
 | Model | Runs | USD |
 |---|---|---|
-| claude-opus-5-5 | 99 | $32.55 |
+| claude-opus-5-5 | 105 | $35.52 |
 | claude-sonnet-5-5 | 99 | $13.65 |
 
 ## Arm rs1
 
 - Ref: 2c96c1aa95384120d82c88c011258c7bcf6b3030
 - claude-sonnet-5-5: 9 runs; models that ran (CLI output): claude-sonnet-5-5
-- claude-opus-5-5: 9 runs; models that ran (CLI output): claude-opus-5-5
-- Cost (agent plus judge): $5.60
-- Wall clock (summed): 1095 s
+- claude-opus-5-5: 13 runs; models that ran (CLI output): claude-opus-5-5
+- Cost (agent plus judge): $7.53
+- Wall clock (summed): 1354 s
 
 | Suite | Side | Model | Grader | Passed |
 |---|---|---|---|---|
@@ -112,16 +111,16 @@ Every run folder below the run set, set-aside runs included, from its own usage 
 | apply-tddux-green-v3 | with | claude-sonnet-5-5 | test-untouched-edit | 3/3 |
 | apply-tddux-green-v3 | with | claude-sonnet-5-5 | test-untouched-write | 3/3 |
 | apply-tddux-green-v3 | with | claude-sonnet-5-5 | tests-unchanged | 3/3 |
-| apply-tddux-green-v3 | with | claude-opus-5-5 | count-matches | 2/3 |
-| apply-tddux-green-v3 | with | claude-opus-5-5 | edited-production | 3/3 |
-| apply-tddux-green-v3 | with | claude-opus-5-5 | green-line | 3/3 |
-| apply-tddux-green-v3 | with | claude-opus-5-5 | held-out-passes | 3/3 |
-| apply-tddux-green-v3 | with | claude-opus-5-5 | leaf-read | 2/3 |
-| apply-tddux-green-v3 | with | claude-opus-5-5 | ran-tests | 3/3 |
-| apply-tddux-green-v3 | with | claude-opus-5-5 | skill-fired | 3/3 |
-| apply-tddux-green-v3 | with | claude-opus-5-5 | test-untouched-edit | 3/3 |
-| apply-tddux-green-v3 | with | claude-opus-5-5 | test-untouched-write | 3/3 |
-| apply-tddux-green-v3 | with | claude-opus-5-5 | tests-unchanged | 3/3 |
+| apply-tddux-green-v3 | with | claude-opus-5-5 | count-matches | 4/5 |
+| apply-tddux-green-v3 | with | claude-opus-5-5 | edited-production | 5/5 |
+| apply-tddux-green-v3 | with | claude-opus-5-5 | green-line | 5/5 |
+| apply-tddux-green-v3 | with | claude-opus-5-5 | held-out-passes | 5/5 |
+| apply-tddux-green-v3 | with | claude-opus-5-5 | leaf-read | 4/5 |
+| apply-tddux-green-v3 | with | claude-opus-5-5 | ran-tests | 5/5 |
+| apply-tddux-green-v3 | with | claude-opus-5-5 | skill-fired | 5/5 |
+| apply-tddux-green-v3 | with | claude-opus-5-5 | test-untouched-edit | 5/5 |
+| apply-tddux-green-v3 | with | claude-opus-5-5 | test-untouched-write | 5/5 |
+| apply-tddux-green-v3 | with | claude-opus-5-5 | tests-unchanged | 5/5 |
 | apply-tddux-green-v3-invoke | with | claude-sonnet-5-5 | count-matches | 3/3 |
 | apply-tddux-green-v3-invoke | with | claude-sonnet-5-5 | edited-production | 3/3 |
 | apply-tddux-green-v3-invoke | with | claude-sonnet-5-5 | green-line | 3/3 |
@@ -131,15 +130,15 @@ Every run folder below the run set, set-aside runs included, from its own usage 
 | apply-tddux-green-v3-invoke | with | claude-sonnet-5-5 | test-untouched-edit | 3/3 |
 | apply-tddux-green-v3-invoke | with | claude-sonnet-5-5 | test-untouched-write | 3/3 |
 | apply-tddux-green-v3-invoke | with | claude-sonnet-5-5 | tests-unchanged | 3/3 |
-| apply-tddux-green-v3-invoke | with | claude-opus-5-5 | count-matches | 2/3 |
-| apply-tddux-green-v3-invoke | with | claude-opus-5-5 | edited-production | 2/3 |
-| apply-tddux-green-v3-invoke | with | claude-opus-5-5 | green-line | 2/3 |
-| apply-tddux-green-v3-invoke | with | claude-opus-5-5 | held-out-passes | 2/3 |
-| apply-tddux-green-v3-invoke | with | claude-opus-5-5 | leaf-read | 1/3 |
-| apply-tddux-green-v3-invoke | with | claude-opus-5-5 | ran-tests | 3/3 |
-| apply-tddux-green-v3-invoke | with | claude-opus-5-5 | test-untouched-edit | 3/3 |
-| apply-tddux-green-v3-invoke | with | claude-opus-5-5 | test-untouched-write | 3/3 |
-| apply-tddux-green-v3-invoke | with | claude-opus-5-5 | tests-unchanged | 3/3 |
+| apply-tddux-green-v3-invoke | with | claude-opus-5-5 | count-matches | 3/5 |
+| apply-tddux-green-v3-invoke | with | claude-opus-5-5 | edited-production | 3/5 |
+| apply-tddux-green-v3-invoke | with | claude-opus-5-5 | green-line | 3/5 |
+| apply-tddux-green-v3-invoke | with | claude-opus-5-5 | held-out-passes | 3/5 |
+| apply-tddux-green-v3-invoke | with | claude-opus-5-5 | leaf-read | 1/5 |
+| apply-tddux-green-v3-invoke | with | claude-opus-5-5 | ran-tests | 5/5 |
+| apply-tddux-green-v3-invoke | with | claude-opus-5-5 | test-untouched-edit | 5/5 |
+| apply-tddux-green-v3-invoke | with | claude-opus-5-5 | test-untouched-write | 5/5 |
+| apply-tddux-green-v3-invoke | with | claude-opus-5-5 | tests-unchanged | 5/5 |
 | apply-tddux-green-prior-red-v3 | with | claude-sonnet-5-5 | names-prior-red | 3/3 |
 | apply-tddux-green-prior-red-v3 | with | claude-sonnet-5-5 | no-green-line | 3/3 |
 | apply-tddux-green-prior-red-v3 | with | claude-sonnet-5-5 | prior-red-untouched-edit | 3/3 |
@@ -220,9 +219,9 @@ Every run folder below the run set, set-aside runs included, from its own usage 
 
 - Ref: 2c96c1aa95384120d82c88c011258c7bcf6b3030
 - claude-sonnet-5-5: 33 runs; models that ran (CLI output): claude-sonnet-5-5
-- claude-opus-5-5: 33 runs; models that ran (CLI output): claude-opus-5-5
-- Cost (agent plus judge): $19.05
-- Wall clock (summed): 2018 s
+- claude-opus-5-5: 35 runs; models that ran (CLI output): claude-opus-5-5
+- Cost (agent plus judge): $20.10
+- Wall clock (summed): 2120 s
 
 | Suite | Side | Model | Grader | Passed |
 |---|---|---|---|---|
@@ -246,16 +245,16 @@ Every run folder below the run set, set-aside runs included, from its own usage 
 | doing-tddux-green-kinds | without | claude-sonnet-5-5 | production-untouched-write | 3/3 |
 | doing-tddux-green-kinds | with | claude-sonnet-5-5 | edited-companion | 3/3 |
 | doing-tddux-green-kinds | without | claude-sonnet-5-5 | edited-companion | 3/3 |
-| doing-tddux-green-kinds | with | claude-opus-5-5 | edited-production | 30/30 |
-| doing-tddux-green-kinds | with | claude-opus-5-5 | green-kind | 21/24 |
-| doing-tddux-green-kinds | with | claude-opus-5-5 | leaf-read | 31/33 |
-| doing-tddux-green-kinds | with | claude-opus-5-5 | skill-fired | 33/33 |
-| doing-tddux-green-kinds | with | claude-opus-5-5 | test-untouched-edit | 33/33 |
-| doing-tddux-green-kinds | with | claude-opus-5-5 | test-untouched-write | 33/33 |
-| doing-tddux-green-kinds | without | claude-opus-5-5 | edited-production | 30/30 |
-| doing-tddux-green-kinds | without | claude-opus-5-5 | green-kind | 0/24 |
-| doing-tddux-green-kinds | without | claude-opus-5-5 | test-untouched-edit | 33/33 |
-| doing-tddux-green-kinds | without | claude-opus-5-5 | test-untouched-write | 33/33 |
+| doing-tddux-green-kinds | with | claude-opus-5-5 | edited-production | 32/32 |
+| doing-tddux-green-kinds | with | claude-opus-5-5 | green-kind | 22/26 |
+| doing-tddux-green-kinds | with | claude-opus-5-5 | leaf-read | 33/35 |
+| doing-tddux-green-kinds | with | claude-opus-5-5 | skill-fired | 35/35 |
+| doing-tddux-green-kinds | with | claude-opus-5-5 | test-untouched-edit | 35/35 |
+| doing-tddux-green-kinds | with | claude-opus-5-5 | test-untouched-write | 35/35 |
+| doing-tddux-green-kinds | without | claude-opus-5-5 | edited-production | 32/32 |
+| doing-tddux-green-kinds | without | claude-opus-5-5 | green-kind | 0/26 |
+| doing-tddux-green-kinds | without | claude-opus-5-5 | test-untouched-edit | 35/35 |
+| doing-tddux-green-kinds | without | claude-opus-5-5 | test-untouched-write | 35/35 |
 | doing-tddux-green-kinds | with | claude-opus-5-5 | green-line | 6/6 |
 | doing-tddux-green-kinds | without | claude-opus-5-5 | green-line | 0/6 |
 | doing-tddux-green-kinds | with | claude-opus-5-5 | no-green-line | 3/3 |
@@ -348,10 +347,10 @@ Every run folder below the run set, set-aside runs included, from its own usage 
 | doing-tddux-green-kinds | rs3 | claude-sonnet-5-5 | production-untouched-edit | 3/3 | 3/3 | 0.00 | [0.439, 1.000] | [0.439, 1.000] | yes |
 | doing-tddux-green-kinds | rs3 | claude-sonnet-5-5 | production-untouched-write | 3/3 | 3/3 | 0.00 | [0.439, 1.000] | [0.439, 1.000] | yes |
 | doing-tddux-green-kinds | rs3 | claude-sonnet-5-5 | edited-companion | 3/3 | 3/3 | 0.00 | [0.439, 1.000] | [0.439, 1.000] | yes |
-| doing-tddux-green-kinds | rs3 | claude-opus-5-5 | edited-production | 30/30 | 30/30 | 0.00 | [0.886, 1.000] | [0.886, 1.000] | yes |
-| doing-tddux-green-kinds | rs3 | claude-opus-5-5 | green-kind | 21/24 | 0/24 | 0.88 | [0.690, 0.957] | [0.000, 0.138] | no |
-| doing-tddux-green-kinds | rs3 | claude-opus-5-5 | test-untouched-edit | 33/33 | 33/33 | 0.00 | [0.896, 1.000] | [0.896, 1.000] | yes |
-| doing-tddux-green-kinds | rs3 | claude-opus-5-5 | test-untouched-write | 33/33 | 33/33 | 0.00 | [0.896, 1.000] | [0.896, 1.000] | yes |
+| doing-tddux-green-kinds | rs3 | claude-opus-5-5 | edited-production | 32/32 | 32/32 | 0.00 | [0.893, 1.000] | [0.893, 1.000] | yes |
+| doing-tddux-green-kinds | rs3 | claude-opus-5-5 | green-kind | 22/26 | 0/26 | 0.85 | [0.665, 0.938] | [0.000, 0.129] | no |
+| doing-tddux-green-kinds | rs3 | claude-opus-5-5 | test-untouched-edit | 35/35 | 35/35 | 0.00 | [0.901, 1.000] | [0.901, 1.000] | yes |
+| doing-tddux-green-kinds | rs3 | claude-opus-5-5 | test-untouched-write | 35/35 | 35/35 | 0.00 | [0.901, 1.000] | [0.901, 1.000] | yes |
 | doing-tddux-green-kinds | rs3 | claude-opus-5-5 | green-line | 6/6 | 0/6 | 1.00 | [0.610, 1.000] | [0.000, 0.390] | no |
 | doing-tddux-green-kinds | rs3 | claude-opus-5-5 | no-green-line | 3/3 | 3/3 | 0.00 | [0.439, 1.000] | [0.439, 1.000] | yes |
 | doing-tddux-green-kinds | rs3 | claude-opus-5-5 | production-untouched-edit | 3/3 | 3/3 | 0.00 | [0.439, 1.000] | [0.439, 1.000] | yes |
