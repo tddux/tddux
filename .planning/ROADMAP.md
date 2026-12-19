@@ -485,15 +485,18 @@ Plans:
 2026-12-18: the success criteria fix what the release delivers; the doc wording and the order of work are how. The
 EVAL-03 re-run in criterion 2 is not approved yet and waits for Lars's yes on its exact run count and cost.
 
-**Plans**: 3 plans
+**Plans**: 4 plans
 
 Plans:
 **Wave 1**
-- [ ] 37-01-PLAN.md -- version 0.2.0 test-first, CHANGELOG 0.2.0 section with the migration note and audited bullets, READMEs and manifests (wave 1)
-- [ ] 37-02-PLAN.md -- the user-scope list of files that name the retired green-step skill, no edits under ~/.claude (wave 1)
+- [x] 37-01-PLAN.md -- version 0.2.0 test-first, CHANGELOG 0.2.0 section with the migration note and audited bullets, READMEs and manifests (wave 1)
+- [x] 37-02-PLAN.md -- the user-scope list of files that name the retired green-step skill, no edits under ~/.claude (wave 1)
 
 **Wave 2** *(blocked on Wave 1 completion)*
-- [ ] 37-03-PLAN.md -- EVAL-03 release run set (a'), stub dry run, blocking checkpoint for Lars's yes, then the paid parts (wave 2)
+- [ ] 37-04-PLAN.md -- tddux-coach's green pick names a transformation or a kind and its pointers reach kinds.md and green-done.md, pins first, then the four agent reviews; records the final plugin commit for REL (wave 2)
+
+**Wave 3** *(blocked on Wave 2 completion)*
+- [ ] 37-03-PLAN.md -- EVAL-03 release run set (a') at REL from 37-04, stub dry run, blocking checkpoint for Lars's yes, then the paid parts (wave 3)
 
 ## Progress
 

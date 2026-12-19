@@ -79,6 +79,13 @@ Not in this phase: the tag, the GitHub Release and the PR #9 merge (human-only g
   `tddux-tpp`). The rule is written into the run set's FINDINGS.md before any run.
 - **D-12:** The release arm's cells pin the plugin to the Phase 37 commit at which the skill text is final for the
   phase (after any `tddux-coach` change under D-06), recorded by full SHA.
+- **D-13:** The coach finding from 37-01 is fixed in this milestone, before the EVAL-03 run (Lars, 2026-12-19T21:03Z:
+  "1: Fix in this milestone since it caused the issue"). Finding: `plugins/tddux/skills/tddux-coach/SKILL.md` line
+  142 says a guided green presents "the named transformation", but the shipped green step can pick a change kind
+  instead (`kinds.md`, `green-done.md`), and the coach's pointer list has no entry for those two files. The fix goes
+  test-first (failing pins on the new text), then the four agent reviews of D-06 (the two
+  thermos-experimental agent types, `plugin-dev:skill-reviewer`, `/lars-review-agent-instructions`); a new plan
+  37-04 holds it, and 37-03 depends on 37-04, so REL (D-12) is the commit after the coach fix.
 
 ### Claude's Discretion
 
