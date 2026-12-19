@@ -101,10 +101,11 @@ reports one. This is a breaking change: the old green-step command is removed.
   `.claude/rules` files, a file one of those names, or the project's own skills. A command from CLAUDE.md,
   AGENTS.md, `.claude/rules` files or skills, or a file one of them names, wins over one from README.md or
   CONTRIBUTING.md or a file one of those names, and both win over one built from a script, target or config. A
-  command form that can download a tool is not the project's command: `npx` without `--no` or `--no-install` for a
-  tool not already in a `node_modules/.bin`, `pnpm dlx`, `yarn dlx`, `bunx` or `uvx`. A project's own wrapper that
+  command form that can download a tool is not the project's command: `pnpm dlx`, `yarn dlx`, `bunx`, `uvx`, and
+  `npx` or `npm exec` without `--no` or `--no-install` unless the tool is already in a `node_modules/.bin` of the
+  project or its workspace root and is named with no version and no `--package` or `-p`. A project's own wrapper that
   fetches what the project pins, such as `./gradlew`, `./mvnw`, `cargo test` or `uv run` without `--with`, is
-  allowed.
+  allowed unless the goal, task or an option names or applies a plugin the project's build file does not declare.
 
 ### Changed
 
