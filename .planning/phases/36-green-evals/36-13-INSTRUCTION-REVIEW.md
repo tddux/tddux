@@ -67,3 +67,24 @@ transformations.md was changed and reverted inside 36-13 and shows no net change
 
 Verdict: pass. Every major finding is fixed and pinned; the open minors (S4, S5) are recorded with reasons and
 block nothing. The fixes are not measured until the 36-14 re-run.
+
+## Round 4: the check 5 reversal (42645065)
+
+R9 measured the U1 rule: the Sonnet mechanism kind fell from 3/3 to 0/3. The oracle read TDD by Example: a parameter
+the new test passes goes in with the green, value or collaborator alike (Ch.12, 14, 18, 23); only a parameter the
+code needs internally is added on a green bar first (Ch.9, 13, 14); the book draws no line between values and
+collaborators (confidence 80). Check 5 and three kind leaves were reverted to that rule test-first (42645065).
+Reviewer: thermos-experimental claude-thermo-nuclear-reviewer (Opus), diff `4a680afd..42645065 -- plugins/`.
+
+| Id | Rating | Finding | Disposition |
+|----|--------|---------|-------------|
+| V1 | Medium | The collaborator definition was dropped, so a library a transformation newly imports could read as a preparation | Fixed: a short definition is back, and a function or API called by name from an existing module or library is not one; pinned |
+| V2 | Medium | Whole first green still lost its exemption when anything at all was passed in | Fixed in green-done.md and kind-whole-first-green.md: "nothing the new test does not pass"; pinned |
+| V3 | Medium | A collaborator the test passes was added with no default, so earlier tests and callers could break and the not-open route was unreachable | Fixed: the green adds it with the production dependency or old behavior as its default; when no default keeps them unchanged, adding it is a preparation; pinned |
+| V4 | Low | kind-reuse.md still made every passed-in collaborator a preparation | Fixed: "that the new test does not pass"; pinned |
+| V5 | Low | A fake registered through a DI container: does the test "pass" it? | Open: inferred, not run; a DI-framework case would settle it; follow-up |
+| V6 | Low | tddux-red's stop on "a seam is needed" may stop before a test that passes a new argument | Open: inferred, not run, tddux-red is outside this change; follow-up |
+
+Not re-run: about 5 USD of the 80 USD cap is left. The rule's earlier form passed the mechanism case in RS3.
+
+Verdict: pass for the reviewed lens. V1-V4 fixed and pinned; V5 and V6 recorded as follow-ups.

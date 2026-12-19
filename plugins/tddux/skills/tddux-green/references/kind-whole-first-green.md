@@ -13,7 +13,7 @@ under Obvious Implementation.
 
 Write the thinnest working path through every layer the test crosses, and let later tests pin the details. The No
 refactoring check in green-done.md lets this green create a module for each layer the test crosses, as long as
-nothing is injected or passed in. Taken under that confidence, this green is exempt from step 7's impasse check: it
+nothing the new test does not pass is injected or passed in. Taken under that confidence, this green is exempt from step 7's impasse check: it
 takes no hand-back and no deviation clause.
 
 When you are not sure of that code, or cannot make the test pass quickly, this is not the kind: step 3 picks Fake It

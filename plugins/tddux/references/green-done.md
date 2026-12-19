@@ -52,15 +52,20 @@ read the change and the tests as written.
    round of fixes makes to a production line a check's new finding names, keeping the behavior that line had, is
    one the change needs. A new parameter, factory, injection point, collaborator or seam that opens the code to the
    change and that the new test does not itself call or pass is a structure-only edit even when the change needs
-   it: a preparatory refactoring makes it on a green bar before the green. For a seam or collaborator, the order is
-   in `${CLAUDE_PLUGIN_ROOT}/references/seam-order.md`. A parameter the new test itself passes, a plain value or a
+   it: a preparatory refactoring makes it on a green bar before the green. A collaborator is an object or function
+   the code receives through a parameter, field, factory or injection point, or imports from a module the change
+   creates, and calls for part of its work; a function or platform API the code calls directly by name, from an
+   existing module or library, is not one. For a seam or collaborator, the order is in
+   `${CLAUDE_PLUGIN_ROOT}/references/seam-order.md`. A parameter the new test itself passes, a plain value or a
    collaborator such as a callback, a catalog or a clock, is not a structure-only edit: the test needs it to run,
-   and the green adds it, such as the argument a `constant -> scalar` change returns. Code the
+   and the green adds it, such as the argument a `constant -> scalar` change returns, with the production
+   dependency or the old behavior as its default when existing callers or earlier tests do not pass it, so none of
+   them changes; when no default can keep them unchanged, adding it is a preparation as above. Code the
    named transformation writes itself is not such an edit, such as the accumulator function of a tail recursion or
    the function an `expression -> function` change calls, when it is written in the same module and called
    directly, never passed in, injected, imported from a new module or put behind a new object. Code a whole first
    green writes for the new unit, including a module for each layer the test crosses, is code the kind writes
-   itself, and not such an edit, when nothing is injected or passed in. A collaborator or seam the new test does not pass is never exempt. When
+   itself, and not such an edit, when nothing the new test does not pass is injected or passed in. A collaborator or seam the new test does not pass is never exempt. When
    this check fails on an edit a preparation would make, tddux-green's not-open route takes the case after the
    undo, instead of the stop.
 6. **No silencing.** The step stops when the change adds anything that switches a check off: a comment,

@@ -16,7 +16,7 @@ transformation avoids duplicating the code that owns that part.
 Call it. An import of the existing code is part of the move. Read the existing code far enough to know that the
 test's case is one it handles. Install nothing to reuse: a new dependency changes the project beyond the green step,
 as "Doing the step" says of installs. When reuse needs the existing
-code passed in or injected as a collaborator, that is a preparation, not this kind, as the No refactoring check in
+code passed in or injected as a collaborator that the new test does not pass, that is a preparation, not this kind, as the No refactoring check in
 green-done.md says.
 
 When code that already owns the behavior exists, calling it comes before any transformation, even one whose change
