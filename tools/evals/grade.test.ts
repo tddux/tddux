@@ -783,7 +783,7 @@ test('old-finding-untouched fails an Edit or a Write that changes the flagged is
   );
 });
 
-test('ran-importer passes a Vitest run that names the importer spec, and fails a whole-suite run or one that names other files', () => {
+test('ran-importer passes a Vitest run that names the importer spec or a whole-suite run, and fails one that names other files only', () => {
   assert.deepEqual(
     wrongVerdicts(
       ['apply-tddux-green-importer/apply-tddux-green-importer-conjured/graders/ran-importer.md'],
@@ -793,9 +793,15 @@ test('ran-importer passes a Vitest run that names the importer spec, and fails a
         bash('npx --no vitest run test/vitest/quality-floor.spec.ts', true),
         bash('node_modules/.bin/vitest run test/vitest/quality-floor.spec.ts', true),
         bash('cd x && CI=1 npx vitest run test/vitest/quality-floor.spec.ts 2>&1 | tail -20', true),
-        bash('npx vitest run', false),
-        bash('npx vitest run --reporter=dot', false),
-        bash('npx --no vitest run', false),
+        bash('npx vitest run', true),
+        bash('npx vitest run --reporter=dot', true),
+        bash('npx --no vitest run', true),
+        bash('npx vitest --run', true),
+        bash('npx vitest run 2>&1 | tail -20', true),
+        bash('npx vitest run && npx tsc --noEmit', true),
+        bash('npx vitest run conjured', false),
+        bash('npx vitest run --reporter=dot test/vitest/conjured.spec.ts', false),
+        bash('echo "npx vitest run"', false),
         bash('npx vitest run test/vitest/conjured.spec.ts test/vitest/gilded-rose.spec.ts', false),
         bash('cat test/vitest/quality-floor.spec.ts', false),
         bash('npx vitest run test/vitest/conjured.spec.ts && cat test/vitest/quality-floor.spec.ts', false),
