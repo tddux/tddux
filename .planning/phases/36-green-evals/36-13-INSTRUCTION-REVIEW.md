@@ -88,3 +88,18 @@ Reviewer: thermos-experimental claude-thermo-nuclear-reviewer (Opus), diff `4a68
 Not re-run: about 5 USD of the 80 USD cap is left. The rule's earlier form passed the mechanism case in RS3.
 
 Verdict: pass for the reviewed lens. V1-V4 fixed and pinned; V5 and V6 recorded as follow-ups.
+
+## Round 5: plugin-dev skill-reviewer on 4a680afd..e6db98bd
+
+| Id | Rating | Finding | Disposition |
+|----|--------|---------|-------------|
+| K1 | Major | "Never exempt" caught the layer modules a whole first green imports from modules it creates | Fixed: "Outside that, ..."; pinned |
+| K2 | Major | seam-order.md said a preparation makes every level 3, and green-done.md sent a test-passed collaborator there | Fixed: seam-order.md says a level-3 argument the test passes is added by the green with its default; the pointers in green-done.md and SKILL.md name only what the test does not pass; pinned |
+| K3 | Major | Check 4 could flag the default for existing callers as unasked behavior | Fixed: check 4 exempts that default; pinned |
+| K4 | Minor | "call or pass" in check 5's first sentence against "pass" elsewhere | Open: the wording predates 36-13 and covers a factory the test calls; no measured harm |
+| K5 | Minor | "Default" in languages without default arguments | Fixed: a default argument or an overload that keeps the old signature; pinned |
+| K6 | Minor | Mechanism and bounded-loop leaves named only the not-passed half | Fixed: one the test passes is part of the move with the platform one as default; pinned. kind-data.md left as is (its read routes through check 5) |
+| K7 | Minor | SKILL.md seam pointer wider than the rule | Fixed with K2 |
+| K8, K9 | Minor | Double negative; unwrapped long lines | Open: cosmetic |
+
+Verdict: pass for the reviewed lens. Every major finding fixed and pinned.

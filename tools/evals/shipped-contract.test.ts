@@ -67,11 +67,15 @@ const doneCheckPhrases = [
   'a new parameter, factory, injection point, collaborator or seam that opens the code to the change and that the new test does not itself call or pass is a structure-only edit even when the change needs it',
   'a collaborator is an object or function the code receives through a parameter, field, factory or injection point, or imports from a module the change creates, and calls for part of its work; a function or platform api the code calls directly by name, from an existing module or library, is not one',
   'a parameter the new test itself passes, a plain value or a collaborator such as a callback, a catalog or a clock, is not a structure-only edit: the test needs it to run, and the green adds it',
-  'with the production dependency or the old behavior as its default when existing callers or earlier tests do not pass it, so none of them changes; when no default can keep them unchanged, adding it is a preparation as above',
+  'with the production dependency or the old behavior as its default (a default argument',
+  'when existing callers or earlier tests do not pass it, so none of them changes; when no default can keep them unchanged, adding it is a preparation as above',
   'itself, and not such an edit, when nothing the new test does not pass is injected or passed in',
   'code the named transformation writes itself is not such an edit',
   'written in the same module and called directly, never passed in, injected, imported from a new module or put behind a new object',
-  'a collaborator or seam the new test does not pass is never exempt',
+  'outside that, a collaborator or seam the new test does not pass is never exempt',
+  'for a seam or collaborator the new test does not pass, the order is in',
+  '(a default argument, or, where the language has none, an overload that keeps the old signature)',
+  'nor is the default that a parameter the new test passes gets for existing callers, as the no refactoring check says',
   'code a whole first green writes for the new unit, including a module for each layer the test crosses',
   'such as the argument a `constant -> scalar` change returns',
   "the project's formatter changing the lines the change added or changed is not such an edit; its change to any other line is",
@@ -283,6 +287,7 @@ test('seam-order.md takes the first level the codebase supports and says which l
     'a level the codebase already uses elsewhere',
     'levels 3 and 6 change production code, and so does level 2 when the code under test does not yet receive the dependency through the injection point',
     'level 1 needs no seam, and levels 4, 5 and 7, and level 2 when the code already receives the dependency, change only the test',
+    'a level-3 parameter or factory argument that the new test itself passes is not a seam to prepare: the green adds it with the production dependency as its default',
   ].filter((phrase) => !text.includes(phrase));
 
   assert.deepEqual(missing, []);

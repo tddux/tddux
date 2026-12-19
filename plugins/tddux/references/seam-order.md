@@ -10,7 +10,9 @@ Take the first level the code and its test conventions support. A level counts a
 already uses it for this kind of dependency, in production code or its tests; a level the codebase already uses
 elsewhere counts even when the code under test does not use it yet. Levels 3 and 6 change production code, and so
 does level 2 when the code under test does not yet receive the dependency through the injection point; a
-preparatory refactoring makes those. Level 1 needs no seam, and levels 4, 5 and 7, and level 2 when the code
+preparatory refactoring makes those. A level-3 parameter or factory argument that the new test itself passes is
+not a seam to prepare: the green adds it with the production dependency as its default, as the No refactoring
+check in green-done.md says. Level 1 needs no seam, and levels 4, 5 and 7, and level 2 when the code
 already receives the dependency, change only the test.
 
 1. **The real thing.** No seam: the test uses the real dependency when it is fast and gives the same result on

@@ -197,7 +197,7 @@ Inside tddux-red's loop, hand back to tddux-red, naming the preparatory refactor
 name, such as Parameterize Function, Change Function Declaration or Extract Function, and the test;
 tddux-red has the code prepared on a green bar, then hands the test over again. Outside tddux-red's
 loop, stop with one sentence naming the preparation and the test. When the code needs a seam or a
-collaborator, open `${CLAUDE_PLUGIN_ROOT}/references/seam-order.md` with the Read tool in either case
+collaborator the new test does not pass, open `${CLAUDE_PLUGIN_ROOT}/references/seam-order.md` with the Read tool in either case
 and take the first level of its order the codebase supports. Level 1 means no seam is needed. Name a
 level a preparatory refactoring makes with the preparation; a level that changes only the test (4, 5
 or 7, or 2 when the code already receives the dependency) means the test needs that change and no

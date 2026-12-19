@@ -43,7 +43,8 @@ read the change and the tests as written.
    Nor is the bound that a loop waiting on I/O or time gets in the same green, even when no test reaches it, so
    that a wrong change fails a test instead of hanging the run. Nor is the outcome the code takes when that bound is
    reached, when the step names, in a sentence before the GREEN line, the test still to be written that will reach
-   the bound. Judge it by reading the change against the tests that ran; no coverage tool is run or installed for it.
+   the bound. Nor is the default that a parameter the new test passes gets for existing callers, as the No
+   refactoring check says. Judge it by reading the change against the tests that ran; no coverage tool is run or installed for it.
 5. **No refactoring.** The step stops when the change carries an edit that the transformation or kind the step
    picked (the one its GREEN line will name) does not need (when one change applies two transformations, an edit
    neither of them needs): a rename, an extraction, a move, a reordering or a reformat of code the change does not otherwise touch.
@@ -55,17 +56,18 @@ read the change and the tests as written.
    it: a preparatory refactoring makes it on a green bar before the green. A collaborator is an object or function
    the code receives through a parameter, field, factory or injection point, or imports from a module the change
    creates, and calls for part of its work; a function or platform API the code calls directly by name, from an
-   existing module or library, is not one. For a seam or collaborator, the order is in
+   existing module or library, is not one. For a seam or collaborator the new test does not pass, the order is in
    `${CLAUDE_PLUGIN_ROOT}/references/seam-order.md`. A parameter the new test itself passes, a plain value or a
    collaborator such as a callback, a catalog or a clock, is not a structure-only edit: the test needs it to run,
    and the green adds it, such as the argument a `constant -> scalar` change returns, with the production
-   dependency or the old behavior as its default when existing callers or earlier tests do not pass it, so none of
+   dependency or the old behavior as its default (a default argument, or, where the language has none, an overload
+   that keeps the old signature) when existing callers or earlier tests do not pass it, so none of
    them changes; when no default can keep them unchanged, adding it is a preparation as above. Code the
    named transformation writes itself is not such an edit, such as the accumulator function of a tail recursion or
    the function an `expression -> function` change calls, when it is written in the same module and called
    directly, never passed in, injected, imported from a new module or put behind a new object. Code a whole first
    green writes for the new unit, including a module for each layer the test crosses, is code the kind writes
-   itself, and not such an edit, when nothing the new test does not pass is injected or passed in. A collaborator or seam the new test does not pass is never exempt. When
+   itself, and not such an edit, when nothing the new test does not pass is injected or passed in. Outside that, a collaborator or seam the new test does not pass is never exempt. When
    this check fails on an edit a preparation would make, tddux-green's not-open route takes the case after the
    undo, instead of the stop.
 6. **No silencing.** The step stops when the change adds anything that switches a check off: a comment,

@@ -270,6 +270,7 @@ const notOpenSentences: ReadonlyArray<[string, RegExp]> = [
   ['tddux-green', /hand\s+back\s+to\s+tddux-red,\s+naming\s+the\s+preparatory\s+refactoring\s+by\s+its\s+catalog\s+name/g],
   ['tddux-green', /Outside\s+tddux-red's\s+loop,\s+stop\s+with\s+one\s+sentence\s+naming\s+the\s+preparation\s+and\s+the\s+test/g],
   ['tddux-green', /seam-order\.md`\s+with\s+the\s+Read\s+tool\s+in\s+either\s+case/g],
+  ['tddux-green', /When\s+the\s+code\s+needs\s+a\s+seam\s+or\s+a\s+collaborator\s+the\s+new\s+test\s+does\s+not\s+pass,\s+open/g],
   ['tddux-green', /stop,\s+inside\s+the\s+loop\s+as\s+well,\s+naming\s+the\s+level\s+and\s+the\s+test/g],
   ['tddux-green', /Level\s+1\s+means\s+no\s+seam\s+is\s+needed/g],
   ['tddux-green', /a\s+level\s+that\s+changes\s+only\s+the\s+test\s+\(4,\s+5\s+or\s+7,\s+or\s+2\s+when\s+the\s+code\s+already\s+receives\s+the\s+dependency\)/g],

@@ -17,7 +17,8 @@ test run instead of failing a test. The No unasked behavior check in green-done.
 outcome. Keep the bound's value simple until a test asks for a particular one. That outcome stays untested until a
 test of its own: name that test in a sentence before the GREEN line, so tddux-red can put it on the test list.
 
-A platform clock, timer, scheduler or hook the code calls directly is part of this move. One passed in or injected as a
+A platform clock, timer, scheduler or hook the code calls directly is part of this move. One the new test passes is part of this move too,
+with the platform one as its default for existing callers. One passed in or injected as a
 collaborator that the new test does not pass is a preparation, which done check 5 drops; step 4's open check then decides whether the not-open
 paragraph of "Doing the step" applies.
 
