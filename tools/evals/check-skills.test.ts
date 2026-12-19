@@ -346,6 +346,15 @@ test('the tddux-red and tddux-green descriptions need not carry the hand-off phr
   assert.deepEqual(lintSkills(repo, ['tddux-red', 'tddux-green']).problems, []);
 });
 
+// A make-pass ask that also says a type check or CI must stay clean reads as a type-error fix unless the description
+// claims it.
+test('the shipped tddux-green description claims a make-pass ask that adds a type check or CI to keep clean', () => {
+  const repo = join(import.meta.dirname, '..', '..').replaceAll('\\', '/');
+  const description = skillDescription(readFileSync(skillPath(repo, 'tddux-green'), 'utf8')) ?? '';
+
+  assert.ok(description.includes('even when they never say TDD or green, or add that a type check or CI must stay clean.'), description);
+});
+
 const tpp = doingSkills[1] ?? assert.fail('no tddux-green fixture');
 const refactor = doingSkills[2] ?? assert.fail('no tddux-refactor fixture');
 

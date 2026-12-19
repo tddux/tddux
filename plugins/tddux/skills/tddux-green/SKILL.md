@@ -6,8 +6,9 @@ description: >-
   leaving the failing test as written, then run the tests and name the transformation it applied.
   Use it whenever a developer asks to make a failing test pass, get a red test green, fix the code
   so a test passes, or find the minimal change that turns the bar green, even when they never say
-  TDD or green. Not for a test that broke after an unrelated change or several failing tests at
-  once -- that is a regression to diagnose. It picks the change by Transformation Priority Premise
+  TDD or green, or add that a type check or CI must stay clean. Not for a test that broke after an
+  unrelated change or several failing tests at once -- that is a regression to diagnose. It picks
+  the change by Transformation Priority Premise
   (TPP) priority; a make-pass ask that names TPP, transformation priority, or the next
   transformation, or asks which transformation fits this failing test, is also its. To explain
   TPP, the transformation ordering, or what a transformation means, or to walk someone through the
