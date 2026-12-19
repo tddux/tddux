@@ -402,13 +402,20 @@ export function stageDir(stageRoot: string, ref: string): string {
   return `${stageRoot}/${ref.slice(0, 12)}`;
 }
 
+// The post step's two Vitest runs, the re-run and the held-out run, of at most 2 minutes each.
+const postStepMinutes = 4;
+
 // The lock slot a part books without a measured estimate: each run's timeout plus 2 minutes, with plugin-eval runs
-// sharing `concurrency` workers and slim runs one after another.
+// sharing `concurrency` workers and slim runs one after another, each with postStepMinutes more when its suite has a
+// testCommand or its case has held-out files.
 export function defaultLockMinutes(runs: readonly PlannedRun[], concurrency: number): number {
   const minutes = (backend: 'plugin-eval' | 'slim'): number =>
     runs.filter((run) => run.suite.backend === backend).reduce((total, run) => total + run.suite.timeoutMinutes + 2, 0);
+  const postMinutes = runs.filter(
+    (run) => run.suite.backend === 'slim' && (run.suite.testCommand !== null || existsSync(`${run.caseInfo.dir}/held-out`)),
+  ).length * postStepMinutes;
 
-  return Math.ceil(minutes('plugin-eval') / concurrency) + minutes('slim');
+  return Math.ceil(minutes('plugin-eval') / concurrency) + minutes('slim') + postMinutes;
 }
 
 export interface RunOutcomeEntry {

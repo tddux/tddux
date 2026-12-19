@@ -5,7 +5,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { z } from 'zod';
-import { exactObject, readJson } from './guards.ts';
+import { errorMessage, exactObject, readJson } from './guards.ts';
 import { git } from './stage.ts';
 import { readVitestReport, type Toolchain } from './templates.ts';
 
@@ -40,7 +40,16 @@ export type FileRow = z.infer<typeof fileRowSchema>;
 
 const count = z.int().min(0);
 const testRunSchema = exactObject({ status: z.int().nullable(), passed: count, failed: count, skipped: count });
-const heldOutSchema = exactObject({ specs: z.array(z.string()), status: z.int().nullable(), passed: count, failed: count });
+// cleanupError: why a held-out file or a folder made for one could not be removed after the run.
+const heldOutSchema = exactObject({
+  specs: z.array(z.string()),
+  status: z.int().nullable(),
+  passed: count,
+  failed: count,
+  cleanupError: z.string().optional(),
+});
+
+type HeldOutRun = z.infer<typeof heldOutSchema>;
 
 // raw/post.json: each pre.json file with its hash after the session (null when the session deleted it), the files
 // present after the session and absent before it, such as a test file the session created, the re-run of the suite's
@@ -122,9 +131,23 @@ function heldOutRun({ rawDir, cwd, heldOut, toolchain }: PostStepInput): PostRec
   }
 
   const made = new Set<string>();
+  // Every removal is tried, and the errors of those that failed are given back.
+  const removeHeldOut = (): string[] =>
+    [...specs.map((path) => ({ target: `${cwd}/${path}`, recursive: false })), ...[...made].map((target) => ({ target, recursive: true }))].flatMap(
+      ({ target, recursive }) => {
+        try {
+          rmSync(target, { recursive, force: true });
+
+          return [];
+        } catch (error) {
+          return [errorMessage(error)];
+        }
+      },
+    );
+  let run: Omit<HeldOutRun, 'specs' | 'cleanupError'>;
 
   try {
-    for (const { path, bytes } of heldOut) {
+    heldOut.forEach(({ path, bytes }) => {
       const target = `${cwd}/${path}`;
       const folder = dirname(target);
 
@@ -133,21 +156,21 @@ function heldOutRun({ rawDir, cwd, heldOut, toolchain }: PostStepInput): PostRec
       }
 
       writeFileSync(target, bytes);
-    }
+    });
 
     const { status } = toolchain.vitest(cwd, ['run', ...specs, '--reporter=json', `--outputFile=${report}`], testTimeoutMs);
     const { numPassedTests, numFailedTests } = readVitestReport(report);
-
-    return { specs, status, passed: numPassedTests, failed: numFailedTests };
-  } finally {
-    for (const path of specs) {
-      rmSync(`${cwd}/${path}`, { force: true });
-    }
-
-    for (const folder of made) {
-      rmSync(folder, { recursive: true, force: true });
-    }
+    run = { status, passed: numPassedTests, failed: numFailedTests };
+  } catch (error) {
+    removeHeldOut();
+    throw error;
   }
+
+  // A file still held open, as a Vitest worker that outlived its time limit can hold it on Windows, must not fail a run
+  // whose session already ran.
+  const errors = removeHeldOut();
+
+  return { specs, ...run, ...(errors.length === 0 ? {} : { cleanupError: errors.join('; ') }) };
 }
 
 export function runPostStep(input: PostStepInput): PostRecord {
