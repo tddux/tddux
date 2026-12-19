@@ -128,10 +128,23 @@ export interface Spend {
   readonly unread: readonly string[];
 }
 
+// A case of an arm and model with a planned run that has no result.json, as a run that settled failed leaves it.
+export interface IncompleteCase {
+  readonly arm: string;
+  readonly model: string;
+  readonly suite: string;
+  readonly caseName: string;
+  readonly results: number;
+  readonly planned: number;
+}
+
 export interface Summary {
   readonly runSet: string;
   readonly planned: number;
+  // Over the cases whose every planned run has a result, so a Pass^k is never over fewer than k runs.
   readonly passRates: readonly PassRate[];
+  // The cases left out of passRates, in plan order.
+  readonly incomplete: readonly IncompleteCase[];
   // Per suite, the grader names the substance scope counts, sorted.
   readonly substance: readonly { readonly suite: string; readonly graders: readonly string[] }[];
   readonly undos: readonly Undo[];
@@ -367,6 +380,21 @@ function passRates(rows: readonly RunRow[], scope: PassRate['scope'], counted: (
     cases: cases.size,
     ...passCounts([...cases.values()], (passed) => passed),
   }));
+}
+
+const caseKey = (run: PlannedRun): string => JSON.stringify([run.arm, run.model, run.recorded.suite, run.recorded.case]);
+
+function incompleteCases(plan: readonly PlannedRun[], rows: readonly RunRow[]): IncompleteCase[] {
+  const resulted = new Set(rows.map(({ run }) => run.runDir));
+
+  return [...Map.groupBy(plan, caseKey).values()].flatMap((planned): IncompleteCase[] => {
+    const [run] = planned;
+    const results = planned.filter(({ runDir }) => resulted.has(runDir)).length;
+
+    return run === undefined || results === planned.length
+      ? []
+      : [{ arm: run.arm, model: run.model, suite: run.recorded.suite, caseName: run.recorded.case, results, planned: planned.length }];
+  });
 }
 
 interface SideEntry {
@@ -699,11 +727,15 @@ export function aggregate(runSetDir: string, plan: readonly PlannedRun[], option
     suite,
     graders: unique(rows.filter(({ run }) => run.recorded.suite === suite).flatMap((row) => [...namesOf(row)])).toSorted(),
   }));
+  const incomplete = incompleteCases(plan, rows);
+  const leftOut = new Set(incomplete.map(({ arm, model, suite, caseName }) => JSON.stringify([arm, model, suite, caseName])));
+  const rated = rows.filter(({ run }) => !leftOut.has(caseKey(run)));
 
   return {
     runSet: basename(runSetDir),
     planned: plan.length,
-    passRates: [...passRates(rows, 'substance', substanceOf), ...passRates(rows, 'all', () => () => true)],
+    passRates: [...passRates(rated, 'substance', substanceOf), ...passRates(rated, 'all', () => () => true)],
+    incomplete,
     substance,
     undos: undos(rows),
     spend: spendOf(runSetDir),
@@ -719,6 +751,9 @@ const fixed = (value: number): string => value.toFixed(3);
 
 function rateSection(summary: Summary, heading: string, scope: PassRate['scope'], none: string): string[] {
   const rates = summary.passRates.filter((rate) => rate.scope === scope);
+  const leftOut = summary.incomplete.map(
+    ({ arm, model, suite, caseName, results, planned }) => `${arm}/${model}/${suite}/${caseName} (${String(results)} of ${String(planned)} runs)`,
+  );
 
   return [
     heading,
@@ -734,6 +769,7 @@ function rateSection(summary: Summary, heading: string, scope: PassRate['scope']
           ),
         ]),
     '',
+    ...(leftOut.length === 0 ? [] : [`Cases left out until every planned run has a result: ${leftOut.join(', ')}.`, '']),
   ];
 }
 

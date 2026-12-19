@@ -1581,6 +1581,27 @@ test('the Undo hashes section skips a run without a post-session record before i
   assert.deepEqual(aggregate(setDir, plan, { allowStub: false, record: [] }).undos, []);
 });
 
+test('Pass@k and Pass^k leave out a case with a planned run that has no result, and list it under each table', () => {
+  const { setDir, plan } = runSet('rates-incomplete', [
+    ...runs(sonnet, 'trigger-x-01', [true, true]),
+    { model: sonnet, caseName: 'trigger-x-01', verdicts: [], written: false },
+    ...runs(sonnet, 'trigger-x-02', [true, false]),
+  ]);
+  const summary = aggregate(setDir, plan, { allowStub: false, record: [] });
+  const text = renderResults(summary);
+  const listed = `Cases left out until every planned run has a result: head/${sonnet}/trigger-x/trigger-x-01 (2 of 3 runs).`;
+
+  assert.deepEqual(
+    [summary.passRates.map(({ scope, cases, passAtK, passHatK }) => [scope, cases, passAtK, passHatK]), summary.incomplete],
+    [[['all', 1, 1, 0]], [{ arm: 'head', model: sonnet, suite: 'trigger-x', caseName: 'trigger-x-01', results: 2, planned: 3 }]],
+  );
+  assert.equal(
+    section(text, '## All graders'),
+    ['', '## All graders', '', '| Suite | Arm | Side | Model | Pass@k | Pass^k |', '|---|---|---|---|---|---|', '| trigger-x | head | with | claude-sonnet-5-5 | 1/1 | 0/1 |', '', listed, ''].join('\n'),
+  );
+  assert.match(section(text, '## Substance-only (headline)'), new RegExp(`^${listed.replaceAll(/[.()^$]/g, '\\$&')}$`, 'm'));
+});
+
 test('the All graders section says so when no run has a verdict', () => {
   const { setDir, plan } = runSet('render-no-verdict', runs(sonnet, 'trigger-x-01', [true]));
   const summary = aggregate(setDir, plan, { allowStub: false, record: [] });
