@@ -202,5 +202,20 @@
       "spec": "test/vitest/conjured-brie.spec.ts"
     },
     "green": true
+  },
+  "gilded-rose-ts-word-wrap-red": {
+    "clone": "emilybache/GildedRose-Refactoring-Kata",
+    "commit": "3e0085bfd0da7ca9cc2db23129eb882b9d7184fa",
+    "subdir": "TypeScript",
+    "lockfile": {
+      "path": "TypeScript/package-lock.json",
+      "sha256": "6257d845cc97452dea01bf651fdfd656cd86f389fa81f4719ec6ae16f0388f15"
+    },
+    "arm": null,
+    "overlay": ["overlays/placeholders-green", "overlays/word-wrap-red"],
+    "red": {
+      "spec": "test/vitest/word-wrap-last-space.spec.ts"
+    },
+    "green": true
   }
 }
