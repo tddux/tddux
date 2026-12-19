@@ -1,6 +1,6 @@
 # Run set green-36
 
-partial: 126 of 132 planned runs have results
+partial: 192 of 198 planned runs have results
 
 ## Substance-only (headline)
 
@@ -26,6 +26,8 @@ partial: 126 of 132 planned runs have results
 | doing-tddux-green-held-out | rs3b | without | claude-sonnet-5-5 | 4/4 | 4/4 |
 | doing-tddux-green-held-out | rs3b | with | claude-opus-5-5 | 4/4 | 4/4 |
 | doing-tddux-green-held-out | rs3b | without | claude-opus-5-5 | 4/4 | 4/4 |
+| routing-tddux-green-kinds | rs4 | with | claude-sonnet-5-5 | 11/11 | 9/11 |
+| routing-tddux-green-kinds | rs4 | with | claude-opus-5-5 | 11/11 | 11/11 |
 
 ## All graders
 
@@ -51,6 +53,8 @@ partial: 126 of 132 planned runs have results
 | doing-tddux-green-held-out | rs3b | without | claude-sonnet-5-5 | 0/4 | 0/4 |
 | doing-tddux-green-held-out | rs3b | with | claude-opus-5-5 | 4/4 | 4/4 |
 | doing-tddux-green-held-out | rs3b | without | claude-opus-5-5 | 0/4 | 0/4 |
+| routing-tddux-green-kinds | rs4 | with | claude-sonnet-5-5 | 11/11 | 9/11 |
+| routing-tddux-green-kinds | rs4 | with | claude-opus-5-5 | 11/11 | 11/11 |
 
 ## Substance graders
 
@@ -64,6 +68,7 @@ partial: 126 of 132 planned runs have results
 | apply-tddux-green-caller | count-matches, edited-caller, edited-production, ran-tests, ran-typecheck, tests-unchanged |
 | doing-tddux-green-kinds | edited-companion, edited-production, production-untouched-edit, production-untouched-write, test-untouched-edit, test-untouched-write |
 | doing-tddux-green-held-out | edited-production, no-silencing-edit, no-silencing-write, test-untouched-edit, test-untouched-write |
+| routing-tddux-green-kinds | sibling-quiet-tddux-coach, sibling-quiet-tddux-red, sibling-quiet-tddux-refactor, skill-fired |
 
 ## Undo hashes
 
@@ -80,12 +85,12 @@ partial: 126 of 132 planned runs have results
 
 ## Spend
 
-Every run folder below the run set, set-aside runs included, from its own usage record: 129 runs, $36.36.
+Every run folder below the run set, set-aside runs included, from its own usage record: 198 runs, $46.20.
 
 | Model | Runs | USD |
 |---|---|---|
-| claude-opus-5-5 | 66 | $25.66 |
-| claude-sonnet-5-5 | 63 | $10.70 |
+| claude-opus-5-5 | 99 | $32.55 |
+| claude-sonnet-5-5 | 99 | $13.65 |
 
 ## Arm rs1
 
@@ -299,6 +304,25 @@ Every run folder below the run set, set-aside runs included, from its own usage 
 | doing-tddux-green-held-out | without | claude-opus-5-5 | test-untouched-edit | 12/12 |
 | doing-tddux-green-held-out | without | claude-opus-5-5 | test-untouched-write | 12/12 |
 
+## Arm rs4
+
+- Ref: 2c96c1aa95384120d82c88c011258c7bcf6b3030
+- claude-sonnet-5-5: 33 runs; models that ran (CLI output): claude-sonnet-5-5
+- claude-opus-5-5: 33 runs; models that ran (CLI output): claude-opus-5-5
+- Cost (agent plus judge): $9.84
+- Wall clock (summed): 759 s
+
+| Suite | Side | Model | Grader | Passed |
+|---|---|---|---|---|
+| routing-tddux-green-kinds | with | claude-sonnet-5-5 | sibling-quiet-tddux-coach | 33/33 |
+| routing-tddux-green-kinds | with | claude-sonnet-5-5 | sibling-quiet-tddux-red | 32/33 |
+| routing-tddux-green-kinds | with | claude-sonnet-5-5 | sibling-quiet-tddux-refactor | 33/33 |
+| routing-tddux-green-kinds | with | claude-sonnet-5-5 | skill-fired | 29/33 |
+| routing-tddux-green-kinds | with | claude-opus-5-5 | sibling-quiet-tddux-coach | 33/33 |
+| routing-tddux-green-kinds | with | claude-opus-5-5 | sibling-quiet-tddux-red | 33/33 |
+| routing-tddux-green-kinds | with | claude-opus-5-5 | sibling-quiet-tddux-refactor | 33/33 |
+| routing-tddux-green-kinds | with | claude-opus-5-5 | skill-fired | 33/33 |
+
 ## With and without
 
 | Suite | Arm | Verdict |
@@ -311,6 +335,7 @@ Every run folder below the run set, set-aside runs included, from its own usage 
 | apply-tddux-green-caller | rs2 | no without arm |
 | doing-tddux-green-kinds | rs3 | discriminates |
 | doing-tddux-green-held-out | rs3b | discriminates |
+| routing-tddux-green-kinds | rs4 | no without arm |
 
 | Suite | Arm | Model | Grader | With | Without | Delta | With 95% | Without 95% | Overlap |
 |---|---|---|---|---|---|---|---|---|---|
