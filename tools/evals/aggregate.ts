@@ -336,8 +336,8 @@ interface RateGroup {
   readonly cases: Map<string, boolean[]>;
 }
 
-// Per suite, arm, side and model: Pass@k and Pass^k over the cases, a run passing when every verdict `counted` keeps
-// passed. A run of a side with no counted verdict is left out, so a case with none is no case of the row.
+// Per suite, arm, side and model: Pass@k and Pass^k over the cases, a run passing when every scored verdict `counted`
+// keeps passed. A run of a side with no counted verdict is left out, so a case with none is no case of the row.
 function passRates(rows: readonly RunRow[], scope: PassRate['scope'], counted: (row: RunRow) => (name: string) => boolean): PassRate[] {
   const groups = new Map<string, RateGroup>();
 
@@ -346,7 +346,7 @@ function passRates(rows: readonly RunRow[], scope: PassRate['scope'], counted: (
     const isCounted = counted(row);
 
     for (const { side, verdicts } of sidesOf(facts)) {
-      const scoped = verdicts.filter(({ name }) => isCounted(name));
+      const scoped = verdicts.filter(({ name, scored }) => scored && isCounted(name));
 
       if (scoped.length === 0) {
         continue;

@@ -275,14 +275,17 @@ test('RESULTS.md names the ref, the models that ran, runs, cost and wall clock, 
   assert.doesNotMatch(text, /W:|[/\\]head[/\\]/);
 });
 
+type Verdict = readonly [string, boolean] | readonly [string, boolean, boolean];
+
 interface SideRun {
   readonly arm: string;
   readonly ref: string | null;
   readonly model: string;
   readonly suite: Suite;
   readonly caseName: string;
-  readonly with: readonly (readonly [string, boolean])[];
-  readonly without?: readonly (readonly [string, boolean])[];
+  // [grader, passed] or [grader, passed, scored]; a verdict is scored unless it says otherwise.
+  readonly with: readonly Verdict[];
+  readonly without?: readonly Verdict[];
   // Grader file texts for this run's case, by name, in place of graderText's.
   readonly graders?: Readonly<Record<string, string>>;
   readonly casesTree?: string;
@@ -333,8 +336,8 @@ function sideRunSet(name: string, specs: readonly SideRun[]): { setDir: string; 
       writeFileSync(`${caseDir}/graders/${grader}.md`, spec.graders?.[grader] ?? graderText[grader] ?? '');
     }
 
-    const verdicts = (list: readonly (readonly [string, boolean])[]): GraderVerdict[] =>
-      list.map(([grader, passed]) => ({ name: grader, passed, scored: true }));
+    const verdicts = (list: readonly Verdict[]): GraderVerdict[] =>
+      list.map(([grader, passed, scored = true]) => ({ name: grader, passed, scored }));
     mkdirSync(runDir, { recursive: true });
     writeResult(runDir, {
       schemaVersion: 1,
@@ -1158,6 +1161,37 @@ test('a plugin-eval suite counts the graders its suite.json lists as substance, 
     [
       { suite: 'doing-p', arm: 'head', side: 'with', model: sonnet, scope: 'substance', cases: 1, passAtK: 1, passHatK: 1 },
       { suite: 'doing-p', arm: 'head', side: 'without', model: sonnet, scope: 'substance', cases: 1, passAtK: 0, passHatK: 0 },
+    ],
+  );
+});
+
+test('a verdict the CLI marked unscored does not fail its run in the Pass@k and Pass^k tables', () => {
+  const doing = { ...suiteOf('doing-s', 'plugin-eval', 'with-without'), substance: ['edited-production', 'leaf-read'] };
+  const { setDir, plan } = sideRunSet('unscored', [
+    {
+      arm: 'head',
+      ref: sha,
+      model: sonnet,
+      suite: doing,
+      caseName: 'doing-s-01',
+      with: [
+        ['edited-production', true],
+        ['leaf-read', true],
+      ],
+      without: [
+        ['edited-production', true],
+        ['leaf-read', false, false],
+      ],
+      graders: { 'edited-production': '---\ntype: tool_used\ntool: Edit\n---\n', 'leaf-read': '---\ntype: tool_used\ntool: Read\narm: with-only\n---\n' },
+    },
+  ]);
+  const summary = aggregate(setDir, plan, { allowStub: false, record: [] });
+
+  assert.deepEqual(
+    summary.passRates.filter(({ side }) => side === 'without').map(({ scope, passAtK, passHatK }) => [scope, passAtK, passHatK]),
+    [
+      ['substance', 1, 1],
+      ['all', 1, 1],
     ],
   );
 });
