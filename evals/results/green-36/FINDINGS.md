@@ -167,9 +167,36 @@ One row per run set. Lars's words are copied verbatim with their date; a yes rel
 | RS5 | 42 + 7 reruns | 10.82 USD, stop at 12.62 | Lars, 2026-12-19: "1-4: OK" (see Pre-approval, item 1), and "1-2: OK", item 2 (the Word Wrap spent-budget case inside the cap) | 42 | 11.8877 USD |
 | Recheck 1 | 6 (2 more Opus runs on 3 cases) | up to 5 USD for all rechecks | Lars, 2026-12-19: "1-4: OK" (see Pre-approval, item 2) | 6 | 2.9765 USD |
 | Recheck 2 | 2 (2 more Opus runs on command-source-bunx) | inside the same 5 USD | Lars, 2026-12-19: "1-4: OK" (see Pre-approval, item 2) | 2 (+ 1 limit-stopped, set aside at 0 USD, rerun) | 0.6121 USD |
+| R9 (rs9, rs9o) | 75 + 3 reruns | 12.33 USD, at most 13.53 | Lars, 2026-12-19: "1-4: OK" (see Pre-approval, item 3: "up to what remains under the ... phase cap"), with the cap at 80 USD from "1-2: OK", item 1 | pending | pending |
 
 The per-set stop figures were replaced by Lars's "1-2: OK" of 2026-12-19, item 1 (twice the first price per set, the
 phase under 80 USD); every set stayed under its doubled figure.
+
+### R9 re-run pre-flight (plan 36-14, Task 1)
+
+The fixes are at 4a680afd (36-13 and its three review rounds; 36-13-INSTRUCTION-REVIEW.md and 36-13-ORACLE-REVIEW.md
+both end "Verdict: pass" and name every shipped file changed since d5287c51). Two cells at that ref, since the models
+differ by case:
+
+| Cell | Model | Cases | Runs | Price USD (measured spend of the same cases) | Why |
+|---|---|---|---:|---:|---|
+| rs9 | Sonnet | doing-tddux-green-held-out, all 4 | 12 | 1.33 | description fix (rows 31-33) and its cast-dropped guard |
+| rs9 | Sonnet | routing-tddux-green-kinds, all 11 | 33 | 2.95 | guard: the wider description must not pull sibling asks |
+| rs9 | Sonnet | doing-tddux-green-kinds: outside-ruling, mechanism, bounded-loop, data | 12 | 2.09 | outside-ruling fix (row 22); the three kinds whose leaves changed, as guards (Claude's addition, inside the approved cap) |
+| rs9 | Sonnet | apply-tddux-green-not-open-catalog | 3 | 0.58 | check 5 collaborator fix (rows 41, 45; U1) |
+| rs9o | Opus | doing-tddux-green-kinds-outside-ruling | 3 | 1.14 | guard |
+| rs9o | Opus | doing-tddux-green-held-out, all 4 | 12 | 4.24 | guard |
+
+Total 75 runs, 12.33 USD; with a rerun allowance of 3 runs at most 13.53 USD. Phase spend so far 61.67 USD; projected
+74.00 USD, at most 75.20 USD; headroom to 80 USD after the re-run about 6 USD. The Word Wrap case (rows 37, 42) is not
+re-run: U2 stays with Lars and no fix was made. No `apply-tddux-tpp` case is in the run set.
+
+Stub dry run, 2026-12-19 11:5x-12:0xZ under a heavy-lock slot (owner phase-36-dry), scratch copy
+`D:/tmp/slim-claude-p/green-36-dry3/green-36-dry3/` holding only the rs9 and rs9o cells, the four stub environment
+variables pointed at `green-36-dry3`: `eval.ts run` exit 0, `aggregate --allow-stub` exit 0, no `partial:` line, rs9 60
+and rs9o 15 run results, none refused, Spend line "75 runs, $0.00".
+
+Parts: Sonnet (60 runs, booked 20 minutes), then Opus (15 runs, booked 15 minutes).
 
 ## Part log
 

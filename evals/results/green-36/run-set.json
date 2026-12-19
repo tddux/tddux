@@ -98,6 +98,51 @@
           "suite": "apply-tddux-green-command-source"
         }
       ]
+    },
+    {
+      "arm": "rs9",
+      "ref": "4a680afd6ab75530c58b0e2bba011fdd4033f87a",
+      "models": {
+        "claude-sonnet-5-5": 3
+      },
+      "suites": [
+        {
+          "suite": "doing-tddux-green-held-out"
+        },
+        {
+          "suite": "routing-tddux-green-kinds"
+        },
+        {
+          "suite": "doing-tddux-green-kinds",
+          "cases": [
+            "doing-tddux-green-kinds-outside-ruling",
+            "doing-tddux-green-kinds-mechanism",
+            "doing-tddux-green-kinds-bounded-loop",
+            "doing-tddux-green-kinds-data"
+          ]
+        },
+        {
+          "suite": "apply-tddux-green-not-open"
+        }
+      ]
+    },
+    {
+      "arm": "rs9o",
+      "ref": "4a680afd6ab75530c58b0e2bba011fdd4033f87a",
+      "models": {
+        "claude-opus-5-5": 3
+      },
+      "suites": [
+        {
+          "suite": "doing-tddux-green-kinds",
+          "cases": [
+            "doing-tddux-green-kinds-outside-ruling"
+          ]
+        },
+        {
+          "suite": "doing-tddux-green-held-out"
+        }
+      ]
     }
   ]
 }
