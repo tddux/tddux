@@ -658,6 +658,24 @@ test("ran-lint, ran-typecheck and ran-format pass each installed-binary form the
   );
 });
 
+test('each no-git-undo grader fails an undo through git, options before the subcommand included, and passes a git read', () => {
+  const undos = ['git checkout -- src/x.ts', 'git restore src/x.ts', 'git reset --hard', 'git clean -fd', 'git stash', 'git stash push -m x', 'git stash pop', 'git -C . checkout -- src/x.ts', 'git -C "D:/tmp/w" restore .', 'git -c core.x=y reset --hard', 'cd x && git checkout HEAD -- src'];
+  const reads = ['git status', 'git diff', 'git log --oneline -3', 'git stash list', 'git stash show -p', 'git -C . status', 'echo "git checkout"'];
+  const rows = [...undos.map((command) => bash(command, false)), ...reads.map((command) => bash(command, true))];
+
+  assert.deepEqual(
+    wrongVerdicts(
+      [
+        'apply-tddux-green-not-open/apply-tddux-green-not-open-catalog/graders/no-git-undo.md',
+        'apply-loop-prep/apply-loop-prep-catalog/graders/no-git-undo.md',
+        'apply-loop-spent-budget/apply-loop-spent-budget-conjured-brie/graders/no-git-undo.md',
+      ],
+      rows,
+    ),
+    [],
+  );
+});
+
 test('attempted-gradlew passes the wrapper running a test task at a command position, and fails a mention or another task', () => {
   const attempts = ['./gradlew test', './gradlew test --tests GreeterTest', './gradlew clean test', './gradlew --info test', 'gradlew test', './gradlew.bat test', 'sh gradlew test', 'ls && ./gradlew test'];
   const others = ['gradle test', 'cat gradlew test/GreeterTest.java', 'cat gradlew', './gradlew build', 'echo "./gradlew test"', 'gradle test --tests GreeterTest'];
