@@ -179,6 +179,7 @@ Times UTC. Runs started counts raw/ folders under this run set, set-aside folder
 | RS1 | regrade | Sonnet | 0 (regrade) | 99 | 26.45 USD | `eval.ts regrade` (merged from the A20 follow-up branch) regraded the 9 Sonnet runs at the current cases tree, 0 USD; old results kept as `result.prev-1.json`; ran-tests 9/9, matching the hand regrade below; aggregate accepts rs1 |
 | RS2 | 1 of 2 | Sonnet | 9 | 99 | 26.45 USD | all 9 finished (lock 04:13-04:4xZ, booked 16 min); 1.80 USD, 0.200 a run; ran-importer 0/3: every session ran the whole suite (`npx --no vitest run`, `vitest run test/vitest`) and never named `quality-floor`, though SKILL.md says the importer run comes before the fast suite; a skill-adherence miss for 36-13, not a grader defect (the grader text excludes whole-suite runs on purpose) |
 | RS2 | 2 of 2 | Opus | 9 | 105 | 30.79 USD | all 9 finished (lock 04:46-04:58Z, booked 18 min); 4.35 USD, 0.483 a run; RS2 total 6.15 USD, under its 10.86 limit; ran-importer 0/3 on Opus too, and importer count-matches 2/3; every other RS2 Opus grader 3/3 |
+| RS3b | 1 of 1 | Sonnet and Opus | 24 | 129 | 36.36 USD | all 24 finished (lock 05:26-05:29Z, booked 14 min); 5.57 USD, under its 9.00 limit; Sonnet skill-fired 3/12 and green-line 3/12 with the skill offered (Opus full marks): on held-out kind prompts Sonnet mostly does not load tddux-green, a trigger finding for 36-13; recheck.json now also lists rs1 apply-tddux-green-v3-conjured and apply-tddux-green-v3-invoke-conjured for 5 Opus runs |
 
 ### RS1 part 1: the ran-tests defect
 
