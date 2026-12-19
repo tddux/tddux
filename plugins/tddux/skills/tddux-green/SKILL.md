@@ -6,10 +6,9 @@ description: >-
   leaving the failing test as written, then run the tests and name the transformation it applied.
   Use it whenever a developer asks to make a failing test pass, get a red test green, fix the code
   so a test passes, or find the minimal change that turns the bar green, even when they never say
-  TDD or green, or add that a type check or CI must stay clean. Not for a test that broke after an
-  unrelated change or several failing tests at once -- that is a regression to diagnose. It picks
-  the change by Transformation Priority Premise
-  (TPP) priority; a make-pass ask that names TPP, transformation priority, or the next
+  TDD or green, or when they add that a type check or CI must stay clean. Not for a test that broke
+  after an unrelated change or several failing tests at once -- that is a regression to diagnose. It
+  picks the change by Transformation Priority Premise (TPP) priority; a make-pass ask that names TPP, transformation priority, or the next
   transformation, or asks which transformation fits this failing test, is also its. To explain
   TPP, the transformation ordering, or what a transformation means, or to walk someone through the
   whole cycle while they make the edits, use tddux-coach. Do not use it to choose or write the next failing test, or to judge
@@ -181,17 +180,17 @@ same way, so the code is as it was before the step, and stop, naming the transfo
 
 One case is the exception to trying the next candidate. When the change passes the new test but turns
 red earlier tests that expect a different result for the same input or case, those tests contradict the
-new test and no candidate can pass them all. A brief, a review or another instruction whose change
-would turn a passing test red is not this case: it is the outside ruling in references/kinds.md, whose
-change steps 3 to 7 leave off the candidates while the step goes on with the rest. The first run that
-shows a contradiction ends the try:
+new test and no candidate can pass them all. The first run that shows a contradiction ends the try:
 undo the change and do not try the next candidate. Inside tddux-red's loop, hand back to tddux-red,
 naming the new test and every earlier test that run contradicts, with their conflicting expected
 values; outside it, stop, and the stop sentence names the same tests and values and says that only the
 red step may change an earlier test's expected value, and only when a sentence of the request backs
 the change. The hand-back happens once for the cycle's new test: when tddux-red hands that test over
 saying its expectation was handed back once, an earlier test its change turns red is a broken test
-like any other. Never edit any of these tests yourself.
+like any other. Never edit any of these tests yourself. A brief, a review or another instruction whose
+change the new test does not itself need, and which would turn a passing test red, is not this case:
+it is the outside ruling in references/kinds.md, and steps 3 to 7 leave its change off the candidates
+while the step goes on.
 
 When step 4 finds the code not open to the change, make no production edit and write no GREEN line.
 Inside tddux-red's loop, hand back to tddux-red, naming the preparatory refactoring by its catalog

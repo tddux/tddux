@@ -352,7 +352,7 @@ test('the shipped tddux-green description claims a make-pass ask that adds a typ
   const repo = join(import.meta.dirname, '..', '..').replaceAll('\\', '/');
   const description = skillDescription(readFileSync(skillPath(repo, 'tddux-green'), 'utf8')) ?? '';
 
-  assert.ok(description.includes('even when they never say TDD or green, or add that a type check or CI must stay clean.'), description);
+  assert.ok(description.includes('even when they never say TDD or green, or when they add that a type check or CI must stay clean.'), description);
 });
 
 const tpp = doingSkills[1] ?? assert.fail('no tddux-green fixture');

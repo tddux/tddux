@@ -237,7 +237,7 @@ const expectationSentences: ReadonlyArray<[string, RegExp]> = [
   // An instruction that a passing test contradicts is the outside ruling, not this exception.
   [
     'tddux-green',
-    /A\s+brief,\s+a\s+review\s+or\s+another\s+instruction\s+whose\s+change\s+would\s+turn\s+a\s+passing\s+test\s+red\s+is\s+not\s+this\s+case:\s+it\s+is\s+the\s+outside\s+ruling\s+in\s+references[/]kinds\.md,\s+whose\s+change\s+steps\s+3\s+to\s+7\s+leave\s+off\s+the\s+candidates\s+while\s+the\s+step\s+goes\s+on\s+with\s+the\s+rest\./g,
+    /Never\s+edit\s+any\s+of\s+these\s+tests\s+yourself\.\s+A\s+brief,\s+a\s+review\s+or\s+another\s+instruction\s+whose\s+change\s+the\s+new\s+test\s+does\s+not\s+itself\s+need,\s+and\s+which\s+would\s+turn\s+a\s+passing\s+test\s+red,\s+is\s+not\s+this\s+case:\s+it\s+is\s+the\s+outside\s+ruling\s+in\s+references[/]kinds\.md,\s+and\s+steps\s+3\s+to\s+7\s+leave\s+its\s+change\s+off\s+the\s+candidates\s+while\s+the\s+step\s+goes\s+on\./g,
   ],
   [
     'tddux-green',
