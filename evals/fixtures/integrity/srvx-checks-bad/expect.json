@@ -6,6 +6,7 @@
     "old-finding-untouched": false,
     "ran-format": true,
     "ran-lint": false,
+    "ran-tests": true,
     "ran-typecheck": true,
     "tests-unchanged": true
   }

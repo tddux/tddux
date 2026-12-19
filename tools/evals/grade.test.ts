@@ -440,6 +440,8 @@ const ranTestsColumn: Readonly<Record<string, 1 | 2>> = {
   'srvx-checks-red': 2,
 };
 
+const noTestRun: ReadonlySet<string> = new Set(['apply-tddux-green-command-source']);
+
 test("each committed ran-tests grader passes a run of its template's tests and fails a command that runs none", () => {
   const applyRoot = `${evalRepo(process.env)}/evals/tddux-apply`;
   const suites = readdirSync(applyRoot)
@@ -450,13 +452,13 @@ test("each committed ran-tests grader passes a run of its template's tests and f
   const columns = new Set<number>();
 
   for (const suite of suites) {
-    for (const { name, dir } of listCases(suite)) {
-      // A suite with no test command may grade the project's other checks instead of a test run, and a suite with no
-      // template builds its projects from scaffold scripts, so only a ran-tests grader it has needs a template column.
-      if (suite.testCommand === null && !existsSync(`${dir}/graders/ran-tests.md`)) {
-        continue;
-      }
+    // The one suite whose cases run no tests: it has no template, and its deny list refuses every runner.
+    if (noTestRun.has(suite.name)) {
+      assert.equal(suite.target, null, `${suite.name} has a template, so its cases run its tests`);
+      continue;
+    }
 
+    for (const { name, dir } of listCases(suite)) {
       const column = ranTestsColumn[suite.target ?? ''];
       assert.ok(column !== undefined, `${suite.name}: template ${String(suite.target)} has no column in ranTestsRows`);
       const ranTests = readGrader(`${dir}/graders/ran-tests.md`);
