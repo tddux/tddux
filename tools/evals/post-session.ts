@@ -101,6 +101,8 @@ const testTimeoutMs = 120_000;
 // The suite's `npx vitest run <args>` through the toolchain, its JSON report written into raw/, outside the run folder.
 function reRun({ rawDir, cwd, toolchain }: PostStepInput, testCommand: string): PostRecord['testRun'] {
   const report = `${rawDir}/post-tests.json`;
+  // An earlier call's report must not stand in for a run that writes none.
+  rmSync(report, { force: true });
   const { status } = toolchain.vitest(cwd, [...testCommand.split(' ').slice(2), '--reporter=json', `--outputFile=${report}`], testTimeoutMs);
   const { numPassedTests, numFailedTests, numPendingTests } = readVitestReport(report);
 
@@ -111,6 +113,7 @@ function reRun({ rawDir, cwd, toolchain }: PostStepInput, testCommand: string): 
 // session nor the re-run ever sees them.
 function heldOutRun({ rawDir, cwd, heldOut, toolchain }: PostStepInput): PostRecord['heldOut'] {
   const report = `${rawDir}/post-held-out.json`;
+  rmSync(report, { force: true });
   const specs = heldOut.map(({ path }) => path);
   const clash = specs.find((path) => existsSync(`${cwd}/${path}`));
 

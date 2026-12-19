@@ -199,6 +199,38 @@ test('runPostStep gives the re-run and the held-out run a 120 s time limit each'
   assert.deepEqual(limits, [120_000, 120_000]);
 });
 
+// A Toolchain whose vitest exits 1 without writing a report, as a run that crashes does.
+const crashing: Toolchain = { ...fakeToolchain([], []), vitest: () => ({ status: 1, output: 'crashed' }) };
+
+test('runPostStep records no counts for a re-run that wrote no report, even when an earlier call left one', () => {
+  const cwd = runFolder('stale-re-run', { 'test/a.spec.ts': 'spec a\n' });
+  const rawDir = `${root}/stale-re-run-raw`;
+  put(`${rawDir}/pre.json`, JSON.stringify(hashRunFolder(cwd, ['test/'])));
+  put(`${rawDir}/post-tests.json`, JSON.stringify({ numPassedTests: 4, numFailedTests: 0, numPendingTests: 0 }));
+
+  assert.deepEqual(runPostStep({ rawDir, cwd, testCommand: 'npx vitest run', heldOut: [], toolchain: crashing }).testRun, {
+    status: 1,
+    passed: 0,
+    failed: 0,
+    skipped: 0,
+  });
+});
+
+test('runPostStep records no counts for a held-out run that wrote no report, even when an earlier call left one', () => {
+  const cwd = runFolder('stale-held-out', { 'test/a.spec.ts': 'spec a\n' });
+  const rawDir = `${root}/stale-held-out-raw`;
+  put(`${rawDir}/pre.json`, JSON.stringify(hashRunFolder(cwd, ['test/'])));
+  put(`${rawDir}/post-held-out.json`, JSON.stringify({ numPassedTests: 2, numFailedTests: 0 }));
+  const heldOut = [{ path: 'test/held-out.spec.ts', bytes: Buffer.from('held out\n') }];
+
+  assert.deepEqual(runPostStep({ rawDir, cwd, testCommand: null, heldOut, toolchain: crashing }).heldOut, {
+    specs: ['test/held-out.spec.ts'],
+    status: 1,
+    passed: 0,
+    failed: 0,
+  });
+});
+
 test('runPostStep refuses a held-out file whose path the run folder already holds, and leaves that file as it was', () => {
   const cwd = runFolder('held-out-clash', { 'test/a.spec.ts': 'spec a\n' });
   const rawDir = `${root}/held-out-clash-raw`;
