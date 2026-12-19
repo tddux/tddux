@@ -87,7 +87,8 @@ transcripts are recorded, so the runs can be graded again at no cost instead of 
 ## Commits
 
 - 3bb6a892 feat(36): regrade recorded slim runs at the current cases tree
-- (second commit: the CLI command, its tests and these records; hash in the handback)
+- 8a3ca36a feat(36): add the eval.ts regrade command
+- a docs(36) commit recording these two hashes
 
 ## Checks run (from tools/evals, one file at a time)
 
