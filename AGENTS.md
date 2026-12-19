@@ -63,7 +63,7 @@ the GSD Core behaviour behind them live in the user-scope GSD house rules
 (`~/.claude/references/gsd-house-rules.md`, section "Spec, discuss, or both: chosen per phase").
 
 Lars, 2026-12-13: "Consult the oracle on questions in the auto-trap quadrant", then "...throughout this milestone".
-Throughout milestone v0.1.2, at every step (research, requirements, roadmap, spec, discuss, plan, execute, review),
+Throughout milestone v0.2.0 (started as v0.1.2), at every step (research, requirements, roadmap, spec, discuss, plan, execute, review),
 a question that is high-impact and not high-confidence (the trap quadrant in GSD house rules) goes to the `oracle`
 agent (the owned books in `.oracle/`) before it is decided. An answer the books settle becomes the decision, cited as
 the oracle's; a question the books do not settle stays UNRESOLVED in CONTEXT.md as before (Claude's reading).

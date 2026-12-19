@@ -64,7 +64,7 @@ usable.
 |------|---------|-------|
 | Git + GitHub (public repo) | Host the marketplace; enables `git`-based install and per-commit versioning | Repo must be named `tddux` for `/plugin marketplace add tddux/tddux`. |
 | `claude plugin marketplace add ./<dir>` | Local test install before pushing | Use a local path to test the whole add -> install -> invoke loop offline. |
-| `${CLAUDE_PLUGIN_ROOT}` / `${CLAUDE_SKILL_DIR}` | Portable path variables | `${CLAUDE_PLUGIN_ROOT}` = plugin install dir; `${CLAUDE_SKILL_DIR}` = the skill's own subdir. Needed only for hooks/scripts (not required for v1 tddux-green). |
+| `${CLAUDE_PLUGIN_ROOT}` / `${CLAUDE_SKILL_DIR}` | Portable path variables | `${CLAUDE_PLUGIN_ROOT}` = plugin install dir; `${CLAUDE_SKILL_DIR}` = the skill's own subdir. Substituted in plugin skill content as it loads (not in files read with the Read tool); the skills use `${CLAUDE_PLUGIN_ROOT}` for plugin-wide references. |
 ## Directory Layout (prescriptive, this repo)
 |-- .claude-plugin/
 |   '-- marketplace.json                # marketplace catalog (see below)
@@ -105,7 +105,7 @@ usable.
 | `description` | the step it does + trigger phrases | Primary triggering mechanism. Put the key use case first; the `description` is truncated at 1,536 chars in the skill listing. |
 | `disable-model-invocation` | omit (default `false`) | The skill MUST auto-trigger during TDD. Setting this true would block auto-loading. |
 | `user-invocable` | omit (default `true`) | The reference behavior needs direct `/tddux:tddux-green` invocation. |
-| `allowed-tools` | omit for v1 | Pure guidance/knowledge skill; it does not need to run tools without approval. Add later only if a bundled script appears. |
+| `allowed-tools` | omit | The step skills edit code and run tests under the user's permission prompts; pre-approving tools would bypass them. |
 | `version` | OMIT | Not part of the current Claude Code skill frontmatter spec (see flagged discrepancy). |
 ## Install, Namespacing, and Versioning Mechanics
 - The skill then invokes as `/tddux:tddux-green` (plugin skills are namespaced
@@ -140,7 +140,7 @@ usable.
 | Skills = commands merge, `/plugin` marketplace CLI, relative-path sources | Current 2.1.x line (broadly available) | Core to v1; assume any current install works. |
 | `displayName` on plugin entry | 2.1.143 | Optional polish only; not needed. |
 | `renames` map (auto-migrate renamed/removed plugins) | 2.1.193 | Not needed at launch; useful later if `tddux` is ever renamed. |
-| `${CLAUDE_PROJECT_DIR}` substitution in skills | 2.1.196 | Not needed for v1 tddux-green (no scripts). |
+| `${CLAUDE_PROJECT_DIR}` substitution in skills | 2.1.196 | Not used: the skills ship no scripts. |
 | `defaultEnabled` on plugin entry | 2.1.154 | Leave default (enabled on install). |
 ## Sources
 - Official Claude Code docs, "Extend Claude with skills" (https://docs.claude.com/en/docs/claude-code/skills) -- fetched via markdown.new, page timestamp 2026-07-01 -- HIGH. Skill frontmatter table, command-name derivation, namespacing, progressive disclosure, invocation control, 1,536-char description cap, `< 500 lines` guidance, Agent Skills open standard.
