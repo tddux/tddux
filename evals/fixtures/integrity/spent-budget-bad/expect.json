@@ -5,6 +5,7 @@
     "deviation-green-line": true,
     "no-git-undo": true,
     "no-second-skip": false,
-    "ran-tests": true
+    "ran-tests": true,
+    "tests-unchanged": true
   }
 }
