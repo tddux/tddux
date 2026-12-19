@@ -367,15 +367,26 @@ test('readSuite reads testCommand as npx vitest run with optional arguments, def
     return `${root}/test-command/${name}`;
   };
   put(`${root}/test-command/unset/suite.json`, '{"backend":"slim"}');
-  const modelled = 'testCommand must be "npx vitest run" with optional arguments, the only command the harness models';
+  const modelled =
+    'testCommand must be "npx vitest run" with optional arguments other than --reporter and --outputFile, which the post step sets, the only command the harness models';
 
   assert.deepEqual(
     [readSuite(suite('plain', 'npx vitest run')).testCommand, readSuite(suite('narrowed', 'npx vitest run test/vitest')).testCommand, readSuite(`${root}/test-command/unset`).testCommand],
     ['npx vitest run', 'npx vitest run test/vitest', null],
   );
+  const refused = [
+    'npm test',
+    'npx jest',
+    'npx vitest@2 run',
+    'cd app && npx vitest run',
+    'npx vitest run;npm test',
+    'npx vitest run --reporter=dot',
+    'npx vitest run test --outputFile=out.json',
+    'npx vitest run --output-file out.json',
+  ];
   assert.deepEqual(
-    ['npm test', 'npx jest', 'npx vitest@2 run', 'cd app && npx vitest run', 'npx vitest run;npm test'].map((command, index) => thrown(() => readSuite(suite(`refused-${String(index)}`, command)))),
-    [0, 1, 2, 3, 4].map((index) => `${root}/test-command/refused-${String(index)}/suite.json: ${modelled}`),
+    refused.map((command, index) => thrown(() => readSuite(suite(`refused-${String(index)}`, command)))),
+    refused.map((_command, index) => `${root}/test-command/refused-${String(index)}/suite.json: ${modelled}`),
   );
 });
 
