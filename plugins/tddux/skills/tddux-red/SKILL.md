@@ -101,6 +101,9 @@ project pins, such as `./gradlew <task>`, `./mvnw <goal>`, `cargo test` or `uv r
 counts as neither an install nor a form that can download a tool, as the command itself or in a
 script or target's body, unless the goal, task or an option names or applies a plugin the project's
 build file does not declare.
+Running the tests runs the project's own code, so these limits guard against a slip, not against a
+project you do not trust: only the developer's permission prompts or a sandbox bound what that code
+does.
 This step's own run rules win over the form the project gives. Run it narrowed to
 that one test, as one plain command -- no pipe, no redirect, no chained `cd`, no `head`, `tail`,
 `grep` or other filter, and never watch mode, which does not exit, so the runner's summary lines and
@@ -145,7 +148,7 @@ last line of the reply. A request for a behavior, a test list or a test-first bu
 "write a test for X and then implement it" -- is tddux-red's loop, and you hold its goal. Run the whole
 cycle in the same reply, without asking between steps, since the request already asked for the whole
 behavior: after each RED line, load the tddux-green skill through the Skill tool (unless it is already
-loaded in this reply) and follow it for the green step, saying the test belongs to tddux-red's loop;
+loaded in this reply and its text is still in view; after a compaction, load it again) and follow it for the green step, saying the test belongs to tddux-red's loop;
 after its GREEN line, follow the tddux-refactor skill for the refactor step, loading it the same way;
 after its REFACTOR line, write the next test, unless a test set aside comes back first ("Setting a
 test aside" below). Write one test per red step: each red step writes and runs one test, and the
@@ -199,7 +202,7 @@ the low-priority transformation (its step 7(b)) instead of handing back.
 **Preparation.** When tddux-green hands back a preparation -- the code is not open to the change the
 test needs, and the hand-back names the preparatory refactoring -- mark the test skipped with the
 runner's own skip, keep it on the test list, and load the tddux-refactor skill through the Skill
-tool (unless it is already loaded in this reply), naming the preparatory refactoring and any seam
+tool (unless it is already loaded in this reply and its text is still in view), naming the preparatory refactoring and any seam
 level the hand-back names, and saying that it prepares the code for the test set aside, or for a
 test you will write again. A `REFACTOR: none` line declines the preparation: stop at once, naming
 the declined preparation and the test. Right after any other REFACTOR line, remove the skip and run

@@ -75,6 +75,9 @@ project pins, such as `./gradlew <task>`, `./mvnw <goal>`, `cargo test` or `uv r
 counts as neither an install nor a form that can download a tool, as the command itself or in a
 script or target's body, unless the goal, task or an option names or applies a plugin the project's
 build file does not declare.
+Running the tests runs the project's own code, so these limits guard against a slip, not against a
+project you do not trust: only the developer's permission prompts or a sandbox bound what that code
+does.
 This step's own run rules win over the form the project gives. Before the change,
 run the new test alone and confirm it is red, then run the tests of the module the new test
 exercises, so a test that was already failing is seen before any code changes, then the type check
@@ -155,7 +158,10 @@ line, and stop, naming the check or formatter, the finding or test, and its file
 
 Keep only the formatter changes the No refactoring check in green-done.md allows. When the formatter
 has a diff mode that shows lines, such as `gofmt -d`, `black --diff` or `rustfmt --check`, run that
-and make only the changes it shows on the change's lines. Otherwise read each production file the
+and make only the changes it shows on the change's lines. Otherwise, when it has a mode that prints
+the formatted file without writing it, such as `prettier <file>` without `--write`, `clang-format`
+without `-i` or `rustfmt --emit stdout`, run that and make only the changes its output holds on the
+change's lines. Otherwise read each production file the
 change edited, run the formatter's write mode on those files, then compare each with the copy you
 read and reverse every change it made to another line. When the formatter changed a line, or you made
 a change its diff mode showed, run the test runs above again, then lint. When no check that ran has a
@@ -209,8 +215,9 @@ still needed and the test. When step 8's done check 5 fails on an edit a prepara
 the change as green-done.md says, then take this paragraph's route instead of the done-check stop.
 
 Never undo through git (`checkout`, `restore`, `stash`, `reset`), which also discards the developer's
-uncommitted work. Never install a dependency to get a run; that changes the project beyond the green
-step. With no shell tool, still make the change, and report the run as not run in the line.
+uncommitted work. Never install a dependency to get a run, beyond what the project's own build tool or
+wrapper fetches for the dependencies it pins (the run paragraph above); that changes the project
+beyond the green step. With no shell tool, still make the change, and report the run as not run in the line.
 
 The new test is the one tddux-red handed over, or the one the developer asked you to make pass. After
 an expectation hand-back, tddux-red hands over each earlier test it changed together with the new
@@ -223,8 +230,8 @@ framework's own skip, so the runner reports it as skipped. Never delete, comment
 that test yourself, and never report a count that leaves a failing test out: a green bar that hides a
 failing test says the code works when it does not. Inside tddux-red's loop this stop ends the loop.
 
-Stop and report instead of acting when no test command can be found; when the new test already
-passes before any change (a pin or a false green, which the tddux-red skill owns;
+Stop and report instead of acting when no test command can be found; when the new test, or an earlier
+test handed over with it, already passes before any change (a pin or a false green, which the tddux-red skill owns;
 references/kind-no-green-to-choose.md says what the stop sentence names: open it with the Read tool);
 when a test that passed
 before is now failing after an unrelated change (a regression to diagnose, never to pass with a
@@ -243,7 +250,8 @@ check or formatter, the finding or test, and its file and line); when a done che
 other than check 5 on an edit a preparation would make; or when code that does not compile is
 already in view. A stopped step ends with one sentence naming why it stopped and what is
 needed, and no report line of its own. Inside tddux-red's loop that sentence also names the part of
-the goal still missing and any skip the loop added that is still in place.
+the goal still missing, any skip the loop added that is still in place, and each earlier test whose
+expected value the loop changed and that is still red.
 
 End every completed step that changed code with one GREEN line in the form
 `${CLAUDE_PLUGIN_ROOT}/references/green-done.md` defines, naming the transformation from
@@ -270,7 +278,7 @@ pass is done at its GREEN line, which is the last line of the reply. Inside it, 
 as soon as the runs after the change, the project's checks and the done checks pass (with no shell
 tool, as soon as the change is made and the checks pass), in every cycle and before the refactor step starts; it is not the last line of
 the reply: load the tddux-refactor skill next through the Skill tool (unless it is already loaded in
-this reply) and follow it for the refactor step, in the same reply and without asking; it returns to
+this reply and its text is still in view; after a compaction, load it again) and follow it for the refactor step, in the same reply and without asking; it returns to
 tddux-red for the next test. A step that stopped and reported ends the loop; when this step stops,
 its last message lists the loop's report lines first, as tddux-red says, then the stop sentence.
 Write the GREEN line exactly in the form green-done.md defines, inside the loop as well. The reply
@@ -418,7 +426,7 @@ skill in this loop owns it; say so plainly and answer directly.
    take it as that leaf says.
 8. Apply the change, run the tests and then the type check, formatter and lint as "Doing the step"
    says. Open no reference between the last run and the GREEN line: green-done.md is already open
-   from step 4. Before every GREEN line, run its done checks on the change, in order; when one fails,
+   from step 4; when its text is no longer in view, open it again with the Read tool. Before every GREEN line, run its done checks on the change, in order; when one fails,
    stop as that reference says, except that check 5 failing on an edit a preparation would make takes
    the not-open route of "Doing the step". When every check passes, end with the GREEN line in its
    form, adding the deviation clause only in the two cases steps 6 and 7(b) name.

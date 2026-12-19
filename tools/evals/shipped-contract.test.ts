@@ -171,6 +171,27 @@ test('the TypeScript forms tddux-green references teach hold no assertion the No
   assert.deepEqual(assertions, []);
 });
 
+// Review round 1 of milestone v0.2.0: rules each named file must state (reload after compaction, formatter print
+// mode, pinned dependencies, stop sentence, trusting the project's code).
+const reviewRules: readonly (readonly [string, string])[] = [
+  ['tddux-green/SKILL.md', 'unless it is already loaded in this reply and its text is still in view'],
+  ['tddux-red/SKILL.md', 'unless it is already loaded in this reply and its text is still in view'],
+  ['tddux-green/SKILL.md', 'when its text is no longer in view, open it again with the read tool'],
+  ['tddux-green/SKILL.md', 'a mode that prints the formatted file without writing it'],
+  ['tddux-green/SKILL.md', "beyond what the project's own build tool or wrapper fetches for the dependencies it pins"],
+  ['tddux-green/SKILL.md', 'and each earlier test whose expected value the loop changed and that is still red'],
+  ['tddux-green/SKILL.md', 'or an earlier test handed over with it, already passes before any change'],
+  ['tddux-green/SKILL.md', "running the tests runs the project's own code"],
+  ['tddux-red/SKILL.md', "running the tests runs the project's own code"],
+  ['tddux-refactor/SKILL.md', "running the tests runs the project's own code"],
+];
+
+test('the doing skills state the rules review round 1 added', () => {
+  const missing = reviewRules.filter(([file, phrase]) => !fold(readFileSync(join(skills, file), 'utf8')).toLowerCase().includes(phrase));
+
+  assert.deepEqual(missing, []);
+});
+
 test('exactly one file under plugins/tddux holds the GREEN line template', () => {
   const holders = shippedMarkdown.filter((file) => readFileSync(join(repo, file), 'utf8').includes('GREEN: <move> --'));
 

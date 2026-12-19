@@ -612,7 +612,7 @@ const setAsideSentences: ReadonlyArray<[string, RegExp]> = [
     'tddux-red',
     /mark\s+the\s+test\s+skipped\s+with\s+the\s+runner's\s+own\s+skip,\s+keep\s+it\s+on\s+the\s+test\s+list,\s+and\s+load\s+the\s+tddux-refactor\s+skill\s+through\s+the\s+Skill\s+tool/g,
   ],
-  ['tddux-red', /through\s+the\s+Skill\s+tool\s+\(unless\s+it\s+is\s+already\s+loaded\s+in\s+this\s+reply\),\s+naming\s+the\s+preparatory\s+refactoring/g],
+  ['tddux-red', /through\s+the\s+Skill\s+tool\s+\(unless\s+it\s+is\s+already\s+loaded\s+in\s+this\s+reply\s+and\s+its\s+text\s+is\s+still\s+in\s+view\),\s+naming\s+the\s+preparatory\s+refactoring/g],
   ['tddux-red', /for\s+the\s+test\s+set\s+aside,\s+or\s+for\s+a\s+test\s+you\s+will\s+write\s+again/g],
   ['tddux-red', /A\s+`REFACTOR:\s+none`\s+line\s+declines\s+the\s+preparation:\s+stop\s+at\s+once,\s+naming\s+the\s+declined\s+preparation\s+and\s+the\s+test/g],
   ['tddux-red', /Right\s+after\s+any\s+other\s+REFACTOR\s+line,\s+remove\s+the\s+skip\s+and\s+run\s+the\s+test\s+alone/g],

@@ -86,6 +86,9 @@ project pins, such as `./gradlew <task>`, `./mvnw <goal>`, `cargo test` or `uv r
 counts as neither an install nor a form that can download a tool, as the command itself or in a
 script or target's body, unless the goal, task or an option names or applies a plugin the project's
 build file does not declare.
+Running the tests runs the project's own code, so these limits guard against a slip, not against a
+project you do not trust: only the developer's permission prompts or a sandbox bound what that code
+does.
 This step's own run rules win over the form the project gives. Run them as one
 plain command -- no pipe, no redirect, no chained `cd`, no `head`, `tail`, `grep` or other filter,
 and never watch mode, which does not exit, so the runner's summary lines and first failure line
