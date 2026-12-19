@@ -86,6 +86,11 @@ Green step, making a failing test pass:
   `${CLAUDE_PLUGIN_ROOT}/skills/tddux-green/references/fibonacci-worked-example.md`
 - Functional and imperative TypeScript side by side, and why loops rank above recursion where tail
   calls are not optimized: `${CLAUDE_PLUGIN_ROOT}/skills/tddux-green/references/typescript-and-tco.md`
+- The kind of a green the transformation list has no transformation for, how to recognize it and its
+  move name, and the situations the green step meets that call for a move of their own:
+  `${CLAUDE_PLUGIN_ROOT}/skills/tddux-green/references/kinds.md`
+- The done checks a green step runs on its change, and the GREEN line that names its move:
+  `${CLAUDE_PLUGIN_ROOT}/references/green-done.md`
 
 Refactor step, improving structure without changing behavior:
 
@@ -139,12 +144,13 @@ Skip each procedure's routing step: a side request during the walk-through, such
 the green step or a question about a smell, is answered here, in place.
 
 Present the pick with its reason and what to expect: for red, the test to write and the failure it
-should produce; for green, the named transformation and the smallest change that makes the test pass;
-for refactor, the named refactoring, or no refactoring and why. Say which test command to run and what
-result shows the step worked. Then wait for the person's result before the next step, because it
-decides that step: a red that fails for the wrong reason, or a green that turns another test red, is
-fixed by the person, with your guidance, before the cycle moves on. The walk-through ends when the
-test list is empty or the person stops.
+should produce; for green, the named transformation, or the named kind for a green the transformation
+list has no transformation for, and the smallest change that makes the test pass; for refactor, the
+named refactoring, or no refactoring and why. Say which test command to run and what result shows the
+step worked. Then wait for the person's result before the next step, because it decides that step: a
+red that fails for the wrong reason, or a green that turns another test red, is fixed by the person,
+with your guidance, before the cycle moves on. The walk-through ends when the test list is empty or
+the person stops.
 
 Those procedures are written for an agent that makes the change itself; here the person makes every
 change and runs every command a procedure names.

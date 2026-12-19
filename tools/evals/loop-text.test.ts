@@ -46,6 +46,32 @@ muirTestEach(loopSentences)('%s keeps the loop sentence %s exactly once', (name,
   assert.equal(countMatches(skillText(name), pattern), 1);
 });
 
+// The walk-through presents a green pick as a transformation or a kind, and the green list points to the kinds index
+// and the done checks.
+test('tddux-coach presents a green pick as the named transformation or the named kind', () => {
+  assert.equal(
+    countMatches(
+      skillText('tddux-coach'),
+      /for\s+green,\s+the\s+named\s+transformation,\s+or\s+the\s+named\s+kind\s+for\s+a\s+green\s+the\s+transformation\s+list\s+has\s+no\s+transformation\s+for,\s+and\s+the\s+smallest\s+change\s+that\s+makes\s+the\s+test\s+pass;/g,
+    ),
+    1,
+  );
+});
+
+test('tddux-coach points to kinds.md and green-done.md in its green list', () => {
+  const coachText = skillText('tddux-coach');
+  const kindsPath = '${CLAUDE_PLUGIN_ROOT}/skills/tddux-green/references/kinds.md';
+  const greenDonePath = '${CLAUDE_PLUGIN_ROOT}/references/green-done.md';
+
+  assert.deepEqual([coachText.split(kindsPath).length - 1, coachText.split(greenDonePath).length - 1], [1, 1]);
+  assertInOrder(coachText, [
+    'Green step, making a failing test pass:',
+    kindsPath,
+    greenDonePath,
+    'Refactor step, improving structure without changing behavior:',
+  ]);
+});
+
 // The wider runs after the module runs: the importer run, then the fast suite when it is cheap.
 const widerRunSentences: ReadonlyArray<[string, RegExp]> = [
   ['tddux-green', /When\s+every\s+test\s+in\s+those\s+module\s+runs\s+passes,\s+widen\s+the\s+run/g],
