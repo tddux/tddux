@@ -1,0 +1,133 @@
+# Run set green-36: findings
+
+The metered runs of Phase 36 (green evals, EVAL-01 and EVAL-02): six run sets that grade the green step
+(`tddux-green`) on Sonnet 5.5 and Opus 5.5 at 3 runs a case. They run one at a time in cap order, each after its own
+stub dry run and Lars's own yes on its exact run count and price.
+
+`eval.ts aggregate` rewrites RESULTS.md, so notes about this run set live in this file. The committed run-set.json
+holds only the run sets Lars has approved so far; it starts with `rs1`.
+
+## Inputs
+
+- BASE: `2c96c1aa95384120d82c88c011258c7bcf6b3030`, the merge of plans 36-01 to 36-06. Every cell uses it as `ref`;
+  `plugins/tddux` is unchanged since Phase 35, so one ref serves every run set.
+- Spend: Lars, 2026-12-15: "1: OK", approving Claude's recommendation of a 60 USD cap for the phase, a hard stop.
+- EVAL-03 is not approved: no run of `apply-tddux-tpp`, its `-v2` forms or a renamed TPP rerun.
+- Prices per run come from `.planning/phases/36-green-evals/36-RESEARCH.md` Q7 (measured `result.json` costs of
+  fold-31, split-29, red01-28, baseline-22.1 and v2-smoke-28). Once a run set has run, the next ones are re-priced
+  from its measured spend per run.
+
+## Run sets and prices
+
+Runs are cases x 2 models x 3. The rerun allowance is one run per case, for refused, usage-limit-stopped or
+model-mismatched runs; a rerun counts toward the cap. The stop maximum is the price x (runs + allowance) / runs.
+
+| Run set | Arm | Suites | Cases | Runs | Price USD | Rerun allowance | Stop maximum USD |
+|---------|-----|--------|------:|-----:|----------:|----------------:|-----------------:|
+| RS1 | rs1 | apply-tddux-green-v3, apply-tddux-green-v3-invoke, apply-tddux-green-prior-red-v3 | 3 | 18 | 3.06 | 3 | 3.57 |
+| RS2 | rs2 | apply-tddux-green-importer, apply-tddux-green-srvx-checks, apply-tddux-green-caller | 3 | 18 | 5.43 | 3 | 6.34 |
+| RS3 | rs3 | doing-tddux-green-kinds | 11 | 66 | 12.28 | 11 | 14.33 |
+| RS3b | rs3b | doing-tddux-green-held-out | 4 | 24 | 4.50 | 4 | 5.25 |
+| RS4 | rs4 | routing-tddux-green-kinds | 11 | 66 | 6.57 | 11 | 7.67 |
+| RS5 | rs5 | apply-tddux-green-not-open, apply-loop-prep, apply-loop-spent-budget, apply-tddux-green-command-source | 7 | 42 | 10.82 | 7 | 12.62 |
+| All | | | 39 | 234 | 42.66 | 39 | 49.78 |
+
+The R3 apply cells (RS1, RS2, RS5) are with-skill only; the plugin-eval doing suites (RS3, RS3b) carry both sides
+inside each run.
+
+Booking per part. Seconds a run from Q7 (Opus/Sonnet): apply-v2 35/27, apply-v2-invoke 39/29, prior-red 31/27
+(Sonnet inferred), R3 apply (a) and (c) 1.5 x apply-v2 = 52/40, R3 (b) 1.5 x apply-lz-red-srvx = 77/63, loop
+103/80 (Sonnet inferred), doing 24/21, routing 18/13. Booked minutes = (plugin-eval runs x seconds / 3 + slim runs x
+seconds) / 60 x 1.25, rounded up, at most 30.
+
+| Run set | Part 1 Sonnet | Part 2 Opus |
+|---------|--------------:|------------:|
+| RS1 | 9 slim runs, 4.2 min, book 6 | 9 slim runs, 5.3 min, book 7 |
+| RS2 | 9 slim runs, 7.2 min, book 9 | 9 slim runs, 9.1 min, book 12 |
+| RS3 | 33 plugin-eval runs, 3.9 min, book 5 | 33 plugin-eval runs, 4.4 min, book 6 |
+| RS3b | 12 plugin-eval runs, 1.4 min, book 2 | 12 plugin-eval runs, 1.6 min, book 2 |
+| RS4 | 33 plugin-eval runs, 2.4 min, book 3 | 33 plugin-eval runs, 3.3 min, book 5 |
+| RS5 | 21 slim runs, 14.8 min, book 19 | 21 slim runs, 19.1 min, book 24 |
+
+## Stop rules
+
+- Before every part and every rerun: the runs started for the arm (counted from its raw/ folders, set-aside folders
+  included) plus the runs this part or rerun starts must not pass the approved count plus its rerun allowance.
+- The arm's spend so far, projected over those runs at its measured spend per run, must not pass the approved stop
+  maximum.
+- The phase's spend (RESULTS.md's Spend section, which sums every run's own usage record) plus that projection must
+  not pass 60 USD.
+- Otherwise stop and report under `Blocked on Lars` without starting it. A usage-limit stop leaves unfinished runs;
+  they are restarted with `node tools/evals/eval.ts rerun evals/results/green-36 <run dir>...` once the limit resets,
+  inside the allowance, never counted as failed.
+
+## Command, order and parts
+
+Every part is a heavy-lock part of at most 30 minutes (Lars, 2026-11-30), started in the background with
+
+```bash
+node tools/evals/eval.ts run evals/results/green-36 --concurrency 3 --heavy-lock <path to heavy-lock.ts> \
+  --lock-owner phase-36 --lock-minutes <booked> --lock-note "RS<n> part <k> of 2"
+```
+
+where `<path to heavy-lock.ts>` is `~/.claude/references/shared-machine/heavy-lock.ts`, then
+
+```bash
+node tools/evals/eval.ts aggregate evals/results/green-36
+```
+
+Sonnet part first, then Opus. `run` starts every planned run that has no folder yet, so during a part the run-set.json
+on disk holds only the current arm, narrowed to the part's model; its committed content is written back with the Write
+tool after the part. This also keeps a recheck.json raise for an earlier arm out of the part. Build every template
+first with `node tools/evals/eval.ts template <name>` (no model call), so no part spends its slot on `npm ci`.
+
+## Hazard: the cases tree
+
+`run` stages the committed cases tree (`evals/tddux`, `evals/tddux-apply`) of the checkout it runs in, beside the
+`git archive` of the cell's ref, and refuses while those folders have uncommitted changes. So nothing under them
+changes while a run set is in flight; run in the main checkout, since run folders are git-ignored and would leave
+with a removed worktree.
+
+## Recheck
+
+A case that `aggregate` lists in recheck.json gets 2 more Opus runs only under a later yes from Lars, priced here
+first.
+
+## Dry run
+
+Ran 2026-12-19 00:30-00:38Z under a heavy-lock slot (owner phase-36-dry), in the scratch copy
+`D:/tmp/slim-claude-p/green-36-dry/green-36-dry/` whose run-set.json held all six cells at BASE, never in this folder.
+Environment: `_TDDUX_INTERNAL_EVAL_CLAUDE` and `_TDDUX_INTERNAL_EVAL_RUN_SLIM` set to `tools/evals/stubs.ts`,
+`_TDDUX_INTERNAL_EVAL_STUB_DIR=D:/tmp/slim-claude-p/green-36-dry/stub`, and
+`_TDDUX_INTERNAL_EVAL_PROJECTS_DIR=D:/tmp/slim-claude-p/green-36-dry/projects` (unset, the stub would write its
+transcripts into `~/.claude/projects`). The seven templates were built first with `eval.ts template <name>`; each was
+already built (exit 0, about 1 s each).
+
+| Step | Command | Exit | Result |
+|------|---------|------|--------|
+| 1 | `node tools/evals/eval.ts run D:/tmp/slim-claude-p/green-36-dry/green-36-dry --concurrency 3 --heavy-lock <heavy-lock.ts> --lock-owner phase-36-dry --lock-minutes 30` | 0 | 234 runs in 513 s, lock waited for and released |
+| 2 | `node tools/evals/eval.ts aggregate D:/tmp/slim-claude-p/green-36-dry/green-36-dry --allow-stub` | 0 | RESULTS.md written, no `partial:` line |
+
+Run-level result.json files per arm: rs1 18, rs2 18, rs3 66, rs3b 24, rs4 66, rs5 42, total 234, the planned count of
+all six sets. Each names `tools/evals/stubs.ts` as its binary, and none has a nonzero `costUsd` (`rg -l` for one exits
+1). A slim run also keeps the stub's own `--out` file as `raw/result.json` (78, one per slim run). No run wrote
+`raw/refused.txt`. The post step wrote `raw/post.json` for every slim run of a suite with testPaths: rs1 18, rs2 18,
+rs5 18 (the 24 command-source runs have no template). The copy's RESULTS.md Spend line: "234 runs, $0.00".
+
+The audit of waves 3 and 4 (`.planning/phases/36-green-evals/36-WAVE-3-4-AUDIT.md`) changes RS2 and RS5 suites after
+this dry run; those two run sets get a fresh stub dry run on the fixed tree before their gates. RS1's suites are
+unchanged by it.
+
+## Ledger
+
+One row per run set. Lars's words are copied verbatim with their date; a yes relayed without his words does not count.
+
+| Run set | Runs approved | Price approved | Lars's words | Runs started | Spend measured |
+|---------|--------------:|---------------:|--------------|-------------:|---------------:|
+
+## Part log
+
+Times UTC. Runs started counts raw/ folders under this run set, set-aside folders included.
+
+| Run set | Part | Model | Runs started | Cumulative | Spend so far | Result |
+|---------|------|-------|-------------:|-----------:|-------------:|--------|

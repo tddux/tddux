@@ -25,3 +25,6 @@ Rows are Claude's calls, not rulings of Lars's. Times are UTC, stamped by `date 
 |------------|------|-----|
 | 2026-12-19T00:27Z | Audit only waves 3 and 4 now; waves 1 and 2 were merged before the AFK run and are covered by the required `/gsd-code-review 36` after execution | the playbook audits each wave of the run; the phase review reads every change |
 | 2026-12-19T00:27Z | Do 36-07 Task 1 in the main session, not an executor | the plan runs in the main checkout (run folders are git-ignored), and one writer commits there |
+| 2026-12-19T00:38Z | The stub dry run sets `_TDDUX_INTERNAL_EVAL_PROJECTS_DIR` to a scratch folder, beyond the plan's three variables | unset, the stub writes its transcripts into `~/.claude/projects` (eval.ts default) |
+| 2026-12-19T00:38Z | Audit A2 is a gate Claude loosened in 03c21474; the fix reverts it and gives srvx a ran-tests grader | the walk made every case grade a test run; the exemption let a session that runs no tests pass srvx |
+| 2026-12-19T00:38Z | Fix every audit finding before RS2 and RS5 are priced for Lars; RS1's gate goes ahead unchanged | every finding sits in RS2 and RS5 suites; spending on graders known to misgrade would waste the cap |
