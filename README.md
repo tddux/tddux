@@ -4,10 +4,11 @@ If it quacks like a bug...
 
 TDDux is a test-driven-development plugin for Claude Code. The plugin, `tddux`, bundles four
 test-driven-development skills. Three of them do the steps of the red-green-refactor loop
-themselves: `tddux-red` writes the next failing unit test and runs it, `tddux-green` makes it pass
-with the highest-priority transformation from Robert C. Martin's Transformation Priority
-Premise (TPP) and runs the tests, and `tddux-refactor` applies named refactorings from Martin
-Fowler's and Joshua Kerievsky's catalogs and runs the tests after each one. Asked for a
+themselves: `tddux-red` writes the next failing unit test and runs it; `tddux-green` makes it
+pass with the simplest change that is enough and runs the tests, with Robert C. Martin's
+Transformation Priority Premise (TPP) ranking the changes that make the code handle more
+cases; and `tddux-refactor` applies named refactorings from Martin Fowler's and Joshua
+Kerievsky's catalogs and runs the tests after each one. Asked for a
 behavior, they hand off to each other and keep going -- red, green, refactor, then the next
 test -- until the request is done. The fourth, `tddux-coach`, explains the ideas behind
 each step and guides a person through the cycle without editing anything.
@@ -79,6 +80,13 @@ The skill commands change with the names:
 
 `/tddux:tddux-red` and `/tddux:tddux-coach` are new skills with no old command.
 
+## Upgrading from 0.1.x
+
+In 0.2.0 the green-step skill has a new name, `tddux-green`, and a new command,
+`/tddux:tddux-green`, and its GREEN line names the move with no rank number. The 0.2.0
+migration note in the [CHANGELOG](CHANGELOG.md) lists what to change in saved prompts,
+instructions and settings, and how to update an installed copy.
+
 ## What tddux-red does
 
 `tddux-red` chooses and writes the next failing (red) unit test during red-green-refactor
@@ -142,9 +150,9 @@ seams and legacy).
 
 ## What tddux-green does
 
-`tddux-green` makes the current failing test pass with the simplest transformation that
-works during red-green-refactor TDD, keeping the implementation from taking bigger
-steps than the test asks for.
+`tddux-green` makes the current failing test pass with the simplest change that is enough
+during red-green-refactor TDD, keeping the implementation from taking bigger steps than
+the test asks for.
 
 - **Does the green step:** with a failing test in view, it first chooses how big a step to
   take by its confidence: the obvious code when it knows it and it is quick to type
@@ -158,10 +166,13 @@ steps than the test asks for.
   then the project's fast suite, without the tests the project keeps apart as slow, unless
   its last run in the same reply took a minute or more, all with the project's own test
   command. It runs the project's own type check before the change too, and lints each
-  production file before its first edit. After the change it runs the type check, formatter
-  and lint on the production files it changed, never on test files, fixes once a finding on
-  its own lines or a new one it caused in another production file, keeps the formatter's
-  changes to its own lines, and runs the tests again after any such change. Such a finding
+  production file before its first edit. After the change it runs the type check as the
+  project defines it, in a mode that writes no files, and reads its findings in the
+  production files the change edited plus any new finding in another file; a type check
+  that cannot run without writing files is not run, and one sentence names it. It runs the
+  formatter and lint on the production files it changed, never on test files, fixes once a
+  finding on its own lines or a new one it caused in another production file, keeps the
+  formatter's changes to its own lines, and runs the tests again after any such change. Such a finding
   still there after that one fix, a new finding the fix added, a new type error in test
   code, or a test that fix or the formatter turned red, stops the step with the change
   undone. A check the project names whose tool is not installed is skipped with one sentence, a check nothing names is not run, and nothing is
@@ -181,16 +192,22 @@ steps than the test asks for.
   transformation fits, it says why it was unavoidable, or, inside the cycle, hands back to
   `tddux-red` for a simpler test. When no change can pass the test without first changing
   the code's structure, such as an extracted function, or a new parameter, collaborator or
-  seam that the new test does not call or pass, it makes no edit: inside the cycle it hands
-  the test back to `tddux-red` with the preparatory refactoring named, once per test, and
-  outside it stops and names the refactoring and the test. A seam follows the order in the
-  plugin's shared `references/seam-order.md`. Before that line it runs six done checks
+  seam that the new test does not pass, it makes no edit: inside the cycle it hands the test
+  back to `tddux-red` with the preparatory refactoring named, once per test, and outside it
+  stops and names the refactoring and the test. A parameter or collaborator the new test
+  itself passes, such as a plain value, a callback or a clock, is added by the green with a
+  default (the production dependency or the old behavior), so existing callers and earlier
+  tests keep working; when no default can keep them unchanged, adding it is a preparation.
+  A seam follows the order in the plugin's shared `references/seam-order.md`. Before that
+  line it runs six done checks
   from the plugin's shared `references/green-done.md`: the count comes from the runner's
   own summaries of the widest run, no test was changed, no table memorizes the tests' own
   inputs, the change adds no behavior the tests do not take, no refactoring is mixed in,
   and no comment, attribute, pragma, lint-config entry or type assertion switches a check
   off. A check that fails stops the step: it undoes the change, tries no other candidate,
-  writes no GREEN line and names the check.
+  writes no GREEN line and names the check. When the No refactoring check fails on an edit
+  a preparation would make, it undoes the change and takes the preparatory route above
+  instead of the stop.
 - **What it will not do:** edit the failing test, which is the specification, or install
   a dependency to get a test run. When its change turns another test red and the next
   candidate does not fix that, it undoes the change and stops. When other tests expect a
