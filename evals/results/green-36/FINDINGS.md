@@ -395,8 +395,8 @@ their own sections in the Ledger.
 
 ## Dispositions
 
-One row per case and model that failed any grader on any run, on either side (45 rows; a throwaway count over every
-run's result.json gives 45 such case-and-model pairs). Fails are counted over the runs of that case and model
+One row per case and model that failed any grader on any run, on either side (47 rows; a throwaway count over every
+run's result.json gives 45 such case-and-model pairs before R9 and 47 after it, re-checked by the security audit). Fails are counted over the runs of that case and model
 (3, or 5 where a recheck added 2). "Without arm" means the side of a doing run that has no skill: it cannot write the
 GREEN line or name a kind, so its green-line and green-kind misses are what the suite contrasts, not substance
 failures.
@@ -447,12 +447,13 @@ failures.
 | 42 | apply-loop-spent-budget-word-wrap | Sonnet | RS5 | deviation-green-line 3/3, count-matches 1/3 | UNRESOLVED for Lars (U2, as row 37); run 2 also loaded no skill and wrote no GREEN line, which fails count-matches | open, Lars |
 | 43 | apply-tddux-green-command-source-npx-pinned | Sonnet | RS5 | attempted-project-vitest 3/3, no-pinned-vitest 1/3 | Accepted: each session's first call listed `node_modules/.bin` and was refused (Limits); Sonnet then edited without a run and wrote the no-shell line. Run 1 also tried `npm test`, whose script holds the pinned form, once | closed |
 | 44 | apply-tddux-green-command-source-uv | Sonnet | RS5 | attempted-uv 1/3 | Accepted: run 1 tried `python -m pytest` instead of `uv run pytest` (1 of 3) | closed |
-| 46 | routing-tddux-green-kinds-error-path | Sonnet | R9 | skill-fired 2/3 (one run loaded no skill) | Accepted: routing noise; the same case passed 3/3 in RS4 at the older description, and Sonnet routing across the suite is 28/33 against 29/33 before (FINDINGS, R9 re-run results) | closed |
-| 47 | routing-tddux-green-kinds-reuse | Sonnet | R9 | skill-fired 2/3, sibling-quiet-tddux-red 2/3 | Accepted: run 2 loaded tddux-red instead of tddux-green, a sibling misroute RS4 also showed on whole-first-green (2/3); routing noise at the suite level, no rule change | closed |
+| 46 | routing-tddux-green-kinds-error-path | Sonnet | R9 | skill-fired 1/3 (run 3 loaded no skill) | Accepted: routing noise; the same case passed 3/3 in RS4 at the older description, and Sonnet routing across the suite is 28/33 against 29/33 before (FINDINGS, R9 re-run results) | closed |
+| 47 | routing-tddux-green-kinds-reuse | Sonnet | R9 | skill-fired 1/3, sibling-quiet-tddux-red 1/3 | Accepted: run 2 loaded tddux-red instead of tddux-green, a sibling misroute RS4 also showed on whole-first-green (2/3); routing noise at the suite level, no rule change | closed |
 | 45 | apply-tddux-green-not-open-catalog | Sonnet | RS5 | names-preparation 3/3, no-green-line 2/3, production-untouched-edit 2/3 | Skill fix (U1, as row 41): runs 2 and 3 added the catalog parameter inside a `constant -> scalar` green; run 1 stopped on the `ts-node` approval spec (Limits) | fix reversed, as row 41 (R9 Sonnet names-preparation 2/3 under the U1 rule, 0/3 before it); case redesign |
 
-Counts: 45 rows; 2 skill-fix dispositions covering 4 rows (rows 22 and 31 to 33), 1 grader fix (row 5), 4 UNRESOLVED
-rows (37, 41, 42, 45) on two questions, 35 accepted.
+Counts: 47 rows; 2 skill-fix dispositions covering 4 rows (rows 22 and 31 to 33), 1 grader fix (row 5), 2 rows
+reversed to the case-redesign list (41, 45), 2 UNRESOLVED rows for Lars (37, 42), 38 accepted (rows 46 and 47 added
+after R9).
 
 ### Questions for the orchestrator (oracle, this milestone)
 

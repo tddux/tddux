@@ -3,7 +3,7 @@ phase: "36"
 slug: "green-evals"
 status: open
 # threats_open = count of OPEN threats at or above workflow.security_block_on severity (the blocking gate)
-threats_open: 2
+threats_open: 1
 asvs_level: 1
 created: "2026-12-19"
 ---
@@ -32,6 +32,7 @@ created: "2026-12-19"
 ## Threat Register
 
 Verdict reached by gsd-security-auditor at ed15296f (diff 881dea8e..ed15296f); line numbers are at that head.
+Rows T-36-46, T-36-47 and T-36-52 re-judged at d2beffe2 after the orchestrator's oracle check and disposition rows.
 Threat model: ASVS L1, block on high, in all 14 plans. T-36-SC is one row for the same threat in every plan.
 
 | Threat ID | Category | Component | Severity | Disposition | Mitigation | Status |
@@ -81,13 +82,13 @@ Threat model: ASVS L1, block on high, in all 14 plans. T-36-SC is one row for th
 | T-36-43 | Elevation of privilege | RS5 started without Lars's yes | high | mitigate | FINDINGS.md:167 "1-4: OK" item 1 and "1-2: OK" item 2 (the Word Wrap case) | closed |
 | T-36-44 | Denial of service | RS5 spend past the cap, no headroom for R9 | high | mitigate | 11.89 USD under 21.64; headroom named (AFK-LOG.md:39, about 66 of 80 USD) | closed |
 | T-36-45 | Elevation of privilege | a command-source session downloading and running code | high | mitigate | as T-36-24; that --deny reaches run-slim is measured by the denied gradlew attempts in real sessions | closed |
-| T-36-46 | Tampering | a skill text change made without a failing case or a test | high | mitigate | Pins ship in each skill-text commit and pass (shipped-contract 87/87, loop-text 248/248); instruction rounds 1-7 pass. Gap: Lars approved fixes "reviewed by the instruction reviewers and the oracle before 36-14 re-runs their cases" (AFK-LOG.md:40). 36-13-ORACLE-REVIEW.md was last changed at 77c209e4 (16:19Z) and names neither 3396cb59 (16:22Z) nor 559b57c3 (16:31Z). Both were re-run in R9b from 16:50Z; round 7 was recorded at 16:53Z | open (blocking) |
-| T-36-47 | Repudiation | a failing case left without a disposition | medium | mitigate | 45 rows checked before R9 (FINDINGS.md:398-399). Measured now: 47 failing case-model pairs; two from R9 only have no row: routing-tddux-green-kinds-error-path Sonnet (skill-fired 1/3) and routing-tddux-green-kinds-reuse Sonnet (run 2 loaded tddux-red, failing skill-fired and sibling-quiet-tddux-red; not mentioned) | open, below high threshold (non-blocking) |
+| T-36-46 | Tampering | a skill text change made without a failing case or a test | high | mitigate | Pins ship in each skill-text commit and pass (shipped-contract 87/87, loop-text 248/248); instruction rounds 1-7 pass; oracle check of the shipped text at 559b57c3 recorded in d2beffe2 (36-13-ORACLE-REVIEW.md:70-88): green-done.md checks 4 and 5 and the seam-order.md paragraph, verdict pass, nothing contradicts the book, two rules labelled skill policy, no copyright concern; the kind-leaf and SKILL.md lines of 3396cb59 and 559b57c3 point to or restate check 5. The plan's "before release" holds. Lars's order "before 36-14 re-runs their cases" (AFK-LOG.md:40) was not kept for R9b: see Residual R6 | closed |
+| T-36-47 | Repudiation | a failing case left without a disposition | medium | mitigate | Measured at d2beffe2: 47 failing case-model pairs over the 329 graded results, each with a row (rows 46 and 47 added in 0870ef8e). Text to correct: FINDINGS.md:398 and :454 still say 45 rows, and rows 46 and 47 give passes (2/3) under the fails/runs column; the measured fails are 1/3 each (error-path skill-fired, run 3; reuse skill-fired and sibling-quiet-tddux-red, run 2) | closed |
 | T-36-48 | Repudiation | a grader loosened to turn a failure green | high | mitigate | each grader fix carries a fixture and a red-first table test in the same commit (e.g. 00207a68 ran-typecheck-srvx.json, 26482260 ran-tests); check-cases fails a fixture whose fail evidence passes; -v2 pins hold (T-36-17); CR-01 and A1 made graders stricter | closed |
 | T-36-49 | Information disclosure | FINDINGS.md quoting a path, an email or a non-ASCII byte | medium | mitigate | absolute paths in FINDINGS.md are all under D:/tmp/; no email-shaped token; ASCII; scanned by check-cases | closed |
 | T-36-50 | Elevation of privilege | the re-run started without Lars's yes | high | mitigate | R9 (75 runs): "1-4: OK" item 3 names "The R9 re-run of plan 36-14" (FINDINGS.md:143, :170). R9b (rs9b, rs9bo; 12 runs, 2.69 USD at 559b57c3, started 16:50:13Z-16:51:42Z): no blocking checkpoint, no stub dry run, no part-log row; the Ledger row (:171) rests on "Claude's reading" of item 3, and :158 says a yes without Lars's words does not count | open (blocking) |
 | T-36-51 | Denial of service | the re-run taking the phase past the cap | high | mitigate | R9 priced from measured spend (FINDINGS.md:225-235), 13.31 USD under 13.53; R9b 2.69 under 4.5; phase 77.67 USD under Lars's 80 | closed |
-| T-36-52 | Tampering | a re-run measuring an unreviewed fix | medium | mitigate | R9 cells at 4a680afd, the commit that updated both review records. R9b cells at 559b57c3: no oracle review names 3396cb59 or 559b57c3, and round 7 was recorded after the runs (as T-36-46) | open, below high threshold (non-blocking) |
+| T-36-52 | Tampering | a re-run measuring an unreviewed fix | medium | mitigate | R9 cells at 4a680afd, the commit that updated both review records. R9b cells at 559b57c3: round 7 (16:53Z) and the oracle check (d2beffe2, 17:26Z) came after the runs (16:50Z-16:51Z), but both passed with no text change and plugins/ at HEAD equals 559b57c3, so the R9b results describe the reviewed text that ships. Order: Residual R6 | closed |
 | T-36-SC | Tampering | npm/pip/cargo installs | low | accept | Premise measured: no dependency added (tools/evals/package.json changed only its check script list), no lockfile changed; templates install sha256-checked lockfiles with `npm ci --ignore-scripts`; no session ran an install (782 Bash calls). No Accepted Risks Log entry | open, below high threshold (non-blocking) |
 
 *Status: open - closed - open, below high threshold (non-blocking)*
@@ -119,14 +120,19 @@ premise measured in its register row.
 - R4 (IN-01): a testPaths entry that matches no file would make tests_unchanged pass every run. Measured no effect:
   all 61 recorded pre.json list 8 or more test files.
 - R5 (T-36-21): the not-open catalog, loop-prep catalog and Word Wrap cases are on the case-redesign list (999.10).
+- R6 (T-36-46, T-36-52): Lars approved the 36-13 skill-text fixes on the condition that the oracle review them
+  "before 36-14 re-runs their cases" (AFK-LOG.md:40). For 3396cb59 and 559b57c3 the oracle check (d2beffe2) came after
+  R9b. It passed with no text change, so no shipped or measured text differs; whether the two commits count as R9
+  fixes is VERIFICATION human item 3, for Lars.
 
 ## Unregistered Flags
 
 - UF-1 (WR-01): the post step ran model-written code with no time limit. Fixed in 3820aba1 (120 s); the caveat about
   forked worker pools is inferred, not measured.
 - UF-2: the phase changed shipped skill text after oracle consultations, and its register has no copyrighted-text row
-  (Phase 35 had T-35-04 and T-35-11). check-citations (210 files), check-provenance and check-names pass; no oracle
-  similarity verdict is recorded for this phase's text.
+  (Phase 35 had T-35-04 and T-35-11). Partly answered: the d2beffe2 oracle check found no copyright concern in
+  green-done.md checks 4 and 5 and the seam-order.md paragraph at 559b57c3. The rest of the phase's shipped-text
+  changes have no recorded similarity verdict; check-citations, check-provenance and check-names pass.
 
 ---
 
@@ -135,6 +141,7 @@ premise measured in its register row.
 | Audit Date | Threats Total | Closed | Open | Run By |
 |------------|---------------|--------|------|--------|
 | 2026-12-19 | 53 | 45 | 8 (blocking: T-36-46, T-36-50; non-blocking: T-36-35, T-36-47, T-36-52 medium; T-36-03, T-36-12, T-36-SC low) | gsd-security-auditor |
+| 2026-12-19 | 53 | 48 | 5 (blocking: T-36-50; non-blocking: T-36-35 medium; T-36-03, T-36-12, T-36-SC low) | gsd-security-auditor (re-audit at d2beffe2) |
 
 Checks run at ed15296f, each test file alone with `node --test` from tools/evals (all pass): grade 56, post-session
 10, integrity 33, aggregate 58, check-cases 66, cases 21, apply-suites 47, green-kinds 193, slim 69, templates 39,
@@ -151,4 +158,4 @@ command was run.
 - [ ] `threats_open: 0` confirmed
 - [ ] `status: verified` set in frontmatter
 
-**Approval:** pending (T-36-46 and T-36-50 open)
+**Approval:** pending (T-36-50 open, Lars's ruling)
