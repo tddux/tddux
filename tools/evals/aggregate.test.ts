@@ -1515,6 +1515,24 @@ test('the Spend section lists a slim run whose --out file is truncated or not JS
   assert.deepEqual([spend.runs, spend.usd, spend.unread], [2, 0.5, [`set-aside-1/head/${opus}/apply-t-01/run-1`]]);
 });
 
+test('the Spend section lists a plugin-eval run that died before writing plugin-eval.json as unread, found by its started.json or its traces', () => {
+  const doing = suiteOf('doing-d', 'plugin-eval', 'with-without');
+  const run: SideRun = { arm: 'head', ref: sha, model: sonnet, suite: doing, caseName: 'doing-d-01', with: [['wrote-test', true]], without: [['wrote-test', false]] };
+  const apply = suiteOf('apply-d', 'slim', 'none');
+  const { setDir, plan } = sideRunSet('spend-plugin-eval-died', [
+    run,
+    run,
+    { arm: 'head', ref: sha, model: opus, suite: apply, caseName: 'apply-d-01', with: [['ran-tests', true]] },
+  ]);
+  const [started, traced, slim] = plan.map(({ runDir }) => runDir);
+  writeRaw(String(started), 'started.json', { startedAt: '2026-11-25T00:00:00.000Z', argv: ['W:/bin/claude.exe', 'plugin', 'eval', 'W:/stage/x', '--case', 'doing-d-01'] });
+  writeRaw(String(traced), 'trace-with.jsonl', { type: 'system', subtype: 'init' });
+  writeRaw(String(slim), 'started.json', { startedAt: '2026-11-25T00:00:00.000Z', cwd: 'D:/tmp/slim-claude-p/x', argv: ['W:/bin/run-slim.ts', '--model', opus] });
+  const { spend } = aggregate(setDir, plan, { allowStub: false, record: [] });
+
+  assert.deepEqual(spend.unread, [`head/${sonnet}/doing-d-01/run-1`, `head/${sonnet}/doing-d-01/run-2`]);
+});
+
 test('the Spend section counts a run folder below a set-aside folder or with a run number of any length, and no folder deeper in the run set', () => {
   const apply = suiteOf('apply-l', 'slim', 'none');
   const { setDir, plan } = sideRunSet('spend-layout', [{ arm: 'head', ref: sha, model: opus, suite: apply, caseName: 'apply-l-01', with: [['ran-tests', true]] }]);

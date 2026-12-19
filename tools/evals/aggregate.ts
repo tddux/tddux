@@ -556,13 +556,31 @@ const pluginEvalCostSchema = z.object({
   cases: z.array(z.object({ arms: z.object({ with: sideCostsSchema, without: sideCostsSchema }) })),
 });
 
-// A plugin-eval run's agent and judge costs over both sides, null when a refused run's file is no JSON or has no
-// cases; a slim run's latest session cost over its --out files, as slim.ts records it (a resumed session's total
+const startedArgvSchema = z.object({ argv: z.array(z.unknown()).catch([]) }).catch({ argv: [] });
+
+// A plugin-eval run that died before the CLI wrote plugin-eval.json still has its copied traces, or a started.json whose
+// argv runs `plugin eval`.
+function ranPluginEval(rawDir: string): boolean {
+  if (readdirSync(rawDir).some((name) => /^trace-.+\.jsonl$/.test(name))) {
+    return true;
+  }
+
+  try {
+    const { argv } = readJson(`${rawDir}/started.json`, startedArgvSchema);
+
+    return argv.some((arg, index) => arg === 'plugin' && argv[index + 1] === 'eval');
+  } catch {
+    return false;
+  }
+}
+
+// A plugin-eval run's agent and judge costs over both sides, null when a refused run's file is missing, no JSON or has
+// no cases; a slim run's latest session cost over its --out files, as slim.ts records it (a resumed session's total
 // covers the parts before it), null when one of them is no JSON, as a killed session can leave it.
 function rawCost(rawDir: string): number | null {
   const pluginEvalFile = `${rawDir}/plugin-eval.json`;
 
-  if (existsSync(pluginEvalFile)) {
+  if (existsSync(pluginEvalFile) || ranPluginEval(rawDir)) {
     try {
       return readJson(pluginEvalFile, pluginEvalCostSchema)
         .cases.flatMap(({ arms }) => [...arms.with, ...arms.without])
