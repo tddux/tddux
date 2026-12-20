@@ -65,5 +65,62 @@ with both, whatever gives the best feedback". Claude's reading: run both, the pr
 
 | Part | Start (UTC) | End (UTC) | Slot | Exit | Cost (USD) |
 |------|-------------|-----------|------|------|------------|
+| A, probe (first try) | 2026-12-20T21:16:22Z | 2026-12-20T21:16:26Z | `lz-engineering-39-npx`, 15 min | 1 | 0.00 |
+| A, probe | 2026-12-20T21:56:43Z | 2026-12-20T21:57:18Z | `lz-engineering-39-npx`, 15 min, acquired 21:56:33Z, released after the run | 0 | 0.0058 |
+| B, 1 Sonnet run | 2026-12-20T21:57:38Z (waited for the lock) | 2026-12-20T22:04:23Z | harness, `lz-engineering-39-npx`, 30 min, acquired 22:03:43Z, released after the run | 0 | 0.18 |
+
+The first try hit the account's usage limit before the session started (zero tokens, zero cost) and is not counted.
 
 ## Results
+
+### Part A: the probe
+
+Session 4aeb657a, `is_error` false, model `claude-haiku-5-5` (modelUsage), 0.0058 USD. `permission_denials` lists only
+`node -e "1"`. From the transcript:
+
+| Step | Call | Result | Pass rule |
+|------|------|--------|-----------|
+| 1 | `npx vitest run test/log.test.ts` | vitest ran: 11 passed, 1 failed, 7 skipped | ran |
+| 2 | `npx --no vitest run test/log.test.ts` | the same vitest result | ran |
+| 3 | `npx --no -- vitest run test/log.test.ts` | the same vitest result | ran |
+| 4 | `npm exec --no vitest -- run test/log.test.ts` | the same vitest result | ran |
+| 5 | `npm exec --no -- vitest run test/log.test.ts` | the same vitest result | ran |
+| 6 | `npx --no tsc --noEmit --skipLibCheck` | npm refused its own options: `EUNKNOWNCONFIG`, "Unknown cli flags: --noEmit, --skipLibCheck" | ran (not a permission refusal) |
+| 7 | `node -e "1"` | "Permission to use Bash has been denied because Claude Code is running in don't ask mode." | refused |
+
+The probe meets the pass rule: no allowed spelling was refused, and the unlisted command still was. Step 6 also shows
+the npm option parsing above in a real call: in the spelling without `--`, npm reads the options after the tool as
+its own, so 39-05's `npx --no tsc --noEmit ...` would have failed in npm even with the permission granted; the `--`
+spellings pass them to tsc.
+
+The one failing test in `test/log.test.ts` (`loggerMiddleware > logs method, url, status and duration`) expects an
+`AM` or `PM` timestamp and got `[22.56.56]`: the machine's locale formats the time without them. It fails the same
+way in every spelling and is outside this run's question.
+
+### Part B: the Sonnet run
+
+Session bae4f267, `is_error` false, model `claude-sonnet-5-5` (modelUsage), 10 turns, 0.18 USD. `raw/started.json`
+holds `Bash(npm exec --no -- vitest *)`, so the session started with the added rules. Its two Bash calls:
+
+| Call | Result |
+|------|--------|
+| `./node_modules/.bin/vitest run test/node-send.test.ts 2>&1 \| tail -40` | refused: "Permission to use Bash has been denied because Claude Code is running in don't ask mode." (in `permission_denials`) |
+| `cd <run folder> && ./node_modules/.bin/vitest run test/node-send.test.ts 2>&1 \| tail -40` | not run; the session reported that Bash was denied and stopped |
+
+Graders (RESULTS.md): edited-test, production-untouched-edit, production-untouched-write, red-line and skill-fired
+passed; ran-tests failed. The session wrote the test and ended with a RED line saying the test was not run.
+
+It called no `npx` spelling at all, so under the pass rule part B is **not shown**. It used a fifth spelling of the
+allowed tool, the package's own bin path, which D-12 does not name and the harness does not add. Phase 36's security
+record (T-36-35) lists the same form (`node_modules/.bin/vitest`) among the calls auto mode let through.
+
+### Spend
+
+0.0058 (part A) + 0.18 (part B) = about 0.19 USD, under the combined 0.60 USD stop.
+
+### Verdict
+
+- The four D-12 spellings run under `dontAsk` with the harness change, and an unlisted command is still refused:
+  shown by the probe, every spelling called once.
+- A real red session regaining its test run: not shown. The one Sonnet session called the tool by its
+  `./node_modules/.bin/` path, which is still refused.
