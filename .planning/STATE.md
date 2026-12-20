@@ -2,19 +2,20 @@
 gsd_state_version: "1.0"
 milestone: v0.2.1
 milestone_name: Debt and hardening (Phases 38-43)
-current_phase: 38
-current_phase_name: Guard spike and oracle study
+current_phase: 39
+current_phase_name: Eval session safety and inputs
 status: planning
-stopped_at: v0.2.0 archived -- next is `/gsd-new-milestone`
-last_updated: "2026-12-20T14:15:18.202Z"
+stopped_at: Phase 38 complete, ready to plan Phase 39
+last_updated: "2026-12-20T14:16:56.979Z"
 last_activity: 2026-12-20
-state_head: 52b2df59f555a841d2e5a117c6952480ad4b4b8c
+last_activity_desc: Phase 38 complete, transitioned to Phase 39
+state_head: 678cf657243d83113e0ee4bb0c6ecf15dc6d5c9c
 progress:
   total_phases: 6
-  completed_phases: 0
+  completed_phases: 1
   total_plans: 4
-  completed_plans: 0
-  percent: 0
+  completed_plans: 4
+  percent: 17
 ---
 
 # Project State
@@ -30,18 +31,17 @@ waiting for Lars's approval)
 
 ## Current Position
 
-Phase: 38 (Guard spike and oracle study) -- READY TO EXECUTE
-Plan: --
-Status: Ready to plan once Lars approves the roadmap; Phase 38's spike (about 1 USD) waits for his yes on count and cost
-Last activity: 2026-12-20
-in place)
+Phase: 39 (Eval session safety and inputs) -- READY TO PLAN
+Plan: Not started
+Status: Ready to plan
+Last activity: 2026-12-20 -- Phase 38 complete (verified, secured, validated, learnings), transitioned to Phase 39
 
 
 ## Performance Metrics
 
 **Velocity:**
 
-- Total plans completed: 113 (lz-tdd@0.0.1)
+- Total plans completed: 117 (lz-tdd@0.0.1)
 - Average duration: - min
 - Total execution time: 0.0 hours
 
@@ -71,6 +71,7 @@ in place)
 | 23.1.2 | 4 | - | - |
 | 23.2 | 13 | - | - |
 | 23.2.1 | 13 | - | - |
+| 38 | 4 | - | - |
 
 **Recent Trend:**
 
@@ -689,7 +690,7 @@ tech_debt) places each item; phase paths now sit under `.planning/milestones/tdd
 Last session: 2026-12-19 to 2026-12-20 (AFK Phase 37 close, milestone review rounds, security reviews, PR #9 merged
 on Lars's "1-2: OK", tag and Release `v0.2.0`, milestone close on branch `gsd/v0.2.0-complete-milestone`, which
 reaches `main` through a draft PR)
-Stopped at: v0.2.0 archived -- next is `/gsd-new-milestone`
+Stopped at: Phase 38 complete, ready to plan Phase 39
 Earlier session: 2026-12-13 (Core Value aligned with Martin, then blended across the oracle authorities; Phase 29 spec and
 context)
 Stopped at: blended Core Value adopted (2d5a5412); the spike keeps three variants -- next is /gsd-plan-phase 29

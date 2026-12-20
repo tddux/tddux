@@ -164,7 +164,7 @@ review: the `thermos-experimental` bug and quality reviewers, the plugin-dev ski
 are estimates, not approvals. A phase may close below mutation score 100; the milestone ends with every mutation config
 at 100 in CI and merges to `main` through one PR after a `/lars-review` round.
 
-- [ ] **Phase 38: Guard spike and oracle study** - A paid spike of about 1 USD on the git-undo guard's arm and disarm timing, snapshot path and consent prompt, and a study of the Nuenen and OOdour oracle setups, both recorded before either guard is planned
+- [x] **Phase 38: Guard spike and oracle study** - A paid spike of about 1 USD on the git-undo guard's arm and disarm timing, snapshot path and consent prompt, and a study of the Nuenen and OOdour oracle setups, both recorded before either guard is planned (completed 2026-12-20)
 - [ ] **Phase 39: Eval session safety and inputs** - Slim sessions refuse commands outside their allow list, `.exe` and `.cmd` deny rows, `core.fsmonitor=false` on the post step, the srvx suites on a patched srvx, and the gilded-rose lockfile committed
 - [ ] **Phase 40: Git-undo guard and oracle read ban** - A guard, on only during a tddux step, that refuses a git undo or keeps the work recoverable, and a guard that lets only the two oracle agents read `.oracle/`
 - [ ] **Phase 41: Eval harness and grader debt** - One grader-spec record, one spend module, the deferred tool refactors and review items, hash-checked undos and the IR-13 registry check
@@ -184,7 +184,7 @@ at 100 in CI and merges to `main` through one PR after a `/lars-review` round.
   2. A recorded verdict answers each spike question from the runs: when the guard arms and disarms around a tddux step (`--resume`, `--continue` and `/clear` included), where uncommitted work is snapshotted, and whether a marketplace-installed plugin's mod loads without a consent prompt.
   3. A study record shows what the Nuenen and OOdour oracle setups do, taken from their sessions or their committed agent and hook files and never from either `.oracle/` folder, and names the read-ban guard choice with what it took from each.
 
-**Plans**: 4/4 plans executed
+**Plans**: 4/4 plans complete
 
 Plans:
 **Wave 1**
@@ -292,7 +292,7 @@ Sonnet sessions, about 0.15-0.30 USD, run only after Lars's yes on count and cos
 
 | Phase | Milestone | Plans Complete | Status | Completed |
 | ----- | --------- | -------------- | ------ | --------- |
-| 38. Guard spike and oracle study | v0.2.1 | 4/4 | In Progress | - |
+| 38. Guard spike and oracle study | v0.2.1 | 4/4 | Complete    | 2026-12-20 |
 | 39. Eval session safety and inputs | v0.2.1 | 0/TBD | Not started | - |
 | 40. Git-undo guard and oracle read ban | v0.2.1 | 0/TBD | Not started | - |
 | 41. Eval harness and grader debt | v0.2.1 | 0/TBD | Not started | - |
