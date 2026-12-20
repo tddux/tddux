@@ -1,0 +1,10 @@
+{
+  "cells": [
+    {
+      "arm": "npx-no",
+      "ref": "3b48f9215d2cc9c174b7c8344518347f088d6161",
+      "models": { "claude-sonnet-5-5": 1 },
+      "suites": [{ "suite": "apply-tddux-red-srvx-v3", "cases": ["apply-tddux-red-srvx-v3-r1"] }]
+    }
+  ]
+}
