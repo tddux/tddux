@@ -51,7 +51,7 @@ const doneCheckPhrases = [
   'else the sum of the passed counts of the module runs and the importer run, with runs that share a test file made together as one command and its one summary read',
   'never from the run of the new test alone, and never from output a filter cut',
   "when a runner's summary gives no passed count",
-  'make each of those runs with the runner\'s own verbose flag from the start',
+  'the count is the number of top-level tests its verbose output reports as passed',
   'the check fails only when a run it reads reports neither',
   'a skipped test is never counted',
   'an expected value replaced with what the code returns',
@@ -190,6 +190,8 @@ const reviewRules: readonly (readonly [string, string])[] = [
   ['tddux-green/SKILL.md', 'load or open it again before you follow it; that includes tddux-red when the step returns to it'],
   ['tddux-refactor/SKILL.md', 'load or open it again before you follow it; that includes tddux-red when the step returns to it'],
   ['tddux-red/SKILL.md', 'when the text of a skill or reference this step follows is no longer in view'],
+  ['tddux-green/SKILL.md', 'make each run with the runner\'s own verbose flag from the start'],
+  ['tddux-green/SKILL.md', 'split it into one run per package or module instead of using a quieter reporter'],
 ];
 
 test('green-done.md, read with the Read tool, names its sibling by a path that needs no substitution', () => {

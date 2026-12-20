@@ -94,8 +94,11 @@ run the new test alone again, then the tests of every module you ran before the 
 that turns another test red is seen. Run each as one plain command -- no pipe, no redirect, no chained
 `cd`, no `head`, `tail`, `grep` or other filter, and never watch mode, which does not exit, so the
 runner's summary lines and first failure line reach you whole. When the tool output is still cut, run
-again with the runner's own quieter reporter, never a filter; a verbose run that done check 1 asks for
-is split instead, as that check says.
+again with the runner's own quieter reporter, never a filter. When the runner's summary gives no
+passed count, as `go test`'s does, make each run with the runner's own verbose flag from the start
+(`go test -v`; for a script or target, through the variable or option it passes to the runner, such as
+`GOFLAGS=-v`), and when such a run's output is cut, split it into one run per package or module
+instead of using a quieter reporter.
 
 When every test in those module runs passes, widen the run. First the importer run: search the test
 files for an import of each production module the change edited, and run together every test file

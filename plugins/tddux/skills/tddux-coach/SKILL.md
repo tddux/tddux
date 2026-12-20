@@ -48,7 +48,7 @@ comes here.
 ## Explaining
 
 Open the reference for the topic and answer from it, in your own words and at the depth the question
-asks; do not restate a reference here. Each path starts at the plugin root.
+asks; do not restate a reference here.
 
 The cycle as a whole:
 
