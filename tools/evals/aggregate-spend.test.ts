@@ -6,6 +6,9 @@ import { test } from 'node:test';
 import { aggregate, renderResults, type Summary } from './aggregate.ts';
 import { opus, recordOf, runSet, runs, section, sha, sideRunSet, sonnet, suiteOf, type SideRun } from './aggregate.fixtures.ts';
 
+const undoLegend =
+  'A run with a post-session record is listed when its last reply has no GREEN line; a GREEN line counts only where `GREEN: ` starts a line, so one after `> `, `**` or other text does not.';
+
 test('RESULTS.md of a complete run set without records, substance graders or a without side holds only the title, the empty headline, the all-grader rates and the arm', () => {
   const { setDir, plan } = runSet('render-min', runs(sonnet, 'trigger-x-01', [true]));
   const summary = aggregate(setDir, plan, { allowStub: false, record: [] });
@@ -32,6 +35,8 @@ test('RESULTS.md of a complete run set without records, substance graders or a w
       '| trigger-x | none |',
       '',
       '## Undo hashes',
+      '',
+      undoLegend,
       '',
       'None: no run ended without a GREEN line and with a post-session record.',
       '',
@@ -122,6 +127,8 @@ test('RESULTS.md renders each section in full: partial line, substance-only rate
       '| trigger-x | edited-production |',
       '',
       '## Undo hashes',
+      '',
+      undoLegend,
       '',
       '| Suite | Case | Arm | Model | Run | Hashes | Changed or added |',
       '|---|---|---|---|---|---|---|',
@@ -424,6 +431,8 @@ test('the Undo hashes section lists each slim run with a post-session record and
     [
       '',
       '## Undo hashes',
+      '',
+      undoLegend,
       '',
       '| Suite | Case | Arm | Model | Run | Hashes | Changed or added |',
       '|---|---|---|---|---|---|---|',

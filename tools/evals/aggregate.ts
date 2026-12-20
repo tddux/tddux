@@ -789,6 +789,8 @@ function leadSections(summary: Summary): string[] {
     '',
     '## Undo hashes',
     '',
+    'A run with a post-session record is listed when its last reply has no GREEN line; a GREEN line counts only where `GREEN: ` starts a line, so one after `> `, `**` or other text does not.',
+    '',
     ...(undos.length === 0
       ? ['None: no run ended without a GREEN line and with a post-session record.']
       : [
