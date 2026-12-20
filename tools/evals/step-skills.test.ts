@@ -1,9 +1,11 @@
 import assert from 'node:assert/strict';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, test } from 'node:test';
 
+import { problemsAfter, skillPath, skillText } from './check-skills.fixtures.ts';
+import { coachSkill } from './check-skills.ts';
 import { skillFoldersIn, skillListFindings, stepSkillExemptions } from './step-skills.ts';
 
 const repo = join(import.meta.dirname, '..', '..');
@@ -82,4 +84,59 @@ test('an unreadable skills folder reads as no folders, so every list entry is re
     'skillNames names tddux-red, which is not a step-skill folder',
     'skillNames names tddux-refactor, which is not a step-skill folder',
   ]);
+});
+
+test('a full run reports a step-skill folder that doingSkills lacks', () => {
+  const problems = problemsAfter((repo) => {
+    put(skillPath(repo, 'tddux-blue'), skillText('tddux-blue', ['Does a step.', '']));
+  });
+
+  assert.deepEqual(problems, ['doingSkills lacks the step-skill folder tddux-blue']);
+});
+
+test('a full run reports a doingSkills entry whose folder was renamed', () => {
+  const problems = problemsAfter((repo) => {
+    renameSync(`${repo}/plugins/tddux/skills/tddux-refactor`, `${repo}/plugins/tddux/skills/tddux-tidy`);
+  });
+
+  assert.deepEqual(
+    ['doingSkills lacks the step-skill folder tddux-tidy', 'doingSkills names tddux-refactor, which is not a step-skill folder'].filter(
+      (finding) => !problems.includes(finding),
+    ),
+    [],
+  );
+});
+
+test('a run filtered to named skills does not compare the lists', () => {
+  const problems = problemsAfter(
+    (repo) => {
+      put(skillPath(repo, 'tddux-blue'), skillText('tddux-blue', ['Does a step.', '']));
+    },
+    ['tddux-red'],
+  );
+
+  assert.deepEqual(problems, []);
+});
+
+test('the doing list compares with the folders in any order', () => {
+  const problems = problemsAfter((repo) => {
+    const skills = `${repo}/plugins/tddux/skills`;
+    const names = ['tddux-green', 'tddux-refactor', 'tddux-red'];
+
+    names.forEach((name) => {
+      renameSync(`${skills}/${name}`, `${repo}/${name}`);
+    });
+    names.forEach((name) => {
+      renameSync(`${repo}/${name}`, `${skills}/${name}`);
+    });
+  });
+
+  assert.deepEqual(
+    problems.filter((problem) => problem.startsWith('doingSkills')),
+    [],
+  );
+});
+
+test('coachSkill is the one exemption the step-skill lists leave out', () => {
+  assert.deepEqual([...stepSkillExemptions.keys()], [coachSkill]);
 });

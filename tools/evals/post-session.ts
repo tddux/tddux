@@ -1,5 +1,5 @@
 // The slim run's record of the files in its run folder before and after the session, and of the test runs the harness
-// makes after it, which the tests_unchanged, count_matches and held_out_passes graders read. Repository-only; nothing
+// makes after it, which the tests_unchanged, count_matches, tests_pass and held_out_passes graders read. Repository-only; nothing
 // here ships with the plugin.
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';

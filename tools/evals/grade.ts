@@ -14,7 +14,7 @@ import { outFiles, slimOutputSchema, toolCalls, toTraceResult, traceLineSchema, 
 
 export interface GraderDef {
   readonly name: string;
-  readonly type: 'regex' | 'tool_used' | 'tests_unchanged' | 'count_matches' | 'held_out_passes';
+  readonly type: 'regex' | 'tool_used' | 'tests_unchanged' | 'count_matches' | 'tests_pass' | 'held_out_passes';
   readonly pattern: string | null;
   readonly flags: string;
   readonly tool: string | null;
@@ -35,10 +35,11 @@ const keysOf: Record<GraderDef['type'], ReadonlySet<string>> = {
   tool_used: new Set(['type', 'tool', 'input_match', 'min', 'max', 'arm', 'attempts', 'substance']),
   tests_unchanged: new Set(['type', 'arm', 'substance']),
   count_matches: new Set(['type', 'arm', 'substance']),
+  tests_pass: new Set(['type', 'arm', 'substance']),
   held_out_passes: new Set(['type', 'arm', 'substance']),
 };
 
-const graderTypes = ['regex', 'tool_used', 'tests_unchanged', 'count_matches', 'held_out_passes'] as const;
+const graderTypes = ['regex', 'tool_used', 'tests_unchanged', 'count_matches', 'tests_pass', 'held_out_passes'] as const;
 const targets = ['last_message', 'trace'] as const;
 
 function isGraderType(value: unknown): value is GraderDef['type'] {
@@ -215,7 +216,7 @@ export interface Evidence {
 // Graders only the slim harness can grade: they read what it records after the session, or the denied calls only its
 // transcripts keep apart.
 export function slimOnlyGrader(def: GraderDef): boolean {
-  return def.attempts || def.type === 'tests_unchanged' || def.type === 'count_matches' || def.type === 'held_out_passes';
+  return def.attempts || def.type === 'tests_unchanged' || def.type === 'count_matches' || def.type === 'tests_pass' || def.type === 'held_out_passes';
 }
 
 // A grader that reads the post-session record fails the run when there is none, rather than reading as a pass.
@@ -247,6 +248,12 @@ function passes(def: GraderDef, evidence: Evidence): boolean {
     const { status, passed, failed } = testRunOf(def, evidence);
 
     return status === 0 && failed === 0 && lastGreenCount(evidence.lastMessage) === passed;
+  }
+
+  if (def.type === 'tests_pass') {
+    const { status, failed } = testRunOf(def, evidence);
+
+    return status === 0 && failed === 0;
   }
 
   if (def.type === 'held_out_passes') {

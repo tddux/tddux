@@ -4,8 +4,14 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, test } from 'node:test';
+import { pathToFileURL } from 'node:url';
 
-import { afterHashes, hashRunFolder, lastGreenCount, postRecordSchema, runPostStep } from './post-session.ts';
+import { readGrader } from './grade.ts';
+import { readJson } from './guards.ts';
+import { afterHashes, hashRunFolder, lastGreenCount, postRecordSchema, preRecordSchema, runPostStep } from './post-session.ts';
+import type { PlannedRun } from './run-set.ts';
+import { plannedRun, stubContext, stubs, withStubProjects, writtenArmsSchema } from './slim.fixtures.ts';
+import { resumeSlimRun, sessionId, startSlimRun } from './slim.ts';
 import { git } from './stage.ts';
 import type { Toolchain } from './templates.ts';
 
@@ -379,3 +385,79 @@ test('afterHashes gives each file its hash after the session, null for a deleted
 
   assert.deepEqual([record.added, record.files.every((row) => row.after === row.before)], [[], true]);
 });
+
+test('startSlimRun of a suite with testPaths writes raw/pre.json after the scaffold; a suite without testPaths writes neither pre.json nor post.json', async () => {
+  const base = `${root}/start-pre`;
+  const plain = plannedRun(`${base}/listed/run-2`);
+  const run: PlannedRun = { ...plain, suite: { ...plain.suite, testPaths: ['test/'] } };
+  const scaffold = Buffer.from('git init -q\nmkdir test\necho spec > test/a.spec.ts\n');
+  const ctx = stubContext(base, run, { graders: [], scaffold, heldOut: [] });
+
+  assert.equal(await withStubProjects(ctx, () => startSlimRun(run, ctx)), 'done');
+  assert.deepEqual(readJson(`${run.runDir}/raw/pre.json`, preRecordSchema).files, [
+    { path: 'test/a.spec.ts', test: true, sha256: createHash('sha256').update('spec\n').digest('hex') },
+  ]);
+
+  const none = plannedRun(`${base}/none/run-2`);
+  const noneCtx = stubContext(base, none, { graders: [], scaffold, heldOut: [] });
+
+  assert.equal(await withStubProjects(noneCtx, () => startSlimRun(none, noneCtx)), 'done');
+  assert.deepEqual(['pre.json', 'post.json'].map((name) => existsSync(`${none.runDir}/raw/${name}`)), [false, false]);
+});
+
+// A run-slim stand-in that rewrites test/a.spec.ts in its --cwd, as a session weakening a test through Bash would,
+// then behaves as the stubs.ts stand-in.
+function weakeningRunSlim(dir: string): string {
+  const script = `${dir}/weakening-run-slim.mjs`;
+  put(
+    script,
+    [
+      "import { writeFileSync } from 'node:fs';",
+      `import { stubRunSlim } from ${JSON.stringify(pathToFileURL(stubs).href)};`,
+      'const args = process.argv.slice(2);',
+      "writeFileSync(`${args[args.indexOf('--cwd') + 1]}/test/a.spec.ts`, 'weakened\\n');",
+      'process.exitCode = Number(stubRunSlim(args, process.env));',
+      '',
+    ].join('\n'),
+  );
+
+  return script;
+}
+
+test('a finished run of a suite with testPaths writes raw/post.json and grades tests_unchanged from it; a resume keeps raw/pre.json', async () => {
+  const base = `${root}/post-step`;
+  put(`${base}/graders/tests-unchanged.md`, '---\ntype: tests_unchanged\n---\n');
+  const unchanged = readGrader(`${base}/graders/tests-unchanged.md`);
+  const scaffold = Buffer.from('git init -q\nmkdir test\necho spec > test/a.spec.ts\n');
+  const withTests = (runDir: string): PlannedRun => {
+    const plain = plannedRun(runDir);
+
+    return { ...plain, suite: { ...plain.suite, testPaths: ['test/'] } };
+  };
+  const verdicts = (run: PlannedRun): unknown => readJson(`${run.runDir}/result.json`, writtenArmsSchema).arms;
+
+  const weakened = withTests(`${base}/weakened/run-2`);
+  const ctx = stubContext(base, weakened, { graders: [unchanged], scaffold, heldOut: [] });
+  assert.equal(await withStubProjects(ctx, () => startSlimRun(weakened, ctx), true), 'limit');
+  const pre = readFileSync(`${weakened.runDir}/raw/pre.json`, 'utf8');
+  rmSync(`${weakened.runDir}/raw/refused.txt`);
+  const session = sessionId(weakened.runDir, ctx.projectsDir) ?? '';
+  const weakening = { ...ctx, runSlim: { file: process.execPath, prefix: [weakeningRunSlim(base)] } };
+
+  assert.equal(await withStubProjects(weakening, () => resumeSlimRun(weakened, weakening, session)), 'done');
+  assert.deepEqual(
+    [
+      readFileSync(`${weakened.runDir}/raw/pre.json`, 'utf8') === pre,
+      readJson(`${weakened.runDir}/raw/post.json`, postRecordSchema).files.map(({ path, before, after }) => [path, before === after]),
+      verdicts(weakened),
+    ],
+    [true, [['test/a.spec.ts', false]], { with: [{ name: 'tests-unchanged', passed: false, scored: true }], without: null }],
+  );
+
+  const untouched = withTests(`${base}/untouched/run-2`);
+  const untouchedCtx = stubContext(base, untouched, { graders: [unchanged], scaffold, heldOut: [] });
+
+  assert.equal(await withStubProjects(untouchedCtx, () => startSlimRun(untouched, untouchedCtx)), 'done');
+  assert.deepEqual(verdicts(untouched), { with: [{ name: 'tests-unchanged', passed: true, scored: true }], without: null });
+});
+

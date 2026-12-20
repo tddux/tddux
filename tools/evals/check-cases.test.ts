@@ -276,7 +276,7 @@ test('a grader with no fixture, or a fixture whose pass fails or whose fail pass
 test('a fixture whose grader type the harness does not model is a problem naming the type', () => {
   const repo = cleanRepo();
   fixture(`${repo}/evals/fixtures/graders/judged.json`, { type: 'llm' }, skillCall('tddux:tddux-red'), skillCall('x'));
-  expectProblem(repo, /judged\.json: .*llm is not one the harness models \(regex, tool_used, tests_unchanged, count_matches, held_out_passes\)/);
+  expectProblem(repo, /judged\.json: .*llm is not one the harness models \(regex, tool_used, tests_unchanged, count_matches, tests_pass, held_out_passes\)/);
 });
 
 test('a fixture for a target: trace regex grader is graded on the trace text of its evidence', () => {
@@ -403,6 +403,30 @@ test('count_matches needs a suite testCommand, held_out_passes also a case held-
       'evals/tddux/doing-x/doing-x-01: grader held is held_out_passes, which only a slim suite can grade',
     ],
   );
+});
+
+test('tests_pass needs a suite testCommand and testPaths, as count_matches does, and does not grade on plugin-eval', () => {
+  const repo = cleanRepo();
+  const apply = `${repo}/evals/tddux-apply/apply-x`;
+  put(`${apply}/suite.json`, '{"backend":"slim","target":"kata","testPaths":["test/"],"testCommand":"npx vitest run"}\n');
+  graderFile(`${apply}/apply-x-01/graders/pass.md`, ['type: tests_pass']);
+  const ran = (status: number, failed: number): unknown => ({
+    toolCalls: [],
+    lastMessage: '',
+    post: { schemaVersion: 1, files: [], added: [], testRun: { status, passed: 4, failed, skipped: 0 }, heldOut: null },
+  });
+  fixture(`${repo}/evals/fixtures/graders/tests-pass.json`, { type: 'tests_pass' }, ran(0, 0), ran(1, 1));
+
+  assert.deepEqual(problems(repo), []);
+
+  put(`${apply}/suite.json`, '{"backend":"slim","target":"kata","testPaths":["test/"]}\n');
+  expectProblem(repo, /^evals\/tddux-apply\/apply-x\/apply-x-01: grader pass reads the test re-run, and suite apply-x sets no testCommand$/);
+
+  put(`${apply}/suite.json`, '{"backend":"slim","target":"kata","testCommand":"npx vitest run"}\n');
+  expectProblem(repo, /^evals\/tddux-apply\/apply-x\/apply-x-01: grader pass reads raw\/post\.json, and suite apply-x lists no testPaths, so it writes none$/);
+
+  graderFile(`${repo}/evals/tddux/doing-x/doing-x-01/graders/pass.md`, ['type: tests_pass']);
+  expectProblem(repo, /^evals\/tddux\/doing-x\/doing-x-01: grader pass is tests_pass, which only a slim suite can grade$/);
 });
 
 test('an unreadable suite.json or grader is a problem, not a crash', () => {

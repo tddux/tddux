@@ -83,11 +83,13 @@ function postStepProblems(repo: string, lintCase: LintCase, def: GraderDef): str
     problems.push(`${where}: grader ${def.name} reads test files, and suite ${suite.name} lists none in testPaths`);
   }
 
-  if ((def.type === 'count_matches' || def.type === 'held_out_passes') && suite.testPaths.length === 0) {
+  const readsTestRun = def.type === 'count_matches' || def.type === 'tests_pass';
+
+  if ((readsTestRun || def.type === 'held_out_passes') && suite.testPaths.length === 0) {
     problems.push(`${where}: grader ${def.name} reads raw/post.json, and suite ${suite.name} lists no testPaths, so it writes none`);
   }
 
-  if (def.type === 'count_matches' && suite.testCommand === null) {
+  if (readsTestRun && suite.testCommand === null) {
     problems.push(`${where}: grader ${def.name} reads the test re-run, and suite ${suite.name} sets no testCommand`);
   }
 
