@@ -6,10 +6,9 @@ current_phase: 38
 current_phase_name: Guard spike and oracle study
 status: planning
 stopped_at: v0.2.0 archived -- next is `/gsd-new-milestone`
-last_updated: "2026-12-20T13:19:24.068Z"
+last_updated: "2026-12-20T14:15:18.202Z"
 last_activity: 2026-12-20
-last_activity_desc: Roadmap created (Phases 38-43, 30 requirements; backlog 999.6-999.10 promoted and marked
-state_head: 2c94412030aaf027034fe58488875df9ce9e4fef
+state_head: 52b2df59f555a841d2e5a117c6952480ad4b4b8c
 progress:
   total_phases: 6
   completed_phases: 0
@@ -34,7 +33,7 @@ waiting for Lars's approval)
 Phase: 38 (Guard spike and oracle study) -- READY TO EXECUTE
 Plan: --
 Status: Ready to plan once Lars approves the roadmap; Phase 38's spike (about 1 USD) waits for his yes on count and cost
-Last activity: 2026-12-20 -- Roadmap created (Phases 38-43, 30 requirements; backlog 999.6-999.10 promoted and marked
+Last activity: 2026-12-20
 in place)
 
 
