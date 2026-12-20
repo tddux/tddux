@@ -253,7 +253,7 @@ Claude's reading, per Lars's standing rule that "OK" to an item approves the rec
 the run set as committed (rel-doing, rel-apply at REL; base-doing, base-apply at tddux@0.1.1), 52 runs, rerun
 allowance 9, estimate 11.33 USD, stop at 20 USD. No design change, so no second dry run.
 
-Lars, 2026-12-19, during part 1 (about 23:40 local):
+Lars, 2026-12-19, during part 1 (23:31 local):
 
 > Pre-approve all paid milestone runs as recommended
 
