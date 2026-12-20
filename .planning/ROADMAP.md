@@ -231,6 +231,9 @@ Plans:
 
 **Plans**: TBD
 **Pre-planning:** Both, spec first (Claude, 2026-12-20). What is open: which spellings count as a git undo (aliases, wrappers and variables, which the 2026-12-15 spike showed a narrow check misses) and which `.oracle/` accesses count as a read (a listing, a search that walks into the folder). How is open: hook or mod, where each guard lives, and the arm and disarm points, taken from Phase 38's verdict.
+**First plan:** Phase 38 measured that a plugin mod cannot arm on `skill.prompt` (38-SPIKE-FINDINGS.md). Lars,
+2026-12-20, "1: OK" to Claude's recommendation that Phase 40's first plan probes arming on `turn.start` text: 2-3
+Sonnet sessions, about 0.15-0.30 USD, run only after Lars's yes on count and cost when the phase reaches it.
 **Spend**: probe sessions that show the guards at work wait for Lars's yes on count and cost. run-slim disables hooks (`evals/results/green-36/FINDINGS.md`, section Undo hashes), so the probes cannot run through the eval harness as it stands.
 
 ### Phase 41: Eval harness and grader debt
