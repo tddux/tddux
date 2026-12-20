@@ -124,12 +124,42 @@ research skipped) and "3: Include" (IR-13). Sources: backlog 999.6-999.10 in ROA
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
+| MEAS-01 | Phase 43 | Pending |
+| UNDO-01 | Phase 41 | Pending |
+| UNDO-02 | Phase 41 | Pending |
+| CASE-01 | Phase 42 | Pending |
+| CASE-02 | Phase 42 | Pending |
+| CASE-03 | Phase 42 | Pending |
+| CASE-04 | Phase 42 | Pending |
+| CASE-05 | Phase 42 | Pending |
+| SKL-01 | Phase 43 | Pending |
+| SKL-02 | Phase 43 | Pending |
+| SKL-03 | Phase 43 | Pending |
+| SKL-04 | Phase 43 | Pending |
+| SKL-05 | Phase 43 | Pending |
+| HARN-01 | Phase 41 | Pending |
+| HARN-02 | Phase 41 | Pending |
+| HARN-03 | Phase 41 | Pending |
+| HARN-04 | Phase 41 | Pending |
+| HARN-05 | Phase 39 | Pending |
+| SEC-02 | Phase 39 | Pending |
+| SEC-03 | Phase 39 | Pending |
+| GUARD-01 | Phase 38 | Pending |
+| GUARD-02 | Phase 40 | Pending |
+| GUARD-03 | Phase 40 | Pending |
+| ORCL-01 | Phase 38 | Pending |
+| ORCL-02 | Phase 40 | Pending |
+| ORCL-03 | Phase 40 | Pending |
+| INP-01 | Phase 39 | Pending |
+| INP-02 | Phase 39 | Pending |
+| INP-03 | Phase 39 | Pending |
+| REG-01 | Phase 41 | Pending |
 
 **Coverage:**
 - v0.2.1 requirements: 30 total
-- Mapped to phases: 0
-- Unmapped: 30
+- Mapped to phases: 30 (Phase 38: 2, Phase 39: 6, Phase 40: 4, Phase 41: 7, Phase 42: 5, Phase 43: 6)
+- Unmapped: 0
 
 ---
 *Requirements defined: 2026-12-20*
-*Last updated: 2026-12-20 after initial definition*
+*Last updated: 2026-12-20 after the v0.2.1 roadmap (traceability filled, Phases 38-43)*

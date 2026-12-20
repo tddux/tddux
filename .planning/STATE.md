@@ -3,10 +3,10 @@ gsd_state_version: "1.0"
 milestone: v0.2.1
 milestone_name: Debt and hardening
 status: planning
-last_updated: "2026-12-20T11:50:37.593Z"
+last_updated: "2026-12-20T12:20:20.000Z"
 last_activity: 2026-12-20
 progress:
-  total_phases: 0
+  total_phases: 6
   completed_phases: 0
   total_plans: 0
   completed_plans: 0
@@ -20,15 +20,17 @@ progress:
 See: .planning/PROJECT.md (updated 2026-12-20 -- started milestone v0.2.1)
 
 **Core value:** the green step makes the one failing test pass with the simplest sufficient production-code change and runs all the tests; the move follows confidence (Beck); `tddux-green` picks transformations that make code handle more cases by TPP's rough priority order, a simpler test first when one exists (Martin); no production code recognizing the test's inputs to fake a general rule; non-generalizing greens follow their own references; structure changes, including replacing a fake's constant on a green bar, are refactoring (blended Core Value, Lars 2026-12-13 "1: OK"; see PROJECT.md); explaining TPP lives in `tddux-coach`; `tddux-tpp` folds into `tddux-green` in v0.2.0 (Lars's full-fold ruling, 2026-12-13). tddux@0.1.0 shipped `tddux-red`, `tddux-tpp` and `tddux-refactor` as skills that do their step, plus `tddux-coach`.
-**Current focus:** defining requirements for v0.2.1 (v0.2.0 shipped 2026-12-20)
+**Current focus:** v0.2.1 Debt and hardening -- Phase 38, Guard spike and oracle study (roadmap created 2026-12-20,
+waiting for Lars's approval)
 **Milestone:** v0.2.1 (Debt and hardening)
 
 ## Current Position
 
-Phase: Not started (defining requirements)
-Plan: -
-Status: Defining requirements
-Last activity: 2026-12-20 -- Milestone v0.2.1 started
+Phase: 38 (Guard spike and oracle study) -- first of 6 phases in v0.2.1 (Phases 38-43)
+Plan: --
+Status: Ready to plan once Lars approves the roadmap; Phase 38's spike (about 1 USD) waits for his yes on count and cost
+Last activity: 2026-12-20 -- Roadmap created (Phases 38-43, 30 requirements; backlog 999.6-999.10 promoted and marked
+in place)
 
 
 ## Performance Metrics

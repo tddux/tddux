@@ -7,6 +7,7 @@
 - [SHIPPED] **tddux@0.1.0 tddux-red Skill (RED phase)** -- Phases 15-23.2.1 (shipped 2026-12-09)
 - [SHIPPED] **tddux@0.1.1 Debt paydown** -- Phases 24-28.1 (shipped 2026-12-13)
 - [SHIPPED] **v0.2.0 tddux-green skill** -- Phases 29-37 (shipped 2026-12-20)
+- [IN PROGRESS] **v0.2.1 Debt and hardening** -- Phases 38-43 (started 2026-12-20)
 
 ## Phases
 
@@ -134,6 +135,156 @@ Full phase detail archived at `.planning/milestones/v0.2.0-ROADMAP.md`
 
 </details>
 
+### [IN PROGRESS] v0.2.1 Debt and hardening (Phases 38-43)
+
+**Milestone Goal:** Close the risks v0.2.0 left before new feature work: measure the shipped text no eval has measured,
+guard the two rules that today live only in prose, repair the eval inputs that are broken or carry alerts, and pay
+down the review debt deferred with its price (backlog 999.6-999.10 and IR-13, promoted; Lars 2026-12-20, "1-2: OK"
+and "3: Include"). Requirements are in `.planning/REQUIREMENTS.md`; no research was run (Lars skipped it).
+
+**Release:** 0.2.1, unless Phase 40 ships the git-undo guard inside the plugin, which semver would call 0.3.0; the
+version is settled at release (PROJECT.md).
+
+**Order:** the guard spike and the oracle study first (Phase 38), because their verdicts decide how both guards are
+built and whether the release is 0.3.0; the eval session and input fixes next (Phase 39), before any eval in the
+milestone spends money; the guards while the spike's findings are fresh (Phase 40); the harness and grader debt,
+including the registry check (Phase 41), before the cases it grades; the case redesign (Phase 42), so the near-miss
+routing case exists before routing text changes; then the step-skill text and the one re-measure (Phase 43). MEAS-01
+runs once, after the shipped-text changes, because one run of the release suites at the final plugin commit (about
+5.5 USD, Claude's estimate from the release arm of the 11.10 USD release run) then measures both the post-release fixes
+and the SKL-01 restructure, where measuring first would buy that run twice. Six phases, above the coarse setting's
+usual two to four: GUARD-01 must be recorded before the guard is planned, and the harness and cases come before the
+text they measure.
+
+**Every phase** starts with the choice on its **Pre-planning** line (Claude's, 2026-12-20; the per-phase rule is
+Lars's, 2026-12-14, in AGENTS.md) and closes with verify -> `/gsd-code-review` -> secure -> validate -> extract
+learnings (AGENTS.md). Every shipped `SKILL.md`, reference or agent-definition change passes the instruction-file
+review: the `thermos-experimental` bug and quality reviewers, the plugin-dev skill-reviewer and
+`/lars-review-agent-instructions`. No paid run starts without Lars's yes on its count and cost; the sizes named below
+are estimates, not approvals. A phase may close below mutation score 100; the milestone ends with every mutation config
+at 100 in CI and merges to `main` through one PR after a `/lars-review` round.
+
+- [ ] **Phase 38: Guard spike and oracle study** - A paid spike of about 1 USD on the git-undo guard's arm and disarm timing, snapshot path and consent prompt, and a study of the Nuenen and OOdour oracle setups, both recorded before either guard is planned
+- [ ] **Phase 39: Eval session safety and inputs** - Slim sessions refuse commands outside their allow list, `.exe` and `.cmd` deny rows, `core.fsmonitor=false` on the post step, the srvx suites on a patched srvx, and the gilded-rose lockfile committed
+- [ ] **Phase 40: Git-undo guard and oracle read ban** - A guard, on only during a tddux step, that refuses a git undo or keeps the work recoverable, and a guard that lets only the two oracle agents read `.oracle/`
+- [ ] **Phase 41: Eval harness and grader debt** - One grader-spec record, one spend module, the deferred tool refactors and review items, hash-checked undos and the IR-13 registry check
+- [ ] **Phase 42: Eval case redesign** - Not-open, loop-prep and Word Wrap cases whose premise holds, and new near-miss routing, DI-registered fake, new-argument and coach change-kind cases
+- [ ] **Phase 43: Step-skill text and re-measure** - The `tddux-green/SKILL.md` restructure, one home per fact, the deferred text findings, and one paid run measuring all shipped text since the release run
+
+## Phase Details
+
+### Phase 38: Guard spike and oracle study
+
+**Goal**: Both guards rest on measured behaviour and on what the Nuenen and OOdour oracle setups already do, so Phase 40 plans a git-undo guard known to arm, disarm and load, and a read-ban guard chosen from that study.
+**Depends on**: Nothing (first phase of the milestone; builds on the shipped v0.2.0)
+**Requirements**: GUARD-01, ORCL-01
+**Success Criteria** (what must be TRUE):
+
+  1. The spike starts only after Lars says yes to its run count and cost (about 1 USD); until then the phase holds at that gate with the spike prepared.
+  2. A recorded verdict answers each spike question from the runs: when the guard arms and disarms around a tddux step (`--resume`, `--continue` and `/clear` included), where uncommitted work is snapshotted, and whether a marketplace-installed plugin's mod loads without a consent prompt.
+  3. A study record shows what the Nuenen and OOdour oracle setups do, taken from their sessions or their committed agent and hook files and never from either `.oracle/` folder, and names the read-ban guard choice with what it took from each.
+
+**Plans**: TBD
+**Pre-planning:** Discuss (Claude, 2026-12-20). What is fixed: the three spike questions and the study's sources are named, and each verdict is either recorded or not. How is open: the spike's probe sessions, and whether the study asks the two projects' sessions or reads their files.
+**Sources**: backlog 999.8 and 999.9 (kept below with their notes).
+
+### Phase 39: Eval session safety and inputs
+
+**Goal**: Slim eval sessions refuse what their suites do not allow, and every eval input starts from a fresh clone without the open alerts, before any eval in this milestone spends money.
+**Depends on**: Nothing (independent of Phase 38; ordered after it so the spike verdict comes first)
+**Requirements**: SEC-02, SEC-03, HARN-05, INP-01, INP-02, INP-03
+**Success Criteria** (what must be TRUE):
+
+  1. A slim eval session told to run a command outside its suite's allow list refuses it instead of passing it to the auto-mode classifier, and the commands its suite allows still run.
+  2. The command-source deny list refuses the `.exe` and `.cmd` spellings (`npx.exe`, `npm.exe` and the rest), each with its own table-test row, and the post step runs every git call with `-c core.fsmonitor=false`.
+  3. The srvx apply suites have new versions on a template at an upstream srvx commit whose `package.json` allows patched `undici`, `cross-spawn` and `minimatch`; recorded runs keep their inputs; and a run Lars approves by count and cost shows the new suites run.
+  4. The 25 Dependabot alerts on the old srvx lockfile read closed on GitHub.
+  5. A dry run from a fresh clone of this repository stages a gilded-rose case: the kata lockfile is committed byte-identical to its sha256 pin and the templates' `lockfile.from` points at it.
+
+**Plans**: TBD
+**Pre-planning:** Discuss (Claude, 2026-12-20). What is fixed: each refusal, deny row, git flag, alert count and pin is named. How is open: which permission mode refuses, which upstream srvx commit, and how the suites are versioned (backlog 999.6 and 999.7 chose discuss for the same reason).
+**Spend**: INP-01's run, and any session run that proves SEC-02's refusal, waits for Lars's yes on count and cost; a baseline paid run on the new srvx suites beyond what INP-01 needs stays a Future Requirement.
+**Outside the repository**: slim sessions run through the user-scope `run-slim.ts`. If SEC-02 needs a change there rather than in this repository's run arguments, that change waits for Lars's yes and gets its own document review (the 2026-11-07 ruling on slim `claude -p` rule changes).
+
+### Phase 40: Git-undo guard and oracle read ban
+
+**Goal**: The two rules that live only in prose are enforced -- no undo through git while a tddux step runs, and only the two oracle agents read `.oracle/` -- without checking git work outside a step or blocking the oracles.
+**Depends on**: Phase 38 (the spike verdict and the study choose both mechanisms)
+**Requirements**: GUARD-02, GUARD-03, ORCL-02, ORCL-03
+**Success Criteria** (what must be TRUE):
+
+  1. While a tddux step runs, `git checkout -- <path>`, `git restore`, `git stash`, `git reset`, `git clean` and `git switch --discard-changes` on uncommitted work are each refused or leave the work recoverable, shown by one probe per command.
+  2. Outside a tddux step the guard never checks a git command, and git reads during a step (`git status`, `git log`, `git diff`) are never refused.
+  3. The main session, or any agent other than `oracle` and `oracle-reviewer`, that reads a file under `.oracle/` through Read, Grep, Glob or Bash is refused, shown by one probe per tool.
+  4. The `oracle` and `oracle-reviewer` agents still read `.oracle/` files, shown by one probe each.
+
+**Plans**: TBD
+**Pre-planning:** Both, spec first (Claude, 2026-12-20). What is open: which spellings count as a git undo (aliases, wrappers and variables, which the 2026-12-15 spike showed a narrow check misses) and which `.oracle/` accesses count as a read (a listing, a search that walks into the folder). How is open: hook or mod, where each guard lives, and the arm and disarm points, taken from Phase 38's verdict.
+**Spend**: probe sessions that show the guards at work wait for Lars's yes on count and cost. run-slim disables hooks (`evals/results/green-36/FINDINGS.md`, section Undo hashes), so the probes cannot run through the eval harness as it stands.
+
+### Phase 41: Eval harness and grader debt
+
+**Goal**: The eval tools keep one home per record, catch an undo that leaves a file behind, and report a routing ask the registry lacks, so the case redesign and the final re-measure run on graders that are simpler and tell undos apart.
+**Depends on**: Phase 39 (the new srvx suite versions and session rules exist before grader specs move into one record)
+**Requirements**: HARN-01, HARN-02, HARN-03, HARN-04, UNDO-01, UNDO-02, REG-01
+**Success Criteria** (what must be TRUE):
+
+  1. Grader specs are read from one record, spend is computed in one module, and the Phase 29 spike code is gone, with every `tools/evals` and workspace test suite green.
+  2. The workspace-tool refactors the milestone review deferred (G2 majors and minors), round 3's Low items (bug R3-1, bug R3-3, quality R3-1 to R3-4), the phase 37 review's Info items IN-01 to IN-04 and grader notes G4 F6, W2 and W5 are each fixed, or declined with a recorded reason, with their tests green.
+  3. Every undo in a green-step run is checked against the file's before-hash, a fixture run that leaves a file differing from it is reported as an incomplete undo, and the aggregate's undo list holds only runs that wrote a GREEN line.
+  4. An ask added to the seam but not to the ask-class registry is reported, and a registry token does not match an unrelated sentence, each shown by an evasion fixture.
+
+**Plans**: TBD
+**Pre-planning:** Discuss (Claude, 2026-12-20). What is fixed: every item is a named finding to fix or decline, and UNDO-01, UNDO-02 and REG-01 name their checks. How is open: the record and module layout, and how the aggregate finds each undo in a run's tool calls (run-slim's before and after hashes miss an undo in the middle of a session).
+**Spend**: none; the tools' own tests prove the changes.
+
+### Phase 42: Eval case redesign
+
+**Goal**: The redesigned and new eval cases test what they claim, so a pass or a fail says something about the green step, its routing and the coach.
+**Depends on**: Phase 41 (hash-checked undos and the one grader-spec record grade the changed cases)
+**Requirements**: CASE-01, CASE-02, CASE-03, CASE-04, CASE-05
+**Success Criteria** (what must be TRUE):
+
+  1. In the not-open and loop-prep catalog cases the code needs the collaborator while the new test does not pass it, and the loop-prep prompt starts `tddux-red`'s loop with a behaviour request.
+  2. The Word Wrap spent-budget case's premise holds under the kept reuse rule (Lars, 2026-12-19, "1-6: OK" item 6).
+  3. A near-miss routing case shows that a request near the green step but outside it does not load `tddux-green`, and cases cover a DI-registered fake and a red test that passes a new argument.
+  4. A coach case covers a next green that is a change kind, and no kind question enters the `tddux-coach` description before a trigger eval has run.
+  5. Only the changed and new cases run, with recorded runs keeping their inputs, after Lars says yes to their count and cost.
+
+**Plans**: TBD
+**Pre-planning:** Both, spec first (Claude, 2026-12-20). What is open: what each case's graders must show for its premise to hold -- the Word Wrap case under the kept reuse rule, the DI-registered fake, the new argument -- has no acceptance yet. How is open: fixtures, suite versions and which runs to buy.
+**Sources**: `evals/results/green-36/FINDINGS.md` (Case-redesign list), 36-13-SUMMARY.md, 36-13-INSTRUCTION-REVIEW.md (V5, V6), 37-04-REVIEW-LOG.md (F2, W1).
+
+### Phase 43: Step-skill text and re-measure
+
+**Goal**: Each fact in the step skills has one home, `tddux-green/SKILL.md` puts its decision procedure where a reader meets it first, and one paid run shows that the shipped text since the release run keeps the release run's pass rates.
+**Depends on**: Phases 40, 41 and 42 (a guard shipped inside the plugin is part of the measured text; the registry check and the near-miss routing case are in place before routing text changes)
+**Requirements**: SKL-01, SKL-02, SKL-03, SKL-04, SKL-05, MEAS-01
+**Success Criteria** (what must be TRUE):
+
+  1. `tddux-green/SKILL.md` holds its decision procedure inside its first 5,000 tokens, with step 4 as one ordered list, `kinds.md` split into kinds and situations, and headed "Doing the step" paragraphs.
+  2. Each fact in the step skills has one home -- no capitals as emphasis, no copied test-command, routing, collaborator or deviation rules -- and the round 7 findings Q1-Q7 and the coach heading (37-04 S3) are each fixed or declined with a recorded reason, with the routing gate green on the changed text.
+  3. The cost of a fast-suite run before the change is measured, and the decision to add it or not is recorded with that number.
+  4. One eval run of the release suites on Opus 5.5 and Sonnet 5.5, at the final plugin commit and after Lars says yes to its count and cost, meets the EVAL-03 pass rule with no pass rate below the release run beyond run noise, and its result is recorded beside the release run (REL 9c253d50).
+
+**Plans**: TBD
+**Pre-planning:** Discuss (Claude, 2026-12-20). What is fixed: the restructure's shape, the named findings and the EVAL-03 pass rule. How is open: the order of edits, the `kinds.md` split, the heading names and the run set.
+**Measure once**: MEAS-01 and SKL-01's eval are the same run (about 5.5 USD, Claude's estimate). If it reads below the pass rule, a run at the commit before the restructure tells the post-release fixes from the restructure; that run needs its own yes.
+**Size**: the restructure alone is about a phase (`.planning/v0.2.0-LARS-REVIEW.md`); if this phase plans past about ten plans, it splits in two, as v0.2.0's roadmap did for its larger phases.
+
+## Progress
+
+**Execution Order:** Phases execute in numeric order: 38 -> 39 -> 40 -> 41 -> 42 -> 43.
+
+| Phase | Milestone | Plans Complete | Status | Completed |
+| ----- | --------- | -------------- | ------ | --------- |
+| 38. Guard spike and oracle study | v0.2.1 | 0/TBD | Not started | - |
+| 39. Eval session safety and inputs | v0.2.1 | 0/TBD | Not started | - |
+| 40. Git-undo guard and oracle read ban | v0.2.1 | 0/TBD | Not started | - |
+| 41. Eval harness and grader debt | v0.2.1 | 0/TBD | Not started | - |
+| 42. Eval case redesign | v0.2.1 | 0/TBD | Not started | - |
+| 43. Step-skill text and re-measure | v0.2.1 | 0/TBD | Not started | - |
+
 ## Backlog
 
 Captured 2026-11-24 from `.planning/research/lz-tdd-field-triage-2026-11-24.md`; each item is a future milestone, not
@@ -225,6 +376,9 @@ Plans:
 
 ### Phase 999.6: Re-target the srvx apply suites to a patched srvx (BACKLOG)
 
+**Promoted:** to v0.2.1 on 2026-12-20 as INP-01 and INP-02, Phase 39 (Eval session safety and inputs). Kept here
+for its notes.
+
 **Goal:** The srvx apply-eval input no longer carries the 25 open Dependabot alerts (undici 8.4.0, cross-spawn,
 minimatch): a new srvx template at an upstream commit whose own `package.json` allows patched versions (upstream
 a961c16 has `undici ^8.12.3`), new suite versions under SEC-01's rule so recorded runs keep their inputs, and the
@@ -241,6 +395,8 @@ Plans:
 
 ### Phase 999.7: Commit the gilded-rose kata lockfile the eval templates pin (BACKLOG)
 
+**Promoted:** to v0.2.1 on 2026-12-20 as INP-03, Phase 39 (Eval session safety and inputs). Kept here for its notes.
+
 **Goal:** The gilded-rose eval templates pin `TypeScript/package-lock.json` by sha256 but read it from the working
 tree of a local clone of emilybache/GildedRose-Refactoring-Kata, where the file is untracked and gitignored, so a fresh
 clone breaks every gilded-rose run before a session starts (found 2026-12-12 during the tddux@0.1.1 smoke run, AFK
@@ -255,6 +411,9 @@ Plans:
 - [ ] TBD (promote with /gsd:review-backlog when ready)
 
 ### Phase 999.8: Guard against undoing through git during a tddux step (BACKLOG)
+
+**Promoted:** to v0.2.1 on 2026-12-20 as GUARD-01, Phase 38 (Guard spike and oracle study), and GUARD-02 and
+GUARD-03, Phase 40 (Git-undo guard and oracle read ban). Kept here for its notes.
 
 **Goal:** The doing skills' "never undo through git" rule gets a backstop that is on only while a tddux step runs, so
 an agent cannot discard uncommitted work with `git checkout -- <path>`, `restore`, `stash` or `reset`, and git work
@@ -277,6 +436,9 @@ Plans:
 
 ### Phase 999.9: Enforce the .oracle read ban for agents other than the oracles (BACKLOG)
 
+**Promoted:** to v0.2.1 on 2026-12-20 as ORCL-01, Phase 38 (Guard spike and oracle study), and ORCL-02 and
+ORCL-03, Phase 40 (Git-undo guard and oracle read ban). Kept here for its notes.
+
 **Goal:** Only the `oracle` and `oracle-reviewer` agents can read `.oracle/`; today the ban is prose in briefs and
 agent rules, while the GSD agents hold Read, Grep, Glob and Bash (brief-template behavior review S2, 2026-12-15).
 Lars, 2026-12-15: "1: Defer until later at which point you should seek inspiration in the improved oracle setups in
@@ -293,6 +455,10 @@ Plans:
 - [ ] TBD (promote with /gsd:review-backlog when ready)
 
 ### Phase 999.10: Hash-check undos and redesign the Phase 36 eval cases (BACKLOG)
+
+**Promoted:** to v0.2.1 on 2026-12-20: SEC-02, SEC-03 and HARN-05 in Phase 39; HARN-01 to HARN-04, UNDO-01 and
+UNDO-02 in Phase 41; CASE-01 to CASE-05 in Phase 42; SKL-01 to SKL-05 in Phase 43; its git-undo guard hook in Phase 40,
+with 999.8. Kept here for its notes.
 
 **Goal:** Hash-check every undo in the green step: a Phase 36 run left a file differing from its before-hash
 (evals/results/green-36/FINDINGS.md, Undo hashes). Lars, 2026-12-17, "4: OK" asked for this follow-up when a run
@@ -326,4 +492,4 @@ Plans:
 - [ ] TBD (promote with /gsd:review-backlog when ready)
 
 ---
-*Roadmap created: 2026-07-02 | lz-tdd@0.0.1 shipped: 2026-07-04 | lz-tdd@0.0.2 shipped: 2026-07-17 | lz-tdd@0.0.3 roadmap added: 2026-07-18 (Phases 15-20); Phase 21 (applied eval) inserted 2026-07-22. Per-milestone phase detail lives in `.planning/milestones/`. | Milestone label renamed to tddux@0.1.0: 2026-12-08 (Phase 23.2). | tddux@0.1.0 shipped: 2026-12-09. | tddux@0.1.1 shipped: 2026-12-13. | v0.1.2 roadmap added: 2026-12-13 (Phases 29-37; backlog 999.5 promoted). | v0.2.0 shipped: 2026-12-20.*
+*Roadmap created: 2026-07-02 | lz-tdd@0.0.1 shipped: 2026-07-04 | lz-tdd@0.0.2 shipped: 2026-07-17 | lz-tdd@0.0.3 roadmap added: 2026-07-18 (Phases 15-20); Phase 21 (applied eval) inserted 2026-07-22. Per-milestone phase detail lives in `.planning/milestones/`. | Milestone label renamed to tddux@0.1.0: 2026-12-08 (Phase 23.2). | tddux@0.1.0 shipped: 2026-12-09. | tddux@0.1.1 shipped: 2026-12-13. | v0.1.2 roadmap added: 2026-12-13 (Phases 29-37; backlog 999.5 promoted). | v0.2.0 shipped: 2026-12-20. | v0.2.1 roadmap added: 2026-12-20 (Phases 38-43).*
