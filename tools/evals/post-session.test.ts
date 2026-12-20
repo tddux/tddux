@@ -405,6 +405,19 @@ test('startSlimRun of a suite with testPaths writes raw/pre.json after the scaff
   assert.deepEqual(['pre.json', 'post.json'].map((name) => existsSync(`${none.runDir}/raw/${name}`)), [false, false]);
 });
 
+test('startSlimRun fails a run before its session when the run folder already holds a held-out path', async () => {
+  const base = `${root}/start-held-out-shipped`;
+  const plain = plannedRun(`${base}/shipped/run-2`);
+  const run: PlannedRun = { ...plain, suite: { ...plain.suite, testPaths: ['test/'] } };
+  const scaffold = Buffer.from('git init -q\nmkdir test\necho spec > test/a.spec.ts\n');
+  const ctx = stubContext(base, run, { graders: [], scaffold, heldOut: [{ path: 'test/a.spec.ts', bytes: Buffer.from('held out\n') }] });
+
+  assert.deepEqual(
+    [await withStubProjects(ctx, () => startSlimRun(run, ctx)), existsSync(`${run.runDir}/raw/pre.json`), existsSync(`${run.runDir}/raw/prompt.txt`)],
+    ['failed', true, false],
+  );
+});
+
 // A run-slim stand-in that rewrites test/a.spec.ts in its --cwd, as a session weakening a test through Bash would,
 // then behaves as the stubs.ts stand-in.
 function weakeningRunSlim(dir: string): string {
