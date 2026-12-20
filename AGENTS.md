@@ -68,6 +68,10 @@ a question that is high-impact and not high-confidence (the trap quadrant in GSD
 agent (the owned books in `.oracle/`) before it is decided. An answer the books settle becomes the decision, cited as
 the oracle's; a question the books do not settle stays UNRESOLVED in CONTEXT.md as before (Claude's reading).
 
+Lars, 2026-12-20, "1-2: OK" to Claude's recommendation to extend this rule to milestone v0.2.1 for Phases 40, 42 and
+43 (the git-undo forms, the eval-case premises, the `tddux-green` restructure). The same rule applies at every step of
+those three phases.
+
 ## Milestones merge to main through a PR
 
 Lars, 2026-11-29: "Every Milestone should be merged to `main` via a PR with a PR description created by combining
