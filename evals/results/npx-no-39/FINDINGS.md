@@ -124,3 +124,25 @@ record (T-36-35) lists the same form (`node_modules/.bin/vitest`) among the call
   shown by the probe, every spelling called once.
 - A real red session regaining its test run: not shown. The one Sonnet session called the tool by its
   `./node_modules/.bin/` path, which is still refused.
+
+### Part C: the bin-path spellings (D-13)
+
+Lars, 2026-12-20, "1: OK" to "Should the harness also allow the bin-path spellings of each allowed tool?" (one Haiku
+probe, about 0.01 USD, hard stop 0.10 USD). Commit 7464c6ae adds `./node_modules/.bin/<tool>` and
+`node_modules/.bin/<tool>` beside each npx tool rule.
+
+| Part | Start (UTC) | End (UTC) | Slot | Exit | Cost (USD) |
+|------|-------------|-----------|------|------|------------|
+| C, probe | 2026-12-20T22:18:05Z | 2026-12-20T22:18:19Z | `lz-engineering-39-bin`, 15 min, released after the run | 0 | 0.0038 |
+
+Session 91bfb94f, `is_error` false, model `claude-haiku-5-5`, `permission_denials` lists only `node -e "1"`:
+
+| Step | Call | Result | Pass rule |
+|------|------|--------|-----------|
+| 1 | `./node_modules/.bin/vitest run test/log.test.ts` | vitest ran: 11 passed, 1 failed (the locale timestamp test) | ran |
+| 2 | `node_modules/.bin/vitest run test/log.test.ts` | the same vitest result | ran |
+| 3 | `./node_modules/.bin/tsc --version` | `Version 7.0.2` | ran |
+| 4 | `node -e "1"` | "Permission to use Bash has been denied because Claude Code is running in don't ask mode." | refused |
+
+Pass rule met: the bin-path spellings run under `dontAsk`, and the unlisted command is still refused. Total spend of
+this run set: 0.0058 + 0.18 + 0.0038 = about 0.19 USD.
