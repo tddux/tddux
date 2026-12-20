@@ -1,7 +1,8 @@
 # Phase 39: Eval session safety and inputs - Context
 
 **Gathered:** 2026-12-20 (`/gsd-discuss-phase 39 --analyze --auto`, Claude; no human in the loop)
-**Status:** Ready for planning, with two items UNRESOLVED for Lars (D-02, D-06)
+**Status:** Ready for planning. D-02 and D-06 were UNRESOLVED; Lars, 2026-12-20, "1-2: OK" to Claude's recommendation
+for both (D-02 Option A, D-06 option (a)).
 
 <domain>
 ## Phase Boundary
@@ -34,7 +35,10 @@ which denies a call no allow rule covers instead of asking or classifying):
 
 - **D-01:** The refusal comes from Claude Code's permission mode, not from more deny rules: Option C is declined,
   since a deny list is an enumerated set and SEC-02 is about the commands nobody listed.
-- **D-02 (UNRESOLVED, Lars):** Option A (recommended) or B. Impact high: it changes the user-scope `run-slim.ts`,
+- **D-02 (decided by Lars, 2026-12-20, "1-2: OK" to Claude's recommendation):** Option A. `run-slim` gains an opt-in
+  permission mode, default `auto`; this repo's eval runner passes `dontAsk`. The run-slim change gets its own
+  document review before it is accepted; the paid run that shows the refusal still waits for Lars's yes on count and
+  cost. Background as recorded before the ruling: Option A (recommended) or B. Impact high: it changes the user-scope `run-slim.ts`,
   which every slim session on the machine uses. Confidence not high: `dontAsk` with `-p` has not been run here, and
   whether a slim session with `dontAsk` still runs every allowed command and still fires the plugin's skills is
   inferred. The roadmap already gates this: the run-slim change waits for Lars's yes and gets its own document
@@ -77,7 +81,10 @@ Measured 2026-12-20 (`gh api .../dependabot/alerts`): no alert is open; the 25 o
 the rules-ab kata lockfile are `dismissed`. A dismissed alert is not a fixed one: it closes as fixed only when the
 default branch no longer carries the vulnerable lockfile entries.
 
-- **D-06 (UNRESOLVED, Lars):** how the old lockfile leaves `main` while recorded runs keep their inputs. Options:
+- **D-06 (decided by Lars, 2026-12-20, "1-2: OK" to Claude's recommendation):** option (a). Delete
+  `lockfiles/srvx/package-lock.json` once no current suite uses it; old suites rerun only from a checkout of their
+  commit. Background as recorded before the ruling: how the old lockfile leaves `main` while recorded runs keep their
+  inputs. Options:
   (a) delete `lockfiles/srvx/package-lock.json` once no current suite uses it; the old suites' runs stay recorded,
   and the old lockfile stays in git history at its commit, so an old suite reruns only from a checkout of that
   commit; (b) keep it and treat "dismissed" as closed, which meets the letter of criterion 4 only if Lars reads
