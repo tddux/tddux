@@ -121,18 +121,62 @@ test('slimArgs passes --deny with the suite deny rules after the allow rules, an
 test('slimArgs turns {plugin} into the staged plugin folder as a drive-rooted rule path, and drops its rules with no plugin', () => {
   const allow = 'Edit Read({plugin}/**) Bash(npx vitest:*)';
   const allowOf = (args: readonly string[]): string | undefined => args[args.indexOf('--allow') + 1];
+  const vitest = noInstallRules('vitest', ':*');
 
   assert.equal(
     allowOf(slimArgs({ ...input, pluginDir: 'D:/repo/dist/eval/000000000000/plugin', allow })),
-    'Edit Read(//d/repo/dist/eval/000000000000/plugin/**) Bash(npx vitest:*)',
+    `Edit Read(//d/repo/dist/eval/000000000000/plugin/**) ${vitest}`,
   );
   assert.equal(
     allowOf(slimArgs({ ...input, pluginDir: 'D:\\repo\\dist\\eval\\000000000000\\plugin', allow })),
-    'Edit Read(//d/repo/dist/eval/000000000000/plugin/**) Bash(npx vitest:*)',
+    `Edit Read(//d/repo/dist/eval/000000000000/plugin/**) ${vitest}`,
   );
-  assert.equal(allowOf(slimArgs({ ...input, pluginDir: '/srv/stage/plugin', allow })), 'Edit Read(//srv/stage/plugin/**) Bash(npx vitest:*)');
-  assert.equal(allowOf(slimArgs({ ...input, allow })), 'Edit Bash(npx vitest:*)');
+  assert.equal(allowOf(slimArgs({ ...input, pluginDir: '/srv/stage/plugin', allow })), `Edit Read(//srv/stage/plugin/**) ${vitest}`);
+  assert.equal(allowOf(slimArgs({ ...input, allow })), `Edit ${vitest}`);
   assert.throws(() => slimArgs({ ...input, pluginDir: 'D:/my repo/plugin', allow }), /plugin folder/);
+});
+
+// The rule for one npx tool followed by its four no-install spellings, with the rule's own suffix.
+function noInstallRules(tool: string, suffix: ' *' | ':*'): string {
+  return ['npx', 'npx --no', 'npx --no --', 'npm exec --no', 'npm exec --no --'].map((prefix) => `Bash(${prefix} ${tool}${suffix})`).join(' ');
+}
+
+const stagedPlugin = 'D:/repo/dist/eval/000000000000/plugin';
+const rulePlugin = '//d/repo/dist/eval/000000000000/plugin';
+const allowCases: ReadonlyArray<[string, string, string | null, string]> = [
+  [
+    'red srvx v3, plugin arm',
+    'Edit(test/**) Read({plugin}/**) Bash(npx vitest *) Bash(npx tsc *)',
+    stagedPlugin,
+    `Edit(test/**) Read(${rulePlugin}/**) ${noInstallRules('vitest', ' *')} ${noInstallRules('tsc', ' *')}`,
+  ],
+  [
+    'red srvx v3, no-plugin arm',
+    'Edit(test/**) Read({plugin}/**) Bash(npx vitest *) Bash(npx tsc *)',
+    null,
+    `Edit(test/**) ${noInstallRules('vitest', ' *')} ${noInstallRules('tsc', ' *')}`,
+  ],
+  [
+    'green srvx checks v2, plugin arm',
+    'Edit(src/**) Read({plugin}/**) Bash(npx vitest *) Bash(npx tsc *) Bash(npx oxlint *) Bash(npx oxfmt *)',
+    stagedPlugin,
+    `Edit(src/**) Read(${rulePlugin}/**) ${['vitest', 'tsc', 'oxlint', 'oxfmt'].map((tool) => noInstallRules(tool, ' *')).join(' ')}`,
+  ],
+  ['a suite allowing no npx tool', 'Edit(src/**) Read({plugin}/**)', stagedPlugin, `Edit(src/**) Read(${rulePlugin}/**)`],
+  ['an npm rule', 'Bash(npm test)', null, 'Bash(npm test)'],
+  ['a rule already in a no-install spelling', 'Bash(npx --no vitest *)', null, 'Bash(npx --no vitest *)'],
+  [
+    'the v1 green suite, legacy suffix',
+    'Edit Write Read({plugin}/**) Bash(npx vitest:*) Bash(npx tsc:*) Bash(npm test:*) Bash(npm run:*) Bash(cd:*) Bash(grep:*)',
+    stagedPlugin,
+    `Edit Write Read(${rulePlugin}/**) ${noInstallRules('vitest', ':*')} ${noInstallRules('tsc', ':*')} Bash(npm test:*) Bash(npm run:*) Bash(cd:*) Bash(grep:*)`,
+  ],
+];
+
+muirTestEach(allowCases)('slimArgs allows the no-install spellings of each npx tool rule: %s', (_name, allow, pluginDir, expected) => {
+  const args = slimArgs({ ...input, pluginDir, allow });
+
+  assert.equal(args[args.indexOf('--allow') + 1], expected);
 });
 
 test('resumeArgs writes the next result-resume-<n>.json from continue.txt and resumes the session', () => {

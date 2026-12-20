@@ -57,17 +57,25 @@ function expandAllow(allow: string, pluginDir: string | null): string {
   return allow.replaceAll('{plugin}', `/${posix}`);
 }
 
+// Each whole rule Bash(npx <tool> *) or Bash(npx <tool>:*) gains the tool's no-install spellings after it, with the
+// rule's own suffix; any other rule passes unchanged.
+function withNoInstallSpellings(allow: string): string {
+  return allow.replaceAll(/(?<=^|\s)Bash\(npx ([^\s()-][^\s()]*)( \*|:\*)\)(?=\s|$)/g, (rule, tool: string, suffix: string) =>
+    [rule, ...['npx --no', 'npx --no --', 'npm exec --no', 'npm exec --no --'].map((prefix) => `Bash(${prefix} ${tool}${suffix})`)].join(' '),
+  );
+}
+
 // No rules folder: the session sees the plugin under test and nothing of the maintainer's setup. --offline replaces
 // the maintainer's allow list with run-slim's read-only one and denies the network tools, so the suite's own allow
 // list is all a run may do beyond reading; dontAsk refuses a call that allow list does not cover instead of passing
-// it to the auto-mode classifier.
+// it to the auto-mode classifier, so an allowed npx tool also gets the spellings that only keep npm from installing it.
 export function slimArgs(input: SlimInput): string[] {
   return [
     ...['--cwd', input.cwd, '--prompt-file', `${input.rawDir}/prompt.txt`, '--out', `${input.rawDir}/result.json`],
     ...['--model', input.model, '--rules', 'none', '--timeout-min', String(input.timeoutMinutes)],
     ...['--offline', '--permission-mode', 'dontAsk'],
     ...(input.pluginDir === null ? [] : ['--plugin-dir', input.pluginDir]),
-    ...(input.allow === null ? [] : ['--allow', expandAllow(input.allow, input.pluginDir)]),
+    ...(input.allow === null ? [] : ['--allow', expandAllow(withNoInstallSpellings(input.allow), input.pluginDir)]),
     ...(input.deny === null ? [] : ['--deny', input.deny]),
   ];
 }
