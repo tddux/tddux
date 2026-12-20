@@ -21,10 +21,16 @@ function isTestPath(path: string, testPaths: readonly string[]): boolean {
   return testPaths.some((entry) => path === entry || (entry.endsWith('/') && path.startsWith(entry)));
 }
 
+// A session can write the run folder's own .git/config, and a core.fsmonitor command set there would run whenever the
+// harness lists files.
+function runFolderGit(cwd: string, args: readonly string[]): string {
+  return git(cwd, ['-c', 'core.fsmonitor=false', ...args]);
+}
+
 // The run folder's own .gitignore keeps node_modules and build output out; -z keeps non-ASCII paths unquoted, and a
 // tracked file the session deleted is left out.
 function listedFiles(cwd: string): string[] {
-  return git(cwd, ['ls-files', '-z', '--cached', '--others', '--exclude-standard'])
+  return runFolderGit(cwd, ['ls-files', '-z', '--cached', '--others', '--exclude-standard'])
     .split('\0')
     .filter((path) => path !== '' && existsSync(`${cwd}/${path}`))
     .sort();

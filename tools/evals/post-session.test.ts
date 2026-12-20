@@ -86,6 +86,17 @@ test('hashRunFolder reads a testPaths entry without a trailing / as one file, no
   ]);
 });
 
+test('hashRunFolder lists the files without running a core.fsmonitor hook set in the git config of the run folder', () => {
+  const cwd = runFolder('fsmonitor-pre', { 'app/a.ts': 'x\n' });
+  const marker = `${root}/fsmonitor-pre-ran`;
+  git(cwd, ['config', 'core.fsmonitor', `echo ran >> '${marker}'`]);
+
+  assert.deepEqual(
+    [hashRunFolder(cwd, []).files.map(({ path }) => path), existsSync(marker)],
+    [['.gitignore', 'app/a.ts'], false],
+  );
+});
+
 test('postRecordSchema refuses a negative test count', () => {
   const record = { schemaVersion: 1, files: [], added: [], testRun: { status: 0, passed: -1, failed: 0, skipped: 0 }, heldOut: null };
 
@@ -152,6 +163,17 @@ test('runPostStep re-runs the tests after the after-hashes, with the testCommand
 
   const untested = runPostStep({ rawDir, cwd, testCommand: null, heldOut: [], toolchain: fakeToolchain([], []) });
   assert.equal(untested.testRun, null);
+});
+
+test('runPostStep finishes without running a core.fsmonitor hook the session set in the git config of the run folder', () => {
+  const cwd = runFolder('fsmonitor-post', { 'app/a.ts': 'x\n' });
+  const rawDir = `${root}/fsmonitor-post-raw`;
+  put(`${rawDir}/pre.json`, JSON.stringify(hashRunFolder(cwd, [])));
+  const marker = `${root}/fsmonitor-post-ran`;
+  git(cwd, ['config', 'core.fsmonitor', `echo ran >> '${marker}'`]);
+  const post = runPostStep({ rawDir, cwd, testCommand: null, heldOut: [], toolchain: fakeToolchain([], []) });
+
+  assert.deepEqual([post.files.length, post.added, existsSync(marker)], [2, [], false]);
 });
 
 test('runPostStep runs the held-out files alone after the re-run, records them, removes them even when the run throws, and gives the same record a second time', () => {
