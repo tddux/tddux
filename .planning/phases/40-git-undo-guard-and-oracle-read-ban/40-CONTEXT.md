@@ -1,8 +1,8 @@
 # Phase 40: Git-undo guard and oracle read ban - Context
 
 **Gathered:** 2026-12-21 (`/gsd-discuss-phase 40 --analyze --auto`, Claude; no human in the loop)
-**Status:** Ready for planning once Lars answers the "For Lars" items. U2 (D-19) and U5 (D-20) are UNRESOLVED and
-block the plans they touch; U3 (D-08) is decided as Claude's reading and listed for Lars to confirm.
+**Status:** Ready for planning. Lars ruled on 2026-12-21: U2 (D-19) option (a), U5 (D-20) option (a), U3 (D-08)
+confirmed, D-16 confirmed, and the arm probe's count and cost (D-01).
 
 <domain>
 ## Phase Boundary
@@ -157,7 +157,8 @@ Trade-off:
   source at `.claude/mods`, a marketplace named `tddux-dev` (never `tddux`, Phase 38 Pitfall 5), and `enabledPlugins`
   `oracle-firewall@tddux-dev`. A project-scope directory marketplace loads only in a trusted folder and then installs
   headlessly with no consent question (measured, Phase 38 s5 and s6); this repository's folder is trusted (inferred:
-  Lars works in it daily). `claude plugin validate .` must still pass.
+  Lars works in it daily). `claude plugin validate .` must still pass. Lars, 2026-12-21, "1. D-16: OK" to Claude's
+  recommendation of the committed settings file over his untracked `.claude/settings.local.json`.
 - **D-17:** The read ban is written down in `AGENTS.md` (a short section: what it refuses, the routes, the known
   misses, and the recovery when the guard itself is broken: Lars restores the guard's file from a terminal outside the
   session). The two oracle agent files are not edited (ORCL-03, SPEC out of scope). Consequence for this repository's
@@ -191,7 +192,7 @@ Trade-off:
 <for_lars>
 ## For Lars
 
-### U2: where the git-undo guard ships -- UNRESOLVED (D-19)
+### U2: where the git-undo guard ships -- decided by Lars (D-19)
 
 - **D-19:** Option (a), the git-undo guard ships in `plugins/tddux` as a plugin mod, idle until a step arms it, with
   one user-scope install check and an idle-overhead measurement in the git-undo probe set. Lars, 2026-12-21, "1. U2:
@@ -205,7 +206,7 @@ Trade-off:
   user-scope install check to the git-undo probe set so the load route is measured before release. **Reversibility:**
   one-way for (a) once released (a published plugin surface); reversible for (b) and (c).
 
-### U5: whether the read ban also refuses Lars's own `!` commands -- UNRESOLVED (D-20)
+### U5: whether the read ban also refuses Lars's own `!` commands -- decided by Lars (D-20)
 
 - **D-20:** Option (a), a `!` command is treated like any main-loop call; store upkeep happens in a terminal outside
   Claude Code. Lars, 2026-12-21, "U5: OK" to Claude's recommendation (a). Background: the 2.1.327 types file does not say whether a `!` command passes through `tool.call`, and a
