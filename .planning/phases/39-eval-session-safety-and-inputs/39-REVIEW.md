@@ -117,6 +117,16 @@ a Comparability section written by hand, but the harness does not enforce it.
 example `permissionMode: 'dontAsk'` in the `normalizeSlim` result, and refuse in `aggregate` when one table mixes
 values, as `assertOneCaseVersion` does for cases trees. In `resumeSlimRun`, read `--permission-mode` from the
 recorded `started.json` argv and refuse to resume when it differs from what `slimArgs` would pass now.
+**Fix status:** fixed in 2ba5881a, aggregate half only. Each slim run already recorded its mode: `startSlimRun`
+writes the run-slim argv `slimArgs` built, `--permission-mode dontAsk` included, to `raw/started.json` (pinned by the
+`startSlimRun` and `slimArgs` tests). The fix reads it back (`startedPermissionMode` in `slim.ts`, pinned against
+`startSlimRun` in `slim.test.ts`) instead of adding a second field, so the two recorded dontAsk run sets (safety-39,
+npx-no-39) keep their mode. `aggregate` now refuses a run set whose slim runs started under two modes, or under one and
+none; a run set whose slim runs all predate the flag records no mode and still aggregates. Plugin-eval runs are not
+counted. The new `aggregate.test.ts` case for two modes, and for a mode beside none, failed before the fix ("Missing
+expected exception"). A read-only scan of the local `evals/results` run sets found each one uniform (all slim runs
+with a mode, or none), so none of them now refuses. Left open: `resumeSlimRun` still does not compare the recorded
+mode with the current one, and resumed parts write no started.json, so a resume under a changed mode is not caught.
 
 ### WR-02: The check-cases email exemption covers any file a template's `lockfile.from` names, not only lockfiles
 
@@ -143,6 +153,12 @@ return parsed.success && basename(parsed.data.lockfile.from) === basename(parsed
 
 and build the map so a path named with two different pins maps to no pin. Add a check-cases test row with a
 non-lockfile `from` that must still report the email token.
+**Fix status:** fixed in e6b51701. `pinnedLockfiles` keeps only recipes whose `from` starts with `lockfiles/`, and
+collects every pin per path. A path pinned with two different sha256 values gets no exemption and is reported as a
+problem naming `templates.json`, in either key order. Two new `check-cases.test.ts` cases (a pinned non-lockfile that
+must still report its email token, and one lockfile pinned two ways in both orders) failed before the fix. The
+basename check against `lockfile.path` was not added: the `lockfiles/` prefix already confines the exemption, and a
+`from` that climbs out with `../` never equals a path git lists.
 
 ## Info
 
