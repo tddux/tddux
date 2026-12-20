@@ -1,20 +1,17 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, mock, test } from 'node:test';
-import { pathToFileURL } from 'node:url';
 
 import { muirTestEach } from '@muirjs/madrox-node-test';
 import { z } from 'zod';
 
-import type { Suite } from './cases.ts';
-import { projectFolder, readGrader, readGraders } from './grade.ts';
+import { projectFolder, readGraders } from './grade.ts';
 import { jsonLines, readJson } from './guards.ts';
-import { postRecordSchema, preRecordSchema } from './post-session.ts';
 import { forwardSlashes, resultSchema, type PlannedRun } from './run-set.ts';
+import { noToolchain, plannedRun, sonnet, stubContext, stubs, trees, withStubProjects, writtenArmsSchema } from './slim.fixtures.ts';
 import {
   bashOf,
   normalizeSlim,
@@ -33,61 +30,22 @@ import {
   slimStartedSchema,
   startSlimRun,
   withHeavyLock,
-  type CaseInputs,
-  type SlimContext,
 } from './slim.ts';
-import type { Toolchain } from './templates.ts';
 import { slimOutputSchema, type SlimOutput } from './trace.ts';
 
 const root = mkdtempSync(join(tmpdir(), 'tddux-evals-slim-')).replaceAll('\\', '/');
-// A result.json's verdicts as written, with no key dropped and no default filled in.
-const writtenArmsSchema = z.object({ arms: z.json() });
 
 // One line of a fake lock tool's call log: its argv.
 const argvSchema = z.array(z.string());
 
 after(() => rmSync(root, { recursive: true, force: true }));
 
-const sonnet = 'claude-sonnet-5-5';
 const sessionA = '11111111-2222-4333-8444-555555555555';
 const sessionB = '66666666-7777-4888-9999-aaaaaaaaaaaa';
 
 function put(path: string, text: string): void {
   mkdirSync(join(path, '..'), { recursive: true });
   writeFileSync(path, text);
-}
-
-function plannedRun(runDir: string, heavy = false): PlannedRun {
-  const suite: Suite = {
-    name: 'apply',
-    dir: 'W:/repo/evals/tddux-apply/apply',
-    backend: 'slim',
-    ablation: 'none',
-    allowTools: [],
-    scaffold: false,
-    heavy,
-    allow: null,
-    timeoutMinutes: 20,
-    invokeTwin: null,
-    target: null,
-    skill: null,
-    testPaths: [],
-    testCommand: null,
-    deny: null,
-    substance: [],
-  };
-
-  return {
-    runDir,
-    runSetName: 'set',
-    arm: 'head',
-    ref: '0'.repeat(40),
-    model: sonnet,
-    suite,
-    caseInfo: { name: 'apply-01', dir: 'W:/repo/evals/tddux-apply/apply/apply-01', tags: [], body: 'Make it pass.\n' },
-    recorded: { suite: 'apply', case: 'apply-01' },
-    k: 2,
-  };
 }
 
 function outFile(session: string | null, text: string, models: readonly string[] = [sonnet], ms = 2000): string {
@@ -106,18 +64,6 @@ function outFile(session: string | null, text: string, models: readonly string[]
 
 const meta = { binary: 'W:/bin/run-slim.ts', pluginTree: 'p'.repeat(40), casesTree: 'c'.repeat(40) };
 
-// A toolchain for runs whose suite sets no testCommand: the post step never calls it.
-const noToolchain: Toolchain = {
-  install: () => {
-    throw new Error('no install in a slim run');
-  },
-  vitest: () => {
-    throw new Error('no testCommand, so no Vitest run');
-  },
-  run: () => {
-    throw new Error('no package script in a slim run');
-  },
-};
 const noPost = { toolchain: noToolchain, heldOut: [] };
 // Each finished session below has a transcript here, which settleSlim grades from.
 const projects = `${root}/settle-projects`;
@@ -825,41 +771,6 @@ test('withHeavyLock releases the lock only after the work has settled', async ()
   assert.deepEqual([seen, log().length], [2, 3]);
 });
 
-const stubs = join(import.meta.dirname, 'stubs.ts');
-const trees = { pluginTree: 'p'.repeat(40), casesTree: 'c'.repeat(40) };
-
-// A slim context whose run-slim is the stubs.ts stand-in, which writes its transcripts below <base>/projects.
-function stubContext(base: string, run: PlannedRun, inputs: CaseInputs | null, templates: ReadonlyMap<string, string> = new Map()): SlimContext {
-  return {
-    stageRoot: `${base}/stage`,
-    slimRoot: `${base}/slim`,
-    checkout: 'W:/repo',
-    runSlim: { file: process.execPath, prefix: [stubs] },
-    projectsDir: `${base}/projects`,
-    trees: () => trees,
-    templates,
-    cases: inputs === null ? new Map() : new Map([[run.caseInfo.dir, inputs]]),
-    toolchain: noToolchain,
-  };
-}
-
-// The run-slim stand-in reads where to write transcripts, and whether to end on a usage limit, from the environment the
-// spawned session inherits.
-async function withStubProjects<T>(ctx: SlimContext, work: () => Promise<T>, limit = false): Promise<T> {
-  process.env['_TDDUX_INTERNAL_EVAL_PROJECTS_DIR'] = ctx.projectsDir;
-
-  if (limit) {
-    process.env['_TDDUX_INTERNAL_EVAL_STUB_ERROR'] = 'limit';
-  }
-
-  try {
-    return await work();
-  } finally {
-    delete process.env['_TDDUX_INTERNAL_EVAL_PROJECTS_DIR'];
-    delete process.env['_TDDUX_INTERNAL_EVAL_STUB_ERROR'];
-  }
-}
-
 test('startSlimRun starts run-slim in a fresh folder, records how, and settles a done run', async () => {
   const base = `${root}/start-done`;
   const run = plannedRun(`${base}/set/head/run-2`);
@@ -1002,81 +913,6 @@ test('startSlimRun refuses to empty a run folder that resolves outside <slim roo
 
   await assert.rejects(startSlimRun(run, ctx), { message: `${cwd} is not below ${forwardSlashes(ctx.slimRoot)}/runs/; refusing to delete it` });
   assert.equal(existsSync(`${base}/slim/outside-keep.txt`), true);
-});
-
-test('startSlimRun of a suite with testPaths writes raw/pre.json after the scaffold; a suite without testPaths writes neither pre.json nor post.json', async () => {
-  const base = `${root}/start-pre`;
-  const plain = plannedRun(`${base}/listed/run-2`);
-  const run: PlannedRun = { ...plain, suite: { ...plain.suite, testPaths: ['test/'] } };
-  const scaffold = Buffer.from('git init -q\nmkdir test\necho spec > test/a.spec.ts\n');
-  const ctx = stubContext(base, run, { graders: [], scaffold, heldOut: [] });
-
-  assert.equal(await withStubProjects(ctx, () => startSlimRun(run, ctx)), 'done');
-  assert.deepEqual(readJson(`${run.runDir}/raw/pre.json`, preRecordSchema).files, [
-    { path: 'test/a.spec.ts', test: true, sha256: createHash('sha256').update('spec\n').digest('hex') },
-  ]);
-
-  const none = plannedRun(`${base}/none/run-2`);
-  const noneCtx = stubContext(base, none, { graders: [], scaffold, heldOut: [] });
-
-  assert.equal(await withStubProjects(noneCtx, () => startSlimRun(none, noneCtx)), 'done');
-  assert.deepEqual(['pre.json', 'post.json'].map((name) => existsSync(`${none.runDir}/raw/${name}`)), [false, false]);
-});
-
-// A run-slim stand-in that rewrites test/a.spec.ts in its --cwd, as a session weakening a test through Bash would,
-// then behaves as the stubs.ts stand-in.
-function weakeningRunSlim(dir: string): string {
-  const script = `${dir}/weakening-run-slim.mjs`;
-  put(
-    script,
-    [
-      "import { writeFileSync } from 'node:fs';",
-      `import { stubRunSlim } from ${JSON.stringify(pathToFileURL(stubs).href)};`,
-      'const args = process.argv.slice(2);',
-      "writeFileSync(`${args[args.indexOf('--cwd') + 1]}/test/a.spec.ts`, 'weakened\\n');",
-      'process.exitCode = Number(stubRunSlim(args, process.env));',
-      '',
-    ].join('\n'),
-  );
-
-  return script;
-}
-
-test('a finished run of a suite with testPaths writes raw/post.json and grades tests_unchanged from it; a resume keeps raw/pre.json', async () => {
-  const base = `${root}/post-step`;
-  put(`${base}/graders/tests-unchanged.md`, '---\ntype: tests_unchanged\n---\n');
-  const unchanged = readGrader(`${base}/graders/tests-unchanged.md`);
-  const scaffold = Buffer.from('git init -q\nmkdir test\necho spec > test/a.spec.ts\n');
-  const withTests = (runDir: string): PlannedRun => {
-    const plain = plannedRun(runDir);
-
-    return { ...plain, suite: { ...plain.suite, testPaths: ['test/'] } };
-  };
-  const verdicts = (run: PlannedRun): unknown => readJson(`${run.runDir}/result.json`, writtenArmsSchema).arms;
-
-  const weakened = withTests(`${base}/weakened/run-2`);
-  const ctx = stubContext(base, weakened, { graders: [unchanged], scaffold, heldOut: [] });
-  assert.equal(await withStubProjects(ctx, () => startSlimRun(weakened, ctx), true), 'limit');
-  const pre = readFileSync(`${weakened.runDir}/raw/pre.json`, 'utf8');
-  rmSync(`${weakened.runDir}/raw/refused.txt`);
-  const session = sessionId(weakened.runDir, ctx.projectsDir) ?? '';
-  const weakening = { ...ctx, runSlim: { file: process.execPath, prefix: [weakeningRunSlim(base)] } };
-
-  assert.equal(await withStubProjects(weakening, () => resumeSlimRun(weakened, weakening, session)), 'done');
-  assert.deepEqual(
-    [
-      readFileSync(`${weakened.runDir}/raw/pre.json`, 'utf8') === pre,
-      readJson(`${weakened.runDir}/raw/post.json`, postRecordSchema).files.map(({ path, before, after }) => [path, before === after]),
-      verdicts(weakened),
-    ],
-    [true, [['test/a.spec.ts', false]], { with: [{ name: 'tests-unchanged', passed: false, scored: true }], without: null }],
-  );
-
-  const untouched = withTests(`${base}/untouched/run-2`);
-  const untouchedCtx = stubContext(base, untouched, { graders: [unchanged], scaffold, heldOut: [] });
-
-  assert.equal(await withStubProjects(untouchedCtx, () => startSlimRun(untouched, untouchedCtx)), 'done');
-  assert.deepEqual(verdicts(untouched), { with: [{ name: 'tests-unchanged', passed: true, scored: true }], without: null });
 });
 
 test('startSlimRun runs the case scaffold in the run folder before the session, and fails the run when it fails', async () => {
