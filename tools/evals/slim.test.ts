@@ -136,9 +136,12 @@ test('slimArgs turns {plugin} into the staged plugin folder as a drive-rooted ru
   assert.throws(() => slimArgs({ ...input, pluginDir: 'D:/my repo/plugin', allow }), /plugin folder/);
 });
 
-// The rule for one npx tool followed by its four no-install spellings, with the rule's own suffix.
+// The rule for one npx tool followed by its four no-install spellings and its two bin paths, with the rule's own suffix.
 function noInstallRules(tool: string, suffix: ' *' | ':*'): string {
-  return ['npx', 'npx --no', 'npx --no --', 'npm exec --no', 'npm exec --no --'].map((prefix) => `Bash(${prefix} ${tool}${suffix})`).join(' ');
+  return [
+    ...['npx', 'npx --no', 'npx --no --', 'npm exec --no', 'npm exec --no --'].map((prefix) => `Bash(${prefix} ${tool}${suffix})`),
+    ...['./node_modules/.bin/', 'node_modules/.bin/'].map((bin) => `Bash(${bin}${tool}${suffix})`),
+  ].join(' ');
 }
 
 const stagedPlugin = 'D:/repo/dist/eval/000000000000/plugin';

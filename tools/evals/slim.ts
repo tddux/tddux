@@ -57,11 +57,15 @@ function expandAllow(allow: string, pluginDir: string | null): string {
   return allow.replaceAll('{plugin}', `/${posix}`);
 }
 
-// Each whole rule Bash(npx <tool> *) or Bash(npx <tool>:*) gains the tool's no-install spellings after it, with the
-// rule's own suffix; any other rule passes unchanged.
+// Each whole rule Bash(npx <tool> *) or Bash(npx <tool>:*) gains the tool's no-install spellings and its bin paths
+// after it, with the rule's own suffix; any other rule passes unchanged.
 function withNoInstallSpellings(allow: string): string {
   return allow.replaceAll(/(?<=^|\s)Bash\(npx ([^\s()-][^\s()]*)( \*|:\*)\)(?=\s|$)/g, (rule, tool: string, suffix: string) =>
-    [rule, ...['npx --no', 'npx --no --', 'npm exec --no', 'npm exec --no --'].map((prefix) => `Bash(${prefix} ${tool}${suffix})`)].join(' '),
+    [
+      rule,
+      ...['npx --no', 'npx --no --', 'npm exec --no', 'npm exec --no --'].map((prefix) => `Bash(${prefix} ${tool}${suffix})`),
+      ...['./node_modules/.bin/', 'node_modules/.bin/'].map((bin) => `Bash(${bin}${tool}${suffix})`),
+    ].join(' '),
   );
 }
 
