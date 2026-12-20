@@ -187,6 +187,34 @@ muirTestEach(srvxVersions)('%s is %s on the template %s, its cases byte for byte
   assert.deepEqual(caseFiles(suite, earlier), caseFiles(earlier, earlier));
 });
 
+// The red srvx -v4 suites are the -v3 cases with the ran-tests pattern of the green srvx checks, which counts every
+// spelling of the test run that the harness allows.
+const srvxRedV4 = [
+  ['apply-tddux-red-srvx-v4', 'apply-tddux-red-srvx-v3'],
+  ['apply-tddux-red-srvx-v4-invoke', 'apply-tddux-red-srvx-v3-invoke'],
+] as const;
+
+const checksRanTests = 'apply-tddux-green-srvx-checks-v2/apply-tddux-green-srvx-checks-v2-charset/graders/ran-tests.md';
+
+muirTestEach(srvxRedV4)('%s is %s with the green srvx checks ran-tests pattern', (suite, earlier) => {
+  const before = suiteJson(earlier);
+  const twin = 'invokeTwin' in before ? { invokeTwin: `${suite}-invoke` } : {};
+  const isRanTests = ([path]: readonly [string, Buffer]): boolean => path.endsWith('/graders/ran-tests.md');
+  const matchLine = (text: string): string | undefined => text.split('\n').find((line) => line.startsWith('input_match:'));
+  const graders = caseFiles(suite, earlier).filter(isRanTests);
+
+  assert.equal(readFileSync(`${applyRoot}/${suite}/suite.json`, 'utf8'), `${JSON.stringify({ ...before, ...twin }, null, 2)}\n`);
+  assert.deepEqual(
+    caseFiles(suite, earlier).filter((file) => !isRanTests(file)),
+    caseFiles(earlier, earlier).filter((file) => !isRanTests(file)),
+  );
+  assert.equal(graders.length, 1);
+  assert.deepEqual(
+    graders.map(([, bytes]) => matchLine(bytes.toString('utf8'))),
+    [matchLine(readFileSync(`${applyRoot}/${checksRanTests}`, 'utf8'))],
+  );
+});
+
 // The -v3 suites read the GREEN line without a rank number and grade what the harness records after the session, so
 // each lists the kata's test folder and its test command.
 const v3Versions = [
