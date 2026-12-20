@@ -819,6 +819,27 @@ test('resumeSlimRun continues a stopped session from continue.txt into the next 
   );
 });
 
+test('resumeSlimRun fails without spawning a session while a held-out file an earlier post step could not remove is left', async () => {
+  const base = `${root}/resume-held-out-left`;
+  const run = plannedRun(`${base}/set/head/run-1`);
+  const ctx = stubContext(base, run, { graders: [], scaffold: null, heldOut: [] });
+  const rawDir = `${run.runDir}/raw`;
+
+  assert.equal(await withStubProjects(ctx, () => startSlimRun(run, ctx), true), 'limit');
+
+  const { cwd } = readJson(`${rawDir}/started.json`, z.object({ cwd: z.string() }));
+  const earlier = { specs: ['test/held.spec.ts'], status: 0, passed: 1, failed: 0, cleanupError: 'EBUSY: test/held.spec.ts' };
+  put(`${rawDir}/post.json`, JSON.stringify({ schemaVersion: 1, files: [], added: [], testRun: null, heldOut: earlier }));
+  put(`${cwd}/test/held.spec.ts`, 'held out\n');
+  const session = sessionId(run.runDir, ctx.projectsDir) ?? '';
+
+  assert.equal(await withStubProjects(ctx, () => resumeSlimRun(run, ctx, session)), 'failed');
+  assert.deepEqual(
+    [existsSync(`${rawDir}/continue.txt`), readFileSync(`${rawDir}/refused.txt`, 'utf8')],
+    [false, `exit null: ${rawDir}/post.json records a held-out file an earlier post step could not remove; remove ${cwd}/test/held.spec.ts, then resume the run\n`],
+  );
+});
+
 function recordStart(runDir: string, cwd: string): void {
   put(`${runDir}/raw/started.json`, JSON.stringify({ startedAt: new Date().toISOString(), cwd }));
 }

@@ -357,7 +357,7 @@ test('runPostStep refuses, naming the file, while a held-out file an earlier pos
   const runs = [{ status: 0, report: { numPassedTests: 1, numFailedTests: 0 } }];
 
   assert.throws(() => runPostStep({ rawDir, cwd, testCommand: null, heldOut, toolchain: fakeToolchain([], runs) }), {
-    message: `${rawDir}/post.json records a held-out file an earlier post step could not remove; remove ${cwd}/test/held.spec.ts and run the post step again`,
+    message: `${rawDir}/post.json records a held-out file an earlier post step could not remove; remove ${cwd}/test/held.spec.ts, then resume the run`,
   });
 
   rmSync(`${cwd}/test/held.spec.ts`);

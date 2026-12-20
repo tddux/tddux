@@ -12,7 +12,7 @@ import { errorMessage, readJson } from './guards.ts';
 import { runFolder, settleRun, stageDir, type Normalized, type PlannedRun, type RunOutcome, type Trees } from './run-set.ts';
 import { scriptOrBinary, spawnLogged, type Command } from './spawn.ts';
 import { gradeRun, projectFolder, readGraders, runEvidence, type GraderDef } from './grade.ts';
-import { assertHeldOutNotShipped, hashRunFolder, runPostStep, type HeldOutFile, type PostStepInput } from './post-session.ts';
+import { assertHeldOutNotShipped, hashRunFolder, refuseLeftHeldOut, runPostStep, type HeldOutFile, type PostStepInput } from './post-session.ts';
 import { assertBelowRuns, copyTemplate } from './run-folders.ts';
 import { cleanEnv, type Toolchain } from './templates.ts';
 import {
@@ -520,6 +520,13 @@ export async function resumeSlimRun(run: PlannedRun, ctx: SlimContext, session: 
   const computed = slimInput(run, ctx);
   const input = { ...computed, cwd: readStarted(run.runDir)?.cwd ?? computed.cwd };
   assertBelowRuns(ctx.slimRoot, input.cwd, 'resume in');
+
+  try {
+    refuseLeftHeldOut(input.rawDir, input.cwd);
+  } catch (error) {
+    return settleRun(run.runDir, { outcome: 'failed', reason: errorMessage(error) }, null);
+  }
+
   const args = resumeArgs(input, session);
   const out = String(args[args.indexOf('--out') + 1]);
   writeFileSync(`${input.rawDir}/continue.txt`, 'Continue the task from where you stopped.\n');
