@@ -2,9 +2,9 @@
 phase: "38"
 slug: "guard-spike-and-oracle-study"
 # status lifecycle: draft (seeded by plan-phase) -> validated (set by validate-phase section 6)
-status: draft
-nyquist_compliant: false
-wave_0_complete: false
+status: validated
+nyquist_compliant: true
+wave_0_complete: true
 created: "2026-12-20"
 ---
 
@@ -38,26 +38,27 @@ created: "2026-12-20"
 
 ## Per-Task Verification Map
 
-Filled by the planner per task; the criterion-level checks are:
+Criterion-level checks; the gsd-nyquist-auditor agent re-ran each command on 2026-12-20 (the commands come from the
+38-01..04 plans' `<automated>` blocks).
 
 | Criterion | Requirement | Behaviour | Automated Command | Status |
 |-----------|-------------|-----------|-------------------|--------|
-| SC1 | GUARD-01 | No paid session before Lars's yes (given 2026-12-20, "1-2: OK") | file times of `runs/*.json` after the recorded yes; `costs.tsv` exists | pending |
-| SC2 | GUARD-01 | One verdict per spike question, each shape row citing its mod-log files, each claim labelled | `rg -n "^## " 38-SPIKE-FINDINGS.md`; `rg -c "measured|inferred|documented"` | pending |
-| SC2 cost | GUARD-01 | Total under the 2 USD hard stop, matching `costs.tsv` | a TypeScript read summing `total_cost_usd` (last result per process) | pending |
-| SC2 model | GUARD-01 | Every run on Sonnet 5.5 | same read of `system/init` model and `modelUsage` keys | pending |
-| SC3 | ORCL-01 | Study names each project's setup and the read-ban guard choice | `rg -n "^## " 38-ORACLE-STUDY.md` | pending |
-| SC3 hygiene | ORCL-01 | No source read from a `.oracle/` folder | `rg -n "\.oracle/" 38-ORACLE-STUDY.md`, each hit read as a rule mention | pending |
-| All | both | ASCII, banned words, email allowlist | `rg -n "[^\x00-\x7F]"` on both records; allowlist scan per AGENTS.md | pending |
+| SC1 | GUARD-01 | No paid session before Lars's yes (given 2026-12-20, "1-2: OK") | `readout.ts ... --after 2026-12-20T12:27:10Z`; run file times; `costs.tsv` | green (exit 0; every run 13:41Z-13:45Z) |
+| SC2 | GUARD-01 | One verdict per spike question, each shape row citing its mod-log files, each claim labelled | `rg -n "^## " 38-SPIKE-FINDINGS.md`; `rg -c "measured|inferred|documented"` | partial: structure green (3/3 labelled verdicts, 22 cited mod-log files exist); the armed-snapshot path never ran, so Q2 is `inferred` and rests on the undo-forms selftest and the research probe |
+| SC2 cost | GUARD-01 | Total under the 2 USD hard stop, matching `costs.tsv` | `readout.ts ... --max-total 2.00`; 1.80 ledger control | green (0.5406 USD over 6 runs; control refuses, exit 2) |
+| SC2 model | GUARD-01 | Every run on Sonnet 5.5 | `readout.ts ... --expect-model claude-sonnet-5-5` | green (6 of 6) |
+| SC3 | ORCL-01 | Study names each project's setup and the read-ban guard choice | `rg -n "^## " 38-ORACLE-STUDY.md` | green (7/7 sections, 51 claim rows, 4 choice lines) |
+| SC3 hygiene | ORCL-01 | No source read from a `.oracle/` folder | `rg -n "\.oracle/" 38-ORACLE-STUDY.md`, each hit read as a rule mention | green (no source pattern; every hit a rule mention) |
+| All | both | ASCII, banned words, email allowlist | `rg -n "[^\x00-\x7F]"` on the records; allowlist scan per AGENTS.md | green for ASCII and email; banned words enforced by the write hook, not re-scanned |
 
 ---
 
 ## Wave 0 Requirements
 
-- [ ] `D:/tmp/slim-claude-p/guard-spike-38/run-spike.ts` copy with the four changes, checked with `--dry-run`.
-- [ ] Throwaway plugin (mod and stub skill) passing `claude plugin validate` and `tsc`.
-- [ ] Throwaway repos for each shape, and `repo-market/` with the D-07 settings.
-- [ ] `costs.tsv` ledger and the pre-run sum check.
+- [x] `D:/tmp/slim-claude-p/guard-spike-38/run-spike.ts` copy with the four changes, checked with `--dry-run`.
+- [x] Throwaway plugin (mod and stub skill) passing `claude plugin validate` and `tsc`.
+- [x] Throwaway repos for each shape, and `repo-market/` with the D-07 settings.
+- [x] `costs.tsv` ledger and the pre-run sum check.
 
 ---
 
@@ -65,17 +66,25 @@ Filled by the planner per task; the criterion-level checks are:
 
 | Behavior | Requirement | Why Manual | Test Instructions |
 |----------|-------------|------------|-------------------|
-| Workspace trust for the D-07 marketplace arm | GUARD-01 | Trust lives in `~/.claude.json`, outside the project; a headless run in an untrusted folder measures the trust gate, not consent | Lars accepts the trust dialog in one interactive `claude` start in `repo-market/`, or says yes to Claude setting and later removing the key |
+| Workspace trust for the D-07 marketplace arm | GUARD-01 | Trust lives in `~/.claude.json`, outside the project; a headless run in an untrusted folder measures the trust gate, not consent | Done: Lars said yes to Claude setting and later removing the key ("1: OK", 2026-12-20); `trust-show` prints `absent` |
+| Interactive consent screen for a marketplace-installed mod | GUARD-01 | Headless runs cannot show the screen | Deferred to Phase 40 (38-VERIFICATION.md) |
 
 ---
 
 ## Validation Sign-Off
 
-- [ ] All tasks have `<automated>` verify or Wave 0 dependencies
-- [ ] Sampling continuity: no 3 consecutive tasks without automated verify
-- [ ] Wave 0 covers all MISSING references
-- [ ] No watch-mode flags
-- [ ] Feedback latency < 60s
-- [ ] `nyquist_compliant: true` set in frontmatter
+- [x] All tasks have `<automated>` verify or Wave 0 dependencies
+- [x] Sampling continuity: no 3 consecutive tasks without automated verify
+- [x] Wave 0 covers all MISSING references
+- [x] No watch-mode flags
+- [x] Feedback latency < 60s
+- [x] `nyquist_compliant: true` set in frontmatter
 
-**Approval:** pending
+**Approval:** gsd-nyquist-auditor, 2026-12-20 (PARTIAL on SC2 content only: a limit of the spike's measured
+outcome, not a missing test; the auditor judged nyquist_compliant true with that caveat).
+
+## Validation Audit
+
+| Audit Date | Rows | Green | Partial | Missing | Run By |
+|------------|------|-------|---------|---------|--------|
+| 2026-12-20 | 7 + 4 Wave 0 | 10 | 1 | 0 | gsd-nyquist-auditor |
