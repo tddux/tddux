@@ -165,7 +165,7 @@ are estimates, not approvals. A phase may close below mutation score 100; the mi
 at 100 in CI and merges to `main` through one PR after a `/lars-review` round.
 
 - [x] **Phase 38: Guard spike and oracle study** - A paid spike of about 1 USD on the git-undo guard's arm and disarm timing, snapshot path and consent prompt, and a study of the Nuenen and OOdour oracle setups, both recorded before either guard is planned (completed 2026-12-20)
-- [ ] **Phase 39: Eval session safety and inputs** - Slim sessions refuse commands outside their allow list, `.exe` and `.cmd` deny rows, `core.fsmonitor=false` on the post step, the srvx suites on a patched srvx, and the gilded-rose lockfile committed
+- [x] **Phase 39: Eval session safety and inputs** - Slim sessions refuse commands outside their allow list, `.exe` and `.cmd` deny rows, `core.fsmonitor=false` on the post step, the srvx suites on a patched srvx, and the gilded-rose lockfile committed (completed 2026-12-21)
 - [ ] **Phase 40: Git-undo guard and oracle read ban** - A guard, on only during a tddux step, that refuses a git undo or keeps the work recoverable, and a guard that lets only the two oracle agents read `.oracle/`
 - [ ] **Phase 41: Eval harness and grader debt** - One grader-spec record, one spend module, the deferred tool refactors and review items, hash-checked undos and the IR-13 registry check
 - [ ] **Phase 42: Eval case redesign** - Not-open, loop-prep and Word Wrap cases whose premise holds, and new near-miss routing, DI-registered fake, new-argument and coach change-kind cases
@@ -212,7 +212,7 @@ Plans:
   4. The 25 Dependabot alerts on the old srvx lockfile read closed on GitHub.
   5. A dry run from a fresh clone of this repository stages a gilded-rose case: the kata lockfile is committed byte-identical to its sha256 pin and the templates' `lockfile.from` points at it.
 
-**Plans**: 7/7 plans executed
+**Plans**: 7/7 plans complete
 - [x] 39-07-PLAN.md
 - [x] 39-06-PLAN.md
 - [x] 39-01-PLAN.md
@@ -300,7 +300,7 @@ Sonnet sessions, about 0.15-0.30 USD, run only after Lars's yes on count and cos
 | Phase | Milestone | Plans Complete | Status | Completed |
 | ----- | --------- | -------------- | ------ | --------- |
 | 38. Guard spike and oracle study | v0.2.1 | 4/4 | Complete    | 2026-12-20 |
-| 39. Eval session safety and inputs | v0.2.1 | 7/7 | In Progress | - |
+| 39. Eval session safety and inputs | v0.2.1 | 7/7 | Complete    | 2026-12-21 |
 | 40. Git-undo guard and oracle read ban | v0.2.1 | 0/TBD | Not started | - |
 | 41. Eval harness and grader debt | v0.2.1 | 0/TBD | Not started | - |
 | 42. Eval case redesign | v0.2.1 | 0/TBD | Not started | - |

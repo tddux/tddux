@@ -2,20 +2,20 @@
 gsd_state_version: "1.0"
 milestone: v0.2.1
 milestone_name: Debt and hardening (Phases 38-43)
-current_phase: 39
-current_phase_name: Eval session safety and inputs
-status: executing
-stopped_at: Phase 38 complete, ready to plan Phase 39
-last_updated: "2026-12-20T17:18:38.169Z"
-last_activity: 2026-12-20
-last_activity_desc: Phase 38 complete, transitioned to Phase 39
-state_head: cbc76f4f6686f786b555bf0e58f4bdb32361a5b8
+current_phase: 40
+current_phase_name: Git-undo guard and oracle read ban
+status: planning
+stopped_at: Phase 39 complete, ready to plan Phase 40
+last_updated: "2026-12-20T23:29:22.368Z"
+last_activity: 2026-12-21
+last_activity_desc: Phase 39 complete, transitioned to Phase 40
+state_head: ee88efe96a6c98efe97d879a8566edda1a7227b4
 progress:
   total_phases: 6
-  completed_phases: 1
-  total_plans: 9
-  completed_plans: 4
-  percent: 17
+  completed_phases: 2
+  total_plans: 11
+  completed_plans: 11
+  percent: 33
 ---
 
 # Project State
@@ -31,17 +31,17 @@ waiting for Lars's approval)
 
 ## Current Position
 
-Phase: 39 (Eval session safety and inputs) -- READY TO EXECUTE
+Phase: 40 (Git-undo guard and oracle read ban) -- READY TO PLAN
 Plan: Not started
-Status: Ready to execute
-Last activity: 2026-12-20 -- Phase 38 complete (verified, secured, validated, learnings), transitioned to Phase 39
+Status: Ready to plan
+Last activity: 2026-12-21 -- Phase 39 complete (verified, reviewed, secured, validated, learnings; two post-merge UAT items deferred to the milestone close), transitioned to Phase 40
 
 
 ## Performance Metrics
 
 **Velocity:**
 
-- Total plans completed: 117 (lz-tdd@0.0.1)
+- Total plans completed: 124 (lz-tdd@0.0.1)
 - Average duration: - min
 - Total execution time: 0.0 hours
 
@@ -72,6 +72,7 @@ Last activity: 2026-12-20 -- Phase 38 complete (verified, secured, validated, le
 | 23.2 | 13 | - | - |
 | 23.2.1 | 13 | - | - |
 | 38 | 4 | - | - |
+| 39 | 7 | - | - |
 
 **Recent Trend:**
 
@@ -695,7 +696,7 @@ tech_debt) places each item; phase paths now sit under `.planning/milestones/tdd
 Last session: 2026-12-19 to 2026-12-20 (AFK Phase 37 close, milestone review rounds, security reviews, PR #9 merged
 on Lars's "1-2: OK", tag and Release `v0.2.0`, milestone close on branch `gsd/v0.2.0-complete-milestone`, which
 reaches `main` through a draft PR)
-Stopped at: Phase 38 complete, ready to plan Phase 39
+Stopped at: Phase 39 complete, ready to plan Phase 40
 Earlier session: 2026-12-13 (Core Value aligned with Martin, then blended across the oracle authorities; Phase 29 spec and
 context)
 Stopped at: blended Core Value adopted (2d5a5412); the spike keeps three variants -- next is /gsd-plan-phase 29

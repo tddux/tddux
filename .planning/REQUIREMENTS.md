@@ -62,13 +62,13 @@ research skipped) and "3: Include" (IR-13). Sources: backlog 999.6-999.10 in ROA
   fixed API (bug R3-3), and quality R3-1 to R3-4.
 - [ ] **HARN-04**: The phase 37 review's Info items IN-01 to IN-04 and grader notes G4 F6, W2 and W5 are fixed or
   declined with a reason.
-- [ ] **HARN-05**: The post step's git calls run with `-c core.fsmonitor=false`.
+- [x] **HARN-05**: The post step's git calls run with `-c core.fsmonitor=false`.
 
 ### Eval session safety (SEC)
 
-- [ ] **SEC-02**: A slim eval session refuses a command outside its suite's allow list instead of passing it to the
+- [x] **SEC-02**: A slim eval session refuses a command outside its suite's allow list instead of passing it to the
   auto-mode classifier (AR-36-04, T-36-35).
-- [ ] **SEC-03**: The command-source deny list refuses the `.exe` and `.cmd` spellings (`npx.exe`, `npm.exe` and the
+- [x] **SEC-03**: The command-source deny list refuses the `.exe` and `.cmd` spellings (`npx.exe`, `npm.exe` and the
   rest), each with a table-test row (36-SECURITY.md Residual R1).
 
 ### Git-undo guard (GUARD)
@@ -91,11 +91,11 @@ research skipped) and "3: Include" (IR-13). Sources: backlog 999.6-999.10 in ROA
 
 ### Eval inputs (INP)
 
-- [ ] **INP-01**: The srvx apply suites run on a template at an upstream srvx commit whose `package.json` allows
+- [x] **INP-01**: The srvx apply suites run on a template at an upstream srvx commit whose `package.json` allows
   patched `undici`, `cross-spawn` and `minimatch`, as new suite versions under SEC-01's rule, with recorded runs
   keeping their inputs.
-- [ ] **INP-02**: The 25 Dependabot alerts on the old srvx lockfile are closed.
-- [ ] **INP-03**: The gilded-rose kata lockfile is committed in this repository, byte-identical with its sha256 pin,
+- [x] **INP-02**: The 25 Dependabot alerts on the old srvx lockfile are closed.
+- [x] **INP-03**: The gilded-rose kata lockfile is committed in this repository, byte-identical with its sha256 pin,
   and the templates' `lockfile.from` points at it, so a fresh clone starts a gilded-rose run.
 
 ### Routing registry (REG)
@@ -141,18 +141,18 @@ research skipped) and "3: Include" (IR-13). Sources: backlog 999.6-999.10 in ROA
 | HARN-02 | Phase 41 | Pending |
 | HARN-03 | Phase 41 | Pending |
 | HARN-04 | Phase 41 | Pending |
-| HARN-05 | Phase 39 | Pending |
-| SEC-02 | Phase 39 | Pending |
-| SEC-03 | Phase 39 | Pending |
+| HARN-05 | Phase 39 | Complete |
+| SEC-02 | Phase 39 | Complete |
+| SEC-03 | Phase 39 | Complete |
 | GUARD-01 | Phase 38 | Complete |
 | GUARD-02 | Phase 40 | Pending |
 | GUARD-03 | Phase 40 | Pending |
 | ORCL-01 | Phase 38 | Complete |
 | ORCL-02 | Phase 40 | Pending |
 | ORCL-03 | Phase 40 | Pending |
-| INP-01 | Phase 39 | Pending |
-| INP-02 | Phase 39 | Pending |
-| INP-03 | Phase 39 | Pending |
+| INP-01 | Phase 39 | Complete |
+| INP-02 | Phase 39 | Complete |
+| INP-03 | Phase 39 | Complete |
 | REG-01 | Phase 41 | Pending |
 
 **Coverage:**
