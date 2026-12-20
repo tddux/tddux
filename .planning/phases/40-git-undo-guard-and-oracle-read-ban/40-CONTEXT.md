@@ -111,7 +111,7 @@ Trade-off:
 | B. Snapshot then let it run (Phase 38 recipe, `refs/tddux/snapshots/<ms>-<seq>`) | Never blocks the model; recipe recovers four forms in the selftest (measured outside a mod) | A snapshot inside a `tool.call` hook was never exercised (38 Q5); unmeasured cost in large repositories; refs may hold uncommitted secrets; loses the staged split; `clean -x`/`-X` must still be refused |
 | C. Mixed: refuse `stash` and `clean`, snapshot the rest | Model keeps the common undos | Both code paths, both test sets, still carries every cost of B |
 
-- **D-08:** Claude's reading, listed for Lars to confirm: Option A. During a step the guard refuses every form R2
+- **D-08:** Option A, confirmed by Lars, 2026-12-21, "U3: OK" to Claude's recommendation. During a step the guard refuses every form R2
   names and takes no recovery point. The refusal text says to put the files back by hand, as the step's own rule says,
   and names no other spelling to try. R3 then holds as written: no undo is let run, and an undo the guard cannot make
   recoverable is refused. The SPEC acceptance rows that presume an undo let run (the recovery command in the message,
@@ -193,7 +193,10 @@ Trade-off:
 
 ### U2: where the git-undo guard ships -- UNRESOLVED (D-19)
 
-- **D-19:** UNRESOLVED. Options: (a) inside `plugins/tddux` as a plugin mod, which makes the next release 0.3.0 by
+- **D-19:** Option (a), the git-undo guard ships in `plugins/tddux` as a plugin mod, idle until a step arms it, with
+  one user-scope install check and an idle-overhead measurement in the git-undo probe set. Lars, 2026-12-21, "1. U2:
+  OK" to Claude's recommendation (a), after asking how the guard is built and noting that plugin hooks are active in
+  every user session. Earlier options: (a) inside `plugins/tddux` as a plugin mod, which makes the next release 0.3.0 by
   semver, puts the guard in Phase 43's measured text, and needs a user-scope marketplace load that is still only
   inferred (Phase 38 question 8); (b) in this repository's `.claude/mods/` only, which protects sessions here, where
   the tddux plugin is disabled and run-slim drops hooks, so it protects almost nothing; (c) at user scope under
@@ -204,7 +207,8 @@ Trade-off:
 
 ### U5: whether the read ban also refuses Lars's own `!` commands -- UNRESOLVED (D-20)
 
-- **D-20:** UNRESOLVED. The 2.1.327 types file does not say whether a `!` command passes through `tool.call`, and a
+- **D-20:** Option (a), a `!` command is treated like any main-loop call; store upkeep happens in a terminal outside
+  Claude Code. Lars, 2026-12-21, "U5: OK" to Claude's recommendation (a). Background: the 2.1.327 types file does not say whether a `!` command passes through `tool.call`, and a
   headless probe cannot type one. Options: (a) treat a `!` command like any main-loop call (refused if it names the
   store), and keep store upkeep in a terminal outside Claude Code; (b) exempt `!` commands, only if a field on the
   event tells them apart from the model's calls, which needs code and a check that a model cannot set that field;
