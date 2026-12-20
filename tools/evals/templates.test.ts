@@ -527,12 +527,12 @@ test('the committed templates.json pins six GildedRose recipes with clone-relati
     Array.from({ length: 3 }, () => ['clone', 'commit', 'subdir', 'lockfile', 'arm', 'overlay', 'red']),
   );
   assert.match(templateDir('S:', 'gilded-rose-ts-armed', kata('gilded-rose-ts-armed') ?? assert.fail(), []), /gilded-rose-ts-armed-3e0085bfd0da-f724b921$/);
-  const srvxLock = readFileSync(`${repo}/evals/tddux-apply/lockfiles/srvx/package-lock.json`);
+  // The lockfile itself is gone from the tree; the frozen srvx suites rerun from a checkout of their own commit.
   assert.deepEqual(kata('srvx'), {
     clone: 'h3js/srvx',
     commit: '55d90b39840a5bb7236e23c4e326ee4fc3842d57',
     subdir: null,
-    lockfile: { path: 'package-lock.json', sha256: createHash('sha256').update(srvxLock).digest('hex'), from: 'lockfiles/srvx/package-lock.json' },
+    lockfile: { path: 'package-lock.json', sha256: '0085e799225cfc1a9dabf715723eee1b015d2482622f81920f84288519e0a09a', from: 'lockfiles/srvx/package-lock.json' },
     arm: null,
     overlay: null,
     red: null,

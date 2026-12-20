@@ -7,10 +7,11 @@ import { test } from 'node:test';
 import { muirTestEach } from '@muirjs/madrox-node-test';
 import { z } from 'zod';
 
-import { treeFiles } from './cases.ts';
+import { readSuite, treeFiles } from './cases.ts';
 import { readJson } from './guards.ts';
 import { renames, spelledAt } from './names.ts';
 import { git } from './stage.ts';
+import { readTemplates } from './templates.ts';
 
 const applyRoot = join(import.meta.dirname, '..', '..', 'evals', 'tddux-apply').replaceAll('\\', '/');
 
@@ -151,6 +152,23 @@ muirTestEach(versions)('%s is %s with the scoped grant "%s" and the v2 twin', (s
   assert.equal(readFileSync(`${applyRoot}/${suite}/suite.json`, 'utf8'), `${JSON.stringify(expected, null, 2)}\n`);
   assert.deepEqual(forbiddenRules(allow), []);
   assert.deepEqual(caseFiles(suite, earlier), caseFiles(earlier, earlier));
+});
+
+// A deleted eval-input lockfile is still named by the recipes of the runs recorded against it; only frozen suites may
+// target those recipes, since they rerun from a checkout of their own commit.
+test('every suite whose template names a committed lockfile no longer in the tree is a pinned earlier version', () => {
+  const recipes = readTemplates(join(applyRoot, '..', '..'));
+  const pinnedNames: ReadonlySet<string> = new Set(pinned.map(([name]) => name));
+  const stale = readdirSync(applyRoot)
+    .filter((name) => existsSync(`${applyRoot}/${name}/suite.json`))
+    .filter((name) => {
+      const { target } = readSuite(`${applyRoot}/${name}`);
+      const from = target === null ? undefined : recipes.get(target)?.lockfile.from;
+
+      return from !== undefined && !existsSync(`${applyRoot}/${from}`);
+    });
+
+  assert.deepEqual([stale.length, stale.filter((suite) => !pinnedNames.has(suite))], [5, []]);
 });
 
 // The srvx suites on the srvx commit whose lockfile audits clean, the cases unchanged.
