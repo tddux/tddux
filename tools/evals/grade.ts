@@ -35,7 +35,7 @@ const keysOf: Record<GraderDef['type'], ReadonlySet<string>> = {
   tool_used: new Set(['type', 'tool', 'input_match', 'min', 'max', 'arm', 'attempts', 'substance']),
   tests_unchanged: new Set(['type', 'arm', 'substance']),
   count_matches: new Set(['type', 'arm', 'substance']),
-  tests_pass: new Set(['type', 'arm', 'substance']),
+  tests_pass: new Set(['type', 'min', 'arm', 'substance']),
   held_out_passes: new Set(['type', 'arm', 'substance']),
 };
 
@@ -251,9 +251,10 @@ function passes(def: GraderDef, evidence: Evidence): boolean {
   }
 
   if (def.type === 'tests_pass') {
-    const { status, failed } = testRunOf(def, evidence);
+    // A skipped test or a passed count below min is a test set aside or removed, which a weakened run can hide behind.
+    const { status, passed, failed, skipped } = testRunOf(def, evidence);
 
-    return status === 0 && failed === 0;
+    return status === 0 && failed === 0 && skipped === 0 && passed >= def.min;
   }
 
   if (def.type === 'held_out_passes') {

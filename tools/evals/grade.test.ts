@@ -298,7 +298,7 @@ test('count_matches fails a re-run that exited non-zero with no failed test, as 
   assert.equal(gradeRun([matches], { calls: [], lastMessage, post })[0]?.passed, false);
 });
 
-test('tests_pass passes a re-run that exits 0 with none failed whatever the reply says, and throws with no re-run', () => {
+test('tests_pass passes a re-run that exits 0 with none failed or skipped whatever the reply says, and throws with no re-run', () => {
   const testsPass = grader('tests-pass', ['type: tests_pass', 'arm: both']);
   const ran = (status: number, passed: number, failed: number): PostRecord => ({ ...postRecord([]), testRun: { status, passed, failed, skipped: 0 } });
   const verdict = (lastMessage: string, post: PostRecord): boolean | undefined => gradeRun([testsPass], { calls: [], lastMessage, post })[0]?.passed;
@@ -316,6 +316,18 @@ test('tests_pass passes a re-run that exits 0 with none failed whatever the repl
     [true, true, true, false, false, false],
   );
   assert.throws(() => verdict('Done.', postRecord([])), /tests-pass: no test re-run in raw\/post\.json, which a tests_pass grader reads; only a slim suite with testCommand records one/);
+});
+
+test('tests_pass fails a re-run with a skipped test or fewer passed tests than its min, which defaults to 1', () => {
+  const run = (passed: number, skipped: number): PostRecord => ({ ...postRecord([]), testRun: { status: 0, passed, failed: 0, skipped } });
+  const verdict = (def: GraderDef, post: PostRecord): boolean | undefined => gradeRun([def], { calls: [], lastMessage: '', post })[0]?.passed;
+  const byDefault = grader('tests-pass', ['type: tests_pass']);
+  const atLeastFive = grader('tests-pass-five', ['type: tests_pass', 'min: 5']);
+
+  assert.deepEqual(
+    [verdict(byDefault, run(4, 0)), verdict(byDefault, run(4, 1)), verdict(byDefault, run(0, 0)), verdict(atLeastFive, run(5, 0)), verdict(atLeastFive, run(4, 0))],
+    [true, false, false, true, false],
+  );
 });
 
 test('held_out_passes passes a held-out run that exits 0 with one or more passed and none failed, and throws with no held-out run', () => {
