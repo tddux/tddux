@@ -127,6 +127,11 @@ default branch no longer carries the vulnerable lockfile entries.
   `npm exec --no -- <tool>`. Suite files and their pins stay as they are. A gap-closure plan in Phase 39, tested
   locally; a real session that shows it needs Lars's own yes on count and cost. Options B (new suite versions with
   wider allow lists) and C (back to auto mode) declined.
+- **D-13 (Lars, 2026-12-20, "1: OK" to Claude's recommendation):** plan 39-06's Sonnet run called
+  `./node_modules/.bin/vitest run ...`, which D-12 does not name, and was refused (evals/results/npx-no-39/FINDINGS.md).
+  The harness also allows `./node_modules/.bin/<tool> *` and `node_modules/.bin/<tool> *` beside each
+  `Bash(npx <tool> *)` rule: the same installed binary, with no npm option parsing. A small plan in Phase 39, test
+  first, confirmed by one Haiku probe (about 0.01 USD, hard stop 0.10 USD).
 
 ### Claude's Discretion
 
