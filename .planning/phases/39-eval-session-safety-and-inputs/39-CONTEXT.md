@@ -118,6 +118,16 @@ default branch no longer carries the vulnerable lockfile entries.
   commands (measured in `~/.claude` commit 6e1d9d2, 39-RESEARCH.md). The change gets its own document review before
   it is accepted (2026-11-07 ruling).
 
+### After the paid run (Lars, 2026-12-20, "1: OK" to Claude's recommendation)
+
+- **D-12:** Plan 39-05's red srvx runs had `npx --no vitest ...` and `npx --no tsc ...` refused under `dontAsk`, since
+  the suites allow `Bash(npx vitest *)` and `Bash(npx tsc *)` only (evals/results/safety-39/FINDINGS.md). Option A:
+  keep `dontAsk`, and the eval harness, not the suite files, also allows the equivalent spellings of each
+  `Bash(npx <tool> *)` rule: `npx --no <tool>`, `npx --no -- <tool>`, `npm exec --no <tool>` and
+  `npm exec --no -- <tool>`. Suite files and their pins stay as they are. A gap-closure plan in Phase 39, tested
+  locally; a real session that shows it needs Lars's own yes on count and cost. Options B (new suite versions with
+  wider allow lists) and C (back to auto mode) declined.
+
 ### Claude's Discretion
 
 - Test names, file layout of new tests, and the order of plans, within the repository's conventions.
