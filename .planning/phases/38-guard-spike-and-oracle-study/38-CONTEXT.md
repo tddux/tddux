@@ -61,6 +61,12 @@ guard choices they feed are Phase 40's (where Lars's 2026-12-20 "1-2: OK" sends 
   copy added through that folder's `.claude/settings.json` (`extraKnownMarketplaces`, `enabledPlugins`), so the user's
   own install, settings and login stay untouched. If a mod in a project-scope install behaves differently from a
   user-scope one, the verdict says which scope it measured and leaves the other inferred.
+  Trust step (38-RESEARCH.md Pitfall 1: a project-scope plugin loads only in a trusted folder, and `-p` does not
+  grant trust): Lars, 2026-12-20, "1: OK" to Claude setting
+  `projects["D:/tmp/slim-claude-p/guard-spike-38/repo-market"].hasTrustDialogAccepted = true` in `~/.claude.json`,
+  with a backup first and the entry removed after the spike. The interactive screen is not seen, so whether it
+  shows any other prompt stays inferred in the findings. The spike marketplace is named `guard-spike-38`, never
+  `tddux`.
 
 ### Oracle study
 - **D-08:** Ask the Nuenen and OOdour sessions first (SendMessage), for their repository path and the committed files
