@@ -60,7 +60,7 @@ export const noToolchain: Toolchain = {
 };
 
 export const stubs = join(import.meta.dirname, 'stubs.ts');
-export const trees ={ pluginTree: 'p'.repeat(40), casesTree: 'c'.repeat(40) };
+export const trees = { pluginTree: 'p'.repeat(40), casesTree: 'c'.repeat(40) };
 
 // A slim context whose run-slim is the stubs.ts stand-in, which writes its transcripts below <base>/projects.
 export function stubContext(base: string, run: PlannedRun, inputs: CaseInputs | null, templates: ReadonlyMap<string, string> = new Map()): SlimContext {

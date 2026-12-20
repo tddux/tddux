@@ -103,7 +103,7 @@ export function runs(model: string, caseName: string, outcomes: readonly boolean
   return outcomes.map((passed) => ({ model, caseName, tags, verdicts: [['skill-fired', passed]] }));
 }
 
-export type Verdict =readonly [string, boolean] | readonly [string, boolean, boolean];
+export type Verdict = readonly [string, boolean] | readonly [string, boolean, boolean];
 
 export interface SideRun {
   readonly arm: string;
@@ -120,7 +120,7 @@ export interface SideRun {
   readonly used?: readonly string[];
 }
 
-export const graderText:Record<string, string> = {
+export const graderText: Record<string, string> = {
   'skill-fired': '---\ntype: tool_used\ntool: Skill\n---\n',
   'wrote-test': '---\ntype: tool_used\ntool: Write\n---\n',
   'ran-tests': '---\ntype: tool_used\ntool: Bash\n---\n',
@@ -210,7 +210,7 @@ export function sideRunSet(name: string, specs: readonly SideRun[]): { setDir: s
   return { setDir, plan };
 }
 
-export const sha ='1'.repeat(40);
+export const sha = '1'.repeat(40);
 
 export function times(count: number, make: (index: number) => SideRun): SideRun[] {
   return Array.from({ length: count }, (_, index) => make(index));
