@@ -186,8 +186,26 @@ function heldOutRun({ rawDir, cwd, heldOut, toolchain }: PostStepInput, pre: Pre
   return { specs, ...run, ...(errors.length === 0 ? {} : { cleanupError: errors.join('; ') }) };
 }
 
+// A held-out file an earlier post step could not remove would read as one the session made, so a second post step,
+// as after a failed grading, waits until it is gone.
+function refuseLeftHeldOut(rawDir: string, cwd: string): void {
+  const earlier = `${rawDir}/post.json`;
+  const heldOut = existsSync(earlier) ? readJson(earlier, postRecordSchema).heldOut : null;
+
+  if (heldOut?.cleanupError === undefined) {
+    return;
+  }
+
+  const left = heldOut.specs.map((path) => `${cwd}/${path}`).filter((file) => existsSync(file));
+
+  if (left.length > 0) {
+    throw new Error(`${earlier} records a held-out file an earlier post step could not remove; remove ${left.join(', ')} and run the post step again`);
+  }
+}
+
 export function runPostStep(input: PostStepInput): PostRecord {
   const { rawDir, cwd, testCommand, heldOut } = input;
+  refuseLeftHeldOut(rawDir, cwd);
   const pre = readJson(`${rawDir}/pre.json`, preRecordSchema);
   const hashes = afterHashes(pre, cwd);
   const testRun = testCommand === null ? null : reRun(input, testCommand);
