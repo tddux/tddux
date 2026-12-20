@@ -696,7 +696,8 @@ decision procedure inside the first 5,000 tokens) with its own eval run (about 5
 the step skills (capitals as emphasis, copied test-command and routing rules, the collaborator and deviation
 duplicates); a git-undo guard hook; measuring a fast-suite run before the change; the harness refactors (grader specs
 in one record, one spend module, retiring the Phase 29 spike code) and the workspace-tool refactors; grader notes
-G4 F6, W2, W5; and the phase 37 review's Info items IN-01 to IN-04 (37-REVIEW.md).
+G4 F6, W2, W5; the phase 37 review's Info items IN-01 to IN-04 (37-REVIEW.md); and round 3's Low items (bug R3-1
+`min` per case or the snapshot held out, bug R3-3 the red spec's fixed API, quality R3-1 to R3-4).
 **Pre-planning:** discuss (Claude, 2026-12-19; check again at promotion).
 **Requirements:** TBD
 **Plans:** 0 plans
