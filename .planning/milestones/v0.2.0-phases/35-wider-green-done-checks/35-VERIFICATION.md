@@ -41,6 +41,10 @@ human_verification:
   - test: "Decide whether the fix round 8 text (ede8f6d6: the build-wrapper check sentence in tddux-green SKILL.md lines 121-123, and the wrapper sentence in all three doing skills, tddux-green 72-76, tddux-red 97-101, tddux-refactor 82-86) needs its own instruction review and oracle pass, or whether /gsd-code-review 35 covers it"
     expected: "Either the next gate (/gsd-code-review 35, which the chain runs next) is accepted as covering it, or one thermos-experimental reviewer pass plus an oracle-reviewer pass on beck-blog runs over 5ff3fad1..ede8f6d6 and records its result in 35-02-INSTRUCTION-REVIEW.md and 35-ORACLE-REVIEW.md"
     why_human: "35-SPEC.md Acceptance Criteria: 'Every changed shipped file passes the instruction review set; the new text passes oracle-reviewer on beck-blog'. The last instruction review covers 870777aa..5ff3fad1 and the last oracle row is fix round 7. The rounds were ended by Claude's ruling (35-02-INSTRUCTION-REVIEW.md lines 24-28), not Lars's, and Lars's standing rule names the instruction review set (the two thermos-experimental agent types, plugin-dev:skill-reviewer, lars-review-agent-instructions) for every SKILL.md edit, which gsd-code-reviewer is not. Whether that ruling stands is Lars's call."
+audit_acknowledged:
+  milestone: v0.2.0
+  at: 2026-12-20
+  status: human_needed
 ---
 
 # Phase 35: Wider green-done checks Verification Report

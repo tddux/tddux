@@ -1,5 +1,38 @@
 # Milestones
 
+## v0.2.0 tddux-green skill (Shipped: 2026-12-20)
+
+**Delivered:** `tddux-tpp` folded into `tddux-green`, which owns the whole green step; a breaking change, since
+`/tddux:tddux-tpp` is removed. The green step picks its size by confidence, covers the greens TPP has no
+transformation for, takes a preparatory route when the code is not open to the change, and checks its own green
+before it reports one.
+
+**Phases completed:** 10 phase directories (29, 30, 31, 31.1, 32, 33, 34, 35, 36, 37), 50 plans.
+**Timeline:** 2026-12-13 -> 2026-12-20; 808 commits since tddux@0.1.1 (56 `feat(`); the shipped plugin diff is 29
+files, +1432/-425.
+**Version note:** GSD milestone id `v0.2.0`, started as `v0.1.2` and relabelled after the full-fold ruling (Lars
+2026-12-14, "1-4: OK"); merged in PR #9 (merge commit b78d476e). Git tag and GitHub Release: `v0.2.0`, the first
+release on `vX.Y.Z` tags.
+**Requirements:** 27/28 complete, GRN-05 (the rewind exit) dropped by Lars on 2026-12-14. **Audit:** no
+`/gsd-audit-milestone` file (Lars, 2026-12-20, "1-4: OK"); every phase closed its verify, code review, secure,
+validate and learnings chain, and the milestone had a three-round `/lars-review` and two security reviews
+(`.planning/v0.2.0-LARS-REVIEW.md`). Known verification overrides: 3 newly acknowledged (phases 30, 33 and 35, whose
+human checks the verifier, later reviews and CI settled), 8 carried forward from earlier closes (see STATE.md Deferred
+Items).
+
+**Key accomplishments:**
+
+- Phase 29 measured three split variants on Opus 5.5 and Sonnet 5.5; Lars chose the full fold, and Phase 31 renamed
+  the skill with TPP parity re-run at the 0.1.1 numbers.
+- The routing gate sees renamed or removed skills, new ask classes and the hand-back edges before routing text changes.
+- Six done checks in the shared `green-done.md` and the project's own type check, lint and formatter run before
+  every GREEN line, which names the move without a rank number.
+- The preparatory route with its seam order, and one oracle-reviewed leaf per green kind TPP has no transformation for.
+- Doing, apply and routing evals per green kind on both models with integrity graders; the EVAL-03 release run met
+  its pass rule, and every mutation config ended at 100 in CI.
+
+---
+
 ## tddux@0.1.1 Debt paydown (Shipped: 2026-12-13)
 
 **Delivered:** the debt tddux@0.1.0 deferred, paid down so the `tddux-green` milestone (backlog 999.5) starts on

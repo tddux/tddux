@@ -181,6 +181,54 @@
 
 ---
 
+## Milestone: v0.2.0 -- tddux-green skill
+
+**Shipped:** 2026-12-20
+**Phases:** 10 | **Plans:** 50
+
+### What Was Built
+- A measured split decision (Phase 29) and the full fold of `tddux-tpp` into `tddux-green`, with TPP parity re-run
+  at the 0.1.1 numbers (Phase 31); the routing gate was extended first (Phase 30).
+- One GREEN line form and a loop that always ends (Phase 31.1, inserted), six done checks (Phase 32), and the
+  project's own type check, lint and formatter before a green counts (Phase 35).
+- The preparatory route and seam order (Phase 33), strategy by confidence and one leaf per green kind (Phase 34).
+- Doing, apply and routing evals per green kind on both models with integrity graders (Phase 36), and the release
+  docs with the migration from `/tddux:tddux-tpp` and the EVAL-03 release run (Phase 37).
+
+### What Worked
+- Measuring the split on packaged variants before deciding; the null result let Lars rule on product grounds.
+- The routing gate before any routing text changed: the rename broke no hand-off unseen.
+- Oracle consults on trap-quadrant questions and oracle review of every leaf kept the green-kind text faithful
+  without book prose in the main context.
+- Holding held-out specs and file hashes in the graders caught weakened tests and memorized fakes that a passing
+  suite alone would have scored green.
+
+### What Was Inefficient
+- Phase 35-02 needed eight fix rounds and Phase 36 grew to 14 plans; the green-done text and the eval harness were
+  each larger than one phase should carry.
+- Review fixes after the release-candidate commit changed shipped text that no eval run measured (PR #9, "Shipped
+  text changed after the release run").
+- Mutation survivors from late fixes needed a worker round at the merge gate.
+- GSD Core's `phase.complete` and `milestone.complete` still write em dashes into ASCII-only STATE.md and cut the
+  multi-line `stopped_at`; each close repaired it by hand.
+
+### Patterns Established
+- Spec, discuss or both chosen per phase and recorded on a Pre-planning line in ROADMAP.md.
+- A pass rule committed before a paid release run, read against the previous release's baseline intervals.
+- Run sets priced in count and cost before Lars's yes, each part at most 30 minutes under the shared-machine lock.
+
+### Key Lessons
+1. Freeze shipped text at the release-candidate commit, or plan one re-run after the milestone review's fixes.
+2. Split a phase whose text needs more than a few review rounds before planning more plans onto it.
+3. Kill mutation survivors at each fix commit, not at the merge gate.
+
+### Cost Observations
+- Paid evals: Phase 31 TPP parity 78 runs for $11.58, Phase 36 for $77.67 of an $80 cap, the EVAL-03 release run 52
+  runs for $11.10, plus the Phase 29 split spike (its FINDINGS.md).
+- Heavy mutation runs went to CI; local Stryker runs were targeted and taken under the shared-machine lock.
+
+---
+
 ## Cross-Milestone Trends
 
 ### Process Evolution
@@ -191,6 +239,7 @@
 | lz-tdd@0.0.2 | 11 | 55 | Clean-room oracle loop for copyrighted sources; instrument-first catalog gates; per-plugin milestone id from the start; extended eval program (comparisons vs base Opus + a third-party skill) |
 | tddux@0.1.0 | 16 | 105 | Skills do their step and hand off; `claude plugin eval` + slim `claude -p` harness on two models; mutation 100 in CI; milestone PR plus review round |
 | tddux@0.1.1 | 6 | 48 | Debt milestone: guards before the port, workspace scripts in erasable TypeScript at mutation 100, alerts phase inserted mid-milestone, AFK close round |
+| v0.2.0 | 10 | 50 | Measured split decision, full fold with a breaking rename, done checks, integrity-graded evals per green kind, first `v` tag and first GSD-tool close |
 
 ### Cumulative Quality
 
@@ -200,6 +249,7 @@
 | lz-tdd@0.0.2 | 36/36 satisfied | passed (Nyquist 11/11 COMPLIANT) | EVL-01/02 PASS; parity vs base Opus (authenticity + correctness); loop-audit forcing-function recall 5/5 vs 0/3 control |
 | tddux@0.1.0 | 57/57 complete | tech_debt (13 items acknowledged at close) | EVL-01 recall 92% vs 100% target (closed on a held-out A/B); EVL-02 substance-only 0.97 vs 0.87 |
 | tddux@0.1.1 | 30/30 complete | no audit file; per-phase chains plus review round and security audit (3 items acknowledged at close) | RED-01: forced-sibling Sonnet 30/30, Opus 18/18; natural Sonnet 17/20, Opus 12/12 |
+| v0.2.0 | 27/28 complete, 1 dropped | no audit file; per-phase chains plus a three-round review and two security reviews (3 items acknowledged at close) | EVAL-03 release run: no grader row below its tddux@0.1.1 baseline interval |
 
 ### Top Lessons (Verified Across Milestones)
 
