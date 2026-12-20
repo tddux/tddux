@@ -79,7 +79,8 @@ No paid session ran.
 
 ## Ruling
 
-Waiting for Lars.
+Lars, 2026-12-20, answering "Approve the paid run for 39-05?" (part A 1 Haiku 5.5 probe, part B 3 Sonnet 5.5 runs,
+about 0.45 USD, hard stop 1.00 USD, slots of 15 and 30 minutes): "1: OK"
 
 ## Part log
 
