@@ -217,7 +217,7 @@ Trade-off:
   code; Lars runs `! ls .oracle` once in an interactive session after the ban lands, and AGENTS.md records the result
   and where store upkeep happens.
 
-### U3: refuse or snapshot -- decided as Claude's reading, for Lars to confirm (D-08)
+### U3: refuse or snapshot -- confirmed by Lars (D-08)
 
 - Options: (A) refuse every undo form during a step; (B) snapshot with Phase 38's recipe and let the undo run;
   (C) refuse some forms and snapshot the rest. Claude's recommendation: (A). It keeps files byte-identical, matches the
