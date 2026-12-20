@@ -97,7 +97,8 @@ never a filter. Run them before the first refactoring and confirm every test pas
 each refactoring. When a refactoring turns a test red,
 undo that refactoring by reversing your own edits and stop; never undo through git (`checkout`,
 `restore`, `stash`, `reset`), which also discards the developer's uncommitted work. Never install a
-dependency to get a run; that changes the project beyond the refactor step. With no shell tool,
+dependency to get a run, beyond what the project's own build tool or wrapper fetches for the
+dependencies it pins; that changes the project beyond the refactor step. With no shell tool,
 still make the change, and report the run as not run in the line.
 
 tddux-red also loads this skill inside its loop for a preparation: it names a preparatory refactoring

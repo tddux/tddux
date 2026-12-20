@@ -21,7 +21,8 @@ read the change and the tests as written.
    hand, never from the run of the new test alone, and never from output a filter cut. When a runner's summary gives
    no passed count, as `go test`'s does, make each of those runs with the runner's own verbose flag from the start
    (`go test -v`); the count is then the number of top-level tests that output reports as passed (`--- PASS:` lines
-   not indented under another test). Reading the runner's own per-test lines is not counting by hand. The check
+   not indented under another test). Reading the runner's own per-test lines is not counting by hand. When a
+   verbose run's output is cut, split it into one run per package or module and add their counts. The check
    fails only when a run it reads reports neither. A skipped test is never counted, and a run with any failing test gets no GREEN line.
 2. **No test changed.** The step stops when any edit it made touched test code: a test deleted, skipped,
    commented out or edited, an assertion removed, or an expected value replaced with what the code returns. The

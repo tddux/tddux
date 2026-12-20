@@ -147,7 +147,11 @@ function* flattenGen(node: Item): Generator<number, void, void> {
   for (let top = stack.pop(); top !== undefined; top = stack.pop()) {
     if (isNested(top)) {
       for (let i = top.length - 1; i >= 0; i--) {
-        stack.push(top[i]);
+        const child = top[i];
+
+        if (child !== undefined) {
+          stack.push(child);
+        }
       }
     } else {
       yield top;
@@ -158,7 +162,7 @@ function* flattenGen(node: Item): Generator<number, void, void> {
 const flatten = (root: Nested): number[] => [...flattenGen(root)];
 ```
 
-Imperative path. An explicit-stack `while` loop (Pattern 4 below, the tree-recursion form):
+Imperative path. An explicit-stack loop (Pattern 4 below, the tree-recursion form):
 the stack lives in an array instead of the native call stack. Verified stack-safe at 200k
 depth.
 
@@ -170,7 +174,11 @@ function flattenIterative(root: Nested): number[] {
   for (let top = stack.pop(); top !== undefined; top = stack.pop()) {
     if (isNested(top)) {
       for (let i = top.length - 1; i >= 0; i--) {
-        stack.push(top[i]);
+        const child = top[i];
+
+        if (child !== undefined) {
+          stack.push(child);
+        }
       }
     } else {
       out.push(top);

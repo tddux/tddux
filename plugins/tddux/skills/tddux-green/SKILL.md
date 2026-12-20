@@ -90,7 +90,8 @@ run the new test alone again, then the tests of every module you ran before the 
 that turns another test red is seen. Run each as one plain command -- no pipe, no redirect, no chained
 `cd`, no `head`, `tail`, `grep` or other filter, and never watch mode, which does not exit, so the
 runner's summary lines and first failure line reach you whole. When the tool output is still cut, run
-again with the runner's own quieter reporter, never a filter.
+again with the runner's own quieter reporter, never a filter; a verbose run that done check 1 asks for
+is split instead, as that check says.
 
 When every test in those module runs passes, widen the run. First the importer run: search the test
 files for an import of each production module the change edited, and run together every test file
@@ -160,7 +161,7 @@ Keep only the formatter changes the No refactoring check in green-done.md allows
 has a diff mode that shows lines, such as `gofmt -d`, `black --diff` or `rustfmt --check`, run that
 and make only the changes it shows on the change's lines. Otherwise, when it has a mode that prints
 the formatted file without writing it, such as `prettier <file>` without `--write`, `clang-format`
-without `-i` or `rustfmt --emit stdout`, run that and make only the changes its output holds on the
+without `-i` or `rustfmt --emit stdout`, run that on one file at a time and make only the changes its output holds on the
 change's lines. Otherwise read each production file the
 change edited, run the formatter's write mode on those files, then compare each with the copy you
 read and reverse every change it made to another line. When the formatter changed a line, or you made
@@ -370,7 +371,8 @@ skill in this loop owns it; say so plainly and answer directly.
    Obvious Implementation leaves a test red, the undo paragraph of "Doing the step" tries one more
    candidate: Fake It's constant, named from the list as step 4 would name it, is the next candidate when a
    constant passes the tests; otherwise the next candidate in rank.
-4. Open references/transformations.md with the Read tool before you rank, once in each reply, and
+4. Open references/transformations.md with the Read tool before you rank, once in each reply and
+   again when its text is no longer in view (the same holds for each reference this step opens), and
    classify and map each candidate to the canonical 14-item list there as a behavior change (specific ->
    generic). Take each candidate's name from that list, not from memory or from this skill's
    examples; the GREEN line reports it. In the same step, open references/kinds.md with the Read tool once
