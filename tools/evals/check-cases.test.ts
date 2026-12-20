@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -226,6 +227,27 @@ test('a non-ASCII byte or a foreign email-shaped token is a problem naming file 
     problems(email).filter((problem) => problem.includes('notes.md')),
     ['evals/notes.md:2: an email-shaped token other than the public contact'],
   );
+});
+
+test('a committed lockfile whose bytes a template pins may hold upstream email-shaped tokens, and only then', () => {
+  const lock = `{\n  "deprecated": "ask someone${'@'}example.org"\n}\n`;
+  const sha256 = createHash('sha256').update(lock).digest('hex');
+  const withPin = (pin: string): string => {
+    const repo = cleanRepo();
+    put(`${repo}/evals/tddux-apply/lockfiles/k/package-lock.json`, lock);
+    put(
+      `${repo}/evals/tddux-apply/templates.json`,
+      `${JSON.stringify({ kata: { lockfile: { path: 'package-lock.json', sha256: pin, from: 'lockfiles/k/package-lock.json' } } })}\n`,
+    );
+
+    return repo;
+  };
+  const emailProblems = (repo: string): readonly string[] => problems(repo).filter((problem) => problem.includes('email'));
+
+  assert.deepEqual(emailProblems(withPin(sha256)), []);
+  assert.deepEqual(emailProblems(withPin('0'.repeat(64))), [
+    'evals/tddux-apply/lockfiles/k/package-lock.json:2: an email-shaped token other than the public contact',
+  ]);
 });
 
 muirTestEach(['C:/Users/x/file.ts', 'D:\\\\projects\\\\x', '/home/x/y', 'D:/tmpx/y', '/c/x/y', 'C:/a/d:/tmp/b'])(

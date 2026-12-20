@@ -1,10 +1,12 @@
 // Case lint, the last step of `npm run check`: every suite and case under evals/tddux and
 // evals/tddux-apply reads the way the harness and the `claude plugin eval` loader read it, every grader definition
 // has a fixture showing it can pass and can fail, every invoke twin matches its natural case, and every file under
-// evals/ that git would commit is ASCII, names no email address but the public contact, and no absolute path outside
-// D:/tmp/. Repository-only; nothing here ships with the plugin.
+// evals/ that git would commit is ASCII, names no email address but the public contact (a lockfile whose bytes a
+// template pins is upstream text and exempt from that one check), and no absolute path outside D:/tmp/.
+// Repository-only; nothing here ships with the plugin.
 //
 //   node tools/evals/check-cases.ts      prints one line per problem and exits 1, or the OK line and exits 0
+import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { evalRepo, listSuites, readCaseYaml, readFrontmatter, readSuite, type Suite } from './cases.ts';
 import { gradeRun, graderFieldsSchema, readGraders, readsTestRun, slimOnlyGrader, type Evidence, type GraderDef } from './grade.ts';
@@ -107,14 +109,35 @@ function subfolders(dir: string): string[] {
     .sort();
 }
 
+const pinnedLockSchema = z.object({ lockfile: z.object({ sha256: z.string(), from: z.string() }) });
+
+// The committed lockfiles whose bytes a template pins by sha256: upstream text, so an email-shaped token in them is a
+// package author's, not the maintainer's.
+function pinnedLockfiles(repo: string): Map<string, string> {
+  const file = `${repo}/evals/tddux-apply/templates.json`;
+  const recipes = existsSync(file) ? Object.values(readJson(file, templatesSchema.catch({}))) : [];
+
+  return new Map(
+    recipes.flatMap((recipe) => {
+      const parsed = pinnedLockSchema.safeParse(recipe);
+
+      return parsed.success ? [[`evals/tddux-apply/${parsed.data.lockfile.from}`, parsed.data.lockfile.sha256] as const] : [];
+    }),
+  );
+}
+
 function checkFiles(repo: string, problems: string[]): void {
   const listed = git(repo, ['ls-files', '-z', '--cached', '--others', '--exclude-standard', '--', 'evals'])
     .split('\0')
     .filter((file) => file !== '' && existsSync(`${repo}/${file}`));
+  const pinned = pinnedLockfiles(repo);
 
   for (const file of listed.sort()) {
+    const bytes = readFileSync(`${repo}/${file}`);
+    const upstream = pinned.get(file) === createHash('sha256').update(bytes).digest('hex');
+
     // latin1 maps each byte to one character, so a byte above 0x7f shows as one.
-    readFileSync(`${repo}/${file}`)
+    bytes
       .toString('latin1')
       .split('\n')
       .forEach((line, index) => {
@@ -124,7 +147,7 @@ function checkFiles(repo: string, problems: string[]): void {
           problems.push(`${where}: non-ASCII byte`);
         }
 
-        if ([...line.matchAll(emailShaped)].some(([token]) => token !== publicContact)) {
+        if (!upstream && [...line.matchAll(emailShaped)].some(([token]) => token !== publicContact)) {
           problems.push(`${where}: an email-shaped token other than the public contact`);
         }
 
