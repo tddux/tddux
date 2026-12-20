@@ -664,7 +664,7 @@ test('Pass@k and Pass^k leave out a case with a planned run that has no result, 
     section(text, '## All graders'),
     ['', '## All graders', '', '| Suite | Arm | Side | Model | Pass@k | Pass^k |', '|---|---|---|---|---|---|', '| trigger-x | head | with | claude-sonnet-5-5 | 1/1 | 0/1 |', '', listed, ''].join('\n'),
   );
-  assert.match(section(text, '## Substance-only (headline)'), new RegExp(`^${listed.replaceAll(/[.()^$]/g, '\\$&')}$`, 'm'));
+  assert.ok(section(text, '## Substance-only (headline)').split('\n').includes(listed));
 });
 
 test('the All graders section says so when no run has a verdict', () => {
