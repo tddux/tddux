@@ -59,11 +59,13 @@ function expandAllow(allow: string, pluginDir: string | null): string {
 
 // No rules folder: the session sees the plugin under test and nothing of the maintainer's setup. --offline replaces
 // the maintainer's allow list with run-slim's read-only one and denies the network tools, so the suite's own allow
-// list is all a run may do beyond reading.
+// list is all a run may do beyond reading; dontAsk refuses a call that allow list does not cover instead of passing
+// it to the auto-mode classifier.
 export function slimArgs(input: SlimInput): string[] {
   return [
     ...['--cwd', input.cwd, '--prompt-file', `${input.rawDir}/prompt.txt`, '--out', `${input.rawDir}/result.json`],
-    ...['--model', input.model, '--rules', 'none', '--timeout-min', String(input.timeoutMinutes), '--offline'],
+    ...['--model', input.model, '--rules', 'none', '--timeout-min', String(input.timeoutMinutes)],
+    ...['--offline', '--permission-mode', 'dontAsk'],
     ...(input.pluginDir === null ? [] : ['--plugin-dir', input.pluginDir]),
     ...(input.allow === null ? [] : ['--allow', expandAllow(input.allow, input.pluginDir)]),
     ...(input.deny === null ? [] : ['--deny', input.deny]),

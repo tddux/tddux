@@ -79,7 +79,7 @@ const input = {
   deny: null,
 };
 
-test('slimArgs passes cwd, prompt, out, model, no rules, the timeout and --offline always, and the plugin and allow rules only when set', () => {
+test('slimArgs passes cwd, prompt, out, model, no rules, the timeout, --offline and dontAsk always, and the plugin and allow rules only when set', () => {
   assert.deepEqual(slimArgs(input), [
     '--cwd',
     'S:/slim/runs/set-abc',
@@ -94,9 +94,13 @@ test('slimArgs passes cwd, prompt, out, model, no rules, the timeout and --offli
     '--timeout-min',
     '20',
     '--offline',
+    '--permission-mode',
+    'dontAsk',
   ]);
   assert.deepEqual(slimArgs({ ...input, pluginDir: 'W:/stage/000000000000/plugin', allow: 'Bash(npm test)' }).slice(12), [
     '--offline',
+    '--permission-mode',
+    'dontAsk',
     '--plugin-dir',
     'W:/stage/000000000000/plugin',
     '--allow',
@@ -105,7 +109,7 @@ test('slimArgs passes cwd, prompt, out, model, no rules, the timeout and --offli
 });
 
 test('slimArgs passes --deny with the suite deny rules after the allow rules, and nothing when deny is null', () => {
-  assert.deepEqual(slimArgs({ ...input, allow: 'Bash(npm test)', deny: 'Bash(./gradlew test) Bash(gradle test)' }).slice(13), [
+  assert.deepEqual(slimArgs({ ...input, allow: 'Bash(npm test)', deny: 'Bash(./gradlew test) Bash(gradle test)' }).slice(15), [
     '--allow',
     'Bash(npm test)',
     '--deny',
@@ -142,6 +146,11 @@ test('resumeArgs writes the next result-resume-<n>.json from continue.txt and re
     [`${rawDir}/continue.txt`, `${rawDir}/result-resume-2.json`, ['--resume', sessionA]],
   );
   assert.ok(args.includes('--offline'), 'a resumed run keeps the offline permission set');
+  assert.deepEqual(
+    args.flatMap((arg, i) => (arg === '--permission-mode' ? [args[i + 1]] : [])),
+    ['dontAsk'],
+    'a resumed run keeps dontAsk',
+  );
 });
 
 test('projectFolder turns every character outside letters and digits into a dash', () => {
