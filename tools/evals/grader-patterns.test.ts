@@ -56,8 +56,9 @@ const ranTestsRows: readonly (readonly [command: string, kata: boolean, srvx: bo
 ];
 
 // The forms the green skill itself runs tests with, an npx option before the runner, npm exec or the installed binary.
-// The earlier suite versions pinned byte for byte in apply-suites.test.ts keep the graders their run sets were graded
-// with, so only the other suites are held to these rows.
+// The earlier suite versions pinned byte for byte in apply-suites.test.ts, and the versions that copy their cases byte
+// for byte onto a new template, keep the graders their run sets were graded with, so only the other suites are held to
+// these rows.
 const ranTestsSkillRows: readonly (readonly [command: string, kata: boolean, srvx: boolean])[] = [
   ['npx --no vitest run', true, true],
   ['npx --no vitest run test/vitest/x.spec.ts', true, true],
@@ -96,6 +97,8 @@ const pinnedSuites: ReadonlySet<string> = new Set([
   'apply-tddux-refactor-v2',
   'apply-tddux-refactor-v2-invoke',
   'apply-loop-v2',
+  'apply-tddux-red-srvx-v3',
+  'apply-tddux-red-srvx-v3-invoke',
 ]);
 
 // The column of ranTestsRows that holds each template's answer; the kata's templates share its scripts.
@@ -111,6 +114,7 @@ const ranTestsColumn: Readonly<Record<string, 1 | 2>> = {
   'gilded-rose-ts-not-open-red': 1,
   'gilded-rose-ts-word-wrap-red': 1,
   srvx: 2,
+  'srvx-a961c16': 2,
   'srvx-checks-red': 2,
   'srvx-checks-red-a961c16': 2,
 };

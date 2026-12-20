@@ -156,6 +156,8 @@ muirTestEach(versions)('%s is %s with the scoped grant "%s" and the v2 twin', (s
 // The srvx suites on the srvx commit whose lockfile audits clean, the cases unchanged.
 const srvxVersions = [
   ['apply-tddux-green-srvx-checks-v2', 'apply-tddux-green-srvx-checks', 'srvx-checks-red-a961c16'],
+  ['apply-tddux-red-srvx-v3', 'apply-tddux-red-srvx-v2', 'srvx-a961c16'],
+  ['apply-tddux-red-srvx-v3-invoke', 'apply-tddux-red-srvx-v2-invoke', 'srvx-a961c16'],
 ] as const;
 
 muirTestEach(srvxVersions)('%s is %s on the template %s, its cases byte for byte', (suite, earlier, target) => {
