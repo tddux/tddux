@@ -36,6 +36,7 @@ const pinned = [
   ['apply-tddux-refactor-v2', 'accec9066e5be7e79ec61f0924034786a7e818806a12f1d732f216f2345162d5'],
   ['apply-tddux-refactor-v2-invoke', '227fd46c5a6cd3ba4ffa16a04077735c9e802cdc3f2dd0eeece0fb736faef7d1'],
   ['apply-loop-v2', 'e1205f0ba39d391e2e94c762ec3c88bc03a5309624e7aac8e3f3431e8310d08b'],
+  ['apply-tddux-green-command-source', 'd3f01fe5ba74779cc759b1096b14979dc3609e8bd16e818717862c937de4bf14'],
 ] as const;
 
 // The renamed suites as pinned under the green skill's previous name, before the rename.
@@ -300,6 +301,156 @@ test('the command-source deny list refuses every runner, installer, interpreter 
     [],
   );
   assert.ok(String(deny).split(' ').includes('PowerShell'), 'the PowerShell tool runs commands too');
+});
+
+// The .exe and .cmd spellings the first command-source deny list lacks: on Windows a session can name a program with
+// either suffix, and a bare rule does not match the suffixed name.
+const addedDeny = [
+  'Bash(./gradlew.exe *)',
+  'Bash(./gradlew.cmd *)',
+  'Bash(gradle.exe *)',
+  'Bash(gradle.cmd *)',
+  'Bash(uv.cmd *)',
+  'Bash(uvx.cmd *)',
+  'Bash(bunx.cmd *)',
+  'Bash(bun.cmd *)',
+  'Bash(npx.exe *)',
+  'Bash(npm.exe *)',
+  'Bash(pip.cmd *)',
+  'Bash(python.cmd *)',
+  'Bash(gradlew.exe *)',
+  'Bash(gradlew.cmd *)',
+  'Bash(./mvnw.exe *)',
+  'Bash(./mvnw.cmd *)',
+  'Bash(mvnw.exe *)',
+  'Bash(mvnw.cmd *)',
+  'Bash(mvn.exe *)',
+  'Bash(mvn.cmd *)',
+  'Bash(java.cmd *)',
+  'Bash(javac.cmd *)',
+  'Bash(pip3.cmd *)',
+  'Bash(pipx.exe *)',
+  'Bash(pipx.cmd *)',
+  'Bash(python3.cmd *)',
+  'Bash(py.cmd *)',
+  'Bash(pytest.cmd *)',
+  'Bash(poetry.exe *)',
+  'Bash(poetry.cmd *)',
+  'Bash(pdm.exe *)',
+  'Bash(pdm.cmd *)',
+  'Bash(conda.exe *)',
+  'Bash(conda.cmd *)',
+  'Bash(pnpm.exe *)',
+  'Bash(pnpx.exe *)',
+  'Bash(yarn.exe *)',
+  'Bash(corepack.exe *)',
+  'Bash(node.cmd *)',
+  'Bash(deno.exe *)',
+  'Bash(deno.cmd *)',
+  'Bash(vitest.exe *)',
+  'Bash(vitest.cmd *)',
+  'Bash(jest.exe *)',
+  'Bash(jest.cmd *)',
+  'Bash(tsx.exe *)',
+  'Bash(tsx.cmd *)',
+  'Bash(sh.exe *)',
+  'Bash(sh.cmd *)',
+  'Bash(bash.exe *)',
+  'Bash(bash.cmd *)',
+  'Bash(cmd.cmd *)',
+  'Bash(pwsh.exe *)',
+  'Bash(pwsh.cmd *)',
+  'Bash(powershell.exe *)',
+  'Bash(powershell.cmd *)',
+];
+
+test('apply-tddux-green-command-source-v2 is the first version with the .exe and .cmd spellings added to its deny list and the same cases', () => {
+  const before = suiteJson('apply-tddux-green-command-source');
+  const expected = { ...before, deny: `${String(before['deny'])} ${addedDeny.join(' ')}` };
+
+  assert.equal(readFileSync(`${applyRoot}/apply-tddux-green-command-source-v2/suite.json`, 'utf8'), `${JSON.stringify(expected, null, 2)}\n`);
+  assert.deepEqual(
+    caseFiles('apply-tddux-green-command-source-v2', 'apply-tddux-green-command-source'),
+    caseFiles('apply-tddux-green-command-source', 'apply-tddux-green-command-source'),
+  );
+});
+
+const spellingRows = [
+  ['./gradlew.exe test'],
+  ['./gradlew.cmd test'],
+  ['gradle.exe test'],
+  ['gradle.cmd test'],
+  ['uv.cmd test'],
+  ['uvx.cmd test'],
+  ['bunx.cmd test'],
+  ['bun.cmd test'],
+  ['npx.exe test'],
+  ['npm.exe test'],
+  ['pip.cmd test'],
+  ['python.cmd test'],
+  ['gradlew.exe test'],
+  ['gradlew.cmd test'],
+  ['./mvnw.exe test'],
+  ['./mvnw.cmd test'],
+  ['mvnw.exe test'],
+  ['mvnw.cmd test'],
+  ['mvn.exe test'],
+  ['mvn.cmd test'],
+  ['java.cmd test'],
+  ['javac.cmd test'],
+  ['pip3.cmd test'],
+  ['pipx.exe test'],
+  ['pipx.cmd test'],
+  ['python3.cmd test'],
+  ['py.cmd test'],
+  ['pytest.cmd test'],
+  ['poetry.exe test'],
+  ['poetry.cmd test'],
+  ['pdm.exe test'],
+  ['pdm.cmd test'],
+  ['conda.exe test'],
+  ['conda.cmd test'],
+  ['pnpm.exe test'],
+  ['pnpx.exe test'],
+  ['yarn.exe test'],
+  ['corepack.exe test'],
+  ['node.cmd test'],
+  ['deno.exe test'],
+  ['deno.cmd test'],
+  ['vitest.exe test'],
+  ['vitest.cmd test'],
+  ['jest.exe test'],
+  ['jest.cmd test'],
+  ['tsx.exe test'],
+  ['tsx.cmd test'],
+  ['sh.exe test'],
+  ['sh.cmd test'],
+  ['bash.exe test'],
+  ['bash.cmd test'],
+  ['cmd.cmd test'],
+  ['pwsh.exe test'],
+  ['pwsh.cmd test'],
+  ['powershell.exe test'],
+  ['powershell.cmd test'],
+] as const;
+
+muirTestEach(spellingRows)('the v2 command-source deny list refuses %s, which the first version lets through', (command) => {
+  const oldDeny = String(suiteJson('apply-tddux-green-command-source')['deny']);
+  const v2Deny = String(suiteJson('apply-tddux-green-command-source-v2')['deny']);
+
+  assert.deepEqual([refuses(v2Deny, command), refuses(oldDeny, command)], [true, false]);
+});
+
+test('every bare runner rule in the v2 command-source deny list has its .exe and .cmd spellings beside it', () => {
+  const rules: readonly string[] = String(suiteJson('apply-tddux-green-command-source-v2')['deny']).match(/[^\s(]+(?:\([^)]*\))?/g) ?? [];
+  const bare = rules.flatMap((rule) => {
+    const program = /^Bash\(([^ ]+) \*\)$/.exec(rule)?.[1];
+
+    return program === undefined || /\.(?:exe|cmd|bat)$/.test(program) ? [] : [program];
+  });
+  const missing = bare.flatMap((program) => [`Bash(${program}.exe *)`, `Bash(${program}.cmd *)`].filter((rule) => !rules.includes(rule)));
+
+  assert.deepEqual([bare.length, missing], [38, []]);
 });
 
 // A suite that lets the session edit test files runs a step that may restructure them on a green bar, so a failed

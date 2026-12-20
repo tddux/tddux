@@ -114,7 +114,7 @@ const ranTestsColumn: Readonly<Record<string, 1 | 2>> = {
   'srvx-checks-red': 2,
 };
 
-const noTestRun: ReadonlySet<string> = new Set(['apply-tddux-green-command-source']);
+const noTestRun: ReadonlySet<string> = new Set(['apply-tddux-green-command-source', 'apply-tddux-green-command-source-v2']);
 
 test("each committed ran-tests grader passes a run of its template's tests and fails a command that runs none", () => {
   const applyRoot = `${evalRepo(process.env)}/evals/tddux-apply`;
@@ -126,7 +126,7 @@ test("each committed ran-tests grader passes a run of its template's tests and f
   const columns = new Set<number>();
 
   for (const suite of suites) {
-    // The one suite whose cases run no tests: it has no template, and its deny list refuses every runner.
+    // The suites whose cases run no tests: they have no template, and their deny lists refuse every runner.
     if (noTestRun.has(suite.name)) {
       assert.equal(suite.target, null, `${suite.name} has a template, so its cases run its tests`);
       continue;
