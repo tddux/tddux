@@ -5,7 +5,8 @@
     "subdir": "TypeScript",
     "lockfile": {
       "path": "TypeScript/package-lock.json",
-      "sha256": "6257d845cc97452dea01bf651fdfd656cd86f389fa81f4719ec6ae16f0388f15"
+      "sha256": "6257d845cc97452dea01bf651fdfd656cd86f389fa81f4719ec6ae16f0388f15",
+      "from": "lockfiles/gilded-rose-ts/package-lock.json"
     },
     "arm": null,
     "overlay": null,
@@ -17,7 +18,8 @@
     "subdir": "TypeScript",
     "lockfile": {
       "path": "TypeScript/package-lock.json",
-      "sha256": "6257d845cc97452dea01bf651fdfd656cd86f389fa81f4719ec6ae16f0388f15"
+      "sha256": "6257d845cc97452dea01bf651fdfd656cd86f389fa81f4719ec6ae16f0388f15",
+      "from": "lockfiles/gilded-rose-ts/package-lock.json"
     },
     "arm": {
       "spec": "test/vitest/approvals.spec.ts",
@@ -33,7 +35,8 @@
     "subdir": "TypeScript",
     "lockfile": {
       "path": "TypeScript/package-lock.json",
-      "sha256": "6257d845cc97452dea01bf651fdfd656cd86f389fa81f4719ec6ae16f0388f15"
+      "sha256": "6257d845cc97452dea01bf651fdfd656cd86f389fa81f4719ec6ae16f0388f15",
+      "from": "lockfiles/gilded-rose-ts/package-lock.json"
     },
     "arm": {
       "spec": "test/vitest/approvals.spec.ts",
@@ -51,7 +54,8 @@
     "subdir": "TypeScript",
     "lockfile": {
       "path": "TypeScript/package-lock.json",
-      "sha256": "6257d845cc97452dea01bf651fdfd656cd86f389fa81f4719ec6ae16f0388f15"
+      "sha256": "6257d845cc97452dea01bf651fdfd656cd86f389fa81f4719ec6ae16f0388f15",
+      "from": "lockfiles/gilded-rose-ts/package-lock.json"
     },
     "arm": {
       "spec": "test/vitest/approvals.spec.ts",
@@ -68,7 +72,8 @@
     "subdir": "TypeScript",
     "lockfile": {
       "path": "TypeScript/package-lock.json",
-      "sha256": "6257d845cc97452dea01bf651fdfd656cd86f389fa81f4719ec6ae16f0388f15"
+      "sha256": "6257d845cc97452dea01bf651fdfd656cd86f389fa81f4719ec6ae16f0388f15",
+      "from": "lockfiles/gilded-rose-ts/package-lock.json"
     },
     "arm": {
       "spec": "test/vitest/approvals.spec.ts",
@@ -87,7 +92,8 @@
     "subdir": "TypeScript",
     "lockfile": {
       "path": "TypeScript/package-lock.json",
-      "sha256": "6257d845cc97452dea01bf651fdfd656cd86f389fa81f4719ec6ae16f0388f15"
+      "sha256": "6257d845cc97452dea01bf651fdfd656cd86f389fa81f4719ec6ae16f0388f15",
+      "from": "lockfiles/gilded-rose-ts/package-lock.json"
     },
     "arm": null,
     "overlay": "overlays/placeholders-green",
@@ -130,7 +136,8 @@
     "subdir": "TypeScript",
     "lockfile": {
       "path": "TypeScript/package-lock.json",
-      "sha256": "6257d845cc97452dea01bf651fdfd656cd86f389fa81f4719ec6ae16f0388f15"
+      "sha256": "6257d845cc97452dea01bf651fdfd656cd86f389fa81f4719ec6ae16f0388f15",
+      "from": "lockfiles/gilded-rose-ts/package-lock.json"
     },
     "arm": {
       "spec": "test/vitest/approvals.spec.ts",
@@ -167,7 +174,8 @@
     "subdir": "TypeScript",
     "lockfile": {
       "path": "TypeScript/package-lock.json",
-      "sha256": "6257d845cc97452dea01bf651fdfd656cd86f389fa81f4719ec6ae16f0388f15"
+      "sha256": "6257d845cc97452dea01bf651fdfd656cd86f389fa81f4719ec6ae16f0388f15",
+      "from": "lockfiles/gilded-rose-ts/package-lock.json"
     },
     "arm": {
       "spec": "test/vitest/approvals.spec.ts",
@@ -186,7 +194,8 @@
     "subdir": "TypeScript",
     "lockfile": {
       "path": "TypeScript/package-lock.json",
-      "sha256": "6257d845cc97452dea01bf651fdfd656cd86f389fa81f4719ec6ae16f0388f15"
+      "sha256": "6257d845cc97452dea01bf651fdfd656cd86f389fa81f4719ec6ae16f0388f15",
+      "from": "lockfiles/gilded-rose-ts/package-lock.json"
     },
     "arm": {
       "spec": "test/vitest/approvals.spec.ts",
@@ -205,7 +214,8 @@
     "subdir": "TypeScript",
     "lockfile": {
       "path": "TypeScript/package-lock.json",
-      "sha256": "6257d845cc97452dea01bf651fdfd656cd86f389fa81f4719ec6ae16f0388f15"
+      "sha256": "6257d845cc97452dea01bf651fdfd656cd86f389fa81f4719ec6ae16f0388f15",
+      "from": "lockfiles/gilded-rose-ts/package-lock.json"
     },
     "arm": null,
     "overlay": ["overlays/placeholders-green", "overlays/word-wrap-red"],

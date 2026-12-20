@@ -521,12 +521,12 @@ test('the committed templates.json pins six GildedRose recipes with clone-relati
   );
   assert.deepEqual([kata('gilded-rose-ts')?.arm, kata('gilded-rose-ts-armed')?.arm?.blob], [null, '2998a7711cc40813c573dd5c89b70d1fe8d6b13e']);
   assert.deepEqual([kata('gilded-rose-ts-conjured-red')?.overlay, kata('gilded-rose-ts-conjured-red')?.red?.spec], ['overlays/conjured-red', 'test/vitest/conjured.spec.ts']);
-  // No added keys on the GildedRose recipes, so the recipe hash in their template folder names does not change.
+  // The GildedRose recipes keep their top-level keys; the lockfile's `from` is part of the folder hash.
   assert.deepEqual(
     gildedRose.map((name) => Object.keys(kata(name) ?? {})),
     Array.from({ length: 3 }, () => ['clone', 'commit', 'subdir', 'lockfile', 'arm', 'overlay', 'red']),
   );
-  assert.match(templateDir('S:', 'gilded-rose-ts-armed', kata('gilded-rose-ts-armed') ?? assert.fail(), []), /gilded-rose-ts-armed-3e0085bfd0da-f724b921$/);
+  assert.match(templateDir('S:', 'gilded-rose-ts-armed', kata('gilded-rose-ts-armed') ?? assert.fail(), []), /gilded-rose-ts-armed-3e0085bfd0da-27c2e818$/);
   // The lockfile itself is gone from the tree; the frozen srvx suites rerun from a checkout of their own commit.
   assert.deepEqual(kata('srvx'), {
     clone: 'h3js/srvx',
@@ -558,6 +558,23 @@ test('the committed templates.json pins six GildedRose recipes with clone-relati
   // TypeScript held at 7.0.2, the version the type check was measured with.
   const a961Lock = readJson(a961Path, z.object({ packages: z.record(z.string(), z.object({ version: z.string().optional() })) }));
   assert.equal(a961Lock.packages['node_modules/typescript']?.version, '7.0.2');
+});
+
+test('every gilded-rose recipe reads the kata lockfile committed in this repository, and its bytes hash to the pin', () => {
+  const repo = evalRepo(process.env);
+  const pin = '6257d845cc97452dea01bf651fdfd656cd86f389fa81f4719ec6ae16f0388f15';
+  const kataRecipes = [...readTemplates(repo)].filter(([, entry]) => entry.lockfile.sha256 === pin);
+  const committed = `${repo}/evals/tddux-apply/lockfiles/gilded-rose-ts/package-lock.json`;
+  const hash = existsSync(committed) ? createHash('sha256').update(readFileSync(committed)).digest('hex') : null;
+
+  assert.deepEqual(
+    [
+      kataRecipes.length,
+      kataRecipes.filter(([, entry]) => entry.lockfile.from !== 'lockfiles/gilded-rose-ts/package-lock.json').map(([name]) => name),
+      hash,
+    ],
+    [10, [], pin],
+  );
 });
 
 // The green apply cases on test runs and checks: each recipe is an earlier one with the overlays and the red spec given,
