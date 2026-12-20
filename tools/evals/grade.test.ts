@@ -16,9 +16,11 @@ import {
   readGrader,
   readGraders,
   readRecordedGraders,
+  readsTestRun,
   recordedCaseVersion,
   runEvidence,
   sessionTranscripts,
+  slimOnlyGrader,
   traceEvidence,
   type GraderDef,
 } from './grade.ts';
@@ -380,6 +382,19 @@ test('every grader type reads substance as true or false, false by default, and 
     types.map(() => [true, false]),
   );
   assert.throws(() => grader('substance-text', ['type: count_matches', "substance: 'yes'"]), /substance must be true or false$/);
+});
+
+test('readsTestRun names the grader types that read the test re-run, each of them slim-only', () => {
+  const types = ['regex', 'tool_used', 'tests_unchanged', 'count_matches', 'tests_pass', 'held_out_passes'];
+  const lines = (type: string): string[] =>
+    ({ regex: ["pattern: 'x'"], tool_used: ['tool: Bash'] })[type] ?? [];
+  const defs = types.map((type) => grader(`${type}-reads`, [`type: ${type}`, ...lines(type)]));
+
+  assert.deepEqual(
+    defs.filter(readsTestRun).map(({ type }) => type),
+    ['count_matches', 'tests_pass'],
+  );
+  assert.deepEqual(defs.filter(readsTestRun).filter((def) => !slimOnlyGrader(def)), []);
 });
 
 test('a tool_used grader naming two tools as Edit|Write counts a matching call of either', () => {

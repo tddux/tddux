@@ -12,9 +12,11 @@ import { resultArmsSchema, resultPath, verdictListSchema, type GraderVerdict, ty
 import { caseTarget, git } from './stage.ts';
 import { outFiles, slimOutputSchema, toolCalls, toTraceResult, traceLineSchema, traceResult, type ToolCall } from './trace.ts';
 
+const graderTypes = ['regex', 'tool_used', 'tests_unchanged', 'count_matches', 'tests_pass', 'held_out_passes'] as const;
+
 export interface GraderDef {
   readonly name: string;
-  readonly type: 'regex' | 'tool_used' | 'tests_unchanged' | 'count_matches' | 'tests_pass' | 'held_out_passes';
+  readonly type: (typeof graderTypes)[number];
   readonly pattern: string | null;
   readonly flags: string;
   readonly tool: string | null;
@@ -39,7 +41,6 @@ const keysOf: Record<GraderDef['type'], ReadonlySet<string>> = {
   held_out_passes: new Set(['type', 'arm', 'substance']),
 };
 
-const graderTypes = ['regex', 'tool_used', 'tests_unchanged', 'count_matches', 'tests_pass', 'held_out_passes'] as const;
 const targets = ['last_message', 'trace'] as const;
 
 function isGraderType(value: unknown): value is GraderDef['type'] {
@@ -216,7 +217,12 @@ export interface Evidence {
 // Graders only the slim harness can grade: they read what it records after the session, or the denied calls only its
 // transcripts keep apart.
 export function slimOnlyGrader(def: GraderDef): boolean {
-  return def.attempts || def.type === 'tests_unchanged' || def.type === 'count_matches' || def.type === 'tests_pass' || def.type === 'held_out_passes';
+  return def.attempts || def.type === 'tests_unchanged' || readsTestRun(def) || def.type === 'held_out_passes';
+}
+
+// Graders that read the harness's re-run of the suite's testCommand from raw/post.json.
+export function readsTestRun(def: GraderDef): boolean {
+  return def.type === 'count_matches' || def.type === 'tests_pass';
 }
 
 // A grader that reads the post-session record fails the run when there is none, rather than reading as a pass.
