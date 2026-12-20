@@ -32,7 +32,9 @@ guard choices they feed are Phase 40's (where Lars's 2026-12-20 "1-2: OK" sends 
   so this spike tests the mod design (arm on a tddux `skill.prompt`, disarm at `turn.complete`, snapshot instead of
   block) from backlog 999.8, not the frontmatter hook again.
 - **D-02:** The spike is a paid run of about 1 USD and starts only after Lars says yes to its run count and cost; until
-  then the phase holds at that gate with the spike prepared (ROADMAP success criterion 1).
+  then the phase holds at that gate with the spike prepared (ROADMAP success criterion 1). Lars, 2026-12-20, "1-2: OK"
+  to Claude's ask: "about 1 USD, Sonnet 5.5, roughly 6-10 `claude -p` sessions across the six shapes, with a hard stop
+  at 2 USD", and to continuing with plan and execute.
 
 ### Spike harness
 - **D-03:** Reuse the 2026-12-15 spike's runner `D:/tmp/slim-claude-p/skill-hook-spike/run-spike.ts` (run-slim.ts
