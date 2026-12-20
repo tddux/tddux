@@ -84,6 +84,10 @@ human_verification:
   - test: "Decide whether the places where shipped behaviour is narrower than the SPEC acceptance text (findings N1-N6 below) are accepted for this phase"
     expected: "Each narrowing is accepted as recorded (ceiling entries, D-13 ledger, D-14, D-15) or sent to a gap-closure plan"
     why_human: "D-13 and the other narrowings are Claude's AFK choices, not Lars's rulings; the brief asks for them to be reported to Lars"
+audit_acknowledged:
+  milestone: v0.2.0
+  at: 2026-12-20
+  status: human_needed
 ---
 
 # Phase 30: Routing gate for the green owner Verification Report

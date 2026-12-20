@@ -44,6 +44,10 @@ human_verification:
   - test: "Read tddux-refactor's preparatory entry (plugins/tddux/skills/tddux-refactor/SKILL.md lines 79-92) and confirm it forbids tidying or behaviour beyond the named preparation"
     expected: "The entry applies only the refactorings tddux-red named, with no other tidying; it skips the smell scan (steps 2-3) and step 5's loop audit; step 4's net-cost verdict may decline it with REFACTOR: none; no behaviour change is allowed (the only behaviour change in the skill is the after-GREEN undo, which the entry excludes)"
     why_human: "SPEC prohibition 'tddux-refactor's preparatory entry MUST NOT add tidying or behaviour beyond the named preparation' is judgment-tier (verification: judgment). The verifier's own reading and the 33-03 instruction review (G5) both find the text sufficient, but both are Claude's rulings, not Lars's; flagged as unverified-prohibition, human review recommended."
+audit_acknowledged:
+  milestone: v0.2.0
+  at: 2026-12-20
+  status: human_needed
 ---
 
 # Phase 33: Preparatory route Verification Report
