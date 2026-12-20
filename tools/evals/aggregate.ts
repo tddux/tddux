@@ -6,6 +6,7 @@ import { z } from 'zod';
 import { readRecordedGraders, recordedCaseVersion, type GraderDef } from './grade.ts';
 import { readJson } from './guards.ts';
 import { postRecordSchema } from './post-session.ts';
+import { startedPermissionMode } from './slim.ts';
 import { outFiles, slimOutputSchema } from './trace.ts';
 import { recheckRuns, resultPath, resultSchema, runResultPattern, type GraderVerdict, type PlannedRun, type RecordedCell } from './run-set.ts';
 
@@ -701,6 +702,19 @@ export function assertOneCaseVersion(recorded: readonly RecordedRun[]): void {
   });
 }
 
+// A permission mode decides which calls a session may make, so slim runs started under two modes, or under one and
+// none, compare different conditions. A run set whose slim runs all recorded no mode predates the flag and stays
+// readable.
+export function assertOnePermissionMode(runs: readonly PlannedRun[]): void {
+  const modes = unique(runs.filter((run) => run.suite.backend === 'slim').map((run) => startedPermissionMode(run.runDir)));
+
+  if (modes.length > 1) {
+    throw new Error(
+      `slim runs started under permission modes ${modes.map((mode) => mode ?? 'none recorded').join(' and ')}; rerun the runs of one mode so the run set holds one`,
+    );
+  }
+}
+
 export function aggregate(runSetDir: string, plan: readonly PlannedRun[], options: AggregateOptions): Summary {
   assertPlanCoversResults(runSetDir, plan);
 
@@ -716,6 +730,7 @@ export function aggregate(runSetDir: string, plan: readonly PlannedRun[], option
   }
 
   assertOneCaseVersion(rows.map(({ run, facts }) => ({ run, casesTree: facts.casesTree })));
+  assertOnePermissionMode(rows.map(({ run }) => run));
 
   const gradersOf = recordedGraders();
   const namesOf = ({ run, facts }: RunRow): ReadonlySet<string> => substanceNames(run, gradersOf(run, facts.casesTree));

@@ -4,7 +4,7 @@ import { test } from 'node:test';
 
 import { muirTestEach } from '@muirjs/madrox-node-test';
 
-import { aggregate, mergeRecheck, overlaps, passCounts, readResultFacts, recheckCases, renderResults, wilson, type GraderCount } from './aggregate.ts';
+import { aggregate, mergeRecheck, overlaps, passCounts, readResultFacts, recheckCases, renderResults, wilson, type GraderCount, type Summary } from './aggregate.ts';
 import { opus, recordOf, root, runSet, runs, sha, sideRunSet, sonnet, suiteOf, times, type RunSpec, type SideRun } from './aggregate.fixtures.ts';
 import { type Suite } from './cases.ts';
 import { type RecordedCell } from './run-set.ts';
@@ -717,4 +717,43 @@ test('a Skill grader read for one case is not taken for another case of the same
     summary.withWithout.rows.map((row) => [row.suite, row.grader]),
     [['apply-b', 'checked']],
   );
+});
+
+const runSlim = ['node', 'run-slim.ts', '--cwd', 'D:/tmp/slim-claude-p/x'];
+
+// Aggregates a run set of slim runs, one per entry, each with raw/started.json recording that argv (none for null),
+// beside a plugin-eval run, which records no permission mode.
+function aggregateStartedUnder(name: string, argvs: readonly (readonly string[] | null)[]): Summary {
+  const apply = suiteOf('apply-pm', 'slim', 'none');
+  const doing = suiteOf('doing-pm', 'plugin-eval', 'none');
+  const { setDir, plan } = sideRunSet(name, [
+    ...argvs.map((): SideRun => ({ arm: 'head', ref: sha, model: opus, suite: apply, caseName: 'apply-pm-01', with: [['ran-tests', true]] })),
+    { arm: 'head', ref: sha, model: opus, suite: doing, caseName: 'doing-pm-01', with: [['wrote-test', true]] },
+  ]);
+  argvs.forEach((argv, index) => {
+    const runDir = plan[index]?.runDir;
+
+    if (argv !== null && runDir !== undefined) {
+      mkdirSync(`${runDir}/raw`, { recursive: true });
+      writeFileSync(`${runDir}/raw/started.json`, JSON.stringify({ startedAt: '2026-12-20T00:00:00.000Z', cwd: 'D:/tmp/x', argv }));
+    }
+  });
+
+  return aggregate(setDir, plan, { allowStub: false, record: [] });
+}
+
+test('a run set whose slim runs all started under one permission mode, or all under none, aggregates', () => {
+  const dontAsk = [...runSlim, '--permission-mode', 'dontAsk'];
+
+  assert.equal(aggregateStartedUnder('mode-one', [dontAsk, dontAsk]).rows.length, 3);
+  assert.equal(aggregateStartedUnder('mode-none', [runSlim, null]).rows.length, 3);
+});
+
+test('a run set whose slim runs started under different permission modes, or under one and none, does not aggregate', () => {
+  const dontAsk = [...runSlim, '--permission-mode', 'dontAsk'];
+  const auto = [...runSlim, '--permission-mode', 'auto'];
+
+  assert.throws(() => aggregateStartedUnder('mode-two', [dontAsk, auto]), /slim runs started under permission modes dontAsk and auto/);
+  assert.throws(() => aggregateStartedUnder('mode-and-none', [runSlim, dontAsk]), /slim runs started under permission modes none recorded and dontAsk/);
+  assert.throws(() => aggregateStartedUnder('mode-and-missing', [dontAsk, null]), /slim runs started under permission modes dontAsk and none recorded/);
 });

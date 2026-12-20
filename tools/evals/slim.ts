@@ -111,6 +111,24 @@ function readStarted(runDir: string): z.infer<typeof slimStartedSchema> | null {
   return existsSync(file) ? readJson(file, slimStartedSchema) : null;
 }
 
+const startedArgvSchema = z.object({ argv: z.array(z.unknown()) });
+
+// The --permission-mode the run's session started under, read from the run-slim argv raw/started.json records; null
+// when the run has no started.json or its argv passed no mode, as runs from before slimArgs passed one.
+export function startedPermissionMode(runDir: string): string | null {
+  const file = `${runDir}/raw/started.json`;
+
+  if (!existsSync(file)) {
+    return null;
+  }
+
+  const { argv } = readJson(file, startedArgvSchema);
+  const at = argv.indexOf('--permission-mode');
+  const mode = at === -1 ? undefined : argv[at + 1];
+
+  return typeof mode === 'string' ? mode : null;
+}
+
 const transcriptName = /^([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\.jsonl$/;
 
 // The latest --out file names the session. A session killed before it printed anything left none, so then the run's

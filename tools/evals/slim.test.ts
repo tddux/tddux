@@ -28,6 +28,7 @@ import {
   slimInput,
   slimPluginDir,
   slimStartedSchema,
+  startedPermissionMode,
   startSlimRun,
   withHeavyLock,
 } from './slim.ts';
@@ -842,6 +843,7 @@ test('startSlimRun starts run-slim in a fresh folder, records how, and settles a
     [started.cwd, started.argv, readFileSync(`${rawDir}/prompt.txt`, 'utf8'), existsSync(input.cwd)],
     [input.cwd, [stubs, ...slimArgs(input)], 'Make it pass.\n', true],
   );
+  assert.equal(startedPermissionMode(run.runDir), 'dontAsk');
   assert.deepEqual(
     [result.backend, result.binary, result.startedAt, result.pluginTree, result.casesTree, result.initModel, result.graded],
     ['slim', stubs, started.startedAt, trees.pluginTree, trees.casesTree, sonnet, true],
