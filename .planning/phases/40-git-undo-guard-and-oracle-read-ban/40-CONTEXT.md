@@ -64,7 +64,9 @@ Trade-off (documented in the types file; Phase 38 measured only that `skill.prom
 - **D-01:** Plan 40-01 is the arm probe Lars approved: Lars, 2026-12-20, "1: OK" to Claude's recommendation that
   Phase 40's first plan probes arming on `turn.start` text, 2-3 Sonnet sessions, about 0.15-0.30 USD, run only after
   Lars's yes on count and cost when the phase reaches it. The probe's result picks the signal. No guard probe that
-  depends on the arm starts before it (SPEC edge criterion).
+  depends on the arm starts before it (SPEC edge criterion). Count and cost approved: Lars, 2026-12-21, "5: OK" to
+  "Plan 40-01, the arm probe: may it run once planned?" (2-3 Sonnet sessions, about 0.15-0.30 USD, hard stop
+  0.40 USD; Claude posts the exact run plan before it starts).
 - **D-02:** Claude's reading. The probe mod logs, in the same 2-3 sessions and at no added count or cost, the
   `turn.start` text, the `prompt.submit` `command` and the `command.run` `command` of each turn, and every Skill
   `tool.call` with its input. One session types `/tddux:tddux-green`; one asks the model to use the green skill without
