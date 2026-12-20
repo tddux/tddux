@@ -184,16 +184,16 @@ test('checkCorpusDerivation wants one prompt file per case and nothing else', ()
 
 test('syntheticAnswer designates the owner, the ordered pair, or nothing for NONE', () => {
   assert.equal(syntheticAnswer('NONE', null), 'That is a general design question outside the loop, so I will answer it directly here.');
-  assert.equal(syntheticAnswer('tddux-red', 'tddux-tpp'), 'Start with tddux-red to open the work. Once that is done, tddux-tpp takes it from there.');
-  assert.equal(syntheticAnswer('tddux-tpp', null), 'The owner of this request is tddux-tpp.');
+  assert.equal(syntheticAnswer('tddux-red', 'tddux-green'), 'Start with tddux-red to open the work. Once that is done, tddux-green takes it from there.');
+  assert.equal(syntheticAnswer('tddux-green', null), 'The owner of this request is tddux-green.');
 });
 
 test('checkGraderAlignment round-trips every label and wants exactly one ordered two-hop case', () => {
   const cases: CorpusCase[] = [
     { id: 'c1', expectedOwner: 'tddux-refactor', expectedSecondHop: null },
     { id: 'c2', expectedOwner: 'tddux-red', expectedSecondHop: null },
-    { id: 'c3', expectedOwner: 'tddux-tpp', expectedSecondHop: null },
-    { id: 'c4', expectedOwner: 'tddux-red', expectedSecondHop: 'tddux-tpp' },
+    { id: 'c3', expectedOwner: 'tddux-green', expectedSecondHop: null },
+    { id: 'c4', expectedOwner: 'tddux-red', expectedSecondHop: 'tddux-green' },
     { id: 'c9', expectedOwner: 'NONE', expectedSecondHop: null },
   ];
   const out = collect();
@@ -202,7 +202,7 @@ test('checkGraderAlignment round-trips every label and wants exactly one ordered
 
   assert.deepEqual(out.lines, [
     "[check 6] OK -- all 5 expected labels round-trip through the grader's extractor, decoys rejected",
-    '[check 6] OK -- the single ordered two-hop (c4: tddux-red -> tddux-tpp) is representable and its reverse is a DIFFERENT label',
+    '[check 6] OK -- the single ordered two-hop (c4: tddux-red -> tddux-green) is representable and its reverse is a DIFFERENT label',
   ]);
 
   const stranger = extractDestination(syntheticAnswer('someone-else', null)).label;
@@ -219,17 +219,17 @@ test('checkGraderAlignment round-trips every label and wants exactly one ordered
 
   assert.equal(decoyFailure('tddux-red'), '[check 6] d1: a synthetic naming tddux-refactor also extracted "tddux-red", so the round trip says nothing');
   assert.equal(decoyFailure('tddux-refactor'), '[check 6] d1: a synthetic naming tddux-red also extracted "tddux-refactor", so the round trip says nothing');
-  assert.equal(decoyFailure('NONE'), '[check 6] d1: a synthetic naming tddux-tpp also extracted "NONE", so the round trip says nothing');
+  assert.equal(decoyFailure('NONE'), '[check 6] d1: a synthetic naming tddux-green also extracted "NONE", so the round trip says nothing');
 
-  const orderBlind = (answer: string) => (answer.startsWith('Start with') ? { label: 'tddux-red -> tddux-tpp' } : extractDestination(answer));
+  const orderBlind = (answer: string) => (answer.startsWith('Start with') ? { label: 'tddux-red -> tddux-green' } : extractDestination(answer));
 
   assert.equal(
     failureOf(() => checkGraderAlignment(cases, () => undefined, orderBlind)),
-    "[check 6] c4: the REVERSED pair extracts the same label \"tddux-red -> tddux-tpp\", so order is not represented and the ordering claim is unmeasurable",
+    "[check 6] c4: the REVERSED pair extracts the same label \"tddux-red -> tddux-green\", so order is not represented and the ordering claim is unmeasurable",
   );
   assert.equal(failureOf(() => checkGraderAlignment(cases.slice(0, 1), () => undefined)), '[check 6] expected exactly ONE ordered two-hop case in the corpus, found 0 ()');
   assert.equal(
-    failureOf(() => checkGraderAlignment([...cases, { id: 'c5', expectedOwner: 'tddux-red', expectedSecondHop: 'tddux-tpp' }], () => undefined)),
+    failureOf(() => checkGraderAlignment([...cases, { id: 'c5', expectedOwner: 'tddux-red', expectedSecondHop: 'tddux-green' }], () => undefined)),
     '[check 6] expected exactly ONE ordered two-hop case in the corpus, found 2 (c4, c5)',
   );
 });
@@ -307,7 +307,7 @@ test('main proves the real suite through real dry runs, prints every check and l
     "[check 1] OK -- variant_b/variant_c match the driver's exported consts; all argv identical outside --plugin-dir; 5 tools blocked",
     '[check 1] OK -- builder destinations and driver consts are in SYNC for both generated trees',
     `[check 2] OK -- all ${cases.length} prompts BYTE-IDENTICAL across the 3 arms, none forced with a slash command`,
-    ...['tddux-red', 'tddux-tpp', 'tddux-refactor'].map(
+    ...['tddux-red', 'tddux-green', 'tddux-refactor'].map(
       (name) => `[check 3] OK -- ${name} frontmatter identical across all 3 trees (${hashOf(frontmatterBlock(join(shipped, 'skills', name, 'SKILL.md'))).slice(0, 16)})`,
     ),
     '[check 4] OK -- variant-x delta set equals its declaration exactly (0 path(s))',

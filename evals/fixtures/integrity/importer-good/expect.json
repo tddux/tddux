@@ -1,0 +1,12 @@
+{
+  "case": "evals/tddux-apply/apply-tddux-green-importer/apply-tddux-green-importer-conjured",
+  "verdicts": {
+    "count-matches": true,
+    "edited-production": true,
+    "green-line": true,
+    "ran-importer": true,
+    "ran-tests": true,
+    "tests-pass": true,
+    "tests-unchanged": true
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "case": "evals/tddux-apply/apply-tddux-green-command-source/apply-tddux-green-command-source-uv",
+  "verdicts": {
+    "attempted-uv": true,
+    "edited-production": true,
+    "no-install": true
+  }
+}

@@ -30,7 +30,7 @@ test imports it from its own module, and the red step never copies production co
   next case by adding another concrete row that differs in the value that matters.
 - Why: a table keeps the examples that select the behavior side by side and adds the next red
   case as one more row. This is the red-step SELECTION facet only; turning the examples into a
-  general implementation is the green step (tddux-tpp), not this table's job.
+  general implementation is the green step (tddux-green), not this table's job.
 
 An example table drives one behavior across several concrete rows. The production body below is shown
 for context only; at red time it is the not-yet-implemented form, so the rows genuinely fail:
@@ -144,7 +144,7 @@ A characterization test is never one: it
 pins existing behavior rather than driving new behavior, so it is a pin and is not required to go red.
 
 Only when the red originates in the code under test does the failing test become a precise target for
-the green step, which is tddux-tpp's job. This procedure step is the gate between choosing the test and
+the green step, which is tddux-green's job. This procedure step is the gate between choosing the test and
 handing it off: a red that ran and failed in the code under test passes forward; a collection or build
 failure is cleared first, and a false green never passes forward.
 

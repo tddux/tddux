@@ -48,7 +48,7 @@ test('a minimal suite loads with every default', () => {
     resultsDir: join(dir, 'results'),
     prompts: [{ id: 'p1', file: 'p1.md', target: 'T1', code: false }],
     protectedBranches: ['main', 'master'],
-    trackSkills: ['tddux-refactor', 'tddux-tpp'],
+    trackSkills: ['tddux-refactor', 'tddux-green'],
     skillCommand: '/tddux:tddux-refactor',
     applyBase: undefined,
     preambles: defaultPreambles,

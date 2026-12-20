@@ -1,5 +1,0 @@
-schema_version: "1.1"
-name: doing-tddux-tpp-09
-tags: [doing, tddux-tpp, green-step]
-context:
-  scaffold_script: scaffold.sh

@@ -288,12 +288,12 @@ test('syntax that is not erasable in a catalog leaf fails before any sample is e
 test('the erasable pass also reads ignore fences outside the catalogs', (t) => {
   const result = runCopy(t, {
     'refactorings-catalog/a.md': clean,
-    '../../tddux-tpp/references/b.md': '```ts ignore\nclass A {\n  constructor(private n: number) {}\n}\n```\n',
+    '../../tddux-green/references/b.md': '```ts ignore\nclass A {\n  constructor(private n: number) {}\n}\n```\n',
   });
 
   assert.equal(result.code, 1, result.out);
   assert.match(result.out, /^erasable-fences: 2 fence\(s\) compiled, 1 TS1294 finding\(s\)\n/);
-  assert.match(result.out, /plugins\/tddux\/skills\/tddux-tpp\/references\/b\.md:3: /);
+  assert.match(result.out, /plugins\/tddux\/skills\/tddux-green\/references\/b\.md:3: /);
   assert.doesNotMatch(result.out, /extract-samples:/);
 });
 

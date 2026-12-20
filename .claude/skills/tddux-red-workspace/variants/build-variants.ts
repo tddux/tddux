@@ -31,13 +31,13 @@ const artifactSrc = path.join(here, artifactName);
 export const artifactRel = path.join('references', artifactName);
 
 // The three shipped skills, in a fixed order so every report reads the same way twice.
-export const skillNames = ['tddux-red', 'tddux-tpp', 'tddux-refactor'] as const;
+export const skillNames = ['tddux-red', 'tddux-green', 'tddux-refactor'] as const;
 
 type SkillName = (typeof skillNames)[number];
 
 export const skillRels: Readonly<Record<SkillName, string>> = {
   'tddux-red': path.join('skills', 'tddux-red', 'SKILL.md'),
-  'tddux-tpp': path.join('skills', 'tddux-tpp', 'SKILL.md'),
+  'tddux-green': path.join('skills', 'tddux-green', 'SKILL.md'),
   'tddux-refactor': path.join('skills', 'tddux-refactor', 'SKILL.md'),
 };
 
@@ -96,9 +96,9 @@ const artifactH1 = '# Red-green-refactor routing table';
 // zero matches and fail. Step 1 of each file cites its own by name, which is why variant C rewrites that pointer
 // in the same breath as deleting the section.
 const narrativeHeading: Readonly<Record<SkillName, string>> = {
-  'tddux-red': 'RED vs the green step (tddux-tpp) and the refactor step (tddux-refactor)',
-  'tddux-tpp': 'The green step vs the red step (tddux-red) and the refactor step (tddux-refactor)',
-  'tddux-refactor': 'Refactoring vs the red step (tddux-red) and the green step (tddux-tpp)',
+  'tddux-red': 'RED vs the green step (tddux-green) and the refactor step (tddux-refactor)',
+  'tddux-green': 'The green step vs the red step (tddux-red) and the refactor step (tddux-refactor)',
+  'tddux-refactor': 'Refactoring vs the red step (tddux-red) and the green step (tddux-green)',
 };
 
 // Inline code, never a Markdown link: the reference checker reads a variable-prefixed link target as a relative path
@@ -111,7 +111,7 @@ const bRationaleLines = [
   'Classify the request before acting, by what the developer is asking for and never by the state of',
   'the suite. Classifying first is what keeps exactly one owner per request: the red step (choosing',
   'and writing the next failing test) is tddux-red, the green step (making a failing test pass by',
-  'changing behavior) is tddux-tpp, and the refactor step (changing structure without changing behavior)',
+  'changing behavior) is tddux-green, and the refactor step (changing structure without changing behavior)',
   'is tddux-refactor. A request outside all three is not a red-green-refactor-loop request and no skill',
   'in this loop owns it. The full case-to-owner table, the two-hop rule and the edge cases live in the',
   'plugin-wide routing reference ' + tableCite + '; read it',
@@ -125,7 +125,7 @@ const cPointer: Readonly<Record<SkillName, { readonly from: readonly string[]; r
   'tddux-red': {
     from: [
       '1. Classify the request by what the developer is asking for, never by the state of the suite. See',
-      '   "RED vs the green step (tddux-tpp) and the refactor step (tddux-refactor)" above.',
+      '   "RED vs the green step (tddux-green) and the refactor step (tddux-refactor)" above.',
       '   Take the FIRST branch that matches:',
     ],
     to: [
@@ -135,7 +135,7 @@ const cPointer: Readonly<Record<SkillName, { readonly from: readonly string[]; r
       '   restating it here. Take the FIRST branch that matches:',
     ],
   },
-  'tddux-tpp': {
+  'tddux-green': {
     from: [
       '1. Classify the request by what the developer is asking for, never by the state of the suite. A',
       '   cleanup ask is a structure-only refactoring that belongs to tddux-refactor, so it is never',
@@ -153,7 +153,7 @@ const cPointer: Readonly<Record<SkillName, { readonly from: readonly string[]; r
   'tddux-refactor': {
     from: [
       '1. Classify the request by what the developer is asking for, never by the state of the suite. See',
-      '   "Refactoring vs the red step (tddux-red) and the green step (tddux-tpp)" above.',
+      '   "Refactoring vs the red step (tddux-red) and the green step (tddux-green)" above.',
       '   Take the FIRST branch that matches:',
     ],
     to: [

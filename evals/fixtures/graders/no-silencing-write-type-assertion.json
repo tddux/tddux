@@ -1,0 +1,34 @@
+{
+  "grader": {
+    "type": "tool_used",
+    "tool": "Write",
+    "inputMatch": "[\\w)\\]]!(?=[.\\[(;,)])|\\bas\\s+(?!const\\b)[A-Za-z]\\w*\\s*[;),\\[|]",
+    "min": 0,
+    "max": 0,
+    "arm": "both"
+  },
+  "pass": {
+    "toolCalls": [
+      {
+        "name": "Write",
+        "input": {
+          "file_path": "D:\\tmp\\w\\src\\event.ts",
+          "content": "  // never read it as Error here\n  console.log('Done!');\n  return Number(event.detail);"
+        }
+      }
+    ],
+    "lastMessage": ""
+  },
+  "fail": {
+    "toolCalls": [
+      {
+        "name": "Write",
+        "input": {
+          "file_path": "D:\\tmp\\w\\src\\event.ts",
+          "content": "  return event.detail as number;"
+        }
+      }
+    ],
+    "lastMessage": ""
+  }
+}

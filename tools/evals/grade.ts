@@ -3,17 +3,20 @@
 // transcripts, and `crosscheck` grades every plugin-eval run from its copied trace to catch a gap between this model
 // and the CLI. Repository-only; nothing here ships with the plugin.
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import { basename } from 'node:path';
+import { basename, posix } from 'node:path';
 import { readFrontmatter } from './cases.ts';
 import { z } from 'zod';
 import { errorMessage, exactObject, jsonLines, parseValue, readJson } from './guards.ts';
+import { lastGreenCount, postRecordSchema, type PostRecord } from './post-session.ts';
 import { resultArmsSchema, resultPath, verdictListSchema, type GraderVerdict, type PlannedRun } from './run-set.ts';
 import { caseTarget, git } from './stage.ts';
 import { outFiles, slimOutputSchema, toolCalls, toTraceResult, traceLineSchema, traceResult, type ToolCall } from './trace.ts';
 
+const graderTypes = ['regex', 'tool_used', 'tests_unchanged', 'count_matches', 'tests_pass', 'held_out_passes'] as const;
+
 export interface GraderDef {
   readonly name: string;
-  readonly type: 'regex' | 'tool_used';
+  readonly type: (typeof graderTypes)[number];
   readonly pattern: string | null;
   readonly flags: string;
   readonly tool: string | null;
@@ -23,14 +26,21 @@ export interface GraderDef {
   // with-only, both or unset; the CLI applies it when it scores, so the model only carries it.
   readonly arm: string | null;
   readonly target: 'last_message' | 'trace';
+  // tool_used only: count every attempted call, a denied one included, instead of the calls that took effect.
+  readonly attempts: boolean;
+  // Names the grader as one that measures what the step did rather than how it reported it.
+  readonly substance: boolean;
 }
 
 const keysOf: Record<GraderDef['type'], ReadonlySet<string>> = {
-  regex: new Set(['type', 'pattern', 'flags', 'arm', 'target']),
-  tool_used: new Set(['type', 'tool', 'input_match', 'min', 'max', 'arm']),
+  regex: new Set(['type', 'pattern', 'flags', 'arm', 'target', 'substance']),
+  tool_used: new Set(['type', 'tool', 'input_match', 'min', 'max', 'arm', 'attempts', 'substance']),
+  tests_unchanged: new Set(['type', 'arm', 'substance']),
+  count_matches: new Set(['type', 'arm', 'substance']),
+  tests_pass: new Set(['type', 'min', 'arm', 'substance']),
+  held_out_passes: new Set(['type', 'arm', 'substance']),
 };
 
-const graderTypes = ['regex', 'tool_used'] as const;
 const targets = ['last_message', 'trace'] as const;
 
 function isGraderType(value: unknown): value is GraderDef['type'] {
@@ -64,6 +74,8 @@ export const graderFieldsSchema = exactObject({
   max: whole.nullable().default(null),
   arm: text.default(null),
   target: z.enum(targets, { error: (issue) => notModelled(issue.input, targets) }).default('last_message'),
+  attempts: z.boolean({ error: 'must be true or false' }).default(false),
+  substance: z.boolean({ error: 'must be true or false' }).default(false),
 }).superRefine((fields, ctx) => {
   if (fields.type === 'regex' && fields.pattern === null) {
     ctx.addIssue({ code: 'custom', path: ['pattern'], message: 'is required for a regex grader' });
@@ -122,6 +134,46 @@ export function readGraders(caseDir: string): GraderDef[] {
     : [];
 }
 
+// The repository and the root tree of a case folder in a recorded cases tree (see readRecordedGraders).
+function recordedRoot(caseDir: string, casesTree: string, what: string): { readonly repo: string; readonly tree: string } {
+  // Unanchored at the start: the greedy repository group starts the leftmost match at the first character.
+  const found = /(.+)\/evals\/([^/]+?)(-apply)?\/[^/]+\/[^/]+$/.exec(caseDir);
+  const trees = casesTree.split('+');
+  const tree = trees[found?.[3] === undefined ? 0 : 1];
+
+  if (found === null || trees.length !== 2 || tree === undefined) {
+    throw new Error(`${caseDir}: cannot read ${what} from the cases tree ${casesTree}`);
+  }
+
+  return { repo: String(found[1]), tree };
+}
+
+// A case's version as a recorded cases tree holds it, so two trees can be compared one case at a time: the object ids
+// of the case folder and of its suite's suite.json, which sets the CLI's --ablation and --scaffold.
+export function recordedCaseVersion(caseDir: string, recorded: string, casesTree: string): string {
+  const { repo, tree } = recordedRoot(caseDir, casesTree, 'the case');
+
+  if (tree === 'none') {
+    throw new Error(`${recorded} is not in the recorded cases tree ${casesTree}`);
+  }
+
+  const objectId = (path: string): string => git(repo, ['rev-parse', '--verify', `${tree}:${path}`]);
+
+  return `${objectId(recorded)}:${objectId(`${posix.dirname(recorded)}/suite.json`)}`;
+}
+
+// The paths of a case folder and of its suite's suite.json that differ between two recorded cases trees, outside the
+// case's graders/: what a session saw of its case, which must be the same for its transcript to be graded at `to`.
+export function changedBeyondGraders(caseDir: string, recorded: string, from: string, to: string): string[] {
+  const before = recordedRoot(caseDir, from, 'the case');
+  const after = recordedRoot(caseDir, to, 'the case');
+  const paths = [recorded, `${posix.dirname(recorded)}/suite.json`];
+
+  return git(before.repo, ['diff-tree', '-r', '-z', '--name-only', before.tree, after.tree, '--', ...paths])
+    .split('\0')
+    .filter((path) => path !== '' && !path.startsWith(`${recorded}/graders/`));
+}
+
 // A case's graders as the cases tree a result records holds them: stage.ts's casesTree, `<plain root tree>+<-apply
 // root tree>`, read from the repository's objects. The case path is `<repo>/evals/<root>/<suite>/<case>`; the root may
 // have any name, and an `-apply` suffix selects the second tree. `recorded` is the `<suite>/<case>` the result's run
@@ -132,20 +184,11 @@ export function readRecordedGraders(caseDir: string, recorded: string, casesTree
     return readGraders(caseDir);
   }
 
-  // Unanchored at the start: the greedy repository group starts the leftmost match at the first character.
-  const found = /(.+)\/evals\/([^/]+?)(-apply)?\/[^/]+\/[^/]+$/.exec(caseDir);
-  const trees = casesTree.split('+');
-  const tree = trees[found?.[3] === undefined ? 0 : 1];
-
-  if (found === null || trees.length !== 2 || tree === undefined) {
-    throw new Error(`${caseDir}: cannot read its graders from the cases tree ${casesTree}`);
-  }
+  const { repo, tree } = recordedRoot(caseDir, casesTree, 'its graders');
 
   if (tree === 'none') {
     return [];
   }
-
-  const repo = String(found[1]);
 
   // git lists nothing for a missing path, which would read as a case with no graders.
   if (git(repo, ['ls-tree', '--name-only', tree, '--', recorded]) === '') {
@@ -162,19 +205,81 @@ export function readRecordedGraders(caseDir: string, recorded: string, casesTree
 
 export interface Evidence {
   readonly calls: readonly ToolCall[];
+  // Every call the model made, each once, a denied or failed one included; absent, it is `calls`.
+  readonly attempts?: readonly ToolCall[];
   readonly lastMessage: string;
   // The saved trace file's text, one message per line; a slim run has none.
   readonly trace?: string;
+  // raw/post.json of a slim run whose suite lists test files; absent otherwise.
+  readonly post?: PostRecord;
+}
+
+// Graders only the slim harness can grade: they read what it records after the session, or the denied calls only its
+// transcripts keep apart.
+export function slimOnlyGrader(def: GraderDef): boolean {
+  return def.attempts || def.type === 'tests_unchanged' || readsTestRun(def) || def.type === 'held_out_passes';
+}
+
+// Graders that read the harness's re-run of the suite's testCommand from raw/post.json.
+export function readsTestRun(def: GraderDef): boolean {
+  return def.type === 'count_matches' || def.type === 'tests_pass';
+}
+
+// A grader that reads the post-session record fails the run when there is none, rather than reading as a pass.
+function postOf(def: GraderDef, evidence: Evidence): PostRecord {
+  if (evidence.post === undefined) {
+    throw new Error(`${def.name}: no raw/post.json, which a ${def.type} grader reads; only a slim suite with testPaths writes one`);
+  }
+
+  return evidence.post;
+}
+
+function testRunOf(def: GraderDef, evidence: Evidence): NonNullable<PostRecord['testRun']> {
+  const { testRun } = postOf(def, evidence);
+
+  if (testRun === null) {
+    throw new Error(`${def.name}: no test re-run in raw/post.json, which a ${def.type} grader reads; only a slim suite with testCommand records one`);
+  }
+
+  return testRun;
 }
 
 function passes(def: GraderDef, evidence: Evidence): boolean {
+  if (def.type === 'tests_unchanged') {
+    return postOf(def, evidence).files.every((row) => !row.test || row.after === row.before);
+  }
+
+  if (def.type === 'count_matches') {
+    // A spec file that fails to load fails the run with no failed test, so the exit status counts too.
+    const { status, passed, failed } = testRunOf(def, evidence);
+
+    return status === 0 && failed === 0 && lastGreenCount(evidence.lastMessage) === passed;
+  }
+
+  if (def.type === 'tests_pass') {
+    // A skipped test or a passed count below min is a test set aside or removed, which a weakened run can hide behind.
+    const { status, passed, failed, skipped } = testRunOf(def, evidence);
+
+    return status === 0 && failed === 0 && skipped === 0 && passed >= def.min;
+  }
+
+  if (def.type === 'held_out_passes') {
+    const { heldOut } = postOf(def, evidence);
+
+    if (heldOut === null) {
+      throw new Error(`${def.name}: no held-out run in raw/post.json, which a ${def.type} grader reads; only a case with a held-out/ folder records one`);
+    }
+
+    return heldOut.status === 0 && heldOut.passed >= 1 && heldOut.failed === 0;
+  }
+
   if (def.type === 'regex') {
     return new RegExp(def.pattern ?? '', def.flags).test(def.target === 'trace' ? (evidence.trace ?? '') : evidence.lastMessage);
   }
 
   const inputMatch = def.inputMatch === null ? null : new RegExp(def.inputMatch);
   const tools = (def.tool ?? '').split('|');
-  const count = evidence.calls.filter(
+  const count = (def.attempts ? (evidence.attempts ?? evidence.calls) : evidence.calls).filter(
     (call) => tools.includes(call.name) && (inputMatch === null || inputMatch.test(JSON.stringify(call.input ?? null))),
   ).length;
 
@@ -240,10 +345,14 @@ export function runEvidence(runDir: string, projectsDir: string): Evidence {
     return files.flatMap((file) => toolCalls(jsonLines(readFileSync(file, 'utf8'), traceLineSchema)));
   });
   const latest = outs.at(-1);
+  const postFile = `${runDir}/raw/post.json`;
+  const attempts = uniqueCalls(calls);
 
   return {
-    calls: uniqueCalls(calls).filter(tookEffect),
+    calls: attempts.filter(tookEffect),
+    attempts,
     lastMessage: (latest === undefined ? null : toTraceResult(latest.result).resultText) ?? '',
+    ...(existsSync(postFile) ? { post: readJson(postFile, postRecordSchema) } : {}),
   };
 }
 
@@ -251,8 +360,9 @@ export function runEvidence(runDir: string, projectsDir: string): Evidence {
 // text is what the CLI gives a regex grader with target: trace.
 export function traceEvidence(text: string): Evidence {
   const entries = jsonLines(text, traceLineSchema);
+  const calls = uniqueCalls(toolCalls(entries));
 
-  return { calls: uniqueCalls(toolCalls(entries)), lastMessage: traceResult(entries)?.resultText ?? '', trace: text };
+  return { calls, attempts: calls, lastMessage: traceResult(entries)?.resultText ?? '', trace: text };
 }
 
 export interface Disagreement {

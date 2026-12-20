@@ -171,7 +171,7 @@ test('a fire case grades its skill fired and both siblings quiet; a quiet case g
 
   assert.deepEqual(fire?.graders, [
     { name: 'skill-fired', skill: 'tddux-red', quiet: false },
-    { name: 'sibling-quiet-tddux-tpp', skill: 'tddux-tpp', quiet: true },
+    { name: 'sibling-quiet-tddux-green', skill: 'tddux-green', quiet: true },
     { name: 'sibling-quiet-tddux-refactor', skill: 'tddux-refactor', quiet: true },
   ]);
   assert.deepEqual(quiet?.graders, [{ name: 'quiet', skill: 'tddux-red', quiet: true }]);
@@ -222,7 +222,7 @@ test('writeSuite writes prompts and graders the harness reads, drops stale cases
 
 const realSets: ReadonlyArray<[string, number, number, number, string]> = [
   ['tddux-red', 36, 18, 12, 'rec-8cd13a8'],
-  ['tddux-tpp', 28, 14, 27, 'rec-5f586da'],
+  ['tddux-green', 28, 14, 27, 'rec-5f586da'],
   ['tddux-refactor', 30, 16, 20, 'rec-f23c7f8'],
 ];
 
@@ -256,15 +256,15 @@ test('routingCases gives the thirteen corpus prompts verbatim with owner and qui
   ]);
   assert.deepEqual(byName.get('routing-c9')?.graders.map((g) => [g.name, g.quiet]), [
     ['quiet-tddux-red', true],
-    ['quiet-tddux-tpp', true],
+    ['quiet-tddux-green', true],
     ['quiet-tddux-refactor', true],
   ]);
 });
 
-test('the tddux-tpp sets are its trigger-eval.json and the tracked JSON files of its d07-chunks folder', () => {
+test('the tddux-green sets are its trigger-eval.json and the tracked JSON files of its d07-chunks folder', () => {
   count += 1;
   const repo = `${root}/tpp-${String(count)}`;
-  const tppWs = '.claude/skills/tddux-tpp-workspace/evals';
+  const tppWs = '.claude/skills/tddux-green-workspace/evals';
   mkdirSync(repo, { recursive: true });
   git(repo, ['init', '-q']);
 
@@ -275,7 +275,7 @@ test('the tddux-tpp sets are its trigger-eval.json and the tracked JSON files of
   git(repo, ['add', '-A']);
   put(`${repo}/${tppWs}/d07-chunks/c.json`, '[]');
 
-  assert.deepEqual(triggerSpec(repo, 'tddux-tpp').files, [`${tppWs}/trigger-eval.json`, `${tppWs}/d07-chunks/a.json`, `${tppWs}/d07-chunks/b.json`]);
+  assert.deepEqual(triggerSpec(repo, 'tddux-green').files, [`${tppWs}/trigger-eval.json`, `${tppWs}/d07-chunks/a.json`, `${tppWs}/d07-chunks/b.json`]);
 });
 
 test('a skill without trigger sets throws naming it', () => {
@@ -357,7 +357,7 @@ test('routingCases tags the owner in lower case and the second hop, and reads th
     {
       cases: [
         { id: 'c1', expectedOwner: 'NONE' },
-        { id: 'c2', expectedOwner: 'tddux-red', expectedSecondHop: 'tddux-tpp' },
+        { id: 'c2', expectedOwner: 'tddux-red', expectedSecondHop: 'tddux-green' },
         { id: 'c3', expectedOwner: 'NONE', expectedSecondHop: '' },
       ],
     },
@@ -366,14 +366,14 @@ test('routingCases tags the owner in lower case and the second hop, and reads th
   const quiet = (skill: string): { name: string; skill: string; quiet: boolean } => ({ name: `quiet-${skill}`, skill, quiet: true });
 
   assert.deepEqual(routingCases(repo), [
-    { name: 'routing-c1', tags: ['routing', 'owner-none'], body: 'a\nb\n', graders: [quiet('tddux-red'), quiet('tddux-tpp'), quiet('tddux-refactor')] },
+    { name: 'routing-c1', tags: ['routing', 'owner-none'], body: 'a\nb\n', graders: [quiet('tddux-red'), quiet('tddux-green'), quiet('tddux-refactor')] },
     {
       name: 'routing-c2',
-      tags: ['routing', 'owner-tddux-red', 'second-hop-tddux-tpp'],
+      tags: ['routing', 'owner-tddux-red', 'second-hop-tddux-green'],
       body: 'x\n',
       graders: [{ name: 'owner-fired', skill: 'tddux-red', quiet: false }, quiet('tddux-refactor')],
     },
-    { name: 'routing-c3', tags: ['routing', 'owner-none'], body: 'y\n', graders: [quiet('tddux-red'), quiet('tddux-tpp'), quiet('tddux-refactor')] },
+    { name: 'routing-c3', tags: ['routing', 'owner-none'], body: 'y\n', graders: [quiet('tddux-red'), quiet('tddux-green'), quiet('tddux-refactor')] },
   ]);
 });
 
@@ -463,7 +463,7 @@ test('a coach flip whose query the sets no longer hold throws naming the query',
 
 const portedSets: ReadonlyArray<[string, number, number]> = [
   ['tddux-red', 41, 20],
-  ['tddux-tpp', 28, 14],
+  ['tddux-green', 28, 14],
   ['tddux-refactor', 34, 15],
 ];
 
@@ -532,7 +532,7 @@ test('the drift comparison names a file only one folder holds, else the first li
   );
 });
 
-muirTestEach(['trigger-tddux-red', 'trigger-tddux-tpp', 'trigger-tddux-refactor', 'routing'])(
+muirTestEach(['trigger-tddux-red', 'trigger-tddux-green', 'trigger-tddux-refactor', 'routing'])(
   'the generator writes the committed %s suite byte for byte',
   (suite) => {
     const generated = `${root}/drift-${suite}`;

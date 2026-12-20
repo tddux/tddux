@@ -22,7 +22,7 @@ export const defaultPreambles: Readonly<Record<Mode, string>> = {
     'nothing broke. Leave your edits in the working tree; do not commit. Here is my question:\n\n',
 };
 
-export const defaultTrackSkills = ['tddux-refactor', 'tddux-tpp'] as const;
+export const defaultTrackSkills = ['tddux-refactor', 'tddux-green'] as const;
 
 export function isRecord(value: unknown): value is Readonly<Record<string, unknown>> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -61,7 +61,7 @@ export interface Suite {
   readonly targetsById: ReadonlyMap<string, Target>;
   // The tddux skill name(s) to track as "fired" from the transcript, so a suite can measure its OWN
   // skill's auto-trigger. The default keeps the tddux-refactor suites' pair (tddux-refactor for the
-  // refactor-step prompts + tddux-tpp for the seam hand-off); the RED suites set their own.
+  // refactor-step prompts + tddux-green for the seam hand-off); the RED suites set their own.
   readonly trackSkills: readonly string[];
   // The slash-command form of the skill, used by the invoke_skill arm to force activation.
   readonly skillCommand: string;

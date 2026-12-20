@@ -6,7 +6,7 @@ import type { RoutingCase } from "../lib/routing/case-routing.ts";
 import { type RoutingSurface, routingSurfaces, skillNames } from "../lib/routing/surfaces.ts";
 import { type ReportLine, row, text } from "../lib/report.ts";
 import { type GateContext, parsedOf } from "./context.ts";
-import { askClasses, omits, sourceSurface } from "./drift.ts";
+import { askClasses, omits, sourceSurface } from "./ask-classes.ts";
 
 const ownerVocabulary: readonly string[] = [...skillNames, "NONE"];
 const skills: readonly string[] = skillNames;

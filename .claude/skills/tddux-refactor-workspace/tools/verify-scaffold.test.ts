@@ -132,7 +132,7 @@ function runOnSkill(files: Record<string, string | Uint8Array>): { status: numbe
 
 const frontmatter = [
   'name: tddux-refactor',
-  'description: This skill should be used to refactor. Do not use it to pass a test; use tddux-tpp.',
+  'description: This skill should be used to refactor. Do not use it to pass a test; use tddux-green.',
   'license: MIT',
 ];
 const body = [
@@ -164,14 +164,14 @@ const passingReport = {
   name: '  [PASS] SC1 name === tddux-refactor',
   description: '  [PASS] SC1 description present and non-empty',
   dualMode: '  [PASS] SC1 dual-mode by omission (disable-model-invocation + user-invocable ABSENT)',
-  length: '  [PASS] SC3 description length <= 1536 -- 83 chars',
+  length: '  [PASS] SC3 description length <= 1536 -- 85 chars',
   lines: '  [PASS] SC2 SKILL.md line count < 500 -- 16 lines (target ~90-150)',
   pointers: '  [PASS] SC2 at least 5 distinct references/ pointers -- 5 found',
   resolved: '  [PASS] SC2 every references/ pointer resolves on disk -- 5 resolved',
   catalogs:
     '  [PASS] SC4 catalog subdirs exist (references/refactorings-catalog + references/pattern-refactorings-catalog)',
   phrases:
-    '  [PASS] SC3 description has should-be-used + Do-not-use + tddux-tpp seam -- should-be-used=true do-not-use=true tddux-tpp=true',
+    '  [PASS] SC3 description has should-be-used + Do-not-use + tddux-green seam -- should-be-used=true do-not-use=true tddux-green=true',
   ascii: '  [PASS] ASCII-only (SKILL.md + references/*.md) -- 6 files clean',
 };
 const passed = 'SUMMARY: all checks PASSED -- scaffold is GREEN (SC1-SC4)';
@@ -193,7 +193,7 @@ const noDescription = {
   description: '  [FAIL] SC1 description present and non-empty -- empty/absent',
   length: '  [PASS] SC3 description length <= 1536 -- 0 chars',
   phrases:
-    '  [FAIL] SC3 description has should-be-used + Do-not-use + tddux-tpp seam -- should-be-used=false do-not-use=false tddux-tpp=false',
+    '  [FAIL] SC3 description has should-be-used + Do-not-use + tddux-green seam -- should-be-used=false do-not-use=false tddux-green=false',
 };
 
 const failingLabels = (lines: readonly ReportLine[]): string[] => lines.flatMap((line) => (line.kind === 'row' && !line.ok ? [line.label] : []));
@@ -232,8 +232,8 @@ const oneFailingRow = [
   ['a missing pointer target', { 'references/a.md': null }, 'SC2 every references/ pointer resolves on disk'],
   [
     'a missing description phrase',
-    { 'SKILL.md': skillText(['name: tddux-refactor', 'description: This skill should be used to refactor; use tddux-tpp.', 'license: MIT']) },
-    'SC3 description has should-be-used + Do-not-use + tddux-tpp seam',
+    { 'SKILL.md': skillText(['name: tddux-refactor', 'description: This skill should be used to refactor; use tddux-green.', 'license: MIT']) },
+    'SC3 description has should-be-used + Do-not-use + tddux-green seam',
   ],
   ['a non-ASCII byte', { 'references/b.md': Uint8Array.from([0x80]) }, 'ASCII-only (SKILL.md + references/*.md)'],
 ] as const;
@@ -256,7 +256,7 @@ test('verifyScaffold fails the description and catalog rows for an empty descrip
     'SC1 description present and non-empty',
     'SC2 at least 5 distinct references/ pointers',
     'SC4 catalog subdirs exist (references/refactorings-catalog + references/pattern-refactorings-catalog)',
-    'SC3 description has should-be-used + Do-not-use + tddux-tpp seam',
+    'SC3 description has should-be-used + Do-not-use + tddux-green seam',
   ]);
 });
 
@@ -341,9 +341,9 @@ test('a one-character description is present', () => {
 });
 
 // The block's lines up to the next unindented key, trimmed, empty lines dropped, joined with one space.
-const blockLines = ['  This skill should be used to refactor.', '', '  Note: do not use it to pass a test;', '  use tddux-tpp.', '  !'];
+const blockLines = ['  This skill should be used to refactor.', '', '  Note: do not use it to pass a test;', '  use tddux-green.', '  !'];
 const folded = {
-  length: '  [PASS] SC3 description length <= 1536 -- 91 chars',
+  length: '  [PASS] SC3 description length <= 1536 -- 93 chars',
   lines: '  [PASS] SC2 SKILL.md line count < 500 -- 21 lines (target ~90-150)',
 };
 
@@ -411,7 +411,7 @@ for (const [length, verdict, summary, exitStatus] of [
   [1537, 'FAIL', failed(1), 1],
 ] as const) {
   test(`a ${length}-character description gets ${verdict} on the 1536 cap`, () => {
-    const text = 'This skill should be used to refactor. Do not use it to pass a test; use tddux-tpp.';
+    const text = 'This skill should be used to refactor. Do not use it to pass a test; use tddux-green.';
     const head = ['name: tddux-refactor', `description: ${text}${'x'.repeat(length - text.length)}`, 'license: MIT'];
     const { status, lines } = runOnSkill({ ...skill, 'SKILL.md': skillText(head) });
 
@@ -527,9 +527,9 @@ test('a skill without a references folder checks SKILL.md alone', () => {
 });
 
 for (const [missing, description, length, found] of [
-  ['should be used', 'This skill refactors. Do not use it to pass a test; use tddux-tpp.', 66, 'should-be-used=false do-not-use=true tddux-tpp=true'],
-  ['do not use', 'This skill should be used to refactor. Never use it to pass a test; use tddux-tpp.', 82, 'should-be-used=true do-not-use=false tddux-tpp=true'],
-  ['tddux-tpp', 'This skill should be used to refactor. Do not use it to pass a test; use the green step.', 88, 'should-be-used=true do-not-use=true tddux-tpp=false'],
+  ['should be used', 'This skill refactors. Do not use it to pass a test; use tddux-green.', 68, 'should-be-used=false do-not-use=true tddux-green=true'],
+  ['do not use', 'This skill should be used to refactor. Never use it to pass a test; use tddux-green.', 84, 'should-be-used=true do-not-use=false tddux-green=true'],
+  ['tddux-green', 'This skill should be used to refactor. Do not use it to pass a test; use the green step.', 88, 'should-be-used=true do-not-use=true tddux-green=false'],
 ] as const) {
   test(`a description without "${missing}" fails the phrase check`, () => {
     const head = ['name: tddux-refactor', `description: ${description}`, 'license: MIT'];
@@ -540,7 +540,7 @@ for (const [missing, description, length, found] of [
       report(
         {
           length: `  [PASS] SC3 description length <= 1536 -- ${length} chars`,
-          phrases: `  [FAIL] SC3 description has should-be-used + Do-not-use + tddux-tpp seam -- ${found}`,
+          phrases: `  [FAIL] SC3 description has should-be-used + Do-not-use + tddux-green seam -- ${found}`,
         },
         failed(1),
       ),
@@ -555,7 +555,7 @@ test('non-ASCII bytes in SKILL.md and a nested reference are reported at their f
   // 0x7f is still ASCII; 0x80 is the first byte above it.
   const bytes = Uint8Array.from([0x61, 0x7f, 0x62, 0x80, 0x0a]);
   const { status, lines } = runOnSkill({ ...skill, 'SKILL.md': text, 'references/pattern-refactorings-catalog/e.md': bytes });
-  const at = `${join(...skillParts, 'SKILL.md')}@byte150, ${join(...skillParts, 'references', 'pattern-refactorings-catalog', 'e.md')}@byte3`;
+  const at = `${join(...skillParts, 'SKILL.md')}@byte152, ${join(...skillParts, 'references', 'pattern-refactorings-catalog', 'e.md')}@byte3`;
 
   assert.deepEqual(lines, report({ ascii: `  [FAIL] ASCII-only (SKILL.md + references/*.md) -- ${at}` }, failed(1)));
   assert.equal(status, 1);

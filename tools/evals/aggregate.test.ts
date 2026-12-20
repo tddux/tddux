@@ -1,106 +1,14 @@
 import assert from 'node:assert/strict';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
-import { after, test } from 'node:test';
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { test } from 'node:test';
 
 import { muirTestEach } from '@muirjs/madrox-node-test';
 
-import { aggregate, mergeRecheck, overlaps, readResultFacts, recheckCases, renderResults, wilson, type GraderCount, type Summary } from './aggregate.ts';
+import { aggregate, mergeRecheck, overlaps, passCounts, readResultFacts, recheckCases, renderResults, wilson, type GraderCount } from './aggregate.ts';
+import { opus, recordOf, root, runSet, runs, sha, sideRunSet, sonnet, suiteOf, times, type RunSpec, type SideRun } from './aggregate.fixtures.ts';
 import { type Suite } from './cases.ts';
-import { writeResult, type GraderVerdict, type PlannedRun, type RecordedCell } from './run-set.ts';
+import { type RecordedCell } from './run-set.ts';
 import { git } from './stage.ts';
-
-const root = mkdtempSync(join(tmpdir(), 'tddux-evals-aggregate-')).replaceAll('\\', '/');
-
-after(() => rmSync(root, { recursive: true, force: true }));
-
-const sonnet = 'claude-sonnet-5-5';
-const opus = 'claude-opus-5-5';
-
-interface RunSpec {
-  readonly model: string;
-  readonly caseName: string;
-  readonly verdicts: readonly (readonly [string, boolean])[];
-  readonly tags?: readonly string[];
-  readonly casesTree?: string | null;
-  readonly binary?: string;
-  readonly written?: boolean;
-}
-
-// Writes one result.json per spec (k counts up per model and case) and gives back the plan that names them.
-function runSet(name: string, specs: readonly RunSpec[]): { setDir: string; plan: PlannedRun[] } {
-  const setDir = `${root}/${name}`;
-  const counter = new Map<string, number>();
-  const plan = specs.map((spec): PlannedRun => {
-    const key = `${spec.model}/${spec.caseName}`;
-    const k = (counter.get(key) ?? 0) + 1;
-    counter.set(key, k);
-    const runDir = `${setDir}/head/${spec.model}/${spec.caseName}/run-${String(k)}`;
-    const run: PlannedRun = {
-      runDir,
-      runSetName: name,
-      arm: 'head',
-      ref: '0'.repeat(40),
-      model: spec.model,
-      suite: {
-        name: 'trigger-x',
-        dir: 'W:/repo/evals/tddux/trigger-x',
-        backend: 'plugin-eval',
-        ablation: 'none',
-        allowTools: [],
-        scaffold: false,
-        heavy: false,
-        allow: null,
-        timeoutMinutes: 15,
-        invokeTwin: null,
-        target: null,
-        skill: null,
-      },
-      caseInfo: { name: spec.caseName, dir: `W:/repo/evals/tddux/trigger-x/${spec.caseName}`, tags: spec.tags ?? [], body: '' },
-      recorded: { suite: 'trigger-x', case: spec.caseName },
-      k,
-    };
-
-    if (spec.written !== false) {
-      mkdirSync(runDir, { recursive: true });
-      writeResult(runDir, {
-        schemaVersion: 1,
-        backend: 'plugin-eval',
-        runSet: name,
-        arm: 'head',
-        ref: run.ref,
-        pluginTree: null,
-        casesTree: spec.casesTree ?? null,
-        suite: 'trigger-x',
-        case: spec.caseName,
-        k,
-        requestedModel: spec.model,
-        initModel: spec.model,
-        modelsUsed: [spec.model],
-        claudeCodeVersion: '2.1.327',
-        binary: spec.binary ?? 'W:/bin/claude.exe',
-        startedAt: '2026-11-25T00:00:00.000Z',
-        seconds: 10,
-        turns: 2,
-        costUsd: 0.1,
-        judgeCostUsd: 0.02,
-        tokens: { input: 0, output: 0, cacheRead: 0, cacheCreation: 0 },
-        maxTurns: false,
-        graded: true,
-        arms: { with: spec.verdicts.map(([grader, passed]) => ({ name: grader, passed, scored: true })), without: null },
-      });
-    }
-
-    return run;
-  });
-
-  return { setDir, plan };
-}
-
-function runs(model: string, caseName: string, outcomes: readonly boolean[], tags: readonly string[] = []): RunSpec[] {
-  return outcomes.map((passed) => ({ model, caseName, tags, verdicts: [['skill-fired', passed]] }));
-}
 
 const round = (value: number): number => Math.round(value * 1000) / 1000;
 
@@ -112,6 +20,28 @@ test('wilson gives the 95% interval of a pass rate', () => {
       [0, 1],
       [0.439, 1],
       [0, 0.434],
+    ],
+  );
+});
+
+test('passCounts counts the cases with some passing run as Pass@k and the cases whose every run passed as Pass^k', () => {
+  const passed = (run: boolean): boolean => run;
+
+  assert.deepEqual(
+    [
+      passCounts(
+        [
+          [true, true, true],
+          [true, false, true],
+          [false, false, false],
+        ],
+        passed,
+      ),
+      passCounts([], passed),
+    ],
+    [
+      { passAtK: 2, passHatK: 1 },
+      { passAtK: 0, passHatK: 0 },
     ],
   );
 });
@@ -247,112 +177,6 @@ test('RESULTS.md names the ref, the models that ran, runs, cost and wall clock, 
   assert.match(text, /partial: 2 of 3 planned runs have results/);
   assert.doesNotMatch(text, /W:|[/\\]head[/\\]/);
 });
-
-interface SideRun {
-  readonly arm: string;
-  readonly ref: string | null;
-  readonly model: string;
-  readonly suite: Suite;
-  readonly caseName: string;
-  readonly with: readonly (readonly [string, boolean])[];
-  readonly without?: readonly (readonly [string, boolean])[];
-  // Grader file texts for this run's case, by name, in place of graderText's.
-  readonly graders?: Readonly<Record<string, string>>;
-  readonly casesTree?: string;
-  readonly used?: readonly string[];
-}
-
-const graderText: Record<string, string> = {
-  'skill-fired': '---\ntype: tool_used\ntool: Skill\n---\n',
-  'wrote-test': '---\ntype: tool_used\ntool: Write\n---\n',
-  'ran-tests': '---\ntype: tool_used\ntool: Bash\n---\n',
-  quiet: "---\ntype: regex\npattern: '^'\n---\n",
-};
-
-function suiteOf(name: string, backend: Suite['backend'], ablation: Suite['ablation'], invokeTwin: string | null = null): Suite {
-  return {
-    name,
-    dir: `${root}/cases/${name}`,
-    backend,
-    ablation,
-    allowTools: [],
-    scaffold: false,
-    heavy: false,
-    allow: null,
-    timeoutMinutes: 15,
-    invokeTwin,
-    target: null,
-    skill: null,
-  };
-}
-
-// Writes each run's result.json and its case's grader files, and gives back the plan that names them.
-function sideRunSet(name: string, specs: readonly SideRun[]): { setDir: string; plan: PlannedRun[] } {
-  const setDir = `${root}/${name}`;
-  const counter = new Map<string, number>();
-  const plan = specs.map((spec): PlannedRun => {
-    const key = `${spec.arm}/${spec.model}/${spec.caseName}`;
-    const k = (counter.get(key) ?? 0) + 1;
-    counter.set(key, k);
-    const runDir = `${setDir}/${key}/run-${String(k)}`;
-    const caseDir = `${spec.suite.dir}/${spec.caseName}`;
-    mkdirSync(`${caseDir}/graders`, { recursive: true });
-
-    for (const [grader] of [...spec.with, ...(spec.without ?? [])]) {
-      writeFileSync(`${caseDir}/graders/${grader}.md`, spec.graders?.[grader] ?? graderText[grader] ?? '');
-    }
-
-    const verdicts = (list: readonly (readonly [string, boolean])[]): GraderVerdict[] =>
-      list.map(([grader, passed]) => ({ name: grader, passed, scored: true }));
-    mkdirSync(runDir, { recursive: true });
-    writeResult(runDir, {
-      schemaVersion: 1,
-      backend: spec.suite.backend,
-      runSet: name,
-      arm: spec.arm,
-      ref: spec.ref,
-      pluginTree: null,
-      casesTree: spec.casesTree ?? null,
-      suite: spec.suite.name,
-      case: spec.caseName,
-      k,
-      requestedModel: spec.model,
-      initModel: spec.model,
-      modelsUsed: spec.used ?? [spec.model],
-      claudeCodeVersion: null,
-      binary: 'W:/bin/claude.exe',
-      startedAt: '2026-11-25T00:00:00.000Z',
-      seconds: 10,
-      turns: 2,
-      costUsd: 0.1,
-      judgeCostUsd: 0,
-      tokens: { input: 0, output: 0, cacheRead: 0, cacheCreation: 0 },
-      maxTurns: false,
-      graded: true,
-      arms: { with: verdicts(spec.with), without: spec.without === undefined ? null : verdicts(spec.without) },
-    });
-
-    return {
-      runDir,
-      runSetName: name,
-      arm: spec.arm,
-      ref: spec.ref,
-      model: spec.model,
-      suite: spec.suite,
-      caseInfo: { name: spec.caseName, dir: caseDir, tags: [], body: '' },
-      recorded: { suite: spec.suite.name, case: spec.caseName },
-      k,
-    };
-  });
-
-  return { setDir, plan };
-}
-
-const sha = '1'.repeat(40);
-
-function times(count: number, make: (index: number) => SideRun): SideRun[] {
-  return Array.from({ length: count }, (_, index) => make(index));
-}
 
 test('a with-without suite and its invoke twin get with and without rows, Wilson intervals and a verdict; Skill graders are left out', () => {
   const doing = suiteOf('doing-x', 'plugin-eval', 'with-without', 'doing-x-invoke');
@@ -560,16 +384,51 @@ test('a with-without suite in two plugin arms compares each arm with the without
   );
 });
 
-test('aggregate refuses stub results without allowStub and a cell whose results come from two case trees', () => {
+test('aggregate refuses stub results without allowStub', () => {
   const stubbed = runSet('stubbed', [{ model: sonnet, caseName: 'trigger-x-01', verdicts: [], binary: 'W:/tools/evals/stubs.ts' }]);
   assert.throws(() => aggregate(stubbed.setDir, stubbed.plan, { allowStub: false, record: [] }), /dry-run stub/);
   assert.equal(aggregate(stubbed.setDir, stubbed.plan, { allowStub: true, record: [] }).rows.length, 1);
+});
 
-  const mixed = runSet('mixed', [
-    { model: sonnet, caseName: 'trigger-x-01', verdicts: [], casesTree: 'a'.repeat(40) },
-    { model: sonnet, caseName: 'trigger-x-01', verdicts: [], casesTree: 'b'.repeat(40) },
-  ]);
-  assert.throws(() => aggregate(mixed.setDir, mixed.plan, { allowStub: false, record: [] }), /case trees/);
+// A cases tree covers every suite, so a reworded case gives every later run a new tree; only the case's own files and
+// its suite's suite.json, which sets the CLI's --ablation and --scaffold, decide.
+test('aggregate refuses a case whose runs saw two versions of it or of its suite.json, and accepts runs of an unchanged case under two cases trees', () => {
+  const repo = `${root}/two-trees-repo`;
+  const suiteDir = `${repo}/evals/tddux/trigger-x`;
+  const writeCase = (caseName: string, prompt: string): void => {
+    mkdirSync(`${suiteDir}/${caseName}`, { recursive: true });
+    writeFileSync(`${suiteDir}/${caseName}/prompt.md`, prompt);
+  };
+  const treeNow = (): string => {
+    git(repo, ['add', '.']);
+
+    return `${git(repo, ['write-tree', '--prefix=evals/tddux/'])}+none`;
+  };
+  writeCase('trigger-x-01', 'unchanged\n');
+  writeCase('trigger-x-02', 'first wording\n');
+  writeFileSync(`${suiteDir}/suite.json`, '{ "backend": "plugin-eval", "ablation": "none" }\n');
+  git(repo, ['init', '-q']);
+  const before = treeNow();
+  writeCase('trigger-x-02', 'second wording\n');
+  const after = treeNow();
+  writeFileSync(`${suiteDir}/suite.json`, '{ "backend": "plugin-eval", "ablation": "with-without" }\n');
+  const ablated = treeNow();
+  const spec = (caseName: string, casesTree: string): RunSpec => ({ model: sonnet, caseName, verdicts: [], casesTree, repo });
+
+  const unchanged = runSet('two-trees-unchanged', [spec('trigger-x-01', before), spec('trigger-x-01', after), spec('trigger-x-02', after)]);
+  assert.equal(aggregate(unchanged.setDir, unchanged.plan, { allowStub: false, record: [] }).rows.length, 3);
+
+  const reworded = runSet('two-trees-reworded', [spec('trigger-x-01', before), spec('trigger-x-02', before), spec('trigger-x-02', after)]);
+  assert.throws(
+    () => aggregate(reworded.setDir, reworded.plan, { allowStub: false, record: [] }),
+    /arm head case trigger-x\/trigger-x-02 has results from 2 versions of the case; rerun the stale runs/,
+  );
+
+  const suiteChanged = runSet('two-trees-suite-changed', [spec('trigger-x-01', after), spec('trigger-x-01', ablated)]);
+  assert.throws(
+    () => aggregate(suiteChanged.setDir, suiteChanged.plan, { allowStub: false, record: [] }),
+    /arm head case trigger-x\/trigger-x-01 has results from 2 versions of the case; rerun the stale runs/,
+  );
 });
 
 // Ten results, so directory order (hash order on ext4) all but never matches the sorted order by chance, and one run
@@ -703,10 +562,6 @@ test('recheckCases holds Sonnet at half as passing, Opus at half as not failing,
     [`head/${opus}/trigger-x-08`]: 5,
   });
 });
-
-function recordOf(unit: RecordedCell['unit'], passed: number, total: number, fields: Partial<RecordedCell> = {}): RecordedCell {
-  return { label: unit, cell: 'head', model: sonnet, suite: 'trigger-x', grader: 'skill-fired', unit, passed, total, ...fields };
-}
 
 test('a recorded cell counts only the runs that carry its grader, by that grader verdict', () => {
   const { setDir, plan } = runSet('record-grader', [
@@ -861,111 +716,5 @@ test('a Skill grader read for one case is not taken for another case of the same
   assert.deepEqual(
     summary.withWithout.rows.map((row) => [row.suite, row.grader]),
     [['apply-b', 'checked']],
-  );
-});
-
-test('RESULTS.md of a complete run set without records or a without side holds only the title and the arm', () => {
-  const { setDir, plan } = runSet('render-min', runs(sonnet, 'trigger-x-01', [true]));
-  const summary = aggregate(setDir, plan, { allowStub: false, record: [] });
-
-  assert.equal(
-    renderResults({ ...summary, withWithout: { verdicts: [], rows: [] } }),
-    [
-      '# Run set render-min',
-      '',
-      '## Arm head',
-      '',
-      `- Ref: ${'0'.repeat(40)}`,
-      '- claude-sonnet-5-5: 1 runs; models that ran (CLI output): claude-sonnet-5-5',
-      '- Cost (agent plus judge): $0.12',
-      '- Wall clock (summed): 10 s',
-      '',
-      '| Suite | Side | Model | Grader | Passed |',
-      '|---|---|---|---|---|',
-      '| trigger-x | with | claude-sonnet-5-5 | skill-fired | 1/1 |',
-      '',
-    ].join('\n'),
-  );
-});
-
-test('RESULTS.md renders each section in full: partial line, one recorded cell, each arm with its own counts, verdicts and with-without rows', () => {
-  const { setDir, plan } = runSet('render-full', runs(sonnet, 'trigger-x-01', [true, false]));
-  const summary: Summary = {
-    ...aggregate(setDir, plan, { allowStub: false, record: [] }),
-    planned: 3,
-    comparisons: [{ record: recordOf('run', 3, 3, { label: 'recorded' }), interval: [0.4, 1], reproduced: { passed: 2, total: 2 }, inside: true }],
-    cells: [
-      { arm: 'head', ref: sha, models: [{ model: sonnet, runs: 2, used: ['claude-haiku-5-5', sonnet] }], costUsd: 0.5, seconds: 10.5 },
-      { arm: 'no-plugin', ref: null, models: [{ model: opus, runs: 1, used: [] }], costUsd: 0, seconds: 4.4 },
-    ],
-    counts: [
-      { arm: 'head', suite: 'trigger-x', side: 'with', model: sonnet, grader: 'skill-fired', passed: 1, total: 2 },
-      { arm: 'no-plugin', suite: 'trigger-x', side: 'without', model: opus, grader: 'skill-fired', passed: 0, total: 1 },
-    ],
-    withWithout: {
-      verdicts: [{ suite: 'trigger-x', arm: 'head', verdict: 'discriminates' }],
-      rows: [
-        {
-          suite: 'trigger-x',
-          arm: 'head',
-          model: sonnet,
-          grader: 'skill-fired',
-          with: { passed: 1, total: 2 },
-          without: { passed: 0, total: 1 },
-          delta: 0.5,
-          withInterval: [0.25, 0.75],
-          withoutInterval: [0, 0.5],
-          overlap: true,
-        },
-      ],
-    },
-  };
-
-  assert.equal(
-    renderResults(summary),
-    [
-      '# Run set render-full',
-      '',
-      'partial: 2 of 3 planned runs have results',
-      '',
-      '## Recorded cells',
-      '',
-      '| Record | Recorded k/n [95% Wilson] | Reproduced k/m | Verdict |',
-      '|---|---|---|---|',
-      '| recorded | 3/3 [0.400, 1.000] | 2/2 | inside |',
-      '',
-      '## Arm head',
-      '',
-      `- Ref: ${sha}`,
-      '- claude-sonnet-5-5: 2 runs; models that ran (CLI output): claude-haiku-5-5, claude-sonnet-5-5',
-      '- Cost (agent plus judge): $0.50',
-      '- Wall clock (summed): 11 s',
-      '',
-      '| Suite | Side | Model | Grader | Passed |',
-      '|---|---|---|---|---|',
-      '| trigger-x | with | claude-sonnet-5-5 | skill-fired | 1/2 |',
-      '',
-      '## Arm no-plugin',
-      '',
-      '- Ref: none (no plugin)',
-      '- claude-opus-5-5: 1 runs; models that ran (CLI output): none',
-      '- Cost (agent plus judge): $0.00',
-      '- Wall clock (summed): 4 s',
-      '',
-      '| Suite | Side | Model | Grader | Passed |',
-      '|---|---|---|---|---|',
-      '| trigger-x | without | claude-opus-5-5 | skill-fired | 0/1 |',
-      '',
-      '## With and without',
-      '',
-      '| Suite | Arm | Verdict |',
-      '|---|---|---|',
-      '| trigger-x | head | discriminates |',
-      '',
-      '| Suite | Arm | Model | Grader | With | Without | Delta | With 95% | Without 95% | Overlap |',
-      '|---|---|---|---|---|---|---|---|---|---|',
-      '| trigger-x | head | claude-sonnet-5-5 | skill-fired | 1/2 | 0/1 | 0.50 | [0.250, 0.750] | [0.000, 0.500] | yes |',
-      '',
-    ].join('\n'),
   );
 });

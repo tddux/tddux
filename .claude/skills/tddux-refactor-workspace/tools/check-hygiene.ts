@@ -1,6 +1,6 @@
-// Hygiene checker over the shippable public surface: the three skill trees (tddux-refactor, tddux-tpp, tddux-red),
-// the plugin-wide README.md, ATTRIBUTION.md and references/, the repository-root README, CHANGELOG and LICENSE, and
-// both manifests. Three hard gates:
+// Hygiene checker over the shippable public surface: the skill trees hygieneSkillTrees names (held to the skill
+// folders both ways), the plugin-wide README.md, ATTRIBUTION.md and references/, the repository-root README, CHANGELOG
+// and LICENSE, and both manifests. Three hard gates:
 //   (a) ASCII-only: any non-ASCII byte fails, reported as file@byteN (cp1252 mojibake risk);
 //   (b) email allowlist: every email-shaped token other than the approved public gmail fails;
 //   (c) no-verbatim: a long double-quoted run fails, as a proxy for quoted prose. It scans a narrower set: the skill
@@ -13,6 +13,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 import { isMain } from '../../../../tools/evals/is-main.ts';
+import { skillFoldersIn, skillListFindings } from '../../../../tools/evals/step-skills.ts';
 import { markdownFiles } from './lib/catalog-walk.ts';
 import { printReport } from './lib/leaf-catalog.ts';
 import { type ReportLine, row, text } from './lib/report.ts';
@@ -23,7 +24,9 @@ const emailRe = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g;
 // Characters inside a single "..." run that trip the no-verbatim gate.
 const quoteThreshold = 120;
 // The file counts of the two scan sets as measured on the full tree.
-export const scopeFloor: HygieneCounts = { wide: 199, verbatim: 196 };
+export const scopeCounts: HygieneCounts = { wide: 214, verbatim: 211 };
+// The skill trees the scan reads, each its SKILL.md and references.
+export const hygieneSkillTrees = ['tddux-refactor', 'tddux-green', 'tddux-red', 'tddux-coach'] as const;
 
 export interface HygieneCounts {
   readonly wide: number;
@@ -43,8 +46,8 @@ export function checkHygiene(repoRoot: string): HygieneResult {
   const pluginRoot = path.join(repoRoot, 'plugins', 'tddux');
   const skillDir = (name: string): string => path.join(pluginRoot, 'skills', name);
   const skillMd = path.join(skillDir('tddux-refactor'), 'SKILL.md');
-  const tppSkillMd = path.join(skillDir('tddux-tpp'), 'SKILL.md');
-  const tppReferences = path.join(skillDir('tddux-tpp'), 'references');
+  const greenSkillMd = path.join(skillDir('tddux-green'), 'SKILL.md');
+  const greenReferences = path.join(skillDir('tddux-green'), 'references');
   const pluginReferences = path.join(pluginRoot, 'references');
   // Files directly under plugins/tddux that take all three axes; a new one is added here only.
   const pluginRootFiles = [path.join(pluginRoot, 'README.md'), path.join(pluginRoot, 'ATTRIBUTION.md')];
@@ -55,7 +58,7 @@ export function checkHygiene(repoRoot: string): HygieneResult {
   // Each skill tree's SKILL.md and references, then the plugin-wide surface: the scope floor below fails loud when
   // any of these drops out.
   const shippedProse = [
-    ...['tddux-refactor', 'tddux-tpp', 'tddux-red'].flatMap((name) => [...existing([path.join(skillDir(name), 'SKILL.md')]), ...markdownFiles(path.join(skillDir(name), 'references'))]),
+    ...hygieneSkillTrees.flatMap((name) => [...existing([path.join(skillDir(name), 'SKILL.md')]), ...markdownFiles(path.join(skillDir(name), 'references'))]),
     ...existing(pluginRootFiles),
     ...markdownFiles(pluginReferences),
   ];
@@ -74,13 +77,14 @@ export function checkHygiene(repoRoot: string): HygieneResult {
     .filter(([, p]) => !fs.existsSync(p))
     .map(([key]) => key);
 
-  // The floor names the paths each set must reach, and a file count each set must not fall below. A new reference
-  // file raises the count and never fails the floor; a removed one fails it until the floor is lowered on purpose.
-  const floorDirs = [pluginReferences, tppReferences];
-  const floorFiles = [...pluginRootFiles, tppSkillMd];
+  // The floor names the paths each set must reach, and scopeCounts gives the file count each set must not fall below:
+  // here a new reference file never fails the floor, and a removed one fails it until scopeCounts is lowered on purpose.
+  // check-hygiene.test.ts pins the counts exactly, so it fails on a new file too, untracked Markdown included.
+  const floorDirs = [pluginReferences, greenReferences];
+  const floorFiles = [...pluginRootFiles, greenSkillMd];
   const axes = [
-    ['wide', wideTargets, scopeFloor.wide],
-    ['verbatim', verbatimTargets, scopeFloor.verbatim],
+    ['wide', wideTargets, scopeCounts.wide],
+    ['verbatim', verbatimTargets, scopeCounts.verbatim],
   ] as const;
   const scopeGaps = axes.flatMap(([axis, targets, floor]) => [
     ...floorDirs.filter((dir) => !targets.some((file) => file.startsWith(dir + path.sep))).map((dir) => `${axis}Targets reaches no file under ${rel(dir)}`),
@@ -88,6 +92,10 @@ export function checkHygiene(repoRoot: string): HygieneResult {
     ...(targets.length < floor ? [`${axis}Targets holds ${String(targets.length)} files, below the floor of ${String(floor)}`] : []),
   ]);
   const scopeTotals = `wide ${String(wideTargets.length)} / verbatim ${String(verbatimTargets.length)}`;
+  // Every skill folder is scanned, so the hygiene list takes no exemption; the exemption map is for the routing and
+  // doing lists.
+  // Stryker disable next-line ArrayDeclaration: a filler name exempts only a skill folder of that exact name, and no tree or fixture has one, so it reports what the empty list does
+  const treeFindings = skillListFindings('hygieneSkillTrees', hygieneSkillTrees, skillFoldersIn(repoRoot), [], 'skill folder');
 
   const nonAscii = wideTargets.flatMap((file) => {
     const at = fs.readFileSync(file).findIndex((byte) => byte > 0x7f);
@@ -121,8 +129,13 @@ export function checkHygiene(repoRoot: string): HygieneResult {
       ),
       row(
         scopeGaps.length === 0,
-        '[cls] hygiene scope floor -- plugin-wide references + README + ATTRIBUTION.md + tddux-tpp reached',
+        '[cls] hygiene scope floor -- plugin-wide references + README + ATTRIBUTION.md + tddux-green reached',
         scopeGaps.length === 0 ? scopeTotals : `${scopeGaps.join('; ')} -- ${scopeTotals}`,
+      ),
+      row(
+        treeFindings.length === 0,
+        'skill trees -- the scan list matches the skill folders',
+        treeFindings.length === 0 ? hygieneSkillTrees.join(', ') : treeFindings.join('; '),
       ),
       row(nonAscii.length === 0, 'ASCII-only', nonAscii.length === 0 ? `${String(wideTargets.length)} files clean` : nonAscii.join(', ')),
       row(offending.size === 0, 'no non-allowlisted emails', [...offending].join(', ')),

@@ -82,12 +82,23 @@ jobs:
           - { config: src, shard: h, mutate: 'grade.ts,check-cases.ts', seen: ':(exclude)tools/evals/grade.ts :(exclude)tools/evals/check-cases.ts' }
           - config: src
             shard: i
-            mutate: "*.ts,!*.test.ts,!stubs.ts,!stryker*.ts,!run-set.ts,!stage.ts,!eval.ts,!guards.ts,!plugin-eval.ts,\
-              !cases.ts,!templates.ts,!trace.ts,!slim.ts,!grade.ts,!check-cases.ts"
+            mutate: "*.ts,!*.test.ts,!*.fixtures.ts,!stubs.ts,!stryker*.ts,!run-set.ts,!stage.ts,!eval.ts,!guards.ts,!plugin-eval.ts,\
+              !cases.ts,!templates.ts,!trace.ts,!slim.ts,!grade.ts,!check-cases.ts,!first-skill.ts,!green-kinds.ts,\
+              !parity-0-1-1.ts,!green-asks.ts,!post-session.ts,!regrade.ts"
             seen: ":(exclude)tools/evals/aggregate.ts :(exclude)tools/evals/check-citations.ts \
               :(exclude)tools/evals/check-names.ts :(exclude)tools/evals/check-provenance.ts :(exclude)tools/evals/check-skills.ts \
               :(exclude)tools/evals/is-main.ts :(exclude)tools/evals/names.ts :(exclude)tools/evals/port-cases.ts \
-              :(exclude)tools/evals/run-folders.ts :(exclude)tools/evals/shipped-text.ts :(exclude)tools/evals/spawn.ts"
+              :(exclude)tools/evals/run-folders.ts :(exclude)tools/evals/shipped-text.ts :(exclude)tools/evals/spawn.ts :(exclude)tools/evals/step-skills.ts \
+              :(exclude)tools/evals/variants.ts"
+          # Rows j and k hold files kept out of row i, so that row stays inside the job timeout.
+          - config: src
+            shard: j
+            mutate: 'first-skill.ts,green-kinds.ts,parity-0-1-1.ts'
+            seen: ':(exclude)tools/evals/first-skill.ts :(exclude)tools/evals/green-kinds.ts :(exclude)tools/evals/parity-0-1-1.ts'
+          - config: src
+            shard: k
+            mutate: 'green-asks.ts,post-session.ts,regrade.ts'
+            seen: ':(exclude)tools/evals/green-asks.ts :(exclude)tools/evals/post-session.ts :(exclude)tools/evals/regrade.ts'
           - { config: test-code, shard: t, mutate: '*.test.ts', seen: '' }
     env:
       RUN: ${{ matrix.config }}-${{ matrix.shard }}

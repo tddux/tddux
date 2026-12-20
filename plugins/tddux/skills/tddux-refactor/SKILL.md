@@ -14,9 +14,9 @@ description: >-
   refactoring the code invites, then applies it in small behavior-preserving steps and runs the
   tests after each. A request to explain a refactoring, smell, principle or pattern, asked as a
   definition rather than as which one fits the code, goes to tddux-coach. Do NOT use it to
-  make a failing or red test pass -- that is the green/transformation step; use tddux-tpp instead.
+  make a failing or red test pass -- that is the green/transformation step; use tddux-green instead.
   Do NOT use it to ADD or CHANGE behavior -- the red step comes first, so use tddux-red for the failing
-  test and tddux-tpp to pass it. Nor use it to write new code from scratch.
+  test and tddux-green to pass it. Nor use it to write new code from scratch.
 ---
 
 # tddux-refactor: Refactor step
@@ -27,7 +27,11 @@ NAMED refactoring for a detected code smell (mechanical refactorings and pattern
 refactorings) in small behavior-preserving steps, runs the tests after each, and
 names the refactoring it applied. It changes structure only and never behavior. An ask to add a
 new behavior, or to change what working code does, opens the red step first in tddux-red, because
-Law 1 gates production code behind a failing test, and reaches tddux-tpp once that test is red.
+Law 1 gates production code behind a failing test, and reaches tddux-green once that test is red.
+
+When the text of a skill or reference this step follows is no longer in view, as after a
+compaction, load or open it again before you follow it; that includes tddux-red when the step
+returns to it.
 
 ## Two modes
 
@@ -65,33 +69,78 @@ below). Never edit a test to make it pass: a tidy of a test file
 changes how the test reads, not what it checks, and the only tests this step adds are the
 characterization tests step 5 writes for an untested target. Do not commit unless asked.
 
-Run the tests with the project's own test command, found in the package scripts or the runner config,
-as one plain command -- no pipe, no redirect, no chained `cd`, and never watch mode, which does not
-exit -- so the runner's own summary reaches you whole. Run them before the first refactoring and
-confirm every test passes, then again after each refactoring. When a refactoring turns a test red,
+Run the tests with the project's own test command. The project names its commands in a package script
+or Makefile target, a target an Nx workspace gives the project in project.json or nx.json, the
+runner's own config, its CLAUDE.md, AGENTS.md, README.md, CONTRIBUTING.md or `.claude/rules` files, a
+file one of those names for tests or checks, or the project's own skills. A command from the
+project's CLAUDE.md, AGENTS.md, `.claude/rules` files or skills, or a file one of them names, wins
+over one from its README.md or CONTRIBUTING.md or a file one of those names, and both win over one
+built from a script, target or config. Take the command with the runner, script, target and options
+the project gives, as one command that runs the tests or a check, with no install, download or
+chained command and no form that can download a tool (such as `npx` without `--no` or
+`--no-install`, `pnpm dlx` or `uvx`): drop a pipe, redirect or filter, and turn a `cd` into the
+folder's own script or the runner's own path option; a line that holds more than that is not the
+project's command. A script or target whose body installs anything or holds a form that can
+download a tool, such as `pnpm dlx`, `yarn dlx`, `bunx` or `uvx`, is not the project's command;
+`npx` or `npm exec` without `--no` or `--no-install` is allowed, as the command itself or in a
+script or target's body, only for a tool already in a `node_modules/.bin` of the project or its
+workspace root, named with no version and no `--package` or `-p`. A project's own build tool or
+wrapper that fetches the dependencies or distribution the
+project pins, such as `./gradlew <task>`, `./mvnw <goal>`, `cargo test` or `uv run` without `--with`,
+counts as neither an install nor a form that can download a tool, as the command itself or in a
+script or target's body, unless the goal, task or an option names or applies a plugin the project's
+build file does not declare.
+Running the tests runs the project's own code, so these limits guard against a slip, not against a
+project you do not trust: only the developer's permission prompts or a sandbox bound what that code
+does.
+This step's own run rules win over the form the project gives. Run them as one
+plain command -- no pipe, no redirect, no chained `cd`, no `head`, `tail`, `grep` or other filter,
+and never watch mode, which does not exit, so the runner's summary lines and first failure line
+reach you whole. When the tool output is still cut, run again with the runner's own quieter reporter,
+never a filter. Run them before the first refactoring and confirm every test passes, then again after
+each refactoring. When a refactoring turns a test red,
 undo that refactoring by reversing your own edits and stop; never undo through git (`checkout`,
 `restore`, `stash`, `reset`), which also discards the developer's uncommitted work. Never install a
-dependency to get a run; that changes the project beyond the refactor step. With no shell tool,
+dependency to get a run, beyond what the project's own build tool or wrapper fetches for the
+dependencies it pins; that changes the project beyond the refactor step. With no shell tool,
 still make the change, and report the run as not run in the line.
 
+tddux-red also loads this skill inside its loop for a preparation: it names a preparatory refactoring
+that opens the code to the change one test needs, a test it has set aside or will write again. That
+is the preparatory entry. Open the named refactoring's catalog leaf with the Read tool and apply only
+the refactorings tddux-red named, with no other tidying; the smell scan of steps 2 and 3 and step 5's
+loop audit are skipped, since the hand-over names the refactoring (the audit waits for the refactor
+step after the test's GREEN line), and step 4's net-cost verdict still applies to a pattern-directed
+preparation: when it declines, write `REFACTOR: none -- <why>` and return. A test set aside stays
+skipped through the preparation, as the stop list below allows. When the preparation makes a seam or
+a collaborator, open `${CLAUDE_PLUGIN_ROOT}/references/seam-order.md` with the Read tool and make the
+level tddux-red named, a level the order says a preparatory refactoring makes. The after-GREEN check
+below does not apply, since no GREEN line comes before a preparation. A preparation that turns a test
+red is undone and stops as any refactoring does, and the stop sentence names the skip still in place
+or the test taken out to write again. After the REFACTOR line, return to tddux-red for that test, not
+for the next test, as tddux-red's "Setting a test aside" says.
+
 Inside tddux-red's loop, check one case before any stop: a test that fails in the first run right after
-tddux-tpp's GREEN line may be that green change breaking a module tddux-tpp did not run. Undo tddux-tpp's
+tddux-green's GREEN line may be that green change breaking a module tddux-green did not run. That line
+names tddux-green's move (form: `${CLAUDE_PLUGIN_ROOT}/references/green-done.md`). Undo tddux-green's
 change by reversing its edits and run the tests again. When the failure is gone, the green change
-caused it: leave the change undone and stop, naming the transformation and the test it broke and
-saying that tddux-tpp's GREEN line no longer holds. This undo is the one behavior change this step may
-make. When the failure remains, it was red before: put tddux-tpp's change back and stop as for any test
-that fails before the first refactoring.
+caused it: leave the change undone and stop, naming the move and the test it broke and
+saying that tddux-green's GREEN line no longer holds. This undo is the one behavior change this step
+may make. When the failure remains, it was red before: put tddux-green's change back and stop as for
+any test that fails before the first refactoring.
 
 Stop and report instead of acting when no test command can be found; when a test fails before the
-first refactoring, because a refactoring needs every test passing to prove it kept the behavior; when
-a refactoring turned a test red and was undone; or before changing an exported or public-API symbol
+first refactoring, because a refactoring needs every test passing to prove it kept the behavior (a
+test the runner reports as skipped is not a failing one); when a refactoring turned a test red and
+was undone; or before changing an exported or public-API symbol
 whose consumers the local tests do not cover (step 5). A target with no tests is not a stop: step 5
 pins it with characterization tests first. A stopped step ends with one sentence naming why it
 stopped, what is needed, and any refactorings it already applied and kept green, and no REFACTOR line
 of its own; characterization tests it already wrote stay in place, so their PIN lines (below) still
 go before that sentence. Inside tddux-red's loop a stop also ends the loop: report it instead of
 returning to tddux-red, list the loop's report lines first, as tddux-red says, and the stop sentence
-also names the part of the goal still missing and any skip the loop added that is still in place.
+also names the part of the goal still missing, any skip the loop added that is still in place, and
+each earlier test whose expected value the loop changed.
 
 End every completed refactor step with one REFACTOR line, `REFACTOR: <refactoring names> -- tests green`,
 using the catalog names, once the run after the last refactoring passes;
@@ -125,8 +174,8 @@ line of the reply; a sweep runs to its fixpoint first ("Whole-package / director
 loop, for a behavior, a test list or a test-first bug fix, is started and kept by the tddux-red skill,
 which holds the goal: inside it, apply the refactoring the code now invites, or none, and write the
 REFACTOR line (`none` when no refactoring earns its keep, as above; an undone refactoring is a stop,
-not `none`) before going back to tddux-red for the next test, in every cycle, in the same reply and
-without asking. Inside the loop your line ends the reply only when tddux-red's goal is met, as tddux-red
+not `none`) before going back to tddux-red for the next test (or for a test it set aside, which comes
+back first), in every cycle, in the same reply and without asking. Inside the loop your line ends the reply only when tddux-red's goal is met, as tddux-red
 defines it, and that last message then lists the loop's report lines as tddux-red's loop paragraph says,
 with your line written once, as the last line of that list. Write the REFACTOR line and any PIN
 lines exactly in the form shown above, as plain text on lines of their own, with no list marker, bold
@@ -134,19 +183,19 @@ or code block, inside the loop as well. The reply ends on the last report line, 
 stopped step's one sentence: a next step the answer names goes before the report lines, and no
 summary, recap or offer comes after them.
 
-## Refactoring vs the red step (tddux-red) and the green step (tddux-tpp)
+## Refactoring vs the red step (tddux-red) and the green step (tddux-green)
 
 tddux-refactor owns the refactor step: improving the structure or readability of code without changing
-what it does. Its two siblings own the neighboring steps -- tddux-tpp the green / transformation step
+what it does. Its two siblings own the neighboring steps -- tddux-green the green / transformation step
 (changing behavior so that a failing test passes), tddux-red the red step (deciding and writing the
 next failing test). Classify the request by what the developer is asking for, before acting, and
 take the first branch that fits. An ask about which test comes next, what a test should assert, how
 to name it, how to structure the test being written (arrange-act-assert or given-when-then), whether
 this test fails or will fail for the right reason, how to fit a new test to the way the codebase
 already writes its tests, or whether it is a good test is the red step: hand off to tddux-red. An
-ask to make a failing test pass is the green step: hand off to tddux-tpp. An ask to add a new
+ask to make a failing test pass is the green step: hand off to tddux-green. An ask to add a new
 behavior, or to change what working code does, opens the red step first: hand off to tddux-red, then
-on to tddux-tpp once that test is red. An ask to improve structure or readability without changing
+on to tddux-green once that test is red. An ask to improve structure or readability without changing
 behavior -- including a tidy of code that happens to live in a test file, and including a target
 with no tests -- is the refactor step, and that is tddux-refactor. Anything outside those is not a
 red-green-refactor-loop request and no skill in this loop owns it; say so plainly and answer
@@ -155,14 +204,15 @@ directly.
 ## Decision procedure
 
 1. Classify the request by what the developer is asking for, never by the state of the suite. See
-   "Refactoring vs the red step (tddux-red) and the green step (tddux-tpp)" above.
+   "Refactoring vs the red step (tddux-red) and the green step (tddux-green)" above.
    Take the FIRST branch that matches:
    A developer's own report of where they are in the loop is context for the ask, not a condition
    to route on, so classify from what they are asking for next. A request carrying more than one
    ask is owned whole by its primary ask, and the secondary ask is named as a next step in the
-   answer rather than routed as a second hop. The refactor step that the tddux-tpp skill hands over
+   answer rather than routed as a second hop. The refactor step that the tddux-green skill hands over
    inside tddux-red's loop, after its GREEN line, is branch (d), whatever the loop's original request
-   asked for.
+   asked for. A preparatory refactoring that tddux-red names inside its loop is branch (d) too, done
+   through the preparatory entry in "Doing the step".
    a. Asking which test to write next -- what test comes next, what a test should assert, how to
       name it, how to structure the test being written (arrange-act-assert or given-when-then),
       whether this test fails or will fail for the right reason, how to fit a new test to the way
@@ -170,9 +220,9 @@ directly.
       code that already works (each such test is a pin): that is the red step, and the red step
       is tddux-red.
    b. Asking to make a failing test pass -- which minimal change turns this red test green: that
-      is the green step, and the green step is tddux-tpp.
+      is the green step, and the green step is tddux-green.
    c. Asking to add a new behavior, or to change what working code does: hand off to tddux-red
-      first, because Law 1 gates production code behind a failing test; then tddux-tpp applies the
+      first, because Law 1 gates production code behind a failing test; then tddux-green applies the
       transformation that turns that test green.
    d. Asking to improve structure or readability without changing behavior -- clean up this
       function, tidy this test file, de-duplicate this module -- or saying "I just finished making
@@ -267,7 +317,7 @@ before its first edit), and follow its mechanics. Lead with the pattern-directed
 unaided model; do not churn a package with mechanical edits for their own sake. Stop and report on
 the step-5 blast-radius guard, and write characterization tests first on an untested target (step
 5); hand a behavior change to the sibling step 1 names and exclude it from the
-sweep (step 1) -- a make-a-failing-test-pass ask to tddux-tpp, an add-a-new-behavior ask to tddux-red
+sweep (step 1) -- a make-a-failing-test-pass ask to tddux-green, an add-a-new-behavior ask to tddux-red
 first. A refactoring that turns a test red is undone and the sweep stops, as "Doing the step" says.
 Keep to the scope the request named, and stop and report if the next refactoring would leave it.
 Stop at the fixpoint (a scan finds nothing warranted left in scope), not at zero smells at any cost,

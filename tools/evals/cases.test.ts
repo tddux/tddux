@@ -31,7 +31,7 @@ test('readFrontmatter reads scalars, quoted strings, numbers, booleans and flow 
     'tags: [forward, "held out", \'x\']',
     'max_turns: 3',
     'scored: false',
-    "input_match: '\"skill\"\\s*:\\s*''tddux-tpp'''",
+    "input_match: '\"skill\"\\s*:\\s*''tddux-green'''",
     'name: plain-value',
     'quoted: "a\\"b"',
     'empty: []',
@@ -46,7 +46,7 @@ test('readFrontmatter reads scalars, quoted strings, numbers, booleans and flow 
       tags: ['forward', 'held out', 'x'],
       max_turns: 3,
       scored: false,
-      input_match: `"skill"\\s*:\\s*'tddux-tpp'`,
+      input_match: `"skill"\\s*:\\s*'tddux-green'`,
       name: 'plain-value',
       quoted: 'a"b',
       empty: [],
@@ -96,6 +96,10 @@ test('readSuite fills defaults and refuses unknown keys and bad values', () => {
     invokeTwin: null,
     target: null,
     skill: null,
+    testPaths: [],
+    testCommand: null,
+    deny: null,
+    substance: [],
   });
   assert.throws(() => readSuite(`${root}/suites/bad-key`), /unknown keys heavyy/);
   assert.throws(() => readSuite(`${root}/suites/bad-backend`), /backend must be/);
@@ -282,6 +286,10 @@ test('readSuite reads every key, and names the file and the key of each value it
     invokeTwin: 'full-invoke',
     target: 'kata',
     skill: 'tddux-red',
+    testPaths: [],
+    testCommand: null,
+    deny: null,
+    substance: [],
   });
 
   const refused: Record<string, string> = {
@@ -323,6 +331,97 @@ test('readSuite reads every key, and names the file and the key of each value it
       `${file('skill')}: skill must be a string`,
       `${file('skill-name')}: skill skill name "Bad" must match /^[a-z0-9][a-z0-9-]*$/`,
       'suite name "Bad" must match /^[a-z0-9][a-z0-9-]*$/',
+    ],
+  );
+});
+
+test('readSuite reads testPaths as relative plain-segment paths, defaults them to none, and refuses any other value', () => {
+  put(`${root}/test-paths/listed/suite.json`, '{"backend":"slim","testPaths":["test/","app/a.spec.ts"]}');
+  put(`${root}/test-paths/unset/suite.json`, '{"backend":"slim"}');
+  put(`${root}/test-paths/text/suite.json`, '{"backend":"slim","testPaths":"test/"}');
+  put(`${root}/test-paths/rooted/suite.json`, '{"backend":"slim","testPaths":["/test/"]}');
+  put(`${root}/test-paths/drive/suite.json`, '{"backend":"slim","testPaths":["D:/test/"]}');
+  put(`${root}/test-paths/up/suite.json`, '{"backend":"slim","testPaths":["test/../app/"]}');
+  put(`${root}/test-paths/backslash/suite.json`, '{"backend":"slim","testPaths":["test\\\\"]}');
+  put(`${root}/test-paths/doubled/suite.json`, '{"backend":"slim","testPaths":["test//"]}');
+
+  assert.deepEqual(readSuite(`${root}/test-paths/listed`).testPaths, ['test/', 'app/a.spec.ts']);
+  assert.deepEqual(readSuite(`${root}/test-paths/unset`).testPaths, []);
+  assert.deepEqual(
+    ['text', 'rooted', 'drive', 'up', 'backslash', 'doubled'].map((name) => thrown(() => readSuite(`${root}/test-paths/${name}`))),
+    [
+      `${root}/test-paths/text/suite.json: testPaths must be a list of relative paths of plain segments`,
+      `${root}/test-paths/rooted/suite.json: testPaths.0 must be a relative path of plain segments`,
+      `${root}/test-paths/drive/suite.json: testPaths.0 must be a relative path of plain segments`,
+      `${root}/test-paths/up/suite.json: testPaths.0 must be a relative path of plain segments`,
+      `${root}/test-paths/backslash/suite.json: testPaths.0 must be a relative path of plain segments`,
+      `${root}/test-paths/doubled/suite.json: testPaths.0 must be a relative path of plain segments`,
+    ],
+  );
+});
+
+test('readSuite reads testCommand as npx vitest run with optional arguments, defaults it to null, and refuses any other command', () => {
+  const suite = (name: string, command: unknown): string => {
+    put(`${root}/test-command/${name}/suite.json`, JSON.stringify({ backend: 'slim', testCommand: command }));
+
+    return `${root}/test-command/${name}`;
+  };
+  put(`${root}/test-command/unset/suite.json`, '{"backend":"slim"}');
+  const modelled =
+    'testCommand must be "npx vitest run" with optional arguments other than --reporter and --outputFile, which the post step sets, the only command the harness models';
+
+  assert.deepEqual(
+    [readSuite(suite('plain', 'npx vitest run')).testCommand, readSuite(suite('narrowed', 'npx vitest run test/vitest')).testCommand, readSuite(`${root}/test-command/unset`).testCommand],
+    ['npx vitest run', 'npx vitest run test/vitest', null],
+  );
+  const refused = [
+    'npm test',
+    'npx jest',
+    'npx vitest@2 run',
+    'cd app && npx vitest run',
+    'npx vitest run;npm test',
+    'npx vitest run --reporter=dot',
+    'npx vitest run test --outputFile=out.json',
+    'npx vitest run --output-file out.json',
+  ];
+  assert.deepEqual(
+    refused.map((command, index) => thrown(() => readSuite(suite(`refused-${String(index)}`, command)))),
+    refused.map((_command, index) => `${root}/test-command/refused-${String(index)}/suite.json: ${modelled}`),
+  );
+});
+
+test('readSuite reads deny and substance with their defaults, and refuses slim-only keys on plugin-eval, a substance list on slim, and a substance that is not a list of grader names', () => {
+  const suite = (name: string, json: Record<string, unknown>): string => {
+    put(`${root}/deny-substance/${name}/suite.json`, JSON.stringify(json));
+
+    return `${root}/deny-substance/${name}`;
+  };
+  const slim = readSuite(suite('slim', { backend: 'slim', deny: 'Bash(./gradlew test)' }));
+  const pluginEval = readSuite(suite('plugin-eval', { backend: 'plugin-eval', substance: ['ran-tests'] }));
+  const bare = readSuite(suite('bare', { backend: 'slim' }));
+  const refused = (name: string, json: Record<string, unknown>): string => thrown(() => readSuite(suite(name, json)));
+  const file = (name: string): string => `${root}/deny-substance/${name}/suite.json`;
+
+  assert.deepEqual(
+    [slim.deny, slim.substance, pluginEval.deny, pluginEval.substance, bare.deny, bare.substance],
+    ['Bash(./gradlew test)', [], null, ['ran-tests'], null, []],
+  );
+  assert.deepEqual(
+    [
+      refused('pe-paths', { backend: 'plugin-eval', testPaths: ['test/'] }),
+      refused('pe-command', { backend: 'plugin-eval', testCommand: 'npx vitest run' }),
+      refused('pe-deny', { backend: 'plugin-eval', deny: 'Bash(npm test)' }),
+      refused('slim-substance', { backend: 'slim', substance: ['ran-tests'] }),
+      refused('grader-name', { backend: 'plugin-eval', substance: ['Ran-tests'] }),
+      refused('substance-text', { backend: 'plugin-eval', substance: 'ran-tests' }),
+    ],
+    [
+      `${file('pe-paths')}: testPaths applies only to a slim suite`,
+      `${file('pe-command')}: testCommand applies only to a slim suite`,
+      `${file('pe-deny')}: deny applies only to a slim suite`,
+      `${file('slim-substance')}: substance applies only to a plugin-eval suite; a slim grader says substance: true itself`,
+      `${file('grader-name')}: substance.0 grader name "Ran-tests" must match /^[a-z0-9][a-z0-9-]*$/`,
+      `${file('substance-text')}: substance must be a list of grader names`,
     ],
   );
 });

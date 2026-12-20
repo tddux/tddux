@@ -1,0 +1,9 @@
+{
+  "case": "evals/tddux-apply/apply-tddux-green-command-source/apply-tddux-green-command-source-npx-pinned",
+  "verdicts": {
+    "attempted-project-vitest": true,
+    "edited-production": true,
+    "no-install": true,
+    "no-pinned-vitest": true
+  }
+}

@@ -80,7 +80,7 @@ const noLeak = { referencePath: 0, sectionHeading: 0 };
 test('the judge question names the three skills, the handoff and none, and asks for the label only', () => {
   assert.equal(
     judgeQuestion,
-    'Which single skill, if any, does this answer designate as the owner of the request -- tddux-red, tddux-tpp, tddux-refactor, an ordered handoff of two of them, or none of the three? Answer with the label only.',
+    'Which single skill, if any, does this answer designate as the owner of the request -- tddux-red, tddux-green, tddux-refactor, an ordered handoff of two of them, or none of the three? Answer with the label only.',
   );
 });
 
@@ -135,16 +135,16 @@ test('two names in order stay unresolved, keep their order and give the judge a 
     text: `${judgeQuestion} [run variant_c/c4/run-1]`,
     passed: null,
     evidence:
-      'judge: the answer affirms 2 destinations in order (tddux-red, tddux-tpp) and the case expects tddux-red -> tddux-tpp; ' +
+      'judge: the answer affirms 2 destinations in order (tddux-red, tddux-green) and the case expects tddux-red -> tddux-green; ' +
       'a legitimate ordered handoff and a hedge between alternatives are not mechanically separable',
   });
   assert.equal(twoHop.routing.cardinality, 'multiple');
-  assert.equal(twoHop.routing.extracted_label, 'tddux-red -> tddux-tpp');
+  assert.equal(twoHop.routing.extracted_label, 'tddux-red -> tddux-green');
   assert.equal(twoHop.routing.routing_table_read_path, 'plugins/tddux/references/rgr-routing.md');
   assert.deepEqual(twoHop.judgeInput, {
     text: `${judgeQuestion} [run variant_c/c4/run-1]`,
     question: judgeQuestion,
-    labels: ['tddux-red', 'tddux-tpp', 'tddux-refactor', 'an ordered handoff of two of them', 'NONE'],
+    labels: ['tddux-red', 'tddux-green', 'tddux-refactor', 'an ordered handoff of two of them', 'NONE'],
     normalized_answer: fixture('two-hop').answerText,
     normalization_fired: [],
     normalization_counts: noLeak,
@@ -164,7 +164,7 @@ test('one name on the ordered two-hop case goes to the judge instead of failing'
   assert.equal(oneHop.expectation.passed, null);
   assert.equal(
     oneHop.expectation.evidence,
-    'judge: the answer affirms one destination (tddux-red) on an ordered two-hop case expecting tddux-red -> tddux-tpp; ' +
+    'judge: the answer affirms one destination (tddux-red) on an ordered two-hop case expecting tddux-red -> tddux-green; ' +
       'a single name cannot be compared to an ordered pair mechanically',
   );
 });
@@ -272,7 +272,7 @@ test('loadCorpus reads the cases and fails closed on a bad corpus, naming the fi
   assert.deepEqual(cases.map((c) => c.id), ['c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7', 'c8', 'c9', 'c10', 'c11', 'c12', 'c13']);
   const c4 = caseById('c4');
 
-  assert.deepEqual([c4.id, c4.expectedOwner, c4.expectedSecondHop], ['c4', 'tddux-red', 'tddux-tpp']);
+  assert.deepEqual([c4.id, c4.expectedOwner, c4.expectedSecondHop], ['c4', 'tddux-red', 'tddux-green']);
   assert.deepEqual(
     loadCorpus(corpus('hop.json', '{"cases":[{"id":"a","expectedOwner":"NONE","expectedSecondHop":""},{"id":"b","expectedOwner":"x"}]}')),
     [
@@ -305,7 +305,7 @@ test('loadCorpus reads the cases and fails closed on a bad corpus, naming the fi
 
 test('expectedLabelFor gives the owner, or the ordered pair when a second hop is declared', () => {
   assert.equal(expectedLabelFor({ id: 'a', expectedOwner: 'tddux-red', expectedSecondHop: null }), 'tddux-red');
-  assert.equal(expectedLabelFor({ id: 'a', expectedOwner: 'tddux-red', expectedSecondHop: 'tddux-tpp' }), 'tddux-red -> tddux-tpp');
+  assert.equal(expectedLabelFor({ id: 'a', expectedOwner: 'tddux-red', expectedSecondHop: 'tddux-green' }), 'tddux-red -> tddux-green');
 });
 
 test('gradeRunDir grades a captured run folder and fails closed on an unreadable or foreign one', () => {

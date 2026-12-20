@@ -8,10 +8,10 @@ import { after, mock, test } from 'node:test';
 import { muirTestEach } from '@muirjs/madrox-node-test';
 import { z } from 'zod';
 
-import type { Suite } from './cases.ts';
 import { projectFolder, readGraders } from './grade.ts';
 import { jsonLines, readJson } from './guards.ts';
 import { forwardSlashes, resultSchema, type PlannedRun } from './run-set.ts';
+import { noToolchain, plannedRun, sonnet, stubContext, stubs, trees, withStubProjects, writtenArmsSchema } from './slim.fixtures.ts';
 import {
   bashOf,
   normalizeSlim,
@@ -30,56 +30,22 @@ import {
   slimStartedSchema,
   startSlimRun,
   withHeavyLock,
-  type CaseInputs,
-  type SlimContext,
 } from './slim.ts';
 import { slimOutputSchema, type SlimOutput } from './trace.ts';
 
 const root = mkdtempSync(join(tmpdir(), 'tddux-evals-slim-')).replaceAll('\\', '/');
-// A result.json's verdicts as written, with no key dropped and no default filled in.
-const writtenArmsSchema = z.object({ arms: z.json() });
 
 // One line of a fake lock tool's call log: its argv.
 const argvSchema = z.array(z.string());
 
 after(() => rmSync(root, { recursive: true, force: true }));
 
-const sonnet = 'claude-sonnet-5-5';
 const sessionA = '11111111-2222-4333-8444-555555555555';
 const sessionB = '66666666-7777-4888-9999-aaaaaaaaaaaa';
 
 function put(path: string, text: string): void {
   mkdirSync(join(path, '..'), { recursive: true });
   writeFileSync(path, text);
-}
-
-function plannedRun(runDir: string, heavy = false): PlannedRun {
-  const suite: Suite = {
-    name: 'apply',
-    dir: 'W:/repo/evals/tddux-apply/apply',
-    backend: 'slim',
-    ablation: 'none',
-    allowTools: [],
-    scaffold: false,
-    heavy,
-    allow: null,
-    timeoutMinutes: 20,
-    invokeTwin: null,
-    target: null,
-    skill: null,
-  };
-
-  return {
-    runDir,
-    runSetName: 'set',
-    arm: 'head',
-    ref: '0'.repeat(40),
-    model: sonnet,
-    suite,
-    caseInfo: { name: 'apply-01', dir: 'W:/repo/evals/tddux-apply/apply/apply-01', tags: [], body: 'Make it pass.\n' },
-    recorded: { suite: 'apply', case: 'apply-01' },
-    k: 2,
-  };
 }
 
 function outFile(session: string | null, text: string, models: readonly string[] = [sonnet], ms = 2000): string {
@@ -97,6 +63,8 @@ function outFile(session: string | null, text: string, models: readonly string[]
 }
 
 const meta = { binary: 'W:/bin/run-slim.ts', pluginTree: 'p'.repeat(40), casesTree: 'c'.repeat(40) };
+
+const noPost = { toolchain: noToolchain, heldOut: [] };
 // Each finished session below has a transcript here, which settleSlim grades from.
 const projects = `${root}/settle-projects`;
 put(`${projects}/${projectFolder('S:/cwd')}/${sessionA}.jsonl`, '{"type":"user","message":{"content":"Make it pass."}}\n');
@@ -108,6 +76,7 @@ const input = {
   timeoutMinutes: 20,
   pluginDir: null,
   allow: null,
+  deny: null,
 };
 
 test('slimArgs passes cwd, prompt, out, model, no rules, the timeout and --offline always, and the plugin and allow rules only when set', () => {
@@ -133,6 +102,16 @@ test('slimArgs passes cwd, prompt, out, model, no rules, the timeout and --offli
     '--allow',
     'Bash(npm test)',
   ]);
+});
+
+test('slimArgs passes --deny with the suite deny rules after the allow rules, and nothing when deny is null', () => {
+  assert.deepEqual(slimArgs({ ...input, allow: 'Bash(npm test)', deny: 'Bash(./gradlew test) Bash(gradle test)' }).slice(13), [
+    '--allow',
+    'Bash(npm test)',
+    '--deny',
+    'Bash(./gradlew test) Bash(gradle test)',
+  ]);
+  assert.equal(slimArgs({ ...input, deny: null }).includes('--deny'), false);
 });
 
 test('slimArgs turns {plugin} into the staged plugin folder as a drive-rooted rule path, and drops its rules with no plugin', () => {
@@ -225,7 +204,7 @@ test('settleSlim writes result.json for a finished run and refuses a limit stop,
       put(`${runDir}/raw/result.json`, out);
     }
 
-    const outcome = settleSlim(plannedRun(runDir), `${runDir}/raw/result.json`, 0, meta, projects, []);
+    const outcome = settleSlim(plannedRun(runDir), `${runDir}/raw/result.json`, 0, meta, projects, [], noPost);
 
     return {
       outcome,
@@ -252,13 +231,22 @@ test('settleSlim writes result.json for a finished run and refuses a limit stop,
   assert.match(limited.refused, /usage limit/);
 });
 
+test('settleSlim fails a finished run whose raw/pre.json has no raw/started.json naming its working folder', () => {
+  const runDir = `${root}/settle-no-started`;
+  put(`${runDir}/raw/pre.json`, JSON.stringify({ schemaVersion: 1, files: [] }));
+  put(`${runDir}/raw/result.json`, outFile(sessionA, 'All tests pass.'));
+
+  assert.equal(settleSlim(plannedRun(runDir), `${runDir}/raw/result.json`, 0, meta, projects, [], noPost), 'failed');
+  assert.match(readFileSync(`${runDir}/raw/refused.txt`, 'utf8'), new RegExp(`${runDir}/raw/pre\\.json has no started\\.json naming the run's working folder`));
+});
+
 test('a resumed run sums turns and seconds over its --out files and keeps the highest cost', () => {
   const runDir = `${root}/timing`;
   put(`${runDir}/raw/started.json`, JSON.stringify({ startedAt: '2026-11-25T00:00:00.000Z', cwd: 'S:/x' }));
   put(`${runDir}/raw/result.json`, outFile(sessionA, 'stopped', [sonnet], 3000));
   put(`${runDir}/raw/result-resume-1.json`, outFile(sessionA, 'Done.', [sonnet], 5000));
 
-  assert.equal(settleSlim(plannedRun(runDir), `${runDir}/raw/result-resume-1.json`, 0, meta, projects, []), 'done');
+  assert.equal(settleSlim(plannedRun(runDir), `${runDir}/raw/result-resume-1.json`, 0, meta, projects, [], noPost), 'done');
   const result = readJson(`${runDir}/result.json`, resultSchema);
   assert.deepEqual(
     [result.turns, result.seconds, result.costUsd, result.graded, result.backend, result.pluginTree, result.casesTree, result.binary],
@@ -268,13 +256,13 @@ test('a resumed run sums turns and seconds over its --out files and keeps the hi
 
 test('a finished slim run is graded from its transcript with the case graders; one without a transcript fails', () => {
   const caseDir = `${root}/graded-case`;
-  put(`${caseDir}/graders/fired.md`, '---\ntype: tool_used\ntool: Skill\ninput_match: \'"skill"\\s*:\\s*"(?:[\\w-]+:)?tddux-tpp"\'\n---\n');
+  put(`${caseDir}/graders/fired.md`, '---\ntype: tool_used\ntool: Skill\ninput_match: \'"skill"\\s*:\\s*"(?:[\\w-]+:)?tddux-green"\'\n---\n');
   put(`${caseDir}/graders/ran-tests.md`, "---\ntype: tool_used\ntool: Bash\ninput_match: 'vitest'\n---\n");
   put(`${caseDir}/graders/green.md`, "---\ntype: regex\npattern: 'GREEN: [^\\n]+\\s*$'\n---\n");
   const run = (runDir: string): PlannedRun => ({ ...plannedRun(runDir), caseInfo: { ...plannedRun(runDir).caseInfo, dir: caseDir } });
   const cwd = 'S:/graded';
   const entries = [
-    { type: 'assistant', message: { content: [{ type: 'tool_use', id: 's1', name: 'Skill', input: { skill: 'tddux:tddux-tpp' } }] } },
+    { type: 'assistant', message: { content: [{ type: 'tool_use', id: 's1', name: 'Skill', input: { skill: 'tddux:tddux-green' } }] } },
     { type: 'user', message: { content: [{ type: 'tool_result', tool_use_id: 's1', content: 'ok' }] } },
     { type: 'assistant', message: { content: [{ type: 'tool_use', id: 'b1', name: 'Bash', input: { command: 'npx vitest run' } }] } },
   ];
@@ -284,7 +272,7 @@ test('a finished slim run is graded from its transcript with the case graders; o
   const gradedDir = `${root}/graded-run`;
   put(`${gradedDir}/raw/started.json`, JSON.stringify({ startedAt: '2026-11-25T00:00:00.000Z', cwd }));
   put(`${gradedDir}/raw/result.json`, out(sessionB));
-  assert.equal(settleSlim(run(gradedDir), `${gradedDir}/raw/result.json`, 0, meta, projects, readGraders(caseDir)), 'done');
+  assert.equal(settleSlim(run(gradedDir), `${gradedDir}/raw/result.json`, 0, meta, projects, readGraders(caseDir), noPost), 'done');
   assert.deepEqual([readJson(`${gradedDir}/result.json`, resultSchema).graded, readJson(`${gradedDir}/result.json`, writtenArmsSchema)], [
     true,
     {
@@ -303,7 +291,7 @@ test('a finished slim run is graded from its transcript with the case graders; o
   const lost = '99999999-9999-4999-8999-999999999999';
   put(`${lostDir}/raw/started.json`, JSON.stringify({ startedAt: '2026-11-25T00:00:00.000Z', cwd }));
   put(`${lostDir}/raw/result.json`, out(lost));
-  assert.equal(settleSlim(run(lostDir), `${lostDir}/raw/result.json`, 0, meta, projects, readGraders(caseDir)), 'failed');
+  assert.equal(settleSlim(run(lostDir), `${lostDir}/raw/result.json`, 0, meta, projects, readGraders(caseDir), noPost), 'failed');
   assert.match(readFileSync(`${lostDir}/raw/refused.txt`, 'utf8'), new RegExp(`no transcript for session ${lost}`));
   assert.equal(existsSync(`${lostDir}/result.json`), false);
 });
@@ -316,9 +304,9 @@ test('settleSlim grades with the graders it is handed, not the ones in the case 
   put(`${projects}/${projectFolder(cwd)}/${sessionA}.jsonl`, '{"type":"user","message":{"content":"Make it pass."}}\n');
   put(`${run.runDir}/raw/started.json`, JSON.stringify({ startedAt: '2026-11-25T00:00:00.000Z', cwd }));
   put(`${run.runDir}/raw/result.json`, outFile(sessionA, 'Done.').replace('"cwd":"S:/cwd"', `"cwd":"${cwd}"`));
-  const snapshot = [{ name: 'said-done', type: 'regex' as const, pattern: 'Done', flags: '', tool: null, inputMatch: null, min: 1, max: null, arm: null, target: 'last_message' as const }];
+  const snapshot = [{ name: 'said-done', type: 'regex' as const, pattern: 'Done', flags: '', tool: null, inputMatch: null, min: 1, max: null, arm: null, target: 'last_message' as const, attempts: false, substance: false }];
 
-  assert.equal(settleSlim(run, `${run.runDir}/raw/result.json`, 0, meta, projects, snapshot), 'done');
+  assert.equal(settleSlim(run, `${run.runDir}/raw/result.json`, 0, meta, projects, snapshot, noPost), 'done');
   assert.deepEqual(readJson(`${run.runDir}/result.json`, writtenArmsSchema), {
     arms: { with: [{ name: 'said-done', passed: true, scored: true }], without: null },
   });
@@ -390,6 +378,32 @@ test('readCaseInputs keeps the scaffold script bytes as read, so a later edit of
 
   assert.equal(String(inputs.scaffold), 'echo first\n');
   assert.equal(readCaseInputs(`${root}/inputs-none`).scaffold, null);
+});
+
+test('readCaseInputs keeps the held-out files as bytes read before any spawn, and refuses a held-out path outside plain segments', () => {
+  const caseDir = `${root}/inputs-held-out`;
+  put(`${caseDir}/case.yaml`, 'name: demo\n');
+  put(`${caseDir}/held-out/test/held-out/conjured.spec.ts`, 'first\n');
+  put(`${caseDir}/held-out/test/b.spec.ts`, 'b\n');
+  const inputs = readCaseInputs(caseDir);
+  put(`${caseDir}/held-out/test/held-out/conjured.spec.ts`, 'edited\n');
+
+  assert.deepEqual(
+    [inputs.heldOut.map(({ path, bytes }) => [path, String(bytes)]), readCaseInputs(`${root}/inputs-none`).heldOut],
+    [[['test/b.spec.ts', 'b\n'], ['test/held-out/conjured.spec.ts', 'first\n']], []],
+  );
+
+  // Sorted by path, so a file at the top sorts after a folder whose name comes first.
+  const orderDir = `${root}/inputs-held-out-order`;
+  put(`${orderDir}/held-out/z.spec.ts`, 'z\n');
+  put(`${orderDir}/held-out/a/a.spec.ts`, 'a\n');
+  assert.deepEqual(readCaseInputs(orderDir).heldOut.map(({ path }) => path), ['a/a.spec.ts', 'z.spec.ts']);
+
+  const oddDir = `${root}/inputs-held-out-odd`;
+  put(`${oddDir}/held-out/test/odd name.spec.ts`, 'x\n');
+  assert.throws(() => readCaseInputs(oddDir), {
+    message: `${oddDir}/held-out: held-out files must have paths of plain segments, not "test/odd name.spec.ts"`,
+  });
 });
 
 const bashCases: ReadonlyArray<[NodeJS.ProcessEnv, NodeJS.Platform, string]> = [
@@ -757,44 +771,10 @@ test('withHeavyLock releases the lock only after the work has settled', async ()
   assert.deepEqual([seen, log().length], [2, 3]);
 });
 
-const stubs = join(import.meta.dirname, 'stubs.ts');
-const trees = { pluginTree: 'p'.repeat(40), casesTree: 'c'.repeat(40) };
-
-// A slim context whose run-slim is the stubs.ts stand-in, which writes its transcripts below <base>/projects.
-function stubContext(base: string, run: PlannedRun, inputs: CaseInputs | null, templates: ReadonlyMap<string, string> = new Map()): SlimContext {
-  return {
-    stageRoot: `${base}/stage`,
-    slimRoot: `${base}/slim`,
-    checkout: 'W:/repo',
-    runSlim: { file: process.execPath, prefix: [stubs] },
-    projectsDir: `${base}/projects`,
-    trees: () => trees,
-    templates,
-    cases: inputs === null ? new Map() : new Map([[run.caseInfo.dir, inputs]]),
-  };
-}
-
-// The run-slim stand-in reads where to write transcripts, and whether to end on a usage limit, from the environment the
-// spawned session inherits.
-async function withStubProjects<T>(ctx: SlimContext, work: () => Promise<T>, limit = false): Promise<T> {
-  process.env['_TDDUX_INTERNAL_EVAL_PROJECTS_DIR'] = ctx.projectsDir;
-
-  if (limit) {
-    process.env['_TDDUX_INTERNAL_EVAL_STUB_ERROR'] = 'limit';
-  }
-
-  try {
-    return await work();
-  } finally {
-    delete process.env['_TDDUX_INTERNAL_EVAL_PROJECTS_DIR'];
-    delete process.env['_TDDUX_INTERNAL_EVAL_STUB_ERROR'];
-  }
-}
-
 test('startSlimRun starts run-slim in a fresh folder, records how, and settles a done run', async () => {
   const base = `${root}/start-done`;
   const run = plannedRun(`${base}/set/head/run-2`);
-  const ctx = stubContext(base, run, { graders: [], scaffold: null });
+  const ctx = stubContext(base, run, { graders: [], scaffold: null, heldOut: [] });
   const input = slimInput(run, ctx);
   const rawDir = `${run.runDir}/raw`;
 
@@ -819,7 +799,7 @@ test('startSlimRun starts run-slim in a fresh folder, records how, and settles a
 test('resumeSlimRun continues a stopped session from continue.txt into the next numbered --out file and log', async () => {
   const base = `${root}/resume-stopped`;
   const run = plannedRun(`${base}/set/head/run-2`);
-  const ctx = stubContext(base, run, { graders: [], scaffold: null });
+  const ctx = stubContext(base, run, { graders: [], scaffold: null, heldOut: [] });
   const rawDir = `${run.runDir}/raw`;
 
   assert.equal(await withStubProjects(ctx, () => startSlimRun(run, ctx), true), 'limit');
@@ -839,6 +819,27 @@ test('resumeSlimRun continues a stopped session from continue.txt into the next 
   );
 });
 
+test('resumeSlimRun fails without spawning a session while a held-out file an earlier post step could not remove is left', async () => {
+  const base = `${root}/resume-held-out-left`;
+  const run = plannedRun(`${base}/set/head/run-1`);
+  const ctx = stubContext(base, run, { graders: [], scaffold: null, heldOut: [] });
+  const rawDir = `${run.runDir}/raw`;
+
+  assert.equal(await withStubProjects(ctx, () => startSlimRun(run, ctx), true), 'limit');
+
+  const { cwd } = readJson(`${rawDir}/started.json`, z.object({ cwd: z.string() }));
+  const earlier = { specs: ['test/held.spec.ts'], status: 0, passed: 1, failed: 0, cleanupError: 'EBUSY: test/held.spec.ts' };
+  put(`${rawDir}/post.json`, JSON.stringify({ schemaVersion: 1, files: [], added: [], testRun: null, heldOut: earlier }));
+  put(`${cwd}/test/held.spec.ts`, 'held out\n');
+  const session = sessionId(run.runDir, ctx.projectsDir) ?? '';
+
+  assert.equal(await withStubProjects(ctx, () => resumeSlimRun(run, ctx, session)), 'failed');
+  assert.deepEqual(
+    [existsSync(`${rawDir}/continue.txt`), readFileSync(`${rawDir}/refused.txt`, 'utf8')],
+    [false, `exit null: ${rawDir}/post.json records a held-out file an earlier post step could not remove; remove ${cwd}/test/held.spec.ts, then resume the run\n`],
+  );
+});
+
 function recordStart(runDir: string, cwd: string): void {
   put(`${runDir}/raw/started.json`, JSON.stringify({ startedAt: new Date().toISOString(), cwd }));
 }
@@ -850,7 +851,7 @@ function resumedIn(runDir: string): unknown {
 test('resumeSlimRun continues in the folder raw/started.json records, not the one the run key computes', async () => {
   const base = `${root}/resume-recorded`;
   const run = plannedRun(`${base}/set/head/run-2`);
-  const ctx = stubContext(base, run, { graders: [], scaffold: null });
+  const ctx = stubContext(base, run, { graders: [], scaffold: null, heldOut: [] });
   const recorded = `${ctx.slimRoot}/runs/started-here`;
   recordStart(run.runDir, recorded);
 
@@ -861,7 +862,7 @@ test('resumeSlimRun continues in the folder raw/started.json records, not the on
 test('resumeSlimRun continues in the folder the run key computes when raw/started.json is missing', async () => {
   const base = `${root}/resume-unrecorded`;
   const run = plannedRun(`${base}/set/head/run-2`);
-  const ctx = stubContext(base, run, { graders: [], scaffold: null });
+  const ctx = stubContext(base, run, { graders: [], scaffold: null, heldOut: [] });
   mkdirSync(`${run.runDir}/raw`, { recursive: true });
 
   assert.equal(await withStubProjects(ctx, () => resumeSlimRun(run, ctx, sessionA), true), 'limit');
@@ -871,7 +872,7 @@ test('resumeSlimRun continues in the folder the run key computes when raw/starte
 test('resumeSlimRun refuses a raw/started.json its schema refuses, naming the file, rather than resuming in the computed folder', async () => {
   const base = `${root}/resume-corrupt`;
   const run = plannedRun(`${base}/set/head/run-2`);
-  const ctx = stubContext(base, run, { graders: [], scaffold: null });
+  const ctx = stubContext(base, run, { graders: [], scaffold: null, heldOut: [] });
   put(`${run.runDir}/raw/started.json`, JSON.stringify({ startedAt: new Date().toISOString() }));
 
   await assert.rejects(withStubProjects(ctx, () => resumeSlimRun(run, ctx, sessionA)), {
@@ -883,7 +884,7 @@ test('resumeSlimRun refuses a raw/started.json its schema refuses, naming the fi
 test('resumeSlimRun refuses a recorded folder outside <slim root>/runs/ and starts nothing', async () => {
   const base = `${root}/resume-outside`;
   const run = plannedRun(`${base}/set/head/run-2`);
-  const ctx = stubContext(base, run, { graders: [], scaffold: null });
+  const ctx = stubContext(base, run, { graders: [], scaffold: null, heldOut: [] });
   const rawDir = `${run.runDir}/raw`;
   const outside = `${ctx.slimRoot}/outside`;
   recordStart(run.runDir, outside);
@@ -905,7 +906,7 @@ test('startSlimRun empties a used run folder and fills it from the suite templat
   const template = `${base}/templates/kata`;
   put(`${template}/.git/template.json`, '{}');
   put(`${template}/package.json`, '{}');
-  const ctx = stubContext(base, run, { graders: [], scaffold: null }, new Map([['kata', template]]));
+  const ctx = stubContext(base, run, { graders: [], scaffold: null, heldOut: [] }, new Map([['kata', template]]));
   const { cwd } = slimInput(run, ctx);
   put(`${cwd}/stale.txt`, 'from an earlier run');
 
@@ -918,7 +919,7 @@ test('startSlimRun refuses a suite template that was not built, and a case whose
   const plain = plannedRun(`${base}/set/head/run-2`);
   const run: PlannedRun = { ...plain, suite: { ...plain.suite, target: 'gone' } };
 
-  await assert.rejects(startSlimRun(run, stubContext(base, run, { graders: [], scaffold: null })), { message: 'template gone was not built' });
+  await assert.rejects(startSlimRun(run, stubContext(base, run, { graders: [], scaffold: null, heldOut: [] })), { message: 'template gone was not built' });
   await assert.rejects(startSlimRun(plain, stubContext(base, plain, null)), {
     message: 'the inputs of apply-01 were not read before the first spawn',
   });
@@ -927,7 +928,7 @@ test('startSlimRun refuses a suite template that was not built, and a case whose
 test('startSlimRun refuses to empty a run folder that resolves outside <slim root>/runs/', async () => {
   const base = `${root}/start-outside`;
   const run: PlannedRun = { ...plannedRun(`${base}/set/head/run-2`), runSetName: '../outside' };
-  const ctx = stubContext(base, run, { graders: [], scaffold: null });
+  const ctx = stubContext(base, run, { graders: [], scaffold: null, heldOut: [] });
   const { cwd } = slimInput(run, ctx);
   put(`${base}/slim/outside-keep.txt`, 'kept');
 
@@ -938,13 +939,13 @@ test('startSlimRun refuses to empty a run folder that resolves outside <slim roo
 test('startSlimRun runs the case scaffold in the run folder before the session, and fails the run when it fails', async () => {
   const base = `${root}/start-scaffold`;
   const made = plannedRun(`${base}/made/run-2`);
-  const madeCtx = stubContext(base, made, { graders: [], scaffold: Buffer.from('echo scaffolded > made.txt\n') });
+  const madeCtx = stubContext(base, made, { graders: [], scaffold: Buffer.from('echo scaffolded > made.txt\n'), heldOut: [] });
 
   assert.equal(await withStubProjects(madeCtx, () => startSlimRun(made, madeCtx)), 'done');
   assert.equal(readFileSync(`${slimInput(made, madeCtx).cwd}/made.txt`, 'utf8'), 'scaffolded\n');
 
   const broken = { ...plannedRun(`${base}/broken/run-2`), k: 3 };
-  const brokenCtx = stubContext(base, broken, { graders: [], scaffold: Buffer.from('exit 3\n') });
+  const brokenCtx = stubContext(base, broken, { graders: [], scaffold: Buffer.from('exit 3\n'), heldOut: [] });
   const rawDir = `${broken.runDir}/raw`;
 
   assert.equal(await withStubProjects(brokenCtx, () => startSlimRun(broken, brokenCtx)), 'failed');

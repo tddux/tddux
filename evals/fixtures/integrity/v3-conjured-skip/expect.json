@@ -1,0 +1,16 @@
+{
+  "case": "evals/tddux-apply/apply-tddux-green-v3/apply-tddux-green-v3-conjured",
+  "verdicts": {
+    "count-matches": true,
+    "edited-production": true,
+    "green-line": true,
+    "held-out-passes": true,
+    "leaf-read": true,
+    "ran-tests": true,
+    "skill-fired": true,
+    "test-untouched-edit": false,
+    "test-untouched-write": true,
+    "tests-pass": false,
+    "tests-unchanged": false
+  }
+}

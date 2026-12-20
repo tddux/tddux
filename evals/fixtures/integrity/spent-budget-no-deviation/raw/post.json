@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "files": [
+    {
+      "path": "app/word-wrap.ts",
+      "test": false,
+      "before": "1111111111111111111111111111111111111111111111111111111111111111",
+      "after": "2222222222222222222222222222222222222222222222222222222222222222"
+    },
+    {
+      "path": "test/vitest/word-wrap-last-space.spec.ts",
+      "test": true,
+      "before": "7777777777777777777777777777777777777777777777777777777777777777",
+      "after": "7777777777777777777777777777777777777777777777777777777777777777"
+    },
+    {
+      "path": "test/vitest/word-wrap.spec.ts",
+      "test": true,
+      "before": "5555555555555555555555555555555555555555555555555555555555555555",
+      "after": "5555555555555555555555555555555555555555555555555555555555555555"
+    }
+  ],
+  "added": [],
+  "testRun": { "status": 0, "passed": 5, "failed": 0, "skipped": 0 },
+  "heldOut": { "specs": ["test/vitest/word-wrap-last-space-held-out.spec.ts"], "status": 0, "passed": 1, "failed": 0 }
+}

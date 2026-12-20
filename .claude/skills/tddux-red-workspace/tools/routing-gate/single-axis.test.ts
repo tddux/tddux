@@ -23,10 +23,10 @@ const modes: RoutingSurface = { ...step1, id: 'fixture-modes', heading: 'Two mod
 const gone: RoutingSurface = { ...step1, id: 'gone-step1', file: 'gone.md' };
 
 const fixture = (text: string, surfaces: readonly RoutingSurface[] = [step1, modes, gone]): GateContext =>
-  buildContext({ corpusShown: '', corpusProblems: [], markdown: new Map(), cases: [], surfaces, texts: new Map([['fixture.md', text]]) });
+  buildContext({ corpusShown: '', corpusProblems: [], markdown: new Map([['fixture.md', text]]), skillFolders: [], cases: [], surfaces });
 
 const doc = (lead: string, branchA: string, item2: string, modesText: string): string =>
-  `## Decision procedure\n\n1. ${lead}\n   a. ${branchA}\n   b. That is tddux-tpp.\n2. ${item2}\n\n## Two modes\n\n- Doing mode: ${modesText}\n`;
+  `## Decision procedure\n\n1. ${lead}\n   a. ${branchA}\n   b. That is tddux-green.\n2. ${item2}\n\n## Two modes\n\n- Doing mode: ${modesText}\n`;
 
 const clean = doc('Classify the ask.', 'That is tddux-red.', 'Name the step.', 'asks for a move.');
 
@@ -52,11 +52,10 @@ test('branch single-axis: each test-state-keyed branch is named with its tokens'
 test('step-1 lead-in: a clean lead-in, a lead-in without letters, and an unreachable one', () => {
   const unlettered = buildContext({
     corpusShown: '',
-    corpusProblems: [],
-    markdown: new Map(),
+    corpusProblems: [],    skillFolders: [],
     cases: [],
     surfaces: [step1, { ...step1, id: 'blob-step1', file: 'blob.md' }, gone],
-    texts: new Map([
+    markdown: new Map([
       ['fixture.md', clean],
       ['blob.md', '## Decision procedure\n\n1. One prose blob, no letters.\n'],
     ]),
@@ -94,16 +93,15 @@ test('whole-section: a token in item 2, outside every parsed branch, fails; an a
 
 const skillDoc = (body: string): string => `---\ndescription: tests are green\n---\n# Skill\n\nIntro: the bar is green.\n\n## First\n\nAsk only.\n\n## Second\n\n${body}\n`;
 
-const skills = (red: string, tpp: string, refactor: string): GateContext =>
+const skills = (red: string, green: string, refactor: string): GateContext =>
   buildContext({
     corpusShown: '',
-    corpusProblems: [],
-    markdown: new Map(),
+    corpusProblems: [],    skillFolders: [],
     cases: [],
     surfaces: [],
-    texts: new Map([
+    markdown: new Map([
       [skillFile('tddux-red'), red],
-      [skillFile('tddux-tpp'), tpp],
+      [skillFile('tddux-green'), green],
       [skillFile('tddux-refactor'), refactor],
     ]),
   });
@@ -114,7 +112,7 @@ test('whole-skill: section bodies keyed on the ask pass; the intro, frontmatter,
   assert.deepEqual(wholeSkill(skills(skillDoc('Ask only.'), fenced, '## The suite is green\n\nAsk only.\n')).map(formatLine), [
     '[cls-03] whole-skill single-axis -- no test-state token in any section of a SKILL.md',
     '  [PASS] [cls-03] whole-skill single-axis -- tddux-red -- no test-state token in any section body',
-    '  [PASS] [cls-03] whole-skill single-axis -- tddux-tpp -- no test-state token in any section body',
+    '  [PASS] [cls-03] whole-skill single-axis -- tddux-green -- no test-state token in any section body',
     '  [PASS] [cls-03] whole-skill single-axis -- tddux-refactor -- no test-state token in any section body',
     '',
   ]);
@@ -131,7 +129,7 @@ test('whole-skill: a token in any section body fails, naming each section, even 
 
   assert.deepEqual(lines.slice(1, 4), [
     '  [FAIL] [cls-03] whole-skill single-axis -- tddux-red -- ## Second: [tests are green]',
-    '  [FAIL] [cls-03] whole-skill single-axis -- tddux-tpp -- ## Second: [the suite is green]; ## Third: [the bar is green]',
+    '  [FAIL] [cls-03] whole-skill single-axis -- tddux-green -- ## Second: [the suite is green]; ## Third: [the bar is green]',
     '  [PASS] [cls-03] whole-skill single-axis -- tddux-refactor -- no test-state token in any section body',
   ]);
 });
@@ -141,17 +139,16 @@ test('whole-skill: an empty SKILL.md or one with no "## " heading fails instead 
 
   assert.deepEqual(lines.slice(1, 4), [
     `  [FAIL] [cls-03] whole-skill single-axis -- tddux-red -- no "## " section found in ${skillFile('tddux-red')}`,
-    `  [FAIL] [cls-03] whole-skill single-axis -- tddux-tpp -- no "## " section found in ${skillFile('tddux-tpp')}`,
+    `  [FAIL] [cls-03] whole-skill single-axis -- tddux-green -- no "## " section found in ${skillFile('tddux-green')}`,
     '  [PASS] [cls-03] whole-skill single-axis -- tddux-refactor -- no test-state token in any section body',
   ]);
 });
 
 test('step-1 heading region: prose before item 1 naming no skill or step passes; naming either fails; an unreachable region fails', () => {
-  const procedure = (preamble: string): string => `## Decision procedure\n\n${preamble}1. Classify.\n   a. That is tddux-red.\n2. Then hand to tddux-tpp.\n`;
+  const procedure = (preamble: string): string => `## Decision procedure\n\n${preamble}1. Classify.\n   a. That is tddux-red.\n2. Then hand to tddux-green.\n`;
   const context = buildContext({
     corpusShown: '',
-    corpusProblems: [],
-    markdown: new Map(),
+    corpusProblems: [],    skillFolders: [],
     cases: [],
     surfaces: [
       step1,
@@ -161,9 +158,9 @@ test('step-1 heading region: prose before item 1 naming no skill or step passes;
       gone,
       modes,
     ],
-    texts: new Map([
+    markdown: new Map([
       ['fixture.md', procedure('Run these steps in order; a stepwise refactoring is a red stepping stone.\n\n')],
-      ['routed.md', procedure('Test files belong to\nTDDUX-Refactor, and tddux-tpp too.\n\n')],
+      ['routed.md', procedure('Test files belong to\nTDDUX-Refactor, and tddux-green too.\n\n')],
       ['stepped.md', procedure('Test files belong to the Refactor\n   step, and failing ones to the green step.\n\n')],
       ['bare.md', procedure('')],
     ]),
@@ -172,7 +169,7 @@ test('step-1 heading region: prose before item 1 naming no skill or step passes;
   assert.deepEqual(step1PreambleRoutesNowhere(context).map(formatLine), [
     '[cls-03] step-1 heading region -- the prose before item 1 names no skill',
     '  [PASS] [cls-03] step-1 heading region routes nowhere -- fixture-step1 -- no tddux-* slug or step name before item 1',
-    '  [FAIL] [cls-03] step-1 heading region routes nowhere -- routed-step1 -- names [TDDUX-Refactor, tddux-tpp] before item 1',
+    '  [FAIL] [cls-03] step-1 heading region routes nowhere -- routed-step1 -- names [TDDUX-Refactor, tddux-green] before item 1',
     '  [FAIL] [cls-03] step-1 heading region routes nowhere -- stepped-step1 -- names [Refactor step, green step] before item 1',
     '  [PASS] [cls-03] step-1 heading region routes nowhere -- bare-step1 -- no tddux-* slug or step name before item 1',
     '  [FAIL] [cls-03] step-1 heading region routes nowhere -- gone-step1 -- region unreachable -- no "## Decision procedure" section or no numbered item 1 in gone.md',
@@ -192,8 +189,8 @@ test('whole-skill and the step-1 heading region pass on the real tree', () => {
 
 test('the single-axis rows list every offending branch and every token of a lead-in or a section', () => {
   const text = doc('Confirm all prior tests green and nothing failing yet.', 'Once the bar is green, tddux-red.', 'Name the step.', 'asks for a move.').replace(
-    'b. That is tddux-tpp.',
-    'b. When the suite is green, tddux-tpp.',
+    'b. That is tddux-green.',
+    'b. When the suite is green, tddux-green.',
   );
   const context = fixture(text, [step1]);
 
@@ -218,7 +215,7 @@ test('whole-skill: a section names its trimmed heading and every token, and only
 
   assert.deepEqual(lines.slice(1, 4), [
     '  [FAIL] [cls-03] whole-skill single-axis -- tddux-red -- ## Spaced: [tests are green | has a smell]',
-    '  [FAIL] [cls-03] whole-skill single-axis -- tddux-tpp -- ## Joined: [the bar is green]; ## Inline: [tests are green]',
+    '  [FAIL] [cls-03] whole-skill single-axis -- tddux-green -- ## Joined: [the bar is green]; ## Inline: [tests are green]',
     '  [PASS] [cls-03] whole-skill single-axis -- tddux-refactor -- no test-state token in any section body',
   ]);
 });

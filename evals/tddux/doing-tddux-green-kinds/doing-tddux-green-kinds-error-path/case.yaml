@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: doing-tddux-green-kinds-error-path
+tags: [doing, tddux-green, green-kind-error-path]
+context:
+  scaffold_script: scaffold.sh

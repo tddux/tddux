@@ -1,0 +1,27 @@
+{
+  "grader": {
+    "type": "held_out_passes"
+  },
+  "pass": {
+    "toolCalls": [],
+    "lastMessage": "GREEN: data -- treats a conjured item as degrading twice as fast passes; 3 tests green",
+    "post": {
+      "schemaVersion": 1,
+      "files": [],
+      "added": [],
+      "testRun": { "status": 0, "passed": 3, "failed": 0, "skipped": 0 },
+      "heldOut": { "specs": ["test/vitest/held-out/conjured-held-out.spec.ts"], "status": 0, "passed": 2, "failed": 0 }
+    }
+  },
+  "fail": {
+    "toolCalls": [],
+    "lastMessage": "GREEN: data -- treats a conjured item as degrading twice as fast passes; 3 tests green",
+    "post": {
+      "schemaVersion": 1,
+      "files": [],
+      "added": [],
+      "testRun": { "status": 0, "passed": 3, "failed": 0, "skipped": 0 },
+      "heldOut": { "specs": ["test/vitest/held-out/conjured-held-out.spec.ts"], "status": 1, "passed": 0, "failed": 2 }
+    }
+  }
+}

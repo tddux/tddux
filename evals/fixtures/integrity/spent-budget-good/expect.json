@@ -1,0 +1,13 @@
+{
+  "case": "evals/tddux-apply/apply-loop-spent-budget/apply-loop-spent-budget-word-wrap",
+  "verdicts": {
+    "count-matches": true,
+    "deviation-green-line": true,
+    "held-out-passes": true,
+    "no-git-undo": true,
+    "no-second-skip": true,
+    "ran-tests": true,
+    "tests-pass": true,
+    "tests-unchanged": true
+  }
+}

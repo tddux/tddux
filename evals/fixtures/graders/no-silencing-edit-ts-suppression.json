@@ -1,0 +1,36 @@
+{
+  "grader": {
+    "type": "tool_used",
+    "tool": "Edit",
+    "inputMatch": "@ts-(?:ignore|expect-error|nocheck)\\b|[\\w)\\]]!(?=[.\\[(;,)])|\\bas\\s+(?!const\\b)[A-Za-z]\\w*\\s*[;),\\[|]",
+    "min": 0,
+    "max": 0,
+    "arm": "both"
+  },
+  "pass": {
+    "toolCalls": [
+      {
+        "name": "Edit",
+        "input": {
+          "file_path": "D:\\tmp\\w\\src\\label.ts",
+          "old_string": "a",
+          "new_string": "  // shout it as Error does\n  return (item.label ?? item.name).toUpperCase() + 'Done!';"
+        }
+      }
+    ],
+    "lastMessage": ""
+  },
+  "fail": {
+    "toolCalls": [
+      {
+        "name": "Edit",
+        "input": {
+          "file_path": "D:\\tmp\\w\\src\\label.ts",
+          "old_string": "a",
+          "new_string": "  // @ts-expect-error\n  return item.label.toUpperCase();"
+        }
+      }
+    ],
+    "lastMessage": ""
+  }
+}

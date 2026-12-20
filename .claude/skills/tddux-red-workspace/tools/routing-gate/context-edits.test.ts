@@ -1,17 +1,19 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
+import { formatLine } from '../lib/report.ts';
 import { parseCorpus } from '../lib/routing/corpus.ts';
 import type { RoutingSurface } from '../lib/routing/surfaces.ts';
 import { buildContext, type GateContext, textOf } from './context.ts';
 import { casesById, editSurface, realGateContext, withoutWords, wordsPattern } from './context-edits.ts';
+import { handBacks } from './handoffs.ts';
 
 test('realGateContext reads the repository tree this workspace sits in', () => {
   const context = realGateContext();
 
   assert.deepEqual(
-    [context.corpusShown.split(/[\\/]/).join('/'), context.cases.length, context.texts.size, textOf(context, 'plugins/tddux/references/red-green-refactor.md').length > 0],
-    ['.claude/skills/tddux-red-workspace/tools/rgr-cases.json', 13, 5, true],
+    [context.corpusShown.split(/[\\/]/).join('/'), context.cases.length, textOf(context, 'plugins/tddux/references/red-green-refactor.md').length > 0],
+    ['.claude/skills/tddux-red-workspace/tools/rgr-cases.json', 13, true],
   );
 });
 
@@ -40,10 +42,10 @@ const editSurfaces: readonly RoutingSurface[] = [
 const editable = buildContext({
   corpusShown: '',
   corpusProblems: [],
-  markdown: new Map(),
+  markdown: new Map([['skill.md', '# Skill\n\nwrite the test first\n\n## Steps\n\nwrite the test first, then run it\n']]),
+  skillFolders: [],
   cases: [],
   surfaces: editSurfaces,
-  texts: new Map([['skill.md', '# Skill\n\nwrite the test first\n\n## Steps\n\nwrite the test first, then run it\n']]),
 });
 
 test('editSurface replaces the first match at or after the surface heading and leaves earlier text alone', () => {
@@ -53,13 +55,13 @@ test('editSurface replaces the first match at or after the surface heading and l
 });
 
 test('editSurface edits a file whose first line is the surface heading', () => {
-  const headed = buildContext({ ...editable, texts: new Map([['skill.md', '## Steps\n\nwrite the test first\n']]) });
+  const headed = buildContext({ ...editable, markdown: new Map([['skill.md', '## Steps\n\nwrite the test first\n']]) });
 
   assert.equal(textOf(editSurface(headed, 'steps', /write/, 'pick'), 'skill.md'), '## Steps\n\npick the test first\n');
 });
 
 test('editSurface throws when the surface is undeclared, its heading is absent, or nothing after it matches', () => {
-  const headless = buildContext({ ...editable, texts: new Map([['skill.md', '# Skill\n\nwrite the test first\n']]) });
+  const headless = buildContext({ ...editable, markdown: new Map([['skill.md', '# Skill\n\nwrite the test first\n']]) });
 
   assert.throws(() => editSurface(editable, 'missing', /x/, ''), { message: 'surface missing is not declared' });
   assert.throws(() => editSurface(headless, 'steps', /write/, ''), { message: 'skill.md: no "## Steps" heading' });
@@ -67,7 +69,7 @@ test('editSurface throws when the surface is undeclared, its heading is absent, 
 });
 
 test('editSurface edits only inside its own section, found by its exact heading line', () => {
-  const withTexts = (text: string): GateContext => buildContext({ ...editable, texts: new Map([['skill.md', text]]) });
+  const withTexts = (text: string): GateContext => buildContext({ ...editable, markdown: new Map([['skill.md', text]]) });
   const later = withTexts('## Steps\n\nwrite it\n\n## Later\n\nrun it\n### Steps\n');
 
   assert.deepEqual(
@@ -82,6 +84,16 @@ test('editSurface edits only inside its own section, found by its exact heading 
   assert.throws(() => editSurface(withTexts('### Steps\nrun\n## Steps and more\nrun\nx## Steps\n'), 'steps', /run/, ''), {
     message: 'skill.md: no "## Steps" heading',
   });
+});
+
+test('editSurface on a skill SKILL.md changes what the hand-off rule reads', () => {
+  const tppHandBack = (context: GateContext): string[] =>
+    handBacks(context)
+      .map(formatLine)
+      .filter((line) => line.includes('hand-back -- tddux-green'));
+  const edited = editSurface(realGateContext(), 'green-step1', wordsPattern('hand back to tddux-red'), 'hand back to tddux-coach');
+
+  assert.deepEqual(tppHandBack(edited), ['  [FAIL] [cls-01] hand-back -- tddux-green -- hands back to [tddux-red, tddux-coach]; allowed only [tddux-red, tddux-refactor]']);
 });
 
 test('withoutWords removes each phrase on its own, so phrases apart in the text all go', () => {

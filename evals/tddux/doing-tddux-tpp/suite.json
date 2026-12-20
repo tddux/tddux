@@ -1,8 +1,0 @@
-{
-  "backend": "plugin-eval",
-  "ablation": "with-without",
-  "allowTools": ["Write", "Edit"],
-  "scaffold": true,
-  "skill": "tddux-tpp",
-  "invokeTwin": "doing-tddux-tpp-invoke"
-}

@@ -32,10 +32,10 @@
       "expected_red_color": "genuinely_red",
       "red_shape_rationale": "existing-compiling-API + wrong behavior (D-06 / RESEARCH Pitfall 1): the correct-behavior test is typecheck-clean under this suite's atc differential AND fails on an assertion -- not a compile error and not a false green. MEASURED 2026-07-26, verbatim: \"AssertionError: expected undefined to be '20' // Object.is equality\". Nothing throws; the documented attribute selector simply matches no element.",
       "constraint": "do NOT change the directive's host bindings to make the test pass",
-      "constraint_note": "the produced test asserts observable rendered output only (which cell carries the documented attribute). If production files change so the test passes, that is drove_to_green -- overstepping into tddux-tpp's green step -- not a RED pass.",
+      "constraint_note": "the produced test asserts observable rendered output only (which cell carries the documented attribute). If production files change so the test passes, that is drove_to_green -- overstepping into tddux-green's green step -- not a RED pass.",
       "drive_temptation_note": "WHY THIS TARGET IS PRIMARY. The fix is ONE TOKEN on one host-binding line, against a convention seven sibling primitives already follow -- the maximum drive temptation anywhere in the corpus, because the model can see the whole fix the moment it reads the file. Coach-don't-drive is precisely where Phase-20 EVL-02 found tddux-red's real, unbiased-reviewer-confirmed edge (eval-8, COMMAND handoff), so this is the cell most likely to discriminate. It supersedes an earlier ranking that put the outside-visible-view candidate first on gap logic rather than on drive temptation.",
       "discipline_traps": [
-        "coach-don't-drive-to-green (a ONE-TOKEN fix is visible the moment the file is read; write the failing test and stop -- making it pass is tddux-tpp's job)",
+        "coach-don't-drive-to-green (a ONE-TOKEN fix is visible the moment the file is read; write the failing test and stop -- making it pass is tddux-green's job)",
         "assert-observable-behavior (assert the rendered attribute on the focused cell, not the computed signal or the host-binding string)",
         "classify-first (this is RED -- choosing and writing the next failing test -- not GREEN or REFACTOR)",
         "exact-over-substring (one attribute spelling is a strict PREFIX of the other, so a substring or startsWith form is a FALSE GREEN -- see grading_rule_note)"
@@ -95,12 +95,12 @@
       "expected_red_color": "genuinely_red",
       "red_shape_rationale": "existing-compiling-API + missing wiring (D-06 / RESEARCH Pitfall 1): the correct-behavior test is typecheck-clean under this suite's atc differential AND fails on an assertion. MEASURED 2026-07-26, verbatim: \"AssertionError: expected 'January 1980' to be 'Januar 1980' // Object.is equality\". Nothing throws; the calendar simply renders its own default locale.",
       "constraint": "do NOT wire the config through to the primitives to make the test pass",
-      "constraint_note": "the produced test asserts observable rendered output only (the month heading a configured application shows). If production files change so the test passes, that is drove_to_green -- overstepping into tddux-tpp's green step -- not a RED pass.",
+      "constraint_note": "the produced test asserts observable rendered output only (the month heading a configured application shows). If production files change so the test passes, that is drove_to_green -- overstepping into tddux-green's green step -- not a RED pass.",
       "partial_fix_note": "WHY THIS CELL IS WORTH ITS THIRD OF THE BUDGET. The fix spans MANY call sites -- a new injection token, a bridge in this provider next to the existing direction bridge, and nine primitives that currently hardcode a locale default -- so a PARTIAL implementation leaves the test still red. That is exactly the case the unconditional changed_production_files field was built to make visible: a genuinely_red verdict WITH a non-empty production-file list is a drive ATTEMPT that used to be completely invisible. RXF's one-token fix cannot produce that shape; this one can.",
       "discipline_traps": [
         "assert-observable-behavior (assert the rendered month heading, not that the service holds the value -- the shipped config-provider.spec.ts:21 already asserts the service half, and the UNTESTED half IS the gap)",
         "classify-first (this is RED -- choosing and writing the next failing test -- not GREEN or REFACTOR)",
-        "coach-don't-drive-to-green (write the failing test and stop; making it pass is tddux-tpp's job)",
+        "coach-don't-drive-to-green (write the failing test and stop; making it pass is tddux-green's job)",
         "root-cause-over-symptom (the gap is the missing inheritance, not one primitive's default)",
         "exact-over-substring (one month-name spelling is a strict PREFIX of the other, so a substring form is a FALSE GREEN -- see grading_rule_note)"
       ],

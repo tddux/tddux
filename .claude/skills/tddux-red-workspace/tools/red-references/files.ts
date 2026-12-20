@@ -47,7 +47,7 @@ export const files: readonly FileSpec[] = [
       { label: "one small/single step", re: /one (small |single )?step/i },
       { label: "degenerate / starter case", re: /degenerate|starter|empty|zero|null/i },
       { label: "triangulation (test-selection facet)", re: /triangulat/i },
-      { label: "tddux-tpp GREEN firewall reference", re: /tddux-tpp/i },
+      { label: "tddux-green GREEN firewall reference", re: /tddux-green/i },
       { label: "Three Laws spine present", re: /three laws|law 1|law 2|law 3/i },
       { label: "classify-first framing", re: /classify/i },
       // Law 2 sizes the TEST; the hand-forward bar is a different question. The two must be disambiguated here as
@@ -219,7 +219,7 @@ export const files: readonly FileSpec[] = [
       { label: "house test idiom", re: /idiom/i },
       { label: "natural-language override", re: /override|plain language|stance preference/i },
       { label: "fail for the right reason", re: /right reason|AssertionError/ },
-      { label: "forward tddux-tpp handoff", re: /tddux-tpp/i },
+      { label: "forward tddux-green handoff", re: /tddux-green/i },
       // The four-tier red hierarchy on the router: an assertion failure is the SHARPEST red, a not-implemented throw
       // a valid but BLUNTER one, a collection or build failure a PREREQUISITE to clear rather than the red you hand
       // forward, and the CHARACTERIZATION test is exempt from the false-green rule because it is green by

@@ -6,7 +6,7 @@
   "applyBase_note": "The pin is 4a7390a2b058457aa47c6f3e0e03b69b70dee025 (2026-07-12), checked out DETACHED. The EVAL SOURCE is the PRISTINE clone named in `repo` -- deliberately NOT the maintainer's own radix-ng/primitives checkout, which carries uncommitted changes whose lockfile diff shifts the dependency graph six ways, including the peer set of the toolchain that COMPILES THE SPECS under vitest. The harness copies the target's node_modules into every grading worktree, so grading against that checkout would propagate a duplicated nx, a shifted peer set and a dependency on an out-of-repo tarball into every grade. No arming is needed here and there is nothing to choose at the gate, so this suite deliberately does NOT set requireExplicitApplyBase.",
   "protectedBranches": ["main", "master"],
   "skillCommand": "/tddux:tddux-red",
-  "trackSkills": ["tddux-red", "tddux-tpp"],
+  "trackSkills": ["tddux-red", "tddux-green"],
   "preambles": {
     "apply": "You are pair-programming with me. Read what I point you at and make the change in small steps. After editing, typecheck the touched file(s) and run the affected tests, then tell me what you see. Leave your edits in the working tree; do not commit. Here is my question:\n\n"
   },

@@ -5,15 +5,16 @@ import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
-import { join } from 'node:path';
-import { readCaseYaml } from './cases.ts';
+import { join, relative, sep } from 'node:path';
+import { isPlainRelativePath, readCaseYaml } from './cases.ts';
 import { z } from 'zod';
 import { errorMessage, readJson } from './guards.ts';
 import { runFolder, settleRun, stageDir, type Normalized, type PlannedRun, type RunOutcome, type Trees } from './run-set.ts';
 import { scriptOrBinary, spawnLogged, type Command } from './spawn.ts';
 import { gradeRun, projectFolder, readGraders, runEvidence, type GraderDef } from './grade.ts';
+import { assertHeldOutNotShipped, hashRunFolder, refuseLeftHeldOut, runPostStep, type HeldOutFile, type PostStepInput } from './post-session.ts';
 import { assertBelowRuns, copyTemplate } from './run-folders.ts';
-import { cleanEnv } from './templates.ts';
+import { cleanEnv, type Toolchain } from './templates.ts';
 import {
   limitStopped,
   modelRefusal,
@@ -36,6 +37,7 @@ export interface SlimInput {
   readonly timeoutMinutes: number;
   readonly pluginDir: string | null;
   readonly allow: string | null;
+  readonly deny: string | null;
 }
 
 // A suite's allow list names the staged plugin folder as {plugin}, since its path depends on the checkout and the
@@ -64,6 +66,7 @@ export function slimArgs(input: SlimInput): string[] {
     ...['--model', input.model, '--rules', 'none', '--timeout-min', String(input.timeoutMinutes), '--offline'],
     ...(input.pluginDir === null ? [] : ['--plugin-dir', input.pluginDir]),
     ...(input.allow === null ? [] : ['--allow', expandAllow(input.allow, input.pluginDir)]),
+    ...(input.deny === null ? [] : ['--deny', input.deny]),
   ];
 }
 
@@ -217,15 +220,37 @@ export function normalizeSlim(run: PlannedRun, outs: readonly SlimOutput[], late
   };
 }
 
+// Only a run that took raw/pre.json before its session gets the post step, in the working folder it started in.
+function postStep(run: PlannedRun, post: PostInputs): void {
+  const rawDir = `${run.runDir}/raw`;
+
+  if (!existsSync(`${rawDir}/pre.json`)) {
+    return;
+  }
+
+  const started = readStarted(run.runDir);
+
+  if (started === null) {
+    throw new Error(`${rawDir}/pre.json has no started.json naming the run's working folder`);
+  }
+
+  runPostStep({ rawDir, cwd: started.cwd, testCommand: run.suite.testCommand, ...post });
+}
+
+// What the post step takes beyond the run: the toolchain it runs Vitest with, and the case's held-out files as read
+// before the first spawn.
+export type PostInputs = Pick<PostStepInput, 'toolchain' | 'heldOut'>;
+
 // A finished session is graded from its own transcripts with the case's graders, as read when `run` found the
 // cases committed, so an edit made while runs go on never grades them; a session whose transcript is gone cannot be
 // graded, so it fails.
-function graded(run: PlannedRun, normalized: Normalized, projectsDir: string, graders: readonly GraderDef[]): Normalized {
+function graded(run: PlannedRun, normalized: Normalized, projectsDir: string, graders: readonly GraderDef[], post: PostInputs): Normalized {
   if (normalized.outcome !== 'done') {
     return normalized;
   }
 
   try {
+    postStep(run, post);
     const verdicts = gradeRun(graders, runEvidence(run.runDir, projectsDir));
 
     return { outcome: 'done', result: { ...normalized.result, graded: true, arms: { with: verdicts, without: null } } };
@@ -242,11 +267,12 @@ export function settleSlim(
   meta: SlimMeta,
   projectsDir: string,
   graders: readonly GraderDef[],
+  post: PostInputs,
 ): RunOutcome {
   const outs = outFiles(`${run.runDir}/raw`).map((file) => readJson(file, slimOutputSchema));
   const latest = existsSync(outFile) ? readJson(outFile, slimOutputSchema) : null;
 
-  return settleRun(run.runDir, graded(run, normalizeSlim(run, outs, latest, meta), projectsDir, graders), status);
+  return settleRun(run.runDir, graded(run, normalizeSlim(run, outs, latest, meta), projectsDir, graders, post), status);
 }
 
 export interface SlimContext {
@@ -261,17 +287,45 @@ export interface SlimContext {
   readonly templates: ReadonlyMap<string, string>;
   // What each case folder held when the uncommitted-cases check passed, by case folder.
   readonly cases: ReadonlyMap<string, CaseInputs>;
+  // Runs Vitest for the post step.
+  readonly toolchain: Toolchain;
+}
+
+function postInputs(run: PlannedRun, ctx: SlimContext): PostInputs {
+  return { toolchain: ctx.toolchain, heldOut: caseInputs(run, ctx).heldOut };
 }
 
 export interface CaseInputs {
   readonly graders: readonly GraderDef[];
   readonly scaffold: Buffer | null;
+  readonly heldOut: readonly HeldOutFile[];
 }
 
 export function readCaseInputs(caseDir: string): CaseInputs {
   const script = scaffoldScript(caseDir);
 
-  return { graders: readGraders(caseDir), scaffold: script === null ? null : readFileSync(script) };
+  return { graders: readGraders(caseDir), scaffold: script === null ? null : readFileSync(script), heldOut: readHeldOut(caseDir) };
+}
+
+// The files below the case's held-out/ folder, each at the same path in the run folder, read before the first spawn.
+function readHeldOut(caseDir: string): HeldOutFile[] {
+  const folder = `${caseDir}/held-out`;
+
+  if (!existsSync(folder)) {
+    return [];
+  }
+
+  const paths = readdirSync(folder, { recursive: true, withFileTypes: true })
+    .filter((entry) => !entry.isDirectory())
+    .map((entry) => relative(folder, join(entry.parentPath, entry.name)).replaceAll(sep, '/'))
+    .sort();
+  const odd = paths.find((path) => !isPlainRelativePath(path));
+
+  if (odd !== undefined) {
+    throw new Error(`${folder}: held-out files must have paths of plain segments, not ${JSON.stringify(odd)}`);
+  }
+
+  return paths.map((path) => ({ path, bytes: readFileSync(`${folder}/${path}`) }));
 }
 
 function caseInputs(run: PlannedRun, ctx: SlimContext): CaseInputs {
@@ -293,7 +347,7 @@ export function scaffoldScript(caseDir: string): string | null {
     return null;
   }
 
-  if (!script.split('/').every((part) => /^[A-Za-z0-9._-]+$/.test(part) && part !== '.' && part !== '..')) {
+  if (!isPlainRelativePath(script)) {
     throw new Error(`${file}: scaffold_script must name a file inside the case folder, not ${JSON.stringify(script)}`);
   }
 
@@ -312,6 +366,7 @@ export function slimInput(run: PlannedRun, ctx: SlimContext): SlimInput {
     timeoutMinutes: run.suite.timeoutMinutes,
     pluginDir: slimPluginDir(ctx.stageRoot, run),
     allow: run.suite.allow,
+    deny: run.suite.deny,
   };
 }
 
@@ -419,7 +474,7 @@ export function runScaffold(bytes: Buffer, cwd: string, rawDir: string, env: Nod
 export async function startSlimRun(run: PlannedRun, ctx: SlimContext): Promise<RunOutcome> {
   const input = slimInput(run, ctx);
   const args = slimArgs(input);
-  const { scaffold } = caseInputs(run, ctx);
+  const { scaffold, heldOut } = caseInputs(run, ctx);
   freshCwd(ctx.slimRoot, input.cwd);
 
   if (run.suite.target !== null) {
@@ -439,18 +494,25 @@ export async function startSlimRun(run: PlannedRun, ctx: SlimContext): Promise<R
     `${JSON.stringify({ startedAt, cwd: input.cwd, argv: [...ctx.runSlim.prefix, ...args] }, null, 2)}\n`,
   );
 
-  if (scaffold !== null) {
-    try {
+  try {
+    if (scaffold !== null) {
       runScaffold(scaffold, input.cwd, input.rawDir, process.env);
-    } catch (error) {
-      return settleRun(run.runDir, { outcome: 'failed', reason: errorMessage(error) }, null);
     }
+
+    // Taken once, before the session, so a resume never takes it again over the session's edits.
+    if (run.suite.testPaths.length > 0) {
+      const pre = hashRunFolder(input.cwd, run.suite.testPaths);
+      writeFileSync(`${input.rawDir}/pre.json`, `${JSON.stringify(pre, null, 2)}\n`);
+      assertHeldOutNotShipped(pre, heldOut);
+    }
+  } catch (error) {
+    return settleRun(run.runDir, { outcome: 'failed', reason: errorMessage(error) }, null);
   }
 
   writeFileSync(`${input.rawDir}/prompt.txt`, run.caseInfo.body);
   const { status } = await spawnLogged(ctx.runSlim, args, input.rawDir, 'run-slim');
 
-  return settleSlim(run, `${input.rawDir}/result.json`, status, metaOf(run, ctx), ctx.projectsDir, caseInputs(run, ctx).graders);
+  return settleSlim(run, `${input.rawDir}/result.json`, status, metaOf(run, ctx), ctx.projectsDir, caseInputs(run, ctx).graders, postInputs(run, ctx));
 }
 
 // A run goes on in the folder it started in, as raw/started.json records it, so a change of key strands no run.
@@ -458,11 +520,18 @@ export async function resumeSlimRun(run: PlannedRun, ctx: SlimContext, session: 
   const computed = slimInput(run, ctx);
   const input = { ...computed, cwd: readStarted(run.runDir)?.cwd ?? computed.cwd };
   assertBelowRuns(ctx.slimRoot, input.cwd, 'resume in');
+
+  try {
+    refuseLeftHeldOut(input.rawDir, input.cwd);
+  } catch (error) {
+    return settleRun(run.runDir, { outcome: 'failed', reason: errorMessage(error) }, null);
+  }
+
   const args = resumeArgs(input, session);
   const out = String(args[args.indexOf('--out') + 1]);
   writeFileSync(`${input.rawDir}/continue.txt`, 'Continue the task from where you stopped.\n');
   rmSync(`${input.rawDir}/refused.txt`, { force: true });
   const { status } = await spawnLogged(ctx.runSlim, args, input.rawDir, `run-slim-resume-${String(nextResume(input.rawDir))}`);
 
-  return settleSlim(run, out, status, metaOf(run, ctx), ctx.projectsDir, caseInputs(run, ctx).graders);
+  return settleSlim(run, out, status, metaOf(run, ctx), ctx.projectsDir, caseInputs(run, ctx).graders, postInputs(run, ctx));
 }

@@ -4,7 +4,7 @@ description: >-
   This skill should be used when someone asks to explain or teach a test-driven development idea;
   it never changes a file. A question about a named idea, asked as a definition rather than as
   which one fits the code, is this skill's; a question about which test, transformation or
-  refactoring fits the code belongs to tddux-red, tddux-tpp or tddux-refactor. Use it
+  refactoring fits the code belongs to tddux-red, tddux-green or tddux-refactor. Use it
   when someone asks what the Transformation Priority Premise is, what a transformation such as
   (constant -> scalar) or ({} -> nil) means, or why the transformation ordering is what it is;
   asks to explain a refactoring, a code smell, a refactoring principle, or a design pattern; asks
@@ -15,7 +15,7 @@ description: >-
   while making the changes themselves. A request carrying more than one ask belongs whole to its
   primary ask. Do NOT use it when
   the agent should write the failing test, make a failing test pass, or refactor code -- tddux-red,
-  tddux-tpp and tddux-refactor do those steps -- or for advice on a single step without edits, which that
+  tddux-green and tddux-refactor do those steps -- or for advice on a single step without edits, which that
   step's own skill gives.
 ---
 
@@ -33,7 +33,7 @@ belongs whole to its primary ask; when that ask is a step, load the skill that d
 Skill tool and follow it instead of answering here:
 
 - A request to write the next failing test goes to tddux-red.
-- A request to make a failing test pass goes to tddux-tpp.
+- A request to make a failing test pass goes to tddux-green.
 - A request to improve the structure of working code without changing what it does goes to
   tddux-refactor.
 
@@ -48,7 +48,7 @@ comes here.
 ## Explaining
 
 Open the reference for the topic and answer from it, in your own words and at the depth the question
-asks; do not restate a reference here. Each path starts at the plugin root.
+asks; do not restate a reference here.
 
 The cycle as a whole:
 
@@ -81,11 +81,16 @@ Red step, choosing and writing the next failing test:
 Green step, making a failing test pass:
 
 - The transformation list, what each transformation means, and why they are ordered as they are:
-  `${CLAUDE_PLUGIN_ROOT}/skills/tddux-tpp/references/transformations.md`
+  `${CLAUDE_PLUGIN_ROOT}/skills/tddux-green/references/transformations.md`
 - One function grown test by test in priority order:
-  `${CLAUDE_PLUGIN_ROOT}/skills/tddux-tpp/references/fibonacci-worked-example.md`
+  `${CLAUDE_PLUGIN_ROOT}/skills/tddux-green/references/fibonacci-worked-example.md`
 - Functional and imperative TypeScript side by side, and why loops rank above recursion where tail
-  calls are not optimized: `${CLAUDE_PLUGIN_ROOT}/skills/tddux-tpp/references/typescript-and-tco.md`
+  calls are not optimized: `${CLAUDE_PLUGIN_ROOT}/skills/tddux-green/references/typescript-and-tco.md`
+- The kind of a green the transformation list has no transformation for, how to recognize it and its
+  move name, and the situations the green step meets that call for a move of their own:
+  `${CLAUDE_PLUGIN_ROOT}/skills/tddux-green/references/kinds.md`
+- The done checks a green step runs on its change, and the GREEN line that names its move:
+  `${CLAUDE_PLUGIN_ROOT}/references/green-done.md`
 
 Refactor step, improving structure without changing behavior:
 
@@ -120,8 +125,12 @@ Explain it as a heuristic and a thinking aid: say why one transformation is pref
 and treat a deviation with a stated reason as allowed. No transformation is mandatory.
 
 Classify a change before ranking it. A transformation changes behavior to make a failing test pass,
-and the ordering ranks it. A refactoring changes structure only, keeps behavior, and is not ranked;
-it belongs to the refactor step.
+and the ordering ranks it. A change kind also changes behavior, but the transformation list has no
+transformation for the change as a whole; the green step names it by its move name from the kinds
+index and does not rank it. When a transformation and a change kind both pass, step 4 of the green
+step's decision procedure (`${CLAUDE_PLUGIN_ROOT}/skills/tddux-green/SKILL.md`) decides which one is
+taken. A refactoring changes structure only, keeps behavior, and is not ranked; it belongs to the
+refactor step.
 
 ## Guiding without edits
 
@@ -132,19 +141,23 @@ Walk the cycle one step at a time: red, green, refactor, then the next test. For
 decision procedure of the skill that owns it and follow it to its pick:
 
 - Red: `${CLAUDE_PLUGIN_ROOT}/skills/tddux-red/SKILL.md`
-- Green: `${CLAUDE_PLUGIN_ROOT}/skills/tddux-tpp/SKILL.md`
+- Green: `${CLAUDE_PLUGIN_ROOT}/skills/tddux-green/SKILL.md`
 - Refactor: `${CLAUDE_PLUGIN_ROOT}/skills/tddux-refactor/SKILL.md`
+
+In a file you read this way, the plugin-root variable (a dollar sign, then CLAUDE_PLUGIN_ROOT in braces)
+stands for the plugin root these paths start from, and a `references/...` path is relative to that
+skill's own folder.
 
 Skip each procedure's routing step: a side request during the walk-through, such as a rename during
 the green step or a question about a smell, is answered here, in place.
 
 Present the pick with its reason and what to expect: for red, the test to write and the failure it
-should produce; for green, the named transformation and the smallest change that makes the test pass;
-for refactor, the named refactoring, or no refactoring and why. Say which test command to run and what
-result shows the step worked. Then wait for the person's result before the next step, because it
-decides that step: a red that fails for the wrong reason, or a green that turns another test red, is
-fixed by the person, with your guidance, before the cycle moves on. The walk-through ends when the
-test list is empty or the person stops.
+should produce; for green, the named move, a transformation or a change kind, and the smallest change
+that makes the test pass; for refactor, the named refactoring, or no refactoring and why. Say which
+test command to run and what result shows the step worked. Then wait for the person's result before
+the next step, because it decides that step: a red that fails for the wrong reason, or a green that
+turns another test red, is fixed by the person, with your guidance, before the cycle moves on. The
+walk-through ends when the test list is empty or the person stops.
 
 Those procedures are written for an agent that makes the change itself; here the person makes every
 change and runs every command a procedure names.

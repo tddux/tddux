@@ -144,10 +144,21 @@ const realFiles = readdirSync(join(repo, 'tools', 'evals'), { withFileTypes: tru
   .filter((entry) => entry.isFile() && entry.name.endsWith('.ts'))
   .map((entry) => entry.name);
 
-test('the Evals mutation workflow has ten rows, src a-i and test-code t', () => {
+test('the Evals mutation workflow has twelve rows, src a-k and test-code t', () => {
   assert.deepEqual(
     matrixRows(realWorkflow).map(({ config, shard }) => `${config} ${shard}`),
-    ['src a', 'src b', 'src c', 'src d', 'src e', 'src f', 'src g', 'src h', 'src i', 'test-code t'],
+    ['src a', 'src b', 'src c', 'src d', 'src e', 'src f', 'src g', 'src h', 'src i', 'src j', 'src k', 'test-code t'],
+  );
+});
+
+// Rows j and k keep these six files out of row i, so that row stays inside the job timeout.
+test('the catch-all row i leaves the files split out of it to rows j and k', () => {
+  const rows = matrixRows(realWorkflow);
+  const shardOf = (file: string): string[] => rows.filter(({ config, mutate }) => config === 'src' && selects(mutate, file)).map(({ shard }) => shard);
+
+  assert.deepEqual(
+    ['first-skill.ts', 'green-kinds.ts', 'parity-0-1-1.ts', 'green-asks.ts', 'post-session.ts', 'regrade.ts'].map(shardOf),
+    [['j'], ['j'], ['j'], ['k'], ['k'], ['k']],
   );
 });
 

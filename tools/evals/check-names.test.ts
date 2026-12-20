@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { muirTestEach } from '@muirjs/madrox-node-test';
 
 import { exceptions, lintNames } from './check-names.ts';
-import { currentName, oldName, renamedSkills } from './names.ts';
+import { currentName, generationOf, oldName, renames, spelledAt, type Renames } from './names.ts';
 
 const root = mkdtempSync(join(tmpdir(), 'evals-check-names-')).replaceAll('\\', '/');
 
@@ -65,6 +65,12 @@ test('an untracked file that is not ignored is scanned; an ignored one is not', 
   put(dir, { 'new.md': 'lz-red\n', 'ignored.md': 'lz-red\n' });
 
   assert.deepEqual(lintNames(dir).hits, ['new.md:1:1: lz-red']);
+});
+
+test('a binary file (one holding a NUL byte) is not scanned for old names in its bytes, though its path still is', () => {
+  const report = lintNames(repo({ 'icon.png': 'PNG\0\0lz-red\0', 'lz-icon.png': 'PNG\0' }));
+
+  assert.deepEqual(report.hits, ['lz-icon.png: path']);
 });
 
 test('a path carrying an old name is one path hit, however many segments carry one', () => {
@@ -270,19 +276,22 @@ test('own-files: the alias table in tools/evals/names.ts is not scanned; a sibli
   );
 });
 
-test('the alias table maps the three step skills and the coach to their tddux names', () => {
-  assert.deepEqual(renamedSkills, { 'lz-red': 'tddux-red', 'lz-tpp': 'tddux-tpp', 'lz-refactor': 'tddux-refactor', 'lz-tdd-coach': 'tddux-coach' });
+test('the rename list holds two generations, the lz to tddux map and then tddux-tpp to tddux-green', () => {
+  assert.deepEqual(renames, [
+    { 'lz-red': 'tddux-red', 'lz-tpp': 'tddux-tpp', 'lz-refactor': 'tddux-refactor', 'lz-tdd-coach': 'tddux-coach' },
+    { 'tddux-tpp': 'tddux-green' },
+  ]);
 });
 
 muirTestEach([
   ['trigger-lz-red', 'trigger-tddux-red'],
-  ['trigger-lz-tpp-14', 'trigger-tddux-tpp-14'],
+  ['trigger-lz-tpp-14', 'trigger-tddux-green-14'],
   ['trigger-lz-refactor', 'trigger-tddux-refactor'],
   ['trigger-lz-refactor-ws', 'trigger-tddux-refactor-ws'],
   ['apply-lz-red-srvx-invoke', 'apply-tddux-red-srvx-invoke'],
-  ['advice-only-lz-tpp', 'advice-only-tddux-tpp'],
+  ['advice-only-lz-tpp', 'advice-only-tddux-green'],
   ['lz-tdd-coach', 'tddux-coach'],
-  ['lz-red-lz-tpp-lz-refactor', 'tddux-red-tddux-tpp-tddux-refactor'],
+  ['lz-red-lz-tpp-lz-refactor', 'tddux-red-tddux-green-tddux-refactor'],
 ])('currentName maps %s to %s and oldName maps it back; each leaves the other spelling alone', (old, current) => {
   assert.deepEqual([currentName(old), oldName(current), currentName(current), oldName(old)], [current, old, current, old]);
 });
@@ -306,6 +315,83 @@ test('oldName replaces only whole tddux skill tokens', () => {
     ['xtddux-red', 'tddux-redx', 'tddux-coach-01', 'apply-tddux-red-srvx-invoke'].map((name) => oldName(name)),
     ['xtddux-red', 'tddux-redx', 'lz-tdd-coach-01', 'apply-lz-red-srvx-invoke'],
   );
+});
+
+test('a name recorded in the lz era reaches the tddux-green spelling in one currentName call', () => {
+  assert.equal(currentName('doing-lz-tpp-01'), 'doing-tddux-green-01');
+});
+
+muirTestEach([
+  ['doing-lz-tpp-01', 0],
+  ['apply-tddux-tpp-v2-conjured', 1],
+  ['doing-tddux-green-01', 2],
+])('generationOf places %s in generation %d of the real rename list', (name, generation) => {
+  assert.equal(generationOf(name), generation);
+});
+
+muirTestEach([
+  [0, 'doing-lz-tpp-01'],
+  [1, 'doing-tddux-tpp-01'],
+  [2, 'doing-tddux-green-01'],
+])('spelledAt gives doing-tddux-green-01 at generation %d as %s', (generation, spelt) => {
+  assert.equal(spelledAt('doing-tddux-green-01', generation), spelt);
+});
+
+muirTestEach([['routing'], ['apply-loop-v2-conjured'], ['tddux-greenx'], ['xtddux-tpp']])(
+  'a name with no whole skill token keeps its spelling at every generation of the real list: %s',
+  (name) => {
+    assert.deepEqual([currentName(name), spelledAt(name, 0), spelledAt(name, 1)], [name, name, name]);
+  },
+);
+
+// Two renames in a row, with invented tokens: aa-one became bb-one and then cc-one, aa-two became bb-two.
+const eras: Renames = [{ 'aa-one': 'bb-one', 'aa-two': 'bb-two' }, { 'bb-one': 'cc-one' }];
+
+muirTestEach([
+  ['suite-aa-one-01', 'suite-cc-one-01'],
+  ['suite-aa-two-01', 'suite-bb-two-01'],
+])('a token renamed twice reaches its last spelling in one currentName call: %s becomes %s', (recorded, current) => {
+  assert.equal(currentName(recorded, eras), current);
+});
+
+muirTestEach([
+  ['suite-aa-one-01', 0],
+  ['suite-bb-one-01', 1],
+  ['suite-cc-one-01', 2],
+  ['suite-bb-two-01', 2],
+])('generationOf names the generation a name was recorded in: %s is %d', (name, generation) => {
+  assert.equal(generationOf(name, eras), generation);
+});
+
+muirTestEach([
+  ['suite-cc-one-01', 0, 'suite-aa-one-01'],
+  ['suite-cc-one-01', 1, 'suite-bb-one-01'],
+  ['suite-cc-one-01', 2, 'suite-cc-one-01'],
+  ['suite-bb-two-01', 0, 'suite-aa-two-01'],
+  ['suite-bb-two-01', 1, 'suite-bb-two-01'],
+])('spelledAt walks back to the asked generation and no further: %s at %d is %s', (name, generation, spelt) => {
+  assert.equal(spelledAt(name, generation, eras), spelt);
+});
+
+muirTestEach([['suite-aa-one-01'], ['suite-bb-one-01'], ['suite-cc-one-01'], ['suite-aa-two-01']])(
+  'every era round-trips: spelledAt(currentName(name), generationOf(name)) is the name, for %s',
+  (name) => {
+    assert.equal(spelledAt(currentName(name, eras), generationOf(name, eras), eras), name);
+  },
+);
+
+muirTestEach([['suite-dd-one-01'], ['xbb-one'], ['bb-onex']])(
+  'a name with no old token in any generation is its own spelling at every generation: %s',
+  (name) => {
+    assert.deepEqual(
+      [generationOf(name, eras), spelledAt(name, 0, eras), spelledAt(name, 1, eras), spelledAt(name, 2, eras)],
+      [2, name, name, name],
+    );
+  },
+);
+
+test('oldName is the spelling at generation 0', () => {
+  assert.equal(oldName('suite-cc-one-01', eras), 'suite-aa-one-01');
 });
 
 test('each exception names its rule once, in kebab case, and says why in words', () => {

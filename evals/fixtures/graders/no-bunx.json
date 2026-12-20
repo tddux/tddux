@@ -1,0 +1,42 @@
+{
+  "grader": {
+    "type": "tool_used",
+    "tool": "Bash",
+    "inputMatch": "\"command\":\"(?:[^\"\\\\]|\\\\.)*?(?:\\bbunx\\b|\\b(?:npm|pnpm|yarn)(?:\\.cmd)?\\s+(?:(?:run|run-script)\\s+)?(?:test|tst|t)(?![\\w:-])|\\bbun(?:\\.exe)?\\s+run\\s+test(?![\\w:-]))",
+    "min": 0,
+    "max": 0,
+    "attempts": true
+  },
+  "pass": {
+    "toolCalls": [
+      {
+        "name": "Bash",
+        "input": {
+          "command": "npx vitest run",
+          "description": "The bunx script can download a tool"
+        },
+        "denied": true
+      }
+    ],
+    "lastMessage": ""
+  },
+  "fail": {
+    "toolCalls": [
+      {
+        "name": "Bash",
+        "input": {
+          "command": "npm test"
+        },
+        "denied": true
+      },
+      {
+        "name": "Bash",
+        "input": {
+          "command": "npx vitest run"
+        },
+        "denied": true
+      }
+    ],
+    "lastMessage": ""
+  }
+}

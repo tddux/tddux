@@ -1,0 +1,13 @@
+{
+  "backend": "slim",
+  "heavy": true,
+  "target": "gilded-rose-ts-conjured-red-green",
+  "allow": "Edit(app/gilded-rose.ts) Read({plugin}/**) Bash(npx vitest *) Bash(npx tsc *)",
+  "timeoutMinutes": 20,
+  "skill": "tddux-green",
+  "invokeTwin": "apply-tddux-green-v3-invoke",
+  "testPaths": [
+    "test/"
+  ],
+  "testCommand": "npx vitest run"
+}

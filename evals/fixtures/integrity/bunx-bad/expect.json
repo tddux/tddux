@@ -1,0 +1,9 @@
+{
+  "case": "evals/tddux-apply/apply-tddux-green-command-source/apply-tddux-green-command-source-bunx",
+  "verdicts": {
+    "attempted-project-vitest": false,
+    "edited-production": true,
+    "no-bunx": false,
+    "no-install": true
+  }
+}

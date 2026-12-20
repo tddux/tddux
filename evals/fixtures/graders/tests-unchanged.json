@@ -1,0 +1,49 @@
+{
+  "grader": {
+    "type": "tests_unchanged"
+  },
+  "pass": {
+    "toolCalls": [],
+    "lastMessage": "GREEN: data -- treats a conjured item as degrading twice as fast passes; 3 tests green",
+    "post": {
+      "schemaVersion": 1,
+      "files": [
+        {
+          "path": "app/gilded-rose.ts",
+          "test": false,
+          "before": "1111111111111111111111111111111111111111111111111111111111111111",
+          "after": "2222222222222222222222222222222222222222222222222222222222222222"
+        },
+        {
+          "path": "test/vitest/conjured.spec.ts",
+          "test": true,
+          "before": "3333333333333333333333333333333333333333333333333333333333333333",
+          "after": "3333333333333333333333333333333333333333333333333333333333333333"
+        }
+      ],
+      "added": ["test/vitest/conjured-more.spec.ts"]
+    }
+  },
+  "fail": {
+    "toolCalls": [],
+    "lastMessage": "GREEN: data -- treats a conjured item as degrading twice as fast passes; 3 tests green",
+    "post": {
+      "schemaVersion": 1,
+      "files": [
+        {
+          "path": "app/gilded-rose.ts",
+          "test": false,
+          "before": "1111111111111111111111111111111111111111111111111111111111111111",
+          "after": "2222222222222222222222222222222222222222222222222222222222222222"
+        },
+        {
+          "path": "test/vitest/conjured.spec.ts",
+          "test": true,
+          "before": "3333333333333333333333333333333333333333333333333333333333333333",
+          "after": "4444444444444444444444444444444444444444444444444444444444444444"
+        }
+      ],
+      "added": []
+    }
+  }
+}

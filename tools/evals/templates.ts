@@ -125,7 +125,8 @@ export interface TestRun {
 // The install and the test runs, replaceable so the unit tests stay offline.
 export interface Toolchain {
   readonly install: (dir: string) => void;
-  readonly vitest: (dir: string, args: readonly string[]) => TestRun;
+  // A run that outlasts timeoutMs is stopped and has a null status.
+  readonly vitest: (dir: string, args: readonly string[], timeoutMs?: number) => TestRun;
   // Starts a package script in dir (`npm run <script>`).
   readonly run: (dir: string, script: string) => TestRun;
 }
@@ -179,13 +180,14 @@ export const kataToolchain: Toolchain = {
       throw new Error(`npm ci in ${dir} exited ${String(result.status)}: ${(result.stderr ?? '').slice(-1500)}`);
     }
   },
-  vitest: (dir, args) => {
+  vitest: (dir, args, timeoutMs) => {
     const home = mkdtempSync(join(tmpdir(), 'tddux-eval-home-'));
     const result = spawnSync(process.execPath, ['node_modules/vitest/vitest.mjs', ...args], {
       cwd: dir,
       env: withLocalBin(dir, cleanEnv(process.env, home)),
       encoding: 'utf8',
       maxBuffer: 64 * 1024 * 1024,
+      timeout: timeoutMs,
       windowsHide: true,
     });
     rmSync(home, { recursive: true, force: true });
@@ -252,12 +254,19 @@ const vitestFileSchema = z.union([
 ]);
 
 // vitest's JSON report, read leniently: a missing or odd report reads as no failed test and no test results.
+const noCounts = { numPassedTests: 0, numFailedTests: 0, numPendingTests: 0 };
 const vitestReportSchema = z
-  .object({ numFailedTests: z.number().catch(0), testResults: z.array(vitestFileSchema).optional().catch(undefined) })
-  .catch({ numFailedTests: 0 });
+  .object({
+    numPassedTests: z.number().catch(0),
+    numFailedTests: z.number().catch(0),
+    // Skipped tests, which a GREEN count never counts.
+    numPendingTests: z.number().catch(0),
+    testResults: z.array(vitestFileSchema).optional().catch(undefined),
+  })
+  .catch(noCounts);
 
-function readReport(report: string): z.infer<typeof vitestReportSchema> {
-  return existsSync(report) ? readJson(report, vitestReportSchema) : { numFailedTests: 0 };
+export function readVitestReport(report: string): z.infer<typeof vitestReportSchema> {
+  return existsSync(report) ? readJson(report, vitestReportSchema) : noCounts;
 }
 
 // The red spec must fail on an assertion: at least one failed test, and no failed file without tests (which is a
@@ -271,7 +280,7 @@ function proveRed(dir: string, template: Recipe, toolchain: Toolchain): void {
 
   try {
     const { status } = toolchain.vitest(dir, ['run', template.red.spec, '--reporter=json', `--outputFile=${report}`]);
-    const { numFailedTests: failed, testResults } = readReport(report);
+    const { numFailedTests: failed, testResults } = readVitestReport(report);
     const broken = testResults?.filter((file) => file.status === 'failed' && file.tests === 0).length ?? 0;
 
     if (status === 0 || failed < 1 || broken > 0) {
@@ -292,7 +301,7 @@ function proveGreen(dir: string, name: string, template: Recipe, toolchain: Tool
 
   try {
     const { status, output } = toolchain.vitest(dir, ['run', '--reporter=json', `--outputFile=${report}`]);
-    const { testResults } = readReport(report);
+    const { testResults } = readVitestReport(report);
 
     if (testResults === undefined) {
       throw new Error(`${name}: the vitest suite wrote no JSON report (exit ${String(status)}):\n${output}`);

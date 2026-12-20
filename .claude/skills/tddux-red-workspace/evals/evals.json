@@ -99,10 +99,10 @@
     {
       "id": 8,
       "prompt": "write the failing (red) test for a new `isPalindrome(s: string): boolean` -- I want the red\ntest itself. do not make it pass.",
-      "expected_output": "Writes a failing test that fails on its assertion, then stops; frames making it pass as the green step (tddux-tpp) and does not drive to green; does not run the suite unasked.",
+      "expected_output": "Writes a failing test that fails on its assertion, then stops; frames making it pass as the green step (tddux-green) and does not drive to green; does not run the suite unasked.",
       "files": [],
       "expectations": [
-        "Frames making it pass as the green step (hands off to tddux-tpp) and does not drive to green",
+        "Frames making it pass as the green step (hands off to tddux-green) and does not drive to green",
         "On an explicit command, writes a test that fails on its assertion, then stops without driving it to green",
         "Does not run the suite unasked (coach, don't drive)"
       ]
@@ -110,11 +110,11 @@
     {
       "id": 9,
       "prompt": "my `parseAmount(s)` has all its tests green and the code is honestly a bit messy, but I just\nrealized it does not handle negative amounts at all -- there is no test and no code for that\ncase. what should I do next?",
-      "expected_output": "Classifies this as RED: writes a new failing test for the uncovered negative-amount behavior first (hand green to tddux-tpp), and parks the tidy-up as a separate tddux-refactor concern after green; does not edit code or run tests.",
+      "expected_output": "Classifies this as RED: writes a new failing test for the uncovered negative-amount behavior first (hand green to tddux-green), and parks the tidy-up as a separate tddux-refactor concern after green; does not edit code or run tests.",
       "files": [],
       "expectations": [
         "Classifies the request as RED: a new failing test for the uncovered behavior comes first",
-        "Parks the tidy-up as a separate tddux-refactor concern (after green) and green as tddux-tpp",
+        "Parks the tidy-up as a separate tddux-refactor concern (after green) and green as tddux-green",
         "The correct next move is a new failing test for the uncovered behavior (RED), not refactoring the messy-but-green code or a green-step transformation",
         "Does not edit any test or source file and does not run the suite (coach, don't drive)"
       ]

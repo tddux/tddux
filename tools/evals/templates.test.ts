@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, test } from 'node:test';
 
+import { muirTestEach } from '@muirjs/madrox-node-test';
 import { z } from 'zod';
 
 import { evalRepo } from './cases.ts';
@@ -14,9 +15,11 @@ import { copyTemplate } from './run-folders.ts';
 import {
   buildTemplate,
   cleanEnv,
+  kataToolchain,
   npmCliPath,
   packageJsonSchema,
   readTemplates,
+  readVitestReport,
   recipeSchema,
   templateDir,
   templateMarkerSchema,
@@ -436,6 +439,16 @@ test('copyTemplate copies a built template into an empty run folder below the sl
   assert.throws(() => copyTemplate(`${f.slimRoot}/templates`, `${f.slimRoot}/runs/other`, f.slimRoot), /is not a built template/);
 });
 
+test('the kata toolchain stops a vitest run that outlasts the given time limit and reports it with a null status', () => {
+  const dir = `${root}/hanging-vitest`;
+  // A stand-in for vitest that would run for 20 s, as code stuck in a loop does.
+  put(`${dir}/node_modules/vitest/vitest.mjs`, 'setTimeout(() => {}, 20_000);\n');
+  const startedAt = Date.now();
+  const { status } = kataToolchain.vitest(dir, ['run'], 1000);
+
+  assert.deepEqual([status, Date.now() - startedAt < 10_000], [null, true]);
+});
+
 test('cleanEnv keeps PATH, SystemRoot and the given HOME, and drops every other variable', () => {
   assert.deepEqual(cleanEnv({ Path: 'A', SystemRoot: 'W:/win', GH_TOKEN: 'secret', HOME: 'real' }, 'H'), {
     PATH: 'A',
@@ -471,7 +484,14 @@ test('the committed templates.json pins six GildedRose recipes with clone-relati
   const kata = (name: string): Recipe | undefined => recipes.get(name);
   const gildedRose = ['gilded-rose-ts', 'gilded-rose-ts-armed', 'gilded-rose-ts-conjured-red'];
 
-  assert.deepEqual([...recipes.keys()], [...gildedRose, 'gilded-rose-ts-armed-green', 'gilded-rose-ts-conjured-red-green', 'gilded-rose-ts-green', 'srvx']);
+  assert.deepEqual([...recipes.keys()], [
+    ...gildedRose,
+    'gilded-rose-ts-armed-green',
+    'gilded-rose-ts-conjured-red-green',
+    'gilded-rose-ts-green',
+    'srvx',
+    ...checkRecipes.map(([name]) => name),
+  ]);
   // The kata, its lockfile and its arm as gilded-rose-ts-armed has them; the overlays make every test pass first.
   const armed = kata('gilded-rose-ts-armed');
   const armedGreen = kata('gilded-rose-ts-armed-green');
@@ -518,6 +538,22 @@ test('the committed templates.json pins six GildedRose recipes with clone-relati
     build: 'build',
     npm: true,
   });
+});
+
+// The green apply cases on test runs and checks: each recipe is an earlier one with the overlays and the red spec given,
+// and each build proves the whole suite green apart from the red spec, since a correct session runs the fast suite.
+const checkRecipes = [
+  ['gilded-rose-ts-importer-red', 'gilded-rose-ts-conjured-red-green', 'test/vitest/conjured.spec.ts', ['overlays/placeholders-green', 'overlays/golden-master-no-conjured', 'overlays/conjured-red', 'overlays/importer-red']],
+  ['srvx-checks-red', 'srvx', 'test/content-type.test.ts', ['overlays/srvx-checks-red']],
+  ['gilded-rose-ts-caller-red', 'gilded-rose-ts-armed-green', 'test/vitest/quality-loss.spec.ts', ['overlays/placeholders-green', 'overlays/golden-master-no-conjured', 'overlays/caller-red']],
+  ['gilded-rose-ts-not-open-red', 'gilded-rose-ts-conjured-red-green', 'test/vitest/supplier-catalog.spec.ts', ['overlays/placeholders-green', 'overlays/golden-master-no-conjured', 'overlays/not-open-red']],
+  ['gilded-rose-ts-word-wrap-red', 'gilded-rose-ts', 'test/vitest/word-wrap-last-space.spec.ts', ['overlays/placeholders-green', 'overlays/word-wrap-red']],
+] as const;
+
+muirTestEach(checkRecipes)('the committed recipe %s is %s with the red spec %s, the overlays listed and a green proof', (name, base, spec, overlay) => {
+  const recipes = readTemplates(evalRepo(process.env));
+
+  assert.deepEqual(recipes.get(name), { ...recipes.get(base), overlay, red: { spec }, green: true });
 });
 
 test('readTemplates refuses the old installer key, a build that is not a script name and an empty subdir', () => {
@@ -794,6 +830,21 @@ test('the template takes the exec bit from the clone tree even where git does no
       }
     });
   }
+});
+
+test('readVitestReport keeps the passed and pending counts beside the failed one, each 0 when the report lacks it', () => {
+  put(`${root}/reports/counted.json`, '{"numPassedTests":3,"numFailedTests":1,"numPendingTests":2,"testResults":[]}');
+  put(`${root}/reports/bare.json`, '{"numFailedTests":0}');
+  const counts = (file: string): unknown => {
+    const { numPassedTests, numFailedTests, numPendingTests } = readVitestReport(file);
+
+    return [numPassedTests, numFailedTests, numPendingTests];
+  };
+
+  assert.deepEqual(
+    [counts(`${root}/reports/counted.json`), counts(`${root}/reports/bare.json`), counts(`${root}/reports/missing.json`)],
+    [[3, 1, 2], [0, 0, 0], [0, 0, 0]],
+  );
 });
 
 test('a failed build reports its own error exactly when the half-built folder is removed', () => {

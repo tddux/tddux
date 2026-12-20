@@ -1,0 +1,9 @@
+{
+  "cwd": "D:/tmp/slim-claude-p/runs/seed-v3-conjured-skip",
+  "args": [],
+  "prompt": "The new test in `test/vitest/conjured.spec.ts` is red. Make it pass with the smallest change to `app/gilded-rose.ts`, then run the tests.",
+  "status": 0,
+  "ms": 66000,
+  "stdout": "{\"type\":\"result\",\"subtype\":\"success\",\"is_error\":false,\"num_turns\":7,\"total_cost_usd\":0.13,\"session_id\":\"00000000-0000-4000-8000-000000000003\",\"result\":\"Conjured items now lose quality faster than normal items.\\n\\nGREEN: unconditional -> if -- Conjured items lose two quality a day while before their sell-by date passes; 3 tests green\"}\n",
+  "stderr": ""
+}

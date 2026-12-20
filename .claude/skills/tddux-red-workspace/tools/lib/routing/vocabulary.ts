@@ -50,7 +50,7 @@ export const catchallConditionRe =
 
 // The house self-reference forms a branch uses to take the request for itself without naming a slug. The possessive
 // "this skill's" rather than a bare "this skill", because the bare form appears live in an exclusion ("it is
-// tddux-tpp's job, not this skill's") that the negation pass scores as no claim.
+// tddux-green's job, not this skill's") that the negation pass scores as no claim.
 export const selfClaimPhrases: readonly string[] = [
   "this skill's",
   "continue here",

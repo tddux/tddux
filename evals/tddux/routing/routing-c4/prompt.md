@@ -1,5 +1,5 @@
 ---
-tags: [routing, owner-tddux-red, second-hop-tddux-tpp]
+tags: [routing, owner-tddux-red, second-hop-tddux-green]
 max_turns: 3
 allowed_tools: [Read, Glob, Grep, Skill]
 ---

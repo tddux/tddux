@@ -1417,3 +1417,1348 @@ Expand each shard's mutate patterns and require exactly one shard per source fil
 ## phase-25 surprises `port-cases.ts` regenerates the trigger suites differently from what is committed
 **Impact:** a question for Lars; not committed.
 **Source:** 25-07-SUMMARY.md
+
+## phase-31 decisions Rename by a second generation in the names table, not a new map
+`tddux-tpp` -> `tddux-green` became the second rename in `names.ts`, and a run set is spelled at the oldest generation
+any of its names holds (`recordedGeneration`), so runs recorded under every era still aggregate.
+
+**Rationale:** one table owns every rename; old results stay readable without a per-era special case.
+**Source:** 31-01-SUMMARY.md, 31-SECURITY.md (T-31-02)
+
+## phase-31 decisions Parity against 0.1.1 frees only the description
+The one-time parity check (D-10) compares the renamed skill with `tddux@0.1.1` byte for byte except the description
+scalar; review WR-01 then held the free region to the description's own lines.
+
+**Rationale:** the fold promised the same procedure under a new name; only the trigger text may change.
+**Source:** 31-04-SUMMARY.md, 31-REVIEW.md (WR-01)
+
+## phase-31 decisions EVAL-03 option (a): a same-day 0.1.1 baseline, pass rule fixed before the runs
+78 runs, 11.58 USD, compared by Wilson interval against the baseline arm; Lars approved the spend ("1-3: OK").
+
+**Rationale:** a same-day baseline removes model drift from the comparison; a pre-registered rule keeps the verdict honest.
+**Source:** 31-06-SUMMARY.md, evals/results/fold-31/FINDINGS.md
+
+## phase-31 decisions Equivalent mutants get named Stryker disable comments; guards stay
+151 of 176 survivors were killed with behaviour tests; 15 equivalent or unreachable ones got a disable comment naming
+the mutator and the reason, and the green-asks set-check guard was kept rather than deleted.
+
+**Rationale:** a contrived test for an unobservable mutant tests internals; deleting a guard loosens a gate.
+**Source:** 31-MUTATION-FIX.md
+
+## phase-31 lessons A codemod over a slug misses tokens next to escapes and data derived from the text
+The rename codemod skipped `\ntddux-tpp` (the `n` of the escape read as a word character) and left pinned lengths,
+offsets, sorted lists and removed/added counts that follow the slug's length.
+
+**Context:** mutation test 9c and eight provenance tests failed; all were fixed by hand with no gate rule changed.
+**Source:** 31-03-SUMMARY.md, 31-05-SUMMARY.md
+
+## phase-31 lessons A rename can be "done" while nothing stops the old name returning
+Verification passed with no check that fails if `tddux-tpp` comes back; validation proved it with a temporary break
+that every existing check let through, and added `retired-names.test.ts`.
+
+**Context:** D-09 finding 6 had been deferred to the milestone review.
+**Source:** 31-VALIDATION.md, 31-VERIFICATION.md
+
+## phase-31 lessons Half-renamed suites: config renamed, grading rubrics not
+The e2e suites' `trackSkills` named `tddux-green` while `targets.json` and `evals.json`, which the harness grades
+against, still named `tddux-tpp`, because the plan filed them as records.
+
+**Context:** review WR-03; fixed slug-only.
+**Source:** 31-REVIEW.md
+
+## phase-31 lessons A changed description is a behaviour change for the CHANGELOG
+The Unreleased entry first said only the name changed; the new description changes when the skill loads.
+
+**Context:** review WR-02, fixed after 31.1-03 merged.
+**Source:** 31-REVIEW.md
+
+## phase-31 lessons Adding a plugin file needs the refactor workspace check, which holds the hygiene scope floor
+A plugin file added in Phase 31.1 broke four hygiene tests; CI's Evals check caught it because no local run of the
+refactor workspace check followed the new file. (Corrected 2026-12-14: an earlier version said that check does not
+run check-hygiene.test.ts; it has since 6fe522cb.)
+
+**Context:** fixed by raising the scope floor to 201/198 (f49395a8); a plan that adds a shipped file runs the
+refactor workspace check.
+**Source:** CI run on 01ee1e05; 31-VALIDATION.md (allowed checks list)
+
+## phase-31 lessons A new test file can trip the repo's own old-name check
+`retired-names.test.ts` held the first-generation token in a comment and failed the Names check in CI.
+
+**Context:** fixed in b3c18e48; run `check-names.ts` on every new file before pushing.
+**Source:** CI Names check on 8e469830
+
+## phase-31 patterns Prove a coverage gap with a temporary break
+Break the shipped text the way the requirement forbids, run every check, and add a test only when all stay green.
+
+**When to use:** validating that a requirement has a check that fails on breakage.
+**Source:** 31-VALIDATION.md
+
+## phase-31 patterns Line-multiset proof for a mechanical rename
+Map the old slug onto the removed lines and compare removed and added line multisets; zero residual outside the listed
+hand edits proves the commit is the rename and nothing else.
+
+**When to use:** auditing a large rename or codemod commit.
+**Source:** 31-SECURITY.md (T-31-06)
+
+## phase-31 patterns Pin eval cells to a SHA so later phases stay out
+The run set pinned the arms to 645dc7d7 and the baseline to d8d0def5, so Phase 31.1 merges during the run could not
+change what was measured.
+
+**When to use:** any metered run that spans other work on the branch.
+**Source:** 31-06-SUMMARY.md, 31-SECURITY.md (T-31-14)
+
+## phase-31 patterns Mutation fixes verified by CI instead of the local queue
+A worker writes killing tests and applies each mutant by hand where it can; the pushed branch's CI mutation run is the
+real check.
+
+**When to use:** survivors spread over many files while the heavy lock is busy.
+**Source:** 31-MUTATION-FIX.md
+
+## phase-31 surprises The renamed skill outscored 0.1.1 on the apply kata
+Sonnet wrote the GREEN line and read transformations.md in 8 of 8 apply runs against 1 of 8 on 0.1.1.
+
+**Impact:** the new make-pass description likely triggers more often (inferred; transcripts not kept).
+**Source:** 31-06-SUMMARY.md
+
+## phase-31 surprises Opus seldom reads the transformation list on the apply kata, on both versions
+1/5 and 0/5 (invoke twin 1/5).
+
+**Impact:** an existing gap, carried to Phase 36.
+**Source:** evals/results/fold-31/FINDINGS.md
+
+## phase-31 surprises Mutation survivors were mostly older debt
+About 140 of 176 survivors sat in Phase 29 files (first-skill.ts alone 119), not in Phase 31's changes.
+
+**Impact:** the milestone-end 100 rule pulls old debt into the current milestone.
+**Source:** 31-MUTATION.md
+
+## phase-31 surprises A pathless rg hung a background researcher for five hours
+`rg -l <pattern>` with no path read stdin in a subagent shell and never returned.
+
+**Impact:** briefs now say to always pass a path.
+**Source:** STATE.md session notes; memory rg-no-path-hangs-background-shell
+
+## phase-26 decisions Port first, then mutation to 100, one CI row per plan
+Plans 01-07 moved the refactor workspace to TypeScript with printed output held byte-identical to a committed capture;
+plans 08-18 each took one or two Workspace mutation rows to 100 and confirmed every earlier row stayed there.
+
+**Rationale:** a port bug and a test gap look the same in a mutation report; separating them kept each round's
+survivors attributable to one plan.
+**Source:** 26-CONTEXT.md, 26-01..26-18-SUMMARY.md
+
+## phase-26 decisions Remove equivalent mutants by simplifying code, disable only what cannot be simplified
+Executors replaced index loops with slices, dropped fallbacks nothing read and removed no-op regex parts; 34 mutants
+stayed disabled, each with a reason.
+
+**Rationale:** a disable comment is a claim a later edit can falsify; simpler code removes the claim. Every
+simplification was proved with an old-vs-new differential run on generated inputs plus a broken control copy.
+**Source:** 26-12..26-18-SUMMARY.md, D-07
+
+## phase-26 decisions Fix scope after review: warnings plus the one Info item the phase caused
+WR-01..WR-03, IN-09 (a dropped regex anchor that made long answers quadratic) and IN-14 were fixed; other Info items
+predate the phase and stay open with reasons.
+
+**Rationale:** the phase owns regressions it introduced, not every old gap a reviewer sees.
+**Source:** 26-REVIEW.md (Fix scope)
+
+## phase-26 decisions Targeted local Stryker runs allowed under the shared lock
+Lars, 2026-12-10: "You may run targeted mutation test runs locally instead of delegating all mutation test runs to
+CI. Comply with /lars-shared-machine". CI stays the done-check.
+
+**Rationale:** a narrowed local run finds survivors in minutes instead of a 40-minute CI round.
+**Source:** AFK-LOG-2026-12-09.md
+
+## phase-26 lessons A repo-relative path in a test breaks inside the Stryker sandbox
+Plan 12 lost a CI round to a test comparing a path relative to the repo root; tests now read the tree through
+`import.meta.dirname`, which resolves to the real repo from the sandbox.
+
+**Source:** 26-12-SUMMARY.md, 26-15-SUMMARY.md
+
+## phase-26 lessons A rewrite can add its own equivalent mutants
+`replace(re, '')` (plan 13) and `slice(0` / `indexOf + 1` (plan 14) each produced new survivors after the rewrite meant
+to remove old ones. Hand-written mutants run against a copy at sandbox depth caught them before later pushes.
+
+**Source:** 26-13-SUMMARY.md, 26-14-SUMMARY.md, 26-15-SUMMARY.md
+
+## phase-26 lessons Some mutants are only detected because they time out
+Plan 18's round 2 found three equivalent mutants that had always shown as Timeout; a faster runner turned them into
+survivors. IN-09's anchor-removal mutants are killed only by a 500 ms time limit in a test.
+
+**Source:** 26-18-SUMMARY.md, 26-REVIEW-FIX-B.md
+
+## phase-26 lessons "Output identical" is not "behaviour identical" for parsers
+The ported argument parser and fence check printed the same output on every captured run but still accepted
+`--runs --dry-run` as a paid run (WR-02) and missed a class-less constructor fence (WR-01); both came from the old
+scripts and only a reviewer's probe found them.
+
+**Source:** 26-REVIEW-A.md, 26-REVIEW-FIX-A.md
+
+## phase-26 lessons GSD agents cannot message the main session
+The fixer and auditor agents have no SendMessage or Write tool as briefed: lock events go to a log file the main
+session announces from, and the security auditor returns SECURITY.md content for the orchestrator to save.
+
+**Source:** 26-REVIEW-FIX-A.md, 26-SECURITY.md
+
+## phase-26 patterns Capture-and-compare for a port
+`baseline/capture.ts` runs every checker and dry run, normalizes machine paths and diffs against a committed baseline
+(`40 same, 0 differ`); `baseline/ported` replaced `baseline/before` once plan 07's intended changes landed.
+
+**Source:** 26-01-SUMMARY.md, 26-07-SUMMARY.md
+
+## phase-26 patterns No paid session from any test
+Every test that could reach a spawn sets CLAUDE_BIN to a never-created path in its temp folder and cuts PATH to an
+empty folder, then asserts the spawn-error line.
+
+**Source:** 26-05, 26-06, 26-17-SUMMARY.md; T-26-13 in 26-SECURITY.md
+
+## phase-26 patterns One shared mutation brief, one short prompt per plan
+Plans 09-18 ran from one brief file with the plan number substituted, plus a few lines of lessons from the previous
+plan.
+
+**Source:** session scratchpad mutation-brief.md; 26-09..26-18-SUMMARY.md
+
+## phase-26 surprises Red gate row time swung from 32 to 56 minutes with no file change
+The 90-minute CI limit was never hit, but the row's time depends on the runner, not only the code.
+
+**Source:** 26-12..26-18-SUMMARY.md
+
+## phase-26 surprises Most plans reached 100 in one CI round
+Plans 15, 16 and 17 needed one round each after hand-written mutant passes; plan 18 needed three.
+
+**Source:** 26-15..26-18-SUMMARY.md
+
+## phase-26 surprises The duplicate-walk gate's glob was wrong on this machine
+`-g '!lib/**'` did not exclude `tools/lib/catalog-walk.ts`; `-g '!**/lib/**'` does, and the requirement holds.
+
+**Source:** 26-VALIDATION.md (note 1)
+
+## phase-27 decisions Zod for every JSON parse site in tools/evals, in its own plan after the rest
+Lars asked whether the rewritten scripts use npm packages where relevant, and ruled "1: I want in in a plan after
+27-12". Plan 27-13 moved every JSON parse in harness and test code onto Zod 4.6.7 schemas (two documented
+exceptions: `stryker.base.ts` and one check-skills test) and deleted the hand-written checks Zod replaced.
+
+**Rationale:** one schema per record type is one source of truth for its shape; running it last kept the twelve
+earlier plans' mutation baselines readable.
+**Source:** 27-CONTEXT.md D-18, REQUIREMENTS.md HRN-07, 27-13-SUMMARY.md
+
+## phase-27 decisions Q10 (`for...of` style) declined under the Array-methods rule
+27-02 converted `forEach` calls to `for...of` as review item Q10 asked; Claude reverted it (d11c1341) because Lars's
+standing rule (2026-10-27) prefers Array methods outside performance-critical code, and amended SC1 and HRN-01.
+
+**Rationale:** a review item from an earlier milestone does not outrank a standing ruling of Lars's.
+**Source:** AFK-LOG-2026-12-09.md, 27-VERIFICATION.md (round 1 gap), 27-02-SUMMARY.md update note
+
+## phase-27 decisions Scoped grants go into new `-v2` suites; old suites pinned by sha256
+SEC-01 added ten `-v2` apply suites with scoped `Edit`, `Read`, `npx vitest` and `npx tsc` grants and left the
+recorded suites byte-identical, pinned by sha256 in apply-suites.test.ts.
+
+**Rationale:** recorded run sets must stay reproducible; a grant change is a new suite, not an edit.
+**Source:** 27-10-SUMMARY.md, 27-RESEARCH.md (Open Questions, RESOLVED)
+
+## phase-27 decisions WR-02 and every Info item left open with reasons
+The fixer took CR-01 and WR-01, WR-03..WR-09; WR-02 (templates shared across checkouts) predates the phase and goes
+to the milestone review round.
+
+**Rationale:** same scope rule as Phase 26: the phase fixes what it caused or what blocks a merge.
+**Source:** 27-REVIEW.md (Fix scope)
+
+## phase-27 lessons A merged review needs both halves before the fixer runs
+Splitting the review into source (A) and tests (B) let each reviewer read its 23-25 files in full; B found the
+line-ending dependence (WR-04) and the grandchild-kill test without a positive control (WR-05), which A could not see.
+
+**Source:** 27-REVIEW-A.md, 27-REVIEW-B.md
+
+## phase-27 lessons Exact pins expose messages that partial regexes hid
+WR-09's exact pins showed `npm must be true or absent` and an overlay refusal naming the whole list instead of the
+bad entry; both were invisible under the old partial regexes.
+
+**Source:** 27-REVIEW-FIX.md (WR-09)
+
+## phase-27 lessons Byte-exact tests need a `.gitattributes`, not only a CI setting
+The sha256 pins and the port-cases drift test passed in CI only because the workflow turns `core.autocrlf` off; a
+default Windows checkout failed all 14 legs. `evals/** text=auto eol=lf` fixed it for every checkout.
+
+**Source:** 27-REVIEW-B.md WR-01, commit b0a6806c
+
+## phase-27 lessons A new error message is a new mutation target
+CR-01's refusal took three CI rounds: the `', '` separator and then `length > 1` each survived once. Pin the whole
+message, including the single-item form, in the first test.
+
+**Source:** 27-REVIEW-FIX.md (CI table)
+
+## phase-27 lessons Lenient reader schemas weaken writer tests
+Reading a writer's output through a reader schema with `.catch(true)` and stripped keys let a writer omit `scored` or
+`weight` and still pass; writer tests now read through a strict `z.json()` leaf.
+
+**Source:** 27-REVIEW-B.md WR-06, commit eb8e6268
+
+## phase-27 patterns Review in two parts by file kind, merged with phase-wide ids
+Part A source and workflows, part B tests and fixtures, merged into one REVIEW.md that names each source finding.
+
+**Source:** 27-REVIEW.md
+
+## phase-27 patterns Security auditor output saved by the orchestrator, open items closed from evidence
+The auditor has no Write tool; its one low open item (T-27-51, row durations) was closed by reading the durations from
+`gh run view --json jobs` into 27-13-SUMMARY.md, the mitigation it named.
+
+**Source:** 27-SECURITY.md, 27-13-SUMMARY.md (Row durations)
+
+## phase-27 patterns Forced Evals mutation dispatch as the done-check for every round
+Every plan and fix round read a forced `workflow_dispatch` run, so incremental caching could not hide a survivor.
+
+**Source:** 27-13-SUMMARY.md, 27-REVIEW-FIX.md, T-27-50
+
+## phase-27 surprises Zod was already in the lockfile
+Zod 4.6.7 arrived transitively through mutation-server-protocol before the phase; adding it as a direct dependency
+changed no locked bytes.
+
+**Source:** 27-SECURITY.md T-27-SC
+
+## phase-27 surprises `assertBelowRuns` was safe after all
+Round 1 verification flagged a `runs/../x` escape; `forwardSlashes` calls `path.resolve` first, and an existing test
+already refuses `runs/../escape`. The item was withdrawn.
+
+**Source:** 27-VERIFICATION.md (round 2)
+
+## phase-27 surprises Re-aggregating an old run set dropped results silently
+repro-22.1 re-aggregated to 21 refactor runs instead of 30 because case tags had changed since; nothing reported it
+until CR-01 made aggregate refuse.
+
+**Source:** 27-REVIEW-A.md CR-01, commit 1ab2320a
+
+## phase-28 decisions A drift guard over a registry of ask classes, not one generated paragraph
+The step-ownership paragraph lives in eight places with different jobs (the seam, three step-1 tables, three
+narratives, the three-laws `Classify first:` paragraph). Phase 28 kept the copies and added `drift.ts`: a registry of
+ask classes, pinned omissions per copy, and FAIL rows for MISSING, EXTRA, OWNER and DANGLING.
+
+**Rationale:** each copy is worded for its own reader; generating one text into eight places would have changed
+shipped wording far beyond RED-01.
+**Source:** 28-CONTEXT.md D-09, D-10; 28-01-SUMMARY.md
+
+## phase-28 decisions The narratives keep their old asks by design
+The narrative sections that step 1 points to were left as subset copies with pinned omissions (IR-12, IR-32).
+
+**Rationale:** widening them is narrative parity, a separate change with its own review cost.
+**Source:** 28-INSTRUCTION-REVIEW.md IR-12, IR-32
+
+## phase-28 decisions The paid eval was proposed, not run, inside the phase
+28-03 wrote 28-EVAL-PROPOSAL.md with a fixed reading rule; Lars approved it on 2026-12-12 ("Approve RED-01 paid
+eval."). It runs at milestone close, after the milestone review round, so it measures the final shipped text.
+
+**Rationale:** the review loop kept changing the right-reason paragraph; an earlier run would have measured wording
+that does not ship.
+**Source:** 28-CONTEXT.md D-12; AFK-LOG-2026-12-09.md
+
+## phase-28 decisions Late wording findings batched to the milestone round
+After round 9 found nothing above low, the remaining wording points (IR-24, IR-29, IR-30, IR-44, IR-49, IR-52) went
+to the milestone review round as one edit with one review.
+
+**Rationale:** every shipped-text edit restarts a three-reviewer round; batching keeps the loop finite.
+**Source:** 28-INSTRUCTION-REVIEW.md
+
+## phase-28 lessons A token guard on a gloss word is hollow
+WR-01: the c12/`shape` guard matched only "arrange-act-assert", so replacing the structure clause while keeping the
+parenthetical stayed green. Guard the clause itself, and add a removal control that edits only the clause.
+
+**Source:** 28-REVIEW.md WR-01; 28-REVIEW-FIX.md
+
+## phase-28 lessons An allowed omission can hide a contradiction
+WR-02: the three-laws paragraph was listed as an allowed omission while it actually routed the new asks to "no skill
+owns it". An omission list needs a reason per entry, checked against what the omitted copy says.
+
+**Source:** 28-REVIEW.md WR-02
+
+## phase-28 lessons First-match routing makes substrings dangerous
+"structure this test" is a substring of "restructure this test" (a tidy, branch (d)); "fit the way the codebase writes
+its tests" caught "rewrite this test file to match". A new clause in a first-match branch needs a guard word that
+tidy asks do not contain ("the test being written", "a new test").
+
+**Source:** 28-INSTRUCTION-REVIEW.md IR-01, IR-17, IR-33
+
+## phase-28 lessons Each fix to an instruction paragraph opened a new edge
+The right-reason paragraph went through rounds 3 to 9; each round's fix exposed a new path (report line vs no line,
+false green as pin, stand-in vs stop, advice-only runs). Write the paragraph against every rule it touches at once
+(stop, run, stand-in, RED, PIN, false green, fixed after a verdict, no-line list) before the first review.
+
+**Source:** 28-INSTRUCTION-REVIEW.md rounds 3-9
+
+## phase-28 lessons Verify the review the success criterion names
+28-VERIFICATION round 1 found SC2 unmet: only the skill reviewer had seen the final text, while SC2 names three
+reviewers. Run every reviewer a criterion names on the final text, not only on round 1.
+
+**Source:** 28-VERIFICATION.md (previous_status gaps_found)
+
+## phase-28 patterns FAIL rows, never skips
+Every way the drift rule can fail to run (no source, no omission list, unparsed copy, dangling back-reference,
+unknown omission) produces a named FAIL row; evasion entry CLS5 proves the registry row fires.
+
+**Source:** 28-SECURITY.md T-28-02
+
+## phase-28 patterns Test-support code out of the gate's reader
+Removal-control utilities and one real-tree loader live in `routing-gate/context-edits.ts`, imported only by tests,
+so `context.ts` stays the gate's reader.
+
+**Source:** 28-INSTRUCTION-FIX.md round 5 (IR-35, IR-36)
+
+## phase-28 patterns Forced dispatches after every code push
+Each fix round pushed once and read forced Workspace and Evals mutation dispatches; a later push cancels the earlier
+pair, so only the last complete pair counts.
+
+**Source:** 28-INSTRUCTION-FIX.md, 28-REVIEW-FIX.md
+
+## phase-28 surprises Eight copies, not five
+The roadmap said five files; research found eight copies across five files, including the three-laws paragraph that
+step 2 sends readers to.
+
+**Source:** 28-RESEARCH.md; 28-CONTEXT.md D-09
+
+## phase-28 surprises The eval proposal drifted from itself
+Adding c5 and c9 to Arm A changed the question to Lars (88 sessions) but not the tables and run set (72); the security
+auditor caught it.
+
+**Source:** 28-SECURITY.md auditor note 4
+
+## phase-28 surprises A weekly usage limit stopped the verifier mid-run
+The re-verification resumed after the reset with SendMessage and finished without rework.
+
+**Source:** session record, 2026-12-12
+
+## phase-28.1 decisions One identical overrides block in all three install trees
+tools/evals and both workspaces under .claude/skills carry the same exact-version `overrides` block (minimatch
+11.0.12, qs 6.17.2, nx and @nx/devkit 24.1.1), and copies.test.ts fails when the blocks differ.
+
+**Rationale:** one rule for the three trees keeps the audit result the same everywhere; an unused override does no harm.
+**Source:** 28.1-02-SUMMARY.md; 28.1-SECURITY.md (T-28.1-09)
+
+## phase-28.1 decisions nx and @nx/devkit go to 24.1.1, outside angular-typechecker's declared ranges
+Claude chose an override to 24.1.1 over the newest nx 23.x plus an undici override; Lars accepted it ("1: OK").
+
+**Rationale:** the workspace uses only the atc CLI, which a load probe showed loads no nx module, and 24.1.1 clears the
+23 nx-chain alerts without bringing the undici advisory.
+**Source:** 28.1-03-SUMMARY.md; 28.1-VERIFICATION.md (overrides entry); AFK-LOG-2026-12-09.md
+
+## phase-28.1 decisions Eval-input alerts are dismissed, not fixed
+The 31 alerts on recorded eval inputs (srvx lockfile, kata fixtures) are dismissed with two fixed comments (C1
+tolerable_risk, C2 not_used), so the recorded inputs stay byte-identical. Claude applied them through the API on
+Lars's instruction "You apply dismissals using `gh` CLI or GitHub REST/GraphQL API".
+
+**Rationale:** changing a recorded eval input would invalidate the eval results that depend on it.
+**Source:** 28.1-ALERTS-AUDIT.md; 28.1-DISMISSALS.md
+
+## phase-28.1 decisions The remaining alerts close with the milestone PR
+No early dependency PR; the 46 open alerts and code scanning #1 close when PR #5 merges (Lars: "1: OK").
+
+**Rationale:** every one is already fixed on the branch; a separate PR would duplicate the milestone merge.
+**Source:** AFK-LOG-2026-12-09.md; 28.1-VERIFICATION.md
+
+## phase-28.1 decisions ignore-scripts is set per tree, not only per CI command
+An `.npmrc` with `ignore-scripts=true` sits in each install tree, so a local `npm ci` skips nx 24.1.1's postinstall too.
+
+**Rationale:** the "postinstall never runs" claim held only for CI installs before (WR-01).
+**Source:** 28.1-REVIEW.md WR-01; 28.1-REVIEW-FIX.md
+
+## phase-28.1 lessons Merging a fix needs every guarding suite, and the PR's CI after the push
+A review-round fix rewrote the red workspace's stryker.base.ts; tools/evals/stryker-base.test.ts keeps the three
+Stryker bases identical, so Evals check and every Evals mutation row went red for two pushes (fixed in 72267bb4).
+
+**Context:** the merge had run only the red check and the copies guard, not the full tools/evals suite.
+**Source:** 28.1-REVIEW.md IN-02; 28.1-VERIFICATION.md
+
+## phase-28.1 lessons A claim that rests on a CI flag needs saying so, or a local control
+"nx's postinstall never runs" was true only because the workflows pass `--ignore-scripts`; a plain local install would
+have run it.
+
+**Context:** found by the phase code review, closed by the `.npmrc` files.
+**Source:** 28.1-REVIEW.md WR-01
+
+## phase-28.1 lessons A planned "Lars applies" step can be superseded by his later ruling
+The dismissal record and the threat model both said Lars applies each row and Claude dismisses nothing; his later
+instruction moved the action to Claude, and two records then contradicted the log until corrected.
+
+**Context:** the security audit left T-28.1-21 open (medium, non-blocking) on that contradiction.
+**Source:** 28.1-SECURITY.md T-28.1-21; 28.1-DISMISSALS.md
+
+## phase-28.1 lessons Exact-version overrides need a written removal condition
+Each override now has its reason and the upstream version that lets it go recorded in RUN-GATE.md.
+
+**Context:** without it the pins stay frozen until someone edits three manifests together (IN-01).
+**Source:** 28.1-REVIEW.md IN-01; 28.1-REVIEW-FIX.md
+
+## phase-28.1 patterns Verify a dependency move by integrity, signatures and a lockfile diff
+Compare each moved package's lockfile integrity with `npm view`, run `npm audit signatures`, and diff the lockfile
+against the phase base so every moved path traces to a recorded step.
+
+**When to use:** any phase that changes dependencies in a public repository.
+**Source:** 28.1-SECURITY.md (Supply-chain evidence)
+
+## phase-28.1 patterns A mutation run with no mutants fails
+Stryker breaks below 100 and the workflows fail a run that found no mutants, so a green mutation run means a score of
+100 on files that were actually selected.
+
+**When to use:** after a glob or matcher library changes (here minimatch 10 to 11).
+**Source:** 28.1-01-SUMMARY.md; 28.1-SECURITY.md T-28.1-04
+
+## phase-28.1 patterns Dismissals as a committed record first, applied second
+Write each dismissal as a row (alert, package, manifest, reason, comment key) and apply only those rows; the audit then
+checks GitHub against the record row by row.
+
+**When to use:** dismissing security alerts in bulk.
+**Source:** 28.1-DISMISSALS.md; 28.1-SECURITY.md T-28.1-19
+
+## phase-28.1 surprises Newest nx 23.x brought a new advisory
+nx 23.3.x pulled an undici version with its own advisory, which turned the plan from "newest 23.x" into nx 24.1.1.
+
+**Impact:** the out-of-range override and the SC2 / SEC-05 gap that Lars then accepted.
+**Source:** 28.1-03-SUMMARY.md; AFK-LOG-2026-12-09.md
+
+## phase-28.1 surprises minimatch 11 removed makeRe, which nx 23.1.0 calls
+The minimatch override would have broken nx 23.1.0's glob code; it was accepted as a risk because nothing runs nx, and
+became moot with nx 24.1.1.
+
+**Impact:** recorded as AR-28.1-01.
+**Source:** 28.1-SECURITY.md T-28.1-16; RUN-GATE.md
+
+## phase-28.1 surprises nx 24.1.1 declares a vulnerable minimatch
+nx 24.1.1 asks for minimatch 11.0.8, inside the advisory's range; the shared override keeps the tree on 11.0.12.
+
+**Impact:** the minimatch override stays until nx declares 11.0.10 or later.
+**Source:** 28.1-SECURITY.md auditor note 2; RUN-GATE.md
+
+## phase-29 decisions Full fold: tddux-tpp folds into tddux-green
+Lars ruled the full fold against Claude's green-consults-tpp recommendation; `/tddux:tddux-tpp` goes and the release is
+0.2.0.
+
+**Rationale:** Lars: no measurable routing difference between the split variants, and "TPP" is not a TDD phase, so
+users get TPP's benefit without knowing the term.
+**Source:** 29-DECISION.md, 29-07-SUMMARY.md
+
+## phase-29 decisions Stage 2 (tpp-consult-only) deferred on a probe instead of 180 paid runs
+Five single-turn probes showed `user-invocable: false` leaves the model's skill listing unchanged, so the arm would
+re-sample green-consults-tpp.
+
+**Rationale:** the plan's run-by-default rule rested on routing being unmeasured; R6 measured it for 0.11 USD.
+**Source:** 29-05-SUMMARY.md, FINDINGS.md "Stage 2"
+
+## phase-29 decisions Reword one ambiguous ask mid-stage rather than discard the arm results
+GK-03 ("red test for X") read as a red-step ask; its plain prompt was reworded, the old runs set aside and rerun, and a
+guard test bans the opening.
+
+**Rationale:** the ambiguity was in the case, not the skills; every arm got the same new wording.
+**Source:** 29-04-SUMMARY.md, 29-AFK-LOG.md
+
+## phase-29 decisions Narrow aggregate's cases-tree guard instead of rerunning 294 runs
+The guard compared the whole evals/tddux tree; it now compares each case's own folder and its suite.json.
+
+**Rationale:** the trees differed only in GK-03's prompts; a rerun would have cost about 29 USD and replaced read
+results.
+**Source:** 29-06-SUMMARY.md, 29-REVIEW-FIX.md (WR-03)
+
+## phase-29 lessons The split helps Sonnet, not Opus
+Baseline Sonnet loaded no skill in 65 of 138 runs; Opus baseline missed only 2 of 102.
+
+**Context:** the routing gain of a dedicated green skill is a Sonnet gain; Opus already routes the shipped skills.
+**Source:** 29-DECISION.md "Stage 1 comparison"
+
+## phase-29 lessons A guard that hashes a whole folder is stricter than its purpose
+One reworded case made every later run of every case look like a different version.
+
+**Context:** the version key must be per case (folder plus suite.json), and the same guard must serve every reader of
+the results (first-skill.ts and aggregate.ts).
+**Source:** 29-06-SUMMARY.md, 29-REVIEW.md WR-01, WR-03
+
+## phase-29 lessons The init `skills` field is not the model's skill list
+`user-invocable: false` drops a skill from system/init's `skills` and `slash_commands`, yet the model still lists it.
+
+**Context:** measure what the model sees by asking it, not by reading init metadata.
+**Source:** FINDINGS.md "Stage 2 cell" (R6)
+
+## phase-29 lessons A recommendation that rests on structure alone can be overruled on product grounds
+With routing tied, Claude chose by Core Value structure; Lars chose by what users must know.
+
+**Context:** when evidence ties, name the tie plainly and let the product owner weigh user-facing vocabulary.
+**Source:** 29-DECISION.md
+
+## phase-29 patterns Staged paid evals with written stop rules
+Count, cost range and stop maximum committed before part 1; each part booked at most 30 minutes under the heavy lock;
+stop arithmetic logged before each part.
+
+**When to use:** any metered eval run on a shared machine with usage limits.
+**Source:** FINDINGS.md "Stop rules", 29-04-PLAN.md
+
+## phase-29 patterns Resume a usage-limit stop by setting runs aside, then `run`
+Limit-stopped runs go to `set-aside-<n>/` through the harness's `setAside`; one `run` restarts them with the
+never-started ones.
+
+**When to use:** after a usage-limit stop leaves started runs without results.
+**Source:** 29-05-SUMMARY.md, FINDINGS.md part log
+
+## phase-29 patterns Cheap probe before a paid arm
+Settle whether an arm can differ (same model-facing input) before paying to measure it.
+
+**When to use:** an eval arm whose difference is a metadata flag.
+**Source:** FINDINGS.md R6
+
+## phase-29 patterns Re-run the verifier after Lars answers its human items
+A gaps_found report with human items closes by recording Lars's verbatim answers, then a fresh verifier pass.
+
+**When to use:** any GSD verification that returns human_needed or uncertain items.
+**Source:** 29-VERIFICATION.md
+
+## phase-29 surprises The usage limit reset earlier than its message said
+The refusal said it reset at 22:00; runs resumed at 20:10.
+
+**Impact:** parts can be retried before the stated reset; the refused runs still need a rerun.
+**Source:** 29-AFK-LOG.md
+
+## phase-29 surprises Near-miss precision held in every arm
+No run in any arm or model fired a wrong skill first; near-miss asks were avoided 14 of 14 (Sonnet) and 12 of 12
+(Opus).
+
+**Impact:** adding a green skill cost no precision; the remaining misses are under-triggering (Phase 31 work).
+**Source:** 29-DECISION.md
+
+## phase-29 surprises Opus ran faster per run than estimated
+204 Opus runs took 19 minutes and 102 took 10 at c = 4, well inside their 25 and 13 booked minutes.
+
+**Impact:** future Opus parts can be booked shorter.
+**Source:** FINDINGS.md part log
+
+## phase-29 surprises Spend landed at the low end
+666 runs cost 64.16 USD against a 64-134 USD written range and a 177 USD stop maximum.
+
+**Impact:** the per-run maxima used for stop rules are conservative; keep them as the safety margin.
+**Source:** FINDINGS.md "Results"
+
+## phase-30 decisions Skill lists come from the folders, held both ways
+The step-skill set is read from the folders under plugins/tddux/skills that hold a SKILL.md, with tddux-coach the one
+recorded exemption; each closed list (routing, doing, hygiene) is compared to the folders in both directions, and an
+unreadable folder yields no folders so every list entry is reported.
+
+**Rationale:** a new, renamed or removed skill folder must fail the gate instead of passing unseen.
+**Source:** 30-CONTEXT.md (D-01..D-03), 30-01-SUMMARY.md
+
+## phase-30 decisions Role-sentence ledger instead of rewording shipped text
+The reverse coverage check as first scoped failed nine shipped role sentences; they sit on a measured ledger matched
+as whole sentences, and the shipped text stays unchanged.
+
+**Rationale:** the phase changes the gate, not the plugin; plugins/tddux had to stay byte-identical.
+**Source:** 30-RESEARCH.md, 30-CONTEXT.md (D-13), 30-04-SUMMARY.md
+
+## phase-30 decisions One edge list with a kind, floors counted on SKILL.md only
+Hand-offs are a readonly list of edges with kind forward or handback; edges are read in every Markdown file of a skill
+folder, but the floors count SKILL.md only, as 0.1.1 did.
+
+**Rationale:** counting floors over every file loosened them (T-30-10); restored and caught by entry EDG4.
+**Source:** 30-CONTEXT.md (D-08..D-10), 30-SECURITY.md (T-30-10)
+
+## phase-30 decisions Coverage requires the covering class's owner to match the destination
+A routing sentence counts as covered only when a class it holds routes, through the seam, to the skill the sentence
+affirms; a lettered reference other than "is (x)" leaves the sentence unresolved, except sentences matching the
+parser's residual marker.
+
+**Rationale:** the deep reviewer showed any-token coverage passed a sentence routing to the wrong skill; a general
+"(x) through (y)" exemption would let "goes to (a) through (b)" pass.
+**Source:** 30-REVIEW-W3-FIXES.md, 30-REVIEW-W5-FIXES.md
+
+## phase-30 decisions Phase code at 100 mutation, earlier phases' survivors owed by the milestone
+AC 9 was read as Phase 30's own code at 100; the Phase 29 eval tools' survivors (129 survived, 39 no coverage) stay
+owed by the milestone gate.
+
+**Rationale:** the milestone rule allows phases to close below 100 but not the milestone; the survivors are in files
+Phase 30 did not touch.
+**Source:** 30-VALIDATION.md, 30-MUTATION-FIXES.md
+
+## phase-30 decisions Equivalent mutants get a disable comment with the reason
+Mutants no test can tell from the code (the step-skills sort, collisions `<=`, the one-entry exempt join, a check-hygiene
+filler list) carry the repository's Stryker disable comment stating why.
+
+**Rationale:** the repo's style for equivalent mutants; a reason makes the comment reviewable.
+**Source:** 30-MUTATION-FIXES.md
+
+## phase-30 lessons A pair review after every wave fix finds real gaps
+Each thermos-claude round on fixes found something the previous round missed: any-token coverage, the M16 overclaim,
+slug-less branch sentences, hand-offs in reference files, a floor loosening, lettered references other than "is (x)".
+
+**Context:** fixes made after a review were themselves unreviewed until the next round.
+**Source:** 30-REVIEW-W2-FIXES.md, 30-REVIEW-W3-FIXES.md, 30-REVIEW-W5-FIXES.md, 30-SECURITY.md
+
+## phase-30 lessons A review fix can loosen a gate
+The WR-02 fix made floors count every Markdown file, which the security audit caught as a repudiation threat.
+
+**Context:** restored to SKILL.md-only counting, with evasion entry EDG4 showing it depends on the fix.
+**Source:** 30-SECURITY.md (T-30-10), 30-REVIEW-FIX.md
+
+## phase-30 lessons Mutation survivors pointed at a real defect
+Two survivors were not test gaps but behaviour gaps: removing "is (x)" with an empty string could join "(" and "b)"
+into a phantom reference, and joining a skill's files let a hand-off phrase span two files.
+
+**Context:** both fixed test-first; the replacement is a space, and phrases are read per file.
+**Source:** 30-MUTATION-FIXES.md
+
+## phase-30 lessons Gate growth can push a CI shard past its timeout
+The gate shard grew to 2161 mutants and timed out at 90 minutes at 97%, hiding its survivors; split into two rows it
+ran in 41 and 51 minutes.
+
+**Context:** pushes also cancel running mutation runs (cancel-in-progress), so several earlier runs never finished.
+**Source:** 30-MUTATION-FIXES.md, AFK-LOG-v0.2.0.md
+
+## phase-30 lessons A test-first plan with a full action text still lands in partial commits
+A task whose action described the full rule produced a commit that always passed, because its tests only asked for
+part of it; the next task's tests drove the rest.
+
+**Context:** the commit type follows what the commit adds, not the plan's label.
+**Source:** 30-03-SUMMARY.md
+
+## phase-30 lessons Plan counts drift from the measured base
+Evasion totals in plans were computed from an assumed base; each wave's fixes moved the base, so executors were told
+the measured counts.
+
+**Context:** 30-05 counted from 53/43/10 measured, not the planned 47/40/7.
+**Source:** 30-05-SUMMARY.md
+
+## phase-30 lessons Shared scratchpad message files go stale between agents
+Two agents committed with a stale message file left by another; amended before any push.
+
+**Context:** agents now write uniquely named message files in their own scratchpad subfolders.
+**Source:** 30-03-SUMMARY.md, AFK-LOG-v0.2.0.md
+
+## phase-30 patterns Evasion entry per closed gap, shown to depend on its fix
+Every gap a review finds becomes an evasion entry that is CAUGHT on the new code and EVADED on the old code in a probe
+copy; limits that cannot be closed are recorded as ceilings.
+
+**When to use:** any gate or checker change made in response to a review finding.
+**Source:** 30-05-SUMMARY.md, 30-REVIEW-W5-FIXES.md
+
+## phase-30 patterns Folder operations as evasion entries
+The suite gained copy-skill and rename-skill operations on a temporary copy, undone in a finally block and checked by
+hashing the skills tree.
+
+**When to use:** gate rules that read the file tree, not just file text.
+**Source:** 30-05-SUMMARY.md, 30-SECURITY.md (T-30-18, T-30-19)
+
+## phase-30 patterns Read text per source file, never joined
+Readers that look for phrases read each file on its own and join the results, so no phrase can span two files.
+
+**When to use:** any check that scans several files of one unit for a phrase.
+**Source:** 30-MUTATION-FIXES.md
+
+## phase-30 patterns Line-limit pressure splits entry modules by rule family
+When an entry file neared the 500-line limit, entries moved into modules named by the rule family they test.
+
+**When to use:** a data table file that grows with every closed gap.
+**Source:** 30-05-SUMMARY.md, 30-REVIEW-W5-FIXES.md
+
+## phase-30 patterns Orchestrator owns the CI mutation loop
+Executors finish locally; the orchestrator pushes, dispatches both mutation workflows, reads every row by name and
+runs at most three survivor rounds.
+
+**When to use:** phases whose code is held to 100 mutation in CI.
+**Source:** 30-05-PLAN.md, 30-MUTATION-FIXES.md
+
+## phase-30 surprises M16 moved from ceiling to caught, then back
+The new coverage row first caught ceiling entry M16; review showed the closure claim covered more than the fixture,
+so M16 returned to ceiling with M16b caught and M16c, M16d recorded as ceilings.
+
+**Impact:** ceiling claims need the same review as caught ones.
+**Source:** 30-04-SUMMARY.md, 30-REVIEW-W3-FIXES.md
+
+## phase-30 surprises The shipped residual sentences broke the first B1 fix
+"None of (a) through (d)" residual sentences failed the briefed rule, so the fixer stopped and Claude narrowed the
+exemption to the existing residual-marker pattern.
+
+**Impact:** a shipped-text measurement belongs before a rule is briefed.
+**Source:** 30-REVIEW-W5-FIXES.md
+
+## phase-30 surprises Thirty-one buildContext call sites, not seventeen
+The plan estimated about seventeen callers; the type gate reported 31 in 15 test files.
+
+**Impact:** a required field on a shared input type reaches every test fixture.
+**Source:** 30-01-SUMMARY.md
+
+## phase-30 surprises A collision rule changed an existing expectation
+Replacing the structure ask on every surface now also fails the seam row, because a shape token stays in a seam
+sentence other classes cover.
+
+**Impact:** the new rule did its job; the expected FAIL list grew by one line.
+**Source:** 30-04-SUMMARY.md
+
+## phase-30 surprises Hand-typed log times were wrong three times
+Decision-log rows stamped by hand disagreed with `date -u`.
+
+**Impact:** rows are now stamped from `date -u` first.
+**Source:** AFK-LOG-v0.2.0.md
+
+## phase-31.1 decisions The loop is modelled as a TypeScript table with an exhaustive path check, not TLA+
+One test's cycle is a list of edges with once flags per route; the check explores every reachable state and fails on a
+cycle, a dead end or an unused edge. It runs in the red workspace check and is mutated in CI.
+
+**Rationale:** one toolchain, a check every agent can run, and a contract later phases write their text against.
+**Source:** 31.1-CONTEXT.md (D-01..D-03), 31.1-01-SUMMARY.md
+
+## phase-31.1 decisions The GREEN line names the move without a rank number, defined once in green-done.md
+The three step skills point to `plugins/tddux/references/green-done.md`; the doing graders reject the numbered form.
+
+**Rationale:** one owner per rule; a rank number invited a second list to drift against.
+**Source:** 31.1-02-SUMMARY.md, 31.1-02-D17-REVIEW.md
+
+## phase-31.1 decisions The rewind exit was built, then dropped
+Lars, "1-2: OK" (2026-12-14), on removing it after the oracle found that backing up pays only where the priority order
+was skipped, which tddux-green never does. Removed in 917b9391; GRN-05 dropped.
+
+**Rationale:** a rule that fires only where the books show no gain adds text and risk for nothing.
+**Source:** 31.1-03-D17-REVIEW.md, REQUIREMENTS.md (GRN-05)
+
+## phase-31.1 decisions A test that passes after a preparation stops the loop
+WR-02 added a `prepared-red` step so the table cannot reach done through a plain pass after a preparation, as
+requirement PREP says.
+
+**Rationale:** the table is the contract Phase 33 writes its text against; it must give one answer.
+**Source:** 31.1-REVIEW.md (WR-02), 31.1-REVIEW-FIX.md
+
+## phase-31.1 lessons Ask the oracle about a borrowed rule's condition, not only its shape
+The rewind's target and retry were settled from the source before planning, but not the condition under which the
+source's rewind paid off; that came out only in the instruction review, after the build.
+
+**Context:** a full plan was built and reverted.
+**Source:** 31.1-03-D17-REVIEW.md
+
+## phase-31.1 lessons A greedy pattern plus a lookahead after a common word lets a forbidden form through
+The green-line grader checked the deviation clause in a lookahead placed after "passes", which a reason could also
+contain; the rank-number form passed. Anchoring the lookahead right after `GREEN: ` fixed it.
+
+**Context:** reproduced by probe rows before the fix.
+**Source:** 31.1-REVIEW.md (WR-01), 31.1-REVIEW-FIX.md
+
+## phase-31.1 lessons A table that adds a route also needs its exits checked against the research
+The once flags made every path end, yet `preparation -> red -> done` allowed an outcome the research forbids.
+
+**Context:** ending is not the same as ending in the right state.
+**Source:** 31.1-REVIEW.md (WR-02)
+
+## phase-31.1 lessons A CLI's exit code needs a test that runs the CLI on a failing input
+`process.exitCode = exitCode` could be deleted with every test green; a seeded failing table run through the CLI now
+catches it.
+
+**Context:** mutation score 91.95 before the fix.
+**Source:** 31.1-SECURITY.md (Residuals), 31.1-VALIDATION.md
+
+## phase-31.1 lessons Old message files in a shared scratchpad get committed by mistake
+Two agents committed with a stale message file of the same name and had to amend.
+
+**Context:** briefs now ask for a fresh, uniquely named message file.
+**Source:** 31.1-REVIEW-FIX.md, 31.1-VALIDATION.md process notes
+
+## phase-31.1 patterns Revert a built feature by reverting its commits, and hand-edit only the mixed docs commit
+`git revert --no-commit` on the code and test commits, then Edit on the docs commit that also carried kept text.
+
+**When to use:** removing one feature whose docs commit also holds another plan's text.
+**Source:** 917b9391
+
+## phase-31.1 patterns Seed a failing table through a resolve hook instead of a fixture file
+A data-URL `--import` hook hands the checker a table with one extra edge, so no fixture lands in the Stryker mutate
+glob or trips the workspace layout test.
+
+**When to use:** testing a CLI against a variant of committed data.
+**Source:** 0abdf74c
+
+## phase-31.1 patterns Measure counts at the plan's start, never pin them in the plan
+A parallel fix changed the loop-table count from 52 to 55 and made both Phase 32 plans' literals stale.
+
+**When to use:** any plan that runs while other work lands on the branch.
+**Source:** Phase 32 plan check, 6cda7328
+
+## phase-31.1 surprises The instruction review overturned a requirement Lars had approved
+GRN-05 came from his 2026-12-13 ruling; the review and the oracle showed it fired only where it gains nothing.
+
+**Impact:** escalated, dropped by his ruling.
+**Source:** 31.1-03-D17-REVIEW.md
+
+## phase-31.1 surprises The refactor workspace check did run the hygiene test
+A Phase 31 lesson said otherwise; the planner disproved it (6fe522cb added it in Phase 26).
+
+**Impact:** lesson corrected in c40352c8.
+**Source:** 32-01-PLAN.md planner notes
+
+## phase-31.1 surprises The full tools/evals check was run once without the heavy lock
+The lock was free and nobody waited, so nothing collided.
+
+**Impact:** later runs took the lock with peer notices.
+**Source:** AFK-LOG-v0.2.0.md
+
+## phase-32 decisions A failed done check undoes the change, then stops
+The step reverses its own edits, reruns the module tests, tries no other candidate, writes no GREEN line and names the
+check by its bold name. The procedure lives only in green-done.md.
+
+**Rationale:** a stop that leaves an unchecked change in place hands the developer a broken tree.
+**Source:** 32-01-PLAN.md Readings, 32-01-INSTRUCTION-REVIEW.md (F9, F10)
+
+## phase-32 decisions tddux-green reads green-done.md at step 4, beside the transformation list
+The checks then shape which candidate is picked instead of only judging it afterwards, and no Read sits between the
+last run and the GREEN line.
+
+**Rationale:** checks that limit the candidates belong before the ranking.
+**Source:** 32-01-INSTRUCTION-REVIEW.md (F1)
+
+## phase-32 decisions The once-only expectation hand-back counts against the cycle's new test
+Stated once in tddux-green; tddux-red passes the flag on in every hand-over, the impasse return included.
+
+**Rationale:** the loop table already counts the route once per cycle; two subjects for one counter let a second
+hand-back through.
+**Source:** 32-02-INSTRUCTION-REVIEW.md (R1)
+
+## phase-32 decisions "Stops at the first contradiction" names every contradicted test from that run
+**Rationale:** naming one pair left the others to end in a stop that blamed the transformations.
+**Source:** 32-02-INSTRUCTION-REVIEW.md (R2)
+
+## phase-32 decisions The hand-back floor stays at 2 although it counts phrases
+A reviewer proposed reverting it to 1; the floor stayed and its report was deduplicated instead.
+
+**Rationale:** a gate floor is never lowered to save fixture edits.
+**Source:** 32-02-INSTRUCTION-REVIEW.md
+
+## phase-32 lessons Three reviewers on instruction text find different things
+The behaviour reviewer found reachability bugs (check 2 firing on the red step's own test, a constant base case
+blocking the goal), the skill reviewer found load timing and stop conditions, the quality reviewer found duplicated
+rules and dead regex alternatives. Overlap between two of them marked the most serious findings.
+
+**Context:** two review rounds, 20 and 13 fixes.
+**Source:** 32-01- and 32-02-INSTRUCTION-REVIEW.md
+
+## phase-32 lessons A new check must be run against the shipped worked examples
+Check 4 would have stopped the Fibonacci worked example's Step 2; only the behaviour reviewer read the example.
+
+**Context:** fixed by exempting compiler-required returns.
+**Source:** 32-01-INSTRUCTION-REVIEW.md (F6, F7)
+
+## phase-32 lessons A drift test must read both copies it claims to compare
+"defines a hard-coded result as tddux-red does" read only green-done.md, and the copies had already drifted.
+
+**Context:** WR-02.
+**Source:** 32-REVIEW.md, 32-REVIEW-FIX.md
+
+## phase-32 lessons A rule check that starts mid-sentence misses the sentence's start
+`runOutputRule` began at "no `head`", so the no-pipe clause could be deleted unnoticed.
+
+**Context:** WR-01.
+**Source:** 32-REVIEW.md
+
+## phase-32 lessons Plans written before a review round go stale on wording
+32-02 was written before 32-01's fix round changed the terms; the executor had to choose the current terms and list
+each deviation.
+
+**Context:** brief the executor with what moved since the plan.
+**Source:** 32-02-SUMMARY.md deviations
+
+## phase-32 patterns Fix round as a recorded table
+Each instruction review is written as accepted fixes F1..Fn with finding ids, rulings and "Not fixed here", then one
+executor applies them test-first and adds a "Fix round result" section.
+
+**When to use:** any review of shipped instruction text.
+**Source:** 32-01- and 32-02-INSTRUCTION-REVIEW.md
+
+## phase-32 patterns Ownership pins: a phrase lives only in one section
+shipped-contract tests that each key phrase occurs in the done-checks section and nowhere else guard against restated
+rules.
+
+**When to use:** a rule with one owner file.
+**Source:** shipped-contract.test.ts
+
+## phase-32 patterns Scratch copy with the clause removed proves a pin can fail
+When the text already holds the clause, a scratch copy without it shows the new pin red.
+
+**When to use:** pinning existing text test-first.
+**Source:** 32-VALIDATION.md, 32-REVIEW-FIX.md
+
+## phase-32 surprises Stale message files in the shared scratchpad were committed three times in one day
+Agents reused short names like msg-wr01.txt left by earlier plans.
+
+**Impact:** amends before push; 250+ stale files deleted, briefs now ask for plan-id and time in the name.
+**Source:** 32-REVIEW-FIX.md, 31.1-VALIDATION.md
+
+## phase-32 surprises An executor stopped at the usage limit mid fix round and resumed cleanly
+SendMessage continued it from its worktree with nothing redone.
+
+**Impact:** none; the worktree kept the partial work.
+**Source:** 32-02-INSTRUCTION-REVIEW.md fix round
+
+## phase-32 surprises The worked example passes check 4 through the compiler exemption, not the old-result one
+The reviewer's diagnosis was half right: the untaken `return 1` is TypeScript's required fall-through.
+
+**Impact:** both exemptions shipped.
+**Source:** 32-01-INSTRUCTION-REVIEW.md fix round result
+
+## phase-33 decisions The open check sits at the end of tddux-green's step 4, before any production edit
+The code is not open when no candidate is left and at least one was dropped by done check 5 alone. The step then
+makes no edit, writes no GREEN line, hands back a preparation naming the catalog refactoring and the test, and stops.
+
+**Rationale:** a hand-back after an edit would leave a half-done change behind; checking before the edit keeps the
+tree clean.
+**Source:** 33-CONTEXT.md, 33-02-PLAN.md, 33-VERIFICATION.md
+
+## phase-33 decisions One skip budget across the impasse and preparation routes
+At most one test is set aside at a time and each test at most once. With the budget spent, tddux-red undoes its own
+writing of the test, whichever cycle made it, instead of a second skip, and "the skip budget is spent" goes to
+tddux-green 7(b).
+
+**Rationale:** two routes with separate budgets let a nested set-aside through; one budget is what the loop table can
+prove ends.
+**Source:** 33-SPEC.md (PREP-02), 33-03-INSTRUCTION-REVIEW.md (G12), 33-01-PLAN.md
+
+## phase-33 decisions The preparatory entry skips only the named refactorings, the smell scan and the loop audit
+tddux-refactor's step 4 cost check still applies, a skipped test is never counted as failing, and the step returns
+to tddux-red for the same test.
+
+**Rationale:** the entry must not add tidying beyond the named preparation (SPEC prohibition); counting the skipped
+test as failing broke the impasse route (G1).
+**Source:** 33-03-INSTRUCTION-REVIEW.md (G1, G5), 33-VERIFICATION.md
+
+## phase-33 decisions The spent-budget impasse round trip stays, modelled once per test
+Instruction review fix G12 added a second hand-over for a test whose budget is spent, which D-08 had rejected. Claude
+kept it and gave the loop table a `refused-impasse` once flag, so the table stays free of cycles (81 to 149 states).
+
+**Rationale:** dropping the sentence would leave tddux-red with no move on a spent-budget impasse; the once flag keeps
+the proof.
+**Source:** 33-REVIEW.md (WR-01), 33-REVIEW-FIX.md, 33-CONTEXT.md D-08 note
+
+## phase-33 decisions The git-undo guard is deferred to backlog 999.8
+Lars: "1: Defer to a later milestone". The rule stays an instruction; the README says the plugin does not enforce it.
+
+**Rationale:** a skill-frontmatter hook stays on for the whole session after the first tddux skill loads (measured);
+a mod could scope it to the step, but it would be the plugin's first executable component.
+**Source:** AFK-LOG-v0.2.0.md (2026-12-15), 33-SECURITY.md AR-33-02, ROADMAP.md 999.8
+
+## phase-33 lessons An instruction-review fix can open a gap the model does not cover
+G12 added a route the loop table had no edge for; only the code review caught that the table no longer proved it
+ends.
+
+**Context:** fix rounds edit shipped text after the plan; the table is pinned to the plan's routes.
+**Source:** 33-REVIEW.md (WR-01)
+
+## phase-33 lessons A checker that counts states cannot see a missing restore
+Removing a committed restore moved only the pinned state count; no finding named it until State tracked this test's
+own set-aside.
+
+**Context:** a count pin catches change, not which invariant broke.
+**Source:** 33-REVIEW.md (WR-02), 33-REVIEW-FIX.md
+
+## phase-33 lessons A subagent may be barred from writing its own report
+The security auditor's definition and the spike agent's harness both refused file writes, so the orchestrator wrote
+33-SECURITY.md and the spike's FINDINGS.md from their replies.
+
+**Context:** briefs that name a deliverable file must allow for an agent that can only return text.
+**Source:** 33-SECURITY.md, AFK-LOG-v0.2.0.md (spike row)
+
+## phase-33 lessons A push cancels the mutation runs of the earlier commit
+Pushes were held while the 2b4aaed4 mutation runs finished; both then passed and confirmed the 11 survivor fixes.
+
+**Context:** CI runs whole suites under Lars's 2026-12-14 ruling; cancelled runs prove nothing.
+**Source:** 33-02-SUMMARY.md, CI runs 49416742045 and 49416742173
+
+## phase-33 lessons Five reviewers on one plan found what three missed
+The behavior and writing reviewers of lars-review-agent-instructions found the skipped-test-as-failing break (G1) and
+the done-check-5 contradictions beside the thermos pair and the skill reviewer.
+
+**Context:** Lars, 2026-12-14: use lars-review-agent-instructions for every instruction file the milestone touches.
+**Source:** 33-03-INSTRUCTION-REVIEW.md
+
+## phase-33 patterns Seed the broken table, not the broken code
+Each loop-table guarantee has a test that drops one guard or once flag from a copy of the table and expects the
+named finding (a cycle, a second set-aside, a missing restore).
+
+**When to use:** proving a state-machine checker catches each invariant it claims.
+**Source:** check-loop-table.test.ts, 33-REVIEW-FIX.md
+
+## phase-33 patterns Pin a list once and build the order pin from it
+The seven seam-order levels are one list in shipped-contract.test.ts; the in-order pin and the "no other file names
+three of them" pin are both built from it.
+
+**When to use:** a reference that must stay the only copy of an ordered list.
+**Source:** 33-REVIEW-FIX.md (IN-04)
+
+## phase-33 patterns Rebase a worker's own unpushed commits onto the moved branch, then fast-forward
+Two workers based on an older HEAD (33-03 executor, the code fixer); rebasing only their own commits kept the merge a
+fast-forward and the history linear.
+
+**When to use:** the orchestrator committed records while a worktree worker ran.
+**Source:** 33-REVIEW-FIX.md, 33-03-SUMMARY.md
+
+## phase-33 surprises Skill-frontmatter hooks outlive the skill
+Measured: once loaded, the hook checked every Bash call for the rest of the session and vanished on `--resume`; a
+resumed session lost a change to `git checkout --`.
+
+**Impact:** a skill-scoped guard cannot be "only while the skill runs"; the guard went to backlog.
+**Source:** D:/tmp/slim-claude-p/skill-hook-spike/FINDINGS.md, AFK-LOG-v0.2.0.md
+
+## phase-33 surprises Headless "ask" acts as deny
+Under `claude -p` in auto mode a hook's ask was recorded as a permission denial even with a `Bash(git *)` allow rule.
+
+**Impact:** an ask-only guard still stops headless runs; evals would see it as a refusal.
+**Source:** skill-hook spike FINDINGS.md (Q4)
+
+## phase-33 surprises The WR-02 field changed no state count
+Adding `own` to State left the table at 149 states: the other fields already decide it in every reachable state.
+
+**Impact:** none; the new findings fire only on seeded tables.
+**Source:** 33-REVIEW-FIX.md
+
+## phase-34 decisions Seven change kinds and four situations, each in its own own-words leaf behind one index
+kinds.md holds one row per kind (cue, move form, leaf link); each leaf has the same five sections (Recognize by,
+When it applies, The move, The GREEN line, Nearest neighbor). Step 4 matches a cue, then opens the leaf to confirm.
+
+**Rationale:** one index row per kind keeps the cue and the move form in one place a test can parse
+(green-kinds.ts parseKindRows); the leaf holds the detail the oracle judges.
+**Source:** 34-CONTEXT.md, 34-03-PLAN.md, 34-04-PLAN.md, 34-VERIFICATION.md
+
+## phase-34 decisions Step 4's tie rules: reuse first, then the class-of-input rule; a confirmed data, mechanism or bounded-loop kind beats a passing transformation
+Between two kinds, the leaves' Nearest neighbor sections decide; when they do not, the step stops naming both.
+
+**Rationale:** without an order, the same change got a different name from run to run (34-04 review K5, R2-2, R2-3).
+**Source:** 34-04-INSTRUCTION-REVIEW.md, SKILL.md step 4
+
+## phase-34 decisions A whole first green is Obvious Implementation on a first test (D-22)
+It is exempt from step 7's impasse check only under that confidence; a first test is shrunk only when too big to get
+green quickly.
+
+**Rationale:** the oracle settled the earlier "Fake It first, no smaller first test" wording against the book.
+**Source:** 34-CONTEXT.md:134-149, 34-ORACLE-REVIEW.md
+
+## phase-34 decisions No-book leaves get a non-contradiction check, not a fidelity review (D-19)
+Mechanism, data and bounded loop rest on field use; the `oracle` agent answers whether any book contradicts them.
+
+**Rationale:** a fidelity verdict against a book that does not treat the kind would be judging the wrong thing.
+**Source:** 34-ORACLE-MODEL.md, 34-ORACLE-REVIEW.md
+
+## phase-34 decisions A two-moves test is too big by unknown edits or lost rhythm, never by a count
+Mechanical, compiler-led edits go one at a time however many there are; the GREEN line names the move of each edit.
+
+**Rationale:** TDD by Example follows the compiler through four or more edits on one test; a fixed three-edit rule
+added by an instruction-review fix contradicted it (round 4 revise).
+**Source:** 34-ORACLE-REVIEW.md (two moves rounds 4-7), 34-04-INSTRUCTION-REVIEW.md rounds 3-4
+
+## phase-34 lessons An instruction-review fix can break source fidelity, so a leaf edited after its oracle pass needs a re-run
+The verifier's gap 2 found six leaves edited after their last oracle verdict. The re-runs found a real contradiction
+(two moves' three-edit rule) that review fixes had introduced.
+
+**Context:** a style or routing reviewer does not read the book; only the oracle can say the fix still agrees.
+**Source:** 34-VERIFICATION.md (first run), 34-ORACLE-REVIEW.md
+
+## phase-34 lessons Closing an oracle revise by the orchestrator's ruling is not a pass
+kind-fix-in-place.md's beck-blog round 1 revise had been closed by Claude's ruling; the verifier counted it as
+unpassed, and only a re-run (round 2 pass) closed it.
+
+**Context:** the pass rule says a leaf ships after a pass on each of its books.
+**Source:** 34-VERIFICATION.md, 34-ORACLE-REVIEW.md
+
+## phase-34 lessons Run every pin file a wording change can reach, not only the ones you edited
+A check-4 rewording passed green-kinds and loop-text but broke a phrase pin in shipped-contract; the cycle log
+claimed 67/67 without re-running it.
+
+**Context:** the same sentence is pinned from several test files; grep the old phrase across tools/evals before
+committing a rewording.
+**Source:** 34-VERIFICATION.md gap 1, ac5cf72b
+
+## phase-34 lessons Each fix round's own diff needs a review
+Three successive rounds on 34-04 (fix, round 2, round 3) each found new majors in the previous round's fixes (the
+platform-timer rule, the compile-error undo, the two-move GREEN form).
+
+**Context:** findings shrank from 14 to 6 to 10 to 2; the last round was minor only.
+**Source:** 34-04-INSTRUCTION-REVIEW.md
+
+## phase-34 lessons A regex that only reads folded text should use a literal space
+`\s+` over single-spaced text gives Stryker mutants no test can kill (11 in green-kinds.ts).
+
+**Context:** found by the code review before the first mutation run on the file finished.
+**Source:** 34-REVIEW.md WR-01, 93446a81
+
+## phase-34 lessons An empty path to `node --test` runs the whole folder
+The verifier's loop passed an empty path and started a whole-suite run the brief forbade.
+
+**Context:** briefs now say to always name the test file.
+**Source:** 34-VERIFICATION.md (re-verification notes)
+
+## phase-34 patterns Pins first, then text, for every shipped-wording change
+Each review fix replaced or added a word-for-word pin, ran it red, then edited the leaf; the red and green counts go
+in the cycle log or review file.
+
+**When to use:** any change to shipped Markdown under plugins/tddux.
+**Source:** 34-04-CYCLE-LOG.md, 34-04-INSTRUCTION-REVIEW.md
+
+## phase-34 patterns Fold same-leaf oracle directives from two sources into one edit
+Wait for both sources' verdicts on a leaf, then make one change and re-run both.
+
+**When to use:** a leaf with two sources whose runs are in flight together.
+**Source:** 34-ORACLE-REVIEW.md (two moves)
+
+## phase-34 patterns Settle a single-source ambiguity with the other source's matched item
+The beck-blog "blocked" ambiguity on the compiler-led cadence was ruled grounded by TDD by Example's round-5
+alignment item, then judged on the blog for contradiction only.
+
+**When to use:** a leaf backed by two sources where one covers a practice the other is silent on.
+**Source:** 34-ORACLE-REVIEW.md (two moves beck-blog round 4)
+
+## phase-34 patterns Seed a copy of the tree to show red without touching shipped text
+The code-review fixer copied the shipped tree to the scratchpad, seeded each break there and pointed the tests at it
+with `_TDDUX_INTERNAL_EVAL_REPO`.
+
+**When to use:** a test fix whose red run would otherwise need a shipped-file edit.
+**Source:** 34-REVIEW.md fix results, 34-04-CYCLE-LOG.md
+
+## phase-34 surprises The oracle rejected a rule an instruction reviewer had asked for
+The "three or more edits is too big" rule came from a review fix meant to make the leaf concrete; the book judges
+size by rhythm and unknown edits.
+
+**Impact:** four more oracle rounds and two more review rounds on one leaf.
+**Source:** 34-ORACLE-REVIEW.md, 34-04-INSTRUCTION-REVIEW.md
+
+## phase-34 surprises A compile error reddens earlier tests too
+"A run that turns an earlier test red undoes every edit" would have undone the first step of every compiler-led
+chain, since a compile error fails every test in the file.
+
+**Impact:** the undo now excludes the compile error that names the next edit (round 3, M2).
+**Source:** 34-04-INSTRUCTION-REVIEW.md
+
+## phase-34 surprises "the next paragraph" read as a SKILL.md pointer
+The step-reference checker took a leaf-internal "the next paragraph" for a "Doing the step" paragraph name.
+
+**Impact:** leaves say "the paragraph below" for an internal pointer.
+**Source:** 34-04-INSTRUCTION-REVIEW.md round 4
+
+## phase-35 decisions After the module runs, the green runs the importer specs, then the fast suite when it is cheap
+Every other test file that imports a production module the change edited runs as one command; then the project's
+test command without its slow tests runs unless its last run in this reply took a minute or more. A runner with no
+duration line is timed with a time command around it.
+
+**Rationale:** a change can break a caller's tests that the module runs never reach, and a full suite every cycle
+costs too much; the one-minute line keeps a slow suite to one run per reply (Lars, "1: OK", "2: OK", and
+"3. Oracle directive D2: OK", 2026-12-17).
+**Source:** 35-01-SUMMARY.md, 35-SPEC.md "Resolved by Lars", 35-ORACLE-REVIEW.md
+
+## phase-35 decisions A wider-run failure is undone and the same command run again inside the undo paragraph
+A test red in the importer run or the fast suite is never skipped; the change is undone and the run repeated, so a
+test that was already red is told apart from one the change broke.
+
+**Rationale:** the already-red rule ("never delete, comment out, skip or edit that test") must reach the wider runs,
+or a green could pass by ignoring them (T-35-02).
+**Source:** 35-01-SUMMARY.md, 35-SECURITY.md
+
+## phase-35 decisions The project's own type check, lint and formatter run after the tests, and only the change's findings count
+Lint and the formatter run on the production files the change edited, never on test code; the type check runs as
+the project defines it, in a mode that writes no files. A finding counts against the change only on a line the
+change added or changed, or in a production file where the run before the change did not have it. One round of
+fixes, then every test run and check again; a finding left fails the step.
+
+**Rationale:** the green step must not leave warnings behind, and must not grow into a cleanup of findings that were
+already there (spec R4, R5).
+**Source:** 35-02-SUMMARY.md, 35-02-INSTRUCTION-REVIEW.md
+
+## phase-35 decisions A new type error in an unchanged caller fails the green (Lars reversed his own spec ruling)
+The type check and lint on each file run once before the first edit; a finding in another production file that the
+before-run did not have counts against the change. Lars, 2026-12-18: "By "5-6: OK", the "6" was "6. A new type
+error in an unchanged caller fails the green (oracle round 10, D-A)"", reversing "3: OK" from the spec. Claude
+extended the same rule to lint (O11-2, Claude's ruling).
+
+**Rationale:** the oracle (beck-blog, round 10, directive D-A) held that a finding the change causes on untouched
+lines must fail the step; the spec's reading left it to the test runs, which do not see a type error.
+**Source:** 35-SPEC.md, 35-ORACLE-REVIEW.md rounds 10-13, commits a2df8997, 5891666b, d0970d1e
+
+## phase-35 decisions A sixth done check, No silencing
+A green that adds a suppression comment or a type assertion to pass a check fails done check 6.
+
+**Rationale:** without it, the project-check rule invites the cheapest way past a finding (T-35-07).
+**Source:** 35-02-SUMMARY.md, 35-SECURITY.md
+
+## phase-35 decisions All three step skills find the test command where the project names it
+Scripts, Makefile and Nx targets, the runner's config, and commands the project's CLAUDE.md, AGENTS.md, README.md,
+CONTRIBUTING.md, rules, the files they point to or its skills give. The order of those sources stays as written
+(R2-L3, Lars "5-6: OK").
+
+**Rationale:** Lars, 2026-12-17: "Commands could also be found in README.md or CONTRIBUTING.md files", a scope
+addition during 35-02.
+**Source:** 35-02-SUMMARY.md deviation 1, 35-SPEC.md R8
+
+## phase-35 lessons An oracle directive that contradicts a Lars ruling stays `revise` until Lars rules
+D2 (time a suite with no duration line) and D-A (caller type errors) both contradicted the spec. Closing either by
+the orchestrator's ruling would have been a false pass; each went to Lars, and both times Lars sided with the oracle.
+
+**Context:** the triage section of 35-ORACLE-REVIEW.md keeps the row `revise` with the reason, and the next round
+re-checks the text after Lars's ruling.
+**Source:** 35-ORACLE-REVIEW.md Triage, rows round 1 and round 10
+
+## phase-35 lessons Every fix to the findings rules opened a new edge, so review rounds need an end rule
+Thirteen oracle rounds and eleven instruction-review rounds ran on 35-02's text. Each round's fixes (a before-run,
+matching findings across it, test code versus test files, the fix round's reach) produced the next round's medium
+findings. Claude ended the rounds after round 11, when findings fell from high to medium and low and every fix was
+pinned red first, and passed further wording to the milestone /lars-review.
+
+**Context:** a rule that compares runs before and after a change has many edge cases (moved findings, files with no
+before-run, shared test modules); each one written down invites the next.
+**Source:** 35-02-INSTRUCTION-REVIEW.md round 11, 35-02-CYCLE-LOG.md cycles up to 85
+
+## phase-35 lessons The code reviewer found a critical the instruction reviews missed
+CR-01: after the edits a formatter's diff mode shows, the tests did not run again, so done check 1 had no run after
+the last edit. Seven instruction-review rounds had passed that text.
+
+**Context:** the gsd-code-reviewer read the whole step against the done checks at deep depth; the per-round reviews
+read only each round's diff.
+**Source:** 35-REVIEW.md CR-01, 35-REVIEW-FIX.md
+
+## phase-35 lessons Rewording a shipped sentence breaks plain-string order anchors, not only the regex pins
+In a2df8997 the regex pin was changed first, but the order tests in loop-text.test.ts anchor on plain strings
+through assertInOrder; those failed until updated as well.
+
+**Context:** a pin-first rewording has to search the test file for every holder of the old words, both regex and
+plain string.
+**Source:** 35-02-CYCLE-LOG.md
+
+## phase-35 lessons A fix round without its own review left the verifier at human_needed
+Fix round 8 skipped its review by Claude's ruling, so the verifier could not pass the phase. The item closed only
+when round 8 got its thermo review and oracle round, and every later round had both.
+
+**Context:** a skipped gate on the last change before verification is a verification gap, not a saving.
+**Source:** 35-VERIFICATION.md, 35-02-SUMMARY.md "After the gates"
+
+## phase-35 patterns Count-once pin tables with fold-based order tests
+Each new shipped sentence gets a row in a table that asserts it appears exactly once (widerRunSentences,
+projectCheckSentences), and order tests assert the sentences appear in step order.
+
+**When to use:** any rule text in a SKILL.md that a later edit could drop, duplicate or reorder.
+**Source:** 35-01-SUMMARY.md, 35-02-SUMMARY.md
+
+## phase-35 patterns Order tests written after their text are seen red on a seeded wrong order
+When the text already landed, the test is run against a temporary wrong order in SKILL.md, then the text is put
+back with the Edit tool.
+
+**When to use:** a test-after that would otherwise never be seen to fail.
+**Source:** 35-01-SUMMARY.md deviation 1, 35-02-SUMMARY.md deviation 3
+
+## phase-35 patterns Absence tests for a retired wording
+A test asserts the old wording ("found in the package scripts or the runner config") appears in no step skill.
+
+**When to use:** a rewording across several files, so a later copy cannot bring the old wording back.
+**Source:** 35-02-SUMMARY.md
+
+## phase-35 patterns Per-round review record with a disposition per finding
+35-02-INSTRUCTION-REVIEW.md keeps one table per round: id, rating, where, finding, and fixed (with the new sentence)
+or no change (with whose ruling). 35-ORACLE-REVIEW.md keeps one verdict row per draft and round.
+
+**When to use:** any multi-round review, so the verifier and later rounds can see what was settled and why.
+**Source:** 35-02-INSTRUCTION-REVIEW.md, 35-ORACLE-REVIEW.md
+
+## phase-35 surprises The project-check paragraph took far more rounds than the run-scope paragraph
+35-01 (run scope) passed the oracle in round 4; 35-02 (project checks) needed thirteen rounds and a ruling from Lars.
+
+**Impact:** most of the phase's time went to 35-02's fix rounds; the summary's 45 minutes covers only the first pass.
+**Source:** 35-ORACLE-REVIEW.md, 35-02-SUMMARY.md metrics
+
+## phase-35 surprises Lars reversed a ruling he had made in the spec
+"3: OK" left a caller's type error to the test runs; after oracle round 10, Lars chose the oracle's reading instead.
+
+**Impact:** three more commits and three more review rounds; the spec records both rulings verbatim.
+**Source:** 35-SPEC.md
+
+## phase-35 surprises A type check found only through its config file could write build output
+WR-01: a project with only a tsconfig could get a `tsc` run that emits files across the project.
+
+**Impact:** the step now runs a type check only in a mode that writes no files, and names a check it cannot run that
+way before the GREEN line.
+**Source:** 35-REVIEW.md WR-01, 35-REVIEW-FIX.md

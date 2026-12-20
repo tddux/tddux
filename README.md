@@ -4,10 +4,11 @@ If it quacks like a bug...
 
 TDDux is a test-driven-development plugin for Claude Code. The plugin, `tddux`, bundles four
 test-driven-development skills. Three of them do the steps of the red-green-refactor loop
-themselves: `tddux-red` writes the next failing unit test and runs it, `tddux-tpp` makes it pass
-with the highest-priority transformation from Robert C. Martin's Transformation Priority
-Premise (TPP) and runs the tests, and `tddux-refactor` applies named refactorings from Martin
-Fowler's and Joshua Kerievsky's catalogs and runs the tests after each one. Asked for a
+themselves: `tddux-red` writes the next failing unit test and runs it; `tddux-green` makes it
+pass with the simplest change that is enough and runs the tests, with Robert C. Martin's
+Transformation Priority Premise (TPP) ranking the changes that make the code handle more
+cases; and `tddux-refactor` applies named refactorings from Martin Fowler's and Joshua
+Kerievsky's catalogs and runs the tests after each one. Asked for a
 behavior, they hand off to each other and keep going -- red, green, refactor, then the next
 test -- until the request is done. The fourth, `tddux-coach`, explains the ideas behind
 each step and guides a person through the cycle without editing anything.
@@ -19,7 +20,7 @@ This repository is a Claude Code plugin marketplace that holds one plugin, `tddu
 - **Marketplace:** `tddux` (this repo)
 - **Plugin:** `tddux` -- a plugin for test-driven-development skills
 - **Skill:** `tddux-red` -- invoked as `/tddux:tddux-red`
-- **Skill:** `tddux-tpp` -- invoked as `/tddux:tddux-tpp`
+- **Skill:** `tddux-green` -- invoked as `/tddux:tddux-green`
 - **Skill:** `tddux-refactor` -- invoked as `/tddux:tddux-refactor`
 - **Skill:** `tddux-coach` -- invoked as `/tddux:tddux-coach`
 
@@ -42,7 +43,7 @@ Then invoke the skills by name, or let Claude pick them up while you work:
 
 ```
 /tddux:tddux-red
-/tddux:tddux-tpp
+/tddux:tddux-green
 /tddux:tddux-refactor
 /tddux:tddux-coach
 ```
@@ -74,10 +75,17 @@ The skill commands change with the names:
 
 | Old command | New command |
 | --- | --- |
-| `/lz-tdd:lz-tpp` | `/tddux:tddux-tpp` |
+| `/lz-tdd:lz-tpp` | `/tddux:tddux-green` |
 | `/lz-tdd:lz-refactor` | `/tddux:tddux-refactor` |
 
 `/tddux:tddux-red` and `/tddux:tddux-coach` are new skills with no old command.
+
+## Upgrading from 0.1.x
+
+In 0.2.0 the green-step skill has a new name, `tddux-green`, and a new command,
+`/tddux:tddux-green`, and its GREEN line names the move with no rank number. The 0.2.0
+migration note in the [CHANGELOG](CHANGELOG.md) lists what to change in saved prompts,
+instructions and settings, and how to update an installed copy.
 
 ## What tddux-red does
 
@@ -91,10 +99,22 @@ the right reason.
   When the test calls code that does not exist yet, it adds the smallest stand-in that
   throws a not-implemented error, so the test fails inside the code under test. It ends
   with one line, `RED: <test name> -- fails: <reason>`. Asked for a behavior rather than a
-  single test, it hands the red test to `tddux-tpp` and keeps the cycle going until every test
-  the goal needs passes.
+  single test, it hands the red test to `tddux-green` and keeps the cycle going until every
+  test the goal needs passes. It changes an earlier test's expected value only when it can
+  quote the request sentence that replaces the old behavior; otherwise it stops, names both
+  tests and their expected values, and asks you which one holds. The cycle is not done
+  while a hard-coded result still stands: a constant that a further example of the
+  behavior would get wrong. A constant the request itself gives, such as a base case, does
+  not count. When `tddux-green` finds the code not open to the change a test needs,
+  `tddux-red` sets that test aside with the runner's own skip, has `tddux-refactor` make
+  the named preparatory refactoring on a green bar, and runs the test again right after.
+  `tddux-red` sets at most one test aside at a time, and each test once; with that budget
+  spent it takes the test out by reversing its own edits instead of skipping it, and
+  writes it again after the preparation. A test that passes right after a preparation
+  stops the cycle with the preparation undone. These undos reverse edits by hand, never
+  through git; that is an instruction the skills follow, not a guard the plugin enforces.
 - **What it will not do:** edit production code itself beyond that stand-in (in the cycle,
-  `tddux-tpp` makes the production change), or install a dependency to get a test run. A
+  `tddux-green` makes the production change), or install a dependency to get a test run. A
   request that limits it to advice ("just suggest") gets the recommendation with no edits.
 - **Explaining:** to have test selection, triangulation, test structure, naming, the
   testing stance, or a red-step anti-pattern explained, use `tddux-coach`.
@@ -128,23 +148,75 @@ assertion, naming, anti-pattern, and Vitest/TypeScript mechanics references, plu
 adaptive testing-stance router with three leaves (functional core / message matrix /
 seams and legacy).
 
-## What tddux-tpp does
+## What tddux-green does
 
-`tddux-tpp` makes the current failing test pass with the simplest transformation that
-works during red-green-refactor TDD, keeping the implementation from taking bigger
-steps than the test asks for.
+`tddux-green` makes the current failing test pass with the simplest change that is enough
+during red-green-refactor TDD, keeping the implementation from taking bigger steps than
+the test asks for.
 
-- **Does the green step:** with a failing test in view, it picks the highest-priority
-  transformation by TPP that makes the test pass, applies it to the production code, and
-  runs the new test and then the tests of every module the test and the change touch, with
-  the project's own test command. It ends with one line,
-  `GREEN: <number> (<transformation>) -- <test name> passes; <n> tests green`, adding
-  `-- deviation: <reason>` when it picked a lower-priority transformation on purpose.
-  When only a low-priority transformation fits, it says why it was unavoidable, or,
-  inside the cycle, hands back to `tddux-red` for a simpler test.
+- **Does the green step:** with a failing test in view, it first chooses how big a step to
+  take by its confidence: the obvious code when it knows it and it is quick to type
+  (Obvious Implementation), a hard-coded result when it is unsure (Fake It), and one
+  example at a time when even the general form is unclear (Triangulate). A confident change
+  that is red for one small wrong detail gets that detail fixed once before it falls back to
+  a hard-coded result. For a change that makes the code handle more cases, it picks the
+  highest-priority transformation by TPP that makes the test pass, applies it to the
+  production code, and runs the new test and then the tests of every module the test and
+  the change touch, then every other test file that imports a module the change edited, and
+  then the project's fast suite, without the tests the project keeps apart as slow, unless
+  its last run in the same reply took a minute or more, all with the project's own test
+  command. It runs the project's own type check before the change too, and lints each
+  production file before its first edit. After the change it runs the type check as the
+  project defines it, in a mode that writes no files, and reads its findings in the
+  production files the change edited plus any new finding in another file; a type check
+  that cannot run without writing files is not run, and one sentence names it. It runs the
+  formatter and lint on the production files it changed, never on test files, fixes once a
+  finding on its own lines or a new one it caused in another production file, keeps the
+  formatter's changes to its own lines, and runs the tests again after any such change.
+  Such a finding still there after that one fix, a new finding the fix added, a new type
+  error in test code, or a test that fix or the formatter turned red, stops the step with
+  the change undone. A check the project names whose tool is not installed is skipped with
+  one sentence, a check nothing names is not run, and nothing is installed. It ends with
+  one line, `GREEN: <move> -- <test name> passes; <n> tests green`, or
+  `GREEN: <move> -- <test name> passes: not run (no shell tool)` when it has no shell
+  tool, where the move is the
+  transformation's name or, for a green the transformation list has no transformation for,
+  the move name of its kind from its `references/kinds.md`, adding
+  `-- deviation: chose <move> over <move> because <reason>` when it picked a lower-priority
+  transformation on purpose. That index lists seven change kinds and four situations, each
+  with its own reference. The kinds are an error path, a condition edit, a call to code that
+  already does the job, a mechanism or timing, a data or config change, a whole first green,
+  and a loop that waits on I/O or time with its bound; the situations are two moves at once,
+  a fix in place of one wrong detail, an outside instruction that conflicts with passing
+  tests, and a test that already passes and leaves no green to choose. The first test of a
+  new unit, when it is sure of a thin working path through every layer and can make it pass quickly, may take that whole first slice
+  without the hand-back a low-priority transformation gets. When only a low-priority
+  transformation fits, it says why it was unavoidable, or, inside the cycle, hands back to
+  `tddux-red` for a simpler test. When no change can pass the test without first changing
+  the code's structure, such as an extracted function, or a new parameter, collaborator or
+  seam that the new test does not pass, it makes no edit: inside the cycle it hands the test
+  back to `tddux-red` with the preparatory refactoring named, once per test, and outside it
+  stops and names the refactoring and the test. A parameter or collaborator the new test
+  itself passes, such as a plain value, a callback or a clock, is added by the green with a
+  default (the production dependency or the old behavior), so existing callers and earlier
+  tests keep working; when no default can keep them unchanged, adding it is a preparation.
+  A seam follows the order in the plugin's shared `references/seam-order.md`. Before that
+  line it runs six done checks
+  from the plugin's shared `references/green-done.md`: the count comes from the runner's
+  own summaries of the widest run, no test was changed, no table memorizes the tests' own
+  inputs, the change adds no behavior the tests do not take, no refactoring is mixed in,
+  and no comment, attribute, pragma, lint-config entry or type assertion switches a check
+  off. A check that fails stops the step: it undoes the change, tries no other candidate,
+  writes no GREEN line and names the check. When the No refactoring check fails on an edit
+  a preparation would make, it undoes the change and takes the preparatory route above
+  instead of the stop.
 - **What it will not do:** edit the failing test, which is the specification, or install
   a dependency to get a test run. When its change turns another test red and the next
-  candidate does not fix that, it undoes the change and stops.
+  candidate does not fix that, it undoes the change and stops. When other tests expect a
+  different result than the new test for the same case, it undoes the change without trying
+  another; inside the cycle it hands the new test and every earlier test that run
+  contradicts back to `tddux-red`, once per cycle, and outside it stops and names them all.
+  It never edits any of these tests.
 - **Explaining:** to have the transformations and their priority ordering explained, use
   `tddux-coach`.
 
@@ -168,7 +240,7 @@ Authoritative sources:
   https://youtu.be/B93QezwTQpI
 
 For the canonical transformation list and ordering rationale, see
-`plugins/tddux/skills/tddux-tpp/references/transformations.md`.
+`plugins/tddux/skills/tddux-green/references/transformations.md`.
 
 ## What tddux-refactor does
 
@@ -182,7 +254,10 @@ pattern-directed refactorings.
   verdict on whether the pattern removes more than it adds; when it does not, the simpler
   form stays. Code with no tests gets characterization tests first. It ends with one line,
   `REFACTOR: <refactoring names> -- tests green`, or `REFACTOR: none -- <why>` when no
-  refactoring earns its keep.
+  refactoring earns its keep. In the cycle, `tddux-red` can also call it for a preparatory
+  refactoring that opens the code to the next change: it applies only the refactoring
+  named and returns to `tddux-red` for that test. A test the runner reports as skipped
+  never counts as failing.
 - **What it will not do:** change behavior, edit a test to make it pass, commit unless
   asked, or install a dependency to get a test run. A refactoring that turns a test red is
   undone by reversing its own edits, never through git, and the step stops. It also stops

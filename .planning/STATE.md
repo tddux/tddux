@@ -1,50 +1,56 @@
 ---
 gsd_state_version: "1.0"
-milestone: tddux@0.1.1
-milestone_name: Debt paydown (Phases 24-28)
-current_phase: 28.1
-current_phase_name: Dependency and code scanning alerts
-status: milestone-complete
-stopped_at: tddux@0.1.1 shipped and archived (PR #5 merged as d8d0def5, tag and Release tddux@0.1.1) -- next is /gsd-new-milestone for v0.1.2
-last_updated: "2026-12-13T00:45:00.000Z"
-last_activity: 2026-12-13
-last_activity_desc: tddux@0.1.1 milestone closed and archived
-state_head: fde16cd3
+milestone: v0.2.0
+milestone_name: tddux-green skill (Phases 29-37, with 31.1)
+current_phase: 37
+current_phase_name: Release docs
+status: ready
+stopped_at: Milestone v0.2.0 review and security reviews done 2026-12-20; PR #9 body updated; waiting on the CI mutation run at the final head, then the merge gate (Lars)
+last_updated: "2026-12-19T20:15:00.000Z"
+last_activity: 2026-12-19
+last_activity_desc: "Phase 36 closed: VERIFICATION passed 13/13, SECURITY verified, VALIDATION nyquist_compliant, LEARNINGS 21"
+state_head: 79b0d5a4
 progress:
-  total_phases: 6
-  completed_phases: 6
-  total_plans: 48
-  completed_plans: 48
-  percent: 100
+  total_phases: 10
+  completed_phases: 9
+  total_plans: 46
+  completed_plans: 46
+  percent: 90
 ---
 
 # Project State
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-12-13 -- after the tddux@0.1.1 milestone)
+See: .planning/PROJECT.md (updated 2026-12-14 -- milestone relabelled v0.2.0 after the full fold)
 
-**Core value:** `tddux-tpp` makes the failing test pass during red-green-refactor TDD: it applies the next code transformation by TPP priority and runs the tests; explaining the premise lives in `tddux-coach`. tddux@0.1.0 shipped `tddux-red`, `tddux-tpp` and `tddux-refactor` as skills that do their step, plus `tddux-coach`.
-**Current focus:** planning the next milestone, `v0.1.2` (the `tddux-green` skill, backlog 999.5)
-**Milestone:** tddux@0.1.1 (Debt paydown) -- SHIPPED 2026-12-13 (started 2026-12-09)
+**Core value:** the green step makes the one failing test pass with the simplest sufficient production-code change and runs all the tests; the move follows confidence (Beck); `tddux-green` picks transformations that make code handle more cases by TPP's rough priority order, a simpler test first when one exists (Martin); no production code recognizing the test's inputs to fake a general rule; non-generalizing greens follow their own references; structure changes, including replacing a fake's constant on a green bar, are refactoring (blended Core Value, Lars 2026-12-13 "1: OK"; see PROJECT.md); explaining TPP lives in `tddux-coach`; `tddux-tpp` folds into `tddux-green` in v0.2.0 (Lars's full-fold ruling, 2026-12-13). tddux@0.1.0 shipped `tddux-red`, `tddux-tpp` and `tddux-refactor` as skills that do their step, plus `tddux-coach`.
+**Current focus:** v0.2.0 tddux-green skill -- Phase 37, Release docs
+**Milestone:** v0.2.0 (tddux-green skill; started 2026-12-13 as v0.1.2, relabelled 2026-12-14 after the full fold)
 
 ## Current Position
 
-Milestone: tddux@0.1.1 shipped 2026-12-13. PR #5 merged to `main` (d8d0def5); tag and GitHub Release `tddux@0.1.1`;
-phases archived under `.planning/milestones/tddux@0.1.1-phases/`. Next: `/gsd-new-milestone` for `v0.1.2` (Lars,
-2026-12-13: future milestones use a `v` prefix). The lines below record the last phase as it closed.
-
-Phase: 28.1 closed -- 6 of 6 phases in tddux@0.1.1 (Phases 24-28.1) complete. Phase 28.1: 4/4 plans; verification
-passed 5/5 (nx 24.1.1 override accepted by Lars, "1: OK"); code review 1 warning + 2 info, all fixed; security 23/24
-closed, 0 blocking (T-28.1-21 open, medium); validation nyquist compliant; learnings extracted.
-Plan: milestone close; carried findings are listed in 28-INSTRUCTION-REVIEW.md (IR-11, IR-12/32, IR-13, IR-24, IR-29,
-IR-30, IR-44, IR-49, IR-52), 27-REVIEW.md (WR-02, Info), 26-REVIEW.md (IN-02, IN-06)
-Status: draft PR #5 open; every Evals and Workspace mutation row at 100 (forced runs on 4cdc1849)
-Last activity: 2026-12-12 -- Phase 28 closed: 3/3 plans; instruction review rounds 1-9 (closed); code review 0/2/6,
-all fixed; verification 8/8 human_needed (the RED-01 eval); security 16/16; validation nyquist compliant; learnings
-extracted. Lars approved the RED-01 eval on 2026-12-12 ("Approve RED-01 paid eval."): 88 sessions, about $11 to
-$19, at milestone close after the review round, with the `-v2` grants smoke run approved 2026-12-11 ("1-2: OK").
-Phase 27 detail is in git at a520e205 (`.planning/STATE.md`).
+Phase: milestone v0.2.0 close -- all phases complete; the milestone /lars-review round ended after round 3 (Low only) and both security reviews found no confirmed issue (.planning/v0.2.0-LARS-REVIEW.md); PR #9 body updated; mutation survivors from the review fixes killed (858c7be4), CI mutation at that head pending; merge, tag and release wait for Lars.
+Phase 37: COMPLETE 2026-12-20 -- 4 plans; VERIFICATION passed 13/13 (human item confirmed by Lars "1: OK"); REVIEW 3 warnings fixed, 4 info to backlog 999.10 (8750dee4); SECURITY verified 18/19, T-37-SC low open for Lars (AR-37-01, 55ba9497); VALIDATION nyquist_compliant (0a8ada63); LEARNINGS 16; EVAL-03 release run 52 runs, 11.10 USD, pass rule met.
+Phase 36: COMPLETE 2026-12-19 -- 14 plans; VERIFICATION passed 13/13 (truth 4 by Lars's "1-6: OK", 783ec812); REVIEW 1 critical + 6 warnings fixed (e8466d31); SECURITY verified, 53 threats, AR-36-01..04 accepted (783ec812); VALIDATION nyquist_compliant (79b0d5a4); LEARNINGS 21; spend 77.67 of 80 USD; follow-ups in backlog 999.10. Earlier: Spec 881dea8e; context e8f4eebc, D-21 to D-30 after research (6e8d8f7c); pattern map bb28ddf8; 14 plans in 12 waves (b36a408a), plan checker 0 blockers, 2 warnings fixed in revision 1 (ebde9549), re-check passed; requirement coverage 2/2, decision coverage 30/30. Run sets RS1-RS5 and RS3b each wait for Lars's yes on exact count and cost (first price about 42.6 USD, 60 USD cap, EVAL-03 not approved). Branch rebased onto main 2026-12-18 at Lars's word, ids rewritten per commit. Next: /gsd-execute-phase 36 (36-01, 36-02 first). Milestone draft PR #9 open; update it as Phases 36 and 37 land.
+Phase 35: COMPLETE 2026-12-18 -- 2 plans; VERIFICATION human_needed, its one item (no review of fix round 8) resolved by later gates (59bea7e6); REVIEW 1 critical + 3 warnings + 4 info, all fixed (35-REVIEW-FIX.md); Lars ruled caller type errors fail the green ("By "5-6: OK", the "6" was ...", a2df8997, 5891666b, d0970d1e); oracle round 13 pass on SKILL.md and green-done.md; SECURITY verified, threats_open 0 (AR-35-01, AR-35-02, AR-34-01 accepted by Lars "6: OK"); VALIDATION nyquist_compliant; CI green at d0970d1e; LEARNINGS 18. History below:
+Phase 35 history: planned; resumed 2026-12-17 on Lars's "Resume". Spec d34eae3f (7 requirements, ambiguity 0.16, 4 UNRESOLVED items); plans 35-01, 35-02 (2d6b2222). Lars resolved all 4 items on 2026-12-17 ("1-3: OK"; "4: OK and include project-scope rules/references and skills covering a command"; "...and project.json/nx.json for an Nx workspace"); the spec's UNRESOLVED heading became "Resolved by Lars" and R4 and 35-02 now say which checks a project has. 35-01 executed (fdd5dc92) and closed after three fix rounds and a last Claude fix (0541cf5c): oracle SKILL.md pass in round 4, review rounds ended on low findings, CI green at 3b38e9bf (35-01-INSTRUCTION-REVIEW.md, 35-ORACLE-REVIEW.md). Lars ruled D2 option c (timestamps) and deferred the undo hash check to Phase 36. 35-02 executed and closed after eight fix rounds (oracle pass rounds 2-7, CI green at ede8f6d6, 2026-12-18); review rounds ended by Claude's ruling, with fix round 8 left to /gsd-code-review 35. Next: verify, code review, secure, validate, extract learnings.
+Phase 34: COMPLETE 2026-12-15 -- 4 plans; verifier gap closure (oracle re-runs, two moves to TDDbE r7 and beck-blog r6; instruction review rounds 3-4, a80c4685 and 3f1bf0c1); VERIFICATION passed 6/6 (29e08295); REVIEW 2 warnings + 6 info fixed (93446a81, f153340c); SECURITY verified 18/19, T-34-SC low open for Lars (899fdac5); VALIDATION nyquist_compliant (e5698e76); LEARNINGS 18 (84d477f0, d8f526da). Earlier: 34-01 done (merged a2ead70e, instruction review fixed 7656a1fd, error-path leaf passes both books in round 2); 34-02 done (merged a2ead70e); 34-03 done (merged f3a04b71; instruction review fixed, merge 9be6c078; oracle passes on every leaf after merge 99034abc and follow-ups 11dd980a, df55fef4; round-2 instruction review fixed cb79153a); D-22 settled UNRESOLVED-2 (10a08771); 34-04 done (merge 032c037f, oracle non-contradiction rows f13db027, review fix round 2cff831f, round 2 34f96186 and f7fabe3a). Next: verify, code review, secure, validate, learnings.
+Phase 33: COMPLETE 2026-12-15 -- 3 plans (bc0a4447, 5c204f43, 2b4aaed4), instruction reviews fixed (33-02 2f92df08, 33-03 0660da78), VERIFICATION human_needed, no gaps (7d60b830; Lars to confirm the preparatory entry adds no tidying), REVIEW 2 warnings + 4 info fixed (295035d1; loop table 149 states), SECURITY 14/14 (da740b2d; git-undo guard deferred to backlog 999.8 by Lars), VALIDATION nyquist (d9b47c9c), LEARNINGS 16.
+Phase 32: COMPLETE 2026-12-14 -- 2 plans (809bfa29, 067b8574), instruction reviews fixed (b1ab486a, a3a15873), VERIFICATION passed (f6c37191), REVIEW 3 warnings + 4 info fixed, 2 deferred (163c8d9c), SECURITY 9/9 (492efd4c), VALIDATION nyquist (e0312f34), LEARNINGS 16.
+Phase 31.1: COMPLETE 2026-12-14 -- VERIFICATION 8/8, REVIEW 2 warnings + 2 info fixed (9fbdfa2c), SECURITY 14/14 (9e8806c7), VALIDATION nyquist_compliant (1e095ef8), LEARNINGS 15. Earlier: 3 plans done (31.1-01 19adfea0, 31.1-02 01ee1e05, 31.1-03 3b7eee7c then removed in 917b9391: Lars 2026-12-14 "1-2: OK" dropped GRN-05, the rewind); next: 31.1 verify -> code review -> secure -> validate -> learnings. Phase 32 SPEC 65ca913d (spec then discuss).
+Phase 31: COMPLETE 2026-12-14 -- VERIFICATION passed 6/6, REVIEW resolved (8 fixed), SECURITY verified 16/16, VALIDATION nyquist_compliant (retired-names.test.ts), LEARNINGS written; EVAL-03 Phase 31 half met (78 runs, 11.58 USD); mutation: 151 of 176 survivors killed, 15 marked equivalent (f9a983fe), CI to confirm 100
+Phase 31 history:
+Wave 1 merged: 31-02 ff f948848e (routing-tddux-green pair, six arm suites removed; check-cases 36 suites / 239 cases), 31-01 merge 85691d4c (names.ts rename list), split-29 test exception d78a899d; cycle logs accepted (31-01 3 reds, 31-02 1 red); gate 229 PASS.
+Wave 2 merged: 31-03 ff f24418f7 (rename commit c93d9087, BREAKING: /tddux:tddux-green replaces /tddux:tddux-tpp); on the merged tree gate GREEN 229 PASS, check-skills OK, check-cases 36 suites / 239 cases / 115 graders, plugin validate passed; 63 untracked iteration-1 and tools files moved into tddux-green-workspace (still ignored). Full tools/evals check in CI run 49284091893: success. D-09 review of the rename: 31-03-D09-REVIEW.md, fixes cd375ecd.
+Wave 3 merged: 31-05 ff d87ea440 (description leads with make-pass, surface ids green-*), 31-04 merge ceca7e78 (parity-0-1-1 OK, 4 files); D-09 review of the description: 31-05-D09-REVIEW.md, fix 8fa77822 (regressions excluded, description 1460 chars). Gate GREEN, evasions 56/0/11, red workspace check GREEN.
+Phase 30: COMPLETE 2026-12-14 -- VERIFICATION human_needed (narrowings N1-N6 and D-13 ledger for Lars at the review gate), REVIEW fixed (IN-01, IN-03 open), SECURITY verified threats_open 0, VALIDATION validated, Workspace mutation 100 on run 49258130292 (062e500b), LEARNINGS written; Phase 29 eval-tool survivors owed by the milestone
+Plan: 5 of 5 (waves: 30-01 done; 30-02 + 30-03 done, reviewed and fixed; 30-04 done, reviewed and fixed; 30-05 done)
+Wave 4: gate 229 rows 0 FAIL; evasions 61 entries, 50 caught / 0 open / 11 ceiling; 659 tests pass; 30-05 cycle log accepted (10 runs for 9 reds)
+Wave 3: gate 229 rows 0 FAIL; evasions 42 caught / 0 open / 6 ceiling (M16 now caught); 642 tests pass; 30-04 cycle log accepted (22 runs for 21 reds)
+Status: Executing; wave 2 merged at a740a247 (gate 219 rows, 0 FAIL; 383 tests pass; hygiene 200/197; cycle logs accepted: 30-02 7 runs for 4 reds, 30-03 9 for 9)
+Last activity: 2026-12-14 -- Phase 30 spec, context, research, patterns and plans committed. Milestone v0.2.0 on branch `gsd/v0.1.2` (tddux@0.1.1 shipped and archived;
+its phases are under `.planning/milestones/tddux@0.1.1-phases/`)
 
 ## Performance Metrics
 
@@ -124,6 +130,9 @@ Phase 27 detail is in git at a520e205 (`.planning/STATE.md`).
 
 ### Roadmap Evolution
 
+- v0.1.2 roadmap created 2026-12-13 and approved by Lars ("1-3: OK"): Phases 29-37 for the 27 requirements, in
+  SUMMARY's order; its routing-skeleton phase split into 31 and 32 and its evals-and-docs phase into 36 and 37, each
+  because it would plan past about ten plans. Backlog 999.5 promoted and removed from the Backlog.
 - Phase 28.1 inserted after Phase 28 on 2026-12-12: Dependency and code scanning alerts (URGENT). Lars, 2026-12-12:
   "Audit and triage all Dependabot and Code scanning alerts and vulnerabilities then plan when and how to resolve all
   surviving alerts and findings using GSD Core". Requirements SEC-04..07; audit in `28.1-ALERTS-AUDIT.md`; backlog
@@ -689,7 +698,10 @@ tech_debt) places each item; phase paths now sit under `.planning/milestones/tdd
 
 ## Session Continuity
 
-Last session: 2026-12-12 to 2026-12-13 (AFK milestone close round, RED-01 and smoke evals, PR #5 merged on Lars's
+Last session: 2026-12-13 (Core Value aligned with Martin, then blended across the oracle authorities; Phase 29 spec and
+context)
+Stopped at: blended Core Value adopted (2d5a5412); the spike keeps three variants -- next is /gsd-plan-phase 29
+Earlier session: 2026-12-12 to 2026-12-13 (AFK milestone close round, RED-01 and smoke evals, PR #5 merged on Lars's
 "1-3: OK", tag and Release, milestone close on branch `gsd/tddux-0.1.1-complete-milestone`, which reaches `main`
 through a draft PR)
 Stopped at: tddux@0.1.1 archived -- next is `/gsd-new-milestone` for v0.1.2
@@ -754,6 +766,9 @@ Superseded Open next (2026-07-16): /gsd-audit-milestone lz-tdd@0.0.2 (user-scope
 
 ## Operator Next Steps
 
+- v0.1.2 roadmap approved (2026-12-13, Phases 29-37). Next: /gsd-spec-phase 29 --auto, then /gsd-discuss-phase 29
+  --analyze --auto. Phase 29's unmetered spike preparation runs first; its metered run waits for Lars's yes on the
+  exact run count and cost.
 - tddux@0.1.1 is closed (2026-12-13). Next: Lars merges the milestone-close draft PR, then `/gsd-new-milestone` for
   `v0.1.2`, the `tddux-green` skill (Active list in PROJECT.md).
 

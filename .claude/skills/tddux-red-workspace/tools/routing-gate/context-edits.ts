@@ -48,7 +48,7 @@ export function editSurface(context: GateContext, surfaceId: string, pattern: Re
     throw new Error(`${surface.file}: ${String(pattern)} changes nothing in "## ${surface.heading}"`);
   }
 
-  return buildContext({ ...context, texts: new Map(context.texts).set(surface.file, before.slice(0, start) + edited + before.slice(end)) });
+  return buildContext({ ...context, markdown: new Map(context.markdown).set(surface.file, before.slice(0, start) + edited + before.slice(end)) });
 }
 
 // The context with each phrase removed from the surface on its own, as a corpus case's match tokens need: they are

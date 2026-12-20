@@ -1,136 +1,31 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { readdirSync, readFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
-import { after, test } from 'node:test';
+import { test } from 'node:test';
 
 import { muirTestEach } from '@muirjs/madrox-node-test';
 
-import { doingSection, exampleLines, explainBullet, lintSkills, skillDescription } from './check-skills.ts';
-
-const root = mkdtempSync(join(tmpdir(), 'tddux-evals-check-skills-')).replaceAll('\\', '/');
-
-after(() => rmSync(root, { recursive: true, force: true }));
-
-function put(path: string, text: string): void {
-  mkdirSync(join(path, '..'), { recursive: true });
-  writeFileSync(path, text);
-}
-
-// The committed line-grader patterns, as the graders under evals/ hold them.
-const redPattern = String.raw`RED: [^\n]+ -- fails: [^\n]+\s*$`;
-const greenNoShellPattern = String.raw`GREEN: [^\n]+ -- [^\n]+ passes[^\n]*\s*$`;
-const greenShellPattern = String.raw`GREEN: [^\n]+ -- [^\n]+ passes; \d+ tests green[^\n]*\s*$`;
-const refactorPattern = String.raw`REFACTOR: ([^\n]+ -- tests green|none -- [^\n]+)\s*$`;
-
-function grader(path: string, pattern: string): void {
-  put(path, ['---', 'type: regex', `pattern: '${pattern}'`, '---', '', 'What this grader checks.', ''].join('\n'));
-}
-
-interface DoingSkill {
-  readonly name: string;
-  readonly next: string;
-  readonly lines: readonly string[];
-}
-
-const doingSkills: readonly DoingSkill[] = [
-  {
-    name: 'tddux-red',
-    next: 'tddux-tpp',
-    lines: ['RED: adds two numbers -- fails: expected 3, received NaN', 'RED: adds two numbers -- fails: not run (no shell)'],
-  },
-  {
-    name: 'tddux-tpp',
-    next: 'tddux-refactor',
-    lines: ['GREEN: (constant -> scalar) -- add passes; 4 tests green', 'GREEN: (constant -> scalar) -- add passes (not run: no shell)'],
-  },
-  {
-    name: 'tddux-refactor',
-    next: 'tddux-red',
-    lines: ['REFACTOR: Extract Function -- tests green', 'REFACTOR: Extract Function -- tests not run (no shell)'],
-  },
-];
-
-// The Explain-mode bullet carries the hand-off phrase wrapped across two lines; the Doing section points to it.
-const explainBulletText = [
-  '- Explain mode: an ask to explain the step, as a definition rather than as',
-  '  which one fits the code, goes to the explaining skill.',
-].join('\n');
-const pointerText = 'An ask to explain goes where the Explain-mode bullet above sends it.';
-
-function doingText(skill: DoingSkill, lines: readonly string[] = skill.lines): string {
-  return [
-    '## Two modes',
-    '',
-    '- Doing mode: do the step.',
-    explainBulletText,
-    '',
-    '## Doing the step',
-    '',
-    `Do the step and report it. ${pointerText} For advice only, see tddux-coach. Then ${skill.next} takes the next step.`,
-    '',
-    '```text',
-    ...lines,
-    '```',
-    '',
-  ].join('\n');
-}
-
-const procedureText = ['## Decision procedure', '', '1. Classify the request.', ''].join('\n');
-
-// The tddux-refactor and tddux-coach descriptions carry the hand-off phrase, on a line before the rest of the text.
-const handOffLine = '  An ask as a definition rather than as which one fits the code goes to tddux-coach.';
-const handOffSkills = ['tddux-refactor', 'tddux-coach'];
-
-function skillText(name: string, sections: readonly string[]): string {
-  const handOff = handOffSkills.includes(name) ? [handOffLine] : [];
-
-  return ['---', `name: ${name}`, 'description: >-', ...handOff, '  Does one step of TDD.', '---', '', `# ${name}: one step`, '', ...sections].join('\n');
-}
-
-function skillPath(repo: string, name: string): string {
-  return `${repo}/plugins/tddux/skills/${name}/SKILL.md`;
-}
-
-const coachLinks = [
-  '- [Choosing the next test](../tddux-red/references/test-selection.md)',
-  '- [The transformations](${CLAUDE_PLUGIN_ROOT}/skills/tddux-tpp/references/transformations.md)',
-  '- [Smells](../tddux-refactor/references/smells.md#long-function)',
-];
-
-function coachText(links: readonly string[] = coachLinks): string {
-  return skillText('tddux-coach', ['Explains a step of TDD on request.', '', ...links, '']);
-}
-
-let count = 0;
-
-// A clean tree: the three doing skills, each with its doing section before its decision procedure, tddux-coach linking
-// one reference of each, and one line grader of each kind for each backend.
-function cleanRepo(): string {
-  count += 1;
-  const repo = `${root}/repo-${String(count)}`;
-
-  for (const skill of doingSkills) {
-    put(skillPath(repo, skill.name), skillText(skill.name, [doingText(skill), procedureText]));
-  }
-
-  put(skillPath(repo, 'tddux-coach'), coachText());
-  put(`${repo}/plugins/tddux/skills/tddux-red/references/test-selection.md`, '# Test selection\n');
-  put(`${repo}/plugins/tddux/skills/tddux-tpp/references/transformations.md`, '# Transformations\n');
-  put(`${repo}/plugins/tddux/skills/tddux-refactor/references/smells.md`, '# Smells\n');
-
-  put(`${repo}/evals/tddux/doing-x/suite.json`, '{"backend":"plugin-eval"}\n');
-  grader(`${repo}/evals/tddux/doing-x/doing-x-01/graders/red-line.md`, redPattern);
-  grader(`${repo}/evals/tddux/doing-x/doing-x-01/graders/green-line.md`, greenNoShellPattern);
-  grader(`${repo}/evals/tddux/doing-x/doing-x-01/graders/refactor-line.md`, refactorPattern);
-  put(`${repo}/evals/tddux-apply/apply-x/suite.json`, '{"backend":"slim","target":"kata"}\n');
-  grader(`${repo}/evals/tddux-apply/apply-x/apply-x-01/graders/red-line.md`, redPattern);
-  grader(`${repo}/evals/tddux-apply/apply-x/apply-x-01/graders/green-line.md`, greenShellPattern);
-  grader(`${repo}/evals/tddux-apply/apply-x/apply-x-01/graders/refactor-line.md`, refactorPattern);
-
-  return repo;
-}
+import {
+  cleanRepo,
+  coachLinks,
+  coachText,
+  doingSkills,
+  doingText,
+  explainBulletText,
+  grader,
+  handOffLine,
+  pointerText,
+  problemsAfter,
+  procedureText,
+  put,
+  redPattern,
+  runOutputText,
+  skillPath,
+  skillText,
+  type DoingSkill,
+} from './check-skills.fixtures.ts';
+import { doingSection, exampleLines, explainBullet, lintSkills, runOutputRule, skillDescription } from './check-skills.ts';
 
 test('a doing section whose report lines pass their graders gives no problems', () => {
   assert.deepEqual(lintSkills(cleanRepo(), ['tddux-red']).problems, []);
@@ -191,6 +86,38 @@ test('a doing skill with two doing sections gives one problem', () => {
   assert.deepEqual(problems, ['plugins/tddux/skills/tddux-red/SKILL.md: 2 ## Doing the step sections, expected one']);
 });
 
+test('a second doing heading with trailing spaces still counts as a second doing section', () => {
+  const problems = problemsWith([doingText(red), doingText(red).replace('## Doing the step', '## Doing the step  '), procedureText]);
+
+  assert.deepEqual(problems, ['plugins/tddux/skills/tddux-red/SKILL.md: 2 ## Doing the step sections, expected one']);
+});
+
+test('a doing section without the run-output rule gives one problem', () => {
+  const problems = problemsWith([doingText(red).replace(` ${runOutputText}`, ''), procedureText]);
+
+  assert.deepEqual(problems, [`plugins/tddux/skills/tddux-red/SKILL.md: ## Doing the step lacks "${runOutputRule}"`]);
+});
+
+test('a doing section that allows a pipe or redirect gives one problem', () => {
+  const problems = problemsWith([doingText(red).replace('no pipe, no redirect, no chained `cd`, ', ''), procedureText]);
+
+  assert.deepEqual(problems, [`plugins/tddux/skills/tddux-red/SKILL.md: ## Doing the step lacks "${runOutputRule}"`]);
+});
+
+test('the run-output rule wrapped across lines and in another case gives no problem', () => {
+  const wrapped =
+    "One plain command -- No pipe, no redirect, no\n  chained `cd`, no `head`, `tail`, `grep` or other filter, and never watch mode, which does not exit, so The Runner's summary lines\n  and first failure line reach you whole. When the tool output is still cut, run again with the runner's own quieter\n  reporter, never a filter.";
+  const problems = problemsWith([doingText(red).replace(` ${runOutputText}`, `\n${wrapped}`), procedureText]);
+
+  assert.deepEqual(problems, []);
+});
+
+test('the run-output rule outside the doing section gives one problem', () => {
+  const problems = problemsWith([doingText(red).replace(` ${runOutputText}`, ''), procedureText, runOutputText, '']);
+
+  assert.deepEqual(problems, [`plugins/tddux/skills/tddux-red/SKILL.md: ## Doing the step lacks "${runOutputRule}"`]);
+});
+
 test('a doing skill without a decision procedure heading gives one problem', () => {
   const problems = problemsWith([doingText(red), '## Old decision procedure', '']);
 
@@ -204,9 +131,9 @@ test('a doing section that does not name tddux-coach gives one problem', () => {
 });
 
 test('a doing section that does not name the next skill gives one problem', () => {
-  const problems = problemsWith([doingText(red).replace('tddux-tpp', 'the green skill'), procedureText]);
+  const problems = problemsWith([doingText(red).replace('tddux-green', 'the green skill'), procedureText]);
 
-  assert.deepEqual(problems, ['plugins/tddux/skills/tddux-red/SKILL.md: ## Doing the step does not name the next skill tddux-tpp']);
+  assert.deepEqual(problems, ['plugins/tddux/skills/tddux-red/SKILL.md: ## Doing the step does not name the next skill tddux-green']);
 });
 
 const redPath = 'plugins/tddux/skills/tddux-red/SKILL.md';
@@ -271,6 +198,17 @@ test('the shipped skills state the hand-off once, point to it, and carry it in t
   assert.deepEqual(handOff, []);
 });
 
+// The run-output problems of a repository, and a missing Doing section, which skips the run-output check.
+function runOutputProblems(repo: string): readonly string[] {
+  return lintSkills(repo).problems.filter((problem) => problem.includes(runOutputRule) || problem.endsWith(': no ## Doing the step section'));
+}
+
+test("the shipped step skills keep the runner's summary lines and first failure line whole", () => {
+  const repo = join(import.meta.dirname, '..', '..').replaceAll('\\', '/');
+
+  assert.deepEqual(runOutputProblems(repo), []);
+});
+
 function withoutHandOff(name: string): (repo: string) => void {
   return (repo) => {
     const path = skillPath(repo, name);
@@ -290,17 +228,26 @@ test('a coach description without the hand-off phrase gives one problem', () => 
   assert.deepEqual(problems, ['plugins/tddux/skills/tddux-coach/SKILL.md: description lacks the hand-off phrase']);
 });
 
-test('the tddux-red and tddux-tpp descriptions need not carry the hand-off phrase', async (t) => {
+test('the tddux-red and tddux-green descriptions need not carry the hand-off phrase', async (t) => {
   const repo = cleanRepo();
 
-  await muirTestEach(['tddux-red', 'tddux-tpp'])('the %s description is the clean repo one', { parent: t }, (name) => {
+  await muirTestEach(['tddux-red', 'tddux-green'])('the %s description is the clean repo one', { parent: t }, (name) => {
     assert.equal(skillDescription(readFileSync(skillPath(repo, name), 'utf8')), 'Does one step of TDD.');
   });
 
-  assert.deepEqual(lintSkills(repo, ['tddux-red', 'tddux-tpp']).problems, []);
+  assert.deepEqual(lintSkills(repo, ['tddux-red', 'tddux-green']).problems, []);
 });
 
-const tpp = doingSkills[1] ?? assert.fail('no tddux-tpp fixture');
+// A make-pass ask that also says a type check or CI must stay clean reads as a type-error fix unless the description
+// claims it.
+test('the shipped tddux-green description claims a make-pass ask that adds a type check or CI to keep clean', () => {
+  const repo = join(import.meta.dirname, '..', '..').replaceAll('\\', '/');
+  const description = skillDescription(readFileSync(skillPath(repo, 'tddux-green'), 'utf8')) ?? '';
+
+  assert.ok(description.includes('even when they never say TDD or green, or when they add that a type check or CI must stay clean.'), description);
+});
+
+const tpp = doingSkills[1] ?? assert.fail('no tddux-green fixture');
 const refactor = doingSkills[2] ?? assert.fail('no tddux-refactor fixture');
 
 function problemsOf(skill: DoingSkill, lines: readonly string[]): readonly string[] {
@@ -314,7 +261,7 @@ test('a shell-form line that fails a grader gives one problem naming the line, t
   const line = 'GREEN: (constant -> scalar) -- add passes';
   const problems = problemsOf(tpp, [line, tpp.lines[1] ?? '']);
 
-  assert.deepEqual(problems, [`plugins/tddux/skills/tddux-tpp/SKILL.md: "${line}" fails green-line.md from apply-x/apply-x-01`]);
+  assert.deepEqual(problems, [`plugins/tddux/skills/tddux-green/SKILL.md: "${line}" fails green-line.md from apply-x/apply-x-01`]);
 });
 
 test('a no-shell line is graded by the plugin-eval graders only', () => {
@@ -355,22 +302,15 @@ test('a kind with no grader for a backend gives one floor problem', () => {
   const repo = cleanRepo();
   rmSync(`${repo}/evals/tddux-apply/apply-x/apply-x-01/graders/green-line.md`);
 
-  assert.deepEqual(lintSkills(repo, ['tddux-tpp']).problems, ['no green-line grader for backend slim']);
+  assert.deepEqual(lintSkills(repo, ['tddux-green']).problems, ['no green-line grader for backend slim']);
 });
 
 test('a missing doing SKILL.md gives one problem instead of a crash', () => {
   const repo = cleanRepo();
-  rmSync(skillPath(repo, 'tddux-tpp'));
+  rmSync(skillPath(repo, 'tddux-green'));
 
-  assert.deepEqual(lintSkills(repo, ['tddux-tpp']).problems, ['plugins/tddux/skills/tddux-tpp/SKILL.md: missing']);
+  assert.deepEqual(lintSkills(repo, ['tddux-green']).problems, ['plugins/tddux/skills/tddux-green/SKILL.md: missing']);
 });
-
-function problemsAfter(change: (repo: string) => void, only?: readonly string[]): readonly string[] {
-  const repo = cleanRepo();
-  change(repo);
-
-  return lintSkills(repo, only).problems;
-}
 
 test('a doing SKILL.md line that says coach outside tddux-coach gives one problem', () => {
   const problems = problemsAfter((repo) => {
@@ -382,47 +322,47 @@ test('a doing SKILL.md line that says coach outside tddux-coach gives one proble
 
 test('a doing SKILL.md that says undo without forbidding git gives one problem', () => {
   const problems = problemsAfter((repo) => {
-    put(skillPath(repo, 'tddux-tpp'), skillText('tddux-tpp', [doingText(tpp), procedureText, 'When a test turns red, undo the change.', '']));
-  }, ['tddux-tpp']);
+    put(skillPath(repo, 'tddux-green'), skillText('tddux-green', [doingText(tpp), procedureText, 'When a test turns red, undo the change.', '']));
+  }, ['tddux-green']);
 
-  assert.deepEqual(problems, ['plugins/tddux/skills/tddux-tpp/SKILL.md: says undo but not "never undo through git"']);
+  assert.deepEqual(problems, ['plugins/tddux/skills/tddux-green/SKILL.md: says undo but not "never undo through git"']);
 });
 
 test('a doing SKILL.md that says revert with git checkout and no ban gives one problem', () => {
   const problems = problemsAfter((repo) => {
-    put(skillPath(repo, 'tddux-tpp'), skillText('tddux-tpp', [doingText(tpp), procedureText, 'Revert the change with git checkout.', '']));
-  }, ['tddux-tpp']);
+    put(skillPath(repo, 'tddux-green'), skillText('tddux-green', [doingText(tpp), procedureText, 'Revert the change with git checkout.', '']));
+  }, ['tddux-green']);
 
   assert.deepEqual(problems, [
-    'plugins/tddux/skills/tddux-tpp/SKILL.md: says undo but not "never undo through git"',
-    'plugins/tddux/skills/tddux-tpp/SKILL.md: names "git checkout" outside the ban on undoing through git',
+    'plugins/tddux/skills/tddux-green/SKILL.md: says undo but not "never undo through git"',
+    'plugins/tddux/skills/tddux-green/SKILL.md: names "git checkout" outside the ban on undoing through git',
   ]);
 });
 
 test('a doing SKILL.md that forbids git yet tells the agent to run git restore gives one problem', () => {
   const problems = problemsAfter((repo) => {
     const rule = 'Undo the change. Never undo through git. Then run git restore on the file.';
-    put(skillPath(repo, 'tddux-tpp'), skillText('tddux-tpp', [doingText(tpp), procedureText, rule, '']));
-  }, ['tddux-tpp']);
+    put(skillPath(repo, 'tddux-green'), skillText('tddux-green', [doingText(tpp), procedureText, rule, '']));
+  }, ['tddux-green']);
 
-  assert.deepEqual(problems, ['plugins/tddux/skills/tddux-tpp/SKILL.md: names "git restore" outside the ban on undoing through git']);
+  assert.deepEqual(problems, ['plugins/tddux/skills/tddux-green/SKILL.md: names "git restore" outside the ban on undoing through git']);
 });
 
 test('a doing SKILL.md that says undo and forbids git, wrapped across lines, gives no problem', () => {
   const problems = problemsAfter((repo) => {
     const rule = 'When a test turns red, undo the change. Never undo\n  through git.';
-    put(skillPath(repo, 'tddux-tpp'), skillText('tddux-tpp', [doingText(tpp), procedureText, rule, '']));
-  }, ['tddux-tpp']);
+    put(skillPath(repo, 'tddux-green'), skillText('tddux-green', [doingText(tpp), procedureText, rule, '']));
+  }, ['tddux-green']);
 
   assert.deepEqual(problems, []);
 });
 
 test('a stance phrase wrapped across lines in a doing skill reference gives one problem', () => {
   const problems = problemsAfter((repo) => {
-    put(`${repo}/plugins/tddux/skills/tddux-tpp/references/notes.md`, '# Notes\n\nShow, don\'t\n  drive.\n');
-  }, ['tddux-tpp']);
+    put(`${repo}/plugins/tddux/skills/tddux-green/references/notes.md`, '# Notes\n\nShow, don\'t\n  drive.\n');
+  }, ['tddux-green']);
 
-  assert.deepEqual(problems, ['plugins/tddux/skills/tddux-tpp/references/notes.md: stance phrase "show, don\'t drive"']);
+  assert.deepEqual(problems, ['plugins/tddux/skills/tddux-green/references/notes.md: stance phrase "show, don\'t drive"']);
 });
 
 test('a stance phrase in a plugin-wide reference gives one problem', () => {
@@ -462,6 +402,35 @@ test('a description of exactly 1536 characters gives no problem', () => {
   }, ['tddux-red']);
 
   assert.deepEqual(problems, []);
+});
+
+// The text, which ends with a newline, with plain filler lines added until it holds the given number of lines.
+function padded(text: string, total: number): string {
+  return text + 'Filler line.\n'.repeat(total - text.split('\n').length + 1);
+}
+
+function redProblems(text: string): readonly string[] {
+  return problemsAfter((repo) => {
+    put(skillPath(repo, 'tddux-red'), text);
+  }, ['tddux-red']);
+}
+
+const redText = skillText('tddux-red', [doingText(red), procedureText]);
+
+test('a doing SKILL.md of exactly 500 lines gives one problem naming its count', () => {
+  assert.deepEqual(redProblems(padded(redText, 500)), ['plugins/tddux/skills/tddux-red/SKILL.md: 500 lines, a SKILL.md stays under 500']);
+});
+
+test('a doing SKILL.md of 499 lines gives no problem', () => {
+  assert.deepEqual(redProblems(padded(redText, 499)), []);
+});
+
+test('a CRLF SKILL.md of 500 lines gives the same one problem', () => {
+  assert.deepEqual(redProblems(padded(redText, 500).replaceAll('\n', '\r\n')), ['plugins/tddux/skills/tddux-red/SKILL.md: 500 lines, a SKILL.md stays under 500']);
+});
+
+test('a SKILL.md of 500 lines with no final newline gives the same one problem', () => {
+  assert.deepEqual(redProblems(padded(redText, 500).slice(0, -1)), ['plugins/tddux/skills/tddux-red/SKILL.md: 500 lines, a SKILL.md stays under 500']);
 });
 
 const refusal = 'when_to_use is not supported; put trigger text in the description';
@@ -513,6 +482,10 @@ test('a coach description one character over 1536 gives one problem naming its l
   assert.deepEqual(problems, [`${coachPath}: description is 1537 chars (cap 1536)`]);
 });
 
+test('a coach SKILL.md of 500 lines gives one problem naming its count', () => {
+  assert.deepEqual(coachProblems(padded(coachText(), 500)), ['plugins/tddux/skills/tddux-coach/SKILL.md: 500 lines, a SKILL.md stays under 500']);
+});
+
 test('a coach whose frontmatter name is not tddux-coach gives one problem', () => {
   const problems = coachProblems(coachText().replace('name: tddux-coach', 'name: tddux-explain'));
 
@@ -551,7 +524,7 @@ test('a coach that links no file in a doing skill references tree gives one floo
   const problems = coachProblems(coachText(coachLinks.slice(0, 1)));
 
   assert.deepEqual(problems, [
-    `${coachPath}: links no file in plugins/tddux/skills/tddux-tpp/references/`,
+    `${coachPath}: links no file in plugins/tddux/skills/tddux-green/references/`,
     `${coachPath}: links no file in plugins/tddux/skills/tddux-refactor/references/`,
   ]);
 });
@@ -561,7 +534,7 @@ test('a skill filter checks only the named skills and the graders of their kinds
   put(skillPath(repo, 'tddux-red'), skillText('tddux-red', [procedureText, 'The coach says.']));
   rmSync(`${repo}/evals/tddux-apply/apply-x/apply-x-01/graders/red-line.md`);
   rmSync(skillPath(repo, 'tddux-coach'));
-  const { problems, skills, exampleLines: lines, graders } = lintSkills(repo, ['tddux-tpp']);
+  const { problems, skills, exampleLines: lines, graders } = lintSkills(repo, ['tddux-green']);
 
   assert.deepEqual({ problems, skills, lines, graders }, { problems: [], skills: 1, lines: 2, graders: 2 });
 });
@@ -679,11 +652,11 @@ test('a coach-only check does not scan the plugin-wide references for stance phr
 
 test('a doing skill that is missing or has no doing section grades no example line', () => {
   const missing = cleanRepo();
-  rmSync(skillPath(missing, 'tddux-tpp'));
+  rmSync(skillPath(missing, 'tddux-green'));
   const sectionless = cleanRepo();
   put(skillPath(sectionless, 'tddux-red'), skillText('tddux-red', [procedureText]));
 
-  assert.deepEqual([lintSkills(missing, ['tddux-tpp']).exampleLines, lintSkills(sectionless, ['tddux-red']).exampleLines], [0, 0]);
+  assert.deepEqual([lintSkills(missing, ['tddux-green']).exampleLines, lintSkills(sectionless, ['tddux-red']).exampleLines], [0, 0]);
 });
 
 test('a coach line outside tddux-coach is quoted trimmed', () => {
@@ -787,7 +760,7 @@ function script(repo: string, args: readonly string[] = []): { status: number | 
   return { status, stdout, stderr };
 }
 
-const usage = 'usage: node tools/evals/check-skills.ts [skill...]\n  skills: tddux-red, tddux-tpp, tddux-refactor, tddux-coach; none checks all\n';
+const usage = 'usage: node tools/evals/check-skills.ts [skill...]\n  skills: tddux-red, tddux-green, tddux-refactor, tddux-coach; none checks all\n';
 
 muirTestEach(['nope', 'tddux-red nope'])('the command line with the skill names %j prints the usage line and exits 2', (args) => {
   assert.deepEqual(script(cleanRepo(), args.split(' ')), { status: 2, stdout: '', stderr: usage });
@@ -798,7 +771,7 @@ test('the command line on a clean repository prints the OK line with the counts 
 });
 
 test('the command line with skill names checks only those skills', () => {
-  assert.deepEqual(script(cleanRepo(), ['tddux-tpp', 'tddux-coach']), {
+  assert.deepEqual(script(cleanRepo(), ['tddux-green', 'tddux-coach']), {
     status: 0,
     stdout: 'check-skills: OK - 2 skills, 2 example lines, 2 grader definitions\n',
     stderr: '',
@@ -818,12 +791,17 @@ test('the command line with one problem prints it and exits 1', () => {
 
 test('the command line prints each problem on its own line and exits 1', () => {
   const repo = cleanRepo();
-  rmSync(skillPath(repo, 'tddux-tpp'));
+  rmSync(skillPath(repo, 'tddux-green'));
   rmSync(skillPath(repo, 'tddux-coach'));
 
   assert.deepEqual(script(repo), {
     status: 1,
-    stdout: 'plugins/tddux/skills/tddux-tpp/SKILL.md: missing\nplugins/tddux/skills/tddux-coach/SKILL.md: missing\n',
+    stdout: [
+      'plugins/tddux/skills/tddux-green/SKILL.md: missing',
+      'plugins/tddux/skills/tddux-coach/SKILL.md: missing',
+      'doingSkills names tddux-green, which is not a step-skill folder',
+      '',
+    ].join('\n'),
     stderr: '',
   });
 });
@@ -851,7 +829,7 @@ test('a grader the harness cannot read gives a problem naming it, never a skippe
   put(`${repo}/evals/tddux/doing-x/doing-x-01/graders/red-line.md`, ['---', 'type: llm', '---', ''].join('\n'));
 
   assert.deepEqual(lintSkills(repo, ['tddux-red']).problems, [
-    'evals/tddux/doing-x/doing-x-01/graders/red-line.md: grader type llm is not one the harness models (regex, tool_used)',
+    'evals/tddux/doing-x/doing-x-01/graders/red-line.md: grader type llm is not one the harness models (regex, tool_used, tests_unchanged, count_matches, tests_pass, held_out_passes)',
     'no red-line grader for backend plugin-eval',
   ]);
 });

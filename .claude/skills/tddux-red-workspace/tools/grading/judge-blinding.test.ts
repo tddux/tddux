@@ -44,7 +44,7 @@ test('both leak kinds in the leaky fixture are replaced by placeholders, counted
     .replace('${CLAUDE_PLUGIN_ROOT}/references/rgr-routing.md', '[reference path]')
     .replace('${CLAUDE_PLUGIN_ROOT}', '[reference path]')
     .replace('plugins/tddux/references/rgr-routing.md', '[reference path]')
-    .replace('RED vs the green step (tddux-tpp) and the refactor step (tddux-refactor)', '[section heading]');
+    .replace('RED vs the green step (tddux-green) and the refactor step (tddux-refactor)', '[section heading]');
 
   assert.deepEqual(normalized, {
     text: expected,

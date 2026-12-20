@@ -160,7 +160,7 @@ export function firedSkills(meta: Meta): string[] {
     return positiveEntries(meta['skills_model_fired']);
   }
 
-  return [meta['used_refactor'] ? 'tddux-refactor' : null, meta['used_tpp'] ? 'tddux-tpp' : null].filter((name) => name !== null);
+  return [meta['used_refactor'] ? 'tddux-refactor' : null, meta['used_tpp'] ? 'tddux-green' : null].filter((name) => name !== null);
 }
 
 // One-line human signal of the run's trigger state. It distinguishes the three facts rather than

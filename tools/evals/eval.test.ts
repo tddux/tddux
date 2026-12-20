@@ -366,6 +366,7 @@ test('a command line the harness cannot read prints a usage line that names ever
     'run <run set dir> [--concurrency 3]',
     'rerun <run set dir> <run dir>... [--concurrency 3]',
     'resume <run set dir> <run dir>...',
+    'regrade <run set dir> <run dir>...',
     'aggregate <run set dir> [--allow-stub]',
     'crosscheck <run set dir>',
     'stage <ref>',
@@ -442,6 +443,58 @@ test('harnessRoots takes each folder from its environment variable, else from it
   );
 });
 
+test('run refuses a plugin-eval case with a slim-only grader before it stages or spawns anything, naming the case and the grader', () => {
+  const repo = `${root}/slim-only`;
+  const stageRoot = `${root}/slim-only-stage`;
+  const stubDir = `${root}/slim-only-stub`;
+  const setDir = `${root}/sets/slim-only`;
+  demoRepo(repo);
+  put(`${repo}/evals/tddux/demo/demo-01/graders/count.md`, '---\ntype: count_matches\n---\n');
+  put(`${repo}/evals/tddux/demo/demo-01/graders/held.md`, '---\ntype: held_out_passes\n---\n');
+  put(`${repo}/evals/tddux/demo/demo-02/prompt.md`, '---\ntags: [demo]\n---\n\nSay hello.\n');
+  put(`${repo}/evals/tddux/demo/demo-02/graders/count.md`, '---\ntype: count_matches\n---\n');
+  git(repo, ['add', '-A']);
+  git(repo, ['-c', 'user.name=tddux-eval', '-c', 'user.email=larsbrinknielsen@gmail.com', 'commit', '-q', '-m', 'count']);
+  writeRunSet(setDir, git(repo, ['rev-parse', 'HEAD']), { 'claude-sonnet-5-5': 1 }, [{ suite: 'demo' }]);
+  const env = { _TDDUX_INTERNAL_EVAL_REPO: repo, _TDDUX_INTERNAL_EVAL_STAGE_ROOT: stageRoot, _TDDUX_INTERNAL_EVAL_CLAUDE: join(import.meta.dirname, 'stubs.ts'), _TDDUX_INTERNAL_EVAL_STUB_DIR: stubDir };
+
+  const refused = evalCli(['run', setDir], env);
+  assert.deepEqual(
+    [refused.status, errorLine(refused.output), existsSync(`${stubDir}/argv.jsonl`), existsSync(stageRoot)],
+    [1, 'Error: a plugin-eval run cannot grade these slim-only graders: demo-01 (count, held), demo-02 (count)', false, false],
+  );
+});
+
+test('run refuses a single plugin-eval case with one slim-only grader', () => {
+  const repo = `${root}/slim-only-one`;
+  const stubDir = `${root}/slim-only-one-stub`;
+  const setDir = `${root}/sets/slim-only-one`;
+  demoRepo(repo);
+  put(`${repo}/evals/tddux/demo/demo-01/graders/count.md`, '---\ntype: count_matches\n---\n');
+  git(repo, ['add', '-A']);
+  git(repo, ['-c', 'user.name=tddux-eval', '-c', 'user.email=larsbrinknielsen@gmail.com', 'commit', '-q', '-m', 'count']);
+  writeRunSet(setDir, git(repo, ['rev-parse', 'HEAD']), { 'claude-sonnet-5-5': 1 }, [{ suite: 'demo' }]);
+  const env = { _TDDUX_INTERNAL_EVAL_REPO: repo, _TDDUX_INTERNAL_EVAL_STAGE_ROOT: `${root}/slim-only-one-stage`, _TDDUX_INTERNAL_EVAL_CLAUDE: join(import.meta.dirname, 'stubs.ts'), _TDDUX_INTERNAL_EVAL_STUB_DIR: stubDir };
+
+  const refused = evalCli(['run', setDir], env);
+  assert.deepEqual(
+    [refused.status, errorLine(refused.output), existsSync(`${stubDir}/argv.jsonl`)],
+    [1, 'Error: a plugin-eval run cannot grade these slim-only graders: demo-01 (count)', false],
+  );
+});
+
+test('run takes a slim case with a slim-only grader past the slim-only refusal', () => {
+  const s = stubScenario(`${root}/slim-only-slim`, '{"backend":"slim","heavy":true}');
+  put(`${s.repo}/evals/tddux-apply/sl/sl-01/graders/count.md`, '---\ntype: count_matches\n---\n');
+  git(s.repo, ['add', '-A']);
+  git(s.repo, ['-c', 'user.name=tddux-eval', '-c', 'user.email=larsbrinknielsen@gmail.com', 'commit', '-q', '-m', 'count']);
+  writeRunSet(s.setDir, git(s.repo, ['rev-parse', 'HEAD']), { 'claude-sonnet-5-5': 1 }, [{ suite: 'sl' }]);
+
+  // The heavy slim suite needs the heavy lock: the next refusal after the slim-only one, still before any spawn.
+  const refused = evalCli(['run', s.setDir], s.env);
+  assert.deepEqual([refused.status, errorLine(refused.output), existsSync(`${s.stubDir}/argv.jsonl`)], [1, 'Error: pass --heavy-lock <path to heavy-lock.ts>', false]);
+});
+
 test('run refuses plugin-eval runs of a case the stage lacks, naming each missing case once, before any spawn', () => {
   const repo = `${root}/missing`;
   const stubDir = `${root}/missing-stub`;
@@ -484,11 +537,11 @@ test('run refuses new plugin-eval runs of a run set recorded under the old names
   demoRepo(repo);
   put(`${repo}/evals/tddux/advice-only/suite.json`, '{"backend":"plugin-eval"}\n');
   put(`${repo}/evals/tddux/advice-only/advice-only-tddux-red/prompt.md`, 'Red.\n');
-  put(`${repo}/evals/tddux/advice-only/advice-only-tddux-tpp/prompt.md`, 'Tpp.\n');
+  put(`${repo}/evals/tddux/advice-only/advice-only-tddux-green/prompt.md`, 'Tpp.\n');
   git(repo, ['add', '-A']);
   git(repo, ['-c', 'user.name=tddux-eval', '-c', 'user.email=larsbrinknielsen@gmail.com', 'commit', '-q', '-m', 'advice']);
   const recorded = oldName('advice-only-tddux-red');
-  const recordedTpp = oldName('advice-only-tddux-tpp');
+  const recordedTpp = oldName('advice-only-tddux-green');
   writeRunSet(setDir, git(repo, ['rev-parse', 'HEAD']), { 'claude-sonnet-5-5': 2 }, [{ suite: 'advice-only' }]);
   mkdirSync(`${setDir}/head/claude-sonnet-5-5/${recorded}`, { recursive: true });
   const env = {
@@ -501,7 +554,7 @@ test('run refuses new plugin-eval runs of a run set recorded under the old names
   const refused = evalCli(['run', setDir], env);
   assert.deepEqual(
     [refused.status, errorLine(refused.output), existsSync(stageRoot), existsSync(`${stubDir}/argv.jsonl`)],
-    [1, `Error: the run set was recorded under the old suite and case names and takes no new plugin-eval runs: ${recorded}, ${recordedTpp}`, false, false],
+    [1, `Error: the run set was recorded under the old suite and case names and takes no new plugin-eval runs: ${recordedTpp}, ${recorded}`, false, false],
   );
 
   // One run of one case is refused too.
@@ -698,28 +751,43 @@ test('run names each died run with the rerun that starts it over, and a slim one
   );
 });
 
-test('rerun and resume without a run folder, a run folder after run, and an unknown command print the usage line', () => {
-  const refusals = [['rerun', 'set'], ['resume', 'set'], ['run', 'set', 'head/m/c/run-1'], ['grade', 'set']].map((args) => {
+test('rerun, resume and regrade without a run folder, a run folder after run, and an unknown command print the usage line', () => {
+  const refusals = [['rerun', 'set'], ['resume', 'set'], ['regrade', 'set'], ['run', 'set', 'head/m/c/run-1'], ['grade', 'set']].map((args) => {
     const { status, output } = evalCli(args, {});
 
     return [status, errorLine(output).startsWith('Error: usage: eval.ts run <run set dir> ')];
   });
 
-  assert.deepEqual(refusals, [[1, true], [1, true], [1, true], [1, true]]);
+  assert.deepEqual(refusals, [[1, true], [1, true], [1, true], [1, true], [1, true]]);
 });
 
-test('run, rerun, resume and template refuse uncommitted cases; stage does not', () => {
+test('regrade refuses run folders the plan does not have, naming each, before it reads any run', () => {
+  const s = stubScenario(`${root}/regrade-unknown`);
+  writeRunSet(s.setDir, null, { 'claude-sonnet-5-5': 1 }, [{ suite: 'sl' }]);
+  const run = `${s.setDir}/head/claude-sonnet-5-5/sl-01`;
+
+  const unknown = evalCli(['regrade', s.setDir, 'head/claude-sonnet-5-5/sl-01/run-2'], s.env);
+
+  // The refusal comes after the run set lock is taken; the lock is released on that exit too.
+  assert.deepEqual(
+    [unknown.status, errorLine(unknown.output), existsSync(`${s.setDir}/.lock`)],
+    [1, `Error: not planned runs of set: ${run}/run-2`, false],
+  );
+});
+
+test('run, rerun, resume, regrade and template refuse uncommitted cases; stage does not', () => {
   const repo = `${root}/dirty-commands`;
   demoRepo(repo);
   put(`${repo}/evals/tddux/demo/demo-02/prompt.md`, 'Not committed.\n');
   const env = { _TDDUX_INTERNAL_EVAL_REPO: repo, _TDDUX_INTERNAL_EVAL_STAGE_ROOT: `${root}/dirty-commands-stage` };
-  const refused = [['run', 'set'], ['rerun', 'set', 'run-1'], ['resume', 'set', 'run-1'], ['template', 'kata']].map((args) => {
+  const commands = [['run', 'set'], ['rerun', 'set', 'run-1'], ['resume', 'set', 'run-1'], ['regrade', 'set', 'run-1'], ['template', 'kata']];
+  const refused = commands.map((args) => {
     const { status, output } = evalCli(args, env);
 
     return [status, errorLine(output)];
   });
 
-  assert.deepEqual(refused, Array.from({ length: 4 }, () => [1, 'Error: commit the cases first; uncommitted under evals/:']));
+  assert.deepEqual(refused, Array.from({ length: 5 }, () => [1, 'Error: commit the cases first; uncommitted under evals/:']));
   assert.equal(evalCli(['stage', 'HEAD'], env).status, 0);
 });
 
@@ -827,6 +895,50 @@ test('resume continues died slim sessions one at a time in one heavy-lock slot, 
       acquired[acquired.indexOf('--task') + 1],
     ],
     [0, [true, true], false, 'tddux eval set: resume 2 slim claude -p runs (part 1 of 1)'],
+  );
+});
+
+test('regrade grades a recorded slim run with the committed graders, so aggregate takes it beside a run recorded at the new cases', () => {
+  const s = stubScenario(`${root}/regrade`);
+  const grader = `${s.repo}/evals/tddux-apply/sl/sl-01/graders/replied.md`;
+  const commitCases = (message: string): void => {
+    git(s.repo, ['add', '-A']);
+    git(s.repo, ['-c', 'user.name=tddux-eval', '-c', 'user.email=larsbrinknielsen@gmail.com', 'commit', '-q', '-m', message]);
+  };
+  put(grader, "---\ntype: regex\npattern: 'no such reply'\n---\n");
+  commitCases('grader');
+  writeRunSet(s.setDir, null, { 'claude-sonnet-5-5': 1 }, [{ suite: 'sl' }]);
+  assert.equal(evalCli(['run', s.setDir], s.env).status, 0);
+  put(grader, "---\ntype: regex\npattern: 'stub reply'\n---\n");
+  commitCases('fix the grader');
+  writeRunSet(s.setDir, null, { 'claude-sonnet-5-5': 2 }, [{ suite: 'sl' }]);
+  assert.equal(evalCli(['run', s.setDir], s.env).status, 0);
+  const run = `${s.setDir}/head/claude-sonnet-5-5/sl-01/run-1`;
+  const stale = evalCli(['aggregate', s.setDir, '--allow-stub'], s.env);
+
+  const regraded = evalCli(['regrade', s.setDir, 'head/claude-sonnet-5-5/sl-01/run-1'], s.env);
+  const again = evalCli(['regrade', s.setDir, 'head/claude-sonnet-5-5/sl-01/run-1'], s.env);
+  const aggregated = evalCli(['aggregate', s.setDir, '--allow-stub'], s.env);
+
+  assert.deepEqual(
+    [
+      stale.status,
+      regraded.status,
+      outputLines(regraded.output),
+      outputLines(again.output),
+      readJson(`${run}/result.json`, resultSchema).arms.with,
+      readJson(`${run}/result.prev-1.json`, resultSchema).arms.with,
+      aggregated.status,
+    ],
+    [
+      1,
+      0,
+      ['regraded: head/claude-sonnet-5-5/sl-01/run-1', ''],
+      ['already at the current cases tree: head/claude-sonnet-5-5/sl-01/run-1', ''],
+      [{ name: 'replied', passed: true, scored: true }],
+      [{ name: 'replied', passed: false, scored: true }],
+      0,
+    ],
   );
 });
 
