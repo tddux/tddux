@@ -112,6 +112,7 @@ const ranTestsColumn: Readonly<Record<string, 1 | 2>> = {
   'gilded-rose-ts-word-wrap-red': 1,
   srvx: 2,
   'srvx-checks-red': 2,
+  'srvx-checks-red-a961c16': 2,
 };
 
 const noTestRun: ReadonlySet<string> = new Set(['apply-tddux-green-command-source', 'apply-tddux-green-command-source-v2']);

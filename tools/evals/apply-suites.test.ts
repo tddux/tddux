@@ -37,6 +37,7 @@ const pinned = [
   ['apply-tddux-refactor-v2-invoke', '227fd46c5a6cd3ba4ffa16a04077735c9e802cdc3f2dd0eeece0fb736faef7d1'],
   ['apply-loop-v2', 'e1205f0ba39d391e2e94c762ec3c88bc03a5309624e7aac8e3f3431e8310d08b'],
   ['apply-tddux-green-command-source', 'd3f01fe5ba74779cc759b1096b14979dc3609e8bd16e818717862c937de4bf14'],
+  ['apply-tddux-green-srvx-checks', '88ce001897bf87d69c9c8a90737e515521b8b5107f0e9e5201342f654b4fa128'],
 ] as const;
 
 // The renamed suites as pinned under the green skill's previous name, before the rename.
@@ -149,6 +150,20 @@ muirTestEach(versions)('%s is %s with the scoped grant "%s" and the v2 twin', (s
 
   assert.equal(readFileSync(`${applyRoot}/${suite}/suite.json`, 'utf8'), `${JSON.stringify(expected, null, 2)}\n`);
   assert.deepEqual(forbiddenRules(allow), []);
+  assert.deepEqual(caseFiles(suite, earlier), caseFiles(earlier, earlier));
+});
+
+// The srvx suites on the srvx commit whose lockfile audits clean, the cases unchanged.
+const srvxVersions = [
+  ['apply-tddux-green-srvx-checks-v2', 'apply-tddux-green-srvx-checks', 'srvx-checks-red-a961c16'],
+] as const;
+
+muirTestEach(srvxVersions)('%s is %s on the template %s, its cases byte for byte', (suite, earlier, target) => {
+  const before = suiteJson(earlier);
+  const twin = 'invokeTwin' in before ? { invokeTwin: `${suite}-invoke` } : {};
+  const expected = { ...before, target, ...twin };
+
+  assert.equal(readFileSync(`${applyRoot}/${suite}/suite.json`, 'utf8'), `${JSON.stringify(expected, null, 2)}\n`);
   assert.deepEqual(caseFiles(suite, earlier), caseFiles(earlier, earlier));
 });
 
