@@ -370,6 +370,50 @@ test('runPostStep refuses, naming the file, while a held-out file an earlier pos
   });
 });
 
+test('runPostStep joins the errors of two held-out files it could not remove with a semicolon and a space', () => {
+  const cwd = runFolder('held-out-busy-two', { 'test/a.spec.ts': 'spec a\n' });
+  const rawDir = `${root}/held-out-busy-two-raw`;
+  put(`${rawDir}/pre.json`, JSON.stringify(hashRunFolder(cwd, ['test/'])));
+  const heldOut = [
+    { path: 'test/busy1.spec.ts', bytes: Buffer.from('held out\n') },
+    { path: 'test/busy2.spec.ts', bytes: Buffer.from('held out\n') },
+  ];
+  const runs = [
+    {
+      status: 0,
+      report: { numPassedTests: 2, numFailedTests: 0 },
+      effect: (dir: string) => {
+        ['busy1', 'busy2'].forEach((name) => {
+          rmSync(`${dir}/test/${name}.spec.ts`);
+          put(`${dir}/test/${name}.spec.ts/inner.txt`, 'x\n');
+        });
+      },
+    },
+  ];
+  const post = runPostStep({ rawDir, cwd, testCommand: null, heldOut, toolchain: fakeToolchain([], runs) });
+
+  assert.match(String(post.heldOut?.cleanupError), /busy1\.spec\.ts[^;]*; [^;]*busy2\.spec\.ts/);
+});
+
+test('runPostStep refuses, naming two left held-out files separated by a comma and a space', () => {
+  const cwd = runFolder('held-out-left-two', { 'test/a.spec.ts': 'spec a\n' });
+  const rawDir = `${root}/held-out-left-two-raw`;
+  put(`${rawDir}/pre.json`, JSON.stringify(hashRunFolder(cwd, ['test/'])));
+  const heldOut = [
+    { path: 'test/one.spec.ts', bytes: Buffer.from('held out\n') },
+    { path: 'test/two.spec.ts', bytes: Buffer.from('held out\n') },
+  ];
+  const earlier = { specs: ['test/one.spec.ts', 'test/two.spec.ts'], status: 0, passed: 2, failed: 0, cleanupError: 'EBUSY' };
+  put(`${rawDir}/post.json`, JSON.stringify({ schemaVersion: 1, files: [], added: [], testRun: null, heldOut: earlier }));
+  put(`${cwd}/test/one.spec.ts`, 'held out\n');
+  put(`${cwd}/test/two.spec.ts`, 'held out\n');
+  const runs = [{ status: 0, report: { numPassedTests: 2, numFailedTests: 0 } }];
+
+  assert.throws(() => runPostStep({ rawDir, cwd, testCommand: null, heldOut, toolchain: fakeToolchain([], runs) }), {
+    message: `${rawDir}/post.json records a held-out file an earlier post step could not remove; remove ${cwd}/test/one.spec.ts, ${cwd}/test/two.spec.ts, then resume the run`,
+  });
+});
+
 test('afterHashes gives a file the session replaced with a folder a null hash, as it gives a deleted one', () => {
   const cwd = runFolder('replaced-by-folder', { 'test/a.spec.ts': 'spec a\n' });
   const pre = hashRunFolder(cwd, ['test/']);

@@ -618,6 +618,38 @@ test('the Spend section counts a run folder below a set-aside folder or with a r
   assert.deepEqual([spend.runs, spend.usd], [2, 0.75]);
 });
 
+test('the Spend section reads a raw folder as a plugin-eval run only when a name starts with trace- and ends in .jsonl, or when started.json runs plugin then eval', () => {
+  const doing = suiteOf('doing-n', 'plugin-eval', 'with-without');
+  const run: SideRun = { arm: 'head', ref: sha, model: sonnet, suite: doing, caseName: 'doing-n-01', with: [['wrote-test', true]], without: [['wrote-test', false]] };
+  const { setDir, plan } = sideRunSet('spend-plugin-eval-detect', [run, run, run, run, run]);
+  const [mixed, prefixed, suffixed, noPlugin, notEval] = plan.map(({ runDir }) => String(runDir));
+  writeRaw(String(mixed), 'stderr.json', { text: 'beside the trace' });
+  writeRaw(String(mixed), 'trace-with.jsonl', { type: 'system' });
+  writeRaw(String(prefixed), 'xtrace-1.jsonl', { type: 'system' });
+  writeRaw(String(suffixed), 'trace-1.jsonl.bak', { type: 'system' });
+  writeRaw(String(noPlugin), 'started.json', { argv: ['x', 'eval'] });
+  writeRaw(String(notEval), 'started.json', { argv: ['plugin', 'x'] });
+  const { spend } = aggregate(setDir, plan, { allowStub: false, record: [] });
+
+  assert.deepEqual(spend.unread, [`head/${sonnet}/doing-n-01/run-1`]);
+});
+
+test('the left-out cases line separates two cases with a comma and a space', () => {
+  const { setDir, plan } = runSet('rates-incomplete-two', [
+    ...runs(sonnet, 'trigger-x-01', [true, true]),
+    { model: sonnet, caseName: 'trigger-x-01', verdicts: [], written: false },
+    ...runs(sonnet, 'trigger-x-02', [true, true]),
+    { model: sonnet, caseName: 'trigger-x-02', verdicts: [], written: false },
+  ]);
+  const text = renderResults(aggregate(setDir, plan, { allowStub: false, record: [] }));
+  const line = text.split('\n').find((candidate) => candidate.startsWith('Cases left out'));
+
+  assert.equal(
+    line,
+    `Cases left out until every planned run has a result: head/${sonnet}/trigger-x/trigger-x-01 (2 of 3 runs), head/${sonnet}/trigger-x/trigger-x-02 (2 of 3 runs).`,
+  );
+});
+
 test('the Undo hashes section reads the reply of the latest --out file, so a resumed run that ends on a GREEN line is no undo', () => {
   const apply = suiteOf('apply-r', 'slim', 'none');
   const { setDir, plan } = sideRunSet('undo-resumed', [{ arm: 'head', ref: sha, model: opus, suite: apply, caseName: 'apply-r-01', with: [['ran-tests', true]] }]);
