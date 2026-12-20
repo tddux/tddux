@@ -144,8 +144,9 @@ decision procedure of the skill that owns it and follow it to its pick:
 - Green: `${CLAUDE_PLUGIN_ROOT}/skills/tddux-green/SKILL.md`
 - Refactor: `${CLAUDE_PLUGIN_ROOT}/skills/tddux-refactor/SKILL.md`
 
-In a file you read this way, `${CLAUDE_PLUGIN_ROOT}` stands for the plugin root these paths start from,
-and a `references/...` path is relative to that skill's own folder.
+In a file you read this way, the plugin-root variable (a dollar sign, then CLAUDE_PLUGIN_ROOT in braces)
+stands for the plugin root these paths start from, and a `references/...` path is relative to that
+skill's own folder.
 
 Skip each procedure's routing step: a side request during the walk-through, such as a rename during
 the green step or a question about a smell, is answered here, in place.

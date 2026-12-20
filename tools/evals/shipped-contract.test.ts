@@ -191,7 +191,7 @@ test('green-done.md, read with the Read tool, names its sibling by a path that n
   const text = readFileSync(join(repo, greenReference), 'utf8');
 
   assert.equal(text.includes('${CLAUDE_PLUGIN_ROOT}'), false);
-  assert.ok(fold(text).includes('`references/seam-order.md` at the plugin root, beside this file'));
+  assert.ok(fold(text).includes('`seam-order.md`, in the same folder as this file'));
 });
 
 test('the doing skills state the rules review round 1 added', () => {
@@ -297,7 +297,7 @@ test('no shipped file but seam-order.md names three or more of the seven seam le
 });
 
 test("tddux-green, green-done.md and tddux-refactor's preparatory entry, and no other shipped file, point to seam-order.md", () => {
-  const holders = shippedMarkdown.filter((file) => folded(file).includes('references/seam-order.md'));
+  const holders = shippedMarkdown.filter((file) => /(?:references\/|`)seam-order\.md/.test(folded(file)));
 
   assert.deepEqual(holders, [greenReference, 'plugins/tddux/skills/tddux-green/SKILL.md', 'plugins/tddux/skills/tddux-refactor/SKILL.md']);
 });

@@ -261,9 +261,9 @@ naive recursion overflows at roughly 10,000. What the skill should teach vs mere
 
 ### Pattern 1: Trampoline (TEACH, first-class)
 
-A tail-recursive function is rewritten to RETURN a thunk (a zero-arg function that does the
-next step) instead of calling itself. A driver loop repeatedly invokes thunks until a plain
-value pops out; the recursion never nests.
+A tail-recursive function is rewritten to RETURN its next step, `more(() => ...)`, or its
+result, `done(value)`, instead of calling itself. A driver loop follows the steps until a
+`done` value comes back; the recursion never nests.
 
 ```ts
 type Bounce<T> =
@@ -343,7 +343,7 @@ widen to `void`/`any` when the generator is under-specified.
 Continuation-passing style threads an explicit "what to do next" callback through every call.
 Naked CPS is NOT a fix: invoking the continuation is still a nested call, so it overflows at
 the same roughly 10,000 threshold as naive recursion. CPS is stack-safe ONLY when its
-continuations are returned as thunks and bounced off a trampoline (Pattern 1) -- it is never a
+continuations are returned as `more` steps and bounced off a trampoline (Pattern 1) -- it is never a
 standalone stack-safety fix. Its real niche is transforming code that is ALREADY in CPS (async
 pipelines, parser combinators, interpreters); for first-choice stack safety, use Patterns 1,
 2, or 4 instead.

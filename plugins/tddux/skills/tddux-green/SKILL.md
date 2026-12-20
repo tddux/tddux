@@ -161,7 +161,7 @@ Keep only the formatter changes the No refactoring check in green-done.md allows
 has a diff mode that shows lines, such as `gofmt -d`, `black --diff` or `rustfmt --check`, run that
 and make only the changes it shows on the change's lines. Otherwise, when it has a mode that prints
 the formatted file without writing it, such as `prettier <file>` without `--write`, `clang-format`
-without `-i` or `rustfmt --emit stdout`, run that on one file at a time and make only the changes its output holds on the
+without `-i`, run that on one file at a time and make only the changes its output holds on the
 change's lines. Otherwise read each production file the
 change edited, run the formatter's write mode on those files, then compare each with the copy you
 read and reverse every change it made to another line. When the formatter changed a line, or you made
