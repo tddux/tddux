@@ -162,6 +162,24 @@ project keys that carry a spike name. Re-run for this record on the saved snapsh
   `[FAIL] ~/.claude.json: 4 spike tokens` and one `[FAIL]` project-key line for `repo-shapes/s4` (measured; the 38-03
   SUMMARY quoted 2 tokens for this compare, the re-run prints 4). The approved trust key is absent again (measured:
   no approved-key line in the after compare; `trust-show` printed `absent`, 38-03-SUMMARY.md).
+- Resolved later the same day (measured, 38-03-SUMMARY.md, commit b8d0804b): on Lars's word the `repo-shapes/s4`
+  project entry and two usage counters Claude Code wrote during S6 (`skillUsage`, `pluginUsage`) were removed; the
+  compare of `state/before.json` against a new `state/after.json` then printed `[OK] user state back as before`
+  (exit 0), the backup was deleted, and a spike-token scan of the four user files finds none. The after hashes in
+  the table below are from the earlier compare.
+
+## Arm signal for Phase 40 (documented, not run)
+
+The 2.1.327 mod types file (`types/claude-code.d.ts` in the run folder) documents two events a user-tier mod can
+use where `skill.prompt` failed:
+
+- `turn.start` carries `text`, "the user's text as the turn proceeds with it", and no `agentId` on the main loop.
+  A typed `/tddux:tddux-green` would arrive there. The spike mod received `turn.start` in every session (measured),
+  but did not log its text, so whether the slash command's raw text reaches it is not measured.
+- `tool.call` sees every tool call before it runs (measured in every session); a step the model starts through the
+  Skill tool would appear there as a Skill call (inferred: no session used the Skill tool).
+
+Why `cc-plugin-sec-default` skips a user-tier `skill.prompt` hook is not stated in the types file (not found).
 
 SHA-256 of the four user files (measured, `state/before.json` and `state/after.json`):
 
