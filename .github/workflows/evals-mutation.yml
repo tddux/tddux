@@ -82,7 +82,7 @@ jobs:
           - { config: src, shard: h, mutate: 'grade.ts,check-cases.ts', seen: ':(exclude)tools/evals/grade.ts :(exclude)tools/evals/check-cases.ts' }
           - config: src
             shard: i
-            mutate: "*.ts,!*.test.ts,!stubs.ts,!stryker*.ts,!run-set.ts,!stage.ts,!eval.ts,!guards.ts,!plugin-eval.ts,\
+            mutate: "*.ts,!*.test.ts,!*.fixtures.ts,!stubs.ts,!stryker*.ts,!run-set.ts,!stage.ts,!eval.ts,!guards.ts,!plugin-eval.ts,\
               !cases.ts,!templates.ts,!trace.ts,!slim.ts,!grade.ts,!check-cases.ts,!first-skill.ts,!green-kinds.ts,\
               !parity-0-1-1.ts,!green-asks.ts,!post-session.ts,!regrade.ts"
             seen: ":(exclude)tools/evals/aggregate.ts :(exclude)tools/evals/check-citations.ts \

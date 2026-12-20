@@ -9,7 +9,7 @@ await muirProteusJsMutators({ extended: true, experimental: true });
 
 export default {
   ...base,
-  mutate: ['*.ts', '!*.test.ts', '!stubs.ts', '!stryker*.ts'],
+  mutate: ['*.ts', '!*.test.ts', '!*.fixtures.ts', '!stubs.ts', '!stryker*.ts'],
   incrementalFile: 'reports/stryker-incremental/src.json',
   htmlReporter: { fileName: 'reports/mutation/src.html' },
   jsonReporter: { fileName: 'reports/mutation/src.json' },
