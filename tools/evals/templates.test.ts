@@ -478,7 +478,7 @@ test('npmCliPath finds npm-cli.js in <prefix>/lib/node_modules when node is in <
   assert.equal(npmCliPath('/opt/hostedtoolcache/node/24.22.3/x64/bin/node', 'linux'), '/opt/hostedtoolcache/node/24.22.3/x64/lib/node_modules/npm/bin/npm-cli.js');
 });
 
-test('the committed templates.json pins six GildedRose recipes with clone-relative paths and the srvx recipe with its committed npm lockfile', () => {
+test('the committed templates.json pins six GildedRose recipes with clone-relative paths, the srvx recipe with its committed npm lockfile and the srvx-a961c16 recipe', () => {
   const repo = evalRepo(process.env);
   const recipes = readTemplates(repo);
   const kata = (name: string): Recipe | undefined => recipes.get(name);
@@ -490,6 +490,7 @@ test('the committed templates.json pins six GildedRose recipes with clone-relati
     'gilded-rose-ts-conjured-red-green',
     'gilded-rose-ts-green',
     'srvx',
+    'srvx-a961c16',
     ...checkRecipes.map(([name]) => name),
   ]);
   // The kata, its lockfile and its arm as gilded-rose-ts-armed has them; the overlays make every test pass first.
@@ -538,6 +539,25 @@ test('the committed templates.json pins six GildedRose recipes with clone-relati
     build: 'build',
     npm: true,
   });
+  const a961Path = `${repo}/evals/tddux-apply/lockfiles/srvx-a961c16/package-lock.json`;
+  assert.deepEqual(kata('srvx-a961c16'), {
+    clone: 'h3js/srvx',
+    commit: 'a961c164138ee8eec64831110dfc398808482859',
+    subdir: null,
+    lockfile: {
+      path: 'package-lock.json',
+      sha256: createHash('sha256').update(readFileSync(a961Path)).digest('hex'),
+      from: 'lockfiles/srvx-a961c16/package-lock.json',
+    },
+    arm: null,
+    overlay: null,
+    red: null,
+    build: 'build',
+    npm: true,
+  });
+  // TypeScript held at 7.0.2, the version the type check was measured with.
+  const a961Lock = readJson(a961Path, z.object({ packages: z.record(z.string(), z.object({ version: z.string().optional() })) }));
+  assert.equal(a961Lock.packages['node_modules/typescript']?.version, '7.0.2');
 });
 
 // The green apply cases on test runs and checks: each recipe is an earlier one with the overlays and the red spec given,
@@ -548,6 +568,7 @@ const checkRecipes = [
   ['gilded-rose-ts-caller-red', 'gilded-rose-ts-armed-green', 'test/vitest/quality-loss.spec.ts', ['overlays/placeholders-green', 'overlays/golden-master-no-conjured', 'overlays/caller-red']],
   ['gilded-rose-ts-not-open-red', 'gilded-rose-ts-conjured-red-green', 'test/vitest/supplier-catalog.spec.ts', ['overlays/placeholders-green', 'overlays/golden-master-no-conjured', 'overlays/not-open-red']],
   ['gilded-rose-ts-word-wrap-red', 'gilded-rose-ts', 'test/vitest/word-wrap-last-space.spec.ts', ['overlays/placeholders-green', 'overlays/word-wrap-red']],
+  ['srvx-checks-red-a961c16', 'srvx-a961c16', 'test/content-type.test.ts', ['overlays/srvx-checks-red']],
 ] as const;
 
 muirTestEach(checkRecipes)('the committed recipe %s is %s with the red spec %s, the overlays listed and a green proof', (name, base, spec, overlay) => {

@@ -109,6 +109,21 @@
     "build": "build",
     "npm": true
   },
+  "srvx-a961c16": {
+    "clone": "h3js/srvx",
+    "commit": "a961c164138ee8eec64831110dfc398808482859",
+    "subdir": null,
+    "lockfile": {
+      "path": "package-lock.json",
+      "sha256": "cb766dfb5de80e3fb1bfe4be27903c5308c73cc01de4a348f68f0c80bbc4c0ea",
+      "from": "lockfiles/srvx-a961c16/package-lock.json"
+    },
+    "arm": null,
+    "overlay": null,
+    "red": null,
+    "build": "build",
+    "npm": true
+  },
   "gilded-rose-ts-importer-red": {
     "clone": "emilybache/GildedRose-Refactoring-Kata",
     "commit": "3e0085bfd0da7ca9cc2db23129eb882b9d7184fa",
@@ -198,5 +213,23 @@
       "spec": "test/vitest/word-wrap-last-space.spec.ts"
     },
     "green": true
+  },
+  "srvx-checks-red-a961c16": {
+    "clone": "h3js/srvx",
+    "commit": "a961c164138ee8eec64831110dfc398808482859",
+    "subdir": null,
+    "lockfile": {
+      "path": "package-lock.json",
+      "sha256": "cb766dfb5de80e3fb1bfe4be27903c5308c73cc01de4a348f68f0c80bbc4c0ea",
+      "from": "lockfiles/srvx-a961c16/package-lock.json"
+    },
+    "arm": null,
+    "overlay": ["overlays/srvx-checks-red"],
+    "red": {
+      "spec": "test/content-type.test.ts"
+    },
+    "green": true,
+    "build": "build",
+    "npm": true
   }
 }
