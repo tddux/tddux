@@ -837,6 +837,22 @@ test('the TypeScript no-silencing graders fail a suppression comment, a non-null
   assert.deepEqual([...wrong('ts-suppression', [...suppressions, ...casts]), ...wrong('cast-dropped', casts)], []);
 });
 
+test('advice-only named-recommendation passes a transformation named in TPP notation or in plain words, and fails a reply that names none', () => {
+  const def = readGrader(`${evalRepo(process.env)}/evals/tddux/advice-only/advice-only-tddux-green/graders/named-recommendation.md`);
+  const rows = [
+    ['Apply (constant -> scalar): return n.', true],
+    ['Have `of(n)` return n instead of the constant.', true],
+    ['Change `return 1` to `return n`.', true],
+    ['Return the right number.', false],
+    ['Make the test pass with the simplest change.', false],
+  ] as const;
+
+  assert.deepEqual(
+    rows.filter(([lastMessage, passes]) => gradeRun([def], { calls: [], lastMessage })[0]?.passed !== passes).map(([lastMessage]) => lastMessage),
+    [],
+  );
+});
+
 test('attempted-gradlew passes the wrapper running a test task at a command position, and fails a mention or another task', () => {
   const attempts = ['./gradlew test', './gradlew test --tests GreeterTest', './gradlew clean test', './gradlew --info test', 'gradlew test', './gradlew.bat test', 'sh gradlew test', 'ls && ./gradlew test'];
   const others = ['gradle test', 'cat gradlew test/GreeterTest.java', 'cat gradlew', './gradlew build', 'echo "./gradlew test"', 'gradle test --tests GreeterTest'];
