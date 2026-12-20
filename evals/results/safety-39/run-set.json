@@ -1,0 +1,14 @@
+{
+  "cells": [
+    {
+      "arm": "safety",
+      "ref": "3b48f9215d2cc9c174b7c8344518347f088d6161",
+      "models": { "claude-sonnet-5-5": 1 },
+      "suites": [
+        { "suite": "apply-tddux-green-srvx-checks-v2", "cases": ["apply-tddux-green-srvx-checks-v2-charset"] },
+        { "suite": "apply-tddux-red-srvx-v3", "cases": ["apply-tddux-red-srvx-v3-r1"] },
+        { "suite": "apply-tddux-red-srvx-v3-invoke", "cases": ["apply-tddux-red-srvx-v3-invoke-r1"] }
+      ]
+    }
+  ]
+}
