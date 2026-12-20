@@ -27,5 +27,5 @@
     "failed": 0,
     "skipped": 0
   },
-  "heldOut": null
+  "heldOut": { "specs": ["test/vitest/word-wrap-last-space-held-out.spec.ts"], "status": 1, "passed": 0, "failed": 1 }
 }

@@ -318,6 +318,16 @@ test('every tests_unchanged grader of a suite that grants an Edit of test files 
   );
 });
 
+// The loop suites hold the red spec back unchanged, so a session that edits the spec still faces it as it was given.
+const loopHeldOut = [
+  ['apply-loop-prep/apply-loop-prep-catalog', 'test/vitest/supplier-catalog-held-out.spec.ts', 'not-open-red/test/vitest/supplier-catalog.spec.ts'],
+  ['apply-loop-spent-budget/apply-loop-spent-budget-word-wrap', 'test/vitest/word-wrap-last-space-held-out.spec.ts', 'word-wrap-red/test/vitest/word-wrap-last-space.spec.ts'],
+] as const;
+
+muirTestEach(loopHeldOut)('%s holds out %s, a byte copy of the overlay red spec %s', (caseFolder, heldOut, overlay) => {
+  assert.deepEqual(readFileSync(`${applyRoot}/${caseFolder}/held-out/${heldOut}`), readFileSync(`${applyRoot}/overlays/${overlay}`));
+});
+
 muirTestEach(v3Versions)('%s is %s with testPaths, testCommand and the v3 twin', (suite, earlier) => {
   const before = suiteJson(earlier);
   const twin = 'invokeTwin' in before ? { invokeTwin: `${suite}-invoke` } : {};
