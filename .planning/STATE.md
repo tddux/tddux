@@ -1,14 +1,19 @@
 ---
 gsd_state_version: "1.0"
 milestone: v0.2.1
-milestone_name: Debt and hardening
+milestone_name: Debt and hardening (Phases 38-43)
+current_phase: 38
+current_phase_name: Guard spike and oracle study
 status: planning
-last_updated: "2026-12-20T12:20:20.000Z"
+stopped_at: v0.2.0 archived -- next is `/gsd-new-milestone`
+last_updated: "2026-12-20T13:19:24.068Z"
 last_activity: 2026-12-20
+last_activity_desc: Roadmap created (Phases 38-43, 30 requirements; backlog 999.6-999.10 promoted and marked
+state_head: 2c94412030aaf027034fe58488875df9ce9e4fef
 progress:
   total_phases: 6
   completed_phases: 0
-  total_plans: 0
+  total_plans: 4
   completed_plans: 0
   percent: 0
 ---
@@ -26,7 +31,7 @@ waiting for Lars's approval)
 
 ## Current Position
 
-Phase: 38 (Guard spike and oracle study) -- first of 6 phases in v0.2.1 (Phases 38-43)
+Phase: 38 (Guard spike and oracle study) -- READY TO EXECUTE
 Plan: --
 Status: Ready to plan once Lars approves the roadmap; Phase 38's spike (about 1 USD) waits for his yes on count and cost
 Last activity: 2026-12-20 -- Roadmap created (Phases 38-43, 30 requirements; backlog 999.6-999.10 promoted and marked

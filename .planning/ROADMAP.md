@@ -184,7 +184,18 @@ at 100 in CI and merges to `main` through one PR after a `/lars-review` round.
   2. A recorded verdict answers each spike question from the runs: when the guard arms and disarms around a tddux step (`--resume`, `--continue` and `/clear` included), where uncommitted work is snapshotted, and whether a marketplace-installed plugin's mod loads without a consent prompt.
   3. A study record shows what the Nuenen and OOdour oracle setups do, taken from their sessions or their committed agent and hook files and never from either `.oracle/` folder, and names the read-ban guard choice with what it took from each.
 
-**Plans**: TBD
+**Plans**: 4 plans
+
+Plans:
+**Wave 1**
+- [ ] 38-01-PLAN.md -- Spike harness built and proven at no cost: mod, stub skill, runner copy, readout, undo-forms check, slot guard, marketplace layout and user-state script (wave 1)
+- [ ] 38-02-PLAN.md -- Oracle study of Nuenen and OOdour from committed files and peer replies, with the read-ban guard choice (wave 1)
+
+**Wave 2** *(blocked on Wave 1 completion)*
+- [ ] 38-03-PLAN.md -- The paid Sonnet spike in one heavy-lock slot: six shapes, snapshot recovery, marketplace load with the approved trust step and its cleanup (wave 2)
+
+**Wave 3** *(blocked on Wave 2 completion)*
+- [ ] 38-04-PLAN.md -- 38-SPIKE-FINDINGS.md: labelled verdicts per spike question, runs and cost, config check, questions for Phase 40 (wave 3)
 **Pre-planning:** Discuss (Claude, 2026-12-20). What is fixed: the three spike questions and the study's sources are named, and each verdict is either recorded or not. How is open: the spike's probe sessions, and whether the study asks the two projects' sessions or reads their files.
 **Sources**: backlog 999.8 and 999.9 (kept below with their notes).
 
