@@ -1,7 +1,8 @@
 ---
 phase: 37-release-docs
 verified: 2026-12-19T23:03:00Z
-status: human_needed
+status: passed
+human_verified: "Lars, 2026-12-20, \"1: OK\": confirms the EVAL-03 spend approval quote was his"
 score: 13/13 must-haves verified
 covered_files:
   - ".claude-plugin/marketplace.json"
@@ -179,7 +180,8 @@ Notes for the orchestrator:
 The quoted reply "Which EVAL-03 option to buy: OK" arrived as a user turn in the orchestrating session on 2026-12-19,
 after the checkpoint item was put under `Blocked on Lars`, and before the first paid part started at 22:25Z; a later
 user turn the same night read "Pre-approve all paid milestone runs as recommended". The orchestrator cannot prove
-authorship beyond that, so the item stays open for Lars to confirm; the status above is the verifier's.
+authorship beyond that, so the item stayed open for Lars to confirm. Lars, 2026-12-20, "1: OK" confirmed it; the
+status moved from the verifier's human_needed to passed on that answer alone.
 
 ---
 

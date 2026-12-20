@@ -29,7 +29,9 @@ rule; a separate branch for a genuinely distinct case whose shared form is not y
 allowed. Greens that do not generalize -- an error path, a data or config change, reuse of
 existing code, a fix in place -- follow their own references. Changing structure with
 behaviour unchanged, in application or test code, is refactoring and happens on a green
-bar, including replacing a hard-coded result while every test already passes. Explaining
+bar, including replacing a hard-coded result while every test already passes. Inside
+`tddux-red`'s loop, a further example test drives out a hard-coded result still standing
+before the loop reports its goal met. Explaining
 TPP lives in `tddux-coach`. If everything else fails, this transformation-priority
 choice must be correct and usable.
 
