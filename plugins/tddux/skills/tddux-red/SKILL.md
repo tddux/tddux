@@ -202,7 +202,8 @@ the low-priority transformation (its step 7(b)) instead of handing back.
 **Preparation.** When tddux-green hands back a preparation -- the code is not open to the change the
 test needs, and the hand-back names the preparatory refactoring -- mark the test skipped with the
 runner's own skip, keep it on the test list, and load the tddux-refactor skill through the Skill
-tool (unless it is already loaded in this reply and its text is still in view), naming the preparatory refactoring and any seam
+tool (unless it is already loaded in this reply and its text is still in view; after a compaction,
+load it again), naming the preparatory refactoring and any seam
 level the hand-back names, and saying that it prepares the code for the test set aside, or for a
 test you will write again. A `REFACTOR: none` line declines the preparation: stop at once, naming
 the declined preparation and the test. Right after any other REFACTOR line, remove the skip and run

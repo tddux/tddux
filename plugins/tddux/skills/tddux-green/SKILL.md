@@ -164,7 +164,7 @@ without `-i` or `rustfmt --emit stdout`, run that and make only the changes its 
 change's lines. Otherwise read each production file the
 change edited, run the formatter's write mode on those files, then compare each with the copy you
 read and reverse every change it made to another line. When the formatter changed a line, or you made
-a change its diff mode showed, run the test runs above again, then lint. When no check that ran has a
+a change its diff mode or print mode showed, run the test runs above again, then lint. When no check that ran has a
 finding that counts against the change, step 8 runs the done checks.
 
 Undoing a change means reversing your own edits and running the same module tests again. When a test
@@ -425,8 +425,9 @@ skill in this loop owns it; say so plainly and answer directly.
    taken under Obvious Implementation: open references/kind-whole-first-green.md with the Read tool and
    take it as that leaf says.
 8. Apply the change, run the tests and then the type check, formatter and lint as "Doing the step"
-   says. Open no reference between the last run and the GREEN line: green-done.md is already open
-   from step 4; when its text is no longer in view, open it again with the Read tool. Before every GREEN line, run its done checks on the change, in order; when one fails,
+   says. Open no other reference between the last run and the GREEN line; green-done.md is already
+   open from step 4, and when its text is no longer in view, open it again with the Read tool. Before
+   every GREEN line, run its done checks on the change, in order; when one fails,
    stop as that reference says, except that check 5 failing on an edit a preparation would make takes
    the not-open route of "Doing the step". When every check passes, end with the GREEN line in its
    form, adding the deviation clause only in the two cases steps 6 and 7(b) name.

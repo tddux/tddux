@@ -192,7 +192,7 @@ const projectCheckSentences: ReadonlyArray<[string, RegExp]> = [
     'tddux-green',
     /Otherwise\s+read\s+each\s+production\s+file\s+the\s+change\s+edited,\s+run\s+the\s+formatter's\s+write\s+mode\s+on\s+those\s+files,\s+then\s+compare\s+each\s+with\s+the\s+copy\s+you\s+read\s+and\s+reverse\s+every\s+change\s+it\s+made\s+to\s+another\s+line/g,
   ],
-  ['tddux-green', /When\s+the\s+formatter\s+changed\s+a\s+line,\s+or\s+you\s+made\s+a\s+change\s+its\s+diff\s+mode\s+showed,\s+run\s+the\s+test\s+runs\s+above\s+again,\s+then\s+lint\./g],
+  ['tddux-green', /When\s+the\s+formatter\s+changed\s+a\s+line,\s+or\s+you\s+made\s+a\s+change\s+its\s+diff\s+mode\s+or\s+print\s+mode\s+showed,\s+run\s+the\s+test\s+runs\s+above\s+again,\s+then\s+lint\./g],
   // A check nothing names is silent; a named one whose tool is missing gets one sentence; nothing is installed.
   ['tddux-green', /A\s+check\s+the\s+project\s+names\s+nowhere\s+is\s+not\s+run\s+and\s+not\s+mentioned/g],
   [
@@ -545,7 +545,7 @@ test('tddux-green points to step 8 once, after the project checks', () => {
 
 test('tddux-green runs lint again after a formatter change, before it points to step 8', () => {
   assertInOrder(fold(skillText('tddux-green')), [
-    'When the formatter changed a line, or you made a change its diff mode showed, run the test runs above again, then lint.',
+    'When the formatter changed a line, or you made a change its diff mode or print mode showed, run the test runs above again, then lint.',
     "When no check that ran has a finding that counts against the change, step 8 runs the done checks.",
   ]);
 });
@@ -612,7 +612,7 @@ const setAsideSentences: ReadonlyArray<[string, RegExp]> = [
     'tddux-red',
     /mark\s+the\s+test\s+skipped\s+with\s+the\s+runner's\s+own\s+skip,\s+keep\s+it\s+on\s+the\s+test\s+list,\s+and\s+load\s+the\s+tddux-refactor\s+skill\s+through\s+the\s+Skill\s+tool/g,
   ],
-  ['tddux-red', /through\s+the\s+Skill\s+tool\s+\(unless\s+it\s+is\s+already\s+loaded\s+in\s+this\s+reply\s+and\s+its\s+text\s+is\s+still\s+in\s+view\),\s+naming\s+the\s+preparatory\s+refactoring/g],
+  ['tddux-red', /through\s+the\s+Skill\s+tool\s+\(unless\s+it\s+is\s+already\s+loaded\s+in\s+this\s+reply\s+and\s+its\s+text\s+is\s+still\s+in\s+view;\s+after\s+a\s+compaction,\s+load\s+it\s+again\),\s+naming\s+the\s+preparatory\s+refactoring/g],
   ['tddux-red', /for\s+the\s+test\s+set\s+aside,\s+or\s+for\s+a\s+test\s+you\s+will\s+write\s+again/g],
   ['tddux-red', /A\s+`REFACTOR:\s+none`\s+line\s+declines\s+the\s+preparation:\s+stop\s+at\s+once,\s+naming\s+the\s+declined\s+preparation\s+and\s+the\s+test/g],
   ['tddux-red', /Right\s+after\s+any\s+other\s+REFACTOR\s+line,\s+remove\s+the\s+skip\s+and\s+run\s+the\s+test\s+alone/g],

@@ -71,7 +71,7 @@ test('tddux-green step 8 opens no reference between the last run and the GREEN l
   const step8 = greenStep(skillText('tddux-green'), '8');
 
   assert.equal(
-    countMatches(step8, /Open\s+no\s+reference\s+between\s+the\s+last\s+run\s+and\s+the\s+GREEN\s+line:\s+green-done\.md\s+is\s+already\s+open\s+from\s+step\s+4/g),
+    countMatches(step8, /Open\s+no\s+other\s+reference\s+between\s+the\s+last\s+run\s+and\s+the\s+GREEN\s+line;\s+green-done\.md\s+is\s+already\s+open\s+from\s+step\s+4/g),
     1,
   );
 });

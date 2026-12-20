@@ -19,9 +19,10 @@ read the change and the tests as written.
    test files the fast suite leaves out; else the sum of the passed counts of the module runs and the importer run,
    with runs that share a test file made together as one command and its one summary read. It is never counted by
    hand, never from the run of the new test alone, and never from output a filter cut. When a runner's summary gives
-   no passed count, as `go test`'s does, the count is the number of tests its own verbose or JSON output reports as
-   passed (`go test -v`, `go test -json`), from the same one command. The check fails only when a run it reads
-   reports neither. A skipped test is never counted, and a run with any failing test gets no GREEN line.
+   no passed count, as `go test`'s does, make each of those runs with the runner's own verbose flag from the start
+   (`go test -v`); the count is then the number of top-level tests that output reports as passed (`--- PASS:` lines
+   not indented under another test). Reading the runner's own per-test lines is not counting by hand. The check
+   fails only when a run it reads reports neither. A skipped test is never counted, and a run with any failing test gets no GREEN line.
 2. **No test changed.** The step stops when any edit it made touched test code: a test deleted, skipped,
    commented out or edited, an assertion removed, or an expected value replaced with what the code returns. The
    check is about test code, not test files: production code that shares a file with its tests (a doctest, a Rust

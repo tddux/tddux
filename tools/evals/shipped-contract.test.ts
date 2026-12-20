@@ -51,7 +51,7 @@ const doneCheckPhrases = [
   'else the sum of the passed counts of the module runs and the importer run, with runs that share a test file made together as one command and its one summary read',
   'never from the run of the new test alone, and never from output a filter cut',
   "when a runner's summary gives no passed count",
-  'the count is the number of tests its own verbose or json output reports as passed',
+  'make each of those runs with the runner\'s own verbose flag from the start',
   'the check fails only when a run it reads reports neither',
   'a skipped test is never counted',
   'an expected value replaced with what the code returns',

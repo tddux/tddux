@@ -290,8 +290,10 @@ trampoline(sumTo(1_000_000, 0)); // 500000500000, no overflow
 Typing note. The shorter form `type Trampoline<T> = T | (() => Trampoline<T>)`, driven by
 `typeof result === 'function'`, needs an `as` to call the thunk, because that check does not
 narrow a generic `T`, and it runs a function-typed result as if it were a thunk. The tagged
-union `Bounce<T>` needs neither. At the green step, write every form in this file without `!`
-or `as`: the No silencing done check in `green-done.md` stops on them.
+union `Bounce<T>` needs neither. At the green step, write every form in this file without a
+non-null `!` or an `as` other than `as const`: the No silencing done check in `green-done.md` stops
+on them. Under `noUncheckedIndexedAccess`, guard an indexed read (`const child = top[i];` then
+`if (child !== undefined)`) instead of writing `top[i]!`.
 
 Trade-offs: allocates one closure (or one small object) per step -- measurable GC and speed
 overhead versus a raw loop. Best when a recursive SHAPE is genuinely clearer than a loop and

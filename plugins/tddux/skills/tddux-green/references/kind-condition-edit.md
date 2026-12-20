@@ -14,13 +14,12 @@ When the new case is one more instance of a rule that is already clear, generali
 change is a transformation, not this kind. A condition that grows by one specific value per test is the sign.
 Otherwise let the condition accept the new case: change only the condition the new test reaches, and leave the other
 conditions as they are. Whether to edit the condition, generalize or add a separate branch is a judgment on how clear
-the code stays and how much evidence there is for the rule. When step 4's open check then finds the code closed to the
-change, the not-open paragraph of "Doing the step" applies instead of this move. A separate branch is the choice when
+the code stays and how much evidence there is for the rule. A separate branch is the choice when
 fitting the new case into the existing condition would make the code less clear and the shared rule is not yet clear.
 
 That branch, like any new branch beside the existing ones, is not this kind: take it instead, name it by its
-transformation, and steps 5 to 7 apply to it. Only a restructure of the conditional, which done check 5 drops as structure-only, goes
-to step 4's open check and the not-open paragraph of "Doing the step". A clause that no test needs is held out by the
+transformation, and steps 5 to 7 apply to it. Only a restructure of the conditional, which done check 5 drops as
+structure-only, goes to step 4's open check and the not-open paragraph of "Doing the step". A clause that no test needs is held out by the
 No unasked behavior check in green-done.md.
 
 ## The GREEN line
