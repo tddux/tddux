@@ -9,7 +9,7 @@ import { evalsRoots, findSuite, listCases, type CaseInfo } from './cases.ts';
 import { exampleLines } from './check-skills.ts';
 import { gradeRun, readGraders, type GraderDef } from './grade.ts';
 import { greenReferences, kindGreenPattern, kindRows, kindSlug, kindsIndex, leafText, namedMoves, parseKindRows, stepReferenceProblems, type KindMove, type KindRow } from './green-kinds.ts';
-import { countMatches, fold, repoRoot, scannedFiles, section, skillText, transformationNames } from './shipped-text.ts';
+import { countMatches, fold, repoRoot, scannedFiles, section, skillText, steps, transformationNames } from './shipped-text.ts';
 
 const repo = repoRoot;
 const shippedMarkdown = scannedFiles(repo, ['plugins/tddux']).files.filter((file) => file.endsWith('.md'));
@@ -629,6 +629,17 @@ test("every step and \"Doing the step\" paragraph kinds.md or a kind leaf names 
   ];
 
   assert.deepEqual(problems, []);
+});
+
+// The coach copies one fact tddux-green owns: which step of its decision procedure decides between a transformation
+// and a change kind that both pass.
+test("the step tddux-coach names for a transformation against a change kind is the one tddux-green decides it in", () => {
+  const green = skillText('tddux-green');
+  const coach = section(skillText('tddux-coach'), '## Transformations are a heuristic');
+  const named = /When a transformation and a change kind both pass, step (\d+) of the green step's decision procedure/.exec(fold(coach))?.[1];
+  const deciding = [...steps(green)].filter(([, text]) => fold(text).includes('when a transformation and a kind both pass the new test')).map(([number]) => number);
+
+  assert.deepEqual([stepReferenceProblems(coach, green), [named]], [[], deciding]);
 });
 
 test('every level-two heading in a kind leaf has a blank line before it', () => {

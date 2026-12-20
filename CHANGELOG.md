@@ -101,16 +101,21 @@ reports one. This is a breaking change: the old green-step command is removed.
   `.claude/rules` files, a file one of those names, or the project's own skills. A command from CLAUDE.md,
   AGENTS.md, `.claude/rules` files or skills, or a file one of them names, wins over one from README.md or
   CONTRIBUTING.md or a file one of those names, and both win over one built from a script, target or config. A
-  command form that can download a tool is not the project's command: `npx` without `--no` or `--no-install` for a
-  tool not already in a `node_modules/.bin`, `pnpm dlx`, `yarn dlx`, `bunx` or `uvx`. A project's own wrapper that
+  command form that can download a tool is not the project's command: `pnpm dlx`, `yarn dlx`, `bunx`, `uvx`, and
+  `npx` or `npm exec` without `--no` or `--no-install` unless the tool is already in a `node_modules/.bin` of the
+  project or its workspace root and is named with no version and no `--package` or `-p`. A project's own wrapper that
   fetches what the project pins, such as `./gradlew`, `./mvnw`, `cargo test` or `uv run` without `--with`, is
-  allowed.
+  allowed unless the goal, task or an option names or applies a plugin the project's build file does not declare.
 
 ### Changed
 
 - **`tddux-tpp` is now `tddux-green`** (`/tddux:tddux-green`): the skill that makes the one failing test pass, picking
   the transformation by the Transformation Priority Premise, under a name for the step it does. `tddux-red`,
   `tddux-refactor` and `tddux-coach` hand the green step to it.
+- **`tddux-coach` explains green kinds**: it classifies a change kind beside a transformation and a refactoring, and
+  when a transformation and a change kind both pass it points to step 4 of `tddux-green`'s decision procedure, which
+  decides between them. In a guided green it names the move, a transformation or a change kind, and its green
+  reading list adds `tddux-green`'s `references/kinds.md` and the shared `references/green-done.md`.
 - **`tddux-green` loads on a plain make-it-pass request**: asking to make a failing test pass now loads it even
   without TDD or Transformation Priority Premise wording, and also when the ask adds that a type check or CI must
   stay clean; a general coding request with no failing test no longer has its own exclusion line, and a test that

@@ -20,7 +20,9 @@ findings:
   info: 4
   total: 7
   necessity: 0
-status: issues_found
+status: fixed_critical_warning
+fixed: [WR-01, WR-02, WR-03]
+open: [IN-01, IN-02, IN-03, IN-04]
 ---
 
 # Phase 37: Code Review Report
@@ -70,6 +72,7 @@ uses the coach gets no notice that its green explanation changed. This is still 
   or a change kind), and its green reading list adds `tddux-green`'s `references/kinds.md` and the shared
   `references/green-done.md`.
 ```
+**Fixed:** 9afec7bd adds a `tddux-coach explains green kinds` bullet to the 0.2.0 Changed list.
 
 ### WR-02: The CHANGELOG describes the `npx` and wrapper rules more loosely than the skills apply them
 
@@ -91,6 +94,9 @@ reads the release notes to predict which test command the skills accept gets the
 `pnpm dlx`, `yarn dlx`, `bunx` or `uvx`. A project's own wrapper that fetches what the project pins, such as
 `./gradlew`, `./mvnw`, `cargo test` or `uv run` without `--with`, is allowed unless it names or applies a plugin the
 build file does not declare."
+**Fixed:** c52998b8 rewrites the sentences in the "Where the test command comes from" bullet of Added, where the
+text sits since feb84734, to carry the version and `--package`/`-p` condition, `npm exec`, the workspace root and the
+undeclared-plugin exception.
 
 ### WR-03: The coach's "step 4" pointer into tddux-green has no check that keeps it true
 
@@ -114,6 +120,11 @@ test("tddux-coach's step references into tddux-green exist, and step 4 is where 
   assert.match(green, /^4\. [\s\S]*?when\s+a\s+transformation\s+and\s+a\s+kind\s+both\s+pass\s+the\s+new\s+test[\s\S]*?^5\. /m);
 });
 ```
+**Fixed:** db01b0a0 adds a test to `green-kinds.test.ts` that runs the coach's section through
+`stepReferenceProblems` and requires the step number the coach names to equal the list of tddux-green steps holding
+the transformation-or-kind rule. Seen red first with the coach changed to "step 5" (actual `'5'`, expected `'4'`).
+
+**Open, all four Info findings:** out of scope for this fix run (critical and warning only); they stay as reported.
 
 ## Info
 
