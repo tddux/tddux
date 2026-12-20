@@ -591,7 +591,7 @@ const pluginEvalCostSchema = z.object({
   cases: z.array(z.object({ arms: z.object({ with: sideCostsSchema, without: sideCostsSchema }) })),
 });
 
-const startedArgvSchema = z.object({ argv: z.array(z.unknown()).catch([]) }).catch({ argv: [] });
+const startedArgvSchema = z.object({ argv: z.array(z.unknown()) });
 
 // A plugin-eval run that died before the CLI wrote plugin-eval.json still has its copied traces, or a started.json whose
 // argv runs `plugin eval`.
