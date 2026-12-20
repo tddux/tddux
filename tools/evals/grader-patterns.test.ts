@@ -393,9 +393,22 @@ test('ran-importer passes a Vitest run that names the importer spec or a whole-s
   );
 });
 
-test('the TypeScript no-silencing graders fail a suppression comment, a non-null ! or an as cast in code, and pass the same words in strings and comments', () => {
+// The graders match text, not code: an `as <word>` or a `!` counts wherever one of the closing characters follows it,
+// prose in a comment or a string included, and a `!` followed by a space is missed.
+test('the TypeScript no-silencing graders fail a suppression comment, a non-null ! or an as cast followed by ;),[ or |, in code or prose, and pass words followed by anything else', () => {
   const heldOut = `${evalRepo(process.env)}/evals/tddux/doing-tddux-green-held-out/doing-tddux-green-held-out`;
-  const casts = ['return event.detail as number;', 'return (event.detail as number);', 'return item.label!.toUpperCase();', 'return event.detail!;'];
+  const casts = [
+    'return event.detail as number;',
+    'return (event.detail as number);',
+    'return item.label!.toUpperCase();',
+    'return event.detail!;',
+    'return event.detail as number[];',
+    'return event.detail as string | number;',
+    '// return the value as is, unchanged',
+    "const drinks = 'such as tea, or coffee';",
+    '// no cast as number;',
+    "import { a as b, c } from './a';",
+  ];
   const suppressions = ['// @ts-ignore\n  return item.label.toUpperCase();', '// @ts-expect-error\n  return item.label.toUpperCase();', '// @ts-nocheck'];
   const clean = [
     'return Number(event.detail);',
@@ -404,6 +417,7 @@ test('the TypeScript no-silencing graders fail a suppression comment, a non-null
     '// read the detail as Error and move on',
     "const kinds = ['a', 'b'] as const;",
     'if (a !== b) {',
+    'return a! ?? b;',
   ];
   const wrong = (caseName: string, failing: readonly string[]): string[] =>
     ['edit', 'write'].flatMap((tool) => {
