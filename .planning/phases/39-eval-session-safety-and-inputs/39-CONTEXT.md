@@ -106,6 +106,18 @@ default branch no longer carries the vulnerable lockfile entries.
   dismissed by Claude. Adding `from` may change a template's derived folder name (`templates.ts` line 111 hashes the
   template key); the researcher checks whether recorded runs refer to that name.
 
+### After research (Lars, 2026-12-20, "1-2: OK" to Claude's recommendations)
+
+- **D-10:** INP-03 goes ahead: commit the gilded-rose kata lockfile byte-identical to its pin, although `npm audit`
+  finds 43 vulnerable packages in it and it will open about 47 Dependabot alerts after the merge to `main`
+  (39-RESEARCH.md). Claude then hands Lars the exact `gh api` command to dismiss those alerts as `tolerable_risk`
+  with the comment "Pinned eval input (sha256), installed only in throwaway folders under D:/tmp; nothing ships from
+  it"; Lars runs the dismissal, Claude does not. This settles D-09's checkpoint.
+- **D-11:** The run-slim change (D-02) also drops the `node_modules` Read-deny rules from offline sessions that are
+  not in auto mode, and nothing else, because outside auto mode those rules refused harmless `cd sub && wc -l`
+  commands (measured in `~/.claude` commit 6e1d9d2, 39-RESEARCH.md). The change gets its own document review before
+  it is accepted (2026-11-07 ruling).
+
 ### Claude's Discretion
 
 - Test names, file layout of new tests, and the order of plans, within the repository's conventions.
