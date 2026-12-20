@@ -134,4 +134,8 @@ until then (the plan deletes it only after a passing compare).
 - Ledger: 6 rows, all claude-sonnet-5-5, sum 0.5406 USD, at most 10 processes.
 - Lock released; `heavy-lock status` prints free.
 - `trust-show` prints `absent`; known_marketplaces and installed_plugins hashes unchanged.
-- Open: the `repo-shapes/s4` project entry in `~/.claude.json` and the kept backup, for Lars.
+- Closed 2026-12-20 on Lars's word: "1: Remove repo-shapes/s4." removed that project entry; a re-run compare then
+  found two usage counters Claude Code had written during S6 (`skillUsage` for `tddux-spike:tddux-green`,
+  `pluginUsage` for `tddux-spike@guard-spike-38`), and Lars's "1: OK" removed those two keys. The compare then
+  printed `[OK] user state back as before` (exit 0), the backup was deleted, and the spike-token scan of the four
+  user files exits 1 (no token left). All measured.
