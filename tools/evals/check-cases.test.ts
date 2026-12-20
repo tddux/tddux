@@ -250,6 +250,44 @@ test('a committed lockfile whose bytes a template pins may hold upstream email-s
   ]);
 });
 
+test('a template that pins a file outside evals/tddux-apply/lockfiles/ does not exempt it from the email check', () => {
+  const repo = cleanRepo();
+  const notes = `{\n  "who": "someone${'@'}example.org"\n}\n`;
+  put(`${repo}/evals/tddux-apply/apply-x/notes.json`, notes);
+  const sha256 = createHash('sha256').update(notes).digest('hex');
+  put(
+    `${repo}/evals/tddux-apply/templates.json`,
+    `${JSON.stringify({ kata: { lockfile: { path: 'package-lock.json', sha256, from: 'apply-x/notes.json' } } })}\n`,
+  );
+
+  assert.deepEqual(
+    problems(repo).filter((problem) => problem.includes('email')),
+    ['evals/tddux-apply/apply-x/notes.json:2: an email-shaped token other than the public contact'],
+  );
+});
+
+test('two templates that pin one lockfile with different sha256 values are a problem in either order', () => {
+  const lock = `{\n  "deprecated": "ask someone${'@'}example.org"\n}\n`;
+  const sha256 = createHash('sha256').update(lock).digest('hex');
+  const recipe = (pin: string): unknown => ({
+    lockfile: { path: 'package-lock.json', sha256: pin, from: 'lockfiles/k/package-lock.json' },
+  });
+  const lockProblems = (first: string, second: string): readonly string[] => {
+    const repo = cleanRepo();
+    put(`${repo}/evals/tddux-apply/lockfiles/k/package-lock.json`, lock);
+    put(`${repo}/evals/tddux-apply/templates.json`, `${JSON.stringify({ a: recipe(first), b: recipe(second) })}\n`);
+
+    return problems(repo).filter((problem) => problem.includes('lockfiles/k'));
+  };
+  const expected = [
+    'evals/tddux-apply/templates.json: templates pin evals/tddux-apply/lockfiles/k/package-lock.json with different sha256 values',
+    'evals/tddux-apply/lockfiles/k/package-lock.json:2: an email-shaped token other than the public contact',
+  ];
+
+  assert.deepEqual(lockProblems(sha256, '0'.repeat(64)), expected);
+  assert.deepEqual(lockProblems('0'.repeat(64), sha256), expected);
+});
+
 muirTestEach(['C:/Users/x/file.ts', 'D:\\\\projects\\\\x', '/home/x/y', 'D:/tmpx/y', '/c/x/y', 'C:/a/d:/tmp/b'])(
   'the absolute path %s outside D:/tmp/ is a problem naming file and line',
   (path) => {

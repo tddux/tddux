@@ -1,8 +1,9 @@
 // Case lint, the last step of `npm run check`: every suite and case under evals/tddux and
 // evals/tddux-apply reads the way the harness and the `claude plugin eval` loader read it, every grader definition
 // has a fixture showing it can pass and can fail, every invoke twin matches its natural case, and every file under
-// evals/ that git would commit is ASCII, names no email address but the public contact (a lockfile whose bytes a
-// template pins is upstream text and exempt from that one check), and no absolute path outside D:/tmp/.
+// evals/ that git would commit is ASCII, names no email address but the public contact (a lockfile below
+// evals/tddux-apply/lockfiles/ whose bytes the templates pin by one sha256 is upstream text and exempt from that one
+// check), and no absolute path outside D:/tmp/.
 // Repository-only; nothing here ships with the plugin.
 //
 //   node tools/evals/check-cases.ts      prints one line per problem and exits 1, or the OK line and exits 0
@@ -111,18 +112,22 @@ function subfolders(dir: string): string[] {
 
 const pinnedLockSchema = z.object({ lockfile: z.object({ sha256: z.string(), from: z.string() }) });
 
-// The committed lockfiles whose bytes a template pins by sha256: upstream text, so an email-shaped token in them is a
-// package author's, not the maintainer's.
-function pinnedLockfiles(repo: string): Map<string, string> {
+// The committed lockfiles below evals/tddux-apply/lockfiles/ whose bytes a template pins by sha256, each with every pin
+// the templates give it: upstream text, so an email-shaped token in them is a package author's, not the maintainer's.
+// The key is compared with git's normalized paths, so a `from` that climbs out with ../ never matches a file.
+function pinnedLockfiles(repo: string): Map<string, ReadonlySet<string>> {
   const file = `${repo}/evals/tddux-apply/templates.json`;
   const recipes = existsSync(file) ? Object.values(readJson(file, templatesSchema.catch({}))) : [];
+  const pins = recipes.flatMap((recipe) => {
+    const parsed = pinnedLockSchema.safeParse(recipe);
+
+    return parsed.success && parsed.data.lockfile.from.startsWith('lockfiles/')
+      ? [{ path: `evals/tddux-apply/${parsed.data.lockfile.from}`, sha256: parsed.data.lockfile.sha256 }]
+      : [];
+  });
 
   return new Map(
-    recipes.flatMap((recipe) => {
-      const parsed = pinnedLockSchema.safeParse(recipe);
-
-      return parsed.success ? [[`evals/tddux-apply/${parsed.data.lockfile.from}`, parsed.data.lockfile.sha256] as const] : [];
-    }),
+    pins.map(({ path }) => [path, new Set(pins.filter((pin) => pin.path === path).map((pin) => pin.sha256))] as const),
   );
 }
 
@@ -132,9 +137,17 @@ function checkFiles(repo: string, problems: string[]): void {
     .filter((file) => file !== '' && existsSync(`${repo}/${file}`));
   const pinned = pinnedLockfiles(repo);
 
+  [...pinned]
+    .filter(([, pins]) => pins.size > 1)
+    .forEach(([path]) => {
+      problems.push(`evals/tddux-apply/templates.json: templates pin ${path} with different sha256 values`);
+    });
+
   for (const file of listed.sort()) {
     const bytes = readFileSync(`${repo}/${file}`);
-    const upstream = pinned.get(file) === createHash('sha256').update(bytes).digest('hex');
+    const pins = pinned.get(file);
+    // A lockfile pinned two ways has no single upstream text, so it gets no exemption.
+    const upstream = pins?.size === 1 && pins.has(createHash('sha256').update(bytes).digest('hex'));
 
     // latin1 maps each byte to one character, so a byte above 0x7f shows as one.
     bytes
