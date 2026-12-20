@@ -1,8 +1,8 @@
 ---
 phase: 38-guard-spike-and-oracle-study
 verified: 2026-12-20T14:10:00Z
-status: human_needed
-score: 3/4 must-haves verified
+status: passed
+score: 3/4 must-haves verified; the 4th closed by Lars's ruling (see Human decision)
 covered_files:
   - .planning/phases/38-guard-spike-and-oracle-study/38-01-PLAN.md
   - .planning/phases/38-guard-spike-and-oracle-study/38-01-SUMMARY.md
@@ -30,7 +30,16 @@ human_verification:
 
 **Phase Goal:** Both guards rest on measured behaviour and on what the Nuenen and OOdour oracle setups already do, so Phase 40 plans a git-undo guard known to arm, disarm and load, and a read-ban guard chosen from that study.
 **Verified:** 2026-12-20
-**Status:** human_needed
+**Status:** passed, by Lars's ruling on the human item (was human_needed)
+
+## Human decision
+
+Lars, 2026-12-20, "1: OK" to Claude's recommendation: close Phase 38 on the measured negative arm verdict, and make
+Phase 40's first plan a probe of arming on `turn.start` text (2-3 Sonnet sessions, about 0.15-0.30 USD), which runs
+only after Lars's yes on count and cost when Phase 40 reaches it. Before ruling, Lars asked whether to consult the
+oracle; Claude's answer (not a ruling of Lars's): no, since the owned books cannot settle Claude Code engine
+behaviour and the call is a low-cost sequencing choice outside the Phases 40, 42 and 43 oracle rule. The optional
+interactive consent check stays deferred to Phase 40.
 **Re-verification:** No, initial verification
 
 ## Verdict in one paragraph
