@@ -384,17 +384,18 @@ function passRates(rows: readonly RunRow[], scope: PassRate['scope'], counted: (
 
 const caseKey = (run: PlannedRun): string => JSON.stringify([run.arm, run.model, run.recorded.suite, run.recorded.case]);
 
-function incompleteCases(plan: readonly PlannedRun[], rows: readonly RunRow[]): IncompleteCase[] {
+// The cases with a planned run that has no result yet, and their caseKey keys, which the pass rates leave out.
+function incompleteCases(plan: readonly PlannedRun[], rows: readonly RunRow[]): { incomplete: IncompleteCase[]; leftOut: ReadonlySet<string> } {
   const resulted = new Set(rows.map(({ run }) => run.runDir));
-
-  return [...Map.groupBy(plan, caseKey).values()].flatMap((planned): IncompleteCase[] => {
+  const open = [...Map.groupBy(plan, caseKey).entries()].filter(([, planned]) => planned.some(({ runDir }) => !resulted.has(runDir)));
+  const incomplete = open.flatMap(([, planned]): IncompleteCase[] => {
     const [run] = planned;
     const results = planned.filter(({ runDir }) => resulted.has(runDir)).length;
 
-    return run === undefined || results === planned.length
-      ? []
-      : [{ arm: run.arm, model: run.model, suite: run.recorded.suite, caseName: run.recorded.case, results, planned: planned.length }];
+    return run === undefined ? [] : [{ arm: run.arm, model: run.model, suite: run.recorded.suite, caseName: run.recorded.case, results, planned: planned.length }];
   });
+
+  return { incomplete, leftOut: new Set(open.map(([key]) => key)) };
 }
 
 interface SideEntry {
@@ -727,8 +728,7 @@ export function aggregate(runSetDir: string, plan: readonly PlannedRun[], option
     suite,
     graders: unique(rows.filter(({ run }) => run.recorded.suite === suite).flatMap((row) => [...namesOf(row)])).toSorted(),
   }));
-  const incomplete = incompleteCases(plan, rows);
-  const leftOut = new Set(incomplete.map(({ arm, model, suite, caseName }) => JSON.stringify([arm, model, suite, caseName])));
+  const { incomplete, leftOut } = incompleteCases(plan, rows);
   const rated = rows.filter(({ run }) => !leftOut.has(caseKey(run)));
 
   return {
