@@ -132,6 +132,11 @@ default branch no longer carries the vulnerable lockfile entries.
   The harness also allows `./node_modules/.bin/<tool> *` and `node_modules/.bin/<tool> *` beside each
   `Bash(npx <tool> *)` rule: the same installed binary, with no npm option parsing. A small plan in Phase 39, test
   first, confirmed by one Haiku probe (about 0.01 USD, hard stop 0.10 USD).
+- **D-14 (Lars, 2026-12-20, "1: OK" to Claude's recommendation (a) on review finding CR-01):** the red srvx v3 suites'
+  `ran-tests` grader counts only `npx vitest` and `npm run vitest|dev`, not the spellings D-12 and D-13 allow. A v4
+  pair, `apply-tddux-red-srvx-v4` and `apply-tddux-red-srvx-v4-invoke`, copies v3 byte for byte except a `ran-tests`
+  grader with the pattern of `apply-tddux-green-srvx-checks-v2`; v3 stays frozen as graded (safety-39, npx-no-39), and
+  v4 is held to the grader-pattern skill rows. Option (b), editing v3 in place, declined.
 
 ### Claude's Discretion
 
