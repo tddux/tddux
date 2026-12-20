@@ -26,6 +26,10 @@ red-green-refactor TDD, prefer the simplest (highest-priority) code transformati
 the current failing test pass. It applies that transformation, runs the tests, and names the
 transformation it applied.
 
+When the text of a skill or reference this step follows is no longer in view, as after a
+compaction, load or open it again before you follow it; that includes tddux-red when the step
+returns to it.
+
 ## Two modes
 
 - Doing mode: the request asks for a move on code -- most often which minimal change makes a failing
@@ -252,7 +256,7 @@ other than check 5 on an edit a preparation would make; or when code that does n
 already in view. A stopped step ends with one sentence naming why it stopped and what is
 needed, and no report line of its own. Inside tddux-red's loop that sentence also names the part of
 the goal still missing, any skip the loop added that is still in place, and each earlier test whose
-expected value the loop changed and that is still red.
+expected value the loop changed.
 
 End every completed step that changed code with one GREEN line in the form
 `${CLAUDE_PLUGIN_ROOT}/references/green-done.md` defines, naming the transformation from

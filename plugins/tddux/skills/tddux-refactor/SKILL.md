@@ -29,6 +29,10 @@ names the refactoring it applied. It changes structure only and never behavior. 
 new behavior, or to change what working code does, opens the red step first in tddux-red, because
 Law 1 gates production code behind a failing test, and reaches tddux-green once that test is red.
 
+When the text of a skill or reference this step follows is no longer in view, as after a
+compaction, load or open it again before you follow it; that includes tddux-red when the step
+returns to it.
+
 ## Two modes
 
 - Doing mode: the request asks for a move on code -- most often to improve the structure or
@@ -135,7 +139,8 @@ stopped, what is needed, and any refactorings it already applied and kept green,
 of its own; characterization tests it already wrote stay in place, so their PIN lines (below) still
 go before that sentence. Inside tddux-red's loop a stop also ends the loop: report it instead of
 returning to tddux-red, list the loop's report lines first, as tddux-red says, and the stop sentence
-also names the part of the goal still missing and any skip the loop added that is still in place.
+also names the part of the goal still missing, any skip the loop added that is still in place, and
+each earlier test whose expected value the loop changed.
 
 End every completed refactor step with one REFACTOR line, `REFACTOR: <refactoring names> -- tests green`,
 using the catalog names, once the run after the last refactoring passes;

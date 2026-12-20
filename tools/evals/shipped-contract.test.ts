@@ -179,12 +179,17 @@ const reviewRules: readonly (readonly [string, string])[] = [
   ['tddux-green/SKILL.md', 'when its text is no longer in view, open it again with the read tool'],
   ['tddux-green/SKILL.md', 'a mode that prints the formatted file without writing it'],
   ['tddux-green/SKILL.md', "beyond what the project's own build tool or wrapper fetches for the dependencies it pins"],
-  ['tddux-green/SKILL.md', 'and each earlier test whose expected value the loop changed and that is still red'],
+  ['tddux-green/SKILL.md', 'and each earlier test whose expected value the loop changed.'],
+  ['tddux-red/SKILL.md', 'or test it took out to write again, and each earlier test whose expected value the loop changed.'],
+  ['tddux-refactor/SKILL.md', 'still in place, and each earlier test whose expected value the loop changed.'],
   ['tddux-green/SKILL.md', 'or an earlier test handed over with it, already passes before any change'],
   ['tddux-green/SKILL.md', "running the tests runs the project's own code"],
   ['tddux-red/SKILL.md', "running the tests runs the project's own code"],
   ['tddux-refactor/SKILL.md', "running the tests runs the project's own code"],
   ['tddux-coach/SKILL.md', 'stands for the plugin root these paths start from'],
+  ['tddux-green/SKILL.md', 'load or open it again before you follow it; that includes tddux-red when the step returns to it'],
+  ['tddux-refactor/SKILL.md', 'load or open it again before you follow it; that includes tddux-red when the step returns to it'],
+  ['tddux-red/SKILL.md', 'when the text of a skill or reference this step follows is no longer in view'],
 ];
 
 test('green-done.md, read with the Read tool, names its sibling by a path that needs no substitution', () => {

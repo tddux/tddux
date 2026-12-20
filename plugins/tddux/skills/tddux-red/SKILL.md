@@ -26,6 +26,9 @@ pass by changing behavior is the green step and its
 sibling skill tddux-green; restructuring working code without changing behavior is the refactor step
 and its sibling skill tddux-refactor.
 
+When the text of a skill or reference this step follows is no longer in view, as after a
+compaction, load or open it again before you follow it.
+
 ## Two modes
 
 - Doing mode: the request asks for a move on code -- most often what test comes next, which failing
@@ -170,7 +173,8 @@ is constant, is not one. A hard-coded result may stand while the loop goes on, a
 order stands; before the loop reports its goal met with one still standing, the next test is a
 further example that drives it out. When a step stops and reports instead of acting, the loop ends
 there, and that step's stop sentence also names the part of the goal still missing and any skip the
-loop added that is still in place or test it took out to write again.
+loop added that is still in place or test it took out to write again, and each earlier test whose
+expected value the loop changed.
 Each step writes its report line exactly in the form its skill shows -- yours is the RED or PIN line
 above -- as plain text on a line of its own, with no list marker, bold or code block, inside the loop
 as well. Inside the loop, each step writes its line as soon as its last run ends (with no shell tool,
