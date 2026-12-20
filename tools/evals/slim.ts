@@ -111,7 +111,7 @@ function readStarted(runDir: string): z.infer<typeof slimStartedSchema> | null {
   return existsSync(file) ? readJson(file, slimStartedSchema) : null;
 }
 
-const startedArgvSchema = z.object({ argv: z.array(z.unknown()) });
+const startedArgvSchema = z.object({ argv: z.array(z.unknown()).optional() });
 
 // The --permission-mode the run's session started under, read from the run-slim argv raw/started.json records; null
 // when the run has no started.json or its argv passed no mode, as runs from before slimArgs passed one.
@@ -122,7 +122,7 @@ export function startedPermissionMode(runDir: string): string | null {
     return null;
   }
 
-  const { argv } = readJson(file, startedArgvSchema);
+  const argv = readJson(file, startedArgvSchema).argv ?? [];
   const at = argv.indexOf('--permission-mode');
   const mode = at === -1 ? undefined : argv[at + 1];
 
@@ -553,13 +553,20 @@ export async function resumeSlimRun(run: PlannedRun, ctx: SlimContext, session: 
   const input = { ...computed, cwd: readStarted(run.runDir)?.cwd ?? computed.cwd };
   assertBelowRuns(ctx.slimRoot, input.cwd, 'resume in');
 
+  const args = resumeArgs(input, session);
+  const started = startedPermissionMode(run.runDir);
+  const mode = args[args.indexOf('--permission-mode') + 1];
+
   try {
     refuseLeftHeldOut(input.rawDir, input.cwd);
+
+    if (started !== null && started !== mode) {
+      throw new Error(`the session started under permission mode ${started} and would resume under ${String(mode)}; rerun the run`);
+    }
   } catch (error) {
     return settleRun(run.runDir, { outcome: 'failed', reason: errorMessage(error) }, null);
   }
 
-  const args = resumeArgs(input, session);
   const out = String(args[args.indexOf('--out') + 1]);
   writeFileSync(`${input.rawDir}/continue.txt`, 'Continue the task from where you stopped.\n');
   rmSync(`${input.rawDir}/refused.txt`, { force: true });

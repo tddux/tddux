@@ -917,6 +917,20 @@ test('resumeSlimRun continues in the folder raw/started.json records, not the on
   assert.deepEqual([resumedIn(run.runDir), slimInput(run, ctx).cwd === recorded], [recorded, false]);
 });
 
+test('resumeSlimRun fails without spawning a session when the session started under another permission mode', async () => {
+  const base = `${root}/resume-other-mode`;
+  const run = plannedRun(`${base}/set/head/run-2`);
+  const ctx = stubContext(base, run, { graders: [], scaffold: null, heldOut: [] });
+  const rawDir = `${run.runDir}/raw`;
+  put(`${rawDir}/started.json`, JSON.stringify({ startedAt: new Date().toISOString(), cwd: `${ctx.slimRoot}/runs/x`, argv: ['--permission-mode', 'auto'] }));
+
+  assert.equal(await withStubProjects(ctx, () => resumeSlimRun(run, ctx, sessionA)), 'failed');
+  assert.deepEqual(
+    [existsSync(`${rawDir}/continue.txt`), readFileSync(`${rawDir}/refused.txt`, 'utf8')],
+    [false, 'exit null: the session started under permission mode auto and would resume under dontAsk; rerun the run\n'],
+  );
+});
+
 test('resumeSlimRun continues in the folder the run key computes when raw/started.json is missing', async () => {
   const base = `${root}/resume-unrecorded`;
   const run = plannedRun(`${base}/set/head/run-2`);
