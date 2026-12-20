@@ -212,7 +212,8 @@ Plans:
   4. The 25 Dependabot alerts on the old srvx lockfile read closed on GitHub.
   5. A dry run from a fresh clone of this repository stages a gilded-rose case: the kata lockfile is committed byte-identical to its sha256 pin and the templates' `lockfile.from` points at it.
 
-**Plans**: 5/5 plans executed
+**Plans**: 6/6 plans executed
+- [x] 39-06-PLAN.md
 - [x] 39-01-PLAN.md
 - [x] 39-02-PLAN.md
 - [x] 39-03-PLAN.md
@@ -298,7 +299,7 @@ Sonnet sessions, about 0.15-0.30 USD, run only after Lars's yes on count and cos
 | Phase | Milestone | Plans Complete | Status | Completed |
 | ----- | --------- | -------------- | ------ | --------- |
 | 38. Guard spike and oracle study | v0.2.1 | 4/4 | Complete    | 2026-12-20 |
-| 39. Eval session safety and inputs | v0.2.1 | 5/5 | In Progress | - |
+| 39. Eval session safety and inputs | v0.2.1 | 6/6 | In Progress | - |
 | 40. Git-undo guard and oracle read ban | v0.2.1 | 0/TBD | Not started | - |
 | 41. Eval harness and grader debt | v0.2.1 | 0/TBD | Not started | - |
 | 42. Eval case redesign | v0.2.1 | 0/TBD | Not started | - |
