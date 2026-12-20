@@ -32,7 +32,7 @@ findings:
   info: 6
   total: 9
   necessity: 1
-status: issues_found
+status: resolved
 ---
 
 # Phase 39: Code Review Report
@@ -96,6 +96,11 @@ same `input_match` as `apply-tddux-green-srvx-checks-v2-charset/graders/ran-test
 `apply-suites.test.ts` as an earlier version. If Lars prefers to edit v3 in place (its only runs are probes), change
 `ran-tests.md` in both v3 cases and drop the `caseFiles(...)` byte-equality assertion for v3 in the `srvxVersions`
 test; either way the exemption at `grader-patterns.test.ts:100-101` goes.
+**Fix status:** fixed in 659da43b by a v4 pair (D-14, Lars, 2026-12-20, "1: OK" to option (a)):
+`apply-tddux-red-srvx-v4` and `-v4-invoke` copy v3 byte for byte except a `ran-tests` grader with the pattern of
+`apply-tddux-green-srvx-checks-v2`, and are not in `pinnedSuites`, so the grader-pattern skill rows hold them. v3 keeps
+its exemption, since its graders are now the ones safety-39 and npx-no-39 were graded with. The two new
+`apply-suites.test.ts` rows failed before the suites existed.
 
 ## Warnings
 
@@ -125,8 +130,11 @@ npx-no-39) keep their mode. `aggregate` now refuses a run set whose slim runs st
 none; a run set whose slim runs all predate the flag records no mode and still aggregates. Plugin-eval runs are not
 counted. The new `aggregate.test.ts` case for two modes, and for a mode beside none, failed before the fix ("Missing
 expected exception"). A read-only scan of the local `evals/results` run sets found each one uniform (all slim runs
-with a mode, or none), so none of them now refuses. Left open: `resumeSlimRun` still does not compare the recorded
-mode with the current one, and resumed parts write no started.json, so a resume under a changed mode is not caught.
+with a mode, or none), so none of them now refuses. The resume half followed in the commit after 23424ea9:
+`resumeSlimRun` reads the recorded mode and fails the run without spawning a session when it differs from the mode
+`slimArgs` passes now ("the session started under permission mode auto and would resume under dontAsk; rerun the
+run"); the new `slim.test.ts` case returned `done` before the fix. A run whose `started.json` records no mode resumes
+as before.
 
 ### WR-02: The check-cases email exemption covers any file a template's `lockfile.from` names, not only lockfiles
 
