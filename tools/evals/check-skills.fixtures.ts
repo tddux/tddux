@@ -1,19 +1,17 @@
 // The clean skill tree, its texts and its line graders that check-skills.test.ts and step-skills.test.ts change and lint.
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after } from 'node:test';
 
 import { lintSkills } from './check-skills.ts';
+import { put } from './files.fixtures.ts';
+
+export { put };
 
 const root = mkdtempSync(join(tmpdir(), 'tddux-evals-check-skills-')).replaceAll('\\', '/');
 
 after(() => rmSync(root, { recursive: true, force: true }));
-
-export function put(path: string, text: string): void {
-  mkdirSync(join(path, '..'), { recursive: true });
-  writeFileSync(path, text);
-}
 
 // The committed line-grader patterns, as the graders under evals/ hold them.
 export const redPattern = String.raw`RED: [^\n]+ -- fails: [^\n]+\s*$`;

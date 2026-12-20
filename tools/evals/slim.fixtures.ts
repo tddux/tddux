@@ -3,6 +3,7 @@ import { join } from 'node:path';
 
 import { z } from 'zod';
 
+import { sonnet } from './aggregate.ts';
 import type { Suite } from './cases.ts';
 import type { PlannedRun } from './run-set.ts';
 import type { CaseInputs, SlimContext } from './slim.ts';
@@ -11,7 +12,7 @@ import type { Toolchain } from './templates.ts';
 // A result.json's verdicts as written, with no key dropped and no default filled in.
 export const writtenArmsSchema = z.object({ arms: z.json() });
 
-export const sonnet = 'claude-sonnet-5-5';
+export { sonnet };
 
 export function plannedRun(runDir: string, heavy = false): PlannedRun {
   const suite: Suite = {

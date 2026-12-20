@@ -225,8 +225,8 @@ function caseRates(rows: readonly RunRow[], passes: (row: RunRow) => boolean | n
   return [...rates.values()];
 }
 
-const sonnet = 'claude-sonnet-5-5';
-const opus = 'claude-opus-5-5';
+export const sonnet = 'claude-sonnet-5-5';
+export const opus = 'claude-opus-5-5';
 
 // A run passes when every verdict of its with side passed. A case that passes on Sonnet and fails on Opus with fewer
 // than 5 Opus runs gets 5 Opus runs before it counts.

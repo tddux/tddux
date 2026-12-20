@@ -5,14 +5,14 @@ import { join } from 'node:path';
 import { after } from 'node:test';
 
 import { type Suite } from './cases.ts';
+import { opus, sonnet } from './aggregate.ts';
 import { writeResult, type GraderVerdict, type PlannedRun, type RecordedCell } from './run-set.ts';
+
+export { opus, sonnet };
 
 export const root = mkdtempSync(join(tmpdir(), 'tddux-evals-aggregate-')).replaceAll('\\', '/');
 
 after(() => rmSync(root, { recursive: true, force: true }));
-
-export const sonnet = 'claude-sonnet-5-5';
-export const opus = 'claude-opus-5-5';
 
 export interface RunSpec {
   readonly model: string;
