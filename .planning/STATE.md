@@ -1,39 +1,35 @@
 ---
 gsd_state_version: "1.0"
-milestone: v0.2.0
-milestone_name: tddux-green skill (Phases 29-37)
-status: Awaiting next milestone
-stopped_at: Milestone v0.2.0 shipped 2026-12-20 (PR #9 merged b78d476e, tag and Release v0.2.0) and archived on branch gsd/v0.2.0-complete-milestone; next is /gsd-new-milestone
-last_updated: "2026-12-20T09:47:34.961Z"
+milestone: v0.2.1
+milestone_name: Debt and hardening
+status: planning
+last_updated: "2026-12-20T11:50:37.593Z"
 last_activity: 2026-12-20
-last_activity_desc: Milestone v0.2.0 completed and archived
-state_head: b78d476e838c59aebee4187c9b97bdfce492bac0
 progress:
-  total_phases: 10
-  completed_phases: 10
-  total_plans: 50
-  completed_plans: 50
-  percent: 100
-current_phase: 37
-current_phase_name: Release docs
+  total_phases: 0
+  completed_phases: 0
+  total_plans: 0
+  completed_plans: 0
+  percent: 0
 ---
 
 # Project State
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-12-14 -- milestone relabelled v0.2.0 after the full fold)
+See: .planning/PROJECT.md (updated 2026-12-20 -- started milestone v0.2.1)
 
 **Core value:** the green step makes the one failing test pass with the simplest sufficient production-code change and runs all the tests; the move follows confidence (Beck); `tddux-green` picks transformations that make code handle more cases by TPP's rough priority order, a simpler test first when one exists (Martin); no production code recognizing the test's inputs to fake a general rule; non-generalizing greens follow their own references; structure changes, including replacing a fake's constant on a green bar, are refactoring (blended Core Value, Lars 2026-12-13 "1: OK"; see PROJECT.md); explaining TPP lives in `tddux-coach`; `tddux-tpp` folds into `tddux-green` in v0.2.0 (Lars's full-fold ruling, 2026-12-13). tddux@0.1.0 shipped `tddux-red`, `tddux-tpp` and `tddux-refactor` as skills that do their step, plus `tddux-coach`.
-**Current focus:** planning the next milestone (v0.2.0 shipped 2026-12-20)
-**Milestone:** v0.2.0 (tddux-green skill; started 2026-12-13 as v0.1.2, relabelled 2026-12-14 after the full fold)
+**Current focus:** defining requirements for v0.2.1 (v0.2.0 shipped 2026-12-20)
+**Milestone:** v0.2.1 (Debt and hardening)
 
 ## Current Position
 
-Phase: Milestone v0.2.0 complete
-Plan: none
-Status: Awaiting next milestone
-Last activity: 2026-12-20 -- Milestone v0.2.0 completed and archived (override close: the human-needed verification items of Phases 30, 33 and 35 acknowledged, Lars "1-4: OK")
+Phase: Not started (defining requirements)
+Plan: -
+Status: Defining requirements
+Last activity: 2026-12-20 -- Milestone v0.2.1 started
+
 
 ## Performance Metrics
 

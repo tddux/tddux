@@ -53,7 +53,29 @@ later gates settled. Full detail archived at `.planning/milestones/v0.2.0-{ROADM
   preparation on a green bar, following the seam order.
 - Doing, apply and routing evals per green kind on Opus 5.5 and Sonnet 5.5; the EVAL-03 release run met its pass rule.
 
-**Next milestone:** not chosen; start it with `/gsd-new-milestone` (candidates in Active).
+**Next milestone:** v0.2.1 Debt and hardening (below).
+
+## Current Milestone: v0.2.1 Debt and hardening
+
+**Goal:** Close the risks v0.2.0 left before new feature work: measure the shipped text no eval has measured, guard
+the two rules that today live only in prose, repair the eval inputs that are broken or carry alerts, and pay down the
+review debt deferred with its price. Scope: option A of Claude's 2026-12-20 options, Lars, 2026-12-20: "1-2: OK" (the
+summary as written, research skipped) and "3: Include" (IR-13).
+
+**Target features:**
+- Re-measure the shipped-text fixes that landed after the release run (REL 9c253d50); a paid run.
+- Backlog 999.10: hash-checked undos, the Phase 36 eval-case redesign, the `tddux-green/SKILL.md` restructure with
+  its decision procedure inside the first 5,000 tokens (eval about 5 USD), the one-home-per-fact pass, the tooling
+  refactors, the deferred review items, and slim eval sessions out of auto mode with the `.exe`/`.cmd` deny rows.
+- Backlog 999.8: a git-undo guard that is on only while a tddux step runs, after a spike of about 1 USD.
+- Backlog 999.9: a hook for the `.oracle` read ban, designed after studying the Nuenen and OOdour setups.
+- Backlog 999.6: the srvx eval input moved to a commit that allows patched dependencies, closing the 25 Dependabot
+  alerts, with new suite versions.
+- Backlog 999.7: the gilded-rose kata lockfile committed, so a fresh clone runs those evals.
+- IR-13 (0.1.1): the closed ask-class registry reports an ask missing from it.
+
+Each paid run needs Lars's yes on count and cost when it comes up. If 999.8 ships a guard inside the plugin, semver
+would call the release 0.3.0; the version is settled at release.
 
 ## Earlier release: tddux@0.1.1 (2026-12-13)
 
@@ -228,10 +250,8 @@ v0.2.0 (tddux-green skill, 2026-12-20; archived at `.planning/milestones/v0.2.0-
 
 <!-- Current scope. Hypotheses until shipped and validated. -->
 
-No active milestone. Next: chosen at `/gsd-new-milestone`. Open items carried from v0.2.0: backlog 999.10 (undo hash
-checks, the Phase 36 case redesign and the milestone review's deferred items, priced there), 999.8 (git-undo guard)
-and 999.9 (the `.oracle` read ban); from 0.1.1: IR-13 (deferred in `28-INSTRUCTION-REVIEW.md`), backlog 999.6 (srvx
-re-target) and 999.7 (commit the gilded-rose kata lockfile). Longer-term candidates: the Future Requirements in the archived REQUIREMENTS (ADV-01 type-level RED, ADV-02 property-based RED, FUT-OUTSIDE-IN, FUT-02 multi-language examples, FUT-04 Kerievsky split, FUT-METZ-REFACTOR), backlog 999.1-999.4, and npm packaging.
+Milestone v0.2.1 (Debt and hardening): the requirements live in `.planning/REQUIREMENTS.md`. In scope: the
+post-release re-measure, backlog 999.10, 999.8, 999.9, 999.6 and 999.7, and IR-13. Longer-term candidates: the Future Requirements in the archived REQUIREMENTS (ADV-01 type-level RED, ADV-02 property-based RED, FUT-OUTSIDE-IN, FUT-02 multi-language examples, FUT-04 Kerievsky split, FUT-METZ-REFACTOR), backlog 999.1-999.4, and npm packaging.
 
 ### Out of Scope
 
@@ -337,4 +357,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-12-20 after the v0.2.0 milestone -- What This Is, Current State, Validated, Active and the outcomes of the v0.2.0 Key Decisions. Previous: 2026-12-14 -- milestone relabelled v0.2.0 after the full fold; Key Decisions for the roadmap restatement and the one-form GREEN line. Previous: 2026-12-13 -- started milestone v0.1.2 (tddux-green skill): Current Milestone, Active, and Key Decisions (`v` tags, spec before discuss, oracle on trap-quadrant questions). Previous: 2026-12-13 after the tddux@0.1.1 milestone -- What This Is (one-plugin repository), Current State, Validated, Active and Key Decisions (outcome of the 0.1.1 scope ruling; the `v` milestone prefix). Previous: 2026-12-09 -- started milestone tddux@0.1.1 (debt paydown): Current Milestone, Active and the scope ruling. Previous: 2026-12-09 after the tddux@0.1.0 milestone -- What This Is, Current State, Validated, Active, Context and Key Decisions updated for the shipped release and the move to `tddux/tddux`. Previous: 2026-12-08 -- Phase 23.2 carried the TDDux names into the live sections (What This Is, Core Value, Current Milestone, Active, Context, Constraints) and added the rename decision; shipped and dated records keep the names they had. Previous: 2026-07-18 -- started milestone lz-tdd@0.0.3 (`lz-red` skill, RED phase): added the Current Milestone section, reset Active scope to lz-red, added Out of Scope boundaries (outside-in deferred; DHH banned), and logged Key Decisions (adaptive testing-stance router, source access model, talk-transcript copyright rule + NDC-2011 removal). Previous: 2026-07-17 after shipping lz-tdd@0.0.2 (lz-refactor Skill).*
+*Last updated: 2026-12-20 -- started milestone v0.2.1 (Debt and hardening): Current Milestone and Active. Previous: 2026-12-20 after the v0.2.0 milestone -- What This Is, Current State, Validated, Active and the outcomes of the v0.2.0 Key Decisions. Previous: 2026-12-14 -- milestone relabelled v0.2.0 after the full fold; Key Decisions for the roadmap restatement and the one-form GREEN line. Previous: 2026-12-13 -- started milestone v0.1.2 (tddux-green skill): Current Milestone, Active, and Key Decisions (`v` tags, spec before discuss, oracle on trap-quadrant questions). Previous: 2026-12-13 after the tddux@0.1.1 milestone -- What This Is (one-plugin repository), Current State, Validated, Active and Key Decisions (outcome of the 0.1.1 scope ruling; the `v` milestone prefix). Previous: 2026-12-09 -- started milestone tddux@0.1.1 (debt paydown): Current Milestone, Active and the scope ruling. Previous: 2026-12-09 after the tddux@0.1.0 milestone -- What This Is, Current State, Validated, Active, Context and Key Decisions updated for the shipped release and the move to `tddux/tddux`. Previous: 2026-12-08 -- Phase 23.2 carried the TDDux names into the live sections (What This Is, Core Value, Current Milestone, Active, Context, Constraints) and added the rename decision; shipped and dated records keep the names they had. Previous: 2026-07-18 -- started milestone lz-tdd@0.0.3 (`lz-red` skill, RED phase): added the Current Milestone section, reset Active scope to lz-red, added Out of Scope boundaries (outside-in deferred; DHH banned), and logged Key Decisions (adaptive testing-stance router, source access model, talk-transcript copyright rule + NDC-2011 removal). Previous: 2026-07-17 after shipping lz-tdd@0.0.2 (lz-refactor Skill).*
