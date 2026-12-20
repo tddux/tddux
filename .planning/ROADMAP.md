@@ -212,12 +212,12 @@ Plans:
   4. The 25 Dependabot alerts on the old srvx lockfile read closed on GitHub.
   5. A dry run from a fresh clone of this repository stages a gilded-rose case: the kata lockfile is committed byte-identical to its sha256 pin and the templates' `lockfile.from` points at it.
 
-**Plans**: 4/5 plans executed
+**Plans**: 5/5 plans executed
 - [x] 39-01-PLAN.md
 - [x] 39-02-PLAN.md
 - [x] 39-03-PLAN.md
 - [x] 39-04-PLAN.md
-- [ ] 39-05-PLAN.md
+- [x] 39-05-PLAN.md
 **Pre-planning:** Discuss (Claude, 2026-12-20). What is fixed: each refusal, deny row, git flag, alert count and pin is named. How is open: which permission mode refuses, which upstream srvx commit, and how the suites are versioned (backlog 999.6 and 999.7 chose discuss for the same reason).
 **Spend**: INP-01's run, and any session run that proves SEC-02's refusal, waits for Lars's yes on count and cost; a baseline paid run on the new srvx suites beyond what INP-01 needs stays a Future Requirement.
 **Outside the repository**: slim sessions run through the user-scope `run-slim.ts`. If SEC-02 needs a change there rather than in this repository's run arguments, that change waits for Lars's yes and gets its own document review (the 2026-11-07 ruling on slim `claude -p` rule changes).
@@ -298,7 +298,7 @@ Sonnet sessions, about 0.15-0.30 USD, run only after Lars's yes on count and cos
 | Phase | Milestone | Plans Complete | Status | Completed |
 | ----- | --------- | -------------- | ------ | --------- |
 | 38. Guard spike and oracle study | v0.2.1 | 4/4 | Complete    | 2026-12-20 |
-| 39. Eval session safety and inputs | v0.2.1 | 4/5 | In Progress | - |
+| 39. Eval session safety and inputs | v0.2.1 | 5/5 | In Progress | - |
 | 40. Git-undo guard and oracle read ban | v0.2.1 | 0/TBD | Not started | - |
 | 41. Eval harness and grader debt | v0.2.1 | 0/TBD | Not started | - |
 | 42. Eval case redesign | v0.2.1 | 0/TBD | Not started | - |
