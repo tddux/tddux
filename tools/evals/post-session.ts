@@ -119,19 +119,24 @@ function reRun({ rawDir, cwd, toolchain }: PostStepInput, testCommand: string): 
   return { status, passed: numPassedTests, failed: numFailedTests, skipped: numPendingTests };
 }
 
+// A file the run folder held before the session came with the template or the scaffold, and every run would fail; the
+// start of a run checks it too, so such a run fails before its session is paid for.
+export function assertHeldOutNotShipped(pre: PreRecord, heldOut: readonly HeldOutFile[]): void {
+  const before = new Set(pre.files.map(({ path }) => path));
+  const shipped = heldOut.find(({ path }) => before.has(path));
+
+  if (shipped !== undefined) {
+    throw new Error(`held-out path ${shipped.path} is already in the run folder before the session; the template or scaffold ships it`);
+  }
+}
+
 // The case's held-out files, copied into the run folder after the re-run and run alone, then removed, so neither the
 // session nor the re-run ever sees them.
 function heldOutRun({ rawDir, cwd, heldOut, toolchain }: PostStepInput, pre: PreRecord): PostRecord['heldOut'] {
   const report = `${rawDir}/post-held-out.json`;
   rmSync(report, { force: true });
   const specs = heldOut.map(({ path }) => path);
-  const before = new Set(pre.files.map(({ path }) => path));
-  const shipped = specs.find((path) => before.has(path));
-
-  // A file the run folder held before the session came with the template or the scaffold, and every run would fail.
-  if (shipped !== undefined) {
-    throw new Error(`held-out path ${shipped} is already in the run folder before the session; the template or scaffold ships it`);
-  }
+  assertHeldOutNotShipped(pre, heldOut);
 
   // The session made a file at a held-out path: it is left as it is, and the held-out run counts as not run.
   if (specs.some((path) => existsSync(`${cwd}/${path}`))) {
@@ -181,8 +186,26 @@ function heldOutRun({ rawDir, cwd, heldOut, toolchain }: PostStepInput, pre: Pre
   return { specs, ...run, ...(errors.length === 0 ? {} : { cleanupError: errors.join('; ') }) };
 }
 
+// A held-out file an earlier post step could not remove would read as one the session made, so a second post step,
+// as after a failed grading, waits until it is gone.
+function refuseLeftHeldOut(rawDir: string, cwd: string): void {
+  const earlier = `${rawDir}/post.json`;
+  const heldOut = existsSync(earlier) ? readJson(earlier, postRecordSchema).heldOut : null;
+
+  if (heldOut?.cleanupError === undefined) {
+    return;
+  }
+
+  const left = heldOut.specs.map((path) => `${cwd}/${path}`).filter((file) => existsSync(file));
+
+  if (left.length > 0) {
+    throw new Error(`${earlier} records a held-out file an earlier post step could not remove; remove ${left.join(', ')} and run the post step again`);
+  }
+}
+
 export function runPostStep(input: PostStepInput): PostRecord {
   const { rawDir, cwd, testCommand, heldOut } = input;
+  refuseLeftHeldOut(rawDir, cwd);
   const pre = readJson(`${rawDir}/pre.json`, preRecordSchema);
   const hashes = afterHashes(pre, cwd);
   const testRun = testCommand === null ? null : reRun(input, testCommand);

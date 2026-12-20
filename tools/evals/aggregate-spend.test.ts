@@ -6,6 +6,9 @@ import { test } from 'node:test';
 import { aggregate, renderResults, type Summary } from './aggregate.ts';
 import { opus, recordOf, runSet, runs, section, sha, sideRunSet, sonnet, suiteOf, type SideRun } from './aggregate.fixtures.ts';
 
+const undoLegend =
+  'A run with a post-session record is listed when its last reply has no GREEN line; a GREEN line counts only where `GREEN: ` starts a line, so one after `> `, `**` or other text does not.';
+
 test('RESULTS.md of a complete run set without records, substance graders or a without side holds only the title, the empty headline, the all-grader rates and the arm', () => {
   const { setDir, plan } = runSet('render-min', runs(sonnet, 'trigger-x-01', [true]));
   const summary = aggregate(setDir, plan, { allowStub: false, record: [] });
@@ -32,6 +35,8 @@ test('RESULTS.md of a complete run set without records, substance graders or a w
       '| trigger-x | none |',
       '',
       '## Undo hashes',
+      '',
+      undoLegend,
       '',
       'None: no run ended without a GREEN line and with a post-session record.',
       '',
@@ -122,6 +127,8 @@ test('RESULTS.md renders each section in full: partial line, substance-only rate
       '| trigger-x | edited-production |',
       '',
       '## Undo hashes',
+      '',
+      undoLegend,
       '',
       '| Suite | Case | Arm | Model | Run | Hashes | Changed or added |',
       '|---|---|---|---|---|---|---|',
@@ -425,6 +432,8 @@ test('the Undo hashes section lists each slim run with a post-session record and
       '',
       '## Undo hashes',
       '',
+      undoLegend,
+      '',
       '| Suite | Case | Arm | Model | Run | Hashes | Changed or added |',
       '|---|---|---|---|---|---|---|',
       '| apply-u | apply-u-01 | head | claude-opus-5-5 | 1 | match | none |',
@@ -664,7 +673,7 @@ test('Pass@k and Pass^k leave out a case with a planned run that has no result, 
     section(text, '## All graders'),
     ['', '## All graders', '', '| Suite | Arm | Side | Model | Pass@k | Pass^k |', '|---|---|---|---|---|---|', '| trigger-x | head | with | claude-sonnet-5-5 | 1/1 | 0/1 |', '', listed, ''].join('\n'),
   );
-  assert.match(section(text, '## Substance-only (headline)'), new RegExp(`^${listed.replaceAll(/[.()^$]/g, '\\$&')}$`, 'm'));
+  assert.ok(section(text, '## Substance-only (headline)').split('\n').includes(listed));
 });
 
 test('the All graders section says so when no run has a verdict', () => {

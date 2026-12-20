@@ -12,7 +12,7 @@ import { errorMessage, readJson } from './guards.ts';
 import { runFolder, settleRun, stageDir, type Normalized, type PlannedRun, type RunOutcome, type Trees } from './run-set.ts';
 import { scriptOrBinary, spawnLogged, type Command } from './spawn.ts';
 import { gradeRun, projectFolder, readGraders, runEvidence, type GraderDef } from './grade.ts';
-import { hashRunFolder, runPostStep, type HeldOutFile, type PostStepInput } from './post-session.ts';
+import { assertHeldOutNotShipped, hashRunFolder, runPostStep, type HeldOutFile, type PostStepInput } from './post-session.ts';
 import { assertBelowRuns, copyTemplate } from './run-folders.ts';
 import { cleanEnv, type Toolchain } from './templates.ts';
 import {
@@ -474,7 +474,7 @@ export function runScaffold(bytes: Buffer, cwd: string, rawDir: string, env: Nod
 export async function startSlimRun(run: PlannedRun, ctx: SlimContext): Promise<RunOutcome> {
   const input = slimInput(run, ctx);
   const args = slimArgs(input);
-  const { scaffold } = caseInputs(run, ctx);
+  const { scaffold, heldOut } = caseInputs(run, ctx);
   freshCwd(ctx.slimRoot, input.cwd);
 
   if (run.suite.target !== null) {
@@ -501,7 +501,9 @@ export async function startSlimRun(run: PlannedRun, ctx: SlimContext): Promise<R
 
     // Taken once, before the session, so a resume never takes it again over the session's edits.
     if (run.suite.testPaths.length > 0) {
-      writeFileSync(`${input.rawDir}/pre.json`, `${JSON.stringify(hashRunFolder(input.cwd, run.suite.testPaths), null, 2)}\n`);
+      const pre = hashRunFolder(input.cwd, run.suite.testPaths);
+      writeFileSync(`${input.rawDir}/pre.json`, `${JSON.stringify(pre, null, 2)}\n`);
+      assertHeldOutNotShipped(pre, heldOut);
     }
   } catch (error) {
     return settleRun(run.runDir, { outcome: 'failed', reason: errorMessage(error) }, null);

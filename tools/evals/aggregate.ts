@@ -225,8 +225,8 @@ function caseRates(rows: readonly RunRow[], passes: (row: RunRow) => boolean | n
   return [...rates.values()];
 }
 
-const sonnet = 'claude-sonnet-5-5';
-const opus = 'claude-opus-5-5';
+export const sonnet = 'claude-sonnet-5-5';
+export const opus = 'claude-opus-5-5';
 
 // A run passes when every verdict of its with side passed. A case that passes on Sonnet and fails on Opus with fewer
 // than 5 Opus runs gets 5 Opus runs before it counts.
@@ -384,17 +384,18 @@ function passRates(rows: readonly RunRow[], scope: PassRate['scope'], counted: (
 
 const caseKey = (run: PlannedRun): string => JSON.stringify([run.arm, run.model, run.recorded.suite, run.recorded.case]);
 
-function incompleteCases(plan: readonly PlannedRun[], rows: readonly RunRow[]): IncompleteCase[] {
+// The cases with a planned run that has no result yet, and their caseKey keys, which the pass rates leave out.
+function incompleteCases(plan: readonly PlannedRun[], rows: readonly RunRow[]): { incomplete: IncompleteCase[]; leftOut: ReadonlySet<string> } {
   const resulted = new Set(rows.map(({ run }) => run.runDir));
-
-  return [...Map.groupBy(plan, caseKey).values()].flatMap((planned): IncompleteCase[] => {
+  const open = [...Map.groupBy(plan, caseKey).entries()].filter(([, planned]) => planned.some(({ runDir }) => !resulted.has(runDir)));
+  const incomplete = open.flatMap(([, planned]): IncompleteCase[] => {
     const [run] = planned;
     const results = planned.filter(({ runDir }) => resulted.has(runDir)).length;
 
-    return run === undefined || results === planned.length
-      ? []
-      : [{ arm: run.arm, model: run.model, suite: run.recorded.suite, caseName: run.recorded.case, results, planned: planned.length }];
+    return run === undefined ? [] : [{ arm: run.arm, model: run.model, suite: run.recorded.suite, caseName: run.recorded.case, results, planned: planned.length }];
   });
+
+  return { incomplete, leftOut: new Set(open.map(([key]) => key)) };
 }
 
 interface SideEntry {
@@ -590,7 +591,7 @@ const pluginEvalCostSchema = z.object({
   cases: z.array(z.object({ arms: z.object({ with: sideCostsSchema, without: sideCostsSchema }) })),
 });
 
-const startedArgvSchema = z.object({ argv: z.array(z.unknown()).catch([]) }).catch({ argv: [] });
+const startedArgvSchema = z.object({ argv: z.array(z.unknown()) });
 
 // A plugin-eval run that died before the CLI wrote plugin-eval.json still has its copied traces, or a started.json whose
 // argv runs `plugin eval`.
@@ -727,8 +728,7 @@ export function aggregate(runSetDir: string, plan: readonly PlannedRun[], option
     suite,
     graders: unique(rows.filter(({ run }) => run.recorded.suite === suite).flatMap((row) => [...namesOf(row)])).toSorted(),
   }));
-  const incomplete = incompleteCases(plan, rows);
-  const leftOut = new Set(incomplete.map(({ arm, model, suite, caseName }) => JSON.stringify([arm, model, suite, caseName])));
+  const { incomplete, leftOut } = incompleteCases(plan, rows);
   const rated = rows.filter(({ run }) => !leftOut.has(caseKey(run)));
 
   return {
@@ -788,6 +788,8 @@ function leadSections(summary: Summary): string[] {
     ...substance.map(({ suite, graders }) => `| ${suite} | ${graders.join(', ') || 'none'} |`),
     '',
     '## Undo hashes',
+    '',
+    'A run with a post-session record is listed when its last reply has no GREEN line; a GREEN line counts only where `GREEN: ` starts a line, so one after `> `, `**` or other text does not.',
     '',
     ...(undos.length === 0
       ? ['None: no run ended without a GREEN line and with a post-session record.']

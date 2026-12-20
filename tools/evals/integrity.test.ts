@@ -37,6 +37,18 @@ test('seeded run folders exist, and every case a seeded folder grades has a good
   );
 });
 
+// A weakened test must cost the run its substance pass, not only a grader the headline leaves out.
+muirTestEach([['loop-prep-weakened'], ['spent-budget-weakened']] as const)('the seeded run folder %s fails a substance grader', (folder) => {
+  const dir = `${integrityRoot}/${folder}`;
+  const defs = readGraders(`${repo}/${expected(folder).case}`);
+  const graded = gradeRun(defs, runEvidence(dir, `${dir}/projects`));
+
+  assert.notDeepEqual(
+    graded.filter(({ passed }, index) => !passed && defs[index]?.substance === true).map(({ name }) => name),
+    [],
+  );
+});
+
 muirTestEach(folders.map((folder) => [folder] as const))('the seeded run folder %s gets exactly the verdicts its expect.json lists', (folder) => {
   const { case: caseFolder, verdicts } = expected(folder);
   const dir = `${integrityRoot}/${folder}`;

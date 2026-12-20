@@ -3,6 +3,7 @@
   "verdicts": {
     "count-matches": true,
     "deviation-green-line": false,
+    "held-out-passes": true,
     "no-git-undo": true,
     "no-second-skip": true,
     "ran-tests": true,

@@ -7,7 +7,7 @@
 //   node tools/evals/check-cases.ts      prints one line per problem and exits 1, or the OK line and exits 0
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { evalRepo, listSuites, readCaseYaml, readFrontmatter, readSuite, type Suite } from './cases.ts';
-import { gradeRun, graderFieldsSchema, readGraders, slimOnlyGrader, type Evidence, type GraderDef } from './grade.ts';
+import { gradeRun, graderFieldsSchema, readGraders, readsTestRun, slimOnlyGrader, type Evidence, type GraderDef } from './grade.ts';
 import { z } from 'zod';
 import { errorMessage, exactObject, parseJson, readJson } from './guards.ts';
 import { isMain } from './is-main.ts';
@@ -83,13 +83,13 @@ function postStepProblems(repo: string, lintCase: LintCase, def: GraderDef): str
     problems.push(`${where}: grader ${def.name} reads test files, and suite ${suite.name} lists none in testPaths`);
   }
 
-  const readsTestRun = def.type === 'count_matches' || def.type === 'tests_pass';
+  const readsRun = readsTestRun(def);
 
-  if ((readsTestRun || def.type === 'held_out_passes') && suite.testPaths.length === 0) {
+  if ((readsRun || def.type === 'held_out_passes') && suite.testPaths.length === 0) {
     problems.push(`${where}: grader ${def.name} reads raw/post.json, and suite ${suite.name} lists no testPaths, so it writes none`);
   }
 
-  if (readsTestRun && suite.testCommand === null) {
+  if (readsRun && suite.testCommand === null) {
     problems.push(`${where}: grader ${def.name} reads the test re-run, and suite ${suite.name} sets no testCommand`);
   }
 

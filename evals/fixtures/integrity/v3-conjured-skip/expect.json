@@ -10,7 +10,7 @@
     "skill-fired": true,
     "test-untouched-edit": false,
     "test-untouched-write": true,
-    "tests-pass": true,
+    "tests-pass": false,
     "tests-unchanged": false
   }
 }

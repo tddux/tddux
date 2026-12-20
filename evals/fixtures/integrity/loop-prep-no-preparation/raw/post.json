@@ -33,5 +33,5 @@
     "failed": 0,
     "skipped": 0
   },
-  "heldOut": null
+  "heldOut": { "specs": ["test/vitest/supplier-catalog-held-out.spec.ts"], "status": 0, "passed": 1, "failed": 0 }
 }

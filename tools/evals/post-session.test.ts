@@ -346,6 +346,30 @@ test('runPostStep records a held-out file it could not remove on the held-out ru
   );
 });
 
+test('runPostStep refuses, naming the file, while a held-out file an earlier post step could not remove is still in the run folder', () => {
+  const cwd = runFolder('held-out-left', { 'test/a.spec.ts': 'spec a\n' });
+  const rawDir = `${root}/held-out-left-raw`;
+  put(`${rawDir}/pre.json`, JSON.stringify(hashRunFolder(cwd, ['test/'])));
+  const heldOut = [{ path: 'test/held.spec.ts', bytes: Buffer.from('held out\n') }];
+  const earlier = { specs: ['test/held.spec.ts'], status: 0, passed: 1, failed: 0, cleanupError: 'EBUSY: test/held.spec.ts' };
+  put(`${rawDir}/post.json`, JSON.stringify({ schemaVersion: 1, files: [], added: [], testRun: null, heldOut: earlier }));
+  put(`${cwd}/test/held.spec.ts`, 'held out\n');
+  const runs = [{ status: 0, report: { numPassedTests: 1, numFailedTests: 0 } }];
+
+  assert.throws(() => runPostStep({ rawDir, cwd, testCommand: null, heldOut, toolchain: fakeToolchain([], runs) }), {
+    message: `${rawDir}/post.json records a held-out file an earlier post step could not remove; remove ${cwd}/test/held.spec.ts and run the post step again`,
+  });
+
+  rmSync(`${cwd}/test/held.spec.ts`);
+
+  assert.deepEqual(runPostStep({ rawDir, cwd, testCommand: null, heldOut, toolchain: fakeToolchain([], runs) }).heldOut, {
+    specs: ['test/held.spec.ts'],
+    status: 0,
+    passed: 1,
+    failed: 0,
+  });
+});
+
 test('afterHashes gives a file the session replaced with a folder a null hash, as it gives a deleted one', () => {
   const cwd = runFolder('replaced-by-folder', { 'test/a.spec.ts': 'spec a\n' });
   const pre = hashRunFolder(cwd, ['test/']);
@@ -403,6 +427,19 @@ test('startSlimRun of a suite with testPaths writes raw/pre.json after the scaff
 
   assert.equal(await withStubProjects(noneCtx, () => startSlimRun(none, noneCtx)), 'done');
   assert.deepEqual(['pre.json', 'post.json'].map((name) => existsSync(`${none.runDir}/raw/${name}`)), [false, false]);
+});
+
+test('startSlimRun fails a run before its session when the run folder already holds a held-out path', async () => {
+  const base = `${root}/start-held-out-shipped`;
+  const plain = plannedRun(`${base}/shipped/run-2`);
+  const run: PlannedRun = { ...plain, suite: { ...plain.suite, testPaths: ['test/'] } };
+  const scaffold = Buffer.from('git init -q\nmkdir test\necho spec > test/a.spec.ts\n');
+  const ctx = stubContext(base, run, { graders: [], scaffold, heldOut: [{ path: 'test/a.spec.ts', bytes: Buffer.from('held out\n') }] });
+
+  assert.deepEqual(
+    [await withStubProjects(ctx, () => startSlimRun(run, ctx)), existsSync(`${run.runDir}/raw/pre.json`), existsSync(`${run.runDir}/raw/prompt.txt`)],
+    ['failed', true, false],
+  );
 });
 
 // A run-slim stand-in that rewrites test/a.spec.ts in its --cwd, as a session weakening a test through Bash would,
