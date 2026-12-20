@@ -152,7 +152,7 @@ mutation config at 100 in CI and merges to `main` through one PR after a `/lars-
 - [x] **Phase 34: Green kinds and strategy** - Strategy by confidence and one own-words, oracle-reviewed leaf per green kind TPP has no transformation for
 - [x] **Phase 35: Wider green-done checks** - Neighbouring specs and the project's own type check, lint and formatter before a green counts as done
 - [x] **Phase 36: Green evals** - Doing, apply and routing suites per green kind on both models, with graders that catch weakened tests, false counts and memorized fakes
-- [ ] **Phase 37: Release docs** - The README, CHANGELOG (with the migration from `/tddux:tddux-tpp`), coach pointers and manifests describe `tddux-green`; the TPP suites re-run on the release candidate
+- [x] **Phase 37: Release docs** - The README, CHANGELOG (with the migration from `/tddux:tddux-tpp`), coach pointers and manifests describe `tddux-green`; the TPP suites re-run on the release candidate
 
 ## Phase Details
 
@@ -493,10 +493,10 @@ Plans:
 - [x] 37-02-PLAN.md -- the user-scope list of files that name the retired green-step skill, no edits under ~/.claude (wave 1)
 
 **Wave 2** *(blocked on Wave 1 completion)*
-- [ ] 37-04-PLAN.md -- tddux-coach's green pick names a transformation or a kind and its pointers reach kinds.md and green-done.md, pins first, then the four agent reviews; records the final plugin commit for REL (wave 2)
+- [x] 37-04-PLAN.md -- tddux-coach's green pick names a transformation or a kind and its pointers reach kinds.md and green-done.md, pins first, then the four agent reviews; records the final plugin commit for REL (wave 2)
 
 **Wave 3** *(blocked on Wave 2 completion)*
-- [ ] 37-03-PLAN.md -- EVAL-03 release run set (a') at REL from 37-04, stub dry run, blocking checkpoint for Lars's yes, then the paid parts (wave 3)
+- [x] 37-03-PLAN.md -- EVAL-03 release run set (a') at REL from 37-04, stub dry run, blocking checkpoint for Lars's yes, then the paid parts (wave 3)
 
 ## Progress
 
@@ -513,7 +513,7 @@ Plans:
 | 34. Green kinds and strategy | v0.2.0 | 4/4 | Complete | 2026-12-15 |
 | 35. Wider green-done checks | v0.2.0 | 2/2 | Complete | 2026-12-18 |
 | 36. Green evals | v0.2.0 | 14/14 | Complete | 2026-12-19 |
-| 37. Release docs | v0.2.0 | 0/0 | Not started | - |
+| 37. Release docs | v0.2.0 | 4/4 | Complete | 2026-12-20 |
 
 ## Backlog
 

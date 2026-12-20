@@ -135,11 +135,11 @@ user-invocable: false on tddux-tpp and making the release 0.2.0 would be accepta
   test-running cases), with substance-only headlines
 - [x] **EVAL-02**: Graders catch a test weakened through Bash or a `.skip`, compare the reported count with a re-run
   after each session, and include a hidden-input case for memorized fakes
-- [ ] **EVAL-03**: The `doing-tddux-tpp` and `apply-tddux-tpp` suites, renamed for `tddux-green`, re-run at or above
+- [x] **EVAL-03**: The `doing-tddux-tpp` and `apply-tddux-tpp` suites, renamed for `tddux-green`, re-run at or above
   their 0.1.1 numbers twice: right after the rename (Phase 31), and on the release candidate (Phase 37), since later
   phases change the TPP procedure (restated 2026-12-14: the suites are renamed, not moved; the re-runs are the flip
   rule's TPP-quality measure; each waits for Lars's yes on its run count and cost)
-- [ ] **DOC-01**: README, CHANGELOG, coach pointers and manifests describe `tddux-green` under 0.2.0, the CHANGELOG
+- [x] **DOC-01**: README, CHANGELOG, coach pointers and manifests describe `tddux-green` under 0.2.0, the CHANGELOG
   names the breaking change (`/tddux:tddux-tpp` is gone, use `/tddux:tddux-green`), and a list (not edits) of Lars's
   user-scope files that name `tddux:tddux-tpp` for the green step goes to Lars
 
@@ -195,8 +195,8 @@ Which phases cover which requirements. Updated during roadmap creation.
 | KIND-03 | Phase 34 | Complete |
 | EVAL-01 | Phase 36 | Complete |
 | EVAL-02 | Phase 36 | Complete |
-| EVAL-03 | Phase 31, Phase 37 | Pending |
-| DOC-01 | Phase 37 | Pending |
+| EVAL-03 | Phase 31, Phase 37 | Complete |
+| DOC-01 | Phase 37 | Complete |
 
 SPLIT-03 sits in Phase 31, not Phase 29: the spike drafts and length-checks the descriptions in packaged copies, but
 the shipped descriptions change only behind the routing gate (Phase 30), with the green owner they name.
