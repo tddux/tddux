@@ -52,7 +52,7 @@ ASVS L1, block on high, in all 4 plans. T-37-SC is one row for the same threat i
 | T-37-16 | Repudiation | the release run pinned at a tree other than the reviewed one | medium | mitigate | `Final plugin commit: 9c253d50...` in the review log; all 26 rel runs record pluginTree equal to `9c253d50:plugins/tddux` | closed |
 | T-37-17 | Information disclosure | a commit or the review log carrying an email, home path or non-ASCII byte | high | mitigate | as T-37-01; review log and 37-04-SUMMARY.md scans empty, paths repo-relative | closed |
 | T-37-18 | Denial of service | a coach pointer that does not resolve | low | mitigate | check-skills.ts resolves every plugin-root path in the coach; both targets exist; check-skills OK | closed |
-| T-37-SC | Tampering | npm/pip/cargo installs | low | accept | no package or lockfile changed in the phase range; through HEAD only the `check` script list in tools/evals/package.json changed (no dependency); the template build reused its existing build | open (non-blocking): acceptance awaits Lars |
+| T-37-SC | Tampering | npm/pip/cargo installs | low | accept | no package or lockfile changed in the phase range; through HEAD only the `check` script list in tools/evals/package.json changed (no dependency); the template build reused its existing build | closed (accepted, AR-37-01) |
 
 ---
 
@@ -60,7 +60,7 @@ ASVS L1, block on high, in all 4 plans. T-37-SC is one row for the same threat i
 
 | Risk ID | Threat Ref | Rationale | Accepted By | Date |
 |---------|------------|-----------|-------------|------|
-| AR-37-01 | T-37-SC | no dependency or lockfile changed and no session ran an install; premise measured by the auditor | pending: put to Lars 2026-12-20 | - |
+| AR-37-01 | T-37-SC | no dependency or lockfile changed and no session ran an install; premise measured by the auditor | Lars, "1. Accept AR-37-01 for T-37-SC (installs): OK" | 2026-12-20 |
 
 ---
 
@@ -84,14 +84,15 @@ ASVS L1, block on high, in all 4 plans. T-37-SC is one row for the same threat i
 | Audit Date | Threats Total | Closed | Open | Run By |
 |------------|---------------|--------|------|--------|
 | 2026-12-20 | 19 | 18 | 1 (low, non-blocking) | gsd-security-auditor |
+| 2026-12-20 | 19 | 19 | 0 | Lars accepted AR-37-01 |
 
 ---
 
 ## Sign-Off
 
 - [x] All threats have a disposition (mitigate / accept / transfer)
-- [ ] Accepted risks documented in Accepted Risks Log (AR-37-01 awaits Lars)
+- [x] Accepted risks documented in Accepted Risks Log (AR-37-01 accepted by Lars)
 - [x] `threats_open: 0` confirmed
 - [x] `status: verified` set in frontmatter
 
-**Approval:** verified 2026-12-20, AR-37-01 pending Lars
+**Approval:** verified 2026-12-20, AR-37-01 accepted by Lars the same day
