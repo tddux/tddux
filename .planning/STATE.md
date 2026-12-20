@@ -4,16 +4,16 @@ milestone: v0.2.1
 milestone_name: Debt and hardening (Phases 38-43)
 current_phase: 39
 current_phase_name: Eval session safety and inputs
-status: planning
+status: executing
 stopped_at: Phase 38 complete, ready to plan Phase 39
-last_updated: "2026-12-20T14:16:56.979Z"
+last_updated: "2026-12-20T17:18:38.169Z"
 last_activity: 2026-12-20
 last_activity_desc: Phase 38 complete, transitioned to Phase 39
-state_head: 678cf657243d83113e0ee4bb0c6ecf15dc6d5c9c
+state_head: cbc76f4f6686f786b555bf0e58f4bdb32361a5b8
 progress:
   total_phases: 6
   completed_phases: 1
-  total_plans: 4
+  total_plans: 9
   completed_plans: 4
   percent: 17
 ---
@@ -31,9 +31,9 @@ waiting for Lars's approval)
 
 ## Current Position
 
-Phase: 39 (Eval session safety and inputs) -- READY TO PLAN
+Phase: 39 (Eval session safety and inputs) -- READY TO EXECUTE
 Plan: Not started
-Status: Ready to plan
+Status: Ready to execute
 Last activity: 2026-12-20 -- Phase 38 complete (verified, secured, validated, learnings), transitioned to Phase 39
 
 
@@ -210,6 +210,11 @@ Recent decisions affecting current work:
 - [Phase ?]: Phase 21 (21-04): RUN-GATE.md flags a REQUIRED runner-JSON shape-drift canary before the full spend -- grade-red --selfcheck pins vitest@4.1.10 while the metered gate shells into the kata's vitest@^0.28.5 / jest@^29.4.3; run one real grade-red --run against a captured kata run (or add a jest devDependency for jest --json offline) first. Mitigated by grade-red's fail-closed contract, so not a BUILD blocker.
 
 ### Pending Todos
+
+- 2026-12-20, milestone v0.2.1 close (Phase 39 plan-checker warning W2): after the milestone PR merges to `main`,
+  run the INP-02 alert check recorded in 39-03-SUMMARY.md (the 34 srvx lockfile alerts should read `fixed`; Lars
+  rules if any stay `dismissed`) and hand Lars the gilded-rose dismissal command recorded in 39-04-SUMMARY.md (D-10:
+  Lars dismisses, Claude does not). Phase 39 success criterion 4 stays pending until then.
 
 - 2026-11-24, closed by plan 23-07 (the todo now sits in `.planning/todos/completed/`
   as `2026-11-24-lz-refactor-reachability-fowler-sources-gof-line.md`): link the seven unreachable lz-refactor

@@ -631,7 +631,11 @@ own `archiveInto` already handles this.
 | A6 | Some kata-lockfile alerts get auto-dismissed as development-scope | INP-03 | the open count after merge is higher |
 | A7 | Shim tools can create `.exe`/`.cmd` for any program, so adding both spellings for every bare rule is the safe reading of D-03 | SEC-03 | 45 extra rules that never match; no functional cost |
 
-## Open Questions
+## Open Questions (RESOLVED)
+
+All four are settled: Q1 by D-10 (Lars, "1-2: OK": commit the lockfile, Lars dismisses the alerts; no
+`checkpoint:decision` is needed), Q2 by D-11, Q3 by plan 39-03 Task 3 (the post-merge check is recorded, and Lars
+rules then if any alert stays `dismissed`), Q4 by plan 39-03 (`srvx-a961c16`).
 
 1. **INP-03 alerts (D-09): commit the kata lockfile and accept about 47 new alerts?**
    - Known: measured audit above; INP-03 requires the commit; D-09 routes it to Lars.
