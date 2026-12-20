@@ -217,7 +217,7 @@ the change as green-done.md says, then take this paragraph's route instead of th
 
 Never undo through git (`checkout`, `restore`, `stash`, `reset`), which also discards the developer's
 uncommitted work. Never install a dependency to get a run, beyond what the project's own build tool or
-wrapper fetches for the dependencies it pins (the run paragraph above); that changes the project
+wrapper fetches for the dependencies it pins; that changes the project
 beyond the green step. With no shell tool, still make the change, and report the run as not run in the line.
 
 The new test is the one tddux-red handed over, or the one the developer asked you to make pass. After

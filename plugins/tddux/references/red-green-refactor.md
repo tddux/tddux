@@ -45,16 +45,12 @@ refactor step is tddux-refactor's.
 
 There are three named ways to get from red to green. They belong to the green step, and tddux-green is
 the skill that owns that step; tddux-red and tddux-refactor meet them here only to locate the seam.
-tddux-green's decision procedure, step 3, says when each one applies; in short:
+tddux-green's decision procedure, step 3, says when each one applies:
 
-- Fake It: when you can say the general rule and the result the test expects but not yet the code that
-  computes it, return a hard-coded constant that satisfies the failing test; a further example test
-  drives the constant out later.
-- Triangulate: when you cannot yet say what the general rule is, keep the smallest change that passes
-  this example, and generalize only when a second example, the red step's next test, asks for it.
-- Obvious Implementation: when you know the code this one test's case needs, not the whole algorithm,
-  and it is quick to type, write it directly. Fall back to the slower strategies the moment "obvious"
-  turns out to be wrong.
+- Fake It: return a hard-coded constant that satisfies the failing test.
+- Triangulate: keep the smallest change that passes this example, and generalize only when a second
+  example asks for it.
+- Obvious Implementation: write the code the test needs directly.
 
 ## The seam across the three steps
 
