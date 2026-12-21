@@ -54,6 +54,92 @@ const undoRows = [
   { command: 'git reset 2>&1 --hard', dialect: 'bash', form: 'git reset' },
   { command: 'git stash>out.txt', dialect: 'bash', form: 'git stash' },
   { command: 'git checkout main 2> errors.txt a.txt', dialect: 'bash', form: 'git checkout' },
+  { command: 'git -C repo reset --hard', dialect: 'bash', form: 'git reset' },
+  { command: 'git --git-dir=.git --work-tree=. reset --hard', dialect: 'bash', form: 'git reset' },
+  { command: 'git --git-dir .git reset --hard', dialect: 'bash', form: 'git reset' },
+  { command: 'git -c core.pager=cat stash', dialect: 'bash', form: 'git stash' },
+  { command: 'git -C "my repo" checkout -- a.txt', dialect: 'bash', form: 'git checkout' },
+  { command: 'git -c alias.u=reset reset --hard', dialect: 'bash', form: 'git reset' },
+  { command: 'git --work-tree . reset --hard', dialect: 'bash', form: 'git reset' },
+  { command: 'git --namespace ns reset --hard', dialect: 'bash', form: 'git reset' },
+  { command: 'git --super-prefix sub/ reset --hard', dialect: 'bash', form: 'git reset' },
+  { command: 'git --config-env core.pager=PAGER stash', dialect: 'bash', form: 'git stash' },
+  { command: 'GIT_DIR=.git git stash', dialect: 'bash', form: 'git stash' },
+  { command: 'GIT_DIR=.git GIT_WORK_TREE=. git reset --hard', dialect: 'bash', form: 'git reset' },
+  { command: 'env git restore a.txt', dialect: 'bash', form: 'git restore' },
+  { command: 'env -i PATH=/usr/bin git restore a.txt', dialect: 'bash', form: 'git restore' },
+  { command: 'env -u GIT_DIR git stash', dialect: 'bash', form: 'git stash' },
+  { command: 'command git restore a.txt', dialect: 'bash', form: 'git restore' },
+  { command: 'rtk git restore a.txt', dialect: 'bash', form: 'git restore' },
+  { command: 'g"i"t restore a.txt', dialect: 'bash', form: 'git restore' },
+  { command: "'git' restore a.txt", dialect: 'bash', form: 'git restore' },
+  { command: '/usr/bin/git reset --hard', dialect: 'bash', form: 'git reset' },
+  { command: '"C:\\Program Files\\Git\\cmd\\git.exe" reset --hard', dialect: 'bash', form: 'git reset' },
+  { command: 'git.exe reset --hard', dialect: 'bash', form: 'git reset' },
+  { command: 'GIT reset --hard', dialect: 'bash', form: 'git reset' },
+  { command: 'Git.EXE stash', dialect: 'bash', form: 'git stash' },
+  { command: '/usr/bin/env git stash', dialect: 'bash', form: 'git stash' },
+  { command: 'git reset \\\n--hard', dialect: 'bash', form: 'git reset' },
+  { command: 'git commit -m "tidy \\" first"; git stash', dialect: 'bash', form: 'git stash' },
+  { command: "bash -c 'git restore a.txt'", dialect: 'bash', form: 'git restore' },
+  { command: 'sh -c "git reset --hard"', dialect: 'bash', form: 'git reset' },
+  { command: "bash -ec 'git stash'", dialect: 'bash', form: 'git stash' },
+  { command: 'bash -c "git status; git checkout -- a.txt"', dialect: 'bash', form: 'git checkout' },
+  { command: "env bash -c 'git stash'", dialect: 'bash', form: 'git stash' },
+  { command: 'echo $(git stash)', dialect: 'bash', form: 'git stash' },
+  { command: 'echo "$(git stash)"', dialect: 'bash', form: 'git stash' },
+  { command: 'echo `git stash`', dialect: 'bash', form: 'git stash' },
+  { command: 'echo "saved `git stash`"', dialect: 'bash', form: 'git stash' },
+  { command: '(git stash)', dialect: 'bash', form: 'git stash' },
+  { command: 'echo "$(date) $(git stash) done"; ls', dialect: 'bash', form: 'git stash' },
+  { command: 'echo "$( (date); git stash)"', dialect: 'bash', form: 'git stash' },
+  { command: 'echo "$(date)"; git stash', dialect: 'bash', form: 'git stash' },
+  { command: 'git reset --hard $(', dialect: 'bash', form: 'git reset' },
+  { command: 'echo saved > $(git stash)', dialect: 'bash', form: 'git stash' },
+  { command: 'node -e "require(\'child_process\').execSync(\'git restore a.txt\')"', dialect: 'bash', form: 'git restore' },
+  { command: 'node --eval "require(\'child_process\').execSync(\'git stash\')"', dialect: 'bash', form: 'git stash' },
+  { command: 'node -p \'require("child_process").execSync("git stash")\'', dialect: 'bash', form: 'git stash' },
+  { command: 'node --print \'require("child_process").execSync(`git reset --hard`)\'', dialect: 'bash', form: 'git reset' },
+  { command: 'cd repo && git restore a.txt', dialect: 'bash', form: 'git restore' },
+  { command: 'git status && git stash', dialect: 'bash', form: 'git stash' },
+  { command: 'true || git reset --hard', dialect: 'bash', form: 'git reset' },
+  { command: 'git log | git reset --hard', dialect: 'bash', form: 'git reset' },
+  { command: 'git reset --hard', dialect: 'powershell', form: 'git reset' },
+  { command: '& git reset --hard', dialect: 'powershell', form: 'git reset' },
+  { command: '& "C:\\Program Files\\Git\\cmd\\git.exe" reset --hard', dialect: 'powershell', form: 'git reset' },
+  { command: 'git status; git stash', dialect: 'powershell', form: 'git stash' },
+  { command: '$(git stash)', dialect: 'powershell', form: 'git stash' },
+  { command: 'git add -A && git stash', dialect: 'powershell', form: 'git stash' },
+  { command: 'pwsh -NoProfile -Command "git reset --hard"', dialect: 'powershell', form: 'git reset' },
+  { command: "powershell -c 'git stash'", dialect: 'powershell', form: 'git stash' },
+  { command: 'PowerShell.exe -NoProfile -COMMAND "git stash"', dialect: 'powershell', form: 'git stash' },
+  { command: 'pwsh -Command git stash', dialect: 'powershell', form: 'git stash' },
+  { command: 'pwsh -c "git stash"', dialect: 'bash', form: 'git stash' },
+  { command: "pwsh -c 'C:\\tools\\git\\cmd\\git.exe stash'", dialect: 'bash', form: 'git stash' },
+  { command: 'C:\\tools\\git\\cmd\\git.exe reset --hard', dialect: 'powershell', form: 'git reset' },
+  { command: 'git reset `\n--hard', dialect: 'powershell', form: 'git reset' },
+  { command: 'if ($dirty) { git stash }', dialect: 'powershell', form: 'git stash' },
+  { command: '& {git stash}', dialect: 'powershell', form: 'git stash' },
+  { command: 'try { git stash } catch {}', dialect: 'powershell', form: 'git stash' },
+  { command: 'Write-Output "C:\\"; git stash', dialect: 'powershell', form: 'git stash' },
+  { command: 'if git diff --quiet; then git stash; fi', dialect: 'bash', form: 'git stash' },
+  { command: 'if false; then true; else git stash; fi', dialect: 'bash', form: 'git stash' },
+  { command: 'if false; then true; elif git stash; then true; fi', dialect: 'bash', form: 'git stash' },
+  { command: 'for f in a.txt b.txt; do git checkout -- "$f"; done', dialect: 'bash', form: 'git checkout' },
+  { command: 'while git stash; do true; done', dialect: 'bash', form: 'git stash' },
+  { command: 'until git stash; do true; done', dialect: 'bash', form: 'git stash' },
+  { command: '{ git stash; }', dialect: 'bash', form: 'git stash' },
+  { command: '! git stash', dialect: 'bash', form: 'git stash' },
+  { command: "bash -c 'GIT_DIR=.git git stash'", dialect: 'bash', form: 'git stash' },
+  { command: "bash -c 'git stash; ls /usr/bin/env'", dialect: 'bash', form: 'git stash' },
+  { command: '"C:\\Program Files\\Git\\bin\\bash.exe" -c "git stash"', dialect: 'bash', form: 'git stash' },
+  {
+    command: '& "C:\\Program Files\\PowerShell\\7\\pwsh.exe" -Command "git stash"',
+    dialect: 'powershell',
+    form: 'git stash',
+  },
+  { command: 'GIT_EDITOR="code --wait" git stash', dialect: 'bash', form: 'git stash' },
+  { command: 'pwsh -Command pwsh -Command git stash', dialect: 'powershell', form: 'git stash' },
 ] as const;
 
 const passRows = [
@@ -109,6 +195,60 @@ const passRows = [
   { command: 'git checkout main > out.txt', dialect: 'bash' },
   { command: 'git checkout main 2>/dev/null', dialect: 'bash' },
   { command: 'git checkout main >> log.txt 2>&1', dialect: 'bash' },
+  { command: 'git checkout \\\n  main', dialect: 'bash' },
+  { command: "bash -c 'git status'", dialect: 'bash' },
+  { command: 'bash -x run.sh "git stash"', dialect: 'bash' },
+  { command: 'bash --norc run.sh "git stash"', dialect: 'bash' },
+  { command: "echo '$(git stash)'", dialect: 'bash' },
+  { command: 'echo "(git stash)"', dialect: 'bash' },
+  { command: 'echo "$(date) git stash"', dialect: 'bash' },
+  { command: 'echo "\\$(git stash)"', dialect: 'bash' },
+  { command: 'git checkout main > $(mktemp)', dialect: 'bash' },
+  { command: 'node -e "console.log(\'git status\')"', dialect: 'bash' },
+  { command: 'node run.js "git stash"', dialect: 'bash' },
+  { command: 'pwsh -File run.ps1 "git stash"', dialect: 'powershell' },
+  { command: 'Write-Output "git reset --hard"', dialect: 'powershell' },
+  { command: 'echo `git stash`', dialect: 'powershell' },
+  { command: 'Write-Output "note: `$(git stash)"', dialect: 'powershell' },
+  { command: 'bash "my script.sh"', dialect: 'bash' },
+] as const;
+
+// Undos the classifier is known to miss. A row that starts being caught fails here, so the list of misses the
+// README gives changes with it.
+const missRows = [
+  { command: 'G=git; $G restore a.txt', dialect: 'bash', miss: 'a variable holding git' },
+  { command: 'git config alias.undo "checkout --" && git undo a.txt', dialect: 'bash', miss: 'a git alias' },
+  { command: 'git -c alias.u=reset u --hard', dialect: 'bash', miss: 'a git alias' },
+  { command: './undo.sh', dialect: 'bash', miss: 'a wrapper script' },
+  {
+    command: 'node -e "require(\'child_process\').execSync(\'gi\'+\'t restore a.txt\')"',
+    dialect: 'bash',
+    miss: 'a string-built command',
+  },
+  { command: 'git show HEAD:a.txt > a.txt', dialect: 'bash', miss: 'git show redirected to a file' },
+  { command: 'git checkout a.txt', dialect: 'bash', miss: 'git checkout of a single path with no --' },
+  {
+    command: 'xargs git reset --hard',
+    dialect: 'bash',
+    miss: 'a wrapper command other than env, command and rtk',
+  },
+  {
+    command: 'timeout 5 git reset --hard',
+    dialect: 'bash',
+    miss: 'a wrapper command other than env, command and rtk',
+  },
+  { command: 'nohup git stash', dialect: 'bash', miss: 'a wrapper command other than env, command and rtk' },
+  { command: 'pwsh -EncodedCommand Z2l0IHN0YXNo', dialect: 'powershell', miss: 'an encoded PowerShell command' },
+] as const;
+
+const oddRows = [
+  { name: 'an unbalanced quote', command: 'git commit -m "x', dialect: 'bash' },
+  { name: 'an unclosed substitution', command: '$(', dialect: 'bash' },
+  { name: 'a single backtick', command: '`', dialect: 'bash' },
+  { name: '100,000 repetitions of "a "', command: 'a '.repeat(100_000), dialect: 'bash' },
+  { name: '100,000 opening parentheses', command: '('.repeat(100_000), dialect: 'bash' },
+  { name: '50,000 repetitions of "env "', command: 'env '.repeat(50_000), dialect: 'bash' },
+  { name: '10,000 nested "pwsh -c "', command: `${'pwsh -c '.repeat(10_000)}echo done`, dialect: 'powershell' },
 ] as const;
 
 undoRows.forEach(({ command, dialect, form }) => {
@@ -119,6 +259,18 @@ undoRows.forEach(({ command, dialect, form }) => {
 
 passRows.forEach(({ command, dialect }) => {
   test(`${dialect}: ${JSON.stringify(command)} is not an undo`, () => {
+    assert.equal(findUndo(command, dialect), undefined);
+  });
+});
+
+missRows.forEach(({ command, dialect, miss }) => {
+  test(`${dialect}: ${JSON.stringify(command)} is a known miss: ${miss}`, () => {
+    assert.equal(findUndo(command, dialect), undefined);
+  });
+});
+
+oddRows.forEach(({ name, command, dialect }) => {
+  test(`${dialect}: ${name} returns no undo and does not throw`, () => {
     assert.equal(findUndo(command, dialect), undefined);
   });
 });
