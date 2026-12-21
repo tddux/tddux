@@ -307,3 +307,84 @@ None. Nothing loads the module yet by design: `plugins/tddux/hooks/hooks.json` a
 - FOUND: plugins/tddux/hooks/undo-forms.test.ts
 - FOUND: tools/evals/tsconfig.guards.json
 - FOUND: e91602f2, 4ecda906, 10bac68e (each an ancestor of HEAD)
+
+## Review round 1
+
+Three reviewers read the diff (a bug reviewer, a quality reviewer and a neutral prober). The classifier now has 370
+tests over three test files (undo-forms.test.ts 347: the table rows and the nesting test; shell-segments.test.ts 11;
+git-undo-rules.test.ts 12; the table has 32 known-miss rows and 3 known false catches). Each fix below was written test-first: the
+rows went in, a run showed them failing, the fix made them pass, and each item has its own commit.
+
+### Fixed
+
+| Item | Commit | First failing line before the fix |
+|------|--------|-----------------------------------|
+| R1-10 split into `shell-segments.ts`, `git-undo-rules.ts`, `undo-forms.ts` (`findUndo` unchanged); one tokenizer record saved and restored by open and resume; the command word found in a plain loop that returns the start and the shell; the form derived from the subcommand key; `hasOption` with an optional long name; `nodeCommandLines` without the one-element slice; one table loop in the test; a test file for each new module | 1bffcd72 | none: a pure refactor, 218 of 218 green before and 241 of 241 after (the 23 added rows are the two new test files) |
+| R1-01 heredoc bodies are skipped (`<<WORD`, `<<-WORD`, quoted delimiters, several on a line, inside `$(...)`) | 21af6955 | `not ok 133 - bash: "cat <<'EOF'\nit's\nEOF\ngit reset --hard" is found as git reset` (12 rows failed) |
+| R1-02 grouped short flags in checkout and switch | 52270a69 | `not ok 164 - bash: "git checkout -fq main" is found as git checkout` (7 rows) |
+| R1-03 the script after a shell's script flag, whatever options with values come before it | 08ed46fd | `not ok 170 - bash: "bash -o pipefail -c \"git reset --hard\"" is found as git reset` (4 rows) |
+| R1-04 PowerShell `$name = command` and the `*>` family | 87717ab7 | `not ok 176 - powershell: "$null = git stash" is found as git stash` (4 rows) |
+| R1-05 PowerShell `ref@{n}` stays one word | 2d19f2d9 | `not ok 184 - powershell: "git checkout HEAD@{1} -- a.txt" is found as git checkout` (4 rows) |
+| R1-06 `-h` and `--help` pass; `checkout main --` with nothing after it passes | a2250119 | `not ok 276 - bash: "git stash --help" is not an undo` (6 rows) |
+| R1-07 checkout with `--ours`, `--theirs`, `-m` or `--merge` and an operand | c12b71fd | `not ok 186 - bash: "git checkout --ours a.txt" is found as git checkout` (5 rows) |
+| R1-08 `eval`, `exec`, `time`, `sudo`, `wsl`, `zsh`, `dash`, `cmd /c`, `iex` and `Invoke-Expression`, `env -C` and `env -S`, node `-pe`, `-ep`, `--eval=` and `--print=` | 4304a5f2 | `not ok 186 - bash: "eval \"git reset --hard\"" is found as git reset` (24 rows) |
+| R1-09 a nesting test that can fail: a stash inside twelve quoted `bash -c` scripts, found within a second | 53c500d5 | with the recursion into a script replaced by `return undefined` by Edit: `not ok 324 - a stash twelve quoted shell scripts deep is found within a second`; put back, green |
+
+Details that differ from the triage text:
+
+- R1-09 keeps the flat run of 10,000 `pwsh -c ` words as an odd-input row under its true name ("repetitions", not
+  "nested"); it guards the linear scan for a shell's script flag. The new test is the one that reaches the recursion.
+- R1-01 also made `<<` and `>>` one operator in the tokenizer (they were two). A line with 100,000 heredocs was measured at
+  4.8 s with `shift()` on the queue and 51 ms with an index, so the index stays.
+- R1-03 scans for the script flag once per run of shell words, so 50,000 repetitions of `bash ` stay linear (an odd-input
+  row pins it).
+- R1-07 reads `-m` or `--merge` with one operand as a path, so `git checkout -m main` (a branch switch that merges)
+  is now a false catch; a row pins it under "known false catches".
+- `tools/evals/package.json`: `check:guards` runs every `*.test.ts` file in the hooks folder, not only
+  `undo-forms.test.ts`. `tsconfig.guards.json` already includes the folder's glob, so it needed no change.
+
+### Known misses recorded
+
+20 new `miss:` rows in `undo-forms.test.ts` (32 with the earlier ones) and 3 false-catch rows; plan 40-03's README
+lists them.
+
+- K-01 undo forms outside the supported list: `git rm -f`, `git apply -R`, `rebase`, `merge`, `cherry-pick` and `am`
+  with `--abort`, `submodule update --force`, `worktree remove --force`, `stash clear`, `submodule foreach "<undo>"`.
+  (`git stash drop` is an existing pass row.)
+- K-02 abbreviated long options: `reset --har`, `checkout --for`.
+- K-03 `git --attr-source HEAD reset --hard` and other git options with a value that are not listed.
+- K-04 other interpreters (`python -c`, `ruby -e`, `perl -e`) and a Bash `$'...'` string.
+- K-05 false catch kept: `node -e "console.log('git reset --hard')"`, since every string literal is read.
+- K-06 false catch kept: `git checkout-index --prefix=out/ -a`; false miss: `git clean -f -e "-n"` reads `-n` as a dry
+  run.
+- K-07 `git checkout ./` and `git checkout :/` with no `--`, in the family of the pinned single-path miss.
+- One more miss, from R1-01: a `$(...)` inside an unquoted heredoc body is not read (bash runs it).
+
+The commit message of 7985d4fa says 21 miss rows; the measured count is 20 (32 `known miss` tests in all).
+
+### Not taken
+
+- TQ9 (map the words of every command, then find the first form): kept; nothing measured slow.
+- TQ10 (the `.claude/mods` entries in the guard tsconfig): kept; plan 40-04 of this phase creates that folder.
+- TQ11 (`check:guards` as its own script apart from `check`): kept as the plan specified; the CI step runs it.
+
+### Earlier sections that this round makes out of date
+
+- "What findUndo reads" and deviation 5: the script flag is now checked (`-c`, a group such as `-ec`, `-Command` or any
+  prefix of it from `-c`), and `zsh`, `dash`, `eval`, `iex`, `Invoke-Expression` and `cmd` join the shells; the prefix
+  commands are `env`, `command`, `rtk`, `exec`, `time`, `sudo` and `wsl`.
+- "Short options": checkout and switch now read `-f`, `-p` and `-b` inside a short group.
+- "Known false catches that stay": a heredoc body is no longer read as commands.
+- "Misses seen while building": `zsh -c`, `cmd /c`, `eval`, `Invoke-Expression`, `sudo`, `time`, `exec` and `wsl` are now
+  found; `winpty`, `Start-Process git`, `python -c` and `perl -e` are still misses.
+
+### Checks after the last commit of the round
+
+Run from the worktree, each after the last edit of code.
+
+| Command | Result |
+|---------|--------|
+| `node --test --test-reporter=tap plugins/tddux/hooks/*.test.ts` | tests 370, pass 370, fail 0 |
+| `node tools/evals/node_modules/typescript/bin/tsc -p tools/evals/tsconfig.guards.json` | exit 0 |
+| `claude plugin validate .` | exit 0, validation passed |
+| non-ASCII scan of the changed files (`rg -n -P "[^\x00-\x7F]"` over the hooks folder, `tools/evals/package.json` and this file) | exit 1, no match |
