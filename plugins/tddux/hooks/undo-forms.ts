@@ -10,31 +10,49 @@ export type { Dialect } from './shell-segments.ts';
 const assignment = /^[A-Za-z_][A-Za-z0-9_]*=/;
 // PowerShell assigns with spaces: `$name = command`, or += and the like, so the command is what follows.
 const assignmentOperator = /^[-+*/%]?=$/;
-const prefixCommands = new Set(['env', 'command', 'rtk']);
+// Commands that run the command after them, with options of their own in between.
+const prefixCommands = new Set(['env', 'command', 'rtk', 'exec', 'time', 'sudo', 'wsl']);
 // Shell keywords that stand in front of a command, as in `then git stash`.
 const keywords = new Set(['if', 'then', 'else', 'elif', 'do', 'while', 'until', '{', '!']);
-
-// The flag that hands a Bash-family shell its script, alone or in a group such as -ec or -lc.
-const bashScriptFlag = /^-[A-Za-z]*c[A-Za-z]*$/;
-
-// PowerShell takes any prefix of -Command, from -c up.
-function powershellScriptFlag(word: string): boolean {
-  const flag = word.toLowerCase();
-
-  return flag.length > 1 && '-command'.startsWith(flag);
-}
+// Options of a prefix command whose value is the next word, which is no command word.
+const valueFlags = new Set(['-u', '-C']);
+// The value of env -S is a command line, which may name a command and its arguments in one word.
+const commandLineFlag = '-S';
 
 interface Shell {
   readonly dialect: Dialect;
   readonly isScriptFlag: (word: string) => boolean;
 }
 
+// The flag that hands a Bash-family shell its script, alone or in a group such as -ec or -lc.
+const bashFamily: Shell = { dialect: 'bash', isScriptFlag: (word) => /^-[A-Za-z]*c[A-Za-z]*$/.test(word) };
+
+// PowerShell takes any prefix of -Command, from -c up.
+const powershellFamily: Shell = {
+  dialect: 'powershell',
+  isScriptFlag: (word) => word.length > 1 && '-command'.startsWith(word.toLowerCase()),
+};
+
+// A script word has a blank in it, so a command line holding a script is read like one; /c and /k are the flags of
+// cmd, whose command lines read like PowerShell for the commands here.
+const cmdFamily: Shell = { dialect: 'powershell', isScriptFlag: (word) => /^\/[ck]$/i.test(word) };
+
+// eval and Invoke-Expression read their argument as a script and have no flag in front of it.
+const evalBash: Shell = { dialect: 'bash', isScriptFlag: () => false };
+const evalPowershell: Shell = { dialect: 'powershell', isScriptFlag: () => false };
+
 // A shell runs the word after its script flag as a script, in its own dialect whatever shell started it.
 const shells: ReadonlyMap<string, Shell> = new Map<string, Shell>([
-  ['bash', { dialect: 'bash', isScriptFlag: (word) => bashScriptFlag.test(word) }],
-  ['sh', { dialect: 'bash', isScriptFlag: (word) => bashScriptFlag.test(word) }],
-  ['pwsh', { dialect: 'powershell', isScriptFlag: powershellScriptFlag }],
-  ['powershell', { dialect: 'powershell', isScriptFlag: powershellScriptFlag }],
+  ['bash', bashFamily],
+  ['sh', bashFamily],
+  ['zsh', bashFamily],
+  ['dash', bashFamily],
+  ['pwsh', powershellFamily],
+  ['powershell', powershellFamily],
+  ['cmd', cmdFamily],
+  ['eval', evalBash],
+  ['iex', evalPowershell],
+  ['invoke-expression', evalPowershell],
 ]);
 
 // The program a command word names: its last path part, in lower case, without .exe.
@@ -59,8 +77,14 @@ function commandStart(words: readonly string[]): CommandStart | undefined {
   const flagless = new Set<Shell>();
 
   for (const [index, word] of words.entries()) {
-    if (index < skipTo || word.startsWith('-') || words[index - 1] === '-u') {
+    const before = words[index - 1] ?? '';
+
+    if (index < skipTo || word.startsWith('-') || valueFlags.has(before)) {
       continue;
+    }
+
+    if (before === commandLineFlag) {
+      return { start: index, shell: 'bash' };
     }
 
     if (assignmentOperator.test(word) || (word.startsWith('$') && assignmentOperator.test(words[index + 1] ?? ''))) {
@@ -98,13 +122,21 @@ function commandStart(words: readonly string[]): CommandStart | undefined {
   return undefined;
 }
 
-const evalFlags = new Set(['-e', '--eval', '-p', '--print']);
+const evalFlags = new Set(['-e', '--eval', '-p', '--print', '-pe', '-ep']);
+// --eval=<script> and --print=<script> carry the script in the same word.
+const attachedScript = /^--(?:eval|print)=/;
 const stringLiteral = /'[^']*'|"[^"]*"|`[^`]*`/g;
 
 // The command lines a node script may hand to a shell: each string literal in the JavaScript after -e or -p.
 function nodeCommandLines(args: readonly string[]): readonly string[] {
-  const flag = args.findIndex((arg) => evalFlags.has(arg));
-  const script = flag === -1 ? undefined : args[flag + 1];
+  const flag = args.findIndex((arg) => evalFlags.has(arg) || attachedScript.test(arg));
+  const flagWord = args[flag] ?? '';
+
+  if (flag === -1) {
+    return [];
+  }
+
+  const script = attachedScript.test(flagWord) ? flagWord.replace(attachedScript, '') : args[flag + 1];
 
   return script === undefined ? [] : [...script.matchAll(stringLiteral)].map(([literal]) => literal.slice(1, -1));
 }
