@@ -168,6 +168,14 @@ const undoRows = [
   },
   { command: 'pwsh -WorkingDirectory . -Command "git stash"', dialect: 'powershell', form: 'git stash' },
   { command: 'pwsh -NoProfile -Comm "git stash"', dialect: 'powershell', form: 'git stash' },
+  { command: '$null = git stash', dialect: 'powershell', form: 'git stash' },
+  { command: '$out = git reset --hard 2>&1', dialect: 'powershell', form: 'git reset' },
+  { command: '$out = & git reset --hard', dialect: 'powershell', form: 'git reset' },
+  { command: '$global:x += git stash', dialect: 'powershell', form: 'git stash' },
+  { command: 'git stash *> $null', dialect: 'powershell', form: 'git stash' },
+  { command: 'git reset *>> log.txt --hard', dialect: 'powershell', form: 'git reset' },
+  { command: 'git reset *>&1 --hard', dialect: 'powershell', form: 'git reset' },
+  { command: 'git stash 3> log.txt', dialect: 'powershell', form: 'git stash' },
 ] as const;
 
 const passRows = [
@@ -256,6 +264,9 @@ const passRows = [
   { command: 'bash -o pipefail run.sh "git stash"', dialect: 'bash' },
   { command: 'pwsh -WorkingDirectory . -File run.ps1 "git stash"', dialect: 'powershell' },
   { command: 'pwsh -ExecutionPolicy Bypass "my script.ps1"', dialect: 'powershell' },
+  { command: '$null = git status', dialect: 'powershell' },
+  { command: '$out = git checkout main *> $null', dialect: 'powershell' },
+  { command: '$x = 1 * 2', dialect: 'powershell' },
 ] as const;
 
 // Undos the classifier is known to miss. A row that starts being caught fails here, so the list of misses the

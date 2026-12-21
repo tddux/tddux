@@ -8,6 +8,8 @@ export type { UndoForm } from './git-undo-rules.ts';
 export type { Dialect } from './shell-segments.ts';
 
 const assignment = /^[A-Za-z_][A-Za-z0-9_]*=/;
+// PowerShell assigns with spaces: `$name = command`, or += and the like, so the command is what follows.
+const assignmentOperator = /^[-+*/%]?=$/;
 const prefixCommands = new Set(['env', 'command', 'rtk']);
 // Shell keywords that stand in front of a command, as in `then git stash`.
 const keywords = new Set(['if', 'then', 'else', 'elif', 'do', 'while', 'until', '{', '!']);
@@ -58,6 +60,10 @@ function commandStart(words: readonly string[]): CommandStart | undefined {
 
   for (const [index, word] of words.entries()) {
     if (index < skipTo || word.startsWith('-') || words[index - 1] === '-u') {
+      continue;
+    }
+
+    if (assignmentOperator.test(word) || (word.startsWith('$') && assignmentOperator.test(words[index + 1] ?? ''))) {
       continue;
     }
 

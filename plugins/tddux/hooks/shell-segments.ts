@@ -203,8 +203,11 @@ export function shellSegments(command: string, dialect: Dialect): readonly (read
     } else if (blanks.has(character)) {
       endWord();
     } else if (character === '>' || character === '<') {
-      // Only a file descriptor number in front belongs to the redirection, and a doubled sign stays one operator.
-      if (!/^\d*$/.test(reading.word ?? '') && !(reading.redirection && reading.word?.endsWith(character))) {
+      // Only a file descriptor number in front belongs to the redirection, or * for every PowerShell stream, and a
+      // doubled sign stays one operator.
+      const stream = dialect === 'powershell' ? /^(\d*|\*)$/ : /^\d*$/;
+
+      if (!stream.test(reading.word ?? '') && !(reading.redirection && reading.word?.endsWith(character))) {
         endWord();
       }
 
