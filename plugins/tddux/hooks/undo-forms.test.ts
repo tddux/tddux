@@ -274,6 +274,15 @@ const passRows = [
   { command: 'git stash show -p stash@{0}', dialect: 'powershell' },
   { command: 'git stash pop stash@{0}; git status', dialect: 'powershell' },
   { command: 'git checkout main@{1}', dialect: 'powershell' },
+  { command: 'git stash --help', dialect: 'bash' },
+  { command: 'git stash -h', dialect: 'bash' },
+  { command: 'git clean -h', dialect: 'bash' },
+  { command: 'git clean --help', dialect: 'bash' },
+  { command: 'git restore --help', dialect: 'bash' },
+  { command: 'git reset -h', dialect: 'bash' },
+  { command: 'git checkout --help', dialect: 'bash' },
+  { command: 'git switch -h', dialect: 'bash' },
+  { command: 'git checkout main --', dialect: 'bash' },
 ] as const;
 
 // Undos the classifier is known to miss. A row that starts being caught fails here, so the list of misses the

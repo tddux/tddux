@@ -10,8 +10,12 @@ function checkoutUndoes(rest: readonly string[]): boolean {
   // With one of these the second operand is a start point, not a path.
   const createsBranch = hasOption(rest, 'b') || hasOption(rest, 'B') || rest.includes('--orphan');
 
+  // The words after -- are paths; with none after it nothing is checked out.
+  const dashes = rest.indexOf('--');
+  const pathsFollow = dashes !== -1 && dashes < rest.length - 1;
+
   return (
-    rest.includes('--') ||
+    pathsFollow ||
     hasOption(rest, 'f', '--force') ||
     hasOption(rest, 'p', '--patch') ||
     rest.some((word) => word.startsWith('--pathspec-from-file')) ||
@@ -65,6 +69,11 @@ export function gitUndo(args: readonly string[]): UndoForm | undefined {
   // The subcommand is the first word that is neither an option nor the value of one.
   const at = args.findIndex((arg, index) => !arg.startsWith('-') && !valueOptions.has(args[index - 1] ?? ''));
   const [subcommand = '', ...rest] = at === -1 ? [] : args.slice(at);
+
+  // Asking for help changes nothing.
+  if (rest.includes('-h') || rest.includes('--help')) {
+    return undefined;
+  }
 
   return isUndoSubcommand(subcommand) && undoes[subcommand](rest) ? `git ${subcommand}` : undefined;
 }
