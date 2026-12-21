@@ -368,8 +368,14 @@ const oddRows = [
   { name: '100,000 opening parentheses', command: '('.repeat(100_000), dialect: 'bash' },
   { name: '50,000 repetitions of "env "', command: 'env '.repeat(50_000), dialect: 'bash' },
   { name: '50,000 repetitions of "bash "', command: `${'bash '.repeat(50_000)}"x y"`, dialect: 'bash' },
-  { name: '10,000 nested "pwsh -c "', command: `${'pwsh -c '.repeat(10_000)}echo done`, dialect: 'powershell' },
+  { name: '10,000 repetitions of "pwsh -c "', command: `${'pwsh -c '.repeat(10_000)}echo done`, dialect: 'powershell' },
 ] as const;
+
+// Each level quotes the one inside it, so the script is found only if the reader recurses through every level.
+const nestedStash = Array.from({ length: 12 }).reduce<string>(
+  (script) => `bash -c "${script.replace(/[\\"]/g, '\\$&')}"`,
+  'git stash',
+);
 
 const cases = [
   ...undoRows.map(({ command, dialect, form }) => ({
@@ -402,4 +408,13 @@ cases.forEach(({ name, command, dialect, expected }) => {
   test(name, () => {
     assert.equal(findUndo(command, dialect), expected);
   });
+});
+
+test('a stash twelve quoted shell scripts deep is found within a second', () => {
+  const started = performance.now();
+  const form = findUndo(nestedStash, 'bash');
+  const elapsed = performance.now() - started;
+
+  assert.equal(form, 'git stash');
+  assert.ok(elapsed < 1000, `took ${elapsed} ms`);
 });
