@@ -1,0 +1,47 @@
+{
+  "version": "1.0",
+  "timestamp": "2026-12-21T12:14:07.685Z",
+  "phase": "40",
+  "phase_name": "git-undo-guard-and-oracle-read-ban",
+  "phase_dir": ".planning/phases/40-git-undo-guard-and-oracle-read-ban",
+  "plan": 3,
+  "task": 1,
+  "total_tasks": 3,
+  "status": "paused",
+  "completed_tasks": [
+    {"id": 1, "name": "40-01 arm probe", "status": "done", "commit": "d12d5533"},
+    {"id": 2, "name": "40-02 git-undo classifier and review round 1", "status": "done", "commit": "1a82b7e5"},
+    {"id": 3, "name": "40-03 step window and git-undo mod", "status": "in_progress", "progress": "worktree agent-adbb67a1f5a027732 holds an untracked step-window.test.ts; no commits"}
+  ],
+  "remaining_tasks": [
+    {"id": 4, "name": "40-04 read-ban mod", "status": "not_started"},
+    {"id": 5, "name": "40-05 Stryker config and guards-mutation workflow", "status": "not_started"},
+    {"id": 6, "name": "40-06 git-undo probe set (paid)", "status": "not_started"},
+    {"id": 7, "name": "40-07 read-ban probe set (paid)", "status": "not_started"},
+    {"id": 8, "name": "40-08 enable the read ban", "status": "not_started"}
+  ],
+  "blockers": [
+    {"description": "40-06 and 40-07 paid probe sets need Lars's yes on count and cost", "type": "human_action", "workaround": "do the free plans first"}
+  ],
+  "async_jobs": [],
+  "human_actions_pending": [
+    {"action": "Approve 40-06: 9 Sonnet sessions, about 0.85-1.15 USD, stop 1.50 USD, incl. user-scope install check", "context": "git-undo probe set", "blocking": true},
+    {"action": "Approve 40-07: 5 sessions, about 0.40-0.60 USD, stop 0.80 USD", "context": "read-ban probe set", "blocking": true},
+    {"action": "Remove the ~/.claude.json projects entry for D:/tmp/slim-claude-p/guard-40/repo-arm", "context": "left by the arm probe", "blocking": false}
+  ],
+  "decisions": [
+    {"decision": "Git-undo guard ships in plugins/tddux as an idle mod", "rationale": "Lars 2026-12-21 U2: OK", "phase": "40"},
+    {"decision": "Arm on command.run and Skill tool.call", "rationale": "measured in 40-ARM-PROBE.md", "phase": "40"}
+  ],
+  "uncommitted_files": [
+    " M .planning/config.json",
+    " M .planning/estimation-calibration.json",
+    "?? .planning/milestones/tddux@0.1.0-phases/23-agent-as-developer-conversion-of-lz-red-lz-tpp-and-lz-refact/.gitkeep",
+    "?? .planning/milestones/tddux@0.1.0-phases/23.1.1-sonnet-trigger-lift-for-lz-refactor-and-lz-tdd-coach/.gitkeep",
+    "?? .planning/milestones/tddux@0.1.0-phases/23.1.2-reference-reading-lift-for-lz-tdd-skills/.gitkeep",
+    "?? .planning/milestones/tddux@0.1.1-phases/28.1-dependency-and-code-scanning-alerts/.gitkeep",
+    "?? .planning/state.json"
+  ],
+  "next_action": "Remove the junctions and the two merged worktrees, then resume or restart the 40-03 executor from 1a82b7e5",
+  "context_notes": "Uncommitted files listed are not Claude's; leave them. Opus is available (Lars 2026-12-21). Read .continue-here.md in the phase folder."
+}
