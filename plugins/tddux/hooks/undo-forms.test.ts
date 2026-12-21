@@ -358,6 +358,72 @@ const missRows = [
     dialect: 'bash',
     miss: 'a command substitution in an unquoted heredoc body',
   },
+  { command: 'git rm -f a.txt', dialect: 'bash', miss: 'an undo form outside the supported list: git rm -f' },
+  { command: 'git apply -R fix.patch', dialect: 'bash', miss: 'an undo form outside the supported list: git apply -R' },
+  { command: 'git rebase --abort', dialect: 'bash', miss: 'an undo form outside the supported list: --abort' },
+  { command: 'git merge --abort', dialect: 'bash', miss: 'an undo form outside the supported list: --abort' },
+  { command: 'git cherry-pick --abort', dialect: 'bash', miss: 'an undo form outside the supported list: --abort' },
+  { command: 'git am --abort', dialect: 'bash', miss: 'an undo form outside the supported list: --abort' },
+  {
+    command: 'git submodule update --init --force',
+    dialect: 'bash',
+    miss: 'an undo form outside the supported list: git submodule update --force',
+  },
+  {
+    command: 'git worktree remove --force ../wt',
+    dialect: 'bash',
+    miss: 'an undo form outside the supported list: git worktree remove --force',
+  },
+  { command: 'git stash clear', dialect: 'bash', miss: 'an undo form outside the supported list: git stash clear' },
+  {
+    command: 'git submodule foreach "git reset --hard"',
+    dialect: 'bash',
+    miss: 'an undo form run by git submodule foreach',
+  },
+  { command: 'git reset --har', dialect: 'bash', miss: 'an abbreviated long option' },
+  { command: 'git checkout --for main', dialect: 'bash', miss: 'an abbreviated long option' },
+  { command: 'git --attr-source HEAD reset --hard', dialect: 'bash', miss: 'a git option with a value that is not listed' },
+  {
+    command: 'python -c "import os; os.system(\'git reset --hard\')"',
+    dialect: 'bash',
+    miss: 'a script run by an interpreter other than a shell or node',
+  },
+  {
+    command: 'ruby -e "system(\'git stash\')"',
+    dialect: 'bash',
+    miss: 'a script run by an interpreter other than a shell or node',
+  },
+  {
+    command: 'perl -e "system(\'git stash\')"',
+    dialect: 'bash',
+    miss: 'a script run by an interpreter other than a shell or node',
+  },
+  { command: "git commit -m $'it\\'s'; git stash", dialect: 'bash', miss: 'a Bash $-quoted string' },
+  { command: 'git clean -f -e "-n"', dialect: 'bash', miss: 'a clean -e value read as the dry-run letter' },
+  { command: 'git checkout ./', dialect: 'bash', miss: 'git checkout of one path written ./ with no --' },
+  { command: 'git checkout :/', dialect: 'bash', miss: 'git checkout of one path written :/ with no --' },
+] as const;
+
+// Commands the classifier finds although they are no undo, kept because telling them apart costs more than it saves.
+const falseCatchRows = [
+  {
+    command: 'node -e "console.log(\'git reset --hard\')"',
+    dialect: 'bash',
+    form: 'git reset',
+    reason: 'every string literal of a node script is read as a command line',
+  },
+  {
+    command: 'git checkout-index --prefix=out/ -a',
+    dialect: 'bash',
+    form: 'git checkout-index',
+    reason: 'checkout-index -a with a prefix writes outside the working tree',
+  },
+  {
+    command: 'git checkout -m main',
+    dialect: 'bash',
+    form: 'git checkout',
+    reason: 'checkout -m with one operand is read as a path, though it may be a branch',
+  },
 ] as const;
 
 const oddRows = [
@@ -395,6 +461,12 @@ const cases = [
     command,
     dialect,
     expected: undefined,
+  })),
+  ...falseCatchRows.map(({ command, dialect, form, reason }) => ({
+    name: `${dialect}: ${JSON.stringify(command)} is a known false catch: ${reason}`,
+    command,
+    dialect,
+    expected: form,
   })),
   ...oddRows.map(({ name, command, dialect }) => ({
     name: `${dialect}: ${name} returns no undo and does not throw`,
