@@ -14,8 +14,13 @@ function checkoutUndoes(rest: readonly string[]): boolean {
   const dashes = rest.indexOf('--');
   const pathsFollow = dashes !== -1 && dashes < rest.length - 1;
 
+  // These redo or pick a side of a file, which only makes sense for a path.
+  const rewritesPath =
+    operands.length > 0 && (rest.includes('--ours') || rest.includes('--theirs') || hasOption(rest, 'm', '--merge'));
+
   return (
     pathsFollow ||
+    rewritesPath ||
     hasOption(rest, 'f', '--force') ||
     hasOption(rest, 'p', '--patch') ||
     rest.some((word) => word.startsWith('--pathspec-from-file')) ||
