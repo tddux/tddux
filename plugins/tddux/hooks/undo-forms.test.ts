@@ -251,26 +251,35 @@ const oddRows = [
   { name: '10,000 nested "pwsh -c "', command: `${'pwsh -c '.repeat(10_000)}echo done`, dialect: 'powershell' },
 ] as const;
 
-undoRows.forEach(({ command, dialect, form }) => {
-  test(`${dialect}: ${JSON.stringify(command)} is found as ${form}`, () => {
-    assert.equal(findUndo(command, dialect), form);
-  });
-});
+const cases = [
+  ...undoRows.map(({ command, dialect, form }) => ({
+    name: `${dialect}: ${JSON.stringify(command)} is found as ${form}`,
+    command,
+    dialect,
+    expected: form,
+  })),
+  ...passRows.map(({ command, dialect }) => ({
+    name: `${dialect}: ${JSON.stringify(command)} is not an undo`,
+    command,
+    dialect,
+    expected: undefined,
+  })),
+  ...missRows.map(({ command, dialect, miss }) => ({
+    name: `${dialect}: ${JSON.stringify(command)} is a known miss: ${miss}`,
+    command,
+    dialect,
+    expected: undefined,
+  })),
+  ...oddRows.map(({ name, command, dialect }) => ({
+    name: `${dialect}: ${name} returns no undo and does not throw`,
+    command,
+    dialect,
+    expected: undefined,
+  })),
+];
 
-passRows.forEach(({ command, dialect }) => {
-  test(`${dialect}: ${JSON.stringify(command)} is not an undo`, () => {
-    assert.equal(findUndo(command, dialect), undefined);
-  });
-});
-
-missRows.forEach(({ command, dialect, miss }) => {
-  test(`${dialect}: ${JSON.stringify(command)} is a known miss: ${miss}`, () => {
-    assert.equal(findUndo(command, dialect), undefined);
-  });
-});
-
-oddRows.forEach(({ name, command, dialect }) => {
-  test(`${dialect}: ${name} returns no undo and does not throw`, () => {
-    assert.equal(findUndo(command, dialect), undefined);
+cases.forEach(({ name, command, dialect, expected }) => {
+  test(name, () => {
+    assert.equal(findUndo(command, dialect), expected);
   });
 });

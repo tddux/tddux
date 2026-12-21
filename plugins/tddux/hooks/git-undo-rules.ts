@@ -1,0 +1,69 @@
+// The git undo forms and the arguments that make each one throw uncommitted work away. It reads words only.
+
+// True for the letter inside a short group such as -SW, and for the long name when one is given.
+function hasOption(rest: readonly string[], letter: string, long?: string): boolean {
+  return rest.some((word) => word === long || (word.startsWith('-') && !word.startsWith('--') && word.includes(letter)));
+}
+
+function checkoutUndoes(rest: readonly string[]): boolean {
+  const operands = rest.filter((word) => !word.startsWith('-'));
+  // With one of these the second operand is a start point, not a path.
+  const createsBranch = rest.some((word) => ['-b', '-B', '--orphan'].includes(word));
+
+  return (
+    rest.includes('--') ||
+    rest.some((word) => ['-f', '--force', '-p', '--patch'].includes(word)) ||
+    rest.some((word) => word.startsWith('--pathspec-from-file')) ||
+    operands.includes('.') ||
+    (operands.length > 1 && !createsBranch)
+  );
+}
+
+// Staged alone only moves the index; every other form writes the working tree.
+function restoreUndoes(rest: readonly string[]): boolean {
+  return !hasOption(rest, 'S', '--staged') || hasOption(rest, 'W', '--worktree');
+}
+
+function stashUndoes(rest: readonly string[]): boolean {
+  const [first] = rest;
+
+  return first === undefined || first === 'push' || first === 'save' || first.startsWith('-');
+}
+
+function switchUndoes(rest: readonly string[]): boolean {
+  return rest.some((word) => ['--discard-changes', '-f', '--force'].includes(word));
+}
+
+// Each key is the git subcommand; the form is "git " and the key.
+const undoes = {
+  checkout: checkoutUndoes,
+  restore: restoreUndoes,
+  stash: stashUndoes,
+  reset: (rest) => rest.includes('--hard') || rest.includes('--merge'),
+  // Without a dry run, clean.requireForce=false lets even a bare clean delete.
+  clean: (rest) => !hasOption(rest, 'n', '--dry-run'),
+  switch: switchUndoes,
+  'checkout-index': (rest) => hasOption(rest, 'f', '--force') || hasOption(rest, 'a', '--all'),
+  'read-tree': (rest) => hasOption(rest, 'u'),
+} as const satisfies Record<string, (rest: readonly string[]) => boolean>;
+
+type UndoSubcommand = keyof typeof undoes;
+
+export type UndoForm = `git ${UndoSubcommand}`;
+
+// Object.hasOwn, since a plain lookup would also answer for inherited names such as constructor.
+function isUndoSubcommand(name: string): name is UndoSubcommand {
+  return Object.hasOwn(undoes, name);
+}
+
+// Options of git itself whose value is the next word.
+const valueOptions = new Set(['-C', '-c', '--git-dir', '--work-tree', '--namespace', '--super-prefix', '--config-env']);
+
+// The undo form the arguments after the word git hold, if any.
+export function gitUndo(args: readonly string[]): UndoForm | undefined {
+  // The subcommand is the first word that is neither an option nor the value of one.
+  const at = args.findIndex((arg, index) => !arg.startsWith('-') && !valueOptions.has(args[index - 1] ?? ''));
+  const [subcommand = '', ...rest] = at === -1 ? [] : args.slice(at);
+
+  return isUndoSubcommand(subcommand) && undoes[subcommand](rest) ? `git ${subcommand}` : undefined;
+}

@@ -1,0 +1,160 @@
+// Splits command text into the words of each command in it. It knows nothing about git: it only reads quotes,
+// escapes, comments, redirections, separators and substitutions, and never runs anything.
+export type Dialect = 'bash' | 'powershell';
+
+const blanks = new Set([' ', '\t', '\r']);
+const separators = new Set([';', '&', '|', '\n']);
+
+type Quote = 'none' | 'single' | 'double';
+
+type Closer = ')' | '`';
+
+// The words and the half-read word of the command being read.
+interface Reading {
+  words: string[];
+  word: string | undefined;
+  quote: Quote;
+  redirection: boolean;
+  targetFollows: boolean;
+}
+
+function startReading(): Reading {
+  return { words: [], word: undefined, quote: 'none', redirection: false, targetFollows: false };
+}
+
+// What stands around a substitution or a subshell, kept while the commands inside it are read.
+interface Surroundings {
+  readonly reading: Reading;
+  readonly closer: Closer;
+}
+
+// Splits a command line into the words of each command in it, quotes removed, so a quoted argument stays one word.
+// The commands inside $(...), backticks and a subshell are read too. One pass, so a long line costs its length.
+export function shellSegments(command: string, dialect: Dialect): readonly (readonly string[])[] {
+  // In PowerShell the backtick escapes and a backslash is an ordinary character.
+  const escape = dialect === 'bash' ? '\\' : '`';
+  const segments: string[][] = [];
+  const around: Surroundings[] = [];
+  let reading = startReading();
+  let escaped = false;
+  let comment = false;
+  let afterDollar = false;
+
+  const append = (text: string): void => {
+    reading.word = `${reading.word ?? ''}${text}`;
+  };
+
+  // A redirection and its target are no arguments of the command, so neither becomes a word.
+  const endWord = (): void => {
+    if (reading.redirection) {
+      reading.targetFollows = /[<>]$/.test(reading.word ?? '');
+    } else if (reading.targetFollows) {
+      reading.targetFollows = reading.word === undefined;
+    } else if (reading.word !== undefined) {
+      reading.words.push(reading.word);
+    }
+
+    reading.word = undefined;
+    reading.redirection = false;
+  };
+
+  const endSegment = (): void => {
+    endWord();
+    segments.push(reading.words);
+    reading.words = [];
+  };
+
+  const open = (closer: Closer): void => {
+    around.push({ reading, closer });
+    reading = startReading();
+  };
+
+  const resume = (surroundings: Surroundings): void => {
+    endSegment();
+    reading = surroundings.reading;
+  };
+
+  // Closes the innermost substitution when this character ends it; a stray closer only ends the command.
+  const close = (closer: Closer): void => {
+    const surroundings = around.at(-1)?.closer === closer ? around.pop() : undefined;
+
+    if (surroundings) {
+      resume(surroundings);
+    } else {
+      endSegment();
+    }
+  };
+
+  [...command].forEach((character) => {
+    const opensSubstitution = afterDollar && character === '(';
+
+    afterDollar = character === '$' && !comment && !escaped && reading.quote !== 'single';
+
+    if (comment) {
+      if (character === '\n') {
+        comment = false;
+        endSegment();
+      }
+    } else if (escaped) {
+      escaped = false;
+
+      // An escaped newline joins the two lines.
+      if (character !== '\n') {
+        // Inside Bash double quotes a backslash stays, unless it escapes one of these.
+        const keepsBackslash = dialect === 'bash' && reading.quote === 'double' && !'$`"\\'.includes(character);
+
+        append(keepsBackslash ? `\\${character}` : character);
+      }
+    } else if (reading.quote === 'single') {
+      if (character === "'") {
+        reading.quote = 'none';
+      } else {
+        append(character);
+      }
+    } else if (character === escape) {
+      escaped = true;
+    } else if (character === '"') {
+      reading.quote = reading.quote === 'double' ? 'none' : 'double';
+    } else if (character === '`') {
+      if (around.at(-1)?.closer === '`') {
+        close('`');
+      } else {
+        open('`');
+      }
+    } else if (opensSubstitution) {
+      open(')');
+    } else if (reading.quote === 'double') {
+      append(character);
+    } else if (character === "'") {
+      reading.quote = 'single';
+    } else if (character === '(') {
+      open(')');
+    } else if (character === ')') {
+      close(')');
+    } else if (character === '#' && reading.word === undefined) {
+      comment = true;
+    } else if (blanks.has(character)) {
+      endWord();
+    } else if (character === '>' || character === '<') {
+      // Only a file descriptor number in front belongs to the redirection.
+      if (!/^\d*$/.test(reading.word ?? '')) {
+        endWord();
+      }
+
+      reading.redirection = true;
+      append(character);
+    } else if (character === '&' && reading.redirection && reading.word?.endsWith('>')) {
+      append(character);
+    } else if (separators.has(character) || (dialect === 'powershell' && '{}'.includes(character))) {
+      endSegment();
+    } else {
+      append(character);
+    }
+  });
+
+  // What stood around a substitution that never closed is still a command.
+  around.forEach(resume);
+  endSegment();
+
+  return segments;
+}
