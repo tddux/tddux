@@ -8,11 +8,12 @@ function hasOption(rest: readonly string[], letter: string, long?: string): bool
 function checkoutUndoes(rest: readonly string[]): boolean {
   const operands = rest.filter((word) => !word.startsWith('-'));
   // With one of these the second operand is a start point, not a path.
-  const createsBranch = rest.some((word) => ['-b', '-B', '--orphan'].includes(word));
+  const createsBranch = hasOption(rest, 'b') || hasOption(rest, 'B') || rest.includes('--orphan');
 
   return (
     rest.includes('--') ||
-    rest.some((word) => ['-f', '--force', '-p', '--patch'].includes(word)) ||
+    hasOption(rest, 'f', '--force') ||
+    hasOption(rest, 'p', '--patch') ||
     rest.some((word) => word.startsWith('--pathspec-from-file')) ||
     operands.includes('.') ||
     (operands.length > 1 && !createsBranch)
@@ -31,7 +32,7 @@ function stashUndoes(rest: readonly string[]): boolean {
 }
 
 function switchUndoes(rest: readonly string[]): boolean {
-  return rest.some((word) => ['--discard-changes', '-f', '--force'].includes(word));
+  return rest.includes('--discard-changes') || hasOption(rest, 'f', '--force');
 }
 
 // Each key is the git subcommand; the form is "git " and the key.

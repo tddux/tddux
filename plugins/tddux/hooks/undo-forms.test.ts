@@ -152,6 +152,12 @@ const undoRows = [
   { command: 'cat <<-EOF\n\tx\n\tEOF\ngit stash', dialect: 'bash', form: 'git stash' },
   { command: 'cat <<EOF\nx\n EOF\nEOF\ngit stash', dialect: 'bash', form: 'git stash' },
   { command: 'git stash <<< "a"', dialect: 'bash', form: 'git stash' },
+  { command: 'git checkout -fq main', dialect: 'bash', form: 'git checkout' },
+  { command: 'git checkout -qf main', dialect: 'bash', form: 'git checkout' },
+  { command: 'git checkout -pf a', dialect: 'bash', form: 'git checkout' },
+  { command: 'git checkout -fb x main', dialect: 'bash', form: 'git checkout' },
+  { command: 'git switch -qf main', dialect: 'bash', form: 'git switch' },
+  { command: 'git switch -fc x main', dialect: 'bash', form: 'git switch' },
 ] as const;
 
 const passRows = [
@@ -234,6 +240,9 @@ const passRows = [
   { command: 'git commit -F - <<"EOF"\nnote\ngit reset --hard\nEOF', dialect: 'bash' },
   { command: 'cat <<-EOF\n\tgit stash\n\tEOF', dialect: 'bash' },
   { command: 'cat <<EOF\ngit stash', dialect: 'bash' },
+  { command: 'git checkout -qb feature origin/main', dialect: 'bash' },
+  { command: 'git checkout -Bq feature origin/main', dialect: 'bash' },
+  { command: 'git switch -qc feature origin/main', dialect: 'bash' },
 ] as const;
 
 // Undos the classifier is known to miss. A row that starts being caught fails here, so the list of misses the
