@@ -158,6 +158,16 @@ const undoRows = [
   { command: 'git checkout -fb x main', dialect: 'bash', form: 'git checkout' },
   { command: 'git switch -qf main', dialect: 'bash', form: 'git switch' },
   { command: 'git switch -fc x main', dialect: 'bash', form: 'git switch' },
+  { command: 'bash -o pipefail -c "git reset --hard"', dialect: 'bash', form: 'git reset' },
+  { command: 'bash --rcfile x -c "git stash"', dialect: 'bash', form: 'git stash' },
+  { command: 'bash --login -c "git stash"', dialect: 'bash', form: 'git stash' },
+  {
+    command: 'powershell -ExecutionPolicy Bypass -Command "git reset --hard"',
+    dialect: 'powershell',
+    form: 'git reset',
+  },
+  { command: 'pwsh -WorkingDirectory . -Command "git stash"', dialect: 'powershell', form: 'git stash' },
+  { command: 'pwsh -NoProfile -Comm "git stash"', dialect: 'powershell', form: 'git stash' },
 ] as const;
 
 const passRows = [
@@ -243,6 +253,9 @@ const passRows = [
   { command: 'git checkout -qb feature origin/main', dialect: 'bash' },
   { command: 'git checkout -Bq feature origin/main', dialect: 'bash' },
   { command: 'git switch -qc feature origin/main', dialect: 'bash' },
+  { command: 'bash -o pipefail run.sh "git stash"', dialect: 'bash' },
+  { command: 'pwsh -WorkingDirectory . -File run.ps1 "git stash"', dialect: 'powershell' },
+  { command: 'pwsh -ExecutionPolicy Bypass "my script.ps1"', dialect: 'powershell' },
 ] as const;
 
 // Undos the classifier is known to miss. A row that starts being caught fails here, so the list of misses the
@@ -285,6 +298,7 @@ const oddRows = [
   { name: '100,000 repetitions of "a "', command: 'a '.repeat(100_000), dialect: 'bash' },
   { name: '100,000 opening parentheses', command: '('.repeat(100_000), dialect: 'bash' },
   { name: '50,000 repetitions of "env "', command: 'env '.repeat(50_000), dialect: 'bash' },
+  { name: '50,000 repetitions of "bash "', command: `${'bash '.repeat(50_000)}"x y"`, dialect: 'bash' },
   { name: '10,000 nested "pwsh -c "', command: `${'pwsh -c '.repeat(10_000)}echo done`, dialect: 'powershell' },
 ] as const;
 

@@ -11,12 +11,28 @@ const assignment = /^[A-Za-z_][A-Za-z0-9_]*=/;
 const prefixCommands = new Set(['env', 'command', 'rtk']);
 // Shell keywords that stand in front of a command, as in `then git stash`.
 const keywords = new Set(['if', 'then', 'else', 'elif', 'do', 'while', 'until', '{', '!']);
-// A shell runs the word after its options as a script, in its own dialect whatever shell started it.
-const shellDialects: ReadonlyMap<string, Dialect> = new Map<string, Dialect>([
-  ['bash', 'bash'],
-  ['sh', 'bash'],
-  ['pwsh', 'powershell'],
-  ['powershell', 'powershell'],
+
+// The flag that hands a Bash-family shell its script, alone or in a group such as -ec or -lc.
+const bashScriptFlag = /^-[A-Za-z]*c[A-Za-z]*$/;
+
+// PowerShell takes any prefix of -Command, from -c up.
+function powershellScriptFlag(word: string): boolean {
+  const flag = word.toLowerCase();
+
+  return flag.length > 1 && '-command'.startsWith(flag);
+}
+
+interface Shell {
+  readonly dialect: Dialect;
+  readonly isScriptFlag: (word: string) => boolean;
+}
+
+// A shell runs the word after its script flag as a script, in its own dialect whatever shell started it.
+const shells: ReadonlyMap<string, Shell> = new Map<string, Shell>([
+  ['bash', { dialect: 'bash', isScriptFlag: (word) => bashScriptFlag.test(word) }],
+  ['sh', { dialect: 'bash', isScriptFlag: (word) => bashScriptFlag.test(word) }],
+  ['pwsh', { dialect: 'powershell', isScriptFlag: powershellScriptFlag }],
+  ['powershell', { dialect: 'powershell', isScriptFlag: powershellScriptFlag }],
 ]);
 
 // The program a command word names: its last path part, in lower case, without .exe.
@@ -36,9 +52,12 @@ interface CommandStart {
 // a prefix command, a shell. One pass with the shell remembered, so a long run of prefixes costs its length.
 function commandStart(words: readonly string[]): CommandStart | undefined {
   let shell: Dialect | undefined;
+  // The options of a shell before its script flag may have values of their own, which are no command word.
+  let skipTo = 0;
+  const flagless = new Set<Shell>();
 
   for (const [index, word] of words.entries()) {
-    if (word.startsWith('-') || words[index - 1] === '-u') {
+    if (index < skipTo || word.startsWith('-') || words[index - 1] === '-u') {
       continue;
     }
 
@@ -48,10 +67,24 @@ function commandStart(words: readonly string[]): CommandStart | undefined {
     }
 
     const name = commandName(word);
+    const found = shells.get(name);
 
-    shell = shellDialects.get(name) ?? shell;
+    if (found !== undefined) {
+      shell = found.dialect;
 
-    if (!(assignment.test(word) || keywords.has(word) || prefixCommands.has(name) || shellDialects.has(name))) {
+      // A scan that found no flag is not repeated for the next shell word, so a long run of shells stays linear.
+      if (!flagless.has(found)) {
+        const flag = words.findIndex((later, at) => at > index && found.isScriptFlag(later));
+
+        if (flag === -1) {
+          flagless.add(found);
+        } else {
+          skipTo = flag + 1;
+        }
+      }
+    }
+
+    if (!(assignment.test(word) || keywords.has(word) || prefixCommands.has(name) || found !== undefined)) {
       return { start: index, shell };
     }
   }
