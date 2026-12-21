@@ -140,6 +140,18 @@ const undoRows = [
   },
   { command: 'GIT_EDITOR="code --wait" git stash', dialect: 'bash', form: 'git stash' },
   { command: 'pwsh -Command pwsh -Command git stash', dialect: 'powershell', form: 'git stash' },
+  { command: "cat <<'EOF'\nit's\nEOF\ngit reset --hard", dialect: 'bash', form: 'git reset' },
+  { command: "git commit -F - <<'EOF'\nsay don't git stash\nEOF\ngit stash", dialect: 'bash', form: 'git stash' },
+  {
+    command: "git commit -m \"$(cat <<'EOF'\nIt doesn't matter\nEOF\n)\" && git reset --hard HEAD~1",
+    dialect: 'bash',
+    form: 'git reset',
+  },
+  { command: 'cat <<A <<B\na\nA\nb\nB\ngit stash', dialect: 'bash', form: 'git stash' },
+  { command: 'cat << EOF\nx\nEOF\ngit stash', dialect: 'bash', form: 'git stash' },
+  { command: 'cat <<-EOF\n\tx\n\tEOF\ngit stash', dialect: 'bash', form: 'git stash' },
+  { command: 'cat <<EOF\nx\n EOF\nEOF\ngit stash', dialect: 'bash', form: 'git stash' },
+  { command: 'git stash <<< "a"', dialect: 'bash', form: 'git stash' },
 ] as const;
 
 const passRows = [
@@ -211,6 +223,17 @@ const passRows = [
   { command: 'echo `git stash`', dialect: 'powershell' },
   { command: 'Write-Output "note: `$(git stash)"', dialect: 'powershell' },
   { command: 'bash "my script.sh"', dialect: 'bash' },
+  { command: "git commit -F - <<'EOF'\nfeat: flag `git reset --hard` as an undo\nEOF", dialect: 'bash' },
+  { command: "cat > notes.md <<'EOF'\n```\ngit stash\n```\nEOF", dialect: 'bash' },
+  { command: "git commit -m \"$(cat <<'EOF'\nfix: flag `git stash` calls\nEOF\n)\"", dialect: 'bash' },
+  {
+    command: "gh pr create --title t --body \"$(cat <<'EOF'\nUses `git clean -fd` rarely\nEOF\n)\"",
+    dialect: 'bash',
+  },
+  { command: 'git commit -F - <<EOF\nnote\ngit reset --hard\nEOF', dialect: 'bash' },
+  { command: 'git commit -F - <<"EOF"\nnote\ngit reset --hard\nEOF', dialect: 'bash' },
+  { command: 'cat <<-EOF\n\tgit stash\n\tEOF', dialect: 'bash' },
+  { command: 'cat <<EOF\ngit stash', dialect: 'bash' },
 ] as const;
 
 // Undos the classifier is known to miss. A row that starts being caught fails here, so the list of misses the
@@ -239,6 +262,11 @@ const missRows = [
   },
   { command: 'nohup git stash', dialect: 'bash', miss: 'a wrapper command other than env, command and rtk' },
   { command: 'pwsh -EncodedCommand Z2l0IHN0YXNo', dialect: 'powershell', miss: 'an encoded PowerShell command' },
+  {
+    command: 'cat <<EOF\n$(git stash)\nEOF',
+    dialect: 'bash',
+    miss: 'a command substitution in an unquoted heredoc body',
+  },
 ] as const;
 
 const oddRows = [

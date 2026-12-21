@@ -22,6 +22,12 @@ function startReading(): Reading {
   return { words: [], word: undefined, quote: 'none', redirection: false, targetFollows: false };
 }
 
+// A heredoc seen on a line: its body is the lines after it, up to the one that holds only the delimiter.
+interface Heredoc {
+  readonly delimiter: string;
+  readonly stripsTabs: boolean;
+}
+
 // What stands around a substitution or a subshell, kept while the commands inside it are read.
 interface Surroundings {
   readonly reading: Reading;
@@ -35,10 +41,17 @@ export function shellSegments(command: string, dialect: Dialect): readonly (read
   const escape = dialect === 'bash' ? '\\' : '`';
   const segments: string[][] = [];
   const around: Surroundings[] = [];
+  // Heredocs whose body starts on the next line, and the line being read when a body is being skipped.
+  const heredocs: Heredoc[] = [];
+  // How many of them have had their body skipped to the delimiter.
+  let skipped = 0;
   let reading = startReading();
   let escaped = false;
   let comment = false;
   let afterDollar = false;
+  let bodyLine: string | undefined;
+  // Set after a bare << while its delimiter is the next word: true when the tabs of the body lines are stripped.
+  let delimiterFollows: boolean | undefined;
 
   const append = (text: string): void => {
     reading.word = `${reading.word ?? ''}${text}`;
@@ -47,8 +60,25 @@ export function shellSegments(command: string, dialect: Dialect): readonly (read
   // A redirection and its target are no arguments of the command, so neither becomes a word.
   const endWord = (): void => {
     if (reading.redirection) {
+      const heredoc = dialect === 'bash' ? /^\d*<<(-?)(?!<)(.*)$/.exec(reading.word ?? '') : null;
+
+      if (heredoc) {
+        const [, dash = '', delimiter = ''] = heredoc;
+
+        if (delimiter === '') {
+          delimiterFollows = dash === '-';
+        } else {
+          heredocs.push({ delimiter, stripsTabs: dash === '-' });
+        }
+      }
+
       reading.targetFollows = /[<>]$/.test(reading.word ?? '');
     } else if (reading.targetFollows) {
+      if (delimiterFollows !== undefined && reading.word !== undefined) {
+        heredocs.push({ delimiter: reading.word, stripsTabs: delimiterFollows });
+        delimiterFollows = undefined;
+      }
+
       reading.targetFollows = reading.word === undefined;
     } else if (reading.word !== undefined) {
       reading.words.push(reading.word);
@@ -85,7 +115,44 @@ export function shellSegments(command: string, dialect: Dialect): readonly (read
     }
   };
 
+  // At the end of a line, the bodies of the heredocs seen on it follow; their text is data, not commands.
+  const endLine = (): void => {
+    endSegment();
+    bodyLine = heredocs.length > 0 ? '' : undefined;
+  };
+
+  // Reads one character of a heredoc body; the line that holds only the delimiter ends the body.
+  const skipBody = (current: string, character: string): void => {
+    const heredoc = heredocs[skipped];
+
+    if (character !== '\n' || heredoc === undefined) {
+      bodyLine = `${current}${character}`;
+
+      return;
+    }
+
+    if ((heredoc.stripsTabs ? current.replace(/^\t+/, '') : current) === heredoc.delimiter) {
+      skipped += 1;
+    }
+
+    if (skipped < heredocs.length) {
+      bodyLine = '';
+    } else {
+      // An index, not shift(), so a line with many heredocs stays linear.
+      heredocs.length = 0;
+      skipped = 0;
+      bodyLine = undefined;
+    }
+  };
+
   [...command].forEach((character) => {
+    if (bodyLine !== undefined) {
+      afterDollar = false;
+      skipBody(bodyLine, character);
+
+      return;
+    }
+
     const opensSubstitution = afterDollar && character === '(';
 
     afterDollar = character === '$' && !comment && !escaped && reading.quote !== 'single';
@@ -93,7 +160,7 @@ export function shellSegments(command: string, dialect: Dialect): readonly (read
     if (comment) {
       if (character === '\n') {
         comment = false;
-        endSegment();
+        endLine();
       }
     } else if (escaped) {
       escaped = false;
@@ -136,8 +203,8 @@ export function shellSegments(command: string, dialect: Dialect): readonly (read
     } else if (blanks.has(character)) {
       endWord();
     } else if (character === '>' || character === '<') {
-      // Only a file descriptor number in front belongs to the redirection.
-      if (!/^\d*$/.test(reading.word ?? '')) {
+      // Only a file descriptor number in front belongs to the redirection, and a doubled sign stays one operator.
+      if (!/^\d*$/.test(reading.word ?? '') && !(reading.redirection && reading.word?.endsWith(character))) {
         endWord();
       }
 
@@ -145,6 +212,8 @@ export function shellSegments(command: string, dialect: Dialect): readonly (read
       append(character);
     } else if (character === '&' && reading.redirection && reading.word?.endsWith('>')) {
       append(character);
+    } else if (character === '\n') {
+      endLine();
     } else if (separators.has(character) || (dialect === 'powershell' && '{}'.includes(character))) {
       endSegment();
     } else {
