@@ -50,6 +50,8 @@ export function shellSegments(command: string, dialect: Dialect): readonly (read
   let comment = false;
   let afterDollar = false;
   let bodyLine: string | undefined;
+  // How many braces opened inside a word are still open.
+  let refBraces = 0;
   // Set after a bare << while its delimiter is the next word: true when the tabs of the body lines are stripped.
   let delimiterFollows: boolean | undefined;
 
@@ -214,6 +216,13 @@ export function shellSegments(command: string, dialect: Dialect): readonly (read
       reading.redirection = true;
       append(character);
     } else if (character === '&' && reading.redirection && reading.word?.endsWith('>')) {
+      append(character);
+    } else if (dialect === 'powershell' && character === '{' && reading.word?.endsWith('@')) {
+      // A reflog or upstream reference such as stash@{0} or @{u}.
+      refBraces += 1;
+      append(character);
+    } else if (dialect === 'powershell' && character === '}' && refBraces > 0) {
+      refBraces -= 1;
       append(character);
     } else if (character === '\n') {
       endLine();

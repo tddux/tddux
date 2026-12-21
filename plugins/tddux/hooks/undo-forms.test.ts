@@ -176,6 +176,10 @@ const undoRows = [
   { command: 'git reset *>> log.txt --hard', dialect: 'powershell', form: 'git reset' },
   { command: 'git reset *>&1 --hard', dialect: 'powershell', form: 'git reset' },
   { command: 'git stash 3> log.txt', dialect: 'powershell', form: 'git stash' },
+  { command: 'git checkout HEAD@{1} -- a.txt', dialect: 'powershell', form: 'git checkout' },
+  { command: 'git checkout stash@{0} -- a.txt', dialect: 'powershell', form: 'git checkout' },
+  { command: 'git checkout @{u} -- .', dialect: 'powershell', form: 'git checkout' },
+  { command: 'if ($x) { git checkout @{u} -- . }', dialect: 'powershell', form: 'git checkout' },
 ] as const;
 
 const passRows = [
@@ -267,6 +271,9 @@ const passRows = [
   { command: '$null = git status', dialect: 'powershell' },
   { command: '$out = git checkout main *> $null', dialect: 'powershell' },
   { command: '$x = 1 * 2', dialect: 'powershell' },
+  { command: 'git stash show -p stash@{0}', dialect: 'powershell' },
+  { command: 'git stash pop stash@{0}; git status', dialect: 'powershell' },
+  { command: 'git checkout main@{1}', dialect: 'powershell' },
 ] as const;
 
 // Undos the classifier is known to miss. A row that starts being caught fails here, so the list of misses the
