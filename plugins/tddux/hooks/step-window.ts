@@ -26,11 +26,11 @@ export function isChecked(state: StepState, agentId: string | undefined): boolea
 }
 
 // The skills that edit code. tddux-coach only explains, so it starts no step.
-const doingSkills = new Set(['tddux-red', 'tddux-green', 'tddux-refactor']);
+const stepSkills = new Set(['tddux-red', 'tddux-green', 'tddux-refactor']);
 
 // The engine gives the name with the plugin's prefix; the bare name is accepted too.
-export function isDoingSkill(name: string): boolean {
-  return doingSkills.has(name.replace(/^tddux:/, ''));
+function startsStep(name: string): boolean {
+  return stepSkills.has(name.replace(/^tddux:/, ''));
 }
 
 function withArmed(state: StepState, loop: string): StepState {
@@ -41,7 +41,7 @@ export function stepAfter(state: StepState, event: StepEvent): StepState {
   switch (event.kind) {
     // A command can be typed while another turn runs, so it waits for the turn that runs its skill.
     case 'command.run': {
-      return isDoingSkill(event.command) ? { ...state, pendingMainArm: true } : state;
+      return startsStep(event.command) ? { ...state, pendingMainArm: true } : state;
     }
 
     case 'turn.start': {
@@ -51,7 +51,7 @@ export function stepAfter(state: StepState, event: StepEvent): StepState {
     }
 
     case 'tool.call': {
-      return isDoingSkill(event.skill) ? withArmed(state, event.agentId ?? mainLoop) : state;
+      return startsStep(event.skill) ? withArmed(state, event.agentId ?? mainLoop) : state;
     }
 
     case 'turn.complete': {
