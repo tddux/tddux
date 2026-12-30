@@ -9,7 +9,7 @@ import { postRecordSchema } from './post-session.ts';
 import { startedPermissionMode } from './slim.ts';
 import { spendOf, type Spend } from './spend.ts';
 import { outFiles, slimOutputSchema } from './trace.ts';
-import { greenLine } from './undos.ts';
+import { greenLine, undoRecordSchema, type UndoRecord } from './undos.ts';
 import { recheckRuns, resultPath, resultSchema, runResultPattern, type GraderVerdict, type PlannedRun, type RecordedCell } from './run-set.ts';
 
 export interface ResultFacts {
@@ -102,17 +102,17 @@ export interface PassRate {
   readonly passHatK: number;
 }
 
-// A slim run that ended without a GREEN line and recorded raw/post.json: match when every file's hash after the session
-// equals its hash before and nothing was added.
+// One row of the two undo sections.
 export interface Undo {
   readonly suite: string;
   readonly caseName: string;
   readonly arm: string;
   readonly model: string;
   readonly k: number;
-  readonly verdict: 'match' | 'mismatch';
-  // The paths in the run folder whose hash changed, the session deleted or added, sorted.
-  readonly changed: readonly string[];
+  readonly verdict: string;
+  // A run with a GREEN line: the files the verdict is about, each with its reason. A run without one: the paths in the run
+  // folder whose hash changed, the session deleted or added, sorted.
+  readonly files: readonly string[];
 }
 
 // A case of an arm and model with a planned run that has no result.json, as a run that settled failed leaves it.
@@ -135,6 +135,7 @@ export interface Summary {
   // Per suite, the grader names the substance scope counts, sorted.
   readonly substance: readonly { readonly suite: string; readonly graders: readonly string[] }[];
   readonly undos: readonly Undo[];
+  readonly withoutGreen: readonly Undo[];
   readonly spend: Spend;
   readonly rows: readonly RunRow[];
   readonly cells: readonly CellLine[];
@@ -523,40 +524,103 @@ function sideRows(
   );
 }
 
-// The runs whose post-session record holds before and after hashes and whose last reply writes no GREEN line. A
-// mid-session undo followed by a retry leaves no trace in these hashes.
-function undos(rows: readonly RunRow[]): Undo[] {
-  return rows.flatMap(({ run }): Undo[] => {
-    const rawDir = `${run.runDir}/raw`;
-    const postFile = `${rawDir}/post.json`;
+function repliedGreen(rawDir: string): boolean {
+  const latest = outFiles(rawDir).at(-1);
+  // Stryker disable next-line StringLiteral: the reply is only tested for a GREEN line, which no stand-in text for a missing reply holds
+  const reply = latest === undefined ? '' : (readJson(latest, slimOutputSchema).result.result ?? '');
 
-    if (!existsSync(postFile)) {
-      return [];
-    }
+  return greenLine.test(reply);
+}
 
-    const latest = outFiles(rawDir).at(-1);
-    // Stryker disable next-line StringLiteral: the reply is only tested for a GREEN line, which no stand-in text for a missing reply holds
-    const reply = latest === undefined ? '' : (readJson(latest, slimOutputSchema).result.result ?? '');
+type UndoVerdict = Pick<Undo, 'verdict' | 'files'>;
 
-    if (greenLine.test(reply)) {
-      return [];
-    }
+// Every undo of the run, then every file whose edits could not be replayed.
+function undoVerdicts(record: UndoRecord | null): UndoVerdict[] {
+  if (record === null) {
+    return [{ verdict: 'not checked', files: ['no undo record'] }];
+  }
 
-    const { files, added } = readJson(postFile, postRecordSchema);
-    const changed = [...files.filter(({ before, after }) => after !== before).map(({ path }) => path), ...added].toSorted();
+  const named = ({ path, reason }: UndoRecord['notChecked'][number]): string => (path === null ? reason : `${path} (${reason})`);
 
-    return [
-      {
-        suite: run.recorded.suite,
-        caseName: run.recorded.case,
-        arm: run.arm,
-        model: run.model,
-        k: run.k,
-        verdict: changed.length === 0 ? 'match' : 'mismatch',
-        changed,
-      },
-    ];
-  });
+  return [
+    ...record.undos.map((undo) => ({ verdict: undo.verdict, files: undo.verdict === 'complete' ? [] : undo.files.map(named) })),
+    ...record.notChecked.map((file) => ({ verdict: 'not checked', files: [named(file)] })),
+  ];
+}
+
+// The rows of the two undo sections, over the runs with a post-session record: a run with a GREEN line in any reply has a
+// row per undo verdict, and any other run has one row. A run graded before undo records existed is placed by its latest
+// reply.
+function undoRows(rows: readonly RunRow[]): Pick<Summary, 'undos' | 'withoutGreen'> {
+  const checked = rows
+    .filter(({ run }) => existsSync(`${run.runDir}/raw/post.json`))
+    .map(({ run }) => {
+      const rawDir = `${run.runDir}/raw`;
+      const undosFile = `${rawDir}/undos.json`;
+      const record = existsSync(undosFile) ? readJson(undosFile, undoRecordSchema) : null;
+
+      return {
+        rawDir,
+        columns: { suite: run.recorded.suite, caseName: run.recorded.case, arm: run.arm, model: run.model, k: run.k },
+        green: record?.greenLine ?? repliedGreen(rawDir),
+        verdicts: undoVerdicts(record),
+      };
+    });
+
+  return {
+    undos: checked.filter(({ green }) => green).flatMap(({ columns, verdicts }) => verdicts.map((verdict) => ({ ...columns, ...verdict }))),
+    withoutGreen: checked
+      .filter(({ green }) => !green)
+      .map(({ rawDir, columns, verdicts }) => {
+        const { files, added } = readJson(`${rawDir}/post.json`, postRecordSchema);
+        const joined = verdicts.map(({ verdict, files: about }) => [verdict, about.join(', ')].filter((part) => part !== '').join(': ')).join('; ');
+
+        return {
+          ...columns,
+          verdict: joined || 'no undo',
+          files: [...files.filter(({ before, after }) => after !== before).map(({ path }) => path), ...added].toSorted(),
+        };
+      }),
+  };
+}
+
+// A session chooses its file names, so a cell keeps a bar and a line break of one from ending it.
+function cell(text: string): string {
+  return text.replaceAll('|', '\\|').replace(/[\r\n]+/g, ' ');
+}
+
+function undoTable(rows: readonly Undo[], head: readonly [string, string], none: string, last: (undo: Undo) => readonly [string, string]): string[] {
+  return rows.length === 0
+    ? [none]
+    : [
+        `| Suite | Case | Arm | Model | Run | ${head.join(' | ')} |`,
+        '|---|---|---|---|---|---|---|',
+        ...rows.map(
+          (undo) => `| ${undo.suite} | ${undo.caseName} | ${undo.arm} | ${undo.model} | ${String(undo.k)} | ${last(undo).map(cell).join(' | ')} |`,
+        ),
+      ];
+}
+
+function undoSections({ undos, withoutGreen }: Summary): string[] {
+  const filesOf = ({ files }: Undo): string => files.join(', ') || 'none';
+
+  return [
+    '## Undo hashes',
+    '',
+    'A run with a post-session record is listed when any of its replies holds a GREEN line, one that starts with `GREEN: `: a row for each undo a green step made, and a row for each file whose edits could not be replayed between its recorded hashes. An "incomplete" undo is a prompt to read the run, no verdict on the skill. A fix in place that only removes a stray line reads as an incomplete undo. An undo made in the same edit as the next try is not seen.',
+    '',
+    ...undoTable(undos, ['Undo', 'Files or reason'], 'None: no run with a GREEN line undid an edit.', (undo) => [undo.verdict, filesOf(undo)]),
+    '',
+    '## Runs without a GREEN line',
+    '',
+    'A green step that undoes its change and stops writes no GREEN line, so every other run with a post-session record is listed here. A run that kept its change stands here too, which is no mismatch.',
+    '',
+    ...undoTable(withoutGreen, ['Changed or added', 'Undo'], 'None: no run with a post-session record lacks a GREEN line.', (undo) => [
+      filesOf(undo),
+      undo.verdict,
+    ]),
+    '',
+  ];
 }
 
 function assertPlanCoversResults(runSetDir: string, plan: readonly PlannedRun[]): void {
@@ -653,7 +717,7 @@ export function aggregate(runSetDir: string, plan: readonly PlannedRun[], option
     passRates: [...passRates(rated, 'substance', substanceOf), ...passRates(rated, 'all', () => () => true)],
     incomplete,
     substance,
-    undos: undos(rows),
+    ...undoRows(rows),
     spend: spendOf(runSetDir),
     rows,
     cells: cellLines(rows),
@@ -690,9 +754,9 @@ function rateSection(summary: Summary, heading: string, scope: PassRate['scope']
 }
 
 // The sections RESULTS.md opens with: the substance-only headline, the same measures over all graders, the substance
-// graders they count, the undo hashes and the whole spend.
+// graders they count, the two undo sections and the whole spend.
 function leadSections(summary: Summary): string[] {
-  const { substance, undos, spend } = summary;
+  const { substance, spend } = summary;
 
   return [
     ...rateSection(summary, '## Substance-only (headline)', 'substance', 'No case has a substance grader.'),
@@ -703,21 +767,7 @@ function leadSections(summary: Summary): string[] {
     '|---|---|',
     ...substance.map(({ suite, graders }) => `| ${suite} | ${graders.join(', ') || 'none'} |`),
     '',
-    '## Undo hashes',
-    '',
-    'A run with a post-session record is listed when its last reply has no GREEN line; a GREEN line counts only where `GREEN: ` starts a line, so one after `> `, `**` or other text does not.',
-    '',
-    ...(undos.length === 0
-      ? ['None: no run ended without a GREEN line and with a post-session record.']
-      : [
-          '| Suite | Case | Arm | Model | Run | Hashes | Changed or added |',
-          '|---|---|---|---|---|---|---|',
-          ...undos.map(
-            (undo) =>
-              `| ${undo.suite} | ${undo.caseName} | ${undo.arm} | ${undo.model} | ${String(undo.k)} | ${undo.verdict} | ${undo.changed.join(', ') || 'none'} |`,
-          ),
-        ]),
-    '',
+    ...undoSections(summary),
     '## Spend',
     '',
     `Every run folder below the run set, set-aside runs included, from its own usage record: ${String(spend.runs)} runs, $${spend.usd.toFixed(2)}.`,

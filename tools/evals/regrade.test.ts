@@ -9,6 +9,7 @@ import { projectFolder } from './grade.ts';
 import { planRuns, readRunSet, type PlannedRun } from './run-set.ts';
 import { regradeRuns } from './regrade.ts';
 import { casesTree, git } from './stage.ts';
+import { postOf, transcript } from './undos.fixtures.ts';
 
 const root = mkdtempSync(join(tmpdir(), 'tddux-evals-regrade-')).replaceAll('\\', '/');
 
@@ -110,6 +111,29 @@ test('regradeRuns grades a recorded slim run with the graders of the current cas
   });
 });
 
+test('regradeRuns writes the undo record of a run with a post-session record, and none for a run without one', () => {
+  const [s, without] = [scenario(`${root}/undo`), scenario(`${root}/undo-none`)];
+  const cwd = 'S:/slim/runs/set-1';
+  const turns = [
+    { path: `${cwd}/a.ts`, before: 'a\n', after: 'x\n' },
+    { path: `${cwd}/a.ts`, before: 'x\n', after: 'a\n' },
+    'Undone.',
+  ];
+  const lines = transcript(turns).map((entry) => JSON.stringify(entry));
+  put(`${s.projects}/${projectFolder(cwd)}/${session}.jsonl`, `${lines.join('\n')}\n`);
+  put(`${s.run.runDir}/raw/post.json`, JSON.stringify(postOf({ files: { 'a.ts': 'a\n' }, turns: [] })));
+  [s, without].forEach(fixGrader);
+
+  regradeRuns(s.repo, s.projects, [s.run]);
+  regradeRuns(without.repo, without.projects, [without.run]);
+
+  assert.equal(
+    readText(`${s.run.runDir}/raw/undos.json`),
+    `${JSON.stringify({ schemaVersion: 1, greenLine: false, undos: [{ verdict: 'complete' }], notChecked: [] }, null, 2)}\n`,
+  );
+  assert.equal(existsSync(`${without.run.runDir}/raw/undos.json`), false);
+});
+
 // The grader change every refusal test below commits after recording, so that only the refusal keeps a run from a
 // regrade.
 function fixGrader(s: Scenario): void {
@@ -130,7 +154,10 @@ test('regradeRuns refuses a run with no result.json, naming it, and writes no ru
   fixGrader(s);
   const missing = `${s.run.runDir}-never`;
 
+  put(`${s.run.runDir}/raw/post.json`, JSON.stringify(postOf({ files: {}, turns: [] })));
+
   assertRefused(s, [s.run, { ...s.run, runDir: missing }], `${missing}: no result.json`);
+  assert.equal(existsSync(`${s.run.runDir}/raw/undos.json`), false);
 });
 
 test('regradeRuns names each refused run on a line of its own', () => {

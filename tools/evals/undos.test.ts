@@ -413,6 +413,16 @@ const undoCases: readonly UndoCase[] = [
     record: { undos: [incomplete] },
   },
   {
+    what: 'a return to an earlier try is no undo',
+    turns: [...through('a.ts', start, fixed, 'a\ny\nc\n', fixed), greenReply],
+    record: { greenLine: true },
+  },
+  {
+    what: 'an undo is judged from its own step',
+    turns: [...through('a.ts', start, fixed), greenReply, ...through('a.ts', fixed, 'a\nz\nc\n', fixed), 'Undone.'],
+    record: { greenLine: true, undos: [complete] },
+  },
+  {
     what: 'two undos with a try between them are two undos',
     turns: [...through('a.ts', start, fixed, start, 'a\nz\nc\n', start), 'Stopped.'],
     record: { undos: [complete, complete] },
@@ -491,6 +501,7 @@ const unreadable: Omit<UndoRecord, 'greenLine'> = {
 
 test('a run without a transcript gives a record that is not checked, with the GREEN line of its reply', () => {
   const { runDir, projects } = putSession(newFolder(), { files: {}, turns: [greenReply] });
+  put(`${runDir}/raw/result-resume-1.json`, JSON.stringify({ cwd, status: null, ms: 1 }));
 
   assert.deepEqual(undoRecord(runDir, `${projects}-gone`), { ...unreadable, greenLine: true });
 });

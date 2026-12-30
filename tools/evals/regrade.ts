@@ -1,20 +1,27 @@
 // `regrade`: grades recorded slim runs again from their own transcripts with the graders of the current cases tree, at
-// no model cost. Repository-only; nothing here ships with the plugin.
+// no model cost, and writes each regraded run's undo record. A run already at that tree is left as it is and gets no
+// record, which RESULTS.md says in words. Repository-only; nothing here ships with the plugin.
 import { copyFileSync, existsSync, renameSync, writeFileSync } from 'node:fs';
 import { z } from 'zod';
 import { changedBeyondGraders, gradeRun, readRecordedGraders, runEvidence } from './grade.ts';
 import { errorMessage, parseValue, readJson } from './guards.ts';
 import { resultPath, resultSchema, type PlannedRun } from './run-set.ts';
 import { casesTree } from './stage.ts';
+import { undoRecord, writeUndoRecord, type UndoRecord } from './undos.ts';
 
 export interface RegradeReport {
   readonly regraded: readonly string[];
   readonly current: readonly string[];
 }
 
-// The run's result.json with the verdicts of the graders at `tree`, every other recorded field as it was, or null for a
-// run recorded at `tree`; throws the reason a run cannot be regraded.
-function regradedResult(run: PlannedRun, tree: string, projectsDir: string): Record<string, unknown> | null {
+interface RegradedFiles {
+  readonly result: Record<string, unknown>;
+  readonly undos: UndoRecord | null;
+}
+
+// The run's result.json with the verdicts of the graders at `tree`, every other recorded field as it was, and its undo
+// record, or null for a run recorded at `tree`; throws the reason a run cannot be regraded.
+function regradedFiles(run: PlannedRun, tree: string, projectsDir: string): RegradedFiles | null {
   const recordedName = `${run.recorded.suite}/${run.recorded.case}`;
   const currentName = `${run.suite.name}/${run.caseInfo.name}`;
 
@@ -55,7 +62,10 @@ function regradedResult(run: PlannedRun, tree: string, projectsDir: string): Rec
   const graders = readRecordedGraders(run.caseInfo.dir, recordedName, tree);
   const verdicts = gradeRun(graders, runEvidence(run.runDir, projectsDir));
 
-  return { ...recorded, casesTree: tree, arms: { with: verdicts, without: null } };
+  return {
+    result: { ...recorded, casesTree: tree, arms: { with: verdicts, without: null } },
+    undos: undoRecord(run.runDir, projectsDir),
+  };
 }
 
 // The first free result.prev-<n>.json of the run, where a regrade keeps the result.json it replaces.
@@ -74,7 +84,7 @@ export function regradeRuns(repo: string, projectsDir: string, runs: readonly Pl
   const tree = casesTree(repo);
   const graded = runs.map((run) => {
     try {
-      return { run, result: regradedResult(run, tree, projectsDir) };
+      return { run, files: regradedFiles(run, tree, projectsDir) };
     } catch (error) {
       return { run, refused: errorMessage(error) };
     }
@@ -87,17 +97,18 @@ export function regradeRuns(repo: string, projectsDir: string, runs: readonly Pl
 
   // Stryker disable next-line StringLiteral: no entry is refused here, since any refusal threw above; the check only narrows the type
   const accepted = graded.flatMap((entry) => ('refused' in entry ? [] : [entry]));
-  const regraded = accepted.flatMap(({ run, result }) => (result === null ? [] : [{ runDir: run.runDir, result }]));
+  const regraded = accepted.flatMap(({ run, files }) => (files === null ? [] : [{ runDir: run.runDir, ...files }]));
 
-  regraded.forEach(({ runDir, result }) => {
+  regraded.forEach(({ runDir, result, undos }) => {
     const file = resultPath(runDir);
     copyFileSync(file, keptResultPath(runDir));
     writeFileSync(`${file}.tmp`, `${JSON.stringify(result, null, 2)}\n`);
     renameSync(`${file}.tmp`, file);
+    writeUndoRecord(runDir, undos);
   });
 
   return {
     regraded: regraded.map(({ runDir }) => runDir),
-    current: accepted.flatMap(({ run, result }) => (result === null ? [run.runDir] : [])),
+    current: accepted.flatMap(({ run, files }) => (files === null ? [run.runDir] : [])),
   };
 }

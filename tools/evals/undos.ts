@@ -3,7 +3,7 @@
 // transcripts and the run folder's raw/ files only, never a file a transcript names. Repository-only; nothing here
 // ships with the plugin.
 import { createHash } from 'node:crypto';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { win32 } from 'node:path';
 import { z } from 'zod';
 import { sessionsOf, sessionTranscripts, tookEffect } from './grade.ts';
@@ -399,6 +399,12 @@ function readSession(outs: readonly SlimOutput[], projectsDir: string): Session 
     return { events, lost: lostEdits(transcripts, events, first[1]) };
   } catch {
     return null;
+  }
+}
+
+export function writeUndoRecord(runDir: string, record: UndoRecord | null): void {
+  if (record !== null) {
+    writeFileSync(`${runDir}/raw/undos.json`, `${JSON.stringify(record, null, 2)}\n`);
   }
 }
 

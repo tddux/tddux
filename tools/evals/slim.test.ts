@@ -32,7 +32,9 @@ import {
   startSlimRun,
   withHeavyLock,
 } from './slim.ts';
+import { git } from './stage.ts';
 import { slimOutputSchema, type SlimOutput } from './trace.ts';
+import { sha256, transcript, type Turn } from './undos.fixtures.ts';
 
 const root = mkdtempSync(join(tmpdir(), 'tddux-evals-slim-')).replaceAll('\\', '/');
 
@@ -352,6 +354,38 @@ test('a finished slim run is graded from its transcript with the case graders; o
   assert.equal(settleSlim(run(lostDir), `${lostDir}/raw/result.json`, 0, meta, projects, readGraders(caseDir), noPost), 'failed');
   assert.match(readFileSync(`${lostDir}/raw/refused.txt`, 'utf8'), new RegExp(`no transcript for session ${lost}`));
   assert.equal(existsSync(`${lostDir}/result.json`), false);
+});
+
+test('a settled run with a post-session record gets its undo record, also when its undo evidence is bad', () => {
+  const cwd = `${root}/undo-folder`;
+  put(`${cwd}/a.ts`, 'a\n');
+  git(cwd, ['init', '-q']);
+  const path = `${cwd}/a.ts`;
+  const settled = (name: string, turns: readonly Turn[]): unknown => {
+    const run = plannedRun(`${root}/${name}`);
+    const lines = transcript(turns).map((entry) => JSON.stringify(entry));
+    put(`${projects}/${projectFolder(cwd)}/${sessionA}.jsonl`, `${lines.join('\n')}\n`);
+    put(`${run.runDir}/raw/started.json`, JSON.stringify({ startedAt: '2026-11-25T00:00:00.000Z', cwd }));
+    put(`${run.runDir}/raw/pre.json`, JSON.stringify({ schemaVersion: 1, files: [{ path: 'a.ts', test: false, sha256: sha256('a\n') }] }));
+    put(`${run.runDir}/raw/result.json`, outFile(sessionA, 'Undone.').replace('"cwd":"S:/cwd"', `"cwd":"${cwd}"`));
+    assert.equal(settleSlim(run, `${run.runDir}/raw/result.json`, 0, meta, projects, [], noPost), 'done');
+
+    return readJson(`${run.runDir}/raw/undos.json`, z.unknown());
+  };
+  const back: Turn = { path, before: 'x\n', after: 'a\n' };
+
+  assert.deepEqual(settled('undo-run', [{ path, before: 'a\n', after: 'x\n' }, back]), {
+    schemaVersion: 1,
+    greenLine: false,
+    undos: [{ verdict: 'complete' }],
+    notChecked: [],
+  });
+  assert.deepEqual(settled('undo-lost', [{ path, before: 'a\n', after: 'x\n', without: 'result' }, back]), {
+    schemaVersion: 1,
+    greenLine: false,
+    undos: [],
+    notChecked: [{ path: 'a.ts', reason: "the session's transcript cannot be read" }],
+  });
 });
 
 test('settleSlim grades with the graders it is handed, not the ones in the case folder now', () => {
