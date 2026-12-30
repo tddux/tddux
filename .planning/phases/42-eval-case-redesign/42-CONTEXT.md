@@ -191,8 +191,8 @@ No specific requirements beyond the named findings.
 
 - Whether done check 5 should allow "green first, then open the code on green" (Q42-3): a question about shipped text,
   for Phase 43.
-- Whether Phase 43's re-measure of the release suites (MEAS-01) still runs after "don't remeasure evals already measured
-  on 5.5": a question for Lars, open item 12 of the AFK log.
+- The re-measure of the release suites (MEAS-01): one run in Phase 43 on the 5.6 pair, approved by Lars on 2026-12-31
+  ("1-2: OK", AFK log item 12).
 - A case with a real dependency injection framework: only if the small container's result is unclear.
 
 </deferred>

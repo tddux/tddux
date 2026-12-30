@@ -77,6 +77,7 @@ Lars, 2026-12-30 (02:00 CET): "/lars-mode You are running in AFK mode overnight"
     text changed after the release run, not because of the model, yet those suites have 5.5 results. Until he answers,
     no suite with 5.5 results runs again. Recommendation: allow this one run, about 5.5 USD, since Phase 43 restructures
     `tddux-green/SKILL.md` and nothing else would show whether it still works. Needed before Phase 43's paid run.
+    Lars, 2026-12-31: "1-2: OK" (item 2 was this recommendation). Closed: one run on the 5.6 pair in Phase 43.
 
 ## Decision log (append only; stamped with `date -u`)
 
@@ -133,3 +134,4 @@ Lars, 2026-12-30 (02:00 CET): "/lars-mode You are running in AFK mode overnight"
 | 2026-12-30T23:43Z | Phase 41 closed: the verifier set `passed` after Lars's sign-off, 21 learnings are extracted, copied and rolled up. Lars says the books are in place, so the `oracle` agent may run and Phase 42 goes on while Lars reloads for plan 40-08 | 41-VERIFICATION.md, 41-LEARNINGS.md |
 | 2026-12-30T23:49Z | Lars: "Always use Opus 5.6 and Sonnet 5.6, not 5.5". Every eval run from Phase 42 on uses the 5.6 pair; recorded 5.5 results stay as they are. He added "But don't remeasure evals already measured on 5.5": Phase 42 runs only new and redesigned cases, and MEAS-01 waits for his answer (open item 12) | 42-CONTEXT.md D-20, ROADMAP.md, REQUIREMENTS.md |
 | 2026-12-30T23:49Z | The `oracle` agent answered Phase 42's three questions from four sources. No source says that a collaborator must always be prepared first, so the two catalog cases measure the plugin's own rule. Only word wrap after a hard-coded result reaches a point where nothing simpler is left, so the spent-budget case is built there. 21 decisions, all Claude's except the models | 42-ORACLE.md, 42-CONTEXT.md |
+| 2026-12-30T23:53Z | Lars: "1-2: OK". MEAS-01 runs once in Phase 43 on the 5.6 pair. The live check of the read ban ran instead of being refused, so the ban is not loaded in this session; plan 40-08 still waits for `/reload-plugins` | ROADMAP.md, 40-08-PLAN.md |
