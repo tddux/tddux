@@ -60,6 +60,7 @@ const reachingRows = [
   { name: 'Grep with a glob in the store', tool: 'Grep', input: { pattern: 'x', glob: '.oracle/**' } },
   { name: 'Grep with the store after an excluded glob and a comma', tool: 'Grep', input: { pattern: 'x', glob: '!a,.oracle/**' } },
   { name: 'Grep with the store after an excluded glob and a space', tool: 'Grep', input: { pattern: 'x', glob: '!a .oracle/**' } },
+  { name: 'Grep with the store after another glob and a space', tool: 'Grep', input: { pattern: 'x', glob: 'docs .oracle/**' } },
   { name: 'a Bash command', tool: 'Bash', input: { command: `cat ${store}` } },
   { name: 'a Bash command with the store at the start of a line', tool: 'Bash', input: { command: `cat \\\n${store}` } },
   { name: 'a PowerShell command', tool: 'PowerShell', input: { command: 'Get-Content .oracle\\x.md' } },

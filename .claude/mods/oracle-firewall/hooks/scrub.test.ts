@@ -128,6 +128,7 @@ test('a withheld result of an interrupted command does not say that the command 
   const ran = { result: { stdout: storeFile, stderr: '', interrupted: true } };
 
   assert.deepEqual(decideScrub(ran).answer, { deny: withheldUnfinishedText() });
+  assert.match(withheldUnfinishedText(), /this command was interrupted\./);
 });
 
 test('a withheld result of a command that runs on in the background names its task', () => {
