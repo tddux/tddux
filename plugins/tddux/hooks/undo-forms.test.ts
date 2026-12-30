@@ -505,6 +505,15 @@ test('the refusal names the undo, says how to put the files back and offers no o
   );
 });
 
+test('the refusal covers a command that was not run to undo the agent\'s own edits', () => {
+  const text = refusalText('git clean');
+
+  assert.match(text, /nothing in this command ran/);
+  assert.match(text, /delete only files this step created/);
+  assert.match(text, /no longer in the conversation, report that/);
+  assert.match(text, /any other reason, leave it out and go on with the step/);
+});
+
 test('the text for a failed check says the command did not run and what to do next', () => {
   assert.match(guardFailedText, /^tddux: this command did not run/);
   assert.match(guardFailedText, /guard failed while checking it/);
