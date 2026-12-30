@@ -162,6 +162,7 @@ Five reviews of the coach clause ran on 2026-12-30. Each fix changed the test ro
 | Quality | The examples copy part of the green step's stop list and can go stale | minor | Fixed in e44248f3 |
 | Skill | "why it does and what it says" is hard to read | minor | Fixed in c0f6ea1d |
 | Skill | "what result shows the step worked" fits a green without a change badly | minor | Declined: a refactor step without a change has the same fit, and what comes next gives the person the action |
+| Skill, re-check of c0f6ea1d | Ready. Optional: say that the loop's rules on one reply, loading skills, report lines and ending do not apply to a walk-through | minor | Declined: the coach already says to wait for the person and when the walk-through ends, and the report lines were in those procedures before this change |
 
 Left open for Phase 43: IN-03 also names the Two moves situation (`<move> + <move>`), which D-11 did not take. How the
 coach behaves with the new text was not run in a session.
