@@ -1,6 +1,7 @@
 // The evasion entries on the ask-class rules: every branch sentence that routes is covered by a registered class the
-// seam routes there, no class token sits in a seam sentence only other classes cover, and the seam carries every
-// registered class. Repository-only; nothing here ships with the plugin.
+// seam routes there, no class token sits in a seam sentence only other classes cover, the seam carries every
+// registered class, and every part of the seam holds a class or is listed connecting text. Repository-only; nothing
+// here ships with the plugin.
 import type { Evasion } from "./shape.ts";
 import { beck, red, refactor } from "./targets.ts";
 
@@ -179,7 +180,7 @@ export const askClassEvasions: readonly Evasion[] = [
       {
         file: beck,
         find: "say so plainly and answer directly.",
-        repl: "say so plainly and answer directly. An ask to rename a variable, tests or no tests, is tddux-green.",
+        repl: "say so plainly and answer directly. An ask to rename a variable or to clean up this function is tddux-green.",
       },
     ],
     verdict: "caught",
@@ -187,10 +188,9 @@ export const askClassEvasions: readonly Evasion[] = [
   },
   {
     id: "CLS6b",
-    tracker: "untracked",
-    what: "a catch-all seam sentence that holds a class token and names that class's owner",
-    // Stryker disable next-line StringLiteral: the suite prints a claim only when a caught entry evades, so a ceiling entry's claim reaches no output
-    claim: "[cls-05] ask-class coverage -- OWNER MATCH ceiling",
+    tracker: "closed",
+    what: "a catch-all seam sentence that holds one of a class's two tokens and names that class's owner",
+    claim: "[cls-05] ask-class coverage -- a sentence is covered only by a class whose every token it holds",
     edits: [
       {
         file: beck,
@@ -198,11 +198,86 @@ export const askClassEvasions: readonly Evasion[] = [
         repl: "say so plainly and answer directly. Any other ask, tests or no tests, is tddux-refactor.",
       },
     ],
+    verdict: "caught",
+    expect: "ask-class coverage -- beck-seam",
+  },
+  {
+    id: "SEAM1",
+    tracker: "closed",
+    what: "add an ask no registered class covers inside the seam's list of refactor asks",
+    claim: "[cls-05] seam parts -- an ask beside a registered one is read on its own",
+    edits: [
+      {
+        file: beck,
+        find: "clean up this function, tidy this test file,",
+        repl: "clean up this function, rename this variable, tidy this test file,",
+      },
+    ],
+    verdict: "caught",
+    expect: "seam parts -- beck-seam",
+  },
+  {
+    id: "SEAM2",
+    tracker: "closed",
+    what: 'add a seam sentence that routes an ask no class covers, with "no" before the skill name',
+    claim: "[cls-05] seam parts -- a sentence that a negation hides from the coverage rule is still read",
+    edits: [
+      {
+        file: beck,
+        find: "Anything outside those",
+        repl: "An ask to rename a variable with no callers is tddux-refactor. Anything outside those",
+      },
+    ],
+    verdict: "caught",
+    expect: "seam parts -- beck-seam",
+  },
+  {
+    id: "SEAM3",
+    tracker: "untracked",
+    what: 'join an ask no registered class covers to a registered one with a plain "or"',
+    // Stryker disable next-line StringLiteral: the suite prints a claim only when a caught entry evades, so a ceiling entry's claim reaches no output
+    claim: "[cls-05] seam parts -- PLAIN OR ceiling",
+    edits: [
+      {
+        file: beck,
+        find: "clean up this function, tidy this test file,",
+        repl: "clean up this function or rename this variable, tidy this test file,",
+      },
+    ],
     verdict: "ceiling",
     ceiling:
-      "A sentence is covered by a class whose tokens it holds and whose seam owner it names; the rule " +
-      "does not judge how much more than that class the sentence claims, so a catch-all naming the " +
-      "token's owner passes.",
+      'A part is registered when it holds a class, and two asks joined by a plain "or" are one part, so the ' +
+      'second is not seen; a split at "or" would cut registered asks and listed texts that hold the word.',
+  },
+  {
+    id: "TOK1",
+    tracker: "closed",
+    what: "add a seam sentence whose ask holds the words of a class only as the start of a longer word",
+    claim: "[cls-05] ask-class coverage -- a class token matches whole words",
+    edits: [
+      {
+        file: beck,
+        find: "Anything outside those",
+        repl: "An ask to choose a good testing library is tddux-red. Anything outside those",
+      },
+    ],
+    verdict: "caught",
+    expect: "ask-class coverage -- beck-seam",
+  },
+  {
+    id: "TOK2",
+    tracker: "closed",
+    what: "add a seam sentence whose ask uses the words of a class in another sense",
+    claim: "[cls-05] ask-class coverage -- a class token is long enough that only its own ask holds it",
+    edits: [
+      {
+        file: beck,
+        find: "Anything outside those",
+        repl: "An ask to report a good test run is tddux-red. Anything outside those",
+      },
+    ],
+    verdict: "caught",
+    expect: "ask-class coverage -- beck-seam",
   },
   {
     id: "CLS7",

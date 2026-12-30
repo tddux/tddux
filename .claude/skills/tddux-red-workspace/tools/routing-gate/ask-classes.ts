@@ -20,9 +20,9 @@ export const askClasses: readonly AskClass[] = [
   { id: "next-test", matchTokens: ["test comes next"], cases: [] },
   { id: "assert", matchTokens: ["what a test should assert"], cases: [] },
   { id: "name", matchTokens: ["how to name it"], cases: [] },
-  { id: "good-test", matchTokens: ["good test"], cases: ["c3"] },
-  { id: "pins", matchTokens: ["code that already works"], cases: ["c10"] },
-  { id: "make-pass", matchTokens: ["make a failing test pass"], cases: ["c6"] },
+  { id: "good-test", matchTokens: ["is a good test"], cases: ["c3"] },
+  { id: "pins", matchTokens: ["which tests to add to code that already works"], cases: ["c10"] },
+  { id: "make-pass", matchTokens: ["to make a failing test pass"], cases: ["c6"] },
   { id: "add-behavior", matchTokens: ["add a new behavior"], cases: ["c4"] },
   { id: "change-behavior", matchTokens: ["change what working code does"], cases: [] },
   { id: "improve-structure", matchTokens: ["improve structure or readability without changing behavior"], cases: [] },
@@ -30,17 +30,42 @@ export const askClasses: readonly AskClass[] = [
   { id: "tidy-test-file", matchTokens: ["tidy this test file"], cases: ["c5"] },
   { id: "dedupe", matchTokens: ["de-duplicate this module"], cases: [] },
   { id: "just-finished", matchTokens: ["just finished making a test pass"], cases: ["c1"] },
-  { id: "test-file-code", matchTokens: ["happens to live in a test file"], cases: ["c5"] },
-  { id: "no-tests", matchTokens: ["no tests"], cases: [] },
+  { id: "test-file-code", matchTokens: ["code that happens to live in a test file"], cases: ["c5"] },
+  { id: "no-tests", matchTokens: ["target", "no tests"], cases: [] },
   { id: "test-itself", matchTokens: ["whether it reads well as a test"], cases: [] },
-  { id: "stance", matchTokens: ["already writes its tests"], cases: ["c11"] },
+  { id: "stance", matchTokens: ["the way the codebase already writes its tests"], cases: ["c11"] },
   { id: "shape", matchTokens: ["how to structure", "arrange-act-assert", "the test being written"], cases: ["c12"] },
-  { id: "right-reason", matchTokens: ["fail for the right reason"], cases: ["c13"] },
+  { id: "right-reason", matchTokens: ["fails or will fail for the right reason"], cases: ["c13"] },
 ];
 
 export const sourceSurface = "beck-seam";
 
-const narrativeOmits = ["pins", "clean-up", "tidy-test-file", "dedupe", "just-finished", "test-itself"];
+// The words of the seam that name no ask of their own, one text per part as the seam parts check splits it, flattened:
+// the text around the asks, and the first half of the ask that the test-itself class holds. A new ask gets a class.
+export const connectingParts: readonly string[] = [
+  "Each of the three beats above has a different owning skill",
+  "and a request belongs to the beat it ASKS for",
+  "never to the beat the suite happens to be sitting in.",
+  "Classify the ask",
+  "then take the first branch that fits.",
+  "is the red step",
+  "and the red step is tddux-red.",
+  "by picking and applying the next transformation by priority or a change kind",
+  "is the green step",
+  "and the green step is tddux-green.",
+  "starts in tddux-red",
+  "because production code waits for a failing test",
+  "and moves on to tddux-green once that test is red.",
+  'what now?" is the refactor step',
+  "and the refactor step is tddux-refactor.",
+  "An ask about the test itself",
+  "what it should assert",
+  "and that step is tddux-red.",
+  "Anything outside those is not a red-green-refactor-loop request and no skill in this loop owns it",
+  "say so plainly and answer directly.",
+];
+
+const narrativeOmits =["pins", "clean-up", "tidy-test-file", "dedupe", "just-finished", "test-itself"];
 
 // The classes each copy leaves out of its restatement, measured on the shipped text. A Map, so a surface id that is
 // an Object.prototype key cannot read a prototype member as its list.

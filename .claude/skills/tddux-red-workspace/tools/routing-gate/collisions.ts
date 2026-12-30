@@ -1,7 +1,7 @@
 // Ask-class token collisions: no class token sits inside another class's token, and no class token sits inside a seam
 // sentence that only other classes cover. Repository-only; nothing here ships with the plugin.
 import { type ReportLine, row, text } from "../lib/report.ts";
-import { covers } from "../lib/routing/case-routing.ts";
+import { covers, holdsToken } from "../lib/routing/case-routing.ts";
 import { firstWords, flatten } from "../lib/routing/regions.ts";
 import { type AskClass, askClasses, sourceSurface } from "./ask-classes.ts";
 import { type GateContext, surfaceSentences } from "./context.ts";
@@ -40,7 +40,7 @@ function sentenceFindings(sentence: string, classes: readonly AskClass[]): strin
     .filter((askClass) => !covering.includes(askClass))
     .flatMap((askClass) =>
       tokensOf(askClass)
-        .filter((token) => flat.toLowerCase().includes(token))
+        .filter((token) => holdsToken(flat, token))
         .map((token) => `${askClass.id} "${token}" in "${firstWords(flat)}" (covered by ${coveredBy})`),
     );
 }

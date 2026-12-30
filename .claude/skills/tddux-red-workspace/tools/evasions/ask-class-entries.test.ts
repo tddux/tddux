@@ -102,12 +102,52 @@ test('the ask-class entries, in order, with every field the suite prints', () =>
       },
       {
         id: 'CLS6b',
+        tracker: 'closed',
+        verdict: 'caught',
+        label: 'ask-class coverage -- beck-seam',
+        what: "a catch-all seam sentence that holds one of a class's two tokens and names that class's owner",
+        claim: '[cls-05] ask-class coverage -- a sentence is covered only by a class whose every token it holds',
+      },
+      {
+        id: 'SEAM1',
+        tracker: 'closed',
+        verdict: 'caught',
+        label: 'seam parts -- beck-seam',
+        what: "add an ask no registered class covers inside the seam's list of refactor asks",
+        claim: '[cls-05] seam parts -- an ask beside a registered one is read on its own',
+      },
+      {
+        id: 'SEAM2',
+        tracker: 'closed',
+        verdict: 'caught',
+        label: 'seam parts -- beck-seam',
+        what: 'add a seam sentence that routes an ask no class covers, with "no" before the skill name',
+        claim: '[cls-05] seam parts -- a sentence that a negation hides from the coverage rule is still read',
+      },
+      {
+        id: 'SEAM3',
         tracker: 'untracked',
         verdict: 'ceiling',
         label:
-          "A sentence is covered by a class whose tokens it holds and whose seam owner it names; the rule does not judge how much more than that class the sentence claims, so a catch-all naming the token's owner passes.",
-        what: "a catch-all seam sentence that holds a class token and names that class's owner",
-        claim: '[cls-05] ask-class coverage -- OWNER MATCH ceiling',
+          'A part is registered when it holds a class, and two asks joined by a plain "or" are one part, so the second is not seen; a split at "or" would cut registered asks and listed texts that hold the word.',
+        what: 'join an ask no registered class covers to a registered one with a plain "or"',
+        claim: '[cls-05] seam parts -- PLAIN OR ceiling',
+      },
+      {
+        id: 'TOK1',
+        tracker: 'closed',
+        verdict: 'caught',
+        label: 'ask-class coverage -- beck-seam',
+        what: 'add a seam sentence whose ask holds the words of a class only as the start of a longer word',
+        claim: '[cls-05] ask-class coverage -- a class token matches whole words',
+      },
+      {
+        id: 'TOK2',
+        tracker: 'closed',
+        verdict: 'caught',
+        label: 'ask-class coverage -- beck-seam',
+        what: 'add a seam sentence whose ask uses the words of a class in another sense',
+        claim: '[cls-05] ask-class coverage -- a class token is long enough that only its own ask holds it',
       },
       {
         id: 'CLS7',
@@ -131,14 +171,14 @@ test('each ask-class entry is well formed and edits a step skill or the seam', (
   );
 });
 
-test('the ceiling entries are the one-token collision, parsed-branches and owner-match records, each with its reason', () => {
+test('the ceiling entries are the one-token collision, parsed-branches and plain-or records, each with its reason', () => {
   assert.deepEqual(
     askClassEvasions.filter((e) => e.verdict === 'ceiling').map((e) => [e.id, typeof e.ceiling === 'string' && e.ceiling.length > 0]),
     [
       ['COL2', true],
       ['M16c', true],
       ['M16d', true],
-      ['CLS6b', true],
+      ['SEAM3', true],
     ],
   );
 });

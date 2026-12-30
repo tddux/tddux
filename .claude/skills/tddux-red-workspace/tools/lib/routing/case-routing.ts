@@ -2,6 +2,7 @@
 //
 // The leaf predicates and the per-surface quantifier live together, and the gate and the tests call this one
 // definition, so a test cannot prove a discrimination the gate does not make.
+import { escapeRegExp } from "./regions.ts";
 import { selfClaimsIn } from "./vocabulary.ts";
 
 export interface RoutingCase {
@@ -25,13 +26,14 @@ export interface CaseVerdict {
   readonly via: readonly string[];
 }
 
-// A branch covers a case when its flattened condition contains every one of the case's ask-words: structural
-// containment, deliberately.
-export const covers = (branch: Pick<CaseBranch, "conditionText">, kase: Pick<RoutingCase, "matchTokens">): boolean => {
-  const cond = branch.conditionText.toLowerCase();
+// Whether the text holds the token as whole words, in any letter case, so "good test" is not held by "a good testing
+// library". A hyphen joins words: "tests-only" does not hold "tests".
+export const holdsToken = (text: string, token: string): boolean => new RegExp(`(?<![\\w-])${escapeRegExp(token)}(?![\\w-])`, "i").test(text);
 
-  return kase.matchTokens.filter((t) => t.trim() !== "").every((t) => cond.includes(t.toLowerCase()));
-};
+// A branch covers a case when its flattened condition holds every one of the case's ask-words: structural
+// containment, deliberately.
+export const covers = (branch: Pick<CaseBranch, "conditionText">, kase: Pick<RoutingCase, "matchTokens">): boolean =>
+  kase.matchTokens.filter((token) => token.trim() !== "").every((token) => holdsToken(branch.conditionText, token));
 
 // A branch owns a case when it covers it and its destination list is exactly what the case declares: the ordered
 // pair for a two-hop case, a list of one otherwise. Length equality is the assertion, so a contradicting second

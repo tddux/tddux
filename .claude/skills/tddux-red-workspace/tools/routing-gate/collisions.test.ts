@@ -47,6 +47,15 @@ test('a class token inside a seam sentence covered only by other classes is a co
   ]);
 });
 
+test('a class token inside a longer word of a sentence other classes cover is no collision', () => {
+  const classes = [askClass('clean-up', 'clean up this function'), askClass('shape', 'arrange', 'the test being written')];
+
+  assert.deepEqual(
+    [sentenceCollisions(['Clean up this function and rearrange it.'], classes), sentenceCollisions(['Clean up this function and Arrange it.'], classes)],
+    [[], ['shape "arrange" in "Clean up this function and Arrange it." (covered by clean-up)']],
+  );
+});
+
 test('a sentence covered by no class is left to the coverage check', () => {
   assert.deepEqual(sentenceCollisions(['Decide how to structure this module.'], askClasses), []);
 });

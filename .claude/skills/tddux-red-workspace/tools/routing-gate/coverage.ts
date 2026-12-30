@@ -1,7 +1,7 @@
 // The reverse coverage check: every sentence in a routing branch that routes to a destination -- by naming it, by
 // "is (x)", or as part of its branch -- is covered by a registered ask class that the seam routes to exactly that
 // destination, or is a listed role sentence. It reads the parsed branches of each surface the drift rule guards, and
-// the seam, never the raw section. A catch-all that holds a class token and names that class's owner still passes.
+// the seam, never the raw section. A catch-all that holds every token of a class and names its owner still passes.
 // Repository-only; nothing here ships with the plugin.
 import { type ReportLine, row, text } from "../lib/report.ts";
 import { isUnresolved, routeOf, type RoutingBranch } from "../lib/routing/branches.ts";

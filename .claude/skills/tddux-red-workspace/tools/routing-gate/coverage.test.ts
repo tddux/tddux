@@ -162,9 +162,23 @@ test('a checked surface the gate does not declare fails its row', () => {
 });
 
 test('a sentence that holds a class token but names a destination other than the seam owner of that class is uncovered', () => {
-  const context = editSurface(realGateContext(), 'beck-seam', /answer directly\./, 'answer directly. An ask to rename a variable, tests or no tests, is tddux-green.');
+  const context = editSurface(realGateContext(), 'beck-seam', /answer directly\./, 'answer directly. An ask to rename a variable or to clean up this function is tddux-green.');
 
-  assert.equal(rowOf(context, 'beck-seam'), `  [FAIL] ${label} beck-seam -- UNCOVERED "An ask to rename a variable, tests or ..."`);
+  assert.equal(rowOf(context, 'beck-seam'), `  [FAIL] ${label} beck-seam -- UNCOVERED "An ask to rename a variable or to ..."`);
+});
+
+const seamRowWithAsk = (ask: string): string | undefined =>
+  rowOf(editSurface(realGateContext(), 'beck-seam', /Anything outside those/, `${ask} Anything outside those`), 'beck-seam');
+
+test('a seam ask that holds the start of a class token inside a longer word is uncovered', () => {
+  assert.equal(
+    seamRowWithAsk('An ask to choose a good testing library is tddux-red.'),
+    `  [FAIL] ${label} beck-seam -- UNCOVERED "An ask to choose a good testing library ..."`,
+  );
+});
+
+test('a seam ask that uses the words of a class in another sense is uncovered', () => {
+  assert.equal(seamRowWithAsk('An ask to report a good test run is tddux-red.'), `  [FAIL] ${label} beck-seam -- UNCOVERED "An ask to report a good test run ..."`);
 });
 
 test('an unread seam leaves every destination sentence of a copy uncovered', () => {
