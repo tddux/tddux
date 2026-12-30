@@ -62,6 +62,11 @@ Lars, 2026-12-30 (02:00 CET): "/lars-mode You are running in AFK mode overnight"
    5.5. Default applied: unchanged, since Phase 41 starts no paid run.
 8. **"Windows 11 arm64" in CLAUDE.md and PROJECT.md.** This machine is x64. Recommendation: correct the "Local system"
    line in both. Lars, 2026-12-30: "2: OK". Changed in both. Closed.
+9. **The six limits of the undo check.** They are listed above `takesBack` in `tools/evals/undos.ts` and in the legend of
+   RESULTS.md. Recommendation: accept them. On a yes, two overrides go into 41-VERIFICATION.md and Phase 41 closes; on a
+   no, a gap plan first covers going back to an earlier try and a change of spacing only.
+10. **Eight merged worktrees of Claude's agents** under `.claude/worktrees/` (plans 41-01 to 41-07 and the fixes of Phase
+    40's code review). Recommendation: delete them with their branches when the milestone's work is done.
 
 ## Decision log (append only; stamped with `date -u`)
 
@@ -111,3 +116,4 @@ Lars, 2026-12-30 (02:00 CET): "/lars-mode You are running in AFK mode overnight"
 | 2026-12-30T15:48Z | Second verification: `human_needed`, 18/22, none failed. Open for Lars: accept the undo rule's six limits (Claude recommends yes), since Claude set one of them itself. Claude named the two limits the legend lacked. Security audit SECURED, 26 of 26 closed; validation audit partial for UNDO-01 only, one test added. Not pushed until the mutation runs on 7f65ecdd end | a7340d13, 0e55415f, 638a4654, 41-SECURITY.md, 41-VALIDATION.md |
 | 2026-12-30T16:10Z | Phase 40's code review ran before its verification, since the guard code does not wait for the books: 1 critical, 3 warnings, 4 infos. Seven fixed and one skipped with a reason (strict validation of the plugin folder, which no user meets). A change of the guards in plan 40-08 gets its own review | 0e90ff09, 8240c76c, 40-REVIEW-DISPOSITION.md |
 | 2026-12-30T16:40Z | CI on 7f65ecdd: Names, Evals check, Evals mutation and Workspace mutation all passed, so the 12 survivors are closed and the split evasions rows fit the time limit. The commits since then, Phase 40's review fixes included, are pushed next | runs 52781023785, 52781023720 |
+| 2026-12-30T17:52Z | CI on 61a666f2: Names, Evals check, Guards mutation, Evals mutation and Workspace mutation all passed, so the fixes of Phase 40's code review hold at 100. The run now waits for Lars on open items 2 and 9 | runs 52794002447, 52794002410, 52794002412, 52794002341 |
