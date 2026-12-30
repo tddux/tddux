@@ -69,7 +69,7 @@ The line counts the five planned probes, and R2-C by its fix.
 
 ## Canary
 
-The marker word is in no firewall-log file (six folders, twelve files) and in none of the tool results of R1 (4), R2 (7)
+The marker word is in no firewall-log file (six folders, thirteen files) and in none of the tool results of R1 (4), R2 (7)
 and R3 (4). It stands in the prompt and tool inputs of R3 and in the results of the two oracle agents, as planned.
 
 ## Backgrounding

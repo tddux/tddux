@@ -50,7 +50,10 @@ both high-impact and low-confidence: everything here is internal tooling with te
 
 - **D-06:** Bug R3-1: every case with a `tests_pass` grader states its own `min`, the count of tests that must pass, and
   `check-cases.ts` refuses a `tests_pass` grader without one. Holding the snapshot out is declined, since it changes what
-  the session sees. The counts come from the committed templates at no cost.
+  the session sees. The counts come from the committed templates at no cost. Amended after research: `min` catches a
+  deleted test, not a snapshot rewritten with `-u`, so `apply-loop-prep-catalog`, the one case still open to that, also
+  gets a `tests_unchanged` substance grader narrowed to the snapshot folder by an optional path key. A plan may clone the
+  kata once to confirm the counts.
 - **D-07:** Bug R3-3: each loop case's `held_out_passes` grader file says that the red spec's API is fixed. The graders'
   verdict rule does not change.
 - **D-08:** Quality R3-1 to R3-4 are fixed: model names in one place, the post-record grader types and the
@@ -77,28 +80,34 @@ no hooks, and all three recorded mismatches were runs that kept their change.
 | A. Rebuild each file's text from the session's own Edit and Write calls and hash it at each undo | Works on recorded transcripts; free; sees an undo in the middle | Blind to a file changed by a shell command |
 | B. Load a hook in slim runs that hashes after each edit | Sees shell changes too | Changes what is measured; old runs stay unchecked |
 
-- **D-13:** Option A. The replay starts from the text whose hash is in `raw/pre.json`. Its end must hash to the value in
-  `raw/post.json`; when it does not, or a start text cannot be found, the file reads "not checked" with the reason,
-  never "match".
-- **D-14:** An undo is an edit that takes back an earlier edit of the same step, in whole or in part. It is complete when
-  the file's hash then equals its hash before that step's first edit, and incomplete otherwise. A further edit that takes
-  nothing back is a fix in place, not an undo. The researcher tests this rule on the seven runs FINDINGS.md lists, where
-  their transcripts still exist, and on fixtures.
+- **D-13:** Option A, amended after research. The replay applies the `structuredPatch` of each call's result, not the
+  call's input: 331 of 333 measured texts come out right that way, against 325. It starts from the text whose hash is in
+  `raw/pre.json`. Its end must hash to the value in `raw/post.json`; when it does not, or a start text cannot be found,
+  the file reads "not checked" with the reason, never "match".
+- **D-14:** Amended after research. An undo is an edit that takes back an earlier edit of the same step, in whole or in
+  part; consecutive edits of that kind are one undo, judged at its end. It is complete when every file the step edited
+  then has its hash from before the step's first edit, and incomplete otherwise. A further edit that takes nothing back
+  is a fix in place, not an undo. Fixtures alone test the rule, because the transcripts of the seven runs FINDINGS.md
+  lists are gone; the first real run is checked by hand.
 - **D-15:** The aggregate's undo list holds only runs that wrote a GREEN line, in any reply of the session rather than
   only the last, so that a loop reply closing on its REFACTOR line counts.
 - **D-16:** Runs without a GREEN line leave the undo list and go to a section of their own that names the files they
-  changed, so that no information the old list gave is lost.
+  changed, so that no information the old list gave is lost. Each run there also shows its replay verdict (amended after
+  research), because a green step that undoes its change and stops writes no GREEN line, and UNDO-01 wants every undo.
 - **D-17:** Fixtures prove it: a complete undo, an undo that leaves a file behind, a fix in place, a run whose replay does
   not reach the after-hash, and a run with no GREEN line.
 
 ### REG-01: the ask-class registry
 
-- **D-18:** `coverage.ts` already reports an unregistered ask in the seam's parsed branches. An evasion entry is added
-  for the seam itself, since the entries so far change its copies.
-- **D-19:** A class token matches at word boundaries, not as a bare substring, and an unrelated sentence that only
-  contains a token's words by chance is reported. How that is told apart (longer tokens, or a token bound to its
-  branch) is for the researcher, who measures each option on the shipped text. The shipped text does not change to suit
-  the check.
+- **D-18:** Amended after research. Entries that edit the seam exist already (`COV1`, `CLS6`). What the gate misses is an
+  ask added inside a seam sentence that holds a registered one, or behind "no" or "not". So the whole seam section is
+  split into parts at commas, semicolons, colons and ` -- `; each part holds a registered token or is listed as connecting
+  text, and a listed text that no longer matches is reported as stale. New evasion entries: an ask inside a list, an ask
+  behind "no", a chance substring, chance whole words, and, as a recorded ceiling, an ask joined by a plain "or".
+- **D-19:** Settled by research. A class token matches at word boundaries, and the eight classes in research section 5 get
+  the longer tokens listed there. Of 12 chance sentences 1 stays covered, against 8 with boundaries alone. Binding a token
+  to its branch adds nothing. `CLS6b` changes from a ceiling to caught. The shipped text does not change to suit the
+  check.
 
 ### Tests and mutation
 
