@@ -255,11 +255,11 @@ export function shellSegments(command: string, dialect: Dialect): readonly (read
       append(character);
     } else if (character === '&' && reading.redirection && reading.word?.endsWith('>')) {
       // The & of 2>&1 or >& ends no command, and the target may follow it after a blank.
-    } else if (dialect === 'powershell' && character === '{' && reading.word?.endsWith('@')) {
+    } else if (character === '{' && reading.word?.endsWith('@')) {
       // A reflog or upstream reference such as stash@{0} or @{u}.
       refBraces += 1;
       append(character);
-    } else if (dialect === 'powershell' && character === '}' && refBraces > 0) {
+    } else if (character === '}' && refBraces > 0) {
       refBraces -= 1;
       append(character);
     } else if (character === '\n') {

@@ -404,6 +404,7 @@ const passRows = [
   { command: 'git checkout', dialect: 'bash' },
   { command: 'bash run.sh -cache=1 "git stash"', dialect: 'bash' },
   { command: 'cmd src/check.cmd "git stash"', dialect: 'powershell' },
+  { command: 'pwsh run.ps1 - "git stash"', dialect: 'powershell' },
   { command: 'node -e', dialect: 'bash' },
   { command: "node run.js \"'git stash'\"", dialect: 'bash' },
   { command: "node run.js \"note--print='git stash'\"", dialect: 'bash' },

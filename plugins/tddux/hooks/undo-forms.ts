@@ -61,7 +61,7 @@ const shells: ReadonlyMap<string, Shell> = new Map<string, Shell>([
 function commandName(word: string): string {
   const base = word.slice(Math.max(word.lastIndexOf('/'), word.lastIndexOf('\\')) + 1);
 
-  return base.toLowerCase().replace(/\.exe$/, '');
+  return base.toLowerCase().replace('.exe', '');
 }
 
 interface CommandStart {
