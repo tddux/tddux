@@ -11,6 +11,7 @@ const storeRows = [
   { name: 'a worktree copy', text: '.claude/worktrees/w/.oracle/x', expected: true },
   { name: 'a store path under a folder with a space in its name', text: '/home/a b/.oracle/x', expected: true },
   { name: 'a store path right after a terminal colour code', text: '\u001b[1;31m.oracle/x\u001b[0m', expected: true },
+  { name: 'a store path with a coloured search match in its name', text: '.ora\u001b[31mcle\u001b[0m/x', expected: true },
   { name: 'an agent file named after the oracle', text: 'oracle.md', expected: false },
   { name: 'a folder whose name goes on with -notes', text: '.oracle-notes/x', expected: false },
   { name: 'a folder whose name goes on with _x', text: '.oracle_x', expected: false },

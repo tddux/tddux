@@ -8,14 +8,15 @@ export type { UndoForm } from './git-undo-rules.ts';
 export type { Dialect } from './shell-segments.ts';
 
 const assignment = /^[A-Za-z_][A-Za-z0-9_]*=/;
-// PowerShell assigns with spaces: `$name = command`, or += and the like, so the command is what follows.
-const assignmentOperator = /^[-+*/%]?=$/;
+// PowerShell assigns a command's output with or without blanks: `$name = command`, `$name=command`, or += and the
+// like, so the command is what follows.
+const assignmentStart = /^(?:\$[^\s=]*|[-+*/%])?=/;
 // Commands that run the command after them, with options of their own in between.
 const prefixCommands = new Set(['env', 'command', 'rtk', 'exec', 'time', 'sudo', 'wsl']);
 // Shell keywords that stand in front of a command, as in `then git stash`.
 const keywords = new Set(['if', 'then', 'else', 'elif', 'do', 'while', 'until', '{', '!']);
 // Options of a prefix command whose value is the next word, which is no command word.
-const valueFlags = new Set(['-u', '-C']);
+const valueFlags: ReadonlySet<string | undefined> = new Set(['-u', '-C']);
 // The value of env -S is a command line, which may name a command and its arguments in one word.
 const commandLineFlag = '-S';
 
@@ -34,8 +35,9 @@ const powershellFamily: Shell = {
 };
 
 // A script word has a blank in it, so a command line holding a script is read like one; /c and /k are the flags of
-// cmd, whose command lines read like PowerShell for the commands here.
-const cmdFamily: Shell = { dialect: 'powershell', isScriptFlag: (word) => /^\/[ck]$/i.test(word) };
+// cmd, whose command lines read like PowerShell for the commands here. cmd also takes them behind another flag, as in
+// /d/c, and Git Bash needs //c.
+const cmdFamily: Shell = { dialect: 'powershell', isScriptFlag: (word) => /\/[ck]$/i.test(word) };
 
 // eval and Invoke-Expression read their argument as a script and have no flag in front of it.
 const evalBash: Shell = { dialect: 'bash', isScriptFlag: () => false };
@@ -57,13 +59,14 @@ const shells: ReadonlyMap<string, Shell> = new Map<string, Shell>([
 
 // The program a command word names: its last path part, in lower case, without .exe.
 function commandName(word: string): string {
-  const base = word.split(/[/\\]/).at(-1) ?? '';
+  const base = word.slice(Math.max(word.lastIndexOf('/'), word.lastIndexOf('\\')) + 1);
 
-  return base.toLowerCase().replace(/\.exe$/, '');
+  return base.toLowerCase().replace('.exe', '');
 }
 
 interface CommandStart {
-  readonly start: number;
+  readonly command: string;
+  readonly args: readonly string[];
   // The dialect of the shell seen in front of the command word, once one is.
   readonly shell: Dialect | undefined;
 }
@@ -73,27 +76,36 @@ interface CommandStart {
 function commandStart(words: readonly string[]): CommandStart | undefined {
   let shell: Dialect | undefined;
   // The options of a shell before its script flag may have values of their own, which are no command word.
+  // Stryker disable next-line MuirProteusJsNumericLiteral: no index is below 0, so -1 skips nothing either
   let skipTo = 0;
   const flagless = new Set<Shell>();
 
-  for (const [index, word] of words.entries()) {
-    const before = words[index - 1] ?? '';
+  for (const [index, written] of words.entries()) {
+    const before = words[index - 1];
+    const next = words[index + 1];
 
-    if (index < skipTo || word.startsWith('-') || valueFlags.has(before)) {
+    if (index < skipTo || written.startsWith('-') || valueFlags.has(before)) {
       continue;
     }
 
+    const word = written.replace(assignmentStart, '');
+    const startIn = (dialect: Dialect | undefined): CommandStart => ({
+      command: word,
+      args: words.slice(index + 1),
+      shell: dialect,
+    });
+
     if (before === commandLineFlag) {
-      return { start: index, shell: 'bash' };
+      return startIn('bash');
     }
 
-    if (assignmentOperator.test(word) || (word.startsWith('$') && assignmentOperator.test(words[index + 1] ?? ''))) {
+    if (word === '' || (word.startsWith('$') && next !== undefined && assignmentStart.test(next))) {
       continue;
     }
 
     // After a shell, a word with a blank in it was quoted as one: it is the script, whatever it starts with.
     if (shell !== undefined && /\s/.test(word)) {
-      return { start: index, shell };
+      return startIn(shell);
     }
 
     const name = commandName(word);
@@ -104,6 +116,7 @@ function commandStart(words: readonly string[]): CommandStart | undefined {
 
       // A scan that found no flag is not repeated for the next shell word, so a long run of shells stays linear.
       if (!flagless.has(found)) {
+        // Stryker disable next-line EqualityOperator: no shell's name is its own script flag, so >= finds the same
         const flag = words.findIndex((later, at) => at > index && found.isScriptFlag(later));
 
         if (flag === -1) {
@@ -115,30 +128,24 @@ function commandStart(words: readonly string[]): CommandStart | undefined {
     }
 
     if (!(assignment.test(word) || keywords.has(word) || prefixCommands.has(name) || found !== undefined)) {
-      return { start: index, shell };
+      return startIn(shell);
     }
   }
 
   return undefined;
 }
 
-const evalFlags = new Set(['-e', '--eval', '-p', '--print', '-pe', '-ep']);
+const evalFlags: ReadonlySet<string | undefined> = new Set(['-e', '--eval', '-p', '--print', '-pe', '-ep']);
 // --eval=<script> and --print=<script> carry the script in the same word.
 const attachedScript = /^--(?:eval|print)=/;
 const stringLiteral = /'[^']*'|"[^"]*"|`[^`]*`/g;
 
 // The command lines a node script may hand to a shell: each string literal in the JavaScript after -e or -p.
 function nodeCommandLines(args: readonly string[]): readonly string[] {
-  const flag = args.findIndex((arg) => evalFlags.has(arg) || attachedScript.test(arg));
-  const flagWord = args[flag] ?? '';
-
-  if (flag === -1) {
-    return [];
-  }
-
-  const script = attachedScript.test(flagWord) ? flagWord.replace(attachedScript, '') : args[flag + 1];
-
-  return script === undefined ? [] : [...script.matchAll(stringLiteral)].map(([literal]) => literal.slice(1, -1));
+  return args
+    .filter((arg, index) => evalFlags.has(args[index - 1]) || attachedScript.test(arg))
+    .flatMap((script) => [...script.matchAll(stringLiteral)])
+    .map(([literal]) => literal.slice(1, -1));
 }
 
 // The undo one command holds. Only a shell's script and a node script are read as commands; a quoted argument of
@@ -150,11 +157,11 @@ function undoInSegment(words: readonly string[], dialect: Dialect): UndoForm | u
     return undefined;
   }
 
-  const [command = '', ...args] = words.slice(found.start);
+  const { command, args, shell } = found;
 
   // A script holds its own commands. Its words came quoted as one, so nesting costs quoting and stays shallow.
-  if (found.shell !== undefined && /\s/.test(command)) {
-    return findUndo(command, found.shell);
+  if (shell !== undefined && /\s/.test(command)) {
+    return findUndo(command, shell);
   }
 
   const name = commandName(command);

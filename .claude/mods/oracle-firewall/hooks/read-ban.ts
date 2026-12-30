@@ -57,7 +57,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 function withoutExclusions(glob: unknown): unknown {
   return typeof glob === 'string'
     ? glob
-        .split(/\s+|,(?![^{}]*\})/)
+        .split(/\s|,(?![^{}]*\})/)
         .filter((pattern) => !pattern.startsWith('!'))
         .join(' ')
     : glob;

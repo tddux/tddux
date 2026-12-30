@@ -1,7 +1,8 @@
 // Tracks which agent loops run a tddux step, so that git is checked during a step and never outside one.
 
 export interface StepState {
-  readonly armedLoops: ReadonlySet<string>;
+  // The agent ids of the loops; undefined stands for the main loop, whose events carry none.
+  readonly armedLoops: ReadonlySet<string | undefined>;
   // A typed step command whose turn has not started yet.
   readonly pendingMainArm: boolean;
 }
@@ -17,23 +18,16 @@ export type StepEvent =
 
 export const idle: StepState = { armedLoops: new Set(), pendingMainArm: false };
 
-// Stands for the main loop, whose events carry no agent id. No agent id is empty.
-const mainLoop = '';
-
 // A step on the main loop covers its subagents too; a subagent's own step covers that subagent alone.
 export function isChecked(state: StepState, agentId: string | undefined): boolean {
-  return state.armedLoops.has(mainLoop) || state.armedLoops.has(agentId ?? mainLoop);
+  return state.armedLoops.has(undefined) || state.armedLoops.has(agentId);
 }
 
-// The skills that edit code. tddux-coach only explains, so it starts no step.
-const stepSkills = new Set(['tddux-red', 'tddux-green', 'tddux-refactor']);
+// The skills that edit code. tddux-coach only explains, so it starts no step. The engine gives the name with the
+// plugin's prefix; the bare name is accepted too.
+const stepSkill = /^(?:tddux:)?tddux-(?:red|green|refactor)$/;
 
-// The engine gives the name with the plugin's prefix; the bare name is accepted too.
-function startsStep(name: string): boolean {
-  return stepSkills.has(name.replace(/^tddux:/, ''));
-}
-
-function withArmed(state: StepState, loop: string): StepState {
+function withArmed(state: StepState, loop: string | undefined): StepState {
   return { ...state, armedLoops: new Set([...state.armedLoops, loop]) };
 }
 
@@ -41,23 +35,21 @@ export function stepAfter(state: StepState, event: StepEvent): StepState {
   switch (event.kind) {
     // A command can be typed while another turn runs, so it waits for the turn that runs its skill.
     case 'command.run': {
-      return startsStep(event.command) ? { ...state, pendingMainArm: true } : state;
+      return stepSkill.test(event.command) ? { ...state, pendingMainArm: true } : state;
     }
 
     case 'turn.start': {
       return state.pendingMainArm && event.agentId === undefined
-        ? { ...withArmed(state, mainLoop), pendingMainArm: false }
+        ? { ...withArmed(state, undefined), pendingMainArm: false }
         : state;
     }
 
     case 'tool.call': {
-      return startsStep(event.skill) ? withArmed(state, event.agentId ?? mainLoop) : state;
+      return stepSkill.test(event.skill) ? withArmed(state, event.agentId) : state;
     }
 
     case 'turn.complete': {
-      const ended = event.agentId ?? mainLoop;
-
-      return { ...state, armedLoops: new Set([...state.armedLoops].filter((loop) => loop !== ended)) };
+      return { ...state, armedLoops: new Set([...state.armedLoops].filter((loop) => loop !== event.agentId)) };
     }
 
     case 'session.end': {

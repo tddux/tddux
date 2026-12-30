@@ -37,6 +37,13 @@ const verdictRows: readonly VerdictRow[] = [
     expected: { verdict: 'refused', form: 'git stash' },
   },
   {
+    // In PowerShell the backticks would escape a letter and hide the undo.
+    name: 'a Bash call is read as Bash',
+    steps: greenStep,
+    call: { tool: 'Bash', command: 'echo `git stash`' },
+    expected: { verdict: 'refused', form: 'git stash' },
+  },
+  {
     name: 'other git during a step passes',
     steps: greenStep,
     call: { tool: 'Bash', command: 'git status' },

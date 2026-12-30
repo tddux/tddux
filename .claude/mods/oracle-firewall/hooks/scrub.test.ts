@@ -74,6 +74,17 @@ test('Grep counts lose the lines of store files, and the sums follow', () => {
   });
 });
 
+test('Grep counts with no lines and only store files come down to nothing', () => {
+  const found = { mode: 'count', filenames: [storeFile], numFiles: 1, numMatches: 40 } as const;
+
+  assert.deepEqual(scrubGrep({ ...found, filenames: [...found.filenames] }), {
+    mode: 'count',
+    filenames: [],
+    numFiles: 0,
+    numMatches: 0,
+  });
+});
+
 test('a Grep result that loses a file name keeps content that names no store path', () => {
   const found = { ...contentResult('1:x'), filenames: ['a.ts', storeFile], numFiles: 2 };
 
@@ -117,6 +128,7 @@ test('a withheld result of an interrupted command does not say that the command 
   const ran = { result: { stdout: storeFile, stderr: '', interrupted: true } };
 
   assert.deepEqual(decideScrub(ran).answer, { deny: withheldUnfinishedText() });
+  assert.match(withheldUnfinishedText(), /this command was interrupted\./);
 });
 
 test('a withheld result of a command that runs on in the background names its task', () => {

@@ -223,6 +223,55 @@ const undoRows = [
   { command: "git commit -m @'\n\u{1F600} it's\n'@; git stash", dialect: 'powershell', form: 'git stash' },
   { command: "git commit -m @'\n'quoted' it's\n'@; git stash", dialect: 'powershell', form: 'git stash' },
   { command: "echo x'\ny'; git stash", dialect: 'powershell', form: 'git stash' },
+  { command: "$x = @' \nit's\n'@; git stash", dialect: 'powershell', form: 'git stash' },
+  { command: "echo '@a'\"\nb\"; git stash", dialect: 'powershell', form: 'git stash' },
+  { command: 'git\tstash', dialect: 'bash', form: 'git stash' },
+  { command: 'git stash\r\ngit status\r\n', dialect: 'powershell', form: 'git stash' },
+  { command: 'g\\it stash', dialect: 'bash', form: 'git stash' },
+  { command: '& "g`it" stash', dialect: 'powershell', form: 'git stash' },
+  { command: 'case $1 in a) git stash;; esac', dialect: 'bash', form: 'git stash' },
+  { command: 'echo "`case $1 in a) git stash;; esac`"', dialect: 'bash', form: 'git stash' },
+  { command: 'echo "`date`"; git stash', dialect: 'bash', form: 'git stash' },
+  { command: 'echo "`echo $(date)`"; git stash', dialect: 'bash', form: 'git stash' },
+  { command: 'echo "$(echo `date`)"; git stash', dialect: 'bash', form: 'git stash' },
+  { command: 'cat << EOF > out.txt\nx\nEOF\ngit stash', dialect: 'bash', form: 'git stash' },
+  { command: 'cat <<- EOF\n\tx\n\tEOF\ngit stash', dialect: 'bash', form: 'git stash' },
+  { command: 'cat <<- EOF > out.txt\n\tx\n\tEOF\ngit stash', dialect: 'bash', form: 'git stash' },
+  { command: 'git 2>&- stash', dialect: 'bash', form: 'git stash' },
+  { command: 'cat <<-EOF\n\t\tx\n\t\tEOF\ngit stash', dialect: 'bash', form: 'git stash' },
+  { command: 'cat <<EOF\nEOF\ngit stash', dialect: 'bash', form: 'git stash' },
+  { command: 'cat <<EOF\nx\nEOF\necho a\ngit stash', dialect: 'bash', form: 'git stash' },
+  { command: 'cat <<A\nx\nA\ncat <<B\ny\nB\ngit stash', dialect: 'bash', form: 'git stash' },
+  { command: 'cat <<< "a"\ngit stash', dialect: 'bash', form: 'git stash' },
+  { command: '<# shift is << here #>\ngit stash', dialect: 'powershell', form: 'git stash' },
+  { command: 'git stash>out.txt', dialect: 'powershell', form: 'git stash' },
+  { command: 'git checkout main *>log.txt', dialect: 'bash', form: 'git checkout' },
+  { command: 'git checkout main v1>log.txt', dialect: 'bash', form: 'git checkout' },
+  { command: 'git checkout main 1v>log.txt', dialect: 'bash', form: 'git checkout' },
+  { command: 'git checkout main v1>log.txt', dialect: 'powershell', form: 'git checkout' },
+  { command: 'git checkout main 1v>log.txt', dialect: 'powershell', form: 'git checkout' },
+  { command: 'npm test >log.txt& git stash', dialect: 'bash', form: 'git stash' },
+  { command: 'try{git stash}catch{}', dialect: 'powershell', form: 'git stash' },
+  { command: 'if ($x) { git log @{u} } git stash', dialect: 'powershell', form: 'git stash' },
+  { command: 'git log @{1}; git checkout @{u} -- a.txt', dialect: 'powershell', form: 'git checkout' },
+  { command: 'bash -o pipefail -ec "git stash"', dialect: 'bash', form: 'git stash' },
+  { command: 'bash -o pipefail -ce "git stash"', dialect: 'bash', form: 'git stash' },
+  { command: 'pwsh -WorkingDirectory . -c "git stash"', dialect: 'powershell', form: 'git stash' },
+  { command: 'pwsh -c bash -o pipefail -c "git stash"', dialect: 'powershell', form: 'git stash' },
+  { command: 'cmd /d/c "git stash"', dialect: 'powershell', form: 'git stash' },
+  // Git Bash turns //c into /c before cmd sees it.
+  { command: 'cmd //c "git stash"', dialect: 'bash', form: 'git stash' },
+  { command: '$out=git stash', dialect: 'powershell', form: 'git stash' },
+  { command: '$out= git stash', dialect: 'powershell', form: 'git stash' },
+  { command: '$out =git stash', dialect: 'powershell', form: 'git stash' },
+  { command: '$out+=git stash', dialect: 'powershell', form: 'git stash' },
+  { command: 'pwsh -c "$a;git stash;$b=1"', dialect: 'bash', form: 'git stash' },
+  { command: 'if git stash; then true; fi', dialect: 'bash', form: 'git stash' },
+  { command: 'env -S git stash', dialect: 'bash', form: 'git stash' },
+  { command: 'git checkout -q main a.txt', dialect: 'bash', form: 'git checkout' },
+  { command: 'git checkout --patch', dialect: 'bash', form: 'git checkout' },
+  { command: 'git checkout --pathspec-from-file=paths.txt main', dialect: 'bash', form: 'git checkout' },
+  { command: 'git restore -q a.txt', dialect: 'bash', form: 'git restore' },
 ] as const;
 
 const passRows = [
@@ -340,6 +389,28 @@ const passRows = [
   { command: 'git checkout --ours', dialect: 'bash' },
   { command: "git commit -m @'\nit's off\ngit stash\n'@", dialect: 'powershell' },
   { command: 'git commit -m @"\n5" wide\ngit stash\n"@', dialect: 'powershell' },
+  { command: 'cat << EOF\ngit stash\nEOF', dialect: 'bash' },
+  { command: 'cat << EOF\nx\n\tEOF\ngit stash\nEOF', dialect: 'bash' },
+  { command: 'cat <<- EOF\n\tgit stash\n\tEOF', dialect: 'bash' },
+  { command: 'git checkout 2>&- main', dialect: 'bash' },
+  { command: 'cat <<EOF\nx\n\tEOF\ngit stash\nEOF', dialect: 'bash' },
+  { command: 'cat <<-EOF\nEOF\t\ngit stash\nEOF', dialect: 'bash' },
+  { command: 'cat <<A <<B\na\nA\ngit stash\nB', dialect: 'bash' },
+  { command: 'cat 3<<EOF\ngit stash\nEOF', dialect: 'bash' },
+  { command: 'cat >out.txt<<EOF\ngit stash\nEOF', dialect: 'bash' },
+  { command: 'git checkout main 10>log.txt', dialect: 'bash' },
+  { command: 'git checkout main >& out.txt', dialect: 'bash' },
+  { command: 'git checkout main 2>& 1', dialect: 'bash' },
+  { command: 'git checkout', dialect: 'bash' },
+  { command: 'bash run.sh -cache=1 "git stash"', dialect: 'bash' },
+  { command: 'cmd src/check.cmd "git stash"', dialect: 'powershell' },
+  { command: 'pwsh run.ps1 - "git stash"', dialect: 'powershell' },
+  { command: 'node -e', dialect: 'bash' },
+  { command: "node run.js \"'git stash'\"", dialect: 'bash' },
+  { command: "node run.js \"note--print='git stash'\"", dialect: 'bash' },
+  { command: './build=fast git stash', dialect: 'bash' },
+  { command: 'echo = git stash', dialect: 'bash' },
+  { command: '$EDITOR git stash', dialect: 'bash' },
 ] as const;
 
 const oddRows = [
@@ -425,6 +496,12 @@ test('the text for a failed check says the command did not run and what to do ne
   assert.match(guardFailedText, /guard failed while checking it/);
   assert.match(guardFailedText, /go on with the step without it/i);
   assert.match(guardFailedText, /stop and report that the guard failed/);
+});
+
+test('both texts have a space between their sentences', () => {
+  [refusalText('git stash'), guardFailedText].forEach((text) => {
+    assert.doesNotMatch(text, /[.,]\w/);
+  });
 });
 
 const gitTextRows = [

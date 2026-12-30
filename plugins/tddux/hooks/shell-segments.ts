@@ -3,7 +3,7 @@
 export type Dialect = 'bash' | 'powershell';
 
 const blanks = new Set([' ', '\t', '\r']);
-const separators = new Set([';', '&', '|', '\n']);
+const separators = new Set([';', '&', '|']);
 
 // The rest of a line that holds nothing more, tried at one index at a time.
 const lineEnd = /[ \t]*\r?\n/y;
@@ -17,14 +17,15 @@ interface Reading {
   words: string[];
   word: string | undefined;
   quote: Quote;
-  // Whether the open quote is that of a PowerShell here-string, whose text may hold quotes of its own.
-  hereString: boolean;
+  // Whether the open quote is that of a PowerShell here-string, whose text may hold quotes of its own. Set as a quote
+  // opens.
+  hereString?: boolean;
   redirection: boolean;
   targetFollows: boolean;
 }
 
 function startReading(): Reading {
-  return { words: [], word: undefined, quote: 'none', hereString: false, redirection: false, targetFollows: false };
+  return { words: [], word: undefined, quote: 'none', redirection: false, targetFollows: false };
 }
 
 // A heredoc seen on a line: its body is the lines after it, up to the one that holds only the delimiter.
@@ -53,7 +54,7 @@ export function shellSegments(command: string, dialect: Dialect): readonly (read
   let reading = startReading();
   let escaped = false;
   let comment = false;
-  let afterDollar = false;
+  let afterDollar: boolean | undefined;
   let bodyLine: string | undefined;
   // How many braces opened inside a word are still open.
   let refBraces = 0;
@@ -66,29 +67,36 @@ export function shellSegments(command: string, dialect: Dialect): readonly (read
 
   // A redirection and its target are no arguments of the command, so neither becomes a word.
   const endWord = (): void => {
+    const { word } = reading;
+
+    if (word === undefined) {
+      return;
+    }
+
     if (reading.redirection) {
-      const heredoc = dialect === 'bash' ? /^\d*<<(-?)(?!<)(.*)$/.exec(reading.word ?? '') : null;
+      const heredoc = dialect === 'bash' ? /^\d*<<(-?)(?!<)(.*)/.exec(word) : null;
 
       if (heredoc) {
-        const [, dash = '', delimiter = ''] = heredoc;
+        const [, dash, delimiter] = heredoc;
 
-        if (delimiter === '') {
-          delimiterFollows = dash === '-';
-        } else {
+        if (delimiter) {
           heredocs.push({ delimiter, stripsTabs: dash === '-' });
+        } else {
+          delimiterFollows = dash === '-';
         }
       }
 
-      reading.targetFollows = /[<>]$/.test(reading.word ?? '');
+      // The - of <<- stands in front of a delimiter; that of >&- closes a stream and has no target.
+      reading.targetFollows = /(?:[<>]|<<-)$/.test(word);
     } else if (reading.targetFollows) {
-      if (delimiterFollows !== undefined && reading.word !== undefined) {
-        heredocs.push({ delimiter: reading.word, stripsTabs: delimiterFollows });
+      if (delimiterFollows !== undefined) {
+        heredocs.push({ delimiter: word, stripsTabs: delimiterFollows });
         delimiterFollows = undefined;
       }
 
-      reading.targetFollows = reading.word === undefined;
-    } else if (reading.word !== undefined) {
-      reading.words.push(reading.word);
+      reading.targetFollows = false;
+    } else {
+      reading.words.push(word);
     }
 
     reading.word = undefined;
@@ -156,7 +164,12 @@ export function shellSegments(command: string, dialect: Dialect): readonly (read
   const opensHereString = (index: number): boolean => {
     lineEnd.lastIndex = index + 1;
 
-    return dialect === 'powershell' && /(?<![\w.-])@$/.test(reading.word ?? '') && lineEnd.test(command);
+    return (
+      dialect === 'powershell' &&
+      reading.word !== undefined &&
+      /(?<![\w.-])@$/.test(reading.word) &&
+      lineEnd.test(command)
+    );
   };
 
   // A here-string ends at a quote that starts a line and has @ after it; any other quote ends at the next one.
@@ -166,7 +179,6 @@ export function shellSegments(command: string, dialect: Dialect): readonly (read
   // By UTF-16 unit, so that an index here is an index into the command.
   command.split('').forEach((character, index) => {
     if (bodyLine !== undefined) {
-      afterDollar = false;
       skipBody(bodyLine, character);
 
       return;
@@ -174,7 +186,8 @@ export function shellSegments(command: string, dialect: Dialect): readonly (read
 
     const opensSubstitution = afterDollar && character === '(';
 
-    afterDollar = character === '$' && !comment && !escaped && reading.quote !== 'single';
+    // Comments and single quotes are read before a substitution is, so a $ in one needs no check here.
+    afterDollar = character === '$' && !escaped;
 
     if (comment) {
       if (character === '\n') {
@@ -226,23 +239,27 @@ export function shellSegments(command: string, dialect: Dialect): readonly (read
     } else if (blanks.has(character)) {
       endWord();
     } else if (character === '>' || character === '<') {
-      // Only a file descriptor number in front belongs to the redirection, or * for every PowerShell stream, and a
-      // doubled sign stays one operator.
-      const stream = dialect === 'powershell' ? /^(\d*|\*)$/ : /^\d*$/;
+      // Only a file descriptor number in front belongs to the redirection, or in PowerShell one digit or * for every
+      // stream, and a doubled sign stays one operator.
+      const stream = dialect === 'powershell' ? /^[\d*]$/ : /^\d+$/;
 
-      if (!stream.test(reading.word ?? '') && !(reading.redirection && reading.word?.endsWith(character))) {
+      if (
+        reading.word !== undefined &&
+        !stream.test(reading.word) &&
+        !(reading.redirection && reading.word.endsWith(character))
+      ) {
         endWord();
       }
 
       reading.redirection = true;
       append(character);
     } else if (character === '&' && reading.redirection && reading.word?.endsWith('>')) {
-      append(character);
-    } else if (dialect === 'powershell' && character === '{' && reading.word?.endsWith('@')) {
+      // The & of 2>&1 or >& ends no command, and the target may follow it after a blank.
+    } else if (character === '{' && reading.word?.endsWith('@')) {
       // A reflog or upstream reference such as stash@{0} or @{u}.
       refBraces += 1;
       append(character);
-    } else if (dialect === 'powershell' && character === '}' && refBraces > 0) {
+    } else if (character === '}' && refBraces > 0) {
       refBraces -= 1;
       append(character);
     } else if (character === '\n') {

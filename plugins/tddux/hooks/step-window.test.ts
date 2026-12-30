@@ -35,6 +35,8 @@ const skillRows = [
   { name: 'tddux-coach', starts: false },
   { name: 'tddux:tddux-coach', starts: false },
   { name: 'other:tddux-green', starts: false },
+  { name: 'other:tddux:tddux-green', starts: false },
+  { name: 'tddux:tddux-green-notes', starts: false },
 ] as const;
 
 skillRows.forEach(({ name, starts }) => {
