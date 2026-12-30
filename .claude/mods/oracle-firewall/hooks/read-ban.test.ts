@@ -84,6 +84,7 @@ const harmlessRows = [
   { name: 'Read with an empty path', tool: 'Read', input: { file_path: '' } },
   { name: 'Read whose path is no string, with no store name in it', tool: 'Read', input: { file_path: 42 } },
   { name: 'Read with no input at all', tool: 'Read', input: undefined },
+  { name: 'Read whose input is null', tool: 'Read', input: null },
   { name: 'Grep for the folder name outside the store', tool: 'Grep', input: { pattern: '\\.oracle', path: 'docs' } },
   { name: 'Grep with a glob that leaves the store out', tool: 'Grep', input: { pattern: 'x', glob: '!.oracle/**' } },
   { name: 'Grep that leaves out the store after another glob', tool: 'Grep', input: { pattern: 'x', glob: '*.md,!.oracle/**' } },
@@ -103,6 +104,25 @@ const harmlessRows = [
 harmlessRows.forEach(({ name, tool, input }) => {
   test(`${name} does not reach the store`, () => {
     assert.equal(reachesStore(tool, input), false);
+  });
+});
+
+const fileToolRows = [
+  { tool: 'Read', input: { file_path: 'a.md' } },
+  { tool: 'Edit', input: { file_path: 'a.md' } },
+  { tool: 'Write', input: { file_path: 'a.md' } },
+  { tool: 'NotebookEdit', input: { notebook_path: 'a.ipynb' } },
+  { tool: 'LSP', input: { filePath: 'a.ts' } },
+  { tool: 'Glob', input: { pattern: '*.md', path: 'docs' } },
+  { tool: 'Grep', input: { path: 'docs', glob: '*.md' } },
+  { tool: 'Bash', input: { command: 'git status' } },
+  { tool: 'PowerShell', input: { command: 'git status' } },
+  { tool: 'Monitor', input: { command: 'git status' } },
+] as const;
+
+fileToolRows.forEach(({ tool, input }) => {
+  test(`${tool} may name the store in a field through which it reaches no file`, () => {
+    assert.equal(reachesStore(tool, { ...input, note: `see ${store}` }), false);
   });
 });
 
