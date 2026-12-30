@@ -281,6 +281,12 @@ const undoRows = [
   { command: 'git clean -fd -e.env', dialect: 'bash', form: 'git clean' },
   { command: 'git restore -sSNAPSHOT a.txt', dialect: 'bash', form: 'git restore' },
   { command: 'git checkout -fbtopic', dialect: 'bash', form: 'git checkout' },
+  { command: 'x=$((1 << 3))\ngit reset --hard', dialect: 'bash', form: 'git reset' },
+  { command: '((x <<= 2))\ngit reset --hard', dialect: 'bash', form: 'git reset' },
+  { command: 'echo $(( (1 << 2) + 1 ))\ngit stash', dialect: 'bash', form: 'git stash' },
+  { command: "x=$((1 << 3))\ncat <<'EOF'\nit's\nEOF\ngit stash", dialect: 'bash', form: 'git stash' },
+  { command: "echo $(( $(wc -l <<'EOF'\nit's\nEOF\n) << 1 ))\ngit stash", dialect: 'bash', form: 'git stash' },
+  { command: "(cat <<'EOF'\nit's\nEOF\n)\ngit stash", dialect: 'bash', form: 'git stash' },
 ] as const;
 
 const passRows = [
