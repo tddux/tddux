@@ -819,20 +819,20 @@ test('the shipped table has no shape problem and no repeated id', () => {
 test('each entry takes out of its tracked file, and puts in, the characters it was written for, or copies or renames the folder it was written for', () => {
   assert.deepEqual(
     evasions.map((entry) => {
-      const source = join(repoRoot, ...entry.file.split('/'));
-
       if ('op' in entry) {
+        const source = join(repoRoot, ...entry.file.split('/'));
+
         return [entry.id, entry.op, entry.to, existsSync(join(source, 'SKILL.md')), existsSync(join(dirname(source), entry.to))];
       }
 
-      const counts = ({ file, find, repl }: { readonly file: string; readonly find: string | RegExp; readonly repl: string }): number[] => {
+      const counts = entry.edits.flatMap(({ file, find, repl }) => {
         const original = readFileSync(join(repoRoot, ...file.split('/')), 'utf8');
         const removed = original.length - original.replace(find, '').length;
 
         return [removed, original.replace(find, repl).length - original.length + removed];
-      };
+      });
 
-      return [entry.id, ...counts(entry), ...(entry.edits ?? []).flatMap(counts)];
+      return [entry.id, ...counts];
     }),
     expected.map((entry) =>
       'op' in entry ? [entry.id, entry.op, entry.to, true, false] : [entry.id, entry.removed, entry.added, ...(entry.edits ?? []).flatMap(({ removed, added }) => [removed, added])],

@@ -10,7 +10,7 @@ test('the description entries, in order, each well formed, caught and editing td
     [
       descriptionEvasions.map((e) => e.id),
       parseEvasions(descriptionEvasions).problems,
-      descriptionEvasions.filter((e) => e.file !== refactor || e.verdict !== 'caught').map((e) => e.id),
+      descriptionEvasions.filter((e) => 'op' in e || !e.edits.every(({ file }) => file === refactor) ||e.verdict !== 'caught').map((e) => e.id),
     ],
     [['M17', 'M17b', 'M1'], [], []],
   );

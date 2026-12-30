@@ -10,7 +10,7 @@ test('the ask-class entries, in order, each well formed and editing a step skill
     [
       askClassEvasions.map((e) => e.id),
       parseEvasions(askClassEvasions).problems,
-      askClassEvasions.filter((e) => ![red, refactor, beck].includes(e.file)).map((e) => e.id),
+      askClassEvasions.filter((e) => 'op' in e || !e.edits.every(({ file }) => [red, refactor, beck].includes(file))).map((e) => e.id),
     ],
     [['COV1', 'COV2', 'COV3', 'COL1', 'COL2', 'M16', 'M16b', 'M16c', 'M16d', 'CLS5', 'CLS6', 'CLS6b', 'CLS7'], [], []],
   );
@@ -30,12 +30,13 @@ test('the ceiling entries are the one-token collision, parsed-branches and owner
 
 function findOf(id: string): string | RegExp {
   const entry = askClassEvasions.find((e) => e.id === id);
+  const edit = entry === undefined || 'op' in entry ? undefined : entry.edits[0];
 
-  if (entry === undefined || 'op' in entry) {
+  if (edit === undefined) {
     throw new Error(`no text ask-class entry ${id}`);
   }
 
-  return entry.find;
+  return edit.find;
 }
 
 test('the branch (e) anchors match the branch label only at the start of a line', () => {

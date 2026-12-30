@@ -10,7 +10,7 @@ test('the prose-region entries, in order, each well formed and editing a step sk
     [
       proseRegionEvasions.map((e) => e.id),
       parseEvasions(proseRegionEvasions).problems,
-      proseRegionEvasions.filter((e) => ![red, green, refactor].includes(e.file)).map((e) => e.id),
+      proseRegionEvasions.filter((e) => 'op' in e || !e.edits.every(({ file }) => [red, green, refactor].includes(file))).map((e) => e.id),
     ],
     [['E3', 'E4', 'E6', 'M6', 'F5', 'F5b', 'F5c', 'F7', 'E5', 'M8b', 'M8c'], [], []],
   );

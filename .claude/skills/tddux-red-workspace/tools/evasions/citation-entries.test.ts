@@ -7,7 +7,11 @@ import { refactor } from './targets.ts';
 
 test('the citation entries, in order, each well formed and editing tddux-refactor', () => {
   assert.deepEqual(
-    [citationEvasions.map((e) => e.id), parseEvasions(citationEvasions).problems, citationEvasions.filter((e) => e.file !== refactor).map((e) => e.id)],
+    [
+      citationEvasions.map((e) => e.id),
+      parseEvasions(citationEvasions).problems,
+      citationEvasions.filter((e) => 'op' in e || !e.edits.every(({ file }) => file === refactor)).map((e) => e.id),
+    ],
     [['M7b', 'M10', 'M10b'], [], []],
   );
 });

@@ -52,7 +52,7 @@ import { handoffEvasions } from "./evasions/handoff-entries.ts";
 import { modeGateEvasions } from "./evasions/mode-gate-entries.ts";
 import { proseRegionEvasions } from "./evasions/prose-region-entries.ts";
 import { runEvasions, spawnGate } from "./evasions/run.ts";
-import { type Evasion, listLines, type Mutation, refusal } from "./evasions/shape.ts";
+import { type Evasion, listLines, refusal, type TextEdits } from "./evasions/shape.ts";
 import { skillFolderEvasions } from "./evasions/skill-folder-entries.ts";
 import { corpus } from "./evasions/targets.ts";
 import { isMain } from "../../../../tools/evals/is-main.ts";
@@ -71,9 +71,9 @@ export const evasions: readonly Evasion[] = [
   ...skillFolderEvasions,
 ];
 
-// Rule 9. Each entry is { id, what, file, find, repl }, applied like an evasion; `find: /$/` appends
+// Rule 9. Each entry is { id, what, edits: [{ file, find, repl }] }, applied like an evasion; `find: /$/` appends
 // to the end of the file, in a section no surface reads. None is recorded at present.
-export const stayGreen: readonly Mutation[] = [];
+export const stayGreen: readonly TextEdits[] = [];
 
 if (isMain(import.meta.main, import.meta.filename)) {
   const { argv } = process;

@@ -10,7 +10,7 @@ test('the mode-gate entries, in order, each well formed, caught and editing a st
     [
       modeGateEvasions.map((e) => e.id),
       parseEvasions(modeGateEvasions).problems,
-      modeGateEvasions.filter((e) => ![red, refactor].includes(e.file) || e.verdict !== 'caught').map((e) => e.id),
+      modeGateEvasions.filter((e) => 'op' in e || !e.edits.every(({ file }) => [red, refactor].includes(file)) ||e.verdict !== 'caught').map((e) => e.id),
     ],
     [['M18a', 'M18b', 'F1', 'M12'], [], []],
   );

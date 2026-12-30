@@ -10,7 +10,7 @@ test('the binding entries, in order, each well formed, caught and editing a step
     [
       bindingEvasions.map((e) => e.id),
       parseEvasions(bindingEvasions).problems,
-      bindingEvasions.filter((e) => ![red, green, beck].includes(e.file) || e.verdict !== 'caught').map((e) => e.id),
+      bindingEvasions.filter((e) => 'op' in e || !e.edits.every(({ file }) => [red, green, beck].includes(file)) ||e.verdict !== 'caught').map((e) => e.id),
     ],
     [['M14b', 'F2', 'F6'], [], []],
   );

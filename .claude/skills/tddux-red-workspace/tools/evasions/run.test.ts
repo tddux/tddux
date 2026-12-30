@@ -6,9 +6,10 @@ import { test } from 'node:test';
 
 import { hashTree } from '../plugin-tree.ts';
 import { applyFolder, type FolderOp, type GateRun, gateRunOf, runEvasions } from './run.ts';
-import type { Evasion, Mutation } from './shape.ts';
+import type { Evasion, TextEdit, TextEdits } from './shape.ts';
 
-const base = { id: 'X1', tracker: 'closed', what: 'probe what', claim: 'probe claim', file: 'a.md', find: 'old', repl: 'new' };
+const base = { id: 'X1', tracker: 'closed', what: 'probe what', claim: 'probe claim' };
+const plantIn = (file: string): TextEdit => ({ file, find: 'old', repl: 'new' });
 const green: GateRun = { code: 0, out: '  [PASS] all\n' };
 const header = [
   'rgr-routing EVASION suite -- each recorded evasion applied against the real gate',
@@ -16,10 +17,10 @@ const header = [
   '',
   '  baseline gate: exit 0 (verified before any mutation)\n',
 ];
-const caughtX1: Evasion = { ...base, file: 'x1.md', verdict: 'caught', expect: 'label-x1' };
-const openX2: Evasion = { ...base, id: 'X2', tracker: 'OPEN-2', file: 'x2.md', verdict: 'open', ceiling: 'reason two' };
-const ceilingX3: Evasion = { ...base, id: 'X3', tracker: 'OPEN-5', file: 'x3.md', verdict: 'ceiling', ceiling: 'reason three' };
-const stayS1: Mutation = { id: 'S1', what: 'stay what', file: 's1.md', find: 'old', repl: 'new' };
+const caughtX1: Evasion = { ...base, edits: [plantIn('x1.md')], verdict: 'caught', expect: 'label-x1' };
+const openX2: Evasion = { ...base, id: 'X2', tracker: 'OPEN-2', edits: [plantIn('x2.md')], verdict: 'open', ceiling: 'reason two' };
+const ceilingX3: Evasion = { ...base, id: 'X3', tracker: 'OPEN-5', edits: [plantIn('x3.md')], verdict: 'ceiling', ceiling: 'reason three' };
+const stayS1: TextEdits = { id: 'S1', what: 'stay what', edits: [plantIn('s1.md')] };
 const table = [caughtX1, openX2, ceilingX3];
 
 function copyRoot(t: { after: (fn: () => void) => void }, files: Readonly<Record<string, string | Buffer>> = {}): string {
@@ -58,7 +59,7 @@ function byMutatedFile(root: string, results: Readonly<Record<string, GateRun>>)
 
 interface Drive {
   readonly entries?: readonly Evasion[];
-  readonly stayGreen?: readonly Mutation[];
+  readonly stayGreen?: readonly TextEdits[];
   readonly only?: string | null | undefined;
   readonly root: string;
   readonly runGate: () => GateRun;
@@ -145,7 +146,7 @@ test('rule 2: the gate sees the mutated file, and the file is restored byte for 
   assert.deepEqual([seen, readFileSync(join(root, 'x1.md'), 'utf8')], [['x1.md old text\n', 'x1.md new text\n', 'x1.md old text\n'], 'x1.md old text\n']);
 });
 
-test('rule 2: an entry with further `edits` has every file mutated while the gate runs, and every one restored after', (t) => {
+test('rule 2: an entry with two edits has every file mutated while the gate runs, and every one restored after', (t) => {
   const root = copyRoot(t);
   const seen: string[][] = [];
   const read = () => ['x1.md', 'x2.md'].map((name) => readFileSync(join(root, name), 'utf8'));
@@ -155,7 +156,7 @@ test('rule 2: an entry with further `edits` has every file mutated while the gat
     return green;
   });
 
-  drive({ entries: [{ ...caughtX1, edits: [{ file: 'x2.md', find: 'old', repl: 'moved' }] }], stayGreen: [], root, runGate: gate.runGate });
+  drive({ entries: [{ ...caughtX1, edits: [plantIn('x1.md'), { file: 'x2.md', find: 'old', repl: 'moved' }] }], stayGreen: [], root, runGate: gate.runGate });
 
   assert.deepEqual(
     [seen[1], read()],
@@ -169,7 +170,7 @@ test('rule 2: an entry with further `edits` has every file mutated while the gat
 test('rule 2: two edits to one file are undone last first, so the file is restored byte for byte', (t) => {
   const root = copyRoot(t);
   const gate = fakeGate(() => green);
-  const { lines } = drive({ entries: [{ ...caughtX1, edits: [{ file: 'x1.md', find: 'text', repl: 'words' }] }], stayGreen: [], root, runGate: gate.runGate });
+  const { lines } = drive({ entries: [{ ...caughtX1, edits: [plantIn('x1.md'), { file: 'x1.md', find: 'text', repl: 'words' }] }], stayGreen: [], root, runGate: gate.runGate });
 
   assert.deepEqual([readFileSync(join(root, 'x1.md'), 'utf8'), lines.filter((line) => line.includes('[RESTORE'))], ['x1.md old text\n', []]);
 });
@@ -177,7 +178,7 @@ test('rule 2: two edits to one file are undone last first, so the file is restor
 test('rule 1: a further edit whose anchor does not match is a BAD TEST naming its file, and the first edit is undone', (t) => {
   const root = copyRoot(t);
   const gate = fakeGate(() => green);
-  const { lines } = drive({ entries: [{ ...caughtX1, edits: [{ file: 'x2.md', find: 'absent', repl: 'moved' }] }], stayGreen: [], root, runGate: gate.runGate });
+  const { lines } = drive({ entries: [{ ...caughtX1, edits: [plantIn('x1.md'), { file: 'x2.md', find: 'absent', repl: 'moved' }] }], stayGreen: [], root, runGate: gate.runGate });
 
   assert.deepEqual(
     [lines[4], gate.calls(), readFileSync(join(root, 'x1.md'), 'utf8')],
@@ -219,7 +220,7 @@ test('rule 2: a file that does not read back to the same bytes is a RESTORE fail
 
 test('rule 2: an edit restored after a later anchor missed, but not to the same bytes, is a RESTORE failure before the BAD TEST', (t) => {
   const root = copyRoot(t, { 'x1.md': Buffer.from([0x6f, 0x6c, 0x64, 0xff, 0x0a]) });
-  const { outcome, lines } = drive({ entries: [{ ...caughtX1, edits: [{ file: 'x2.md', find: 'absent', repl: 'moved' }] }], stayGreen: [], root, runGate: fakeGate(() => green).runGate });
+  const { outcome, lines } = drive({ entries: [{ ...caughtX1, edits: [plantIn('x1.md'), { file: 'x2.md', find: 'absent', repl: 'moved' }] }], stayGreen: [], root, runGate: fakeGate(() => green).runGate });
 
   assert.deepEqual(
     [outcome.failures, lines.slice(4, 6)],
@@ -323,14 +324,19 @@ test('rule 7: the summary counts several malformed entries', (t) => {
   assert.equal(lines.at(-1), 'SUMMARY: EVASIONS RED -- 2 malformed entries; nothing was run');
 });
 
-[openX2, ceilingX3].forEach((entry) => {
+(
+  [
+    [openX2, 'x2.md'],
+    [ceilingX3, 'x3.md'],
+  ] as const
+).forEach(([entry, file]) => {
   test(`rule 8: a ${entry.verdict} entry that the gate now catches fails as VERDICT with its FAIL lines, counted as a failure only`, (t) => {
     const root = copyRoot(t);
     const { outcome, lines } = drive({
       entries: [entry],
       stayGreen: [],
       root,
-      runGate: byMutatedFile(root, { [entry.file]: { code: 1, out: '  [PASS] fine\n    [FAIL] first\n  [FAIL] second  \n' } }),
+      runGate: byMutatedFile(root, { [file]: { code: 1, out: '  [PASS] fine\n    [FAIL] first\n  [FAIL] second  \n' } }),
     });
 
     assert.deepEqual(

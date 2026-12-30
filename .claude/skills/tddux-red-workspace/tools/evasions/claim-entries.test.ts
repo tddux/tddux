@@ -7,7 +7,11 @@ import { red, refactor } from './targets.ts';
 
 test('the claim entries, in order, each well formed and editing a step skill', () => {
   assert.deepEqual(
-    [claimEvasions.map((e) => e.id), parseEvasions(claimEvasions).problems, claimEvasions.filter((e) => ![red, refactor].includes(e.file)).map((e) => e.id)],
+    [
+      claimEvasions.map((e) => e.id),
+      parseEvasions(claimEvasions).problems,
+      claimEvasions.filter((e) => 'op' in e || !e.edits.every(({ file }) => [red, refactor].includes(file))).map((e) => e.id),
+    ],
     [['E2', 'M19', 'F3', 'F4', 'F4c', 'F4b'], [], []],
   );
 });
@@ -21,12 +25,13 @@ test('the one ceiling entry is the refactoring-ask literal-phrase record, with i
 
 function findOf(id: string): string | RegExp {
   const entry = claimEvasions.find((e) => e.id === id);
+  const edit = entry === undefined || 'op' in entry ? undefined : entry.edits[0];
 
-  if (entry === undefined || 'op' in entry) {
+  if (edit === undefined) {
     throw new Error(`no text claim entry ${id}`);
   }
 
-  return entry.find;
+  return edit.find;
 }
 
 test('the terminal-rewriting anchor takes the whole branch (e), every continuation line and nothing after it', () => {

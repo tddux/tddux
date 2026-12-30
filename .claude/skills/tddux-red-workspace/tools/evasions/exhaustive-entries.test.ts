@@ -10,7 +10,7 @@ test('the exhaustive entries, in order, each well formed and editing a step skil
     [
       exhaustiveEvasions.map((e) => e.id),
       parseEvasions(exhaustiveEvasions).problems,
-      exhaustiveEvasions.filter((e) => ![red, green, refactor, beck, corpus].includes(e.file)).map((e) => e.id),
+      exhaustiveEvasions.filter((e) => 'op' in e || !e.edits.every(({ file }) => [red, green, refactor, beck, corpus].includes(file))).map((e) => e.id),
     ],
     [['E1', 'E7', 'M5', 'M14', 'M4', 'M2', 'M2b', 'M9', 'PIN1', 'PIN2', 'PIN3', 'PIN4'], [], []],
   );
@@ -25,12 +25,13 @@ test('the one ceiling entry is the residual-claim blocklist record, with its rea
 
 function findOf(id: string): string | RegExp {
   const entry = exhaustiveEvasions.find((e) => e.id === id);
+  const edit = entry === undefined || 'op' in entry ? undefined : entry.edits[0];
 
-  if (entry === undefined || 'op' in entry) {
+  if (edit === undefined) {
     throw new Error(`no text exhaustive entry ${id}`);
   }
 
-  return entry.find;
+  return edit.find;
 }
 
 test('the branch-deleting anchor takes a whole branch, every continuation line and nothing after it', () => {
