@@ -48,13 +48,14 @@ Lars, 2026-12-30 (02:00 CET): "/lars-mode You are running in AFK mode overnight"
 
 3. **Permission rules for the read ban's own files.** An agent can still edit `.claude/mods/` and the settings file that
    enables the mod. Recommendation: two `ask` rules in `.claude/settings.json`; D-16 limits that file to two keys, so it
-   needs Lars's yes. Default applied: none added; AGENTS.md says that the guard does not protect its own files.
+   needs Lars's yes. Lars, 2026-12-30: "2: No". None added; AGENTS.md says that the guard does not protect its own
+   files. Closed.
 4. **"`git grep`/`rg` for search" in CLAUDE.md and PROJECT.md.** Under the ban one matching line withholds the whole
-   output of a shell search. Recommendation: name the Grep tool instead. Default applied: unchanged.
+   output of a shell search. Recommendation: name the Grep tool instead. Lars, 2026-12-30: "3: OK". Changed in both. Closed.
 5. **The installed `tddux` plugin is active in this repository.** The untracked `.claude/settings.local.json` that
-   disabled it is missing on this machine. Recommendation: disable it again. Default applied: no `tddux:*` skill is used.
+   disabled it is missing on this machine. Recommendation: disable it again. Lars, 2026-12-30: "4: OK". The file is back; it applies from the next reload or start. Closed.
 6. **Five merged worktrees of Claude's agents** under `.claude/worktrees/`. Recommendation: delete them with their
-   branches. Default applied: left in place.
+   branches. Lars, 2026-12-30: "5: OK". All five are deleted. Closed.
 
 ## Decision log (append only; stamped with `date -u`)
 
