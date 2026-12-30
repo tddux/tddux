@@ -1,0 +1,109 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+
+import { formatLine } from '../lib/report.ts';
+import type { AskClass } from './ask-classes.ts';
+import { beckReferenceFile, buildContext, type GateContext } from './context.ts';
+import { editSurface, realGateContext } from './context-edits.ts';
+import { seamParts } from './seam-parts.ts';
+
+const label = '[cls-05] seam parts -- beck-seam';
+
+const classes: readonly AskClass[] = [
+  { id: 'clean-up', matchTokens: ['clean up this function'], cases: [] },
+  { id: 'no-tests', matchTokens: ['target', 'no tests'], cases: [] },
+];
+
+// The real context with the seam's file replaced.
+const withSeamFile = (text: string): GateContext => {
+  const real = realGateContext();
+
+  return buildContext({ ...real, markdown: new Map(real.markdown).set(beckReferenceFile, text) });
+};
+
+const rowOf = (lines: ReturnType<typeof seamParts>): string | undefined => lines.map(formatLine).find((line) => line.includes(`${label} -- `));
+
+const seamRow = (seam: string, listed: readonly string[] = []): string | undefined =>
+  rowOf(seamParts(withSeamFile(`# Loop\n\n## The seam across the three steps\n\n${seam}\n\n## Next\n\nDraw a map.\n`), classes, listed));
+
+test('the real tree passes the seam parts row', () => {
+  assert.deepEqual(seamParts(realGateContext()).map(formatLine), [
+    '[cls-05] seam parts -- every part of the seam holds a registered ask class or is listed connecting text',
+    `  [PASS] ${label} -- 40 parts, 20 connecting`,
+    '',
+  ]);
+});
+
+const realRow = (pattern: RegExp, replacement: string): string | undefined => rowOf(seamParts(editSurface(realGateContext(), 'beck-seam', pattern, replacement)));
+
+test('an ask added inside a list of registered asks is unregistered', () => {
+  assert.deepEqual(
+    [realRow(/clean up this function, /, 'clean up this function, rename this variable, '), realRow(/how to name it,/, 'how to name it, how to mock a clock,')],
+    [`  [FAIL] ${label} -- UNREGISTERED "rename this variable"`, `  [FAIL] ${label} -- UNREGISTERED "how to mock a clock"`],
+  );
+});
+
+test('an ask that a negation hides from the rules that read routes is unregistered', () => {
+  assert.equal(
+    realRow(/Anything outside those/, 'An ask to rename a variable with no callers is tddux-refactor. Anything outside those'),
+    `  [FAIL] ${label} -- UNREGISTERED "An ask to rename a variable with no ..."`,
+  );
+});
+
+test('a listed text the seam words differently is stale, and its new wording is unregistered', () => {
+  assert.equal(realRow(/Classify the ask,/, 'Sort the ask,'), `  [FAIL] ${label} -- UNREGISTERED "Sort the ask"; STALE "Classify the ask"`);
+});
+
+test('a class counts for a part only when the part holds all its tokens', () => {
+  assert.equal(seamRow('a target that carries no tests, a target, no tests.'), `  [FAIL] ${label} -- UNREGISTERED "a target"; UNREGISTERED "no tests."`);
+});
+
+test('a mark with no space after it, or a hyphen inside a word, does not end a part', () => {
+  assert.equal(seamRow('Clean up this function at 10:30 in a,b or c;d or e--f or g-h.'), `  [PASS] ${label} -- 1 parts, 0 connecting`);
+});
+
+test('a part that holds no class and is not listed is unregistered, named by its first words', () => {
+  assert.equal(
+    seamRow('Rename a variable that has\nno callers in this module at all.'),
+    `  [FAIL] ${label} -- UNREGISTERED "Rename a variable that has no callers in ..."`,
+  );
+});
+
+test('a comma, a semicolon, a colon and a spaced double hyphen each end a part, and each unregistered part is named', () => {
+  assert.equal(
+    seamRow('Clean up this function, mock a clock; clean up this function: rename a class -- clean up this function -- sort a list. Clean up this function.'),
+    `  [FAIL] ${label} -- UNREGISTERED "mock a clock"; UNREGISTERED "rename a class"; UNREGISTERED "sort a list."`,
+  );
+});
+
+test('a listed part passes, and the row counts the parts and the listed texts', () => {
+  assert.equal(
+    seamRow('Classify the ask, then clean up this\nfunction, and tidy up. Classify the ask, and tidy up.', ['Classify the ask', 'and tidy up.']),
+    `  [PASS] ${label} -- 5 parts, 2 connecting`,
+  );
+});
+
+test('a listed text that no part equals, or that holds a class, is stale', () => {
+  assert.equal(
+    seamRow('Clean up this function, and classify the ask.', ['classify the ask', 'and classify the ask.', 'Clean up this function', 'then take the first branch that fits this one']),
+    `  [FAIL] ${label} -- STALE "classify the ask"; STALE "Clean up this function"; STALE "then take the first branch that fits this ..."`,
+  );
+});
+
+test('a seam whose file, heading or surface is gone fails, and never passes as an empty seam', () => {
+  const real = realGateContext();
+  const contexts = [
+    withSeamFile(''),
+    withSeamFile('# Loop\n\n## The seam\n\nClean up this function.\n'),
+    buildContext({ ...real, surfaces: real.surfaces.filter(({ id }) => id !== 'beck-seam') }),
+  ];
+
+  assert.deepEqual(
+    contexts.map((context) => rowOf(seamParts(context, classes, []))),
+    contexts.map(() => `  [FAIL] ${label} -- the seam section was not found: its surface, its file or its heading is gone`),
+  );
+});
+
+test('a seam whose every part holds a class passes', () => {
+  assert.equal(seamRow('Clean up this function.'), `  [PASS] ${label} -- 1 parts, 0 connecting`);
+});
