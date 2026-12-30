@@ -70,7 +70,8 @@ Lars, 2026-12-30 (02:00 CET): "/lars-mode You are running in AFK mode overnight"
     40's code review). Recommendation: delete them with their branches when the milestone's work is done.
 11. **Sign-off that plan 41-06 changed nothing a slim session sees.** The plan reserves this check for a person. Its only
     change to `tools/evals/slim.ts` (31af0a63) is two lines that write `raw/undos.json` after the session has ended and
-    been graded; `slimArgs` is unchanged. Recommendation: accept. It is the last item that holds Phase 41 open.
+    been graded; `slimArgs` is unchanged. Recommendation: accept. Lars, 2026-12-30 (UTC): "1. Sign-off for plan 41-06: OK".
+    Closed.
 
 ## Decision log (append only; stamped with `date -u`)
 
@@ -124,3 +125,4 @@ Lars, 2026-12-30 (02:00 CET): "/lars-mode You are running in AFK mode overnight"
 | 2026-12-30T18:00Z | GitHub raised three new alerts for minimatch in the lockfiles of the eval tools and both skill workspaces (GHSA-p9q2-3w37-w9wr). Claude raised their shared override from 11.0.12 to 11.0.28, outside any plan, since it is one pin and CI checks it. The alerts on `main` close when the milestone merges | alerts 117 to 119; `npm audit` finds nothing in the three |
 | 2026-12-30T19:04Z | CI on 416e7191, with the new minimatch: Names, Evals check and all three mutation runs passed. Still waiting for Lars on open items 2 and 9 | runs 52806999523, 52806999732, 52806999652, 52806999475 |
 | 2026-12-30T23:42Z | Third verification of Phase 41: 22/22, three by Lars's overrides, no gap; still `human_needed` for one sign-off that only a person may give (open item 11). The hand reading of the first slim run is deferred to Phase 42 and named in ROADMAP.md | 41-VERIFICATION.md |
+| 2026-12-31T00:00Z | Phase 41 closed: the verifier set `passed` after Lars's sign-off, 21 learnings are extracted, copied and rolled up. Lars says the books are in place, so the `oracle` agent may run and Phase 42 goes on while Lars reloads for plan 40-08 | 41-VERIFICATION.md, 41-LEARNINGS.md |

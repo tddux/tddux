@@ -12,10 +12,10 @@ last_activity_desc: Phase 40 execution started
 state_head: ab92fad74f92b0182932d9bd10e972847bd1f5eb
 progress:
   total_phases: 6
-  completed_phases: 2
-  total_plans: 19
-  completed_plans: 13
-  percent: 38
+  completed_phases: 3
+  total_plans: 26
+  completed_plans: 25
+  percent: 50
 ---
 
 # Project State
@@ -33,7 +33,7 @@ See: .planning/PROJECT.md (updated 2026-12-20 -- started milestone v0.2.1)
 Phase: 40 (Git-undo guard and oracle read ban) -- EXECUTING
 Plan: 7 of 8 (40-01 to 40-07 done: the guards' modules score 100.00 in CI and every probe passed; 40-08 Task 1 done and
 reviewed, Tasks 2 and 3 wait for Lars and the books).
-Phase 41 depends only on Phase 39 and runs meanwhile: all seven plans are merged, 41-07 being the gap closure after the first verification (13/15) and the code review. Lars accepted the undo rule's six limits on 2026-12-30 ("1: OK"). The third verification is 22/22 but still `human_needed` for one sign-off by Lars: that plan 41-06 changed nothing a slim session sees. Security and validation are done with nothing open. Learnings and closing the phase wait for that sign-off. The overnight run's contract, open items and decisions are in `.planning/AFK-LOG-v0.2.1.md`.
+Phase 41, which depends only on Phase 39, is complete (2026-12-31): 7 of 7 plans, verification `passed` 22/22 with three overrides by Lars, code review with nothing open, security and validation done, learnings extracted. The books are in place (Lars, 2026-12-31). The overnight run's contract, open items and decisions are in `.planning/AFK-LOG-v0.2.1.md`.
 Status: Executing Phase 40
 Last activity: 2026-12-30 -- Phase 40 execution resumed on a new machine at plan 40-03, which restarts from the
 branch tip. The old machine's `D:/tmp/slim-claude-p/guard-40` and `guard-spike-38` folders are gone: read every

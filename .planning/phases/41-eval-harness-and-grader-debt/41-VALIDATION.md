@@ -64,6 +64,8 @@ The undo rule's limits are decided. Lars answered "1: OK" to Claude's recommenda
 above `takesBack` in `tools/evals/undos.ts`; the overrides in 41-VERIFICATION.md record it. An accepted limit is no
 behavior to test. The report legend names the limits, and `aggregate-spend.test.ts` holds its text.
 
+Note by Claude, 2026-12-31: Lars has since given the sign-off that this section, the manual-only table and the approval
+line call pending ("1. Sign-off for plan 41-06: OK"; see 41-VERIFICATION.md). At the audit it read:
 One sign-off is still Lars's and is not given: that plan 41-06 changed nothing a slim session sees (see the manual-only
 table below, and "Human Verification Required" in 41-VERIFICATION.md).
 

@@ -20,9 +20,9 @@ research skipped) and "3: Include" (IR-13). Sources: backlog 999.6-999.10 in ROA
 
 ### Undo checks (UNDO)
 
-- [ ] **UNDO-01**: Every undo in the green step is checked against the file's before-hash, and a run that leaves a
+- [x] **UNDO-01**: Every undo in the green step is checked against the file's before-hash, and a run that leaves a
   file differing from it is reported as an incomplete undo.
-- [ ] **UNDO-02**: The aggregate's undo list counts only runs that wrote a GREEN line.
+- [x] **UNDO-02**: The aggregate's undo list counts only runs that wrote a GREEN line.
 
 ### Eval cases (CASE)
 
@@ -54,13 +54,13 @@ research skipped) and "3: Include" (IR-13). Sources: backlog 999.6-999.10 in ROA
 
 ### Eval harness and tooling (HARN)
 
-- [ ] **HARN-01**: Grader specs live in one record, spend is computed in one module, and the Phase 29 spike code is
+- [x] **HARN-01**: Grader specs live in one record, spend is computed in one module, and the Phase 29 spike code is
   retired, with every suite green.
-- [ ] **HARN-02**: The workspace-tool refactors deferred from the milestone review (G2 majors and minors) are done
+- [x] **HARN-02**: The workspace-tool refactors deferred from the milestone review (G2 majors and minors) are done
   with their tests green.
-- [ ] **HARN-03**: Round 3's Low items are fixed: `min` per case or the snapshot held out (bug R3-1), the red spec's
+- [x] **HARN-03**: Round 3's Low items are fixed: `min` per case or the snapshot held out (bug R3-1), the red spec's
   fixed API (bug R3-3), and quality R3-1 to R3-4.
-- [ ] **HARN-04**: The phase 37 review's Info items IN-01 to IN-04 and grader notes G4 F6, W2 and W5 are fixed or
+- [x] **HARN-04**: The phase 37 review's Info items IN-01 to IN-04 and grader notes G4 F6, W2 and W5 are fixed or
   declined with a reason.
 - [x] **HARN-05**: The post step's git calls run with `-c core.fsmonitor=false`.
 
@@ -100,7 +100,7 @@ research skipped) and "3: Include" (IR-13). Sources: backlog 999.6-999.10 in ROA
 
 ### Routing registry (REG)
 
-- [ ] **REG-01**: An ask added to the seam but not to the ask-class registry is reported, and a registry token does
+- [x] **REG-01**: An ask added to the seam but not to the ask-class registry is reported, and a registry token does
   not match an unrelated sentence (IR-13).
 
 ## Future Requirements
@@ -125,8 +125,8 @@ research skipped) and "3: Include" (IR-13). Sources: backlog 999.6-999.10 in ROA
 | Requirement | Phase | Status |
 |-------------|-------|--------|
 | MEAS-01 | Phase 43 | Pending |
-| UNDO-01 | Phase 41 | Pending |
-| UNDO-02 | Phase 41 | Pending |
+| UNDO-01 | Phase 41 | Complete |
+| UNDO-02 | Phase 41 | Complete |
 | CASE-01 | Phase 42 | Pending |
 | CASE-02 | Phase 42 | Pending |
 | CASE-03 | Phase 42 | Pending |
@@ -137,10 +137,10 @@ research skipped) and "3: Include" (IR-13). Sources: backlog 999.6-999.10 in ROA
 | SKL-03 | Phase 43 | Pending |
 | SKL-04 | Phase 43 | Pending |
 | SKL-05 | Phase 43 | Pending |
-| HARN-01 | Phase 41 | Pending |
-| HARN-02 | Phase 41 | Pending |
-| HARN-03 | Phase 41 | Pending |
-| HARN-04 | Phase 41 | Pending |
+| HARN-01 | Phase 41 | Complete |
+| HARN-02 | Phase 41 | Complete |
+| HARN-03 | Phase 41 | Complete |
+| HARN-04 | Phase 41 | Complete |
 | HARN-05 | Phase 39 | Complete |
 | SEC-02 | Phase 39 | Complete |
 | SEC-03 | Phase 39 | Complete |
@@ -153,7 +153,7 @@ research skipped) and "3: Include" (IR-13). Sources: backlog 999.6-999.10 in ROA
 | INP-01 | Phase 39 | Complete |
 | INP-02 | Phase 39 | Complete |
 | INP-03 | Phase 39 | Complete |
-| REG-01 | Phase 41 | Pending |
+| REG-01 | Phase 41 | Complete |
 
 **Coverage:**
 - v0.2.1 requirements: 30 total

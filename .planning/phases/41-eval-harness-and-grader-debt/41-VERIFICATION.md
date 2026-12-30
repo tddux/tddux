@@ -1,7 +1,7 @@
 ---
 phase: 41-eval-harness-and-grader-debt
-verified: 2026-12-30T23:36:40Z
-status: human_needed
+verified: 2026-12-30T23:41:05Z
+status: passed
 score: 22/22 must-haves verified
 covered_files:
   - ".claude/skills/tddux-red-workspace/package.json"
@@ -143,6 +143,7 @@ re_verification:
   gaps_closed:
     - "SC3, D-14 as amended and plan 41-07 truth 1: PASSED (override), Lars accepted the six limits"
     - "Plan 41-07 truth 5: CI shows 100 for undos.ts, aggregate.ts and trace.ts"
+    - "Plan 41-06 judgment-tier prohibition: signed off by Lars on 2026-12-30"
   gaps_remaining: []
   regressions: []
 deferred:
@@ -154,11 +155,7 @@ deferred:
     evidence: "ROADMAP.md: 'what the coach presents for a green that is two moves ... the part of IN-03 that Phase 41's D-11 left open'"
   - truth: "The first real slim run's raw/undos.json is read by hand against its transcript"
     addressed_in: "Phase 42 (or 43, at the first slim run)"
-    evidence: "STATE.md Pending Todos names it as owed by plan 41-06; 41-CONTEXT.md allows no paid run in Phase 41. ROADMAP.md Phase 42 does not name the reading"
-human_verification:
-  - test: "Sign off the plan 41-06 prohibition: no hook added to slim runs, nothing a session sees changed (judgment tier)"
-    expected: "Lars says yes. slim.ts gained one import and one call after grading; slimArgs is unchanged"
-    why_human: "unverified-prohibition -- human review recommended. The plan marks it verification: judgment, which the verifier may not close by its own reading, although the diff evidence shows it holds"
+    evidence: "ROADMAP.md Phase 42 Sources: 'Also owed from Phase 41: read the first slim run's raw/undos.json by hand against its transcript'; STATE.md Pending Todos; 41-CONTEXT.md allows no paid run in Phase 41"
 ---
 
 # Phase 41: Eval harness and grader debt Verification Report
@@ -166,10 +163,11 @@ human_verification:
 **Phase Goal:** The eval tools keep one home per record, catch an undo that leaves a file behind, and report a routing
 ask the registry lacks, so the case redesign and the final re-measure run on graders that are simpler and tell undos
 apart.
-**Verified:** 2026-12-30T23:36:40Z
-**Status:** human_needed
-**Re-verification:** Yes, the third verification
-**HEAD:** 3711d930
+**Verified:** 2026-12-30T23:41:05Z
+**Status:** passed
+**Re-verification:** Yes, the third verification, updated with Lars's sign-off
+**HEAD:** c1db6fa0 (only `.planning` files changed since 3711d930, where the tests ran; none of them is covered by the
+digest)
 
 ## Goal Achievement
 
@@ -218,10 +216,16 @@ dependency pin.
 | Guard against a new flag | `slim.test.ts` compares the whole `slimArgs` result; it passes |
 | Other files of the merge | no file under `plugins/`, no prompt, scaffold, template or suite definition |
 
-The verifier's reading is that the prohibition holds, on mechanical evidence. It stays flagged
-(unverified-prohibition, human review recommended) only because the plan marks it judgment tier and no person has
-signed it off. Lars has not been asked about it. The launcher that `slimArgs` feeds is outside this repository, so no
-commit of this plan could change it.
+**Result: holds, signed off by Lars.** The plan marks it judgment tier, so it needed a person.
+
+- Asked: "Sign-off for plan 41-06: do you accept that it changed nothing an eval session sees? I recommend yes. It
+  adds two lines to `tools/evals/slim.ts` that save the undo record after the session has ended and been graded. The
+  arguments a session starts with are unchanged."
+- Lars answered, verbatim, on 2026-12-30 (UTC): "1. Sign-off for plan 41-06: OK"
+
+The question names what a session sees. The "no hook" half rests on the unchanged arguments, which the question states
+and `slim.test.ts` holds. The launcher that `slimArgs` feeds is outside this repository, so no commit of this plan
+could change it.
 
 ### Deferred Items
 
@@ -229,12 +233,11 @@ commit of this plan could change it.
 |---|------|--------------|----------|
 | 1 | G4 F6 and W2 grader notes | Phase 42 | Named in the Sources line of Phase 42 |
 | 2 | IN-03, the two-moves part | Phase 43 | Named in ROADMAP.md as in scope for its discussion |
-| 3 | First real slim run read by hand | Phase 42 or 43 | STATE.md Pending Todos |
+| 3 | First real slim run read by hand | Phase 42 or 43 | ROADMAP.md Phase 42 Sources; STATE.md Pending Todos |
 
 Item 3 does not hold this phase open: no real run can exist inside a phase that allows no paid run (`evals/results`
 holds no `raw/post.json` on this machine), no success criterion of Phase 41 asks for one (SC3 names a fixture run),
-and D-14 places the check at the first real run. Its trackers are STATE.md, D-14 and 41-VALIDATION.md. A line under
-Phase 42 in ROADMAP.md would keep it from being missed.
+and D-14 places the check at the first real run.
 
 Also carried to Phase 42 as an open question, not a must-have: in the loop cases a weakened older test passes every
 substance grader (B2 of the grader review).
@@ -267,7 +270,7 @@ Read with `gh run view`; every job of every run succeeded.
 | 7f65ecdd | Evals mutation; Workspace mutation | 52781023785; 52781023720 |
 | 416e7191 | Evals check; Names check; Guards mutation; Evals mutation; Workspace mutation | 52806999523; 52806999547; 52806999732; 52806999652; 52806999475 |
 
-`416e7191..3711d930` changes only `.planning` files.
+`416e7191..c1db6fa0` changes only `.planning` files.
 
 ### Test Quality Audit
 
@@ -305,7 +308,7 @@ No ID that REQUIREMENTS.md maps to Phase 41 is missing from the plans.
 | No prompt, scaffold, template, overlay or suite.json changed by the phase's plans | test | holds |
 | No "match" or "complete" without a recorded hash | test | holds (undos.test.ts) |
 | No file named by a transcript is opened | test | holds, now with its own test (638a4654) |
-| No hook added to slim runs | judgment | unverified-prohibition, human review recommended; see above |
+| No hook added to slim runs | judgment | holds, signed off by Lars on 2026-12-30; see above |
 
 ### Decision Coverage
 
@@ -318,30 +321,28 @@ No `TBD`, `FIXME` or `XXX` added since 7f65ecdd.
 | File | Line | Pattern | Severity | Impact |
 |------|------|---------|----------|--------|
 | tools/evals/undos.ts | `commonLines` | `shortcut:` line comparison of every line with every line | info | named limit with its upgrade path |
-| 41-VALIDATION.md, 41-SECURITY.md | "Open", note on T-41-23 | still read the undo limits as undecided; `nyquist_compliant: false` | info | stale since Lars's answer; validate-phase updates the first |
+| 41-VALIDATION.md | "Open", manual-only table, Approval | still reads the plan 41-06 sign-off as not given | info | stale since Lars's answer |
 | .planning/ROADMAP.md, REQUIREMENTS.md | progress row, status table | Phase 41 reads "Not started" and "Pending" | info | updated when the phase closes |
 
 ### Human Verification Required
 
-1. **The plan 41-06 prohibition.** Question for Lars: do you accept that plan 41-06 added no hook to slim runs and
-   changed nothing a session sees? The recording code runs after the session has ended and been graded, and the
-   arguments a session starts with are unchanged. Claude recommends yes. Why a person: the plan marks it judgment
-   tier.
+None. The one item, the plan 41-06 prohibition, was signed off by Lars on 2026-12-30.
 
 ### Gaps Summary
 
-No gap. All 22 truths hold, three by Lars's override for the undo rule's six limits, and CI confirms the mutation
-claim that was pending. One sign-off is left, on the judgment-tier prohibition.
+No gap. All 22 truths hold, three by Lars's override for the undo rule's six limits, CI confirms the mutation claim,
+and Lars signed off the judgment-tier prohibition. The phase goal is achieved.
 
 ### Not checked
 
 - No Stryker run, full `check` script or paid session was run locally.
-- The override text records Lars's "1: OK" as the file and the brief give it; the verifier did not see the message.
+- Lars's two answers, "1: OK" and "1. Sign-off for plan 41-06: OK", reached the verifier as verbatim quotes from the
+  coordinating session; the verifier did not see the messages.
 - The undo probes of the second verification were not run again; `undos.ts` changed only in its comment since.
 - Mutation logs were read for the Evals mutation run 52806999652 only; the other mutation runs by their conclusion.
 - The replay has not met a real transcript (deferred item 3).
 
 ---
 
-_Verified: 2026-12-30T23:36:40Z_
+_Verified: 2026-12-30T23:41:05Z_
 _Verifier: Claude (gsd-verifier)_
