@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { findUndo } from './undo-forms.ts';
+import { findUndo, mayHoldGit, refusalText } from './undo-forms.ts';
 
 const undoRows = [
   { command: 'git checkout -- a.txt', dialect: 'bash', form: 'git checkout' },
@@ -479,6 +479,32 @@ const cases = [
 cases.forEach(({ name, command, dialect, expected }) => {
   test(name, () => {
     assert.equal(findUndo(command, dialect), expected);
+  });
+});
+
+test('the refusal names the undo, says how to put the files back and offers no other undo', () => {
+  const text = refusalText('git reset');
+  const otherForms = ['checkout', 'restore', 'stash', 'clean', 'switch', 'checkout-index', 'read-tree'];
+
+  assert.match(text, /^tddux: git reset /);
+  assert.match(text, /discard uncommitted work during a tddux step/);
+  assert.match(text, /put the files back by editing them/);
+  assert.deepEqual(
+    otherForms.filter((form) => text.includes(`git ${form}`)),
+    [],
+  );
+});
+
+const gitTextRows = [
+  { command: 'GIT status', holds: true },
+  { command: 'bash -c "git stash"', holds: true },
+  { command: 'ls -la', holds: false },
+  { command: '', holds: false },
+] as const;
+
+gitTextRows.forEach(({ command, holds }) => {
+  test(`${JSON.stringify(command)} ${holds ? 'may' : 'cannot'} hold a git command`, () => {
+    assert.equal(mayHoldGit(command), holds);
   });
 });
 

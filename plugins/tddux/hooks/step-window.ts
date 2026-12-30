@@ -2,21 +2,26 @@
 
 export interface StepState {
   readonly armedLoops: ReadonlySet<string>;
+  // A typed step command whose turn has not started yet.
+  readonly pendingMainArm: boolean;
 }
 
 // agentId names a subagent's loop and is absent on the main loop.
 export type StepEvent =
+  | { readonly kind: 'commandSubmitted'; readonly name: string }
+  | { readonly kind: 'turnStart'; readonly agentId: string | undefined }
   | { readonly kind: 'skillCalled'; readonly agentId: string | undefined; readonly skill: string }
   | { readonly kind: 'turnComplete'; readonly agentId: string | undefined }
   | { readonly kind: 'sessionEnd' };
 
-export const idle: StepState = { armedLoops: new Set() };
+export const idle: StepState = { armedLoops: new Set(), pendingMainArm: false };
 
 // Stands for the main loop, whose events carry no agent id. No agent id is empty.
 const mainLoop = '';
 
-export function isChecked(state: StepState, _agentId: string | undefined): boolean {
-  return state.armedLoops.has(mainLoop);
+// A step on the main loop covers its subagents too; a subagent's own step covers that subagent alone.
+export function isChecked(state: StepState, agentId: string | undefined): boolean {
+  return state.armedLoops.has(mainLoop) || state.armedLoops.has(agentId ?? mainLoop);
 }
 
 // The skills that edit code. tddux-coach only explains, so it starts no step.
@@ -27,14 +32,31 @@ export function isDoingSkill(name: string): boolean {
   return doingSkills.has(name.replace(/^tddux:/, ''));
 }
 
+function withArmed(state: StepState, loop: string): StepState {
+  return { ...state, armedLoops: new Set([...state.armedLoops, loop]) };
+}
+
 export function stepAfter(state: StepState, event: StepEvent): StepState {
   switch (event.kind) {
+    // A command can be typed while another turn runs, so it waits for the turn that runs its skill.
+    case 'commandSubmitted': {
+      return isDoingSkill(event.name) ? { ...state, pendingMainArm: true } : state;
+    }
+
+    case 'turnStart': {
+      return state.pendingMainArm && event.agentId === undefined
+        ? { ...withArmed(state, mainLoop), pendingMainArm: false }
+        : state;
+    }
+
     case 'skillCalled': {
-      return isDoingSkill(event.skill) ? { armedLoops: new Set([mainLoop]) } : state;
+      return isDoingSkill(event.skill) ? withArmed(state, event.agentId ?? mainLoop) : state;
     }
 
     case 'turnComplete': {
-      return idle;
+      const ended = event.agentId ?? mainLoop;
+
+      return { ...state, armedLoops: new Set([...state.armedLoops].filter((loop) => loop !== ended)) };
     }
 
     case 'sessionEnd': {
