@@ -64,7 +64,8 @@ Lars, 2026-12-30 (02:00 CET): "/lars-mode You are running in AFK mode overnight"
    line in both. Lars, 2026-12-30: "2: OK". Changed in both. Closed.
 9. **The six limits of the undo check.** They are listed above `takesBack` in `tools/evals/undos.ts` and in the legend of
    RESULTS.md. Recommendation: accept them. On a yes, two overrides go into 41-VERIFICATION.md and Phase 41 closes; on a
-   no, a gap plan first covers going back to an earlier try and a change of spacing only.
+   no, a gap plan first covers going back to an earlier try and a change of spacing only. Lars, 2026-12-30: "1: OK".
+   Accepted. Closed.
 10. **Eight merged worktrees of Claude's agents** under `.claude/worktrees/` (plans 41-01 to 41-07 and the fixes of Phase
     40's code review). Recommendation: delete them with their branches when the milestone's work is done.
 

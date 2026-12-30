@@ -89,7 +89,8 @@ no hooks, and all three recorded mismatches were runs that kept their change.
   then has its hash from before the step's first edit, and incomplete otherwise. A further edit that takes nothing back
   is a fix in place, not an undo. Amended again on 2026-12-30, after the verification and the code review (Claude's
   decision, plan 41-07): an inexact revert is an undo too, going back to an earlier try of the step is none, and the
-  undos of every step are judged, each under the step lines that closed it. Fixtures alone test the rule, because the transcripts of the seven runs FINDINGS.md
+  undos of every step are judged, each under the step lines that closed it. The rule has six limits, listed above
+  `takesBack` in `tools/evals/undos.ts`; Lars accepted them on 2026-12-30 ("1: OK"). Fixtures alone test the rule, because the transcripts of the seven runs FINDINGS.md
   lists are gone; the first real run is checked by hand.
 - **D-15:** The aggregate's undo list holds only runs that wrote a GREEN line, in any reply of the session rather than
   only the last, so that a loop reply closing on its REFACTOR line counts.

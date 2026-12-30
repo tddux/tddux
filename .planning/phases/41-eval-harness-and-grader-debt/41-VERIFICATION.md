@@ -124,6 +124,19 @@ covered_files:
 covered_digest: "v5:sha256:dbc6b3bd266ab97aaf30a14eadfeaebae752256cdea4fb655faab056356d30f4"
 behavior_unverified: 0
 overrides_applied: 0
+overrides:
+  - must_have: "SC3 / UNDO-01: every undo in a green-step run is checked against the file's before-hash"
+    reason: "Lars, 2026-12-30, '1: OK' to Claude's recommendation to accept the six limits named above takesBack in tools/evals/undos.ts and in the report legend: the check only points to runs worth reading by hand, and the report lists the limits"
+    accepted_by: "Lars Gyrup Brink Nielsen"
+    accepted_at: "2026-12-30T23:28:00Z"
+  - must_have: "D-14 as amended: taking back is an undo, going back to an earlier try is none"
+    reason: "The same '1: OK'. The question named this limit: going back to an earlier try is not counted as an undo"
+    accepted_by: "Lars Gyrup Brink Nielsen"
+    accepted_at: "2026-12-30T23:28:00Z"
+  - must_have: "41-07: an inexact revert (lost final newline, blank line, other indentation, dropped `;` or `,`) is an incomplete undo"
+    reason: "The same '1: OK'. The question named this limit: a change of only spacing, a semicolon or a comma counts only when it is put back exactly"
+    accepted_by: "Lars Gyrup Brink Nielsen"
+    accepted_at: "2026-12-30T23:28:00Z"
 re_verification:
   previous_status: gaps_found
   previous_score: 13/15
