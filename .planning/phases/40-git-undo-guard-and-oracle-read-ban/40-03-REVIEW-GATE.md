@@ -1,0 +1,38 @@
+# Plan 40-03 review gate, round 1
+
+Reviewed: `git diff ee2397a1..c654bb75 -- plugins README.md tools`, 2026-12-30. Reviewers: D = the deep bug reviewer, Q =
+the code-quality reviewer (both `thermos-experimental`), T = `plugin-dev:skill-reviewer` on the text. No blocker. Majors:
+Q1, Q2, T1 to T4. The decisions below are Claude's (AFK run).
+
+## Fix
+
+| Id | Finding | Change |
+|----|---------|--------|
+| F1 | Q1, D7: the allow or refuse decision sits in `register.ts`, which no committed test or type-check covers | A pure `call-verdict.ts`: the verdict of a call (unchecked, passed, refused with its form), whether a finished Skill call starts a step, and whether a call is refused after a guard failure. Table-tested. Plus a small `register.test.ts` with a stand-in `on`, `$` and `next`: arm then refuse, pass when idle, both `.catch` branches, a denied Skill call, a typed command, the end of a turn |
+| F2 | Q2: two names per event, and log verdicts that say `passed` when nothing was checked | `StepEvent` kinds take the engine's event names. `apply` and the verdicts `armed` and `disarmed` go. `verdict` is written for tool calls only: `unchecked`, `passed`, `refused`, `failed`. Every record keeps `armed`, and gains `pending` |
+| F3 | Q5, T2, D nit 1: the guard-failed text is untrue and gives no next action | New text beside `refusalText`, tested with it: this command did not run because the guard failed while checking it; go on with the step without it; if the step cannot go on, stop and report that the guard failed |
+| F4 | T1: the refusal fits only a model undoing its own edits | The refusal also says that nothing in the command ran, that only files the step created are deleted, that edits no longer in the conversation are reported, and that a command run for any other reason is left out and the step goes on. It still names no other git form |
+| F5 | Q6: the failure path reads the step state after an await | Decide first, then log, then return |
+| F6 | D6: an apostrophe in a PowerShell here-string hides a later undo | Fix in `shell-segments.ts`, test-first, for both here-string kinds |
+| F7 | Q3, Q4, T4: the README check scrapes test source, and the list of misses is a dump of test labels | Miss rows move to `known-misses.ts`, each with the short phrase the README uses; the tests import it, and the regex and the count test go. False catches get the same check |
+| F8 | T3, D4: when the guard is on and off | README: on from the moment a step skill loads until Claude finishes that reply, subagents included; off in every later reply until a step skill loads again, so answering a question from a stopped step starts a reply without the guard |
+| F9 | T4, T minor 2, D4, D6: misses | README opens the list with `git checkout a.txt`, groups the rest, says the list is not complete, and adds: a script fed to a shell on standard input, a shell function, `find -exec` and `trap`, `node -e` that passes git's arguments as a list, a tool other than Bash and PowerShell, an agent that preloads a step skill, and a subagent's own subagents. Each one the classifier can be tested on gets a miss row |
+| F10 | T minor 3 to 7, D1, D2, D5, D nit 3, Q7: README accuracy | Full `git checkout` forms; what to do when the developer wants the command; stash takes work out of the files and does not discard it; the common undo commands, not every undo; the failure case; a background agent and an undo in another repository are refused too; a typed step command that is dropped guards the next reply; a plugin reload turns the guard off; one line on `TDDUX_GUARD_LOG_DIR` |
+| F11 | Q9 to Q12, D nit 5 | Formatting of `register.ts`; `isDoingSkill` is no longer exported and is named for starting a step; `refusalText` and `mayHoldGit` move below `findUndo` |
+
+## Declined
+
+- **D2, take the pending arm only when the turn's text holds the command marker.** The marker is text the engine does not
+  document, so a change to it would turn the guard off without a sign. `command.run` is a typed event. The cost of
+  keeping it is one guarded reply after a dropped command, which F10 documents.
+- **D3, match turn ends by `turnId`.** No measurement or type shows the two orderings happen. Recorded as unverified; a
+  headless probe cannot interrupt a turn.
+- **D1, cover only agents started during the step.** Covering every subagent is the phase's decision (row W6). F10
+  documents the effect on background agents.
+- **D nit 4, `success: false` and a leading slash in a Skill call.** Neither was seen from the engine.
+
+## Owed elsewhere
+
+- **Phase 43 (step-skill text and re-measure):** T minor 1. The skills' "Never undo through git" rule names four commands
+  while the guard covers more, and only `tddux-red` says what to do when the edits have left the conversation.
+- **Plan 40-08:** Q8. `CLAUDE.md` still lists `hooks/` as out of scope and shows a skill-only layout.
