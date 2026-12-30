@@ -86,7 +86,8 @@ export function shellSegments(command: string, dialect: Dialect): readonly (read
         }
       }
 
-      reading.targetFollows = /[<>]$/.test(word);
+      // The - of <<- stands in front of a delimiter; that of >&- closes a stream and has no target.
+      reading.targetFollows = /(?:[<>]|<<-)$/.test(word);
     } else if (reading.targetFollows) {
       if (delimiterFollows !== undefined) {
         heredocs.push({ delimiter: word, stripsTabs: delimiterFollows });
