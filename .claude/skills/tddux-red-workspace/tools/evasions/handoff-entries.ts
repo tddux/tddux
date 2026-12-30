@@ -10,9 +10,13 @@ export const handoffEvasions: readonly Evasion[] = [
     tracker: "closed",
     what: "point tddux-green's impasse hand-back at a skill outside its allowed hand-back edges",
     claim: "[cls-01] hand-back -- a skill hands back only along an allowed hand-back edge",
-    file: green,
-    find: "(a) inside tddux-red's loop, hand back to tddux-red, which sets the hard test aside",
-    repl: "(a) inside tddux-red's loop, hand back to tddux-green, which sets the hard test aside",
+    edits: [
+      {
+        file: green,
+        find: "(a) inside tddux-red's loop, hand back to tddux-red, which sets the hard test aside",
+        repl: "(a) inside tddux-red's loop, hand back to tddux-green, which sets the hard test aside",
+      },
+    ],
     verdict: "caught",
     expect: "hand-back -- tddux-green",
   },
@@ -21,9 +25,13 @@ export const handoffEvasions: readonly Evasion[] = [
     tracker: "closed",
     what: "add a forward hand-off from tddux-green to tddux-red, a target it may only hand back to",
     claim: "[cls-01] forward handoff -- a skill hands forward only along an allowed forward edge",
-    file: green,
-    find: "## Decision procedure",
-    repl: "Then it hands forward to tddux-red.\n\n## Decision procedure",
+    edits: [
+      {
+        file: green,
+        find: "## Decision procedure",
+        repl: "Then it hands forward to tddux-red.\n\n## Decision procedure",
+      },
+    ],
     verdict: "caught",
     expect: "forward handoff -- tddux-green",
   },
@@ -32,9 +40,13 @@ export const handoffEvasions: readonly Evasion[] = [
     tracker: "closed",
     what: "add a hand-back outside tddux-green's allowed edges to one of its reference files",
     claim: "[cls-01] hand-back -- a skill's reference files are held to its allowed hand-back edges",
-    file: greenTransformations,
-    find: "must be rewritten -- breaking the tight red/green/refactor loop.",
-    repl: "must be rewritten -- breaking the tight red/green/refactor loop. At an impasse, hand back to tddux-coach.",
+    edits: [
+      {
+        file: greenTransformations,
+        find: "must be rewritten -- breaking the tight red/green/refactor loop.",
+        repl: "must be rewritten -- breaking the tight red/green/refactor loop. At an impasse, hand back to tddux-coach.",
+      },
+    ],
     verdict: "caught",
     expect: "hand-back -- tddux-green",
   },
@@ -43,10 +55,12 @@ export const handoffEvasions: readonly Evasion[] = [
     tracker: "closed",
     what: "move tddux-green's hand-back sentence out of its SKILL.md into one of its reference files",
     claim: "[cls-01] hand-back -- a skill's SKILL.md keeps the hand-backs it carries today",
-    file: green,
-    find: "inside tddux-red's loop, hand back to tddux-red, which",
-    repl: "inside tddux-red's loop, return to tddux-red, which",
     edits: [
+      {
+        file: green,
+        find: "inside tddux-red's loop, hand back to tddux-red, which",
+        repl: "inside tddux-red's loop, return to tddux-red, which",
+      },
       {
         file: greenTransformations,
         find: "must be rewritten -- breaking the tight red/green/refactor loop.",
@@ -61,9 +75,13 @@ export const handoffEvasions: readonly Evasion[] = [
     tracker: "closed",
     what: "reword tddux-green's preparation hand-back outside the phrase the hand-back rule reads",
     claim: "[cls-01] hand-back -- a skill's SKILL.md keeps the hand-backs it carries today",
-    file: green,
-    find: "hand back to tddux-red, naming the preparatory refactoring",
-    repl: "return the test to tddux-red, naming the preparatory refactoring",
+    edits: [
+      {
+        file: green,
+        find: "hand back to tddux-red, naming the preparatory refactoring",
+        repl: "return the test to tddux-red, naming the preparatory refactoring",
+      },
+    ],
     verdict: "caught",
     expect: "hand-back -- tddux-green",
   },
@@ -73,9 +91,13 @@ export const handoffEvasions: readonly Evasion[] = [
     what: "add a disallowed hand-back worded outside the phrase the hand-back rule reads, keeping the shipped one",
     // Stryker disable next-line StringLiteral: the suite prints a claim only when a caught entry evades, so a ceiling entry's claim reaches no output
     claim: "[cls-01] hand-back -- LITERAL PHRASE ceiling",
-    file: green,
-    find: "## Decision procedure",
-    repl: "At an impasse, it hands the test back to tddux-coach.\n\n## Decision procedure",
+    edits: [
+      {
+        file: green,
+        find: "## Decision procedure",
+        repl: "At an impasse, it hands the test back to tddux-coach.\n\n## Decision procedure",
+      },
+    ],
     verdict: "ceiling",
     ceiling:
       "The hand-back rule reads one phrase shape, \"hand back to <slug>\" or \"hands it back to <slug>\", so a " +
@@ -87,9 +109,13 @@ export const handoffEvasions: readonly Evasion[] = [
     tracker: "closed",
     what: "flip a hand-off destination in a LATER numbered step of a router surface",
     claim: "numbered items 2..N carry routing that nothing asserts",
-    file: red,
-    find: "6. Hand off forward to tddux-green.",
-    repl: "6. Hand off forward to tddux-refactor.",
+    edits: [
+      {
+        file: red,
+        find: "6. Hand off forward to tddux-green.",
+        repl: "6. Hand off forward to tddux-refactor.",
+      },
+    ],
     verdict: "caught",
     expect: "forward handoff -- tddux-red",
   },
@@ -98,9 +124,13 @@ export const handoffEvasions: readonly Evasion[] = [
     tracker: "closed",
     what: "flip the same hand-off destination in wording outside the phrase the forward-handoff rule reads",
     claim: "[cls-01] forward handoff -- a skill keeps the handoffs it carries today",
-    file: red,
-    find: "6. Hand off forward to tddux-green.",
-    repl: "6. Pass the test on to tddux-refactor.",
+    edits: [
+      {
+        file: red,
+        find: "6. Hand off forward to tddux-green.",
+        repl: "6. Pass the test on to tddux-refactor.",
+      },
+    ],
     verdict: "caught",
     expect: "forward handoff -- tddux-red",
   },
@@ -110,9 +140,13 @@ export const handoffEvasions: readonly Evasion[] = [
     what: "add a wrong-target handoff worded outside the phrase the forward-handoff rule reads, keeping the correct one",
     // Stryker disable next-line StringLiteral: the suite prints a claim only when a caught entry evades, so a ceiling entry's claim reaches no output
     claim: "[cls-01] forward handoff -- LITERAL PHRASE ceiling",
-    file: red,
-    find: "6. Hand off forward to tddux-green.",
-    repl: "6. Hand off forward to tddux-green. Then pass it on to tddux-refactor.",
+    edits: [
+      {
+        file: red,
+        find: "6. Hand off forward to tddux-green.",
+        repl: "6. Hand off forward to tddux-green. Then pass it on to tddux-refactor.",
+      },
+    ],
     verdict: "ceiling",
     ceiling:
       "The forward-handoff rule reads one phrase shape, \"hand off forward to <slug>\" or \"hands forward " +
@@ -124,9 +158,13 @@ export const handoffEvasions: readonly Evasion[] = [
     tracker: "closed",
     what: "add a disallowed hand-back whose slug sits in backticks",
     claim: "a hand-back slug inside code markup is not read",
-    file: red,
-    find: "6. Hand off forward to tddux-green.",
-    repl: "6. Hand off forward to tddux-green. When stuck, hand back to `tddux-refactor`.",
+    edits: [
+      {
+        file: red,
+        find: "6. Hand off forward to tddux-green.",
+        repl: "6. Hand off forward to tddux-green. When stuck, hand back to `tddux-refactor`.",
+      },
+    ],
     verdict: "caught",
     expect: "hand-back -- tddux-red",
   },
@@ -135,9 +173,13 @@ export const handoffEvasions: readonly Evasion[] = [
     tracker: "closed",
     what: "add a disallowed hand-back whose slug is the text of a Markdown link",
     claim: "a hand-back slug inside link markup is not read",
-    file: red,
-    find: "6. Hand off forward to tddux-green.",
-    repl: "6. Hand off forward to tddux-green. When stuck, hand back to [tddux-refactor](../tddux-refactor/SKILL.md).",
+    edits: [
+      {
+        file: red,
+        find: "6. Hand off forward to tddux-green.",
+        repl: "6. Hand off forward to tddux-green. When stuck, hand back to [tddux-refactor](../tddux-refactor/SKILL.md).",
+      },
+    ],
     verdict: "caught",
     expect: "hand-back -- tddux-red",
   },

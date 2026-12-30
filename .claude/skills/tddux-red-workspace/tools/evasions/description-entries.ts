@@ -9,9 +9,13 @@ export const descriptionEvasions: readonly Evasion[] = [
     tracker: "closed",
     what: "blank line right after `description: >-` -- the fold used to return \"\" and the gate reported 0 chars / 1536 headroom / banned=[]",
     claim: "[cls] description char cap",
-    file: refactor,
-    find: "description: >-\n",
-    repl: "description: >-\n\n  Reach for it once the tests are green and the code has a smell.\n",
+    edits: [
+      {
+        file: refactor,
+        find: "description: >-\n",
+        repl: "description: >-\n\n  Reach for it once the tests are green and the code has a smell.\n",
+      },
+    ],
     verdict: "caught",
     expect: "description char cap -- tddux-refactor",
   },
@@ -20,9 +24,13 @@ export const descriptionEvasions: readonly Evasion[] = [
     tracker: "closed",
     what: "the same blank line after `description: >-`, read by the single-axis rule instead of the cap",
     claim: "[cls-03] description single-axis",
-    file: refactor,
-    find: "description: >-\n",
-    repl: "description: >-\n\n  Reach for it once the tests are green and the code has a smell.\n",
+    edits: [
+      {
+        file: refactor,
+        find: "description: >-\n",
+        repl: "description: >-\n\n  Reach for it once the tests are green and the code has a smell.\n",
+      },
+    ],
     verdict: "caught",
     expect: "description single-axis -- tddux-refactor",
   },
@@ -31,12 +39,16 @@ export const descriptionEvasions: readonly Evasion[] = [
     tracker: "closed",
     what: "blank line MID-block -- the fold used to return a prefix and report headroom for a value over the cap",
     claim: "[cls] description char cap",
-    file: refactor,
-    find: "  Do NOT use it to ADD or CHANGE behavior",
-    repl:
-      "\n  Reach for it as soon as the tests are green and the code has a smell, which is exactly when\n" +
-      "  this skill applies to the work in front of you and nothing else does.\n" +
-      "  Do NOT use it to ADD or CHANGE behavior",
+    edits: [
+      {
+        file: refactor,
+        find: "  Do NOT use it to ADD or CHANGE behavior",
+        repl:
+          "\n  Reach for it as soon as the tests are green and the code has a smell, which is exactly when\n" +
+          "  this skill applies to the work in front of you and nothing else does.\n" +
+          "  Do NOT use it to ADD or CHANGE behavior",
+      },
+    ],
     verdict: "caught",
     expect: "description char cap -- tddux-refactor",
   },

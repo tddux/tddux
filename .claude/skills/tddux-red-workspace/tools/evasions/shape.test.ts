@@ -3,26 +3,30 @@ import { test } from 'node:test';
 
 import { countOf, type Evasion, listLines, parseEvasions, refusal } from './shape.ts';
 
-const base = { id: 'X1', tracker: 'closed', what: 'probe what', claim: 'probe claim', file: 'a.md', find: 'old', repl: 'new' };
-const target = { id: 'X1', tracker: 'closed', what: 'probe what', claim: 'probe claim', file: 'a.md' };
+const edit = { file: 'a.md', find: 'old', repl: 'new' };
+const base = { id: 'X1', tracker: 'closed', what: 'probe what', claim: 'probe claim', edits: [edit] };
 
-test('a well-formed table parses every entry with its verdict field, its top-level edit as its one edit, and no problem', () => {
+test('a well-formed table parses every entry with its verdict field, its edits in their order, and no problem', () => {
+  const edits = [edit, { file: 'b.md', find: /old/, repl: 'new' }, { file: 'c.md', find: 'x', repl: 'y' }];
+
   assert.deepEqual(
     parseEvasions([
       { ...base, verdict: 'caught', expect: 'label', ceiling: 'ignored' },
-      { ...base, id: 'X2', verdict: 'open', ceiling: 'reason', find: /old/ },
+      { ...base, id: 'X2', edits, verdict: 'open', ceiling: 'reason' },
       { ...base, id: 'X3', verdict: 'ceiling', ceiling: 'reason' },
     ]),
     {
       checked: [
-        { ...target, edits: [{ file: 'a.md', find: 'old', repl: 'new' }], verdict: 'caught', expect: 'label' },
-        { ...target, id: 'X2', edits: [{ file: 'a.md', find: /old/, repl: 'new' }], verdict: 'open', ceiling: 'reason' },
-        { ...target, id: 'X3', edits: [{ file: 'a.md', find: 'old', repl: 'new' }], verdict: 'ceiling', ceiling: 'reason' },
+        { ...base, verdict: 'caught', expect: 'label' },
+        { ...base, id: 'X2', edits, verdict: 'open', ceiling: 'reason' },
+        { ...base, id: 'X3', verdict: 'ceiling', ceiling: 'reason' },
       ],
       problems: [],
     },
   );
 });
+
+const strayField = 'X1 -- a text entry carries its `file`, `find` and `repl` inside `edits`, not beside it';
 
 const shapeCases = [
   ['an unknown verdict', { ...base, verdict: 'closed' }, 'X1 -- verdict "closed" is not one of caught, open, ceiling'],
@@ -42,11 +46,14 @@ const shapeCases = [
   ['an entry that is undefined', undefined, 'undefined -- verdict undefined is not one of caught, open, ceiling'],
   ['an entry whose `id` is not a string', { ...base, verdict: 'open', ceiling: 'reason', id: 7 }, '7 -- `id` is not a string'],
   ['an entry whose `what` is not a string', { ...base, verdict: 'open', ceiling: 'reason', what: 3 }, 'X1 -- `what` is not a string'],
-  ['an entry whose `file` is not a string', { ...base, verdict: 'open', ceiling: 'reason', file: 3 }, 'X1 -- `file` is not a string'],
-  ['an entry whose `repl` is not a string', { ...base, verdict: 'open', ceiling: 'reason', repl: 3 }, 'X1 -- `repl` is not a string'],
   ['an entry whose `claim` is not a string', { ...base, verdict: 'open', ceiling: 'reason', claim: 3 }, 'X1 -- `claim` is not a string'],
-  ['an entry with no `tracker`', { id: 'X1', what: 'w', claim: 'c', file: 'a.md', find: 'old', repl: 'new', verdict: 'open', ceiling: 'reason' }, 'X1 -- `tracker` is not a string'],
-  ['an entry whose `find` is neither a string nor a RegExp', { ...base, verdict: 'caught', expect: 'label', find: 3 }, 'X1 -- `find` is neither a string nor a RegExp'],
+  ['an entry with no `tracker`', { id: 'X1', what: 'w', claim: 'c', edits: [edit], verdict: 'open', ceiling: 'reason' }, 'X1 -- `tracker` is not a string'],
+  ['a text entry whose `edits` is empty', { ...base, edits: [], verdict: 'caught', expect: 'label' }, 'X1 -- `edits` is empty'],
+  ['a text entry with no `edits`', { ...base, edits: undefined, verdict: 'caught', expect: 'label' }, 'X1 -- `edits` is not a list'],
+  ['a text entry with a `file` beside its `edits`', { ...base, file: 'a.md', verdict: 'caught', expect: 'label' }, strayField],
+  ['a text entry with a `find` beside its `edits`', { ...base, find: 'old', verdict: 'caught', expect: 'label' }, strayField],
+  ['a text entry with a `repl` beside its `edits`', { ...base, repl: 'new', verdict: 'caught', expect: 'label' }, strayField],
+  ['a text entry with its one edit at the top level', { id: 'X1', tracker: 'closed', what: 'w', claim: 'c', ...edit, verdict: 'caught', expect: 'label' }, strayField],
 ] as const;
 
 shapeCases.forEach(([name, entry, problem]) => {
@@ -55,18 +62,6 @@ shapeCases.forEach(([name, entry, problem]) => {
     const { checked, problems } = parseEvasions([ok, entry]);
 
     assert.deepEqual([checked.length, problems], problem === null ? [2, []] : [1, [problem]]);
-  });
-});
-
-test('a text entry may carry further text edits in `edits`, which follow its top-level edit', () => {
-  const edits = [
-    { file: 'b.md', find: /old/, repl: 'new' },
-    { file: 'c.md', find: 'x', repl: 'y' },
-  ];
-
-  assert.deepEqual(parseEvasions([{ ...base, edits, verdict: 'caught', expect: 'label' }]), {
-    checked: [{ ...target, edits: [{ file: 'a.md', find: 'old', repl: 'new' }, ...edits], verdict: 'caught', expect: 'label' }],
-    problems: [],
   });
 });
 
@@ -152,6 +147,10 @@ test('a folder entry that also carries a text edit field is refused, not strippe
   );
 });
 
+test('a folder entry whose `file` is not a string is refused', () => {
+  assert.deepEqual(parseEvasions([{ ...folder, file: 3, verdict: 'caught', expect: 'label' }]).problems, ['D1 -- `file` is not a string']);
+});
+
 test('a folder entry with no target is refused', () => {
   assert.deepEqual(parseEvasions([{ ...folder, to: undefined, verdict: 'caught', expect: 'label' }]).problems, [
     'D1 -- `to` undefined is not a bare folder name other than the source folder\'s',
@@ -160,9 +159,16 @@ test('a folder entry with no target is refused', () => {
 
 test('refusal is empty for a well-formed table with no --only or an --only naming an entry or a stay-green entry', () => {
   const entries: Evasion[] = [{ ...base, verdict: 'caught', expect: 'label' }];
-  const stay = [{ id: 'S1', what: 'w', file: 'f.md', find: 'a', repl: 'b' }];
+  const stay = [{ id: 'S1', what: 'w', edits: [edit] }];
 
   assert.deepEqual([refusal(entries, stay, null), refusal(entries, stay, 'X1'), refusal(entries, stay, 'S1')], [[], [], []]);
+});
+
+test('a stay-green entry with no edit is refused, since a gate that stays green on it would prove nothing', () => {
+  assert.deepEqual(refusal([], [{ id: 'S1', what: 'w', edits: [] }], null), [
+    '  [SHAPE   ] S1 -- `edits` is empty',
+    'SUMMARY: EVASIONS RED -- 1 malformed entry; nothing was run',
+  ]);
 });
 
 test('countOf counts the entries carrying one verdict', () => {

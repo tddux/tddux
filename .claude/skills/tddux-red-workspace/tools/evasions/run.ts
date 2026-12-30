@@ -2,23 +2,20 @@
 // the comments number are the nine hard rules in check-rgr-routing.evasions.ts. Repository-only; nothing here ships
 // with the plugin.
 import { execFileSync } from "node:child_process";
-import { createHash } from "node:crypto";
 import { cpSync, existsSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 
-import { hashTree } from "../plugin-tree.ts";
+import { hashFile, hashTree } from "../plugin-tree.ts";
 import {
-  type CheckedEdit,
   type CheckedEvasion,
   countOf,
+  type Edit,
   type Evasion,
   type FolderMutation,
-  type Mutation,
   parseEvasions,
   refusal,
   type TextEdit,
   type TextEdits,
-  textEditsOf,
 } from "./shape.ts";
 
 const gatePath = join(import.meta.dirname, "..", "check-rgr-routing.ts");
@@ -61,46 +58,48 @@ export function spawnGate(copyRoot: string): GateRun {
   }
 }
 
-// `restored` says whether every edit applied was undone to the same bytes, also when a later anchor missed.
-type Applied = { readonly restored: boolean } & ({ readonly landed: false; readonly problem: string } | { readonly landed: true; readonly result: GateRun });
+type Landing = { readonly landed: false; readonly problem: string } | { readonly landed: true; readonly result: GateRun };
 
-function sha(file: string): string {
-  return createHash("sha256").update(readFileSync(file)).digest("hex");
-}
+// `restored` says whether every edit applied was undone to the same bytes, also when a later anchor missed.
+type Applied = { readonly restored: boolean } & Landing;
 
 function applyMutation(copyRoot: string, edits: readonly TextEdit[], runGate: () => GateRun): Applied {
   // Each restore writes one file back and says whether it hashes as before; the last edit applied is undone first.
   const restores: (() => boolean)[] = [];
-  // Taking the restores out of the list makes a second call a no-op, so the finally undoes only what is still applied.
-  const restoreAll = (): boolean => restores.splice(0).map((restore) => restore()).every(Boolean);
+  // Writes one edit and lists its restore, or says that its anchor did not match.
+  const land = ({ file, find, repl }: TextEdit): boolean => {
+    const target = join(copyRoot, ...file.split("/"));
+    const before = hashFile(target);
+    const original = readFileSync(target, "utf8");
+    const mutated = original.replace(find, repl);
 
-  try {
-    for (const edit of edits) {
-      const target = join(copyRoot, ...edit.file.split("/"));
-      const before = sha(target);
-      const original = readFileSync(target, "utf8");
-      const mutated = original.replace(edit.find, edit.repl);
-
-      // RULE 1 -- a non-applying anchor is a BAD TEST, never a pass.
-      if (mutated === original) {
-        return { landed: false, problem: `anchor did not match ${edit.file}`, restored: restoreAll() };
-      }
-
-      restores.unshift(() => {
-        writeFileSync(target, original);
-
-        return sha(target) === before;
-      });
-      writeFileSync(target, mutated);
+    if (mutated === original) {
+      return false;
     }
 
-    const result = runGate();
+    restores.unshift(() => {
+      writeFileSync(target, original);
 
-    return { landed: true, result, restored: restoreAll() };
+      return hashFile(target) === before;
+    });
+    writeFileSync(target, mutated);
+
+    return true;
+  };
+  let outcome: Landing;
+  let restored: boolean;
+
+  try {
+    // RULE 1 -- a non-applying anchor is a BAD TEST, never a pass.
+    const missed = edits.find((edit) => !land(edit));
+
+    outcome = missed === undefined ? { landed: true, result: runGate() } : { landed: false, problem: `anchor did not match ${missed.file}` };
   } finally {
     // RULE 2 -- restore in a finally, and verify.
-    restoreAll();
+    restored = restores.map((restore) => restore()).every(Boolean);
   }
+
+  return { ...outcome, restored };
 }
 
 export interface FolderOp {
@@ -151,7 +150,7 @@ export function applyFolder(copyRoot: string, entry: FolderMutation, runGate: ()
   return { landed: true, result, restored: after.size === before.size && [...before].every(([rel, hash]) => after.get(rel) === hash) };
 }
 
-function applyEdit(copyRoot: string, entry: CheckedEdit, runGate: () => GateRun): Applied {
+function applyEdit(copyRoot: string, entry: Edit, runGate: () => GateRun): Applied {
   return "op" in entry ? applyFolder(copyRoot, entry, runGate) : applyMutation(copyRoot, entry.edits, runGate);
 }
 
@@ -217,7 +216,7 @@ function judgeStayGreen(ev: TextEdits, result: GateRun): Outcome {
   return failOutcome([`  [FALSE + ] ${ev.id} -- gate exit ${result.code}; ${ev.what}`, ...failLinesOf(result.out).map((line) => `             ${line.trim()}`)]);
 }
 
-function visitOutcomes<TEntry extends CheckedEdit>(applied: Applied, entry: TEntry, label: string, judge: (entry: TEntry, result: GateRun) => Outcome): readonly Outcome[] {
+function visitOutcomes<TEntry extends Edit>(applied: Applied, entry: TEntry, label: string, judge: (entry: TEntry, result: GateRun) => Outcome): readonly Outcome[] {
   const restore = applied.restored ? [] : [failOutcome([`  [RESTORE ] ${entry.id} -- FILE NOT RESTORED, investigate immediately`])];
 
   // RULE 1 -- a non-applying anchor is a BAD TEST, never a pass.
@@ -230,7 +229,7 @@ function visitOutcomes<TEntry extends CheckedEdit>(applied: Applied, entry: TEnt
 
 export interface RunOptions {
   readonly entries: readonly Evasion[];
-  readonly stayGreen: readonly Mutation[];
+  readonly stayGreen: readonly TextEdits[];
   readonly only: string | null | undefined;
   readonly runGate: () => GateRun;
   readonly copyRoot: string;
@@ -273,7 +272,7 @@ export function runEvasions(options: RunOptions): RunOutcome {
   print("  baseline gate: exit 0 (verified before any mutation)\n");
 
   // Each visit prints its lines as soon as it is judged, so a long run shows progress.
-  const visit = <TEntry extends CheckedEdit>(entry: TEntry, label: string, judge: (entry: TEntry, result: GateRun) => Outcome): readonly Outcome[] => {
+  const visit = <TEntry extends Edit>(entry: TEntry, label: string, judge: (entry: TEntry, result: GateRun) => Outcome): readonly Outcome[] => {
     const outcomes = visitOutcomes(applyEdit(copyRoot, entry, runGate), entry, label, judge);
 
     outcomes.forEach((outcome) => outcome.lines.forEach((line) => print(line)));
@@ -282,7 +281,7 @@ export function runEvasions(options: RunOptions): RunOutcome {
   };
   const visited = [
     ...entries.filter((ev) => visits(ev.id)).flatMap((ev) => visit(ev, `${ev.id} (${ev.tracker})`, judgeEntry)),
-    ...options.stayGreen.filter((ev) => visits(ev.id)).flatMap((ev) => visit({ id: ev.id, what: ev.what, file: ev.file, edits: textEditsOf(ev) }, ev.id, judgeStayGreen)),
+    ...options.stayGreen.filter((ev) => visits(ev.id)).flatMap((ev) => visit(ev, ev.id, judgeStayGreen)),
   ];
 
   // The tree must be exactly as we found it.

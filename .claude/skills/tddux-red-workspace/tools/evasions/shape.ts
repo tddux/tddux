@@ -1,9 +1,9 @@
 // The evasion entry shape and the checks that run before any gate does. The rules the comments number are the nine
 // hard rules in check-rgr-routing.evasions.ts. Repository-only; nothing here ships with the plugin.
 //
-// A text entry carries `find` and `repl` for its `file`; `find` may be a string (literal, safest) or a RegExp. It may
-// also carry `edits`, further text edits, each with its own `file`, applied after the first in the same gate run. A
-// folder entry carries `op` and `to` instead and copies or renames one skill folder. `verdict` is what the gate must produce on the
+// A text entry carries `edits`, a list of one or more text edits, applied in order in the same gate run. Each edit has
+// its own `file`, `find` and `repl`; `find` may be a string (literal, safest) or a RegExp. A folder entry carries
+// `file`, `op` and `to` instead and copies or renames one skill folder. `verdict` is what the gate must produce on the
 // entry: "caught", "open" or "ceiling" (rules 6-8). A caught entry carries `expect`, the substring
 // that must appear in a FAIL line. An open or ceiling entry carries `ceiling`, the reason the gate
 // cannot catch it.
@@ -14,7 +14,6 @@ export const verdicts = ["caught", "open", "ceiling"] as const;
 interface Target {
   readonly id: string;
   readonly what: string;
-  readonly file: string;
 }
 
 // A text edit: `find` replaced by `repl` in the file `file` names.
@@ -24,28 +23,19 @@ export interface TextEdit {
   readonly repl: string;
 }
 
-// A text entry as written: its first edit at the top level, and any further ones in `edits`, so an entry can move text
-// between files.
-export interface Mutation extends Target, TextEdit {
-  readonly edits?: readonly TextEdit[];
-}
-
-// A folder edit: the skill folder `file` names is copied or renamed to its sibling `to`.
-export interface FolderMutation extends Target {
-  readonly op: "copy-skill" | "rename-skill";
-  readonly to: string;
-}
-
-export type Edit = Mutation | FolderMutation;
-
-// A text entry as the runner applies it: every edit in one list, the top-level one first.
+// A text entry: every edit it makes in one list, so an entry can move text between files.
 export interface TextEdits extends Target {
   readonly edits: readonly TextEdit[];
 }
 
-export type CheckedEdit = TextEdits | FolderMutation;
+// A folder edit: the skill folder `file` names is copied or renamed to its sibling `to`.
+export interface FolderMutation extends Target {
+  readonly file: string;
+  readonly op: "copy-skill" | "rename-skill";
+  readonly to: string;
+}
 
-export const textEditsOf = ({ file, find, repl, edits = [] }: Mutation): TextEdit[] => [{ file, find, repl }, ...edits];
+export type Edit = TextEdits | FolderMutation;
 
 interface Provenance {
   // The tracker record the entry came from ("closed", "untracked" or a tracker id); the verdict is its status.
@@ -63,7 +53,7 @@ export type Evasion = EvasionRecord & {
   readonly ceiling?: string;
 };
 
-export type CheckedEvasion = CheckedEdit &
+export type CheckedEvasion = Edit &
   Provenance &
   ({ readonly verdict: "caught"; readonly expect: string } | { readonly verdict: "ceiling" | "open"; readonly ceiling: string });
 
@@ -75,17 +65,13 @@ export interface ParsedEvasions {
 type TextFields = Target & Provenance;
 
 // The entry's text fields when each is a string, or the name of the first that is not.
-function textFields({ id, what, file, tracker, claim }: Readonly<Record<string, unknown>>): TextFields | keyof TextFields {
+function textFields({ id, what, tracker, claim }: Readonly<Record<string, unknown>>): TextFields | keyof TextFields {
   if (typeof id !== "string") {
     return "id";
   }
 
   if (typeof what !== "string") {
     return "what";
-  }
-
-  if (typeof file !== "string") {
-    return "file";
   }
 
   if (typeof tracker !== "string") {
@@ -96,7 +82,7 @@ function textFields({ id, what, file, tracker, claim }: Readonly<Record<string, 
     return "claim";
   }
 
-  return { id, what, file, tracker, claim };
+  return { id, what, tracker, claim };
 }
 
 // The patterns refuse parent segments, absolute paths, backslashes and nested folders by construction.
@@ -124,9 +110,9 @@ function textEditOf(edit: unknown, where: string): TextEdit | string {
 
 type EditFields = Omit<TextEdits, keyof Target> | Omit<FolderMutation, keyof Target>;
 
-// The edit an entry makes, or the problem that rejects it.
-function editOf(fields: Readonly<Record<string, unknown>>, { id: name, file }: Target): EditFields | string {
-  const { op, to } = fields;
+// The edit that the entry `name` makes, or the problem that rejects it.
+function editOf(fields: Readonly<Record<string, unknown>>, name: string): EditFields | string {
+  const { file, op, to, edits } = fields;
 
   if ("op" in fields) {
     if ("find" in fields || "repl" in fields || "edits" in fields) {
@@ -137,6 +123,10 @@ function editOf(fields: Readonly<Record<string, unknown>>, { id: name, file }: T
       return `${name} -- \`op\` ${String(JSON.stringify(op))} is not one of copy-skill, rename-skill`;
     }
 
+    if (typeof file !== "string") {
+      return `${name} -- \`file\` is not a string`;
+    }
+
     if (!skillFolder.test(file)) {
       return `${name} -- \`file\` ${JSON.stringify(file)} is not one folder directly under plugins/tddux/skills`;
     }
@@ -145,17 +135,24 @@ function editOf(fields: Readonly<Record<string, unknown>>, { id: name, file }: T
       return `${name} -- \`to\` ${String(JSON.stringify(to))} is not a bare folder name other than the source folder's`;
     }
 
-    return { op, to };
+    return { file, op, to };
   }
 
-  const { edits = [] } = fields;
+  if ("file" in fields || "find" in fields || "repl" in fields) {
+    return `${name} -- a text entry carries its \`file\`, \`find\` and \`repl\` inside \`edits\`, not beside it`;
+  }
 
   if (!Array.isArray(edits)) {
     return `${name} -- \`edits\` is not a list`;
   }
 
-  const listed: unknown[] = [{ file, find: fields["find"], repl: fields["repl"] }, ...edits];
-  const checked = listed.map((edit, index) => textEditOf(edit, index === 0 ? "" : `edits[${String(index - 1)}] `));
+  // An entry that edits nothing leaves the gate green, which would read as a hole or a stay-green pass.
+  if (edits.length === 0) {
+    return `${name} -- \`edits\` is empty`;
+  }
+
+  const listed: readonly unknown[] = edits;
+  const checked = listed.map((edit, index) => textEditOf(edit, `edits[${String(index)}] `));
   const problem = checked.find((edit) => typeof edit === "string");
 
   if (problem !== undefined) {
@@ -181,7 +178,7 @@ function parseEntry(entry: unknown): CheckedEvasion | string {
     return `${name} -- \`${texts}\` is not a string`;
   }
 
-  const edit = editOf(fields, texts);
+  const edit = editOf(fields, name);
 
   if (typeof edit === "string") {
     return edit;
@@ -223,14 +220,15 @@ export function parseEvasions(entries: readonly unknown[]): ParsedEvasions {
 
 // The lines that stop a run before anything is applied, or none. `only` is null without --only and undefined
 // when --only carries no id.
-export function refusal(entries: readonly Evasion[], stayGreenEntries: readonly Mutation[], only: string | null | undefined): string[] {
+export function refusal(entries: readonly Evasion[], stayGreenEntries: readonly TextEdits[], only: string | null | undefined): string[] {
   // RULE 1 again -- an --only that names no entry (a typo, a renamed id, or no id at all) visits
   // nothing, and a run that checks nothing must never read as a pass.
   if (only !== null && ![...entries, ...stayGreenEntries].some((e) => e.id === only)) {
     return [`SUMMARY: EVASIONS RED -- --only ${only ?? "(no id)"} names no entry; nothing was run`];
   }
 
-  const { problems } = parseEvasions(entries);
+  const stayGreenProblems = stayGreenEntries.map((entry) => editOf({ ...entry }, entry.id)).filter((edit) => typeof edit === "string");
+  const problems = [...parseEvasions(entries).problems, ...stayGreenProblems];
 
   if (problems.length === 0) {
     return [];
