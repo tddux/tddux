@@ -89,5 +89,7 @@ export function gitUndo(args: readonly string[]): UndoForm | undefined {
     return undefined;
   }
 
-  return subcommand !== undefined && isUndoSubcommand(subcommand) &&undoes[subcommand](rest) ? `git ${subcommand}` : undefined;
+  return subcommand !== undefined && isUndoSubcommand(subcommand) && undoes[subcommand](rest)
+    ? `git ${subcommand}`
+    : undefined;
 }
