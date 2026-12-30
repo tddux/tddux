@@ -172,6 +172,18 @@ function undoInSegment(words: readonly string[], dialect: Dialect): UndoForm | u
   return undefined;
 }
 
+// What the agent reads when its command is refused. It names no other command, so it cannot suggest another undo.
+export function refusalText(form: UndoForm): string {
+  const why = `tddux: ${form} would discard uncommitted work during a tddux step.`;
+
+  return `${why} The step's own rule is to put the files back by editing them.`;
+}
+
+// Whether a command could reach git at all, for when the classifier itself failed.
+export function mayHoldGit(command: string): boolean {
+  return /git/i.test(command);
+}
+
 export function findUndo(command: string, dialect: Dialect): UndoForm | undefined {
   return shellSegments(command, dialect)
     .map((words) => undoInSegment(words, dialect))

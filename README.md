@@ -112,7 +112,8 @@ the right reason.
   spent it takes the test out by reversing its own edits instead of skipping it, and
   writes it again after the preparation. A test that passes right after a preparation
   stops the cycle with the preparation undone. These undos reverse edits by hand, never
-  through git; that is an instruction the skills follow, not a guard the plugin enforces.
+  through git; a guard in the plugin refuses a git undo during a step, as
+  [The git-undo guard](#the-git-undo-guard) describes.
 - **What it will not do:** edit production code itself beyond that stand-in (in the cycle,
   `tddux-green` makes the production change), or install a dependency to get a test run. A
   request that limits it to advice ("just suggest") gets the recommendation with no edits.
@@ -306,6 +307,68 @@ person through the cycle while they write the code themselves.
   result before the next step.
 - **What it will not do:** edit a file or run a test; you make every change. For advice on
   a single step without edits ("just suggest the next test"), ask that step's skill.
+
+## The git-undo guard
+
+While `tddux-red`, `tddux-green` or `tddux-refactor` runs, the plugin refuses a git command
+that would discard uncommitted work. The command is stopped before it runs, so your files
+stay as they are, and the agent is told to put the files back by editing them, as the
+step's own rule says. Nothing is discarded, so there is no recovery command. The skills'
+own instruction stays the main control; the guard is a backstop for when it is not followed.
+
+**What it refuses:**
+
+- `git checkout` of paths: with `--`, with a revision and a path, or with `.`, `-f` or `-p`
+- `git restore` when it touches the working tree
+- `git stash`, on its own or with `push` or `save`
+- `git reset --hard` and `git reset --merge`
+- `git clean` without a dry run
+- `git switch --discard-changes` or `-f`
+- `git checkout-index -f` or `-a`
+- `git read-tree -u`
+
+It finds these inside command chains, `bash -c`, `pwsh -Command`, `node -e` and `$(...)`
+too, and in both the Bash tool and the PowerShell tool.
+
+**When it is on:** from the moment the step's skill starts until that turn ends. It is
+never on for `tddux-coach`, before a step, in a later turn, after `/clear`, or in a resumed
+or continued session until a step starts again. Outside a step no git command is checked.
+
+**What it misses.** The guard reads the text of a command and does not run it, so these
+get through:
+
+- a variable holding git (`G=git; $G restore a.txt`)
+- a git alias
+- a wrapper script
+- a wrapper command such as xargs, timeout or nohup
+- a string-built command
+- a Bash $-quoted string (`$'...'`) in front of the undo
+- an encoded PowerShell command
+- a script run by an interpreter other than a shell or node
+- a command substitution in an unquoted heredoc body
+- git show redirected to a file
+- git checkout of a single path with no --, which reads like a branch name
+- git checkout of one path written ./ with no --
+- git checkout of one path written :/ with no --
+- an abbreviated long option (`git reset --har`)
+- a git option with a value that is not listed (`git --attr-source HEAD reset --hard`)
+- a clean -e value read as the dry-run letter (`git clean -f -e "-n"`)
+- an undo form run by git submodule foreach
+- an undo form outside the supported list: git rm -f
+- an undo form outside the supported list: git apply -R
+- an undo form outside the supported list: --abort (such as `git merge --abort`)
+- an undo form outside the supported list: git submodule update --force
+- an undo form outside the supported list: git worktree remove --force
+- an undo form outside the supported list: git stash clear, and `git stash drop`
+- a command run by the Monitor tool
+- a command from a subagent still running after the main turn ends
+
+**What it refuses by mistake.** During a step it also stops a few commands that discard
+nothing: a `node -e` script that only holds the text of an undo, `git checkout -m` with a
+branch, and `git checkout-index -a` with a `--prefix`.
+
+**What turns it off:** a Claude Code version without plugin mods, or a session with hooks
+disabled. With a project-scope install, the folder must be trusted as well.
 
 ## License
 
