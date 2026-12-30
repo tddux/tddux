@@ -67,18 +67,27 @@ function isUndoSubcommand(name: string): name is UndoSubcommand {
 }
 
 // Options of git itself whose value is the next word.
-const valueOptions = new Set(['-C', '-c', '--git-dir', '--work-tree', '--namespace', '--super-prefix', '--config-env']);
+const valueOptions: ReadonlySet<string | undefined> = new Set([
+  '-C',
+  '-c',
+  '--git-dir',
+  '--work-tree',
+  '--namespace',
+  '--super-prefix',
+  '--config-env',
+]);
 
 // The undo form the arguments after the word git hold, if any.
 export function gitUndo(args: readonly string[]): UndoForm | undefined {
   // The subcommand is the first word that is neither an option nor the value of one.
-  const at = args.findIndex((arg, index) => !arg.startsWith('-') && !valueOptions.has(args[index - 1] ?? ''));
-  const [subcommand = '', ...rest] = at === -1 ? [] : args.slice(at);
+  const at = args.findIndex((arg, index) => !arg.startsWith('-') && !valueOptions.has(args[index - 1]));
+  const subcommand = args[at];
+  const rest = args.slice(at + 1);
 
   // Asking for help changes nothing.
   if (rest.includes('-h') || rest.includes('--help')) {
     return undefined;
   }
 
-  return isUndoSubcommand(subcommand) && undoes[subcommand](rest) ? `git ${subcommand}` : undefined;
+  return subcommand !== undefined && isUndoSubcommand(subcommand) &&undoes[subcommand](rest) ? `git ${subcommand}` : undefined;
 }
