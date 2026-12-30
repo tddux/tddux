@@ -2,8 +2,10 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import { guardFailedText, refusalText } from './read-ban.ts';
+import { droppedLinesNotice, scrubFailedText, withheldText } from './scrub.ts';
 
 interface Registration {
+  readonly matcher: unknown;
   readonly hook: unknown;
   readonly onFailure: unknown;
 }
@@ -30,7 +32,9 @@ function registrations(): readonly Registration[] {
   call(hooksModule.register, (event: string, ...rest: readonly unknown[]) => {
     assert.equal(event, 'tool.call');
 
-    return { catch: (onFailure: unknown) => taken.push({ hook: rest.at(-1), onFailure }) };
+    const [matcher] = rest.slice(0, -1);
+
+    return { catch: (onFailure: unknown) => taken.push({ matcher, hook: rest.at(-1), onFailure }) };
   });
 
   return taken;
@@ -45,10 +49,15 @@ interface Session {
   readonly event: unknown;
   readonly answer?: () => unknown;
   readonly listAgents?: () => unknown;
+  readonly logFolder?: string;
+  readonly write?: (path: string, text: string) => void;
 }
 
 // Runs one hook the way the engine does: what it returns, or its catch handler's answer when it throws.
-async function run(index: number, { event, answer = () => 'ran', listAgents = () => agents }: Session) {
+async function run(
+  index: number,
+  { event, answer = () => 'ran', listAgents = () => agents, logFolder, write = () => {} }: Session,
+) {
   const registration = registrations()[index];
   const calls = { listed: 0, next: 0 };
   const next = Object.defineProperty(
@@ -68,6 +77,8 @@ async function run(index: number, { event, answer = () => 'ran', listAgents = ()
         return listAgents();
       },
     },
+    env: { get: async (name: string) => (name === 'ORACLE_FIREWALL_LOG_DIR' ? logFolder : undefined) },
+    fs: { write: async (path: string, text: string) => write(path, text) },
   };
 
   try {
@@ -137,6 +148,214 @@ test('a guard that fails passes a call that names no store on', async () => {
   const { returned } = await run(guard, { event: failingOnce({ file_path: 'a.ts' }) });
 
   assert.equal(returned, 'ran');
+});
+
+const scrub = 1;
+const storeFile = '.oracle/made-up/quokka.md';
+const files = { durationMs: 1, truncated: false } as const;
+
+test('the scrub is asked about searches and shells only', () => {
+  assert.deepEqual(registrations()[scrub]?.matcher, { tool: ['Glob', 'Grep', 'Bash', 'PowerShell', 'Monitor'] });
+});
+
+const scrubRows = [
+  {
+    name: 'a Glob result loses its store paths',
+    event: { tool: 'Glob', pattern: '**/*.md' },
+    result: { ...files, filenames: ['a.md', storeFile], numFiles: 2 },
+    expected: { result: { ...files, filenames: ['a.md'], numFiles: 1 } },
+  },
+  {
+    name: 'a Grep result loses its store lines',
+    event: { tool: 'Grep', pattern: 'x' },
+    result: { mode: 'content', filenames: [], numFiles: 0, content: `${storeFile}:1:x`, numLines: 1 },
+    expected: { result: { mode: 'content', filenames: [], numFiles: 0, content: droppedLinesNotice, numLines: 0 } },
+  },
+  {
+    name: 'a Bash result with a store path is withheld',
+    event: { tool: 'Bash', command: 'git status --ignored' },
+    result: { stdout: storeFile, stderr: '', interrupted: false },
+    expected: { deny: withheldText },
+  },
+  {
+    name: 'a PowerShell result with a store path is withheld',
+    event: { tool: 'PowerShell', command: 'dir -r' },
+    result: { stdout: '', stderr: storeFile, interrupted: false },
+    expected: { deny: withheldText },
+  },
+] as const;
+
+scrubRows.forEach(({ name, event, result, expected }) => {
+  test(name, async () => {
+    const { returned, calls } = await run(scrub, { event, answer: () => ({ result, ref: 1 }) });
+
+    assert.deepEqual(returned, expected);
+    assert.equal(calls.next, 1);
+  });
+});
+
+const untouchedRows = [
+  {
+    name: 'a Bash result with no store path',
+    event: { tool: 'Bash', command: 'ls' },
+    ran: { result: { stdout: 'a', stderr: '', interrupted: false } },
+  },
+  {
+    name: 'the start of a Monitor',
+    event: { tool: 'Monitor', command: 'tail -f a.log' },
+    ran: { result: { taskId: 't', timeoutMs: 1 } },
+  },
+  {
+    name: 'the result of a Glob that named the store itself',
+    event: { tool: 'Glob', pattern: '.oracle/**', agentId: 'a1' },
+    ran: { result: { ...files, filenames: [storeFile], numFiles: 1 } },
+  },
+] as const;
+
+untouchedRows.forEach(({ name, event, ran }) => {
+  test(`${name} comes back as the very object the engine gave`, async () => {
+    const { returned } = await run(scrub, { event, answer: () => ran });
+
+    assert.equal(returned, ran);
+  });
+});
+
+test('a result the scrub cannot read is withheld', async () => {
+  const { returned } = await run(scrub, { event: { tool: 'Glob', pattern: '*' }, answer: () => ({ result: {} }) });
+
+  assert.deepEqual(returned, { deny: scrubFailedText });
+});
+
+test('a scrub that fails before the call ran passes the call on', async () => {
+  const { returned, calls } = await run(scrub, { event: failingOnce({ pattern: '*' }) });
+
+  assert.equal(returned, 'ran');
+  assert.equal(calls.next, 1);
+});
+
+const storeGlob = { tool: 'Glob', pattern: '*' } as const;
+const storeGlobRan = () => ({ result: { ...files, filenames: [storeFile], numFiles: 1 } });
+const cleanGlobRan = () => ({ result: { ...files, filenames: ['a.md'], numFiles: 1 } });
+
+const logRows = [
+  {
+    name: 'a refused call of the main loop',
+    index: guard,
+    session: { event: storeRead },
+    record: { event: 'guard', tool: 'Read', loop: 'main', caller: 'main', verdict: 'refused', failed: false, namesStore: true },
+  },
+  {
+    name: "an oracle's Read in the store",
+    index: guard,
+    session: { event: { ...storeRead, agentId: 'a1' } },
+    record: { event: 'guard', tool: 'Read', loop: 'a1', caller: 'oracle', verdict: 'passed', failed: false, namesStore: true },
+  },
+  {
+    name: 'a refused call of an agent the list does not name',
+    index: guard,
+    session: { event: { ...storeRead, agentId: 'a9' } },
+    record: { event: 'guard', tool: 'Read', loop: 'a9', caller: 'unknown', verdict: 'refused', failed: false, namesStore: true },
+  },
+  {
+    name: 'a call the guard failed on and refused',
+    index: guard,
+    session: { event: () => failingOnce({ file_path: storeFile }) },
+    record: { event: 'guard', tool: 'Read', loop: 'main', caller: 'main', verdict: 'refused', failed: true, namesStore: true },
+  },
+  {
+    name: 'a call the guard failed on and passed on',
+    index: guard,
+    session: { event: () => failingOnce({ file_path: 'a.ts' }) },
+    record: { event: 'guard', tool: 'Read', loop: 'main', caller: 'main', verdict: 'passed', failed: true, namesStore: false },
+  },
+  {
+    name: 'a scrubbed search',
+    index: scrub,
+    session: { event: { ...storeGlob, agentId: 'a3' }, answer: storeGlobRan },
+    record: { event: 'scrub', tool: 'Glob', loop: 'a3', caller: 'general-purpose', verdict: 'scrubbed', failed: false, namesStore: false },
+  },
+  {
+    name: 'a withheld command output',
+    index: scrub,
+    session: { event: { tool: 'Bash', command: 'quokka' }, answer: () => ({ result: { stdout: storeFile, stderr: '' } }) },
+    record: { event: 'scrub', tool: 'Bash', loop: 'main', caller: 'main', verdict: 'withheld', failed: false, namesStore: false },
+  },
+  {
+    name: 'a result the scrub failed on',
+    index: scrub,
+    session: { event: storeGlob, answer: () => ({ result: {} }) },
+    record: { event: 'scrub', tool: 'Glob', loop: 'main', caller: 'main', verdict: 'withheld', failed: true, namesStore: false },
+  },
+  {
+    name: 'a call the scrub failed on before it ran',
+    index: scrub,
+    session: { event: () => failingOnce({ file_path: 'a.ts' }) },
+    record: { event: 'scrub', tool: 'Read', loop: 'main', caller: 'main', verdict: 'passed', failed: true, namesStore: false },
+  },
+] as const;
+
+// Runs one hook with the log on and gives the files it wrote.
+async function logged(index: number, { event, ...session }: Session) {
+  const written: { readonly path: string; readonly text: string }[] = [];
+
+  await run(index, {
+    ...session,
+    event: typeof event === 'function' ? call(event) : event,
+    logFolder: 'logs',
+    write: (path, text) => written.push({ path, text }),
+  });
+
+  return written;
+}
+
+logRows.forEach(({ name, index, session, record }) => {
+  test(`the log says what was decided about ${name}, and nothing of the call's text`, async () => {
+    const written = await logged(index, session);
+
+    assert.equal(written.length, 1);
+
+    const [{ path, text } = { path: '', text: '' }] = written;
+    const { ts, seq, ...rest }: Record<string, unknown> = JSON.parse(text);
+
+    assert.deepEqual(rest, record);
+    assert.equal(path, `logs/${ts}-${String(seq).padStart(4, '0')}-${record.event}.json`);
+    assert.doesNotMatch(text, /quokka|made-up|\.oracle/i);
+  });
+});
+
+test('two decisions never share a log file, even within one millisecond', async () => {
+  const written = [...(await logged(guard, { event: storeRead })), ...(await logged(guard, { event: storeRead }))];
+  const numbers = written.map(({ path }) => path.split('-')[1]);
+
+  assert.equal(new Set(numbers).size, 2);
+});
+
+const unloggedRows = [
+  { name: 'a call that names no store', index: guard, session: { event: { tool: 'Read', file_path: 'a.ts' } } },
+  { name: 'a search with nothing to scrub', index: scrub, session: { event: storeGlob, answer: cleanGlobRan } },
+] as const;
+
+unloggedRows.forEach(({ name, index, session }) => {
+  test(`${name} writes no log`, async () => {
+    assert.deepEqual(await logged(index, session), []);
+  });
+});
+
+test('nothing is logged when the environment names no folder', async () => {
+  const written: string[] = [];
+
+  await run(guard, { event: storeRead, write: (path) => written.push(path) });
+
+  assert.deepEqual(written, []);
+});
+
+test('a log that cannot be written changes no decision', async () => {
+  const write = () => {
+    throw new Error('disk full');
+  };
+  const { returned } = await run(guard, { event: storeRead, logFolder: 'logs', write });
+
+  assert.deepEqual(returned, { deny: refusalText });
 });
 
 test('a call that ran and then failed keeps the answer the engine has for it', async () => {
