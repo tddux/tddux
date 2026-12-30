@@ -22,7 +22,7 @@ Lars, 2026-12-30 (02:00 CET): "/lars-mode You are running in AFK mode overnight"
   5.5 USD), merging a PR, tags, releases, filings, and deletes of things Claude did not create. Each is prepared in
   full, listed under Open for Lars, and the run goes on with work that does not depend on it. Pushes of verified work
   are allowed.
-- **Limits:** at most 3 agents at once (Lars, 2026-12-20); heavy local work only in heavy-lock slots of at most 30
+- **Limits:** at most 2 agents at once (Lars, 2026-12-30: "Use a 2-agent cap"); heavy local work only in heavy-lock slots of at most 30
   minutes, whole suites and mutation in CI; trap-quadrant questions of Phases 40, 42 and 43 go to the `oracle` agent;
   every skill or agent-instruction change gets the instruction-file review.
 - **Escape hatch:** if truly stuck, stop, write up why here, and leave the tree clean.
