@@ -60,6 +60,8 @@ Lars, 2026-12-30 (02:00 CET): "/lars-mode You are running in AFK mode overnight"
 7. **The model pins of the evals** (`tools/evals/models.ts`) name Sonnet 5.5 and Opus 5.5, while 5.6 is current and the
    recorded rule is to pin the current default. Phase 43's discussion settles it: the release run it compares with ran on
    5.5. Default applied: unchanged, since Phase 41 starts no paid run.
+8. **"Windows 11 arm64" in CLAUDE.md and PROJECT.md.** This machine is x64. Recommendation: correct the "Local system"
+   line in both. Lars, 2026-12-30: "2: OK". Changed in both. Closed.
 
 ## Decision log (append only; stamped with `date -u`)
 

@@ -296,7 +296,7 @@ post-release re-measure, backlog 999.10, 999.8, 999.9, 999.6 and 999.7, and IR-1
 - **Tooling**: Build the skill with `skill-creator`; scaffold and validate the plugin/marketplace with `plugin-dev`.
 - **Source authority precedence**: Anthropic News / Claude Code Blog > frontier labs > community resources > Claude Code Docs > skill-creator > plugin-dev. Note: some Anthropic domains block AI fetchers -- use the fetch fallback chain (markdown.new, WebFetch, url-to-markdown, playwright-cli).
 - **Public repo hygiene**: MIT license; public contact `larsbrinknielsen@gmail.com`; never use the work email in this repo.
-- **Local system**: Windows 11 arm64, PowerShell Core + Git Bash; ASCII-only output (no Unicode/emojis); the Grep tool for search; `npm` default package manager.
+- **Local system**: Windows 11 x64, PowerShell Core + Git Bash; ASCII-only output (no Unicode/emojis); the Grep tool for search; `npm` default package manager.
 
 ## Key Decisions
 
