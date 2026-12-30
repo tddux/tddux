@@ -31,8 +31,8 @@ See: .planning/PROJECT.md (updated 2026-12-20 -- started milestone v0.2.1)
 ## Current Position
 
 Phase: 40 (Git-undo guard and oracle read ban) -- EXECUTING
-Plan: 4 of 8 (40-03 merged in c654bb75, its review fixes in progress; 40-04 tasks 1 and 2 merged in 5ca49428, task 3 in
-progress). The overnight run's contract, open items and decisions are in `.planning/AFK-LOG-v0.2.1.md`.
+Plan: 5 of 8 (40-03 and its review fixes merged, round 2 rows R1 to R10 open; 40-04 merged in 9c64ac26, its review gate
+not run; 40-05 config and workflow committed, its SUMMARY and first CI score owed). The overnight run's contract, open items and decisions are in `.planning/AFK-LOG-v0.2.1.md`.
 Status: Executing Phase 40
 Last activity: 2026-12-30 -- Phase 40 execution resumed on a new machine at plan 40-03, which restarts from the
 branch tip. The old machine's `D:/tmp/slim-claude-p/guard-40` and `guard-spike-38` folders are gone: read every

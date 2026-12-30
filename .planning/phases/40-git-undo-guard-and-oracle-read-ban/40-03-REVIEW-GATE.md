@@ -31,6 +31,22 @@ Q1, Q2, T1 to T4. The decisions below are Claude's (AFK run).
   documents the effect on background agents.
 - **D nit 4, `success: false` and a leading slash in a Skill call.** Neither was seen from the engine.
 
+## Round 2: re-check of the fixes (c654bb75..f42fd2eb), 2026-12-30
+
+A fresh deep reviewer: nothing blocks a merge. None of the rows below is fixed yet. The decisions are Claude's.
+
+| Id | Finding | Decision |
+|----|---------|----------|
+| R1 | Minor: `register.test.ts` raises no event with an `agentId`; with the id dropped from `turn.complete`, `turn.start` or the Skill hook, all tests still pass | Fix: three tests (a subagent's turn end leaves the main step on; a subagent's turn start takes no pending arm; a subagent's Skill call leaves the main loop unchecked) |
+| R2 | Minor: the stand-in engine ignores the tool matcher and what `next` receives, and no test has a failing log write | Fix: the stand-in applies the matcher, asserts the input `next` gets, and one test rejects `fs.write` |
+| R3 | Low, a regression of F6: in PowerShell a word that ends in `@` before a multi-line quote (`echo user@"`) is read as a here-string and hides the undo after it | Fix, test-first: only a word that is `@` or ends in `=@` opens one |
+| R4 | Low, unconfirmed: a Skill call spelled `/tddux:tddux-green` starts no step | Stays declined (D nit 4) unless plan 40-06 sees that spelling in a session |
+| R5 | Nit: two here-string behaviours have no test | Fix: the two rows the reviewer named (an emoji before the apostrophe; a quote at the start of a line without `@`) |
+| R6 | Nit: only a Bash function written on one line is missed | Fix in `known-misses.ts` and the README |
+| R7 | Nit: a denied or failed Skill call writes no log file | Fix in the README: "for most events it handles" |
+| R8, R9 | Nits: two `hereString = false` lines do nothing; a space is missing in `type Quote =` | Fix |
+| R10 | From the fixer: an apostrophe in a PowerShell block comment (`<# it's #>`) hides an undo after it | Fix: a miss row and a README phrase |
+
 ## Owed elsewhere
 
 - **Phase 43 (step-skill text and re-measure):** T minor 1. The skills' "Never undo through git" rule names four commands
