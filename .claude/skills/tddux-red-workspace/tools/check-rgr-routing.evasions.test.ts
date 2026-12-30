@@ -82,7 +82,7 @@ const effects = [
   ['M16c', 38, 129],
   ['M16d', 81, 118],
   ['CLS5', 26, 0],
-  ['CLS6', 35, 99],
+  ['CLS6', 35, 108],
   ['CLS6b', 35, 88],
   ['CLS7', 13, 88],
   ['EDG1', 83, 85],
@@ -102,7 +102,7 @@ const effects = [
 
 const header = [
   'rgr-routing EVASION suite -- each recorded evasion applied against the real gate',
-  '  entries: 68 (57 caught, 0 OPEN work, 11 unclosable ceilings)',
+  '  entries: 68 (58 caught, 0 OPEN work, 10 unclosable ceilings)',
   '',
   '  baseline gate: exit 0 (verified before any mutation)\n',
 ];
@@ -177,7 +177,7 @@ test('--list prints each entry with its id, open record, verdict and what, and r
       [
         'rgr-routing evasion suite -- recorded reproductions\n',
         ...evasions.map((entry) => `  ${entry.id.padEnd(5)} ${entry.tracker.padEnd(9)} ${entry.verdict.padEnd(10)}  ${entry.what}`),
-        '\n68 entries -- 57 caught, 0 open, 11 ceiling.\n',
+        '\n68 entries -- 58 caught, 0 open, 10 ceiling.\n',
       ].join('\n'),
       1,
       refusedLine,
@@ -221,7 +221,7 @@ test('a gate that never fails turns each caught entry into an EVADED report nami
   assert.deepEqual(
     [outcome, lines, errors],
     [
-      { exitCode: 1, failures: 57, tally: '0 CAUGHT, 0 OPEN, 11 unclosable CEILING' },
+      { exitCode: 1, failures: 58, tally: '0 CAUGHT, 0 OPEN, 10 unclosable CEILING' },
       [
         ...header,
         ...evasions.flatMap((entry) =>
@@ -236,7 +236,7 @@ test('a gate that never fails turns each caught entry into an EVADED report nami
         '',
         '  final gate after all restores: exit 0',
         '',
-        'SUMMARY: EVASIONS RED -- 57 problem(s); 0 CAUGHT, 0 OPEN, 11 unclosable CEILING',
+        'SUMMARY: EVASIONS RED -- 58 problem(s); 0 CAUGHT, 0 OPEN, 10 unclosable CEILING',
       ],
       [],
     ],
@@ -261,7 +261,7 @@ test('the real suite prints each entry verdict line against the real gate, ends 
         '',
         '  final gate after all restores: exit 0',
         '',
-        'SUMMARY: EVASIONS GREEN -- 57 CAUGHT, 0 OPEN, 11 unclosable CEILING, 0 unexplained\n',
+        'SUMMARY: EVASIONS GREEN -- 58 CAUGHT, 0 OPEN, 10 unclosable CEILING, 0 unexplained\n',
       ].join('\n'),
       '',
       [],

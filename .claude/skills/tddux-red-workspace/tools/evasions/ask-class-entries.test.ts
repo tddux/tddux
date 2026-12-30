@@ -102,12 +102,11 @@ test('the ask-class entries, in order, with every field the suite prints', () =>
       },
       {
         id: 'CLS6b',
-        tracker: 'untracked',
-        verdict: 'ceiling',
-        label:
-          "A sentence is covered by a class whose tokens it holds and whose seam owner it names; the rule does not judge how much more than that class the sentence claims, so a catch-all naming the token's owner passes.",
-        what: "a catch-all seam sentence that holds a class token and names that class's owner",
-        claim: '[cls-05] ask-class coverage -- OWNER MATCH ceiling',
+        tracker: 'closed',
+        verdict: 'caught',
+        label: 'ask-class coverage -- beck-seam',
+        what: "a catch-all seam sentence that holds one of a class's two tokens and names that class's owner",
+        claim: '[cls-05] ask-class coverage -- a sentence is covered only by a class whose every token it holds',
       },
       {
         id: 'CLS7',
@@ -131,14 +130,13 @@ test('each ask-class entry is well formed and edits a step skill or the seam', (
   );
 });
 
-test('the ceiling entries are the one-token collision, parsed-branches and owner-match records, each with its reason', () => {
+test('the ceiling entries are the one-token collision and parsed-branches records, each with its reason', () => {
   assert.deepEqual(
     askClassEvasions.filter((e) => e.verdict === 'ceiling').map((e) => [e.id, typeof e.ceiling === 'string' && e.ceiling.length > 0]),
     [
       ['COL2', true],
       ['M16c', true],
       ['M16d', true],
-      ['CLS6b', true],
     ],
   );
 });

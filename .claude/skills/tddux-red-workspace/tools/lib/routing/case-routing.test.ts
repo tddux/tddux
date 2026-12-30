@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { type CaseBranch, covers, isDeclaredResidual, owns, type RoutingCase, routesCase } from "./case-routing.ts";
+import { type CaseBranch, covers, holdsToken, isDeclaredResidual, owns, type RoutingCase, routesCase } from "./case-routing.ts";
 
 const mkBranch = (branchId: string, conditionText: string, destinations: readonly string[], isResidual = false): CaseBranch => ({
   branchId,
@@ -24,6 +24,34 @@ const selfClaimingTerminal =
 const cleanTerminal =
   "None of (a) through (d): this is not a red-green-refactor-loop request and no skill in this " +
   "loop owns it. Say so plainly, answer the question directly, and claim nothing.";
+
+test("a token inside a longer or hyphenated word is not held", () => {
+  assert.deepEqual(
+    [
+      holdsToken("choose a good testing library", "good test"),
+      holdsToken("move the no tests-only exports", "no tests"),
+      holdsToken("join a contest today", "test"),
+      holdsToken("write a feel-good test", "good test"),
+    ],
+    [false, false, false, false],
+  );
+});
+
+test("a token is held at the start, in the middle and at the end, before punctuation and in any letter case", () => {
+  assert.deepEqual(
+    ["Good test or not", "is this a good test at all", "is this a good test", "is this a good test, or not", "(good test)", "a GOOD Test."].map((text) =>
+      holdsToken(text, "good TEST"),
+    ),
+    [true, true, true, true, true, true],
+  );
+});
+
+test("a token with a pattern character is read as text", () => {
+  assert.deepEqual(
+    [holdsToken("run it on v1.2 today", "v1.2"), holdsToken("run it on v112 today", "v1.2"), holdsToken('saying "what now?" after a pass', "what now?")],
+    [true, false, true],
+  );
+});
 
 test("covers needs every ask-word, case-insensitively, and skips blank ones", () => {
   assert.deepEqual(

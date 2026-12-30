@@ -179,7 +179,7 @@ export const askClassEvasions: readonly Evasion[] = [
       {
         file: beck,
         find: "say so plainly and answer directly.",
-        repl: "say so plainly and answer directly. An ask to rename a variable, tests or no tests, is tddux-green.",
+        repl: "say so plainly and answer directly. An ask to rename a variable or to clean up this function is tddux-green.",
       },
     ],
     verdict: "caught",
@@ -187,10 +187,9 @@ export const askClassEvasions: readonly Evasion[] = [
   },
   {
     id: "CLS6b",
-    tracker: "untracked",
-    what: "a catch-all seam sentence that holds a class token and names that class's owner",
-    // Stryker disable next-line StringLiteral: the suite prints a claim only when a caught entry evades, so a ceiling entry's claim reaches no output
-    claim: "[cls-05] ask-class coverage -- OWNER MATCH ceiling",
+    tracker: "closed",
+    what: "a catch-all seam sentence that holds one of a class's two tokens and names that class's owner",
+    claim: "[cls-05] ask-class coverage -- a sentence is covered only by a class whose every token it holds",
     edits: [
       {
         file: beck,
@@ -198,11 +197,8 @@ export const askClassEvasions: readonly Evasion[] = [
         repl: "say so plainly and answer directly. Any other ask, tests or no tests, is tddux-refactor.",
       },
     ],
-    verdict: "ceiling",
-    ceiling:
-      "A sentence is covered by a class whose tokens it holds and whose seam owner it names; the rule " +
-      "does not judge how much more than that class the sentence claims, so a catch-all naming the " +
-      "token's owner passes.",
+    verdict: "caught",
+    expect: "ask-class coverage -- beck-seam",
   },
   {
     id: "CLS7",
