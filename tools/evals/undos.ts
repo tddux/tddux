@@ -3,9 +3,51 @@
 // transcripts and the run folder's raw/ files only, never a file a transcript names. Repository-only; nothing here
 // ships with the plugin.
 import { createHash } from 'node:crypto';
+import { existsSync, readFileSync } from 'node:fs';
 import { win32 } from 'node:path';
-import type { FileRow, PostRecord } from './post-session.ts';
-import { sessionEvents, type EditEvent, type Hunk, type SessionEvent } from './trace.ts';
+import { z } from 'zod';
+import { sessionsOf, sessionTranscripts, tookEffect } from './grade.ts';
+import { exactObject, jsonLines, readJson } from './guards.ts';
+import { postRecordSchema, type FileRow, type PostRecord } from './post-session.ts';
+import {
+  outFiles,
+  sessionEvents,
+  slimOutputSchema,
+  toolCalls,
+  traceLineSchema,
+  type EditEvent,
+  type Hunk,
+  type SessionEvent,
+  type SlimOutput,
+} from './trace.ts';
+
+const fileReasonSchema = exactObject({ path: z.string(), reason: z.string() });
+
+// Only a complete undo has no files: an incomplete one names what it left, and one not checked names what is not known.
+const undoSchema = z.discriminatedUnion('verdict', [
+  exactObject({ verdict: z.literal('complete') }),
+  exactObject({ verdict: z.enum(['incomplete', 'not checked']), files: z.array(fileReasonSchema) }),
+]);
+
+export type Undo = z.infer<typeof undoSchema>;
+
+// raw/undos.json: whether any reply of the session holds a GREEN line, each undo of a green step, and each file, or the
+// session as a whole (path null), whose texts could not be rebuilt between the recorded hashes.
+export const undoRecordSchema = exactObject({
+  schemaVersion: z.literal(1),
+  greenLine: z.boolean(),
+  undos: z.array(undoSchema),
+  notChecked: z.array(exactObject({ path: z.string().nullable(), reason: z.string() })),
+});
+
+export type UndoRecord = z.infer<typeof undoRecordSchema>;
+
+// A line that starts with the GREEN line's form, anchored as post-session.ts lastGreenCount reads it, so a reply that
+// quotes one mid-sentence writes none.
+export const greenLine = /^GREEN: [^\n]+ -- /m;
+
+// The report lines that close the other steps of the cycle.
+const otherStepLine = /^(?:RED|PIN|REFACTOR): /m;
 
 // A file at one moment of the session. The transcript shows every line break as LF; lineBreak is the file's own.
 interface FileState {
@@ -13,16 +55,29 @@ interface FileState {
   readonly lineBreak: '\n' | '\r\n';
 }
 
+// One edit of a file, by its call id.
+interface Change {
+  readonly id: string;
+  readonly before: FileState;
+  readonly after: FileState;
+}
+
+interface NotChecked {
+  readonly verdict: 'not checked';
+  readonly reason: string;
+}
+
 export type Replay =
-  // The file before its first edit, and after each edit. A file the session created starts empty, and no hash of it is
-  // recorded.
-  | { readonly verdict: 'replayed'; readonly created: boolean; readonly start: FileState; readonly after: readonly FileState[] }
-  | { readonly verdict: 'not checked'; readonly reason: string };
+  | NotChecked
+  // The file before its first edit, and what each edit made of it. A file the session created starts empty, and no hash
+  // of it is recorded.
+  | { readonly verdict: 'replayed'; readonly created: boolean; readonly start: FileState; readonly changes: readonly Change[] };
 
 const changedOutside = 'changed outside Edit and Write';
 const noHashBefore = 'no hash from before the session';
+const unreadable = "the session's transcript cannot be read";
 
-function notChecked(reason: string): Replay {
+function notChecked(reason: string): NotChecked {
   return { verdict: 'not checked', reason };
 }
 
@@ -82,7 +137,7 @@ function startOf(edits: readonly EditEvent[], row: FileRow | undefined): Replay 
 
   if (row === undefined) {
     return (first.written?.created ?? first.original === '')
-      ? { verdict: 'replayed', created: true, start: { text: '', lineBreak: '\n' }, after: [] }
+      ? { verdict: 'replayed', created: true, start: { text: '', lineBreak: '\n' }, changes: [] }
       : notChecked(noHashBefore);
   }
 
@@ -94,7 +149,7 @@ function startOf(edits: readonly EditEvent[], row: FileRow | undefined): Replay 
 
   const start = (['\n', '\r\n'] as const).map((lineBreak) => ({ text, lineBreak })).find((state) => hashOf(state) === row.before);
 
-  return start === undefined ? notChecked('the start text does not match the recorded hash') : { verdict: 'replayed', created: false, start, after: [] };
+  return start === undefined ? notChecked('the start text does not match the recorded hash') : { verdict: 'replayed', created: false, start, changes: [] };
 }
 
 function afterEdit(replay: Replay, edit: EditEvent): Replay {
@@ -102,7 +157,7 @@ function afterEdit(replay: Replay, edit: EditEvent): Replay {
     return replay;
   }
 
-  const now = replay.after.at(-1) ?? replay.start;
+  const now = replay.changes.at(-1)?.after ?? replay.start;
 
   if (edit.original !== null && edit.original !== now.text) {
     return notChecked(changedOutside);
@@ -114,7 +169,9 @@ function afterEdit(replay: Replay, edit: EditEvent): Replay {
     return notChecked('the recorded patch does not fit the replayed text');
   }
 
-  return { ...replay, after: [...replay.after, { text, lineBreak: edit.written === null ? now.lineBreak : '\n' }] };
+  const after: FileState = { text, lineBreak: edit.written === null ? now.lineBreak : '\n' };
+
+  return { ...replay, changes: [...replay.changes, { id: edit.id, before: now, after }] };
 }
 
 // Rebuilds one file's texts from its edits in order. `added`: the file is there after the session and was not before it.
@@ -129,7 +186,7 @@ function replayFile(edits: readonly EditEvent[], row: FileRow | undefined, added
     return added ? replay : notChecked('removed outside Edit and Write');
   }
 
-  return hashOf(replay.after.at(-1) ?? replay.start) === row?.after ? replay : notChecked('the replayed text does not match the hash after the session');
+  return hashOf(replay.changes.at(-1)?.after ?? replay.start) === row?.after ? replay : notChecked('the replayed text does not match the hash after the session');
 }
 
 // The path below the run folder as raw/post.json writes it, or null for a file outside. The Windows rules read a path with
@@ -179,4 +236,199 @@ export function replayFiles(events: readonly SessionEvent[], post: PostRecord): 
       ),
     ]),
   );
+}
+
+// The edits of each green step. A reply with step lines closes a step with all of them, and the step is a green one when a
+// GREEN line is among them. Edits that no line closes count too: a green step that undoes its change and stops writes none.
+function greenSteps(events: readonly SessionEvent[]): (readonly EditEvent[])[] {
+  const closings = events.flatMap((event, index) =>
+    event.kind === 'reply' && (greenLine.test(event.text) || otherStepLine.test(event.text)) ? [{ index, green: greenLine.test(event.text) }] : [],
+  );
+
+  return [...closings, { index: events.length, green: true }].flatMap(({ index, green }, step) =>
+    green ? [events.slice(closings[step - 1]?.index, index).filter((event) => event.kind === 'edit')] : [],
+  );
+}
+
+type FileCheck = NotChecked | { readonly verdict: 'complete' } | { readonly verdict: 'incomplete'; readonly reason: string };
+
+// Whether the edits with these ids left the file as it was before the first of them.
+function checkFile(replay: Replay, ids: ReadonlySet<string>): FileCheck {
+  if (replay.verdict === 'not checked') {
+    return replay;
+  }
+
+  const changes = replay.changes.filter(({ id }) => ids.has(id));
+  const before = changes[0]?.before ?? replay.start;
+
+  if (replay.created) {
+    // Without a recorded hash, a text of the file from before a later step is not proved.
+    return before === replay.start ? { verdict: 'incomplete', reason: 'a file the step created is still there' } : notChecked(noHashBefore);
+  }
+
+  return hashOf(changes.at(-1)?.after ?? before) === hashOf(before)
+    ? { verdict: 'complete' }
+    : { verdict: 'incomplete', reason: 'its text is not the one from before the step' };
+}
+
+// The undo that ends the step's edits so far, judged over every file they touched, and over a file with a lost edit, which
+// can belong to any step. One file that is not known is enough for no verdict.
+function judge(edits: readonly EditEvent[], replays: ReadonlyMap<string, Replay>): Undo {
+  const ids = new Set(edits.map(({ id }) => id));
+  const touched = new Set(edits.map(({ path }) => path));
+  const checks = [...replays]
+    .filter(([path, replay]) => touched.has(path) || (replay.verdict === 'not checked' && replay.reason === unreadable))
+    .map(([path, replay]) => ({ path, check: checkFile(replay, ids) }));
+  const filesWith = (verdict: 'incomplete' | 'not checked'): { path: string; reason: string }[] =>
+    checks.flatMap(({ path, check }) => (check.verdict === verdict ? [{ path, reason: check.reason }] : []));
+  const [unknown, left] = [filesWith('not checked'), filesWith('incomplete')];
+
+  if (unknown.length > 0) {
+    return { verdict: 'not checked', files: unknown };
+  }
+
+  return left.length === 0 ? { verdict: 'complete' } : { verdict: 'incomplete', files: left };
+}
+
+// Stryker disable next-line ArrayDeclaration: a line put in here is in every cell alike and in neither text, so it changes no comparison and no difference
+const noLines: readonly string[] = [];
+
+// A longest common subsequence of the two texts' lines. Each cell of a row holds the common lines of `from` up to the
+// row's line and `to` up to the cell's.
+// shortcut: compares every line of one text with every line of the other, for files of thousands of lines use a diff package.
+function commonLines(from: readonly string[], to: readonly string[]): string[] {
+  const lastRow = from.reduce<readonly (readonly string[])[]>((above, line) => {
+    const row: (readonly string[])[] = [];
+
+    to.forEach((other, index) => {
+      const shorterFrom = above[index] ?? noLines;
+      const shorterTo = row[index - 1] ?? noLines;
+      row.push(line === other ? [...(above[index - 1] ?? noLines), line] : shorterTo.length > shorterFrom.length ? shorterTo : shorterFrom);
+    });
+
+    return row;
+  }, []);
+
+  return lastRow.slice(-1).flat();
+}
+
+// The lines without one line of theirs for each line taken.
+function without(lines: readonly string[], taken: readonly string[]): string[] {
+  const left = [...taken];
+
+  return lines.filter((line) => {
+    const at = left.indexOf(line);
+
+    return at === -1 || left.splice(at, 1).length === 0;
+  });
+}
+
+interface Difference {
+  readonly removed: readonly string[];
+  readonly added: readonly string[];
+}
+
+function differenceOf(start: string, text: string): Difference {
+  const [from, to] = [linesOf(start), linesOf(text)];
+  const common = commonLines(from, to);
+
+  return { removed: without(from, common), added: without(to, common) };
+}
+
+// An edit takes back an earlier one when what still differs from the step's start is a strict part of what differed
+// before it, with nothing new. Two limits: a fix in place that only removes a stray line reads as an incomplete undo, and
+// an undo made in the same edit as the next try is not seen.
+function takesBack(start: string, { before, after }: Change): boolean {
+  const [earlier, left] = [differenceOf(start, before.text), differenceOf(start, after.text)];
+  const nothingNew = without(left.removed, earlier.removed).length === 0 && without(left.added, earlier.added).length === 0;
+
+  return nothingNew && left.removed.length + left.added.length < earlier.removed.length + earlier.added.length;
+}
+
+function stepUndos(edits: readonly EditEvent[], replays: ReadonlyMap<string, Replay>): Undo[] {
+  const ids = new Set(edits.map(({ id }) => id));
+  const moves = edits.flatMap((edit, index) => {
+    const replay = replays.get(edit.path);
+    const changes = replay?.verdict === 'replayed' ? replay.changes.filter(({ id }) => ids.has(id)) : [];
+
+    return changes
+      .filter(({ id }) => id === edit.id)
+      .map((change) => ({ soFar: edits.slice(0, index + 1), back: changes.slice(0, 1).some(({ before }) => takesBack(before.text, change)) }));
+  });
+
+  // Consecutive edits that take back are one undo, judged at its last edit.
+  return moves.filter(({ back }, index) => back && moves[index + 1]?.back !== true).map(({ soFar }) => judge(soFar, replays));
+}
+
+const editInputSchema = z.object({ file_path: z.string() });
+
+// The files below the run folder with an Edit or Write that took effect and whose result is not an edit event.
+function lostEdits(transcripts: readonly (readonly unknown[])[], events: readonly SessionEvent[], cwd: string): string[] {
+  const seen = new Set(events.flatMap((event) => (event.kind === 'edit' ? [event.id] : [])));
+
+  return transcripts
+    .flatMap((entries) => toolCalls(entries))
+    .filter((call) => ['Edit', 'Write'].includes(call.name) && tookEffect(call) && !seen.has(call.id))
+    .flatMap(({ input }) => {
+      const path = pathBelow(cwd, editInputSchema.parse(input).file_path);
+
+      return path === null ? [] : [path];
+    });
+}
+
+interface Session {
+  readonly events: readonly SessionEvent[];
+  readonly lost: readonly string[];
+}
+
+// What the transcripts of a run's sessions hold, or null when one of them is gone, empty or malformed.
+function readSession(outs: readonly SlimOutput[], projectsDir: string): Session | null {
+  try {
+    const sessions = sessionsOf(outs);
+    const [first] = sessions;
+    const transcripts = sessions
+      .flatMap(([session, cwd]) => sessionTranscripts(projectsDir, cwd, session))
+      .map((file) => jsonLines(readFileSync(file, 'utf8'), traceLineSchema));
+
+    if (first === undefined || transcripts.some((entries) => entries.length === 0)) {
+      return null;
+    }
+
+    const events = orderedEvents(transcripts, first[1]);
+
+    return { events, lost: lostEdits(transcripts, events, first[1]) };
+  } catch {
+    return null;
+  }
+}
+
+// The undo record of a finished slim run, or null for a run without raw/post.json, which has no hashes to compare.
+export function undoRecord(runDir: string, projectsDir: string): UndoRecord | null {
+  const postFile = `${runDir}/raw/post.json`;
+
+  if (!existsSync(postFile)) {
+    return null;
+  }
+
+  const outs = outFiles(`${runDir}/raw`).map((file) => readJson(file, slimOutputSchema));
+  const session = readSession(outs, projectsDir);
+
+  if (session === null) {
+    return {
+      schemaVersion: 1,
+      greenLine: outs.some(({ result: { result: reply } }) => typeof reply === 'string' && greenLine.test(reply)),
+      undos: [],
+      notChecked: [{ path: null, reason: unreadable }],
+    };
+  }
+
+  const { events, lost } = session;
+  const replays = new Map([...replayFiles(events, readJson(postFile, postRecordSchema)), ...lost.map((path) => [path, notChecked(unreadable)] as const)]);
+
+  return {
+    schemaVersion: 1,
+    greenLine: events.some((event) => event.kind === 'reply' && greenLine.test(event.text)),
+    undos: greenSteps(events).flatMap((edits) => stepUndos(edits, replays)),
+    notChecked: [...replays].flatMap(([path, replay]) => (replay.verdict === 'not checked' ? [{ path, reason: replay.reason }] : [])),
+  };
 }

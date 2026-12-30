@@ -2,7 +2,7 @@
 // and the hashes before and after, so that no hash is written by hand. The patches come from the line comparison here,
 // never from undos.ts.
 import { createHash } from 'node:crypto';
-import { posix } from 'node:path';
+import { win32 } from 'node:path';
 
 import { put } from './files.fixtures.ts';
 import { projectFolder } from './grade.ts';
@@ -87,7 +87,7 @@ function timeAt(second: number): string {
 
 function changeEntries(change: Change, second: number): unknown[] {
   const { path, before, after, tool = before === null ? 'Write' : 'Edit', id = `t${String(second)}`, without } = change;
-  const filePath = posix.isAbsolute(path) || /^[A-Za-z]:/.test(path) ? path : `${cwd}/${path}`;
+  const filePath = win32.isAbsolute(path) ? path : `${cwd}/${path}`;
   const failed = without === 'success';
   const edited = {
     filePath,
@@ -135,7 +135,7 @@ export function postOf({ turns, files, shell = {} }: SessionSpec): unknown {
 
       return { path, test: false, before: sha256(text), after: after === null ? null : sha256(after) };
     }),
-    added: Object.keys(end).filter((path) => !(path in files) && end[path] !== null && !posix.isAbsolute(path)),
+    added: Object.keys(end).filter((path) => !(path in files) && end[path] !== null && !win32.isAbsolute(path)),
   };
 }
 

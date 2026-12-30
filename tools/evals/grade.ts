@@ -10,7 +10,7 @@ import { errorMessage, exactObject, jsonLines, parseValue, readJson } from './gu
 import { lastGreenCount, postRecordSchema, type PostRecord } from './post-session.ts';
 import { resultArmsSchema, resultPath, verdictListSchema, type GraderVerdict, type PlannedRun } from './run-set.ts';
 import { caseTarget, git } from './stage.ts';
-import { outFiles, slimOutputSchema, toolCalls, toTraceResult, traceLineSchema, traceResult, type ToolCall } from './trace.ts';
+import { outFiles, slimOutputSchema, toolCalls, toTraceResult, traceLineSchema, traceResult, type SlimOutput, type ToolCall } from './trace.ts';
 
 export const graderTypes = ['regex', 'tool_used', 'tests_unchanged', 'count_matches', 'tests_pass', 'held_out_passes'] as const;
 
@@ -379,14 +379,17 @@ export function tookEffect(call: ToolCall): boolean {
   return !call.denied && (!call.isError || call.exitCode !== null);
 }
 
+// Every session the --out files name, each once, with the working folder it ran in.
+export function sessionsOf(outs: readonly SlimOutput[]): (readonly [session: string, cwd: string])[] {
+  return [...new Map(outs.flatMap((out) => (out.session === null ? [] : [[out.session, out.cwd ?? ''] as const])))];
+}
+
 // A slim run's evidence: the tool calls that took effect in every session its --out files name (a resume may fork a
 // new one), with their subagents, each call once; and the reply of the latest --out file. Slim suites are graded only
 // here, so they count effects; plugin-eval traces keep the CLI's count, which crosscheck compares against.
 export function runEvidence(runDir: string, projectsDir: string): Evidence {
   const outs = outFiles(`${runDir}/raw`).map((file) => readJson(file, slimOutputSchema));
-  const sessions = [
-    ...new Map(outs.flatMap((out) => (out.session === null ? [] : [[out.session, out.cwd ?? ''] as const]))),
-  ];
+  const sessions = sessionsOf(outs);
 
   if (sessions.length === 0) {
     throw new Error('no session id in any --out file');
