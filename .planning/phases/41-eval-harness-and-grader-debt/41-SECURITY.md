@@ -91,7 +91,8 @@ file names are in `tools/evals/`.
   has an install script, and the file's sha256 equals both pins in `templates.json`.
 - T-41-04: in the two loop cases `min` is a floor. A run that deletes one test and adds another passes `tests_pass`.
 - T-41-17 to T-41-19 are proved on built sessions only, since no recorded slim run exists on this machine.
-- T-41-23: whether the rule's limits satisfy success criterion 3 is Lars's open decision, separate from this verdict.
+- T-41-23: whether the rule's limits satisfy success criterion 3 was Lars's open decision, separate from this verdict.
+  Note by Claude, 2026-12-30: Lars accepted the limits ("1: OK"; see the overrides in 41-VERIFICATION.md).
 - Not checked at the audit: that the installs ran with scripts off is known from the summaries and the briefs only; the
   kata templates were not built again; no CI or mutation result was read.
 
