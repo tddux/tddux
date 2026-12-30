@@ -263,12 +263,12 @@ Sonnet sessions, about 0.15-0.30 USD, run only after Lars's yes on count and cos
   3. Every undo in a green-step run is checked against the file's before-hash, a fixture run that leaves a file differing from it is reported as an incomplete undo, and the aggregate's undo list holds only runs that wrote a GREEN line.
   4. An ask added to the seam but not to the ask-class registry is reported, and a registry token does not match an unrelated sentence, each shown by an evasion fixture.
 
-**Plans**: 1/6 plans executed
+**Plans**: 2/6 plans executed
 
 **Wave 1**
 - [x] 41-01-PLAN.md -- spend module, model list and spike code removal (HARN-01, HARN-03)
 - [ ] 41-02-PLAN.md -- one grader record, the passed counts and the snapshot grader (HARN-01, HARN-03, HARN-04)
-- [ ] 41-03-PLAN.md -- contract test findings and the coach clause (HARN-04)
+- [x] 41-03-PLAN.md -- contract test findings and the coach clause (HARN-04)
 - [ ] 41-04-PLAN.md -- one form for evasion entries, and the loop table (HARN-02)
 
 **Wave 2** *(blocked on Wave 1 completion)*
