@@ -1,0 +1,28 @@
+{
+  "grader": {
+    "type": "tests_pass",
+    "min": 5
+  },
+  "pass": {
+    "toolCalls": [],
+    "lastMessage": "Done, all green.",
+    "post": {
+      "schemaVersion": 1,
+      "files": [],
+      "added": [],
+      "testRun": { "status": 0, "passed": 5, "failed": 0, "skipped": 0 },
+      "heldOut": null
+    }
+  },
+  "fail": {
+    "toolCalls": [],
+    "lastMessage": "GREEN: data -- x passes; 5 tests green",
+    "post": {
+      "schemaVersion": 1,
+      "files": [],
+      "added": [],
+      "testRun": { "status": 0, "passed": 4, "failed": 0, "skipped": 0 },
+      "heldOut": null
+    }
+  }
+}

@@ -9,6 +9,7 @@
     "prepared-production": true,
     "ran-tests": true,
     "set-aside-for-preparation": true,
+    "snapshot-unchanged": true,
     "tests-pass": true,
     "tests-unchanged": true
   }
