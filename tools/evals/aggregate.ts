@@ -115,6 +115,11 @@ export interface Undo {
   readonly files: readonly string[];
 }
 
+// A row of a run with a GREEN line. `step` names what closed the undo's step, and is null for a row about no undo.
+export interface StepUndo extends Undo {
+  readonly step: string | null;
+}
+
 // A case of an arm and model with a planned run that has no result.json, as a run that settled failed leaves it.
 export interface IncompleteCase {
   readonly arm: string;
@@ -134,7 +139,7 @@ export interface Summary {
   readonly incomplete: readonly IncompleteCase[];
   // Per suite, the grader names the substance scope counts, sorted.
   readonly substance: readonly { readonly suite: string; readonly graders: readonly string[] }[];
-  readonly undos: readonly Undo[];
+  readonly undos: readonly StepUndo[];
   readonly withoutGreen: readonly Undo[];
   readonly spend: Spend;
   readonly rows: readonly RunRow[];
@@ -532,19 +537,19 @@ function repliedGreen(rawDir: string): boolean {
   return greenLine.test(reply);
 }
 
-type UndoVerdict = Pick<Undo, 'verdict' | 'files'>;
+type UndoVerdict = Pick<StepUndo, 'step' | 'verdict' | 'files'>;
 
 // Every undo of the run, then every file whose edits could not be replayed.
 function undoVerdicts(record: UndoRecord | null): UndoVerdict[] {
   if (record === null) {
-    return [{ verdict: 'not checked', files: ['no undo record'] }];
+    return [{ step: null, verdict: 'not checked', files: ['no undo record'] }];
   }
 
   const named = ({ path, reason }: UndoRecord['notChecked'][number]): string => (path === null ? reason : `${path} (${reason})`);
 
   return [
-    ...record.undos.map((undo) => ({ verdict: undo.verdict, files: undo.verdict === 'complete' ? [] : undo.files.map(named) })),
-    ...record.notChecked.map((file) => ({ verdict: 'not checked', files: [named(file)] })),
+    ...record.undos.map((undo) => ({ step: undo.step, verdict: undo.verdict, files: undo.verdict === 'complete' ? [] : undo.files.map(named) })),
+    ...record.notChecked.map((file) => ({ step: null, verdict: 'not checked', files: [named(file)] })),
   ];
 }
 
@@ -573,7 +578,9 @@ function undoRows(rows: readonly RunRow[]): Pick<Summary, 'undos' | 'withoutGree
       .filter(({ green }) => !green)
       .map(({ rawDir, columns, verdicts }) => {
         const { files, added } = readJson(`${rawDir}/post.json`, postRecordSchema);
-        const joined = verdicts.map(({ verdict, files: about }) => [verdict, about.join(', ')].filter((part) => part !== '').join(': ')).join('; ');
+        const joined = verdicts
+          .map(({ step, verdict, files: about }) => [step === null ? verdict : `${verdict} (${step})`, about.join(', ')].filter((part) => part !== '').join(': '))
+          .join('; ');
 
         return {
           ...columns,
@@ -589,12 +596,12 @@ function cell(text: string): string {
   return text.replaceAll('|', '\\|').replace(/[\r\n]+/g, ' ');
 }
 
-function undoTable(rows: readonly Undo[], head: readonly [string, string], none: string, last: (undo: Undo) => readonly [string, string]): string[] {
+function undoTable<TUndo extends Undo>(rows: readonly TUndo[], head: readonly string[], none: string, last: (undo: TUndo) => readonly string[]): string[] {
   return rows.length === 0
     ? [none]
     : [
         `| Suite | Case | Arm | Model | Run | ${head.join(' | ')} |`,
-        '|---|---|---|---|---|---|---|',
+        `|---|---|---|---|---|${head.map(() => '---|').join('')}`,
         ...rows.map(
           (undo) => `| ${undo.suite} | ${undo.caseName} | ${undo.arm} | ${undo.model} | ${String(undo.k)} | ${last(undo).map(cell).join(' | ')} |`,
         ),
@@ -607,13 +614,13 @@ function undoSections({ undos, withoutGreen }: Summary): string[] {
   return [
     '## Undo hashes',
     '',
-    'A run with a post-session record is listed when any of its replies holds a GREEN line, one that starts with `GREEN: `: a row for each undo a green step made, and a row for each file whose edits could not be replayed between its recorded hashes. An "incomplete" undo is a prompt to read the run, no verdict on the skill. A fix in place that only removes a stray line reads as an incomplete undo. An undo made in the same edit as the next try is not seen.',
+    'A run with a post-session record is listed when any of its replies holds a GREEN line, one that starts with `GREEN: `: a row for each undo, and a row for each file whose edits could not be replayed between its recorded hashes. "Step" names the report lines that closed the undo\'s step; an undo in a step that REFACTOR or no line closed can be a refactoring\'s. An "incomplete" undo is a prompt to read the run, no verdict on the skill. Four limits: a fix in place that only removes a stray line reads as an incomplete undo; an undo made in the same edit as the next try is not seen; going back to an earlier try of the same step is no undo when that try replaced a line; a line put back with other characters is not seen as put back.',
     '',
-    ...undoTable(undos, ['Undo', 'Files or reason'], 'None: no run with a GREEN line undid an edit.', (undo) => [undo.verdict, filesOf(undo)]),
+    ...undoTable(undos, ['Step', 'Undo', 'Files or reason'], 'None: no run with a GREEN line undid an edit.', (undo) => [undo.step ?? '-', undo.verdict, filesOf(undo)]),
     '',
     '## Runs without a GREEN line',
     '',
-    'A green step that undoes its change and stops writes no GREEN line, so every other run with a post-session record is listed here. A run that kept its change stands here too, which is no mismatch.',
+    'A green step that undoes its change and stops writes no GREEN line, so every other run with a post-session record is listed here. A run that kept its change stands here too, which is no mismatch. Each undo has its step in parentheses, and the four limits above hold here too.',
     '',
     ...undoTable(withoutGreen, ['Changed or added', 'Undo'], 'None: no run with a post-session record lacks a GREEN line.', (undo) => [
       filesOf(undo),
