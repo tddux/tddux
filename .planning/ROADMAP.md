@@ -236,12 +236,12 @@ Plans:
   3. The main session, or any agent other than `oracle` and `oracle-reviewer`, that reads a file under `.oracle/` through Read, Grep, Glob or Bash is refused, shown by one probe per tool.
   4. The `oracle` and `oracle-reviewer` agents still read `.oracle/` files, shown by one probe each.
 
-**Plans**: 6/8 plans executed
+**Plans**: 7/8 plans executed
 - [x] 40-01-PLAN.md
 - [x] 40-02-PLAN.md
 - [x] 40-03-PLAN.md
 - [x] 40-04-PLAN.md
-- [ ] 40-05-PLAN.md
+- [x] 40-05-PLAN.md
 - [x] 40-06-PLAN.md
 - [x] 40-07-PLAN.md
 - [ ] 40-08-PLAN.md
