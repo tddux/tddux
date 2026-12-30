@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { namesStore } from './store-path.ts';
+import { namesStore, refusesOnFailure } from './store-path.ts';
 
 const storeRows = [
   { name: 'a relative store path', text: '.oracle/made-up/x.md', expected: true },
@@ -19,5 +19,26 @@ const storeRows = [
 storeRows.forEach(({ name, text, expected }) => {
   test(`${name} ${expected ? 'names' : 'does not name'} the store`, () => {
     assert.equal(namesStore(text), expected);
+  });
+});
+
+const cyclicInput: { readonly file_path: string; self?: unknown } = { file_path: 'src/a.ts' };
+
+cyclicInput.self = cyclicInput;
+
+const failureRows = [
+  { name: 'a Read in the store', input: { tool: 'Read', file_path: '.oracle/made-up/x.md' }, refused: true },
+  { name: 'a command with the store at the start of a line', input: { tool: 'Bash', command: 'cat \\\n.oracle/x' }, refused: true },
+  { name: 'an input that cannot be serialized', input: cyclicInput, refused: true },
+  {
+    name: 'an Edit of a guard file',
+    input: { tool: 'Edit', file_path: '.claude/mods/oracle-firewall/hooks/read-ban.ts', old_string: 'a', new_string: 'b' },
+    refused: false,
+  },
+] as const;
+
+failureRows.forEach(({ name, input, refused }) => {
+  test(`${name} is ${refused ? 'refused' : 'passed on'} when the guard fails`, () => {
+    assert.equal(refusesOnFailure(input), refused);
   });
 });
