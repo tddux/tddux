@@ -4,6 +4,8 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 interface Hook {
+  // The tools its matcher names; without a matcher it runs for every one.
+  readonly tools: readonly unknown[] | undefined;
   readonly run: Function;
   readonly onFailure: Function | undefined;
 }
@@ -14,6 +16,16 @@ function asFunction(value: unknown): Function {
   }
 
   return value;
+}
+
+function toolsNamedBy(matcher: unknown): readonly unknown[] | undefined {
+  if (matcher === undefined) {
+    return undefined;
+  }
+
+  assert.ok(typeof matcher === 'object' && matcher !== null && 'tool' in matcher && Array.isArray(matcher.tool));
+
+  return matcher.tool;
 }
 
 let loads = 0;
@@ -29,12 +41,13 @@ async function loadGuard(logFolder?: string, duringWrite = async (_text: string)
   const hooks = new Map<string, Hook>();
   const on = (event: string, ...rest: readonly unknown[]) => {
     const run = asFunction(rest.at(-1));
+    const tools = toolsNamedBy(rest.at(-2));
 
-    hooks.set(event, { run, onFailure: undefined });
+    hooks.set(event, { tools, run, onFailure: undefined });
 
     return {
       catch: (onFailure: unknown) => {
-        hooks.set(event, { run, onFailure: asFunction(onFailure) });
+        hooks.set(event, { tools, run, onFailure: asFunction(onFailure) });
       },
     };
   };
@@ -59,25 +72,34 @@ async function loadGuard(logFolder?: string, duringWrite = async (_text: string)
   // Raises an event as the engine does: when the hook throws, its catch gets a next that repeats a call already made.
   const raise = async (event: string, input: object, result: unknown = 'ran') => {
     const hook = hooks.get(event);
-    let called = false;
-    const next = async () => {
-      called = true;
+    const passedOn: unknown[] = [];
+    const next = async (given: unknown) => {
+      passedOn.push(given);
 
       return result;
     };
 
     assert.ok(hook, `no hook on ${event}`);
 
-    try {
-      const answer: unknown = await Reflect.apply(hook.run, undefined, [engine, input, next]);
-
-      return { answer, called };
-    } catch (error) {
-      const caught = Object.assign(async () => next(), { error, called });
-      const answer: unknown = await Reflect.apply(asFunction(hook.onFailure), undefined, [engine, input, caught]);
-
-      return { answer, called };
+    if (hook.tools && !('tool' in input && hook.tools.includes(input.tool))) {
+      return { answer: result, called: true };
     }
+
+    const answerOf = async (): Promise<unknown> => {
+      try {
+        return await Reflect.apply(hook.run, undefined, [engine, input, next]);
+      } catch (error) {
+        const caught = Object.assign(async (given: unknown) => next(given), { error, called: passedOn.length > 0 });
+
+        return Reflect.apply(asFunction(hook.onFailure), undefined, [engine, input, caught]);
+      }
+    };
+    const answer = await answerOf();
+
+    // Checked out here, since a throw inside next would run the hook's own catch.
+    assert.ok(passedOn.every((given) => given === input), 'next got another input than the hook');
+
+    return { answer, called: passedOn.length > 0 };
   };
 
   const callSkill = (result: unknown = { text: 'the skill' }) =>
@@ -163,6 +185,52 @@ test('a typed step command puts the turn it starts under check', async () => {
     assert.equal((await raise(event, {})).answer, 'ran');
     assert.equal((await callBash('git stash')).answer, 'ran');
   });
+});
+
+test('an undo in PowerShell during a step is refused', async () => {
+  const { raise, callSkill } = await loadGuard();
+
+  await callSkill();
+
+  assert.match(denial((await raise('tool.call', { tool: 'PowerShell', command: 'git stash' })).answer), /^tddux: /);
+});
+
+test("a subagent's turn end leaves the step of the main loop on", async () => {
+  const { raise, callSkill, callBash } = await loadGuard();
+
+  await callSkill();
+  await raise('turn.complete', { agentId: 'a1' });
+
+  assert.match(denial((await callBash('git stash')).answer), /^tddux: /);
+});
+
+test("a subagent's turn does not take the step of a typed command", async () => {
+  const { raise, callBash } = await loadGuard();
+
+  await raise('command.run', { command: 'tddux:tddux-green' });
+  await raise('turn.start', { agentId: 'a1' });
+
+  assert.equal((await callBash('git stash')).answer, 'ran');
+});
+
+test("a subagent's step checks its own commands and not the main loop's", async () => {
+  const { raise, callBash } = await loadGuard();
+  const undo = { tool: 'Bash', command: 'git stash', agentId: 'a1' };
+
+  await raise('tool.call', { tool: 'Skill', skill: 'tddux:tddux-green', agentId: 'a1' });
+
+  assert.match(denial((await raise('tool.call', undo)).answer), /^tddux: /);
+  assert.equal((await callBash('git stash')).answer, 'ran');
+});
+
+test('a log that cannot be written changes nothing', async () => {
+  const { callSkill, callBash } = await loadGuard('logs', async (): Promise<void> => {
+    throw new Error('no such folder');
+  });
+
+  await callSkill();
+
+  assert.equal((await callBash('git status')).answer, 'ran');
 });
 
 test('the log of an event other than a tool call holds the step state and no verdict', async () => {

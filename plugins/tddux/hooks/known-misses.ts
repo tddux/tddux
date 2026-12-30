@@ -17,7 +17,7 @@ const wrapper = 'a wrapper such as `xargs`, `timeout` or `nohup`';
 const standardInput = 'a script fed to a shell on standard input';
 const abort = 'the `--abort` of a merge, rebase, cherry-pick or `git am`';
 const shortenedOption = 'a shortened option';
-const bashFunction = 'a Bash function';
+const bashFunction = 'a Bash function written on one line';
 const argumentList = "a `node -e` script that passes git's arguments as a list";
 
 // Undos the classifier does not find.
@@ -74,6 +74,7 @@ export const missRows: readonly MissRow[] = [
   { command: 'git submodule update --init --force', dialect: 'bash', phrase: '`git submodule update --force`' },
   { command: 'git submodule foreach "git reset --hard"', dialect: 'bash', phrase: '`git submodule foreach`' },
   { command: 'git worktree remove --force ../wt', dialect: 'bash', phrase: '`git worktree remove --force`' },
+  { command: "<# it's #> git stash", dialect: 'powershell', phrase: 'an apostrophe in a PowerShell `<# #>` comment' },
   { command: 'git reset --har', dialect: 'bash', phrase: shortenedOption },
   { command: 'git checkout --for main', dialect: 'bash', phrase: shortenedOption },
   {

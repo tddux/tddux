@@ -356,16 +356,17 @@ the name of a branch. This list is not complete:
 
 - **The same, for a folder:** `git checkout ./` and `git checkout :/`
 - **Git under another name:** a variable that holds git (`G=git; $G restore a.txt`), a git
-  alias, a Bash function, or a script file that runs git
+  alias, a Bash function written on one line, or a script file that runs git
 - **Git started by another command:** a wrapper such as `xargs`, `timeout` or `nohup`,
   `find -exec`, or `trap`
 - **Git inside a script:** a script fed to a shell on standard input, a script for an
   interpreter other than a shell or Node.js, a `node -e` script that passes git's arguments
   as a list, a command put together from pieces of text, or an encoded PowerShell command
 - **Text the guard reads wrongly:** a `$(...)` in a here-document, a Bash `$'...'` string in
-  front of the undo, a shortened option (`git reset --har`), an option in front of the git
-  command that the guard does not know (`git --attr-source HEAD reset --hard`), or a
-  `git clean -e` pattern that looks like a dry run (`git clean -f -e "-n"`)
+  front of the undo, an apostrophe in a PowerShell `<# #>` comment in front of it, a shortened
+  option (`git reset --har`), an option in front of the git command that the guard does not
+  know (`git --attr-source HEAD reset --hard`), or a `git clean -e` pattern that looks like a
+  dry run (`git clean -f -e "-n"`)
 - **Other ways to lose work with git:** `git rm -f`, `git apply -R`, `git show` sent to a
   file, `git stash drop`, `git stash clear`, `git submodule update --force`,
   `git submodule foreach`, `git worktree remove --force`, and the `--abort` of a merge,
@@ -387,7 +388,7 @@ when its text has "git" in it, and tells the agent so. Every other command runs.
 with hooks disabled. With a project-scope install, you must also trust the folder.
 
 **To see what it does,** set the environment variable `TDDUX_GUARD_LOG_DIR` to a folder. The
-guard then writes a small file there for each event it handles, without the command's text.
+guard then writes a small file there for most events it handles, without the command's text.
 
 ## License
 

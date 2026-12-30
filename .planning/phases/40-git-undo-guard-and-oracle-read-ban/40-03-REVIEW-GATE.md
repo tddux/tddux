@@ -33,7 +33,10 @@ Q1, Q2, T1 to T4. The decisions below are Claude's (AFK run).
 
 ## Round 2: re-check of the fixes (c654bb75..f42fd2eb), 2026-12-30
 
-A fresh deep reviewer: nothing blocks a merge. None of the rows below is fixed yet. The decisions are Claude's.
+A fresh deep reviewer: nothing blocks a merge. The decisions are Claude's. Every row marked Fix is fixed; 11 faults seeded
+on scratch copies, the reviewer's surviving ones among them, are now each caught by a test. For R3 the rule is wider than
+the reviewer's: an `@` opens a here-string unless a letter, digit, `_`, `.` or `-` stands before it, so `'a',@'` still
+does.
 
 | Id | Finding | Decision |
 |----|---------|----------|

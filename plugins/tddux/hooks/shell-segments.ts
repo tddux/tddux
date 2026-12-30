@@ -8,7 +8,7 @@ const separators = new Set([';', '&', '|', '\n']);
 // The rest of a line that holds nothing more, tried at one index at a time.
 const lineEnd = /[ \t]*\r?\n/y;
 
-type Quote ='none' | 'single' | 'double';
+type Quote = 'none' | 'single' | 'double';
 
 type Closer = ')' | '`';
 
@@ -152,11 +152,11 @@ export function shellSegments(command: string, dialect: Dialect): readonly (read
     }
   };
 
-  // PowerShell opens a here-string with @ and a quote that ends its line.
+  // PowerShell opens a here-string with @ and a quote that ends its line. An @ that ends a name, as in user@, does not.
   const opensHereString = (index: number): boolean => {
     lineEnd.lastIndex = index + 1;
 
-    return dialect === 'powershell' && reading.word?.endsWith('@') === true && lineEnd.test(command);
+    return dialect === 'powershell' && /(?<![\w.-])@$/.test(reading.word ?? '') && lineEnd.test(command);
   };
 
   // A here-string ends at a quote that starts a line and has @ after it; any other quote ends at the next one.
@@ -194,7 +194,6 @@ export function shellSegments(command: string, dialect: Dialect): readonly (read
     } else if (reading.quote === 'single') {
       if (character === "'" && closesQuote(index)) {
         reading.quote = 'none';
-        reading.hereString = false;
       } else {
         append(character);
       }
@@ -205,7 +204,6 @@ export function shellSegments(command: string, dialect: Dialect): readonly (read
       reading.quote = 'double';
     } else if (character === '"' && closesQuote(index)) {
       reading.quote = 'none';
-      reading.hereString = false;
     } else if (character === '`') {
       if (around.at(-1)?.closer === '`') {
         close('`');

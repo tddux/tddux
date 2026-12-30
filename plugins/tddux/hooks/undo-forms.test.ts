@@ -217,6 +217,11 @@ const undoRows = [
   { command: "pwsh -Command @'\ngit stash\n'@", dialect: 'powershell', form: 'git stash' },
   { command: "git show HEAD@'{1}'; git stash", dialect: 'powershell', form: 'git stash' },
   { command: "echo @'\nx'; git stash", dialect: 'bash', form: 'git stash' },
+  { command: 'echo user@"\nx"; git stash', dialect: 'powershell', form: 'git stash' },
+  { command: "echo user@'\nx'; git stash", dialect: 'powershell', form: 'git stash' },
+  { command: "$m='a',@'\nit's\n'@; git stash", dialect: 'powershell', form: 'git stash' },
+  { command: "git commit -m @'\n\u{1F600} it's\n'@; git stash", dialect: 'powershell', form: 'git stash' },
+  { command: "git commit -m @'\n'quoted' it's\n'@; git stash", dialect: 'powershell', form: 'git stash' },
   { command: "echo x'\ny'; git stash", dialect: 'powershell', form: 'git stash' },
 ] as const;
 
