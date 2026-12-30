@@ -9,7 +9,7 @@ import { holdsStoreName, refusesOnFailure } from './store-path.ts';
 
 interface Call {
   // The hook that looks at the call.
-  readonly event: 'guard' | 'scrub' | 'mention';
+  readonly event: 'guard' | 'scrub' | 'mention' | 'listing';
   readonly tool: string;
   readonly agentId: string | undefined;
 }
@@ -143,5 +143,20 @@ export const register: Register = (on) => {
       : await refusalAfterFailure($, { event: 'mention', tool: 'Read', agentId: e.agentId }, e);
 
     return refusal === undefined ? next(e) : unreadMention(refusal);
+  });
+
+  // A folder that a prompt names after an `@` raises no mention: the engine attaches a listing of it.
+  on('prompt.attachment', { type: 'directory' }, async ($, e, next) => {
+    const refusal = holdsStoreName(e.text)
+      ? await refusalOf($, { event: 'listing', tool: 'Glob', agentId: e.agentId })
+      : undefined;
+
+    return refusal === undefined ? next(e) : { text: refusal };
+  }).catch(async ($, e, next) => {
+    const refusal = next.called
+      ? undefined
+      : await refusalAfterFailure($, { event: 'listing', tool: 'Glob', agentId: e.agentId }, e);
+
+    return refusal === undefined ? next(e) : { text: refusal };
   });
 };

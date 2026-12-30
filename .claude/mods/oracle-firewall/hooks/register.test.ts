@@ -212,7 +212,42 @@ test('a mention guard that fails refuses a mention that names the store', async 
   assert.equal(calls.next, 0);
 });
 
-const files = {durationMs: 1, truncated: false } as const;
+const listingGuard = 3;
+const storeListing = { type: 'directory', text: "ls 'C:\\x\\.oracle\\made-up'\nquokka.md" } as const;
+
+test('the listing of a store folder that a prompt mentions is replaced by the refusal', async () => {
+  const { returned, calls } = await run(listingGuard, { event: storeListing });
+
+  assert.deepEqual(returned, { text: refusalText });
+  assert.equal(calls.next, 0);
+});
+
+test('the listing of any other folder passes', async () => {
+  const { returned } = await run(listingGuard, { event: { type: 'directory', text: "ls 'C:\\x\\src'\na.ts" } });
+
+  assert.equal(returned, 'ran');
+});
+
+test('the listing guard is asked about folder listings only, since other attachments may mention the store', () => {
+  const { event, matcher } = registrations()[listingGuard] ?? {};
+
+  assert.equal(event, 'prompt.attachment');
+  assert.deepEqual(matcher, { type: 'directory' });
+});
+
+test('a listing guard that fails replaces a listing that names the store', async () => {
+  const { returned } = await run(listingGuard, { event: failingOnce(storeListing, 'text', storeListing.text) });
+
+  assert.deepEqual(returned, { text: guardFailedText });
+});
+
+test('a listing guard that fails passes a listing that names no store on', async () => {
+  const { returned } = await run(listingGuard, { event: failingOnce({ type: 'directory' }, 'text', 'ls src') });
+
+  assert.equal(returned, 'ran');
+});
+
+const files = { durationMs: 1, truncated: false } as const;
 
 test('the scrub is asked about searches and shells only', () => {
   assert.deepEqual(registrations()[scrub]?.matcher, { tool: ['Glob', 'Grep', 'Bash', 'PowerShell', 'Monitor'] });
@@ -398,6 +433,18 @@ const logRows = [
     session: { event: () => failingOnce(storeMention, 'path', storeMention.path) },
     record: { event: 'mention', tool: 'Read', loop: 'main', caller: 'main', verdict: 'refused', failed: true, namesStore: true },
   },
+  {
+    name: 'a replaced listing',
+    index: listingGuard,
+    session: { event: storeListing },
+    record: { event: 'listing', tool: 'Glob', loop: 'main', caller: 'main', verdict: 'refused', failed: false, namesStore: true },
+  },
+  {
+    name: 'a listing its guard failed on',
+    index: listingGuard,
+    session: { event: () => failingOnce(storeListing, 'text', storeListing.text) },
+    record: { event: 'listing', tool: 'Glob', loop: 'main', caller: 'main', verdict: 'refused', failed: true, namesStore: true },
+  },
 ] as const;
 
 // Runs one hook with the log on and gives the files it wrote.
@@ -467,6 +514,7 @@ test('a log that cannot be written changes no decision', async () => {
 const ranRows = [
   { name: 'a call', index: guard, event: { ...storeRead, agentId: 'a1' } },
   { name: 'a mention', index: mentionGuard, event: { ...storeMention, agentId: 'a1' } },
+  { name: 'a listing', index: listingGuard, event: { ...storeListing, agentId: 'a1' } },
 ] as const;
 
 ranRows.forEach(({ name, index, event }) => {
