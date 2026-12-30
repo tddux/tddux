@@ -40,6 +40,9 @@ Claude Code 2.1.358; plans 40-06 and 40-07 rebuild the probe harness first.
 Lars, 2026-12-30: "Complete all phases in the milestone using /gsd-spec-phase <phase-number> and/or
 /gsd-discuss-phase <phase-number> --analyze --auto", and on the seven surviving mutants of Phase 39 "In the phase that
 discovered them" (fixed in ab92fad7).
+Lars, 2026-12-30, "1-2: OK" to Claude's two questions: (1) plan 40-06, 9 Sonnet sessions, about 0.85-1.15 USD, hard
+stop 1.50 USD, with a temporary user-scope install of the probe plugin; (2) plan 40-07, 5 sessions, about 0.40-0.60
+USD, hard stop 0.80 USD. Claude asks again if either count or cost changes.
 
 
 ## Performance Metrics
