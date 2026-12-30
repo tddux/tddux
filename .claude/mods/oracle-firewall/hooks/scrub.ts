@@ -138,7 +138,8 @@ export function decideScrub<T extends object, TRan extends Answer<NoInfer<T>>>(
 
   const result = scrub(ran.result);
 
-  if (holdsStoreName(result)) {
+  // The engine never shows the model a shell's `bashEditDiff`, so a path in there tells it nothing.
+  if (holdsStoreName({ ...result, bashEditDiff: undefined })) {
     return { verdict: 'withheld', answer: { deny: withheldText }, ran };
   }
 

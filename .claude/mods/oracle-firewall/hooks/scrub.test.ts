@@ -130,6 +130,10 @@ const shell= { stdout: 'docs/oracle.md', stderr: 'https://docs.oracle.com', inte
 
 const passedRows = [
   { name: 'a shell result that names no store path', ran: { result: shell } },
+  {
+    name: 'a shell result that names a store path only in the diff the model never sees',
+    ran: { result: { ...shell, bashEditDiff: { files: [{ filePath: storeFile, hunks: [] }], moreFiles: 0 } } },
+  },
   { name: 'an error that names no store path', ran: { isError: true, result: 'exit 1', text: 'exit 1' } },
 ] as const;
 
