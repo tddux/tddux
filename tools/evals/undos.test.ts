@@ -9,7 +9,7 @@ import { muirTestEach } from '@muirjs/madrox-node-test';
 import { put } from './files.fixtures.ts';
 import { projectFolder } from './grade.ts';
 import { postRecordSchema } from './post-session.ts';
-import { cwd, postOf, putSession, session, transcript, type Change, type SessionSpec, type Turn } from './undos.fixtures.ts';
+import { cwd, postOf, putSession, session, sha256, transcript, type Change, type SessionSpec, type Turn } from './undos.fixtures.ts';
 import { orderedEvents, replayFiles, undoRecord, undoRecordSchema, type Replay, type Undo, type UndoRecord } from './undos.ts';
 
 const root = mkdtempSync(join(tmpdir(), 'tddux-evals-undos-')).replaceAll('\\', '/');
@@ -641,6 +641,24 @@ test('a file neither recorded before the session nor created by it is not checke
   const spec = { files: {}, turns: [{ path: 'a.ts', before: 'a\n', after: 'b\n' }] };
 
   assert.equal(textsOf(replaysOf(spec)['a.ts']), 'no hash from before the session');
+});
+
+test('a file the transcript names is not opened, even where it holds the start text the transcript leaves out', () => {
+  const folder = newFolder();
+  const work = `${folder}/work`;
+  const file = `${work}/a.ts`;
+  const turns: readonly Turn[] = [
+    { path: file, before: 'a\n', after: 'b\n', without: 'original' },
+    { path: file, before: 'b\n', after: 'a\n' },
+  ];
+  put(file, 'a\n');
+  put(`${folder}/run/raw/result.json`, JSON.stringify({ cwd: work, status: 0, ms: 1, stdout: JSON.stringify({ type: 'result', session_id: session, result: 'Stopped.' }) }));
+  put(`${folder}/run/raw/post.json`, JSON.stringify({ schemaVersion: 1, files: [{ path: 'a.ts', test: false, before: sha256('a\n'), after: sha256('a\n') }], added: [] }));
+  put(`${folder}/projects/${projectFolder(work)}/${session}.jsonl`, `${transcript(turns).map((entry) => JSON.stringify(entry)).join('\n')}\n`);
+
+  const record = undoRecordSchema.parse(undoRecord(`${folder}/run`, `${folder}/projects`));
+
+  assert.deepEqual(record.notChecked, [{ path: 'a.ts', reason: 'the transcript leaves out the start text of a large file' }]);
 });
 
 test('a file whose start text does not have the recorded hash is not checked', () => {
