@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { findUndo, mayHoldGit, refusalText } from './undo-forms.ts';
+import { falseCatchRows, missRows } from './known-misses.ts';
+import { findUndo, guardFailedText, mayHoldGit, refusalText } from './undo-forms.ts';
 
 const undoRows = [
   { command: 'git checkout -- a.txt', dialect: 'bash', form: 'git checkout' },
@@ -209,6 +210,14 @@ const undoRows = [
   { command: 'echo hi; git checkout --theirs a.txt', dialect: 'bash', form: 'git checkout' },
   { command: 'git checkout @{u} -- .', dialect: 'powershell', form: 'git checkout' },
   { command: 'if ($x) { git checkout @{u} -- . }', dialect: 'powershell', form: 'git checkout' },
+  { command: "git commit -m @'\nit's done\n'@; git stash", dialect: 'powershell', form: 'git stash' },
+  { command: 'git commit -m @"\n5" wide\n"@; git stash', dialect: 'powershell', form: 'git stash' },
+  { command: "$x = @' \r\nit's '@ here\r\n'@\r\ngit stash", dialect: 'powershell', form: 'git stash' },
+  { command: 'Write-Output @"\nit\'s "$(git stash)\n"@', dialect: 'powershell', form: 'git stash' },
+  { command: "pwsh -Command @'\ngit stash\n'@", dialect: 'powershell', form: 'git stash' },
+  { command: "git show HEAD@'{1}'; git stash", dialect: 'powershell', form: 'git stash' },
+  { command: "echo @'\nx'; git stash", dialect: 'bash', form: 'git stash' },
+  { command: "echo x'\ny'; git stash", dialect: 'powershell', form: 'git stash' },
 ] as const;
 
 const passRows = [
@@ -237,7 +246,6 @@ const passRows = [
   { command: 'git stash create', dialect: 'bash' },
   { command: 'git stash pop', dialect: 'bash' },
   { command: 'git stash apply', dialect: 'bash' },
-  { command: 'git stash drop', dialect: 'bash' },
   { command: 'git reset', dialect: 'bash' },
   { command: 'git reset HEAD a.txt', dialect: 'bash' },
   { command: 'git reset -- a.txt', dialect: 'bash' },
@@ -325,105 +333,8 @@ const passRows = [
   { command: "node \"'git stash'\"", dialect: 'bash' },
   { command: 'git checkout -m', dialect: 'bash' },
   { command: 'git checkout --ours', dialect: 'bash' },
-] as const;
-
-// Undos the classifier is known to miss. A row that starts being caught fails here, so the list of misses the
-// README gives changes with it.
-const missRows = [
-  { command: 'G=git; $G restore a.txt', dialect: 'bash', miss: 'a variable holding git' },
-  { command: 'git config alias.undo "checkout --" && git undo a.txt', dialect: 'bash', miss: 'a git alias' },
-  { command: 'git -c alias.u=reset u --hard', dialect: 'bash', miss: 'a git alias' },
-  { command: './undo.sh', dialect: 'bash', miss: 'a wrapper script' },
-  {
-    command: 'node -e "require(\'child_process\').execSync(\'gi\'+\'t restore a.txt\')"',
-    dialect: 'bash',
-    miss: 'a string-built command',
-  },
-  { command: 'git show HEAD:a.txt > a.txt', dialect: 'bash', miss: 'git show redirected to a file' },
-  { command: 'git checkout a.txt', dialect: 'bash', miss: 'git checkout of a single path with no --' },
-  {
-    command: 'xargs git reset --hard',
-    dialect: 'bash',
-    miss: 'a wrapper command such as xargs, timeout or nohup',
-  },
-  {
-    command: 'timeout 5 git reset --hard',
-    dialect: 'bash',
-    miss: 'a wrapper command such as xargs, timeout or nohup',
-  },
-  { command: 'nohup git stash', dialect: 'bash', miss: 'a wrapper command such as xargs, timeout or nohup' },
-  { command: 'pwsh -EncodedCommand Z2l0IHN0YXNo', dialect: 'powershell', miss: 'an encoded PowerShell command' },
-  {
-    command: 'cat <<EOF\n$(git stash)\nEOF',
-    dialect: 'bash',
-    miss: 'a command substitution in an unquoted heredoc body',
-  },
-  { command: 'git rm -f a.txt', dialect: 'bash', miss: 'an undo form outside the supported list: git rm -f' },
-  { command: 'git apply -R fix.patch', dialect: 'bash', miss: 'an undo form outside the supported list: git apply -R' },
-  { command: 'git rebase --abort', dialect: 'bash', miss: 'an undo form outside the supported list: --abort' },
-  { command: 'git merge --abort', dialect: 'bash', miss: 'an undo form outside the supported list: --abort' },
-  { command: 'git cherry-pick --abort', dialect: 'bash', miss: 'an undo form outside the supported list: --abort' },
-  { command: 'git am --abort', dialect: 'bash', miss: 'an undo form outside the supported list: --abort' },
-  {
-    command: 'git submodule update --init --force',
-    dialect: 'bash',
-    miss: 'an undo form outside the supported list: git submodule update --force',
-  },
-  {
-    command: 'git worktree remove --force ../wt',
-    dialect: 'bash',
-    miss: 'an undo form outside the supported list: git worktree remove --force',
-  },
-  { command: 'git stash clear', dialect: 'bash', miss: 'an undo form outside the supported list: git stash clear' },
-  {
-    command: 'git submodule foreach "git reset --hard"',
-    dialect: 'bash',
-    miss: 'an undo form run by git submodule foreach',
-  },
-  { command: 'git reset --har', dialect: 'bash', miss: 'an abbreviated long option' },
-  { command: 'git checkout --for main', dialect: 'bash', miss: 'an abbreviated long option' },
-  { command: 'git --attr-source HEAD reset --hard', dialect: 'bash', miss: 'a git option with a value that is not listed' },
-  {
-    command: 'python -c "import os; os.system(\'git reset --hard\')"',
-    dialect: 'bash',
-    miss: 'a script run by an interpreter other than a shell or node',
-  },
-  {
-    command: 'ruby -e "system(\'git stash\')"',
-    dialect: 'bash',
-    miss: 'a script run by an interpreter other than a shell or node',
-  },
-  {
-    command: 'perl -e "system(\'git stash\')"',
-    dialect: 'bash',
-    miss: 'a script run by an interpreter other than a shell or node',
-  },
-  { command: "git commit -m $'it\\'s'; git stash", dialect: 'bash', miss: 'a Bash $-quoted string' },
-  { command: 'git clean -f -e "-n"', dialect: 'bash', miss: 'a clean -e value read as the dry-run letter' },
-  { command: 'git checkout ./', dialect: 'bash', miss: 'git checkout of one path written ./ with no --' },
-  { command: 'git checkout :/', dialect: 'bash', miss: 'git checkout of one path written :/ with no --' },
-] as const;
-
-// Commands the classifier finds although they are no undo, kept because telling them apart costs more than it saves.
-const falseCatchRows = [
-  {
-    command: 'node -e "console.log(\'git reset --hard\')"',
-    dialect: 'bash',
-    form: 'git reset',
-    reason: 'every string literal of a node script is read as a command line',
-  },
-  {
-    command: 'git checkout-index --prefix=out/ -a',
-    dialect: 'bash',
-    form: 'git checkout-index',
-    reason: 'checkout-index -a with a prefix writes outside the working tree',
-  },
-  {
-    command: 'git checkout -m main',
-    dialect: 'bash',
-    form: 'git checkout',
-    reason: 'checkout -m with one operand is read as a path, though it may be a branch',
-  },
+  { command: "git commit -m @'\nit's off\ngit stash\n'@", dialect: 'powershell' },
+  { command: 'git commit -m @"\n5" wide\ngit stash\n"@', dialect: 'powershell' },
 ] as const;
 
 const oddRows = [
@@ -456,14 +367,14 @@ const cases = [
     dialect,
     expected: undefined,
   })),
-  ...missRows.map(({ command, dialect, miss }) => ({
-    name: `${dialect}: ${JSON.stringify(command)} is a known miss: ${miss}`,
+  ...missRows.map(({ command, dialect, phrase }) => ({
+    name: `${dialect}: ${JSON.stringify(command)} is a known miss: ${phrase}`,
     command,
     dialect,
     expected: undefined,
   })),
-  ...falseCatchRows.map(({ command, dialect, form, reason }) => ({
-    name: `${dialect}: ${JSON.stringify(command)} is a known false catch: ${reason}`,
+  ...falseCatchRows.map(({ command, dialect, form, phrase }) => ({
+    name: `${dialect}: ${JSON.stringify(command)} is a known false catch: ${phrase}`,
     command,
     dialect,
     expected: form,
@@ -493,6 +404,22 @@ test('the refusal names the undo, says how to put the files back and offers no o
     otherForms.filter((form) => text.includes(`git ${form}`)),
     [],
   );
+});
+
+test('the refusal covers a command that was not run to undo the agent\'s own edits', () => {
+  const text = refusalText('git clean');
+
+  assert.match(text, /nothing in this command ran/);
+  assert.match(text, /delete only files this step created/);
+  assert.match(text, /no longer in the conversation, report that/);
+  assert.match(text, /any other reason, leave it out and go on with the step/);
+});
+
+test('the text for a failed check says the command did not run and what to do next', () => {
+  assert.match(guardFailedText, /^tddux: this command did not run/);
+  assert.match(guardFailedText, /guard failed while checking it/);
+  assert.match(guardFailedText, /go on with the step without it/i);
+  assert.match(guardFailedText, /stop and report that the guard failed/);
 });
 
 const gitTextRows = [

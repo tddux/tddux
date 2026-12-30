@@ -172,20 +172,30 @@ function undoInSegment(words: readonly string[], dialect: Dialect): UndoForm | u
   return undefined;
 }
 
-// What the agent reads when its command is refused. It names no other command, so it cannot suggest another undo.
-export function refusalText(form: UndoForm): string {
-  const why = `tddux: ${form} would discard uncommitted work during a tddux step.`;
-
-  return `${why} The step's own rule is to put the files back by editing them.`;
-}
-
-// Whether a command could reach git at all, for when the classifier itself failed.
-export function mayHoldGit(command: string): boolean {
-  return /git/i.test(command);
-}
-
 export function findUndo(command: string, dialect: Dialect): UndoForm | undefined {
   return shellSegments(command, dialect)
     .map((words) => undoInSegment(words, dialect))
     .find((form) => form !== undefined);
+}
+
+// What the agent reads when its command is refused. It names no other command, so it cannot suggest another undo.
+export function refusalText(form: UndoForm): string {
+  return [
+    `tddux: ${form} would discard uncommitted work during a tddux step, so nothing in this command ran.`,
+    'To undo your own edits, put the files back by editing them, and delete only files this step created.',
+    'If those edits are no longer in the conversation, report that instead of undoing them.',
+    'If the command was run for any other reason, leave it out and go on with the step.',
+  ].join(' ');
+}
+
+// What the agent reads when the guard failed on its command.
+export const guardFailedText = [
+  'tddux: this command did not run, because the git-undo guard failed while checking it.',
+  'Go on with the step without it.',
+  'If the step cannot go on without it, stop and report that the guard failed.',
+].join(' ');
+
+// Whether a command could reach git at all, for when the classifier itself failed.
+export function mayHoldGit(command: string): boolean {
+  return /git/i.test(command);
 }

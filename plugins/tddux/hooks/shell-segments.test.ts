@@ -15,6 +15,7 @@ const rows: readonly { readonly command: string; readonly dialect: Dialect; read
   { command: 'echo $(git stash)', dialect: 'bash', segments: [['git', 'stash'], ['echo', '$']] },
   { command: 'a \\\nb', dialect: 'bash', segments: [['a', 'b']] },
   { command: 'if ($x) { git stash }', dialect: 'powershell', segments: [['$x'], ['if'], ['git', 'stash'], []] },
+  { command: "a @'\nit's\n'@ b", dialect: 'powershell', segments: [['a', "@\nit's\n@", 'b']] },
   { command: 'C:\\tools\\git.exe stash', dialect: 'powershell', segments: [['C:\\tools\\git.exe', 'stash']] },
 ];
 

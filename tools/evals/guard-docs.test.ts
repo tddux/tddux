@@ -1,19 +1,31 @@
-// README.md tells users which git undos the guard misses, so each miss its tests name must be in there.
+// README.md tells users what the git-undo guard gets wrong, so each phrase of the guard's own lists must be in there.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
-const guardTests = readFileSync(new URL('../../plugins/tddux/hooks/undo-forms.test.ts', import.meta.url), 'utf8');
+import { z } from 'zod';
+
+const rows = z.array(z.object({ phrase: z.string().min(1) })).min(1);
+
+// Parsed, since a static import would type-check the plugin's folder under this folder's module settings.
+const { missRows, falseCatchRows } = z
+  .object({ missRows: rows, falseCatchRows: rows })
+  .parse(await import(new URL('../../plugins/tddux/hooks/known-misses.ts', import.meta.url).href));
+
 const readme = readFileSync(new URL('../../README.md', import.meta.url), 'utf8');
-const misses = [...new Set([...guardTests.matchAll(/\bmiss: '([^']+)'/g)].map(([, name = '']) => name))];
+const [, afterHeading = ''] = readme.split(/^## The git-undo guard$/m);
+const [section = ''] = afterHeading.split(/^## /m);
+// A phrase may run over the end of a line.
+const text = section.replace(/\s+/g, ' ');
 
-test('the guard tests name at least eight known misses', () => {
-  assert.ok(misses.length >= 8, `found ${misses.length}: ${misses.join('; ')}`);
-});
-
-test('README.md names every known miss of the git-undo guard', () => {
-  assert.deepEqual(
-    misses.filter((name) => !readme.includes(name)),
-    [],
-  );
+[
+  { list: 'known miss', phrases: missRows },
+  { list: 'known false catch', phrases: falseCatchRows },
+].forEach(({ list, phrases }) => {
+  test(`README.md names every ${list} of the git-undo guard`, () => {
+    assert.deepEqual(
+      phrases.map(({ phrase }) => phrase).filter((phrase) => !text.includes(phrase)),
+      [],
+    );
+  });
 });

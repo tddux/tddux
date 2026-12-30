@@ -1,19 +1,19 @@
 // Refuses a git command that would discard uncommitted work while a tddux step runs, and passes every other call on.
 import type { EngineInterface, Register } from 'claude-code';
 
+import { callVerdict, refusedAfterFailure, skillLoaded } from './call-verdict.ts';
+import type { CallVerdict, GuardedCall } from './call-verdict.ts';
 import { idle, isChecked, stepAfter } from './step-window.ts';
 import type { StepEvent } from './step-window.ts';
-import { findUndo, mayHoldGit, refusalText } from './undo-forms.ts';
+import { guardFailedText, refusalText } from './undo-forms.ts';
 import type { UndoForm } from './undo-forms.ts';
 
-const guardFailedText =
-  'tddux: the git-undo guard failed during a tddux step, so no git command runs until the step ends.';
-
 interface LogRecord {
-  readonly event: string;
+  readonly event: StepEvent['kind'];
   readonly agentId?: string | undefined;
-  readonly verdict: 'unchecked' | 'passed' | 'refused' | 'armed' | 'disarmed' | 'failed';
-  readonly tool?: string;
+  // For a tool call only.
+  readonly tool?: GuardedCall['tool'];
+  readonly verdict?: CallVerdict['verdict'] | 'failed';
   readonly form?: UndoForm;
 }
 
@@ -23,24 +23,9 @@ let steps = idle;
 let logFolder: { readonly path: string | undefined } | undefined;
 let logged = 0;
 
-// Applies the event and says what it did to the loop it happened in.
-function apply(event: StepEvent, agentId?: string): LogRecord['verdict'] {
-  const before = isChecked(steps, agentId);
-
-  steps = stepAfter(steps, event);
-
-  const now = isChecked(steps, agentId);
-
-  if (before === now) {
-    return now ? 'passed' : 'unchecked';
-  }
-
-  return now ? 'armed' : 'disarmed';
-}
-
 // Writes one file per event when the environment names a folder. The command text is never written.
-async function log($: EngineInterface,{ event, agentId, ...rest }: LogRecord): Promise<void> {
-  const armed = isChecked(steps, agentId);
+async function log($: EngineInterface, { event, agentId, ...rest }: LogRecord): Promise<void> {
+  const state = { armed: isChecked(steps, agentId), pending: steps.pendingMainArm };
 
   try {
     logFolder ??= { path: await $.env.get('TDDUX_GUARD_LOG_DIR') };
@@ -51,7 +36,7 @@ async function log($: EngineInterface,{ event, agentId, ...rest }: LogRecord): P
 
     const ts = Date.now();
     const seq = logged++;
-    const record = { ts, seq, event, loop: agentId ?? 'main', armed, ...rest };
+    const record = { ts, seq, event, loop: agentId ?? 'main', ...state, ...rest };
 
     await $.fs.write(`${logFolder.path}/${ts}-${String(seq).padStart(4, '0')}-${event}.json`, JSON.stringify(record));
   } catch {
@@ -62,81 +47,70 @@ async function log($: EngineInterface,{ event, agentId, ...rest }: LogRecord): P
 export const register: Register = (on) => {
   // A typed step command. Its skill text reaches the model with no Skill call.
   on('command.run', async ($, e, next) => {
-    const verdict = apply({ kind: 'commandSubmitted', name: e.command });
+    steps = stepAfter(steps, { kind: 'command.run', command: e.command });
 
-    await log($, { event: 'command.run', verdict });
+    await log($, { event: 'command.run' });
 
     return next(e);
   });
 
   on('turn.start', async ($, e, next) => {
-    const verdict = apply({ kind: 'turnStart', agentId: e.agentId }, e.agentId);
+    steps = stepAfter(steps, { kind: 'turn.start', agentId: e.agentId });
 
-    await log($, { event: 'turn.start', agentId: e.agentId, verdict });
+    await log($, { event: 'turn.start', agentId: e.agentId });
 
     return next(e);
   });
 
   on('turn.complete', async ($, e, next) => {
-    const verdict = apply({ kind: 'turnComplete', agentId: e.agentId }, e.agentId);
+    steps = stepAfter(steps, { kind: 'turn.complete', agentId: e.agentId });
 
-    await log($, { event: 'turn.complete', agentId: e.agentId, verdict });
+    await log($, { event: 'turn.complete', agentId: e.agentId });
 
     return next(e);
   });
 
   on('session.end', async ($, e, next) => {
-    const verdict = apply({ kind: 'sessionEnd' });
+    steps = stepAfter(steps, { kind: 'session.end' });
 
-    await log($, { event: 'session.end', verdict });
+    await log($, { event: 'session.end' });
 
     return next(e);
   });
 
   // Naming three tools keeps the engine's handling of every other tool as it is.
   on('tool.call', { tool: ['Bash', 'PowerShell', 'Skill'] }, async ($, e, next) => {
-    const call = { event: 'tool.call', agentId: e.agentId, tool: e.tool };
+    const call = { event: 'tool.call', agentId: e.agentId, tool: e.tool } as const;
 
     if (e.tool === 'Skill') {
       const ran = await next(e);
 
-      if (ran.deny === undefined && ran.isError !== true) {
-        const verdict = apply({ kind: 'skillCalled', agentId: e.agentId, skill: e.skill }, e.agentId);
+      if (skillLoaded(ran)) {
+        steps = stepAfter(steps, { kind: 'tool.call', agentId: e.agentId, skill: e.skill });
 
-        await log($, { ...call, verdict });
+        await log($, { ...call, verdict: 'unchecked' });
       }
 
       // The object next gave, since a copy would drop the skill's text.
       return ran;
     }
 
-    if (!isChecked(steps, e.agentId)) {
-      await log($, { ...call, verdict: 'unchecked' });
+    const decided = callVerdict(steps, e);
 
-      return next(e);
-    }
+    await log($, { ...call, ...decided });
 
-    const form = findUndo(e.command, e.tool === 'PowerShell' ? 'powershell' : 'bash');
-
-    if (form === undefined) {
-      await log($, { ...call, verdict: 'passed' });
-
-      return next(e);
-    }
-
-    await log($, { ...call, verdict: 'refused', form });
-
-    return { deny: refusalText(form) };
+    return decided.verdict === 'refused' ? { deny: refusalText(decided.form) } : next(e);
   }).catch(async ($, e, next) => {
     // The call already ran, so its own result stands.
     if (next.called) {
       return next(e);
     }
 
+    // Decided before the log is awaited, since the step can end meanwhile.
+    const refused = refusedAfterFailure(steps, e);
+
     await log($, { event: 'tool.call', agentId: e.agentId, tool: e.tool, verdict: 'failed' });
 
-    const holdsBack = e.tool !== 'Skill' && isChecked(steps, e.agentId) && mayHoldGit(e.command);
-
-    return holdsBack ? { deny: guardFailedText } : next(e);
+    return refused ? { deny: guardFailedText } : next(e);
   });
 };
