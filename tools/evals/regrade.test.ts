@@ -134,6 +134,19 @@ test('regradeRuns writes the undo record of a run with a post-session record, an
   assert.equal(existsSync(`${without.run.runDir}/raw/undos.json`), false);
 });
 
+// A run whose result.json is already regraded gets no undo record from the next regrade. The folder makes the write of
+// the new result fail.
+test('a regrade that stops before the new result.json leaves the undo record there and the old result in place', () => {
+  const s = scenario(`${root}/undo-stopped`);
+  const before = readText(`${s.run.runDir}/result.json`);
+  put(`${s.run.runDir}/raw/post.json`, JSON.stringify(postOf({ files: {}, turns: [] })));
+  mkdirSync(`${s.run.runDir}/result.json.tmp`);
+  fixGrader(s);
+
+  assert.throws(() => regradeRuns(s.repo, s.projects, [s.run]), /result\.json\.tmp/);
+  assert.deepEqual([existsSync(`${s.run.runDir}/raw/undos.json`), readText(`${s.run.runDir}/result.json`)], [true, before]);
+});
+
 // The grader change every refusal test below commits after recording, so that only the refusal keeps a run from a
 // regrade.
 function fixGrader(s: Scenario): void {

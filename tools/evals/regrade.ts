@@ -101,10 +101,11 @@ export function regradeRuns(repo: string, projectsDir: string, runs: readonly Pl
 
   regraded.forEach(({ runDir, result, undos }) => {
     const file = resultPath(runDir);
+    // First, since a run that already holds its new result is skipped by the next regrade.
+    writeUndoRecord(runDir, undos);
     copyFileSync(file, keptResultPath(runDir));
     writeFileSync(`${file}.tmp`, `${JSON.stringify(result, null, 2)}\n`);
     renameSync(`${file}.tmp`, file);
-    writeUndoRecord(runDir, undos);
   });
 
   return {
