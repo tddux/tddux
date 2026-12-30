@@ -9,6 +9,7 @@ const storeRows = [
   { name: 'an upper-case spelling', text: '.ORACLE/x.md', expected: true },
   { name: 'a Windows path', text: 'D:\\x\\.oracle\\y', expected: true },
   { name: 'a worktree copy', text: '.claude/worktrees/w/.oracle/x', expected: true },
+  { name: 'a store path right after a terminal colour code', text: '\u001b[1;31m.oracle/x\u001b[0m', expected: true },
   { name: 'an agent file named after the oracle', text: 'oracle.md', expected: false },
   { name: 'a folder whose name goes on with -notes', text: '.oracle-notes/x', expected: false },
   { name: 'a folder whose name goes on with _x', text: '.oracle_x', expected: false },
