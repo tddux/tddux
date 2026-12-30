@@ -711,16 +711,18 @@ const holds = (sentence: string, token: string): boolean => new RegExp(`(?<![\\w
 | A4 | `originalFile` is dropped above a size near 10,000 characters | 4 | Only the wording of a reason changes; the code tests for `null` |
 | A5 | No live reader needs the first-Skill-call order | 1 | The metric would have to be written again |
 
-## Open Questions
+## Open Questions (RESOLVED)
 
 1. **Are the decision changes in "Decisions that need changing" accepted?**
    - What we know: the evidence is in each section.
    - What is unclear: they alter CONTEXT.md, which research may not edit.
    - Recommendation: accept all of them and record them in CONTEXT.md before planning.
+   - RESOLVED (D-06, D-13, D-14, D-16, D-18, D-19): accepted; CONTEXT.md holds the amended text.
 2. **May a plan clone the kata and install it from the network to confirm the `min` values?**
    - What we know: it starts no paid session; no clone exists on this machine.
    - What is unclear: whether the unattended run should add a clone outside the repository.
    - Recommendation: yes, one clone under the usual clone root; otherwise use the counted values and note A2.
+   - RESOLVED (D-06): one clone is allowed.
 
 ## Environment Availability
 
