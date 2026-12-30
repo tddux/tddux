@@ -49,6 +49,17 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
+// A Grep `glob` without the patterns that start with `!`, which only keep files out of the search. Spaces, and commas
+// outside braces, separate the patterns.
+function withoutExclusions(glob: unknown): unknown {
+  return typeof glob === 'string'
+    ? glob
+        .split(/\s+|,(?![^{}]*\})/)
+        .filter((pattern) => !pattern.startsWith('!'))
+        .join(' ')
+    : glob;
+}
+
 // Whether a call names the store where the tool could reach it. A tool with no known fields, or a field that is not
 // text, is judged by its whole input.
 export function reachesStore(tool: string, input: unknown): boolean {
@@ -62,7 +73,9 @@ export function reachesStore(tool: string, input: unknown): boolean {
     return holdsStoreName(input);
   }
 
-  const values = fields.map((field) => input[field]).filter((value) => value !== undefined);
+  const values = fields
+    .map((field) => (field === 'glob' ? withoutExclusions(input[field]) : input[field]))
+    .filter((value) => value !== undefined);
 
   return values.every((value) => typeof value === 'string') ? values.some(namesStore) : holdsStoreName(input);
 }

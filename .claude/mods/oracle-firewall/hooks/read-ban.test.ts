@@ -61,6 +61,8 @@ const reachingRows = [
   { name: 'Glob with a pattern in the store', tool: 'Glob', input: { pattern: '.oracle/**' } },
   { name: 'Grep from the store folder', tool: 'Grep', input: { pattern: 'x', path: '.oracle' } },
   { name: 'Grep with a glob in the store', tool: 'Grep', input: { pattern: 'x', glob: '.oracle/**' } },
+  { name: 'Grep with the store after an excluded glob and a comma', tool: 'Grep', input: { pattern: 'x', glob: '!a,.oracle/**' } },
+  { name: 'Grep with the store after an excluded glob and a space', tool: 'Grep', input: { pattern: 'x', glob: '!a .oracle/**' } },
   { name: 'a Bash command', tool: 'Bash', input: { command: `cat ${store}` } },
   { name: 'a Bash command with the store at the start of a line', tool: 'Bash', input: { command: `cat \\\n${store}` } },
   { name: 'a PowerShell command', tool: 'PowerShell', input: { command: 'Get-Content .oracle\\x.md' } },
@@ -88,6 +90,9 @@ const harmlessRows = [
   { name: 'Read whose path is no string, with no store name in it', tool: 'Read', input: { file_path: 42 } },
   { name: 'Read with no input at all', tool: 'Read', input: undefined },
   { name: 'Grep for the folder name outside the store', tool: 'Grep', input: { pattern: '\\.oracle', path: 'docs' } },
+  { name: 'Grep with a glob that leaves the store out', tool: 'Grep', input: { pattern: 'x', glob: '!.oracle/**' } },
+  { name: 'Grep that leaves out the store after another glob', tool: 'Grep', input: { pattern: 'x', glob: '*.md,!.oracle/**' } },
+  { name: 'Grep that leaves out the store in braces', tool: 'Grep', input: { pattern: 'x', glob: '!{dist,.oracle}/**' } },
   {
     name: 'Edit outside the store of a text that names it',
     tool: 'Edit',
