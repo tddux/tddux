@@ -10,7 +10,7 @@
 import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { evalRepo, listSuites, readCaseYaml, readFrontmatter, readSuite, type Suite } from './cases.ts';
-import { gradeRun, graderFieldsSchema, readGraders, readsTestRun, slimOnlyGrader, type Evidence, type GraderDef } from './grade.ts';
+import { gradeRun, graderFieldsSchema, readGraders, readsOf, slimOnlyGrader, type Evidence, type GraderDef } from './grade.ts';
 import { z } from 'zod';
 import { errorMessage, exactObject, parseJson, readJson } from './guards.ts';
 import { isMain } from './is-main.ts';
@@ -81,22 +81,21 @@ function postStepProblems(repo: string, lintCase: LintCase, def: GraderDef): str
   const where = shown(repo, lintCase.path);
   const { suite } = lintCase;
   const problems: string[] = [];
+  const reads = readsOf(def);
 
-  if (def.type === 'tests_unchanged' && suite.testPaths.length === 0) {
+  if (reads === 'test files' && suite.testPaths.length === 0) {
     problems.push(`${where}: grader ${def.name} reads test files, and suite ${suite.name} lists none in testPaths`);
   }
 
-  const readsRun = readsTestRun(def);
-
-  if ((readsRun || def.type === 'held_out_passes') && suite.testPaths.length === 0) {
+  if ((reads === 'test run' || reads === 'held-out run') && suite.testPaths.length === 0) {
     problems.push(`${where}: grader ${def.name} reads raw/post.json, and suite ${suite.name} lists no testPaths, so it writes none`);
   }
 
-  if (readsRun && suite.testCommand === null) {
+  if (reads === 'test run' && suite.testCommand === null) {
     problems.push(`${where}: grader ${def.name} reads the test re-run, and suite ${suite.name} sets no testCommand`);
   }
 
-  if (def.type === 'held_out_passes' && !existsSync(`${lintCase.path}/held-out`)) {
+  if (reads === 'held-out run' && !existsSync(`${lintCase.path}/held-out`)) {
     problems.push(`${where}: grader ${def.name} runs the case's held-out files, and the case has no held-out/ folder`);
   }
 

@@ -210,8 +210,8 @@ test('writeSuite writes prompts and graders the harness reads, drops stale cases
     '---\ntags: [trigger, fire]\nmax_turns: 3\nallowed_tools: [Read, Glob, Grep, Skill]\n---\n\na query\n',
   );
   assert.deepEqual(
-    readGraders(`${dir}/trigger-x-02`).map(({ name, tool, inputMatch, min, max, arm }) => ({ name, tool, inputMatch, min, max, arm })),
-    [{ name: 'quiet', tool: 'Skill', inputMatch: '"skill"\\s*:\\s*"(?:[\\w-]+:)?tddux-red"', min: 0, max: 0, arm: 'both' }],
+    readGraders(`${dir}/trigger-x-02`).map(({ name, tool, inputMatch, minCalls, max, arm }) => ({ name, tool, inputMatch, minCalls, max, arm })),
+    [{ name: 'quiet', tool: 'Skill', inputMatch: '"skill"\\s*:\\s*"(?:[\\w-]+:)?tddux-red"', minCalls: 0, max: 0, arm: 'both' }],
   );
   assert.equal(readGraders(`${dir}/trigger-x-01`)[0]?.max, null);
 

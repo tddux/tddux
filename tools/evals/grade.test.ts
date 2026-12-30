@@ -12,6 +12,7 @@ import {
   changedBeyondGraders,
   crosscheckRunSet,
   gradeRun,
+  graderTypes,
   projectFolder,
   readGrader,
   readGraders,
@@ -69,7 +70,8 @@ test('readGrader reads tool_used and regex graders with their defaults, named af
     flags: '',
     tool: 'Skill',
     inputMatch: '"skill"\\s*:\\s*"(?:[\\w-]+:)?tddux-red"',
-    min: 1,
+    minCalls: 1,
+    minPassed: null,
     max: null,
     arm: null,
     target: 'last_message',
@@ -83,7 +85,8 @@ test('readGrader reads tool_used and regex graders with their defaults, named af
     flags: '',
     tool: 'Skill',
     inputMatch: null,
-    min: 0,
+    minCalls: 0,
+    minPassed: null,
     max: 0,
     arm: 'both',
     target: 'last_message',
@@ -97,13 +100,39 @@ test('readGrader reads tool_used and regex graders with their defaults, named af
     flags: 'i',
     tool: null,
     inputMatch: null,
-    min: 1,
+    minCalls: 1,
+    minPassed: null,
     max: null,
     arm: null,
     target: 'last_message',
     attempts: false,
     substance: false,
   });
+});
+
+test('readGrader reads min as a count of calls, and as a count of passed tests for a tests_pass grader', () => {
+  const counts = (name: string, lines: readonly string[]): readonly unknown[] => {
+    const { minCalls, minPassed } = grader(name, lines);
+
+    return [minCalls, minPassed];
+  };
+
+  assert.deepEqual(
+    [
+      counts('calls-zero', ['type: tool_used', 'tool: Skill', 'min: 0']),
+      counts('calls-unstated', ['type: tool_used', 'tool: Skill']),
+      counts('passed-four', ['type: tests_pass', 'min: 4']),
+      counts('passed-unstated', ['type: tests_pass']),
+      counts('neither', ['type: count_matches']),
+    ],
+    [
+      [0, null],
+      [1, null],
+      [1, 4],
+      [1, null],
+      [1, null],
+    ],
+  );
 });
 
 test('readGrader reads a regex grader with target: trace', () => {
@@ -188,7 +217,8 @@ const regexDef: GraderDef = {
   flags: '',
   tool: null,
   inputMatch: null,
-  min: 1,
+  minCalls: 1,
+  minPassed: null,
   max: null,
   arm: null,
   target: 'last_message',
@@ -324,10 +354,10 @@ test('tests_pass fails a re-run with a skipped test or fewer passed tests than i
   const run = (passed: number, skipped: number): PostRecord => ({ ...postRecord([]), testRun: { status: 0, passed, failed: 0, skipped } });
   const verdict = (def: GraderDef, post: PostRecord): boolean | undefined => gradeRun([def], { calls: [], lastMessage: '', post })[0]?.passed;
   const byDefault = grader('tests-pass', ['type: tests_pass']);
-  const atLeastFive = grader('tests-pass-five', ['type: tests_pass', 'min: 5']);
+  const fourTests = grader('tests-pass-four', ['type: tests_pass', 'min: 4']);
 
   assert.deepEqual(
-    [verdict(byDefault, run(4, 0)), verdict(byDefault, run(4, 1)), verdict(byDefault, run(0, 0)), verdict(atLeastFive, run(5, 0)), verdict(atLeastFive, run(4, 0))],
+    [verdict(byDefault, run(1, 0)), verdict(byDefault, run(4, 1)), verdict(byDefault, run(0, 0)), verdict(fourTests, run(4, 0)), verdict(fourTests, run(3, 0))],
     [true, false, false, true, false],
   );
 });
@@ -375,26 +405,27 @@ test('changedBeyondGraders refuses a cases tree it cannot read, before or after,
 test('every grader type reads substance as true or false, false by default, and refuses any other value', () => {
   const lines = (type: string): string[] =>
     ({ regex: ["pattern: 'x'"], tool_used: ['tool: Bash'] })[type] ?? [];
-  const types = ['regex', 'tool_used', 'tests_unchanged', 'count_matches', 'tests_pass', 'held_out_passes'];
 
   assert.deepEqual(
-    types.map((type) => [grader(`${type}-on`, [`type: ${type}`, ...lines(type), 'substance: true']).substance, grader(`${type}-off`, [`type: ${type}`, ...lines(type)]).substance]),
-    types.map(() => [true, false]),
+    graderTypes.map((type) => [grader(`${type}-on`, [`type: ${type}`, ...lines(type), 'substance: true']).substance, grader(`${type}-off`, [`type: ${type}`, ...lines(type)]).substance]),
+    graderTypes.map(() => [true, false]),
   );
   assert.throws(() => grader('substance-text', ['type: count_matches', "substance: 'yes'"]), /substance must be true or false$/);
 });
 
 test('readsTestRun names the grader types that read the test re-run, each of them slim-only', () => {
-  const types = ['regex', 'tool_used', 'tests_unchanged', 'count_matches', 'tests_pass', 'held_out_passes'];
   const lines = (type: string): string[] =>
     ({ regex: ["pattern: 'x'"], tool_used: ['tool: Bash'] })[type] ?? [];
-  const defs = types.map((type) => grader(`${type}-reads`, [`type: ${type}`, ...lines(type)]));
+  const defs = graderTypes.map((type) => grader(`${type}-reads`, [`type: ${type}`, ...lines(type)]));
 
   assert.deepEqual(
     defs.filter(readsTestRun).map(({ type }) => type),
     ['count_matches', 'tests_pass'],
   );
-  assert.deepEqual(defs.filter(readsTestRun).filter((def) => !slimOnlyGrader(def)), []);
+  assert.deepEqual(
+    defs.filter((def) => !slimOnlyGrader(def)).map(({ type }) => type),
+    ['regex', 'tool_used'],
+  );
 });
 
 test('a tool_used grader naming two tools as Edit|Write counts a matching call of either', () => {

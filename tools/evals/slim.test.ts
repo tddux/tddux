@@ -362,7 +362,7 @@ test('settleSlim grades with the graders it is handed, not the ones in the case 
   put(`${projects}/${projectFolder(cwd)}/${sessionA}.jsonl`, '{"type":"user","message":{"content":"Make it pass."}}\n');
   put(`${run.runDir}/raw/started.json`, JSON.stringify({ startedAt: '2026-11-25T00:00:00.000Z', cwd }));
   put(`${run.runDir}/raw/result.json`, outFile(sessionA, 'Done.').replace('"cwd":"S:/cwd"', `"cwd":"${cwd}"`));
-  const snapshot = [{ name: 'said-done', type: 'regex' as const, pattern: 'Done', flags: '', tool: null, inputMatch: null, min: 1, max: null, arm: null, target: 'last_message' as const, attempts: false, substance: false }];
+  const snapshot = [{ name: 'said-done', type: 'regex' as const, pattern: 'Done', flags: '', tool: null, inputMatch: null, minCalls: 1, minPassed: null, max: null, arm: null, target: 'last_message' as const, attempts: false, substance: false }];
 
   assert.equal(settleSlim(run, `${run.runDir}/raw/result.json`, 0, meta, projects, snapshot, noPost), 'done');
   assert.deepEqual(readJson(`${run.runDir}/result.json`, writtenArmsSchema), {
