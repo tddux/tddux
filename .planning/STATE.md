@@ -224,6 +224,11 @@ Recent decisions affecting current work:
 
 ### Pending Todos
 
+- 2026-12-30, before Phase 42's paid runs: refresh `evals/tddux-apply/lockfiles/srvx-a961c16/package-lock.json`. Four
+  advisories newer than plan 39-03 cover its versions: node-forge 1.4.5 (alerts 108, 109 and 110, fixed in 1.5.0) and
+  minimatch 11.0.19 (alert 116, fixed in 11.0.25). The lockfile is for eval templates only and does not ship. The other
+  six open alerts on `main` end with the old `srvx` lockfile, which this milestone removes.
+
 - 2026-12-20, milestone v0.2.1 close (Phase 39 plan-checker warning W2): after the milestone PR merges to `main`,
   run the INP-02 alert check recorded in 39-03-SUMMARY.md (the 34 srvx lockfile alerts should read `fixed`; Lars
   rules if any stay `dismissed`) and hand Lars the gilded-rose dismissal command recorded in 39-04-SUMMARY.md (D-10:
