@@ -50,7 +50,8 @@ change: no blocker, one unconfirmed major, four minors, and yes to probing in pl
 | R4 | Minor: `-- <paths>` does not help when a commit message names the folder | Fix before 40-07: the advice also names a format without messages, such as `--format=%h` |
 | R5 | Minor: the reason of a refused mention reaches only the debug log | Fix before 40-07: answer `{ type: null, context: [text] }` without calling `next`, which reads nothing and tells the model why |
 
-The gate closes when R2, R4 and R5 are in.
+R2 and R4 are in 4ae41b2d, R5 is in the commit that adds this line, each test-first; 639 guard tests and the type-check
+pass. The gate is closed. R1 stays open as a probe of plan 40-07.
 
 ## Owed elsewhere
 

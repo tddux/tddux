@@ -159,10 +159,10 @@ const mentionGuard = 2;
 const storeFile = '.oracle/made-up/quokka.md';
 const storeMention = { mention: storeFile, path: `C:\\x\\${storeFile}` } as const;
 
-test('a mention of a store file in a prompt of the main loop is refused and nothing is read', async () => {
+test('a mention of a store file in a prompt of the main loop reads nothing and tells the model why', async () => {
   const { returned, calls } = await run(mentionGuard, { event: storeMention });
 
-  assert.deepEqual(returned, { deny: refusalText });
+  assert.deepEqual(returned, { type: null, context: [refusalText] });
   assert.equal(calls.next, 0);
 });
 
@@ -181,7 +181,7 @@ partMentionRows.forEach(({ name, event }) => {
   test(`a mention that names the store in ${name} is refused to a general-purpose agent`, async () => {
     const { returned } = await run(mentionGuard, { event: { ...event, agentId: 'a3' } });
 
-    assert.deepEqual(returned, { deny: refusalText });
+    assert.deepEqual(returned, { type: null, context: [refusalText] });
   });
 });
 
@@ -208,7 +208,7 @@ test('a mention guard that fails passes a mention that names no store on', async
 test('a mention guard that fails refuses a mention that names the store', async () => {
   const { returned, calls } = await run(mentionGuard, { event: failingOnce(storeMention, 'path', storeMention.path) });
 
-  assert.deepEqual(returned, { deny: guardFailedText });
+  assert.deepEqual(returned, { type: null, context: [guardFailedText] });
   assert.equal(calls.next, 0);
 });
 

@@ -299,7 +299,11 @@ module follows the research and the engine's types; `register.test.ts` is an ext
 
 ## Still to come
 
-The orchestrator's review gate, CI on the branch, the fixture probes (plan 40-07) and the enabling (plan 40-08).
+CI on the branch, the fixture probes (plan 40-07) and the enabling (plan 40-08).
+
+The orchestrator's review gate closed on 2026-12-30 after two rounds; `40-04-REVIEW-GATE.md` has every finding. It
+changed parts of what this summary describes: a third hook on `prompt.mention`, separate texts for a command that ended,
+failed or is unfinished, a notice in `context` on every scrubbed search, and colour codes taken out before the check.
 
 ## Self-Check: PASSED
 

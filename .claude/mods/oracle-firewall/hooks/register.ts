@@ -57,27 +57,28 @@ async function log($: EngineInterface, call: Call, record: LogRecord, knownCalle
   }
 }
 
-interface Refusal {
-  readonly deny: string;
-}
-
-// The refusal of a call that names the store, unless its caller may read there.
-async function refusalOf($: EngineInterface, call: Call): Promise<Refusal | undefined> {
+// The text that refuses a call which names the store, unless its caller may read there.
+async function refusalOf($: EngineInterface, call: Call): Promise<string | undefined> {
   const caller = await findCaller($, call);
   const isAllowed = mayReadStore(call.tool, caller);
 
   await log($, call, { verdict: isAllowed ? 'passed' : 'refused', failed: false, namesStore: true }, caller);
 
-  return isAllowed ? undefined : { deny: refusalText };
+  return isAllowed ? undefined : refusalText;
 }
 
-// The refusal of a call whose own check failed before the call ran.
-async function refusalAfterFailure($: EngineInterface, call: Call, input: unknown): Promise<Refusal | undefined> {
+// The text that refuses a call whose own check failed before the call ran.
+async function refusalAfterFailure($: EngineInterface, call: Call, input: unknown): Promise<string | undefined> {
   const isRefused = refusesOnFailure(input);
 
   await log($, call, { verdict: isRefused ? 'refused' : 'passed', failed: true, namesStore: isRefused });
 
-  return isRefused ? { deny: guardFailedText } : undefined;
+  return isRefused ? guardFailedText : undefined;
+}
+
+// The answer for a mention that is not read. A `deny` would reach the debug log only, so the text goes to the model.
+function unreadMention(text: string) {
+  return { type: null, context: [text] } as const;
 }
 
 export const register: Register = (on) => {
@@ -86,14 +87,14 @@ export const register: Register = (on) => {
       ? await refusalOf($, { event: 'guard', tool: e.tool, agentId: e.agentId })
       : undefined;
 
-    return refusal ?? next(e);
+    return refusal === undefined ? next(e) : { deny: refusal };
   }).catch(async ($, e, next) => {
     // A call that already ran keeps its own result.
     const refusal = next.called
       ? undefined
       : await refusalAfterFailure($, { event: 'guard', tool: e.tool, agentId: e.agentId }, e);
 
-    return refusal ?? next(e);
+    return refusal === undefined ? next(e) : { deny: refusal };
   });
 
   // Registered second, so it runs inside the guard. Another mod may still rewrite a call between the two.
@@ -135,12 +136,12 @@ export const register: Register = (on) => {
       ? await refusalOf($, { event: 'mention', tool: 'Read', agentId: e.agentId })
       : undefined;
 
-    return refusal ?? next(e);
+    return refusal === undefined ? next(e) : unreadMention(refusal);
   }).catch(async ($, e, next) => {
     const refusal = next.called
       ? undefined
       : await refusalAfterFailure($, { event: 'mention', tool: 'Read', agentId: e.agentId }, e);
 
-    return refusal ?? next(e);
+    return refusal === undefined ? next(e) : unreadMention(refusal);
   });
 };
