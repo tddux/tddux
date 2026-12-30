@@ -4,18 +4,18 @@ milestone: v0.2.1
 milestone_name: Debt and hardening (Phases 38-43)
 current_phase: 40
 current_phase_name: Git-undo guard and oracle read ban
-status: planning
-stopped_at: Phase 39 complete, ready to plan Phase 40
-last_updated: "2026-12-20T23:29:22.368Z"
-last_activity: 2026-12-21
-last_activity_desc: Phase 39 complete, transitioned to Phase 40
-state_head: ee88efe96a6c98efe97d879a8566edda1a7227b4
+status: executing
+stopped_at: Phase 40 executing, plan 40-03 next
+last_updated: "2026-12-30T00:54:23.049Z"
+last_activity: 2026-12-30
+last_activity_desc: Phase 40 execution started
+state_head: ab92fad74f92b0182932d9bd10e972847bd1f5eb
 progress:
   total_phases: 6
   completed_phases: 2
-  total_plans: 11
-  completed_plans: 11
-  percent: 33
+  total_plans: 19
+  completed_plans: 13
+  percent: 38
 ---
 
 # Project State
@@ -25,16 +25,21 @@ progress:
 See: .planning/PROJECT.md (updated 2026-12-20 -- started milestone v0.2.1)
 
 **Core value:** the green step makes the one failing test pass with the simplest sufficient production-code change and runs all the tests; the move follows confidence (Beck); `tddux-green` picks transformations that make code handle more cases by TPP's rough priority order, a simpler test first when one exists (Martin); no production code recognizing the test's inputs to fake a general rule; non-generalizing greens follow their own references; structure changes, including replacing a fake's constant on a green bar, are refactoring (blended Core Value, Lars 2026-12-13 "1: OK"; see PROJECT.md); explaining TPP lives in `tddux-coach`; `tddux-tpp` folds into `tddux-green` in v0.2.0 (Lars's full-fold ruling, 2026-12-13). tddux@0.1.0 shipped `tddux-red`, `tddux-tpp` and `tddux-refactor` as skills that do their step, plus `tddux-coach`.
-**Current focus:** v0.2.1 Debt and hardening -- Phase 38, Guard spike and oracle study (roadmap created 2026-12-20,
-waiting for Lars's approval)
+**Current focus:** Phase 40 -- Git-undo guard and oracle read ban
 **Milestone:** v0.2.1 (Debt and hardening)
 
 ## Current Position
 
-Phase: 40 (Git-undo guard and oracle read ban) -- READY TO PLAN
-Plan: Not started
-Status: Ready to plan
-Last activity: 2026-12-21 -- Phase 39 complete (verified, reviewed, secured, validated, learnings; two post-merge UAT items deferred to the milestone close), transitioned to Phase 40
+Phase: 40 (Git-undo guard and oracle read ban) -- EXECUTING
+Plan: 3 of 8
+Status: Executing Phase 40
+Last activity: 2026-12-30 -- Phase 40 execution resumed on a new machine at plan 40-03, which restarts from the
+branch tip. The old machine's `D:/tmp/slim-claude-p/guard-40` and `guard-spike-38` folders are gone: read every
+`D:/tmp` path in plans 40-03 to 40-07 as `C:/tmp`, where `guard-40/types/claude-code.d.ts` is now the types file of
+Claude Code 2.1.358; plans 40-06 and 40-07 rebuild the probe harness first.
+Lars, 2026-12-30: "Complete all phases in the milestone using /gsd-spec-phase <phase-number> and/or
+/gsd-discuss-phase <phase-number> --analyze --auto", and on the seven surviving mutants of Phase 39 "In the phase that
+discovered them" (fixed in ab92fad7).
 
 
 ## Performance Metrics

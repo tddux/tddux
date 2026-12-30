@@ -236,9 +236,9 @@ Plans:
   3. The main session, or any agent other than `oracle` and `oracle-reviewer`, that reads a file under `.oracle/` through Read, Grep, Glob or Bash is refused, shown by one probe per tool.
   4. The `oracle` and `oracle-reviewer` agents still read `.oracle/` files, shown by one probe each.
 
-**Plans**: 0/8 plans executed
-- [ ] 40-01-PLAN.md
-- [ ] 40-02-PLAN.md
+**Plans**: 2/8 plans executed
+- [x] 40-01-PLAN.md
+- [x] 40-02-PLAN.md
 - [ ] 40-03-PLAN.md
 - [ ] 40-04-PLAN.md
 - [ ] 40-05-PLAN.md
@@ -309,7 +309,7 @@ Sonnet sessions, about 0.15-0.30 USD, run only after Lars's yes on count and cos
 | ----- | --------- | -------------- | ------ | --------- |
 | 38. Guard spike and oracle study | v0.2.1 | 4/4 | Complete    | 2026-12-20 |
 | 39. Eval session safety and inputs | v0.2.1 | 7/7 | Complete    | 2026-12-21 |
-| 40. Git-undo guard and oracle read ban | v0.2.1 | 0/8 | Planned     | - |
+| 40. Git-undo guard and oracle read ban | v0.2.1 | 2/8 | In Progress | - |
 | 41. Eval harness and grader debt | v0.2.1 | 0/TBD | Not started | - |
 | 42. Eval case redesign | v0.2.1 | 0/TBD | Not started | - |
 | 43. Step-skill text and re-measure | v0.2.1 | 0/TBD | Not started | - |
