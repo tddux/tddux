@@ -129,9 +129,17 @@ test('the ask-class entries, in order, with every field the suite prints', () =>
         tracker: 'untracked',
         verdict: 'ceiling',
         label:
-          'A part is registered when it holds a class, and two asks joined by a plain "or" are one part, so the second is not seen; a split at "or" would cut registered asks and listed texts that hold the word.',
+          'A part is registered when it holds a class, so a second ask in it, joined by a word such as or, and, then, or put in parentheses, is not seen; a split there would cut registered asks and listed texts that hold the word, and part an ask from the parentheses that explain it.',
         what: 'join an ask no registered class covers to a registered one with a plain "or"',
         claim: '[cls-05] seam parts -- PLAIN OR ceiling',
+      },
+      {
+        id: 'SEAM4',
+        tracker: 'closed',
+        verdict: 'caught',
+        label: 'seam parts -- beck-seam',
+        what: 'join an ask no registered class covers to a registered one with a slash',
+        claim: '[cls-05] seam parts -- a slash between two asks parts them',
       },
       {
         id: 'TOK1',
@@ -171,7 +179,7 @@ test('each ask-class entry is well formed and edits a step skill or the seam', (
   );
 });
 
-test('the ceiling entries are the one-token collision, parsed-branches and plain-or records, each with its reason', () => {
+test('the ceiling entries are the one-token collision, parsed-branches and joined-ask records, each with its reason', () => {
   assert.deepEqual(
     askClassEvasions.filter((e) => e.verdict === 'ceiling').map((e) => [e.id, typeof e.ceiling === 'string' && e.ceiling.length > 0]),
     [

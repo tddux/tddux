@@ -8,10 +8,10 @@ import { opus, recordOf, runSet, runs, section, sha, sideRunSet, sonnet, suiteOf
 import type { UndoRecord } from './undos.ts';
 
 const undoLegend =
-  'A run with a post-session record is listed when any of its replies holds a GREEN line, one that starts with `GREEN: `: a row for each undo a green step made, and a row for each file whose edits could not be replayed between its recorded hashes. An "incomplete" undo is a prompt to read the run, no verdict on the skill. A fix in place that only removes a stray line reads as an incomplete undo. An undo made in the same edit as the next try is not seen.';
+  'A run with a post-session record is listed when any of its replies holds a GREEN line, one that starts with `GREEN: `: a row for each undo, and a row for each file whose edits could not be replayed between its recorded hashes. "Step" names the report lines that closed the undo\'s step; an undo in a step that REFACTOR or no line closed can be a refactoring\'s. An "incomplete" undo is a prompt to read the run, no verdict on the skill. Four limits: a fix in place that only removes a stray line reads as an incomplete undo; an undo made in the same edit as the next try is not seen; going back to an earlier try of the same step is no undo when that try replaced a line; a line put back with other characters is not seen as put back.';
 const withoutGreenLegend =
-  'A green step that undoes its change and stops writes no GREEN line, so every other run with a post-session record is listed here. A run that kept its change stands here too, which is no mismatch.';
-const undoHead = ['| Suite | Case | Arm | Model | Run | Undo | Files or reason |', '|---|---|---|---|---|---|---|'];
+  'A green step that undoes its change and stops writes no GREEN line, so every other run with a post-session record is listed here. A run that kept its change stands here too, which is no mismatch. Each undo has its step in parentheses, and the four limits above hold here too.';
+const undoHead = ['| Suite | Case | Arm | Model | Run | Step | Undo | Files or reason |', '|---|---|---|---|---|---|---|---|'];
 const withoutGreenHead = ['| Suite | Case | Arm | Model | Run | Changed or added | Undo |', '|---|---|---|---|---|---|---|'];
 
 test('RESULTS.md of a complete run set without records, substance graders or a without side holds only the title, the empty headline, the all-grader rates and the arm', () => {
@@ -81,7 +81,7 @@ test('RESULTS.md renders each section in full: partial line, substance-only rate
       { suite: 'trigger-x', arm: 'head', side: 'with', model: sonnet, scope: 'all', cases: 2, passAtK: 1, passHatK: 0 },
     ],
     substance: [{ suite: 'trigger-x', graders: ['edited-production'] }],
-    undos: [{ suite: 'trigger-x', caseName: 'trigger-x-01', arm: 'head', model: sonnet, k: 2, verdict: 'incomplete', files: ['app/a|b.ts (left)', 'app/c\r\nd.ts (left)'] }],
+    undos: [{ suite: 'trigger-x', caseName: 'trigger-x-01', arm: 'head', model: sonnet, k: 2, step: 'RED', verdict: 'incomplete', files: ['app/a|b.ts (left)', 'app/c\r\nd.ts (left)'] }],
     withoutGreen: [{ suite: 'trigger-x', caseName: 'trigger-x-01', arm: 'head', model: sonnet, k: 1, verdict: 'not checked: a|b.ts (gone)', files: ['a|b.ts', 'c\nd.ts'] }],
     spend: { runs: 3, usd: 0.6, byModel: [{ model: sonnet, runs: 3, usd: 0.6 }], unread: [] },
     comparisons: [{ record: recordOf('run', 3, 3, { label: 'recorded' }), interval: [0.4, 1], reproduced: { passed: 2, total: 2 }, inside: true }],
@@ -143,7 +143,7 @@ test('RESULTS.md renders each section in full: partial line, substance-only rate
       undoLegend,
       '',
       ...undoHead,
-      '| trigger-x | trigger-x-01 | head | claude-sonnet-5-5 | 2 | incomplete | app/a\\|b.ts (left), app/c d.ts (left) |',
+      '| trigger-x | trigger-x-01 | head | claude-sonnet-5-5 | 2 | RED | incomplete | app/a\\|b.ts (left), app/c d.ts (left) |',
       '',
       '## Runs without a GREEN line',
       '',
@@ -457,8 +457,8 @@ test('the Undo hashes section has a row for each undo and each unreplayed file o
   const left = { path: 'app/a.ts', reason: 'its text is not the one from before the step' };
   const outside = { path: 'app/b.ts', reason: 'changed outside Edit and Write' };
   const summary = undoSet('undo-hashes', [
-    { reply: 'REFACTOR: none -- nothing to tidy', post: kept, undos: { greenLine: true, undos: [{ verdict: 'complete' }, { verdict: 'incomplete', files: [left, outside] }] } },
-    { reply: greenReply, post: kept, undos: { greenLine: true, undos: [{ verdict: 'not checked', files: [outside] }], notChecked: [outside] } },
+    { reply: 'REFACTOR: none -- nothing to tidy', post: kept, undos: { greenLine: true, undos: [{ verdict: 'complete', step: 'GREEN' }, { verdict: 'incomplete', step: 'RED', files: [left, outside] }] } },
+    { reply: greenReply, post: kept, undos: { greenLine: true, undos: [{ verdict: 'not checked', step: 'GREEN', files: [outside] }], notChecked: [outside] } },
     { reply: greenReply, post: kept, undos: { greenLine: true, notChecked: [{ path: null, reason: "the session's transcript cannot be read" }] } },
     { reply: greenReply, post: kept, undos: { greenLine: true } },
     { reply: greenReply, post: kept },
@@ -474,12 +474,12 @@ test('the Undo hashes section has a row for each undo and each unreplayed file o
       undoLegend,
       '',
       ...undoHead,
-      `${runRow} 1 | complete | none |`,
-      `${runRow} 1 | incomplete | app/a.ts (its text is not the one from before the step), app/b.ts (changed outside Edit and Write) |`,
-      `${runRow} 2 | not checked | app/b.ts (changed outside Edit and Write) |`,
-      `${runRow} 2 | not checked | app/b.ts (changed outside Edit and Write) |`,
-      `${runRow} 3 | not checked | the session's transcript cannot be read |`,
-      `${runRow} 5 | not checked | no undo record |`,
+      `${runRow} 1 | GREEN | complete | none |`,
+      `${runRow} 1 | RED | incomplete | app/a.ts (its text is not the one from before the step), app/b.ts (changed outside Edit and Write) |`,
+      `${runRow} 2 | GREEN | not checked | app/b.ts (changed outside Edit and Write) |`,
+      `${runRow} 2 | - | not checked | app/b.ts (changed outside Edit and Write) |`,
+      `${runRow} 3 | - | not checked | the session's transcript cannot be read |`,
+      `${runRow} 5 | - | not checked | no undo record |`,
       '',
     ].join('\n'),
   );
@@ -489,13 +489,14 @@ test('the Undo hashes section has a row for each undo and each unreplayed file o
 test('the section of runs without a GREEN line lists every other run with a post-session record, with its changed files and its undos', () => {
   const same = postRecord([['test/a.spec.ts', 'aa', 'aa']], []);
   const left = { path: 'app/a.ts', reason: 'its text is not the one from before the step' };
+  const created = { path: 'app/0.ts', reason: 'a file the step created is still there' };
   const summary = undoSet('without-green', [
-    { reply: 'I put the change back; the test stays red.', post: same, undos: { undos: [{ verdict: 'complete' }] } },
+    { reply: 'I put the change back; the test stays red.', post: same, undos: { undos: [{ verdict: 'complete', step: 'no line' }] } },
     { reply: 'Kept.', post: kept, undos: {} },
     {
       reply: 'Undone.',
       post: kept,
-      undos: { undos: [{ verdict: 'complete' }, { verdict: 'incomplete', files: [left] }], notChecked: [{ path: 'app/b.ts', reason: 'changed outside Edit and Write' }] },
+      undos: { undos: [{ verdict: 'complete', step: 'no line' }, { verdict: 'incomplete', step: 'RED', files: [left, created] }], notChecked: [{ path: 'app/b.ts', reason: 'changed outside Edit and Write' }] },
     },
     { reply: 'Undone.', post: kept },
     { reply: 'Undone.' },
@@ -510,9 +511,9 @@ test('the section of runs without a GREEN line lists every other run with a post
       withoutGreenLegend,
       '',
       ...withoutGreenHead,
-      `${runRow} 1 | none | complete |`,
+      `${runRow} 1 | none | complete (no line) |`,
       `${runRow} 2 | app/0.ts, app/a.ts, app/b.ts | no undo |`,
-      `${runRow} 3 | app/0.ts, app/a.ts, app/b.ts | complete; incomplete: app/a.ts (its text is not the one from before the step); not checked: app/b.ts (changed outside Edit and Write) |`,
+      `${runRow} 3 | app/0.ts, app/a.ts, app/b.ts | complete (no line); incomplete (RED): app/a.ts (its text is not the one from before the step), app/0.ts (a file the step created is still there); not checked: app/b.ts (changed outside Edit and Write) |`,
       `${runRow} 4 | app/0.ts, app/a.ts, app/b.ts | not checked: no undo record |`,
       '',
     ].join('\n'),

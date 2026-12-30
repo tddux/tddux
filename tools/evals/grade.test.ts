@@ -13,6 +13,7 @@ import {
   crosscheckRunSet,
   gradeRun,
   graderTypes,
+  lacksMin,
   projectFolder,
   readGrader,
   readGraders,
@@ -237,6 +238,13 @@ test('a grader definition built with no pattern or no tool reads them as empty',
   assert.equal(verdict({ ...regexDef, pattern: '^$', target: 'trace' }, { calls: [], lastMessage: 'x' }), true);
   assert.equal(verdict({ ...regexDef, type: 'tool_used' }, { calls: [call('', {})], lastMessage: '' }), true);
   assert.equal(verdict({ ...regexDef, type: 'tool_used' }, { calls: [call('Stryker was here!', {})], lastMessage: '' }), false);
+});
+
+test('a tests_pass grader lacks its min when it states none or 0, which a run without a passed test would meet', () => {
+  assert.deepEqual(
+    [[], ['min: 0'], ['min: 1']].map((min) => lacksMin(grader('lacks-min', ['type: tests_pass', ...min]))),
+    [true, true, false],
+  );
 });
 
 test('readGrader refuses a type or key the model does not hold, naming the file', () => {

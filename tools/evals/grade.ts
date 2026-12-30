@@ -250,10 +250,10 @@ function countsPassed(def: Pick<GraderDef, 'type'>): boolean {
   return readsTestRun(def) && graderSpecs[def.type].keys.includes('min');
 }
 
-// A tests_pass grader that states no min lets a run delete all but one test. The case lint refuses it, and the parser
-// does not, so that recorded graders stay readable.
+// A tests_pass grader that states no min lets a run delete all but one test, and one whose min is 0 passes a run without
+// a passed test. The case lint refuses both, and the parser does not, so that recorded graders stay readable.
 export function lacksMin(def: GraderDef): boolean {
-  return countsPassed(def) && def.minPassed === null;
+  return countsPassed(def) && (def.minPassed === null || def.minPassed < 1);
 }
 
 // A grader that reads the post-session record fails the run when there is none, rather than reading as a pass.

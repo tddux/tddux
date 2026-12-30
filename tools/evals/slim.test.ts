@@ -377,7 +377,7 @@ test('a settled run with a post-session record gets its undo record, also when i
   assert.deepEqual(settled('undo-run', [{ path, before: 'a\n', after: 'x\n' }, back]), {
     schemaVersion: 1,
     greenLine: false,
-    undos: [{ verdict: 'complete' }],
+    undos: [{ verdict: 'complete', step: 'no line' }],
     notChecked: [],
   });
   assert.deepEqual(settled('undo-lost', [{ path, before: 'a\n', after: 'x\n', without: 'result' }, back]), {

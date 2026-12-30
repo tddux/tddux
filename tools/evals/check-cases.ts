@@ -477,7 +477,7 @@ export function lintCases(repo: string): LintReport {
       }
 
       if (lacksMin(def)) {
-        problems.push(`${shown(repo, lintCase.path)}: grader ${def.name} states no min, the count of tests that must pass`);
+        problems.push(`${shown(repo, lintCase.path)}: grader ${def.name} states no min above 0, the count of tests that must pass`);
       }
 
       // A plugin-eval run has no post-session step, so the CLI could never grade these.
