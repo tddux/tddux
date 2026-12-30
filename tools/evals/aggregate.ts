@@ -4,6 +4,7 @@ import { existsSync, readdirSync } from 'node:fs';
 import { basename, relative, sep } from 'node:path';
 import { readRecordedGraders, recordedCaseVersion, type GraderDef } from './grade.ts';
 import { readJson } from './guards.ts';
+import { opus, sonnet } from './models.ts';
 import { postRecordSchema } from './post-session.ts';
 import { startedPermissionMode } from './slim.ts';
 import { spendOf, type Spend } from './spend.ts';
@@ -209,9 +210,6 @@ function caseRates(rows: readonly RunRow[], passes: (row: RunRow) => boolean | n
 
   return [...rates.values()];
 }
-
-export const sonnet = 'claude-sonnet-5-5';
-export const opus = 'claude-opus-5-5';
 
 // A run passes when every verdict of its with side passed. A case that passes on Sonnet and fails on Opus with fewer
 // than 5 Opus runs gets 5 Opus runs before it counts.

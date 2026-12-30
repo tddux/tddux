@@ -3,8 +3,8 @@ import { join } from 'node:path';
 
 import { z } from 'zod';
 
-import { sonnet } from './aggregate.ts';
 import type { Suite } from './cases.ts';
+import { sonnet } from './models.ts';
 import type { PlannedRun } from './run-set.ts';
 import type { CaseInputs, SlimContext } from './slim.ts';
 import type { Toolchain } from './templates.ts';

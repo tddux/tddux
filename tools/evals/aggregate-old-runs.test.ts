@@ -6,6 +6,7 @@ import { after, test } from 'node:test';
 
 import { aggregate } from './aggregate.ts';
 import { evalsRoots } from './cases.ts';
+import { opus } from './models.ts';
 import { oldName } from './names.ts';
 import { planRuns, readRunSet, writeResult, type GraderVerdict, type PlannedRun } from './run-set.ts';
 import { git } from './stage.ts';
@@ -14,7 +15,6 @@ const root = mkdtempSync(join(tmpdir(), 'tddux-evals-aggregate-old-runs-')).repl
 
 after(() => rmSync(root, { recursive: true, force: true }));
 
-const opus = 'claude-opus-5-5';
 const sha = '1'.repeat(40);
 
 // A tddux skill's name before the rename, read from the alias table so no test spells it.

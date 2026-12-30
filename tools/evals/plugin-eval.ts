@@ -8,6 +8,7 @@ import { basename, dirname, join } from 'node:path';
 import { z } from 'zod';
 import type { Ablation } from './cases.ts';
 import { jsonLines, readJson } from './guards.ts';
+import { sonnet } from './models.ts';
 import { settleRun, type Normalized, type PlannedRun, type RunOutcome, type Trees } from './run-set.ts';
 import { scriptOrBinary, spawnLogged, type Command } from './spawn.ts';
 import { caseTarget } from './stage.ts';
@@ -38,7 +39,7 @@ export function pluginEvalArgs(input: PluginEvalInput): string[] {
     ...['plugin', 'eval', input.target, '--case', input.caseName, '--runs', '1', '--model', input.model],
     // Without --keep-temp the CLI deletes the sandbox that holds the trace before it exits (2.1.327, measured).
     ...['--ablation', input.ablation, '--threshold', '0', '--trust-plugin', '--no-publish', '--keep-temp'],
-    ...['--judge-model', 'claude-sonnet-5-5', '--output-dir', input.rawDir, '--json', `${input.rawDir}/plugin-eval.json`],
+    ...['--judge-model', sonnet,'--output-dir', input.rawDir, '--json', `${input.rawDir}/plugin-eval.json`],
     ...(input.scaffold ? ['--scaffold'] : []),
     ...(input.allowTools.length > 0 ? ['--allow-tools', ...input.allowTools] : []),
   ];
