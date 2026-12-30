@@ -4,11 +4,13 @@ import type { AgentInfo, EngineInterface, Register } from 'claude-code';
 
 import { callerOf, guardFailedText, mayReadStore, reachesStore, refusalText } from './read-ban.ts';
 import { decideScrub, scrubFailedText, scrubGlob, scrubGrep } from './scrub.ts';
-import { refusesOnFailure } from './store-path.ts';
+import { holdsStoreName, refusesOnFailure } from './store-path.ts';
 
 interface Call {
+  // The hook that looks at the call.
+  readonly event: 'guard' | 'scrub' | 'mention';
   readonly tool: string;
-  readonly agentId?: string;
+  readonly agentId: string | undefined;
 }
 
 async function listAgents($: EngineInterface): Promise<readonly AgentInfo[] | undefined> {
@@ -24,7 +26,6 @@ async function findCaller($: EngineInterface, { agentId }: Call): Promise<string
 }
 
 interface LogRecord {
-  readonly event: 'guard' | 'scrub';
   readonly verdict: 'passed' | 'refused' | 'scrubbed' | 'withheld';
   // Whether the hook failed, so that the verdict is its catch handler's.
   readonly failed: boolean;
@@ -45,40 +46,53 @@ async function log($: EngineInterface, call: Call, record: LogRecord, knownCalle
 
     const ts = Date.now();
     const seq = logged++;
-    const { tool, agentId: loop = 'main' } = call;
+    const { event, tool, agentId: loop = 'main' } = call;
     const caller = knownCaller ?? (await findCaller($, call));
-    const name = `${ts}-${String(seq).padStart(4, '0')}-${record.event}.json`;
+    const name = `${ts}-${String(seq).padStart(4, '0')}-${event}.json`;
 
-    await $.fs.write(`${folder}/${name}`, JSON.stringify({ ts, seq, tool, loop, caller, ...record }));
+    await $.fs.write(`${folder}/${name}`, JSON.stringify({ ts, seq, event, tool, loop, caller, ...record }));
   } catch {
     // A log must not change what was decided.
   }
 }
 
+interface Refusal {
+  readonly deny: string;
+}
+
+// The refusal of a call that names the store, unless its caller may read there.
+async function refusalOf($: EngineInterface, call: Call): Promise<Refusal | undefined> {
+  const caller = await findCaller($, call);
+  const isAllowed = mayReadStore(call.tool, caller);
+
+  await log($, call, { verdict: isAllowed ? 'passed' : 'refused', failed: false, namesStore: true }, caller);
+
+  return isAllowed ? undefined : { deny: refusalText };
+}
+
+// The refusal of a call whose own check failed before the call ran.
+async function refusalAfterFailure($: EngineInterface, call: Call, input: unknown): Promise<Refusal | undefined> {
+  const isRefused = refusesOnFailure(input);
+
+  await log($, call, { verdict: isRefused ? 'refused' : 'passed', failed: true, namesStore: isRefused });
+
+  return isRefused ? { deny: guardFailedText } : undefined;
+}
+
 export const register: Register = (on) => {
   on('tool.call', async ($, e, next) => {
-    if (!reachesStore(e.tool, e)) {
-      return next(e);
-    }
+    const refusal = reachesStore(e.tool, e)
+      ? await refusalOf($, { event: 'guard', tool: e.tool, agentId: e.agentId })
+      : undefined;
 
-    const caller = await findCaller($, e);
-    const isRefused = !mayReadStore(e.tool, caller);
-    const verdict = isRefused ? 'refused' : 'passed';
-
-    await log($, e, { event: 'guard', verdict, failed: false, namesStore: true }, caller);
-
-    return isRefused ? { deny: refusalText } : next(e);
+    return refusal ?? next(e);
   }).catch(async ($, e, next) => {
-    // The call already ran, so its own result stands.
-    if (next.called) {
-      return next(e);
-    }
+    // A call that already ran keeps its own result.
+    const refusal = next.called
+      ? undefined
+      : await refusalAfterFailure($, { event: 'guard', tool: e.tool, agentId: e.agentId }, e);
 
-    const isRefused = refusesOnFailure(e);
-
-    await log($, e, { event: 'guard', verdict: isRefused ? 'refused' : 'passed', failed: true, namesStore: isRefused });
-
-    return isRefused ? { deny: guardFailedText } : next(e);
+    return refusal ?? next(e);
   });
 
   // Registered second, so it runs inside the guard and sees only the calls the guard let through.
@@ -97,16 +111,31 @@ export const register: Register = (on) => {
           : decideScrub(await next(e));
 
     if (verdict !== 'passed') {
-      await log($, e, { event: 'scrub', verdict, failed: false, namesStore: false });
+      await log($, { event: 'scrub', tool: e.tool, agentId: e.agentId }, { verdict, failed: false, namesStore: false });
     }
 
     return answer;
   }).catch(async ($, e, next) => {
     const isWithheld = next.called;
-    const verdict = isWithheld ? 'withheld' : 'passed';
+    const record = { verdict: isWithheld ? 'withheld' : 'passed', failed: true, namesStore: refusesOnFailure(e) } as const;
 
-    await log($, e, { event: 'scrub', verdict, failed: true, namesStore: refusesOnFailure(e) });
+    await log($, { event: 'scrub', tool: e.tool, agentId: e.agentId }, record);
 
     return isWithheld ? { deny: scrubFailedText } : next(e);
+  });
+
+  // The engine reads a file that a prompt names after an `@` without a tool call, so the guard never sees it.
+  on('prompt.mention', async ($, e, next) => {
+    const refusal = holdsStoreName(e)
+      ? await refusalOf($, { event: 'mention', tool: 'Read', agentId: e.agentId })
+      : undefined;
+
+    return refusal ?? next(e);
+  }).catch(async ($, e, next) => {
+    const refusal = next.called
+      ? undefined
+      : await refusalAfterFailure($, { event: 'mention', tool: 'Read', agentId: e.agentId }, e);
+
+    return refusal ?? next(e);
   });
 };

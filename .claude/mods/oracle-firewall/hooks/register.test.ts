@@ -5,6 +5,7 @@ import { guardFailedText, refusalText } from './read-ban.ts';
 import { droppedLinesNotice, scrubFailedText, withheldText } from './scrub.ts';
 
 interface Registration {
+  readonly event: string;
   readonly matcher: unknown;
   readonly hook: unknown;
   readonly onFailure: unknown;
@@ -30,11 +31,9 @@ function registrations(): readonly Registration[] {
   }
 
   call(hooksModule.register, (event: string, ...rest: readonly unknown[]) => {
-    assert.equal(event, 'tool.call');
-
     const [matcher] = rest.slice(0, -1);
 
-    return { catch: (onFailure: unknown) => taken.push({ matcher, hook: rest.at(-1), onFailure }) };
+    return { catch: (onFailure: unknown) => taken.push({ event, matcher, hook: rest.at(-1), onFailure }) };
   });
 
   return taken;
@@ -124,11 +123,12 @@ test('a call that names no store passes without asking for the agent list', asyn
   assert.deepEqual(calls, { listed: 0, next: 1 });
 });
 
-// An event whose tool name fails on its first read, which makes the guard's decision throw.
-function failingOnce(event: object): object {
+// An event with a field that fails on its first read, which makes a hook's decision throw.
+function failingOnce(event: object, field = 'tool', value = 'Read'): object {
   let reads = 0;
 
-  return Object.defineProperty({ ...event }, 'tool', {
+  return Object.defineProperty({ ...event }, field, {
+    enumerable: true,
     get: () => {
       reads += 1;
 
@@ -136,7 +136,7 @@ function failingOnce(event: object): object {
         throw new Error('broken');
       }
 
-      return 'Read';
+      return value;
     },
   });
 }
@@ -155,8 +155,64 @@ test('a guard that fails passes a call that names no store on', async () => {
 });
 
 const scrub = 1;
+const mentionGuard = 2;
 const storeFile = '.oracle/made-up/quokka.md';
-const files = { durationMs: 1, truncated: false } as const;
+const storeMention = { mention: storeFile, path: `C:\\x\\${storeFile}` } as const;
+
+test('a mention of a store file in a prompt of the main loop is refused and nothing is read', async () => {
+  const { returned, calls } = await run(mentionGuard, { event: storeMention });
+
+  assert.deepEqual(returned, { deny: refusalText });
+  assert.equal(calls.next, 0);
+});
+
+test('a mention of a store file in a brief to the oracle agent is read', async () => {
+  const { returned } = await run(mentionGuard, { event: { ...storeMention, agentId: 'a1' } });
+
+  assert.equal(returned, 'ran');
+});
+
+const partMentionRows = [
+  { name: 'only its text', event: { mention: storeFile, path: 'C:\\x\\a.md' } },
+  { name: 'only its path', event: { mention: 'a.md', path: `C:\\x\\${storeFile}` } },
+] as const;
+
+partMentionRows.forEach(({ name, event }) => {
+  test(`a mention that names the store in ${name} is refused to a general-purpose agent`, async () => {
+    const { returned } = await run(mentionGuard, { event: { ...event, agentId: 'a3' } });
+
+    assert.deepEqual(returned, { deny: refusalText });
+  });
+});
+
+test('a mention that names no store is read without asking for the agent list', async () => {
+  const { returned, calls } = await run(mentionGuard, { event: { mention: 'a.md', path: 'C:\\x\\a.md' } });
+
+  assert.equal(returned, 'ran');
+  assert.deepEqual(calls, { listed: 0, next: 1 });
+});
+
+test('the mention guard is asked about every mention', () => {
+  const { event, matcher } = registrations()[mentionGuard] ?? {};
+
+  assert.equal(event, 'prompt.mention');
+  assert.equal(matcher, undefined);
+});
+
+test('a mention guard that fails passes a mention that names no store on', async () => {
+  const { returned } = await run(mentionGuard, { event: failingOnce({ mention: 'a.md' }, 'path', 'C:\\x\\a.md') });
+
+  assert.equal(returned, 'ran');
+});
+
+test('a mention guard that fails refuses a mention that names the store', async () => {
+  const { returned, calls } = await run(mentionGuard, { event: failingOnce(storeMention, 'path', storeMention.path) });
+
+  assert.deepEqual(returned, { deny: guardFailedText });
+  assert.equal(calls.next, 0);
+});
+
+const files ={ durationMs: 1, truncated: false } as const;
 
 test('the scrub is asked about searches and shells only', () => {
   assert.deepEqual(registrations()[scrub]?.matcher, { tool: ['Glob', 'Grep', 'Bash', 'PowerShell', 'Monitor'] });
@@ -296,6 +352,18 @@ const logRows = [
     session: { event: () => failingOnce({ file_path: 'a.ts' }) },
     record: { event: 'scrub', tool: 'Read', loop: 'main', caller: 'main', verdict: 'passed', failed: true, namesStore: false },
   },
+  {
+    name: 'a refused mention',
+    index: mentionGuard,
+    session: { event: storeMention },
+    record: { event: 'mention', tool: 'Read', loop: 'main', caller: 'main', verdict: 'refused', failed: false, namesStore: true },
+  },
+  {
+    name: 'a mention its guard failed on',
+    index: mentionGuard,
+    session: { event: () => failingOnce(storeMention, 'path', storeMention.path) },
+    record: { event: 'mention', tool: 'Read', loop: 'main', caller: 'main', verdict: 'refused', failed: true, namesStore: true },
+  },
 ] as const;
 
 // Runs one hook with the log on and gives the files it wrote.
@@ -362,18 +430,25 @@ test('a log that cannot be written changes no decision', async () => {
   assert.deepEqual(returned, { deny: refusalText });
 });
 
-test('a call that ran and then failed keeps the answer the engine has for it', async () => {
-  let answers = 0;
-  const answer = () => {
-    answers += 1;
+const ranRows = [
+  { name: 'a call', index: guard, event: { ...storeRead, agentId: 'a1' } },
+  { name: 'a mention', index: mentionGuard, event: { ...storeMention, agentId: 'a1' } },
+] as const;
 
-    if (answers === 1) {
-      throw new Error('broken beneath');
-    }
+ranRows.forEach(({ name, index, event }) => {
+  test(`${name} that ran and then failed keeps the answer the engine has for it`, async () => {
+    let answers = 0;
+    const answer = () => {
+      answers += 1;
 
-    return 'the last answer';
-  };
-  const { returned } = await run(guard, { event: { ...storeRead, agentId: 'a1' }, answer });
+      if (answers === 1) {
+        throw new Error('broken beneath');
+      }
 
-  assert.equal(returned, 'the last answer');
+      return 'the last answer';
+    };
+    const { returned } = await run(index, { event, answer });
+
+    assert.equal(returned, 'the last answer');
+  });
 });
