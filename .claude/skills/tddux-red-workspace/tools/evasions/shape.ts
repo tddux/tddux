@@ -65,7 +65,7 @@ export interface ParsedEvasions {
 type TextFields = Target & Provenance;
 
 // The entry's text fields when each is a string, or the name of the first that is not.
-function textFields({ id, what, tracker, claim }:Readonly<Record<string, unknown>>): TextFields | keyof TextFields {
+function textFields({ id, what, tracker, claim }: Readonly<Record<string, unknown>>): TextFields | keyof TextFields {
   if (typeof id !== "string") {
     return "id";
   }
