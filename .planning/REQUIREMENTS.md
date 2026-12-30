@@ -15,8 +15,9 @@ research skipped) and "3: Include" (IR-13). Sources: backlog 999.6-999.10 in ROA
 ### Measure the shipped text (MEAS)
 
 - [ ] **MEAS-01**: The shipped-text fixes that landed after the release run (REL 9c253d50, the D-06 and review-round
-  fixes) are measured by one eval run on Opus 5.5 and Sonnet 5.5 against the EVAL-03 pass rule, and the result is
-  recorded beside the release run.
+  fixes) are measured by one eval run on Opus 5.6 and Sonnet 5.6 against the EVAL-03 pass rule, and the result is
+  recorded beside the release run. (Models: Lars, 2026-12-31, "Always use Opus 5.6 and Sonnet 5.6, not 5.5"; the
+  release run used 5.5.)
 
 ### Undo checks (UNDO)
 
