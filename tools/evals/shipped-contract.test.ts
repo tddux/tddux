@@ -352,27 +352,43 @@ muirTestEach(doingSkills)('the step skill %s names the GREEN line reference', (s
   assert.ok(folded(join('plugins', 'tddux', 'skills', skill, 'SKILL.md')).includes('${CLAUDE_PLUGIN_ROOT}/references/green-done.md'));
 });
 
+function pluginVersion(): string {
+  const pluginFile = 'plugins/tddux/.claude-plugin/plugin.json';
+
+  return parseJson(folded(pluginFile), pluginVersionSchema, pluginFile).version;
+}
+
+function changelogLines(): readonly string[] {
+  return readFileSync(join(repo, 'CHANGELOG.md'), 'utf8').split(/\r?\n/);
+}
+
 test('the version lives in plugin.json only', () => {
-  assert.ok(folded('plugins/tddux/.claude-plugin/plugin.json').includes('"version": "0.2.0"'));
+  assert.match(pluginVersion(), /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/);
   assert.ok(!folded('.claude-plugin/marketplace.json').includes('"version"'));
 });
 
-test("the CHANGELOG's newest release heading carries plugin.json's version and names both green commands", () => {
-  const pluginFile = 'plugins/tddux/.claude-plugin/plugin.json';
-  const { version } = parseJson(folded(pluginFile), pluginVersionSchema, pluginFile);
-  const lines = readFileSync(join(repo, 'CHANGELOG.md'), 'utf8').split(/\r?\n/);
-  const heading = lines.findIndex((line) => line.startsWith('## ['));
+test("the CHANGELOG's newest release heading carries plugin.json's version and a date, and the version has its release link", () => {
+  const version = pluginVersion();
+  const lines = changelogLines();
+  const heading = lines.find((line) => line.startsWith('## [')) ?? '';
 
-  assert.ok(heading >= 0, 'CHANGELOG.md has no release heading');
-  assert.match(lines[heading] ?? '', new RegExp(`^## \\[${version.replaceAll('.', '\\.')}\\] - \\d{4}-\\d{2}-\\d{2}$`), `the newest CHANGELOG heading is not the ${version} release`);
+  assert.ok(heading.startsWith(`## [${version}] - `), `the newest CHANGELOG heading is not the ${version} release: ${heading}`);
+  assert.match(heading, /^## \[[^\]]+\] - \d{4}-\d{2}-\d{2}$/);
+  assert.ok(lines.includes(`[${version}]: https://github.com/tddux/tddux/releases/tag/v${version}`), `CHANGELOG.md has no release link line for ${version}`);
+});
+
+test("the CHANGELOG's section on release 0.2.0 names the removed green command and its replacement", () => {
+  const lines = changelogLines();
+  const heading = lines.findIndex((line) => line.startsWith('## [0.2.0]'));
+
+  assert.ok(heading >= 0, 'CHANGELOG.md has no 0.2.0 heading');
 
   const next = lines.findIndex((line, index) => index > heading && line.startsWith('## ['));
   const release = lines.slice(heading, next < 0 ? undefined : next).join('\n');
 
   ['/tddux:tddux-tpp', '/tddux:tddux-green'].forEach((command) => {
-    assert.ok(release.includes(command), `the ${version} section does not name ${command}`);
+    assert.ok(release.includes(command), `the 0.2.0 section does not name ${command}`);
   });
-  assert.ok(lines.includes(`[${version}]: https://github.com/tddux/tddux/releases/tag/v${version}`), `CHANGELOG.md has no release link line for ${version}`);
 });
 
 test('PROJECT.md marks the old core value superseded', () => {
