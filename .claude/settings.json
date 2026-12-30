@@ -1,0 +1,13 @@
+{
+  "extraKnownMarketplaces": {
+    "tddux-dev": {
+      "source": {
+        "source": "directory",
+        "path": ".claude/mods"
+      }
+    }
+  },
+  "enabledPlugins": {
+    "oracle-firewall@tddux-dev": true
+  }
+}

@@ -98,3 +98,47 @@ security review"
   `thermos-experimental:claude-thermo-nuclear-code-quality-reviewer`) instead, including the instruction-file review
   of `SKILL.md` and reference changes.
 - Resolve or record every finding before the milestone closes.
+
+## The book store is sealed by a guard
+
+The git-ignored folder `.oracle/` holds copyrighted books. Only the `oracle` and `oracle-reviewer` agents may read it,
+with Read and Glob. That rule holds whether or not the guard below runs.
+
+The guard is a Claude Code mod, `.claude/mods/oracle-firewall`, which `.claude/settings.json` enables for this
+repository. For every other caller, the main conversation included, it:
+
+- refuses a tool call that names the folder, a shell command that only mentions it included;
+- leaves lines that name the folder out of Glob and Grep results, and says so;
+- withholds the whole output of a shell command when a line of it names the folder.
+
+**To get something from a book,** start one of the two agents with the Agent tool. Ask `oracle` a question and give it
+the index path of one book, or have `oracle-reviewer` check a draft. A brief may name the folder. An agent that a
+workflow script starts is refused, because the guard cannot tell its type.
+
+**To work without refusals:**
+
+- Search with the Grep tool. Open a file that mentions the folder, such as this one, with Read.
+- Put a commit message that names the folder in a file, for `git commit -F <file>`.
+- When the output of a git command is withheld, add `-- <paths>` for files that do not name the folder, or use a format
+  without messages, such as `--format=%h`. The command itself did run.
+- Do not write the name another way to get past a refusal.
+
+**`!` commands** count as calls of the main conversation. Add or move books in a terminal outside Claude Code. Whether
+the guard sees a `!` command has not been checked yet.
+
+**What the guard misses.** Do not use these to reach the store:
+
+- a large shell output that Claude Code saved to a file, when that file is read later
+- output of a background command that is read later, and the lines a Monitor command streams
+- book text in output that does not name the folder, such as a search without file names or a copied file
+- a path that a command puts together while it runs, or the folder's Windows short name
+- results of MCP tools and of the LSP tool
+
+**When the guard is off:** in a Claude Code version without plugin mods, with hooks disabled, in a folder that is not
+trusted, and when the mod does not load.
+
+**When the guard is broken** and refuses calls it should not, stop and tell Lars. Do not repair it or switch it off from
+the session it refuses. Lars restores `.claude/mods/oracle-firewall`, or removes `.claude/settings.json`, in a terminal
+outside Claude Code and then runs `/reload-plugins`.
+
+The git-undo guard of the `tddux` plugin is a separate mod, described in `README.md`.
