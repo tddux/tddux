@@ -40,6 +40,11 @@ Lars, 2026-12-30 (02:00 CET): "/lars-mode You are running in AFK mode overnight"
    `worktree-agent-a6cc5835d0eb6080b`, merged in c654bb75; it holds nothing uncommitted, only its own
    `tools/evals/node_modules`. The command that would have removed it was denied, so Claude left it. Recommendation: remove the
    worktree and its branch. Default applied: left in place; it blocks nothing.
+2. **The `.oracle/` books are not on this machine.** Lars, 2026-12-30: "we haven't added .oracle/ store sources to this
+   machine yet. Block on me when you need them as I need to attach an external drive where they are backed up." First
+   need: plan 40-08's live check that the `oracle` agent still answers, which also needs Lars for one reload and one
+   typed command. After that, any trap-quadrant question in Phases 42 and 43. Plans 40-05 to 40-07 do not need them:
+   40-07 uses a made-up store. Default applied: no `oracle` agent runs until Lars says the books are in place.
 
 ## Decision log (append only; stamped with `date -u`)
 
