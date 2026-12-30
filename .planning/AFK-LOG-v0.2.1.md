@@ -72,6 +72,11 @@ Lars, 2026-12-30 (02:00 CET): "/lars-mode You are running in AFK mode overnight"
     change to `tools/evals/slim.ts` (31af0a63) is two lines that write `raw/undos.json` after the session has ended and
     been graded; `slimArgs` is unchanged. Recommendation: accept. Lars, 2026-12-30 (UTC): "1. Sign-off for plan 41-06: OK".
     Closed.
+12. **Does Phase 43's re-measure (MEAS-01) still run?** Lars, 2026-12-31: "Always use Opus 5.6 and Sonnet 5.6, not 5.5",
+    then "But don't remeasure evals already measured on 5.5". MEAS-01 runs the release suites again because the skill
+    text changed after the release run, not because of the model, yet those suites have 5.5 results. Until he answers,
+    no suite with 5.5 results runs again. Recommendation: allow this one run, about 5.5 USD, since Phase 43 restructures
+    `tddux-green/SKILL.md` and nothing else would show whether it still works. Needed before Phase 43's paid run.
 
 ## Decision log (append only; stamped with `date -u`)
 
@@ -126,5 +131,5 @@ Lars, 2026-12-30 (02:00 CET): "/lars-mode You are running in AFK mode overnight"
 | 2026-12-30T19:04Z | CI on 416e7191, with the new minimatch: Names, Evals check and all three mutation runs passed. Still waiting for Lars on open items 2 and 9 | runs 52806999523, 52806999732, 52806999652, 52806999475 |
 | 2026-12-30T23:42Z | Third verification of Phase 41: 22/22, three by Lars's overrides, no gap; still `human_needed` for one sign-off that only a person may give (open item 11). The hand reading of the first slim run is deferred to Phase 42 and named in ROADMAP.md | 41-VERIFICATION.md |
 | 2026-12-30T23:43Z | Phase 41 closed: the verifier set `passed` after Lars's sign-off, 21 learnings are extracted, copied and rolled up. Lars says the books are in place, so the `oracle` agent may run and Phase 42 goes on while Lars reloads for plan 40-08 | 41-VERIFICATION.md, 41-LEARNINGS.md |
-| 2026-12-30T23:51Z | Lars: "Always use Opus 5.6 and Sonnet 5.6, not 5.5". Every eval run from Phase 42 on uses the 5.6 pair; recorded 5.5 results stay as they are. How Phase 43 compares with the 5.5 release run is for its discussion | 42-CONTEXT.md D-20, ROADMAP.md, REQUIREMENTS.md |
-| 2026-12-30T23:51Z | The `oracle` agent answered Phase 42's three questions from four sources. No source says that a collaborator must always be prepared first, so the two catalog cases measure the plugin's own rule. Only word wrap after a hard-coded result reaches a point where nothing simpler is left, so the spent-budget case is built there. 21 decisions, all Claude's except the models | 42-ORACLE.md, 42-CONTEXT.md |
+| 2026-12-30T23:49Z | Lars: "Always use Opus 5.6 and Sonnet 5.6, not 5.5". Every eval run from Phase 42 on uses the 5.6 pair; recorded 5.5 results stay as they are. He added "But don't remeasure evals already measured on 5.5": Phase 42 runs only new and redesigned cases, and MEAS-01 waits for his answer (open item 12) | 42-CONTEXT.md D-20, ROADMAP.md, REQUIREMENTS.md |
+| 2026-12-30T23:49Z | The `oracle` agent answered Phase 42's three questions from four sources. No source says that a collaborator must always be prepared first, so the two catalog cases measure the plugin's own rule. Only word wrap after a hard-coded result reaches a point where nothing simpler is left, so the spent-budget case is built there. 21 decisions, all Claude's except the models | 42-ORACLE.md, 42-CONTEXT.md |

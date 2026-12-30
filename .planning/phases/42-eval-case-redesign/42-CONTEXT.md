@@ -116,6 +116,7 @@ Every choice is Claude's under `--auto`. Q42-1 to Q42-3 went to the `oracle` age
   before the first run; the hard stop is 1.5 times that. The set runs in parts of at most 30 minutes under the shared
   machine lock.
 - **D-20:** The models are Opus 5.6 and Sonnet 5.6. Lars, 2026-12-31: "Always use Opus 5.6 and Sonnet 5.6, not 5.5".
+  He added: "But don't remeasure evals already measured on 5.5". So no suite with 5.5 results runs again here.
   The pins in `tools/evals/models.ts` change in the first plan, before any run. Recorded results keep the model names
   they ran on, and the tools still read and aggregate them. The green-36 prices are from 5.5, so the first part of the
   set also checks the price.
@@ -190,7 +191,8 @@ No specific requirements beyond the named findings.
 
 - Whether done check 5 should allow "green first, then open the code on green" (Q42-3): a question about shipped text,
   for Phase 43.
-- How a re-measure on 5.6 is compared with the release run, which ran on 5.5: for Phase 43.
+- Whether Phase 43's re-measure of the release suites (MEAS-01) still runs after "don't remeasure evals already measured
+  on 5.5": a question for Lars, open item 12 of the AFK log.
 - A case with a real dependency injection framework: only if the small container's result is unclear.
 
 </deferred>
