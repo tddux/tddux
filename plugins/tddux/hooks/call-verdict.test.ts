@@ -6,8 +6,8 @@ import type { CallVerdict, GuardedCall, ShellCall } from './call-verdict.ts';
 import { idle, stepAfter } from './step-window.ts';
 import type { StepState } from './step-window.ts';
 
-const greenStep = stepAfter(idle, { kind: 'skillCalled', agentId: undefined, skill: 'tddux:tddux-green' });
-const subagentStep = stepAfter(idle, { kind: 'skillCalled', agentId: 'a1', skill: 'tddux:tddux-green' });
+const greenStep = stepAfter(idle, { kind: 'tool.call', agentId: undefined, skill: 'tddux:tddux-green' });
+const subagentStep = stepAfter(idle, { kind: 'tool.call', agentId: 'a1', skill: 'tddux:tddux-green' });
 
 interface VerdictRow {
   readonly name: string;

@@ -6,13 +6,14 @@ export interface StepState {
   readonly pendingMainArm: boolean;
 }
 
+// Each kind is the engine's own event name; tool.call stands for a Skill call that loaded its skill.
 // agentId names a subagent's loop and is absent on the main loop.
 export type StepEvent =
-  | { readonly kind: 'commandSubmitted'; readonly name: string }
-  | { readonly kind: 'turnStart'; readonly agentId: string | undefined }
-  | { readonly kind: 'skillCalled'; readonly agentId: string | undefined; readonly skill: string }
-  | { readonly kind: 'turnComplete'; readonly agentId: string | undefined }
-  | { readonly kind: 'sessionEnd' };
+  | { readonly kind: 'command.run'; readonly command: string }
+  | { readonly kind: 'turn.start'; readonly agentId: string | undefined }
+  | { readonly kind: 'tool.call'; readonly agentId: string | undefined; readonly skill: string }
+  | { readonly kind: 'turn.complete'; readonly agentId: string | undefined }
+  | { readonly kind: 'session.end' };
 
 export const idle: StepState = { armedLoops: new Set(), pendingMainArm: false };
 
@@ -39,27 +40,27 @@ function withArmed(state: StepState, loop: string): StepState {
 export function stepAfter(state: StepState, event: StepEvent): StepState {
   switch (event.kind) {
     // A command can be typed while another turn runs, so it waits for the turn that runs its skill.
-    case 'commandSubmitted': {
-      return isDoingSkill(event.name) ? { ...state, pendingMainArm: true } : state;
+    case 'command.run': {
+      return isDoingSkill(event.command) ? { ...state, pendingMainArm: true } : state;
     }
 
-    case 'turnStart': {
+    case 'turn.start': {
       return state.pendingMainArm && event.agentId === undefined
         ? { ...withArmed(state, mainLoop), pendingMainArm: false }
         : state;
     }
 
-    case 'skillCalled': {
+    case 'tool.call': {
       return isDoingSkill(event.skill) ? withArmed(state, event.agentId ?? mainLoop) : state;
     }
 
-    case 'turnComplete': {
+    case 'turn.complete': {
       const ended = event.agentId ?? mainLoop;
 
       return { ...state, armedLoops: new Set([...state.armedLoops].filter((loop) => loop !== ended)) };
     }
 
-    case 'sessionEnd': {
+    case 'session.end': {
       return idle;
     }
   }

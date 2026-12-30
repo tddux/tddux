@@ -19,7 +19,7 @@ function asFunction(value: unknown): Function {
 let loads = 0;
 
 // A fresh copy of the module for each test, since it keeps the running step in memory.
-async function loadGuard() {
+async function loadGuard(logFolder?: string) {
   loads += 1;
 
   const guard: unknown = await import(`./register.ts?load=${loads}`);
@@ -41,9 +41,17 @@ async function loadGuard() {
 
   Reflect.apply(asFunction(guard.register), undefined, [on]);
 
+  const records: unknown[] = [];
   const engine = {
-    env: { get: async (): Promise<string | undefined> => undefined },
-    fs: { write: async (): Promise<void> => {} },
+    env: { get: async (): Promise<string | undefined> => logFolder },
+    fs: {
+      write: async (_path: string, text: string): Promise<void> => {
+        const record: unknown = JSON.parse(text);
+
+        assert.ok(typeof record === 'object' && record !== null);
+        records.push(Object.fromEntries(Object.entries(record).filter(([key]) => key !== 'ts' && key !== 'seq')));
+      },
+    },
   };
 
   // Raises an event as the engine does: when the hook throws, its catch gets a next that repeats a call already made.
@@ -74,7 +82,7 @@ async function loadGuard() {
     raise('tool.call', { tool: 'Skill', skill: 'tddux:tddux-green' }, result);
   const callBash = (command: string) => raise('tool.call', { tool: 'Bash', command });
 
-  return { raise, callSkill, callBash };
+  return { raise, callSkill, callBash, records };
 }
 
 function denial(answer: unknown): string {
@@ -153,6 +161,35 @@ test('a typed step command puts the turn it starts under check', async () => {
     assert.equal((await raise(event, {})).answer, 'ran');
     assert.equal((await callBash('git stash')).answer, 'ran');
   });
+});
+
+test('the log of an event other than a tool call holds the step state and no verdict', async () => {
+  const { raise, records } = await loadGuard('logs');
+
+  await raise('command.run', { command: 'tddux:tddux-green' });
+  await raise('turn.start', {});
+
+  assert.deepEqual(records, [
+    { event: 'command.run', loop: 'main', armed: false, pending: true },
+    { event: 'turn.start', loop: 'main', armed: true, pending: false },
+  ]);
+});
+
+test('the log of a tool call holds its verdict', async () => {
+  const { callSkill, callBash, records } = await loadGuard('logs');
+  const step = { event: 'tool.call', loop: 'main', armed: true, pending: false };
+
+  await callBash('git stash');
+  await callSkill();
+  await callBash('git status');
+  await callBash('git stash');
+
+  assert.deepEqual(records, [
+    { ...step, armed: false, tool: 'Bash', verdict: 'unchecked' },
+    { ...step, tool: 'Skill', verdict: 'unchecked' },
+    { ...step, tool: 'Bash', verdict: 'passed' },
+    { ...step, tool: 'Bash', verdict: 'refused', form: 'git stash' },
+  ]);
 });
 
 test('a git command the guard fails on during a step is refused', async () => {

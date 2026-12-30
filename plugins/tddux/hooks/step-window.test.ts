@@ -10,19 +10,19 @@ function after(...events: readonly StepEvent[]): StepState {
 }
 
 function skillCalled(skill: string, agentId?: string): StepEvent {
-  return { kind: 'skillCalled', agentId, skill };
+  return { kind: 'tool.call', agentId, skill };
 }
 
-function commandSubmitted(name: string): StepEvent {
-  return { kind: 'commandSubmitted', name };
+function commandRun(command: string): StepEvent {
+  return { kind: 'command.run', command };
 }
 
 function turnStart(agentId?: string): StepEvent {
-  return { kind: 'turnStart', agentId };
+  return { kind: 'turn.start', agentId };
 }
 
 function turnComplete(agentId?: string): StepEvent {
-  return { kind: 'turnComplete', agentId };
+  return { kind: 'turn.complete', agentId };
 }
 
 const skillRows = [
@@ -76,29 +76,29 @@ test('a second subagent that starts a step leaves the first one under check', ()
 });
 
 test('a typed /tddux:tddux-green puts the turn it starts under check', () => {
-  assert.equal(isChecked(after(commandSubmitted('tddux:tddux-green'), turnStart()), undefined), true);
+  assert.equal(isChecked(after(commandRun('tddux:tddux-green'), turnStart()), undefined), true);
 });
 
 test('a command typed while a turn runs leaves that turn unchecked', () => {
-  assert.equal(isChecked(after(turnStart(), commandSubmitted('tddux:tddux-green')), undefined), false);
+  assert.equal(isChecked(after(turnStart(), commandRun('tddux:tddux-green')), undefined), false);
 });
 
 test('a typed command covers one turn and not the one after it', () => {
-  const events = [commandSubmitted('tddux:tddux-green'), turnStart(), turnComplete(), turnStart()];
+  const events = [commandRun('tddux:tddux-green'), turnStart(), turnComplete(), turnStart()];
 
   assert.equal(isChecked(after(...events), undefined), false);
 });
 
 test("a subagent's turn start leaves the typed command waiting for the main loop", () => {
-  assert.equal(isChecked(after(commandSubmitted('tddux:tddux-green'), turnStart('a1')), undefined), false);
+  assert.equal(isChecked(after(commandRun('tddux:tddux-green'), turnStart('a1')), undefined), false);
 });
 
 test('a typed /tddux:tddux-coach starts no step', () => {
-  assert.equal(isChecked(after(commandSubmitted('tddux:tddux-coach'), turnStart()), undefined), false);
+  assert.equal(isChecked(after(commandRun('tddux:tddux-coach'), turnStart()), undefined), false);
 });
 
 test('a command typed while a turn runs covers the next turn', () => {
-  const events = [turnStart(), commandSubmitted('tddux:tddux-green'), turnComplete(), turnStart()];
+  const events = [turnStart(), commandRun('tddux:tddux-green'), turnComplete(), turnStart()];
 
   assert.equal(isChecked(after(...events), undefined), true);
 });
@@ -137,12 +137,12 @@ test('a call made before the Skill call of the same turn stays unchecked', () =>
 const statesBeforeEnd = [
   { name: 'a running step', events: [skillCalled('tddux:tddux-green')] },
   { name: "a subagent's step", events: [skillCalled('tddux:tddux-green', 'a1')] },
-  { name: 'a typed command still waiting', events: [commandSubmitted('tddux:tddux-green')] },
+  { name: 'a typed command still waiting', events: [commandRun('tddux:tddux-green')] },
 ] as const;
 
 statesBeforeEnd.forEach(({ name, events }) => {
   test(`the end of the session clears ${name}`, () => {
-    assert.deepEqual(after(...events, { kind: 'sessionEnd' }), idle);
+    assert.deepEqual(after(...events, { kind: 'session.end' }), idle);
   });
 });
 
