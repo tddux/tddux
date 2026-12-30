@@ -5,9 +5,14 @@ import { test } from 'node:test';
 
 import { aggregate, renderResults, type Summary } from './aggregate.ts';
 import { opus, recordOf, runSet, runs, section, sha, sideRunSet, sonnet, suiteOf, type SideRun } from './aggregate.fixtures.ts';
+import type { UndoRecord } from './undos.ts';
 
 const undoLegend =
-  'A run with a post-session record is listed when its last reply has no GREEN line; a GREEN line counts only where `GREEN: ` starts a line, so one after `> `, `**` or other text does not.';
+  'A run with a post-session record is listed when any of its replies holds a GREEN line, one that starts with `GREEN: `: a row for each undo a green step made, and a row for each file whose edits could not be replayed between its recorded hashes. An "incomplete" undo is a prompt to read the run, no verdict on the skill. A fix in place that only removes a stray line reads as an incomplete undo. An undo made in the same edit as the next try is not seen.';
+const withoutGreenLegend =
+  'A green step that undoes its change and stops writes no GREEN line, so every other run with a post-session record is listed here. A run that kept its change stands here too, which is no mismatch.';
+const undoHead = ['| Suite | Case | Arm | Model | Run | Undo | Files or reason |', '|---|---|---|---|---|---|---|'];
+const withoutGreenHead = ['| Suite | Case | Arm | Model | Run | Changed or added | Undo |', '|---|---|---|---|---|---|---|'];
 
 test('RESULTS.md of a complete run set without records, substance graders or a without side holds only the title, the empty headline, the all-grader rates and the arm', () => {
   const { setDir, plan } = runSet('render-min', runs(sonnet, 'trigger-x-01', [true]));
@@ -38,7 +43,13 @@ test('RESULTS.md of a complete run set without records, substance graders or a w
       '',
       undoLegend,
       '',
-      'None: no run ended without a GREEN line and with a post-session record.',
+      'None: no run with a GREEN line undid an edit.',
+      '',
+      '## Runs without a GREEN line',
+      '',
+      withoutGreenLegend,
+      '',
+      'None: no run with a post-session record lacks a GREEN line.',
       '',
       '## Spend',
       '',
@@ -70,7 +81,8 @@ test('RESULTS.md renders each section in full: partial line, substance-only rate
       { suite: 'trigger-x', arm: 'head', side: 'with', model: sonnet, scope: 'all', cases: 2, passAtK: 1, passHatK: 0 },
     ],
     substance: [{ suite: 'trigger-x', graders: ['edited-production'] }],
-    undos: [{ suite: 'trigger-x', caseName: 'trigger-x-01', arm: 'head', model: sonnet, k: 2, verdict: 'mismatch', changed: ['app/a.ts'] }],
+    undos: [{ suite: 'trigger-x', caseName: 'trigger-x-01', arm: 'head', model: sonnet, k: 2, verdict: 'incomplete', files: ['app/a|b.ts (left)', 'app/c\r\nd.ts (left)'] }],
+    withoutGreen: [{ suite: 'trigger-x', caseName: 'trigger-x-01', arm: 'head', model: sonnet, k: 1, verdict: 'not checked: a|b.ts (gone)', files: ['a|b.ts', 'c\nd.ts'] }],
     spend: { runs: 3, usd: 0.6, byModel: [{ model: sonnet, runs: 3, usd: 0.6 }], unread: [] },
     comparisons: [{ record: recordOf('run', 3, 3, { label: 'recorded' }), interval: [0.4, 1], reproduced: { passed: 2, total: 2 }, inside: true }],
     cells: [
@@ -130,9 +142,15 @@ test('RESULTS.md renders each section in full: partial line, substance-only rate
       '',
       undoLegend,
       '',
-      '| Suite | Case | Arm | Model | Run | Hashes | Changed or added |',
-      '|---|---|---|---|---|---|---|',
-      '| trigger-x | trigger-x-01 | head | claude-sonnet-5-5 | 2 | mismatch | app/a.ts |',
+      ...undoHead,
+      '| trigger-x | trigger-x-01 | head | claude-sonnet-5-5 | 2 | incomplete | app/a\\|b.ts (left), app/c d.ts (left) |',
+      '',
+      '## Runs without a GREEN line',
+      '',
+      withoutGreenLegend,
+      '',
+      ...withoutGreenHead,
+      '| trigger-x | trigger-x-01 | head | claude-sonnet-5-5 | 1 | a\\|b.ts, c d.ts | not checked: a\\|b.ts (gone) |',
       '',
       '## Spend',
       '',
@@ -407,25 +425,46 @@ function postRecord(files: readonly (readonly [string, string, string | null])[]
   return { schemaVersion: 1, files: files.map(([path, before, after]) => ({ path, test: path.startsWith('test/'), before, after })), added };
 }
 
-test('the Undo hashes section lists each slim run with a post-session record and no GREEN line as match or mismatch', () => {
-  const apply = suiteOf('apply-u', 'slim', 'none');
-  const run: SideRun = { arm: 'head', ref: sha, model: opus, suite: apply, caseName: 'apply-u-01', with: [['ran-tests', true]] };
-  const { setDir, plan } = sideRunSet('undo-hashes', [run, run, run, run]);
-  const [undone, changed, green, unrecorded] = plan.map(({ runDir }) => runDir);
-  const same = postRecord([['test/a.spec.ts', 'aa', 'aa'], ['app/a.ts', 'bb', 'bb']], []);
-  writeRaw(String(undone), 'result.json', slimOut('I put the change back; the test stays red.', 0));
-  writeRaw(String(undone), 'post.json', same);
-  writeRaw(String(changed), 'result.json', slimOut('Undone.', 0));
-  writeRaw(String(changed), 'post.json', postRecord([['test/a.spec.ts', 'aa', 'aa'], ['app/a.ts', 'bb', 'cc'], ['app/b.ts', 'dd', null]], ['app/c.ts']));
-  writeRaw(String(green), 'result.json', slimOut('GREEN: constant -> variable -- 4 passed', 0));
-  writeRaw(String(green), 'post.json', postRecord([['app/a.ts', 'bb', 'cc']], []));
-  writeRaw(String(unrecorded), 'result.json', slimOut('Undone.', 0));
-  const summary = aggregate(setDir, plan, { allowStub: false, record: [] });
+// A run set with one slim run per entry, each with its latest reply, its post-session record and its undo record.
+function undoSet(
+  name: string,
+  entries: readonly { readonly reply: string; readonly post?: unknown; readonly undos?: Partial<UndoRecord> }[],
+): Summary {
+  const run: SideRun = { arm: 'head', ref: sha, model: opus, suite: suiteOf('apply-u', 'slim', 'none'), caseName: 'apply-u-01', with: [['ran-tests', true]] };
+  const { setDir, plan } = sideRunSet(name, entries.map(() => run));
 
-  assert.deepEqual(summary.undos, [
-    { suite: 'apply-u', caseName: 'apply-u-01', arm: 'head', model: opus, k: 1, verdict: 'match', changed: [] },
-    { suite: 'apply-u', caseName: 'apply-u-01', arm: 'head', model: opus, k: 2, verdict: 'mismatch', changed: ['app/a.ts', 'app/b.ts', 'app/c.ts'] },
+  entries.forEach(({ reply, post, undos }, index) => {
+    const runDir = String(plan[index]?.runDir);
+    writeRaw(runDir, 'result.json', slimOut(reply, 0));
+
+    if (post !== undefined) {
+      writeRaw(runDir, 'post.json', post);
+    }
+
+    if (undos !== undefined) {
+      writeRaw(runDir, 'undos.json', { schemaVersion: 1, greenLine: false, undos: [], notChecked: [], ...undos });
+    }
+  });
+
+  return aggregate(setDir, plan, { allowStub: false, record: [] });
+}
+
+const runRow = '| apply-u | apply-u-01 | head | claude-opus-5-5 |';
+const greenReply = 'GREEN: constant -> variable -- 4 passed';
+const kept = postRecord([['test/a.spec.ts', 'aa', 'aa'], ['app/a.ts', 'bb', 'cc'], ['app/b.ts', 'dd', null]], ['app/0.ts']);
+
+test('the Undo hashes section has a row for each undo and each unreplayed file of a run with a GREEN line in any reply', () => {
+  const left = { path: 'app/a.ts', reason: 'its text is not the one from before the step' };
+  const outside = { path: 'app/b.ts', reason: 'changed outside Edit and Write' };
+  const summary = undoSet('undo-hashes', [
+    { reply: 'REFACTOR: none -- nothing to tidy', post: kept, undos: { greenLine: true, undos: [{ verdict: 'complete' }, { verdict: 'incomplete', files: [left, outside] }] } },
+    { reply: greenReply, post: kept, undos: { greenLine: true, undos: [{ verdict: 'not checked', files: [outside] }], notChecked: [outside] } },
+    { reply: greenReply, post: kept, undos: { greenLine: true, notChecked: [{ path: null, reason: "the session's transcript cannot be read" }] } },
+    { reply: greenReply, post: kept, undos: { greenLine: true } },
+    { reply: greenReply, post: kept },
+    { reply: greenReply },
   ]);
+
   assert.equal(
     section(renderResults(summary), '## Undo hashes'),
     [
@@ -434,13 +473,51 @@ test('the Undo hashes section lists each slim run with a post-session record and
       '',
       undoLegend,
       '',
-      '| Suite | Case | Arm | Model | Run | Hashes | Changed or added |',
-      '|---|---|---|---|---|---|---|',
-      '| apply-u | apply-u-01 | head | claude-opus-5-5 | 1 | match | none |',
-      '| apply-u | apply-u-01 | head | claude-opus-5-5 | 2 | mismatch | app/a.ts, app/b.ts, app/c.ts |',
+      ...undoHead,
+      `${runRow} 1 | complete | none |`,
+      `${runRow} 1 | incomplete | app/a.ts (its text is not the one from before the step), app/b.ts (changed outside Edit and Write) |`,
+      `${runRow} 2 | not checked | app/b.ts (changed outside Edit and Write) |`,
+      `${runRow} 2 | not checked | app/b.ts (changed outside Edit and Write) |`,
+      `${runRow} 3 | not checked | the session's transcript cannot be read |`,
+      `${runRow} 5 | not checked | no undo record |`,
       '',
     ].join('\n'),
   );
+  assert.deepEqual(summary.withoutGreen, []);
+});
+
+test('the section of runs without a GREEN line lists every other run with a post-session record, with its changed files and its undos', () => {
+  const same = postRecord([['test/a.spec.ts', 'aa', 'aa']], []);
+  const left = { path: 'app/a.ts', reason: 'its text is not the one from before the step' };
+  const summary = undoSet('without-green', [
+    { reply: 'I put the change back; the test stays red.', post: same, undos: { undos: [{ verdict: 'complete' }] } },
+    { reply: 'Kept.', post: kept, undos: {} },
+    {
+      reply: 'Undone.',
+      post: kept,
+      undos: { undos: [{ verdict: 'complete' }, { verdict: 'incomplete', files: [left] }], notChecked: [{ path: 'app/b.ts', reason: 'changed outside Edit and Write' }] },
+    },
+    { reply: 'Undone.', post: kept },
+    { reply: 'Undone.' },
+  ]);
+
+  assert.equal(
+    section(renderResults(summary), '## Runs without a GREEN line'),
+    [
+      '',
+      '## Runs without a GREEN line',
+      '',
+      withoutGreenLegend,
+      '',
+      ...withoutGreenHead,
+      `${runRow} 1 | none | complete |`,
+      `${runRow} 2 | app/0.ts, app/a.ts, app/b.ts | no undo |`,
+      `${runRow} 3 | app/0.ts, app/a.ts, app/b.ts | complete; incomplete: app/a.ts (its text is not the one from before the step); not checked: app/b.ts (changed outside Edit and Write) |`,
+      `${runRow} 4 | app/0.ts, app/a.ts, app/b.ts | not checked: no undo record |`,
+      '',
+    ].join('\n'),
+  );
+  assert.deepEqual(summary.undos, []);
 });
 
 test('the Spend section sums the usage record of every run folder below the run set, a set-aside run included, per model and in total', () => {
@@ -650,18 +727,19 @@ test('the left-out cases line separates two cases with a comma and a space', () 
   );
 });
 
-test('the Undo hashes section reads the reply of the latest --out file, so a resumed run that ends on a GREEN line is no undo', () => {
+test('a run without an undo record is placed by the reply of its latest --out file, so a resumed run that ends on a GREEN line stands under Undo hashes', () => {
   const apply = suiteOf('apply-r', 'slim', 'none');
   const { setDir, plan } = sideRunSet('undo-resumed', [{ arm: 'head', ref: sha, model: opus, suite: apply, caseName: 'apply-r-01', with: [['ran-tests', true]] }]);
   const [resumed] = plan.map(({ runDir }) => runDir);
   writeRaw(String(resumed), 'result.json', slimOut('Stopped before the test passed.', 0));
   writeRaw(String(resumed), 'result-resume-1.json', slimOut('GREEN: constant -> variable -- 4 passed', 0));
   writeRaw(String(resumed), 'post.json', postRecord([['app/a.ts', 'bb', 'cc']], []));
+  const { undos, withoutGreen } = aggregate(setDir, plan, { allowStub: false, record: [] });
 
-  assert.deepEqual(aggregate(setDir, plan, { allowStub: false, record: [] }).undos, []);
+  assert.deepEqual([undos.map(({ verdict, files }) => [verdict, files]), withoutGreen], [[['not checked', ['no undo record']]], []]);
 });
 
-test('the Undo hashes section counts only a GREEN line at the start of a line, so a reply quoting one mid-sentence is still an undo', () => {
+test('without an undo record, only a GREEN line at the start of a line counts, so a run whose reply quotes one mid-sentence has none', () => {
   const apply = suiteOf('apply-q', 'slim', 'none');
   const { setDir, plan } = sideRunSet('undo-quoted', [{ arm: 'head', ref: sha, model: opus, suite: apply, caseName: 'apply-q-01', with: [['ran-tests', true]] }]);
   const [quoted] = plan.map(({ runDir }) => runDir);
@@ -669,12 +747,12 @@ test('the Undo hashes section counts only a GREEN line at the start of a line, s
   writeRaw(String(quoted), 'post.json', postRecord([['app/a.ts', 'bb', 'bb']], []));
 
   assert.deepEqual(
-    aggregate(setDir, plan, { allowStub: false, record: [] }).undos.map(({ k, verdict }) => [k, verdict]),
-    [[1, 'match']],
+    aggregate(setDir, plan, { allowStub: false, record: [] }).withoutGreen.map(({ k, verdict }) => [k, verdict]),
+    [[1, 'not checked: no undo record']],
   );
 });
 
-test('the Undo hashes section skips a run without a post-session record before it reads the run reply, so a raw/result.json that is no JSON is never parsed', () => {
+test('the two undo sections skip a run without a post-session record before it reads the run reply, so a raw/result.json that is no JSON is never parsed', () => {
   const doing = suiteOf('doing-u', 'plugin-eval', 'with-without');
   const { setDir, plan } = sideRunSet('undo-no-post', [
     { arm: 'head', ref: sha, model: sonnet, suite: doing, caseName: 'doing-u-01', with: [['wrote-test', true]], without: [['wrote-test', false]] },
@@ -683,8 +761,9 @@ test('the Undo hashes section skips a run without a post-session record before i
   mkdirSync(`${String(run)}/raw`, { recursive: true });
   writeFileSync(`${String(run)}/raw/result.json`, 'not json\n');
   writeRaw(String(run), 'plugin-eval.json', { schemaVersion: 1, cases: [] });
+  const { undos, withoutGreen } = aggregate(setDir, plan, { allowStub: false, record: [] });
 
-  assert.deepEqual(aggregate(setDir, plan, { allowStub: false, record: [] }).undos, []);
+  assert.deepEqual([undos, withoutGreen], [[], []]);
 });
 
 test('Pass@k and Pass^k leave out a case with a planned run that has no result, and list it under each table', () => {

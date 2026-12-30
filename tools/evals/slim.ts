@@ -25,6 +25,7 @@ import {
   usageTokens,
   type SlimOutput,
 } from './trace.ts';
+import { undoRecord, writeUndoRecord } from './undos.ts';
 
 export function runSlimCommand(env: NodeJS.ProcessEnv): Command {
   return scriptOrBinary(env['_TDDUX_INTERNAL_EVAL_RUN_SLIM'] ?? join(homedir(), '.claude/references/slim-claude-p/run-slim.ts'));
@@ -282,6 +283,7 @@ function graded(run: PlannedRun, normalized: Normalized, projectsDir: string, gr
   try {
     postStep(run, post);
     const verdicts = gradeRun(graders, runEvidence(run.runDir, projectsDir));
+    writeUndoRecord(run.runDir, undoRecord(run.runDir, projectsDir));
 
     return { outcome: 'done', result: { ...normalized.result, graded: true, arms: { with: verdicts, without: null } } };
   } catch (error) {
