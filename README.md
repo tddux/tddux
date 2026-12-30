@@ -324,7 +324,7 @@ undo through git. The guard is there for when the agent does it anyway.
 
 - `git checkout` when it overwrites files: with `-- <path>`, with a revision and a path, with
   two or more paths, with `.`, with `-f`, `-p` or `--pathspec-from-file`, or with `--ours`,
-  `--theirs` or `-m` and a path
+  `--theirs`, `-m` or `--conflict` and a path
 - `git restore`, unless it only unstages (`--staged`)
 - `git stash`, on its own or with `push` or `save`. A stash keeps your work, but it takes the
   work out of your files in the middle of a step.
@@ -382,8 +382,8 @@ the name of a branch. This list is not complete:
 
 **What it refuses by mistake.** During a step it also stops a few commands that do your
 uncommitted work no harm: a `node -e` script that only holds the text of an undo,
-`git checkout -m` with a branch, `git checkout-index -a` with a `--prefix`, and an undo in
-another repository.
+`git checkout` with `-m` or `--conflict` and a branch, `git checkout-index -a` with a
+`--prefix`, and an undo in another repository.
 
 **If the guard itself fails** while it checks a command during a step, it refuses the command
 when its text has "git" in it, and tells the agent so. Every other command runs.

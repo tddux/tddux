@@ -26,7 +26,11 @@ function checkoutUndoes(rest: readonly string[]): boolean {
 
   // These redo or pick a side of a file, which only makes sense for a path.
   const rewritesPath =
-    operands.length > 0 && (rest.includes('--ours') || rest.includes('--theirs') || hasOption(rest, 'm', '--merge'));
+    operands.length > 0 &&
+    (rest.includes('--ours') ||
+      rest.includes('--theirs') ||
+      rest.some((word) => word.startsWith('--conflict=')) ||
+      hasOption(rest, 'm', '--merge'));
 
   return (
     pathsFollow ||

@@ -18,7 +18,8 @@ const standardInput = 'a script fed to a shell on standard input';
 const abort = 'the `--abort` of a merge, rebase, cherry-pick or `git am`';
 const shortenedOption = 'a shortened option';
 const bashFunction = 'a Bash function written on one line';
-const argumentList = "a `node -e` script that passes git's arguments as a list";
+const mergedSwitch = '`git checkout` with `-m` or `--conflict` and a branch';
+const argumentList ="a `node -e` script that passes git's arguments as a list";
 
 // Undos the classifier does not find.
 export const missRows: readonly MissRow[] = [
@@ -100,7 +101,8 @@ export const falseCatchRows: readonly FalseCatchRow[] = [
     form: 'git checkout-index',
     phrase: '`git checkout-index -a` with a `--prefix`',
   },
-  { command: 'git checkout -m main', dialect: 'bash', form: 'git checkout', phrase: '`git checkout -m` with a branch' },
+  { command: 'git checkout -m main', dialect: 'bash', form: 'git checkout', phrase: mergedSwitch },
+  { command: 'git checkout --conflict=merge main', dialect: 'bash', form: 'git checkout', phrase: mergedSwitch },
   {
     command: 'git -C ../other reset --hard',
     dialect: 'bash',

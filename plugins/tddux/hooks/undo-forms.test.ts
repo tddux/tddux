@@ -287,6 +287,17 @@ const undoRows = [
   { command: "x=$((1 << 3))\ncat <<'EOF'\nit's\nEOF\ngit stash", dialect: 'bash', form: 'git stash' },
   { command: "echo $(( $(wc -l <<'EOF'\nit's\nEOF\n) << 1 ))\ngit stash", dialect: 'bash', form: 'git stash' },
   { command: "(cat <<'EOF'\nit's\nEOF\n)\ngit stash", dialect: 'bash', form: 'git stash' },
+  { command: 'git checkout --conflict=merge a.txt', dialect: 'bash', form: 'git checkout' },
+  { command: 'git checkout -q --conflict=merge a.txt', dialect: 'bash', form: 'git checkout' },
+  { command: 'git checkout --conflict merge a.txt', dialect: 'bash', form: 'git checkout' },
+  { command: '[string]$x = git stash', dialect: 'powershell', form: 'git stash' },
+  { command: '[string[]]$x=git stash', dialect: 'powershell', form: 'git stash' },
+  { command: '[string] $x = git stash', dialect: 'powershell', form: 'git stash' },
+  { command: '[ValidateSet("a", "b")][string]$x = git stash', dialect: 'powershell', form: 'git stash' },
+  { command: '$a, $b = git stash', dialect: 'powershell', form: 'git stash' },
+  { command: '$a , $b = git stash', dialect: 'powershell', form: 'git stash' },
+  { command: '$a, [string]$b = git stash', dialect: 'powershell', form: 'git stash' },
+  { command: "bash -c '$SETUP; git stash' $NAME", dialect: 'bash', form: 'git stash' },
 ] as const;
 
 const passRows = [
@@ -435,6 +446,11 @@ const passRows = [
   { command: 'git switch -Cfix-parser', dialect: 'bash' },
   { command: 'git clean -nenode_modules', dialect: 'bash' },
   { command: 'git restore -SsHEAD a.txt', dialect: 'bash' },
+  { command: '[string]$note = "git stash"', dialect: 'powershell' },
+  { command: '$a, $b = git rev-parse HEAD main', dialect: 'powershell' },
+  { command: '$EDITOR $FILE git stash', dialect: 'bash' },
+  { command: '$EDITOR NAME=$FILE git stash', dialect: 'bash' },
+  { command: 'git[1] stash', dialect: 'bash' },
 ] as const;
 
 const oddRows = [
