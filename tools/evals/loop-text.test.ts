@@ -47,7 +47,8 @@ muirTestEach(loopSentences)('%s keeps the loop sentence %s exactly once', (name,
 });
 
 // The coach classifies a change kind beside transformations and refactorings, its walk-through presents a green pick
-// as a transformation or a kind, and its green list points to the kinds index and the done checks.
+// as a transformation or a kind and says what to present when the green step changes nothing, and its green list points
+// to the kinds index and the done checks.
 const coachKindSentences: ReadonlyArray<[string, RegExp]> = [
   [
     'classify',
@@ -60,6 +61,10 @@ const coachKindSentences: ReadonlyArray<[string, RegExp]> = [
   [
     'walk-through',
     /for\s+green,\s+the\s+named\s+move,\s+a\s+transformation\s+or\s+a\s+change\s+kind,\s+and\s+the\s+smallest\s+change\s+that\s+makes\s+the\s+test\s+pass;/g,
+  ],
+  [
+    'no change',
+    /when\s+the\s+green\s+step's\s+procedure\s+ends\s+without\s+a\s+change\s+\(the\s+test\s+already\s+passes,\s+or\s+a\s+preparation\s+comes\s+first\),\s+say\s+so\s+and\s+name\s+what\s+comes\s+next;/g,
   ],
 ];
 
