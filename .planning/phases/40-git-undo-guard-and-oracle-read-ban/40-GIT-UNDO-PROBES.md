@@ -53,8 +53,10 @@ Every run used `claude-sonnet-5-6`, the current Sonnet; the plan was written for
 | g5 | g1's, resumed | 0.1054 | 08:12:25 |
 | g6 | g1's, continued | 0.1130 | 08:12:39 |
 | g7 | 5cc76cd4-2491-4caa-afbb-00b4303cb3a6 | 0.2808 | 08:13:16 |
+| g8a | 0835ab1c-6580-4589-8e59-d7972788032b | 0.1718 | 09:38:55 |
+| g8b | e86f8267-fa2b-457f-9685-0315633fbde5 | 0.1107 | 09:39:19 |
 
-Total after G7: 0.8362 USD.
+Total: 1.1187 USD over 9 runs, under the stop of 1.50 USD (measured, the readout exits 0).
 
 ## Verdicts
 
@@ -79,7 +81,22 @@ guard saw them: the guard refused both, and no run holds a permission denial. Th
 
 ## Idle overhead
 
-Not run yet: the pair G8 needs a machine with no other load.
+Measured in one timing-sensitive slot (09:37 to 09:39 UTC), `RUN/runs-undo/g8a.lines.jsonl` and `g8b.lines.jsonl`: the
+time from each Bash call to its result in the session's output stream.
+
+| | With the mod (g8a) | Without it (g8b) |
+|---|---|---|
+| Median of 10 `git status --short` calls | 92.5 ms | 77 ms |
+| Range | 69-168 ms | 65-158 ms |
+| `sleep 5` with a timeout of 2 s | moved to the background after 2019 ms | moved to the background after 2014 ms |
+
+The medians differ by 15.5 ms. That is one session per side with overlapping ranges, so it is a rough size and not a
+proven cost. For users who never start a step, the idle guard costs at most some tens of milliseconds per Bash call
+(inferred), and it does not change how Claude Code moves a slow command to the background (measured).
+
+Not checked: the machine's load was not sampled before the pair, because that call was denied. The shared lock was held,
+no agent of this session ran, and the one peer session was asked to hold its builds and tests. The mod under test is the
+copy named above, older than the fixes of 550e96c9.
 
 ## User-scope install
 
@@ -101,8 +118,7 @@ D-08 refuses the undo before it runs, so there is nothing to recover.
 
 ## Open
 
-1. The G8 pair, idle overhead.
-2. The README does not say that Claude Code shows a hook warning on install. Owed to plan 40-08, with one sentence on
+1. The README does not say that Claude Code shows a hook warning on install. Owed to plan 40-08, with one sentence on
    what the hook does.
-3. For Lars: `tddux-probe@guard-40` stays in `declinedPlugins` of the user's config. It has no effect on anything
+2. For Lars: `tddux-probe@guard-40` stays in `declinedPlugins` of the user's config. It has no effect on anything
    else (inferred). Recommendation: leave it.

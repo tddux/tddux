@@ -31,8 +31,8 @@ See: .planning/PROJECT.md (updated 2026-12-20 -- started milestone v0.2.1)
 ## Current Position
 
 Phase: 40 (Git-undo guard and oracle read ban) -- EXECUTING
-Plan: 5 of 8 (40-01 to 40-04 done, their review gates closed; 40-05 config and workflow committed, first CI score 88.76
-with 106 mutants left to close, SUMMARY owed; 40-06 has only its latency pair G8 left; 40-07 done, set verdict passed; 40-08 waits for the books).
+Plan: 6 of 8 (40-01 to 40-04 done, their review gates closed; 40-05 has its mutants closed and merged, its CI score and
+SUMMARY owed; 40-06 and 40-07 done, every probe passed; 40-08 waits for the books).
 Phase 41 is being planned meanwhile, since it depends only on Phase 39. The overnight run's contract, open items and decisions are in `.planning/AFK-LOG-v0.2.1.md`.
 Status: Executing Phase 40
 Last activity: 2026-12-30 -- Phase 40 execution resumed on a new machine at plan 40-03, which restarts from the
