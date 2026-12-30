@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { findUndo, mayHoldGit, refusalText } from './undo-forms.ts';
+import { findUndo, guardFailedText, mayHoldGit, refusalText } from './undo-forms.ts';
 
 const undoRows = [
   { command: 'git checkout -- a.txt', dialect: 'bash', form: 'git checkout' },
@@ -503,6 +503,13 @@ test('the refusal names the undo, says how to put the files back and offers no o
     otherForms.filter((form) => text.includes(`git ${form}`)),
     [],
   );
+});
+
+test('the text for a failed check says the command did not run and what to do next', () => {
+  assert.match(guardFailedText, /^tddux: this command did not run/);
+  assert.match(guardFailedText, /guard failed while checking it/);
+  assert.match(guardFailedText, /go on with the step without it/i);
+  assert.match(guardFailedText, /stop and report that the guard failed/);
 });
 
 const gitTextRows = [

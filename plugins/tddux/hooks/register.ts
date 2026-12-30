@@ -5,11 +5,8 @@ import { callVerdict, refusedAfterFailure, skillLoaded } from './call-verdict.ts
 import type { CallVerdict, GuardedCall } from './call-verdict.ts';
 import { idle, isChecked, stepAfter } from './step-window.ts';
 import type { StepEvent } from './step-window.ts';
-import { refusalText } from './undo-forms.ts';
+import { guardFailedText, refusalText } from './undo-forms.ts';
 import type { UndoForm } from './undo-forms.ts';
-
-const guardFailedText =
-  'tddux: the git-undo guard failed during a tddux step, so no git command runs until the step ends.';
 
 interface LogRecord {
   readonly event: StepEvent['kind'];

@@ -179,6 +179,13 @@ export function refusalText(form: UndoForm): string {
   return `${why} The step's own rule is to put the files back by editing them.`;
 }
 
+// What the agent reads when the guard failed on its command.
+export const guardFailedText = [
+  'tddux: this command did not run, because the git-undo guard failed while checking it.',
+  'Go on with the step without it.',
+  'If the step cannot go on without it, stop and report that the guard failed.',
+].join(' ');
+
 // Whether a command could reach git at all, for when the classifier itself failed.
 export function mayHoldGit(command: string): boolean {
   return /git/i.test(command);
