@@ -1,8 +1,11 @@
 // The folder name of the sealed book store, alone or anywhere in a path, and no longer name that holds it.
 const storeName = /(?<![A-Za-z0-9_-])\.oracle(?![A-Za-z0-9_-])/i;
 
+// A terminal colour code ends in a letter, which would hide a folder name right after it.
+const terminalCodes = /\x1b\[[0-?]*[@-~]/g;
+
 export function namesStore(text: string): boolean {
-  return storeName.test(text);
+  return storeName.test(text.replace(terminalCodes, ''));
 }
 
 // Whether any string or key of a tool input names the store. Each one is tested by itself, because in the serialized
@@ -19,7 +22,7 @@ export function holdsStoreName(input: unknown): boolean {
   return isFound;
 }
 
-// What to do with a call the guard could not decide. This module imports nothing, so it works when the others fail.
+// Whether to refuse a call whose check failed. Input that cannot be read counts as naming the store.
 export function refusesOnFailure(input: unknown): boolean {
   try {
     return holdsStoreName(input);

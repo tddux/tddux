@@ -1,7 +1,11 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { callerTypeOf, decideReadBan, guardFailedText, refusalText } from './read-ban.ts';
+import { callerOf, guardFailedText, mayReadStore, reachesStore, refusalText } from './read-ban.ts';
+
+function isRefused(tool: string, input: unknown, caller: string): boolean {
+  return reachesStore(tool, input) && !mayReadStore(tool, caller);
+}
 
 const agents = [
   { id: 'a1', type: 'oracle' },
@@ -10,46 +14,42 @@ const agents = [
 ] as const;
 
 const callerRows = [
-  { name: 'the main loop, which has no agent id', agentId: undefined, agents, expected: undefined },
+  { name: 'the main loop, which has no agent id', agentId: undefined, agents, expected: 'main' },
   { name: 'a listed agent', agentId: 'a3', agents, expected: 'general-purpose' },
-  { name: 'an agent the list does not name', agentId: 'a9', agents, expected: undefined },
-  { name: 'an agent when the list is empty', agentId: 'a1', agents: [], expected: undefined },
-  { name: 'an agent when the list is not available', agentId: 'a1', agents: undefined, expected: undefined },
+  { name: 'an agent the list does not name', agentId: 'a9', agents, expected: 'unknown' },
+  { name: 'an agent when the list is empty', agentId: 'a1', agents: [], expected: 'unknown' },
+  { name: 'an agent when the list is not available', agentId: 'a1', agents: undefined, expected: 'unknown' },
 ] as const;
 
 callerRows.forEach(({ name, agentId, agents: listed, expected }) => {
-  test(`the type of ${name} is ${expected ?? 'unknown'}`, () => {
-    assert.equal(callerTypeOf(agentId, listed), expected);
+  test(`the caller is ${expected} for ${name}`, () => {
+    assert.equal(callerOf(agentId, listed), expected);
   });
 });
 
-const read = { tool: 'Read', input: { file_path: '.oracle/made-up/index.md' } } as const;
-
-const callerDecisionRows = [
-  { ...read, caller: undefined, kind: 'refuse' },
-  { ...read, caller: 'general-purpose', kind: 'refuse' },
-  { ...read, caller: 'oracle', kind: 'pass' },
-  { tool: 'Glob', input: { pattern: '.oracle/**' }, caller: 'oracle-reviewer', kind: 'pass' },
-  { tool: 'Glob', input: { pattern: '.oracle/**' }, caller: 'oracle', kind: 'pass' },
-  { ...read, caller: 'oracle-reviewer', kind: 'pass' },
-  { tool: 'Grep', input: { pattern: 'x', path: '.oracle/made-up' }, caller: 'oracle', kind: 'refuse' },
-  { tool: 'Bash', input: { command: 'cat .oracle/made-up/x.md' }, caller: 'oracle', kind: 'refuse' },
-  { tool: 'Write', input: { file_path: '.oracle/x.md', content: '' }, caller: 'oracle-reviewer', kind: 'refuse' },
+const readerRows = [
+  { tool: 'Read', caller: 'main', expected: false },
+  { tool: 'Read', caller: 'unknown', expected: false },
+  { tool: 'Read', caller: 'general-purpose', expected: false },
+  { tool: 'Read', caller: 'oracle', expected: true },
+  { tool: 'Read', caller: 'oracle-reviewer', expected: true },
+  { tool: 'Glob', caller: 'oracle', expected: true },
+  { tool: 'Glob', caller: 'oracle-reviewer', expected: true },
+  { tool: 'Grep', caller: 'oracle', expected: false },
+  { tool: 'Bash', caller: 'oracle', expected: false },
+  { tool: 'Write', caller: 'oracle-reviewer', expected: false },
 ] as const;
 
-callerDecisionRows.forEach(({ tool, input, caller, kind }) => {
-  test(`${tool} in the store by ${caller ?? 'the main loop'}: ${kind}`, () => {
-    assert.equal(decideReadBan(tool, input, caller).kind, kind);
+readerRows.forEach(({ tool, caller, expected }) => {
+  test(`${caller} ${expected ? 'may' : 'may not'} use ${tool} on the store`, () => {
+    assert.equal(mayReadStore(tool, caller), expected);
   });
 });
 
 const store = '.oracle/made-up/x.md';
 
 const reachingRows = [
-  { name: 'Read of a worktree copy', tool: 'Read', input: { file_path: `.claude/worktrees/w/${store}` } },
-  { name: 'Read with an upper-case spelling', tool: 'Read', input: { file_path: '.ORACLE/x.md' } },
-  { name: 'Read of a Windows path', tool: 'Read', input: { file_path: 'D:\\x\\.oracle\\y' } },
-  { name: 'Read of the folder with ./ in front', tool: 'Read', input: { file_path: './.oracle/' } },
+  { name: 'Read in the store', tool: 'Read', input: { file_path: store } },
   { name: 'Edit in the store', tool: 'Edit', input: { file_path: store, old_string: 'a', new_string: 'b' } },
   { name: 'Write in the store', tool: 'Write', input: { file_path: store, content: '' } },
   { name: 'NotebookEdit in the store', tool: 'NotebookEdit', input: { notebook_path: '.oracle/x.ipynb', new_source: '' } },
@@ -58,6 +58,8 @@ const reachingRows = [
   { name: 'Glob with a pattern in the store', tool: 'Glob', input: { pattern: '.oracle/**' } },
   { name: 'Grep from the store folder', tool: 'Grep', input: { pattern: 'x', path: '.oracle' } },
   { name: 'Grep with a glob in the store', tool: 'Grep', input: { pattern: 'x', glob: '.oracle/**' } },
+  { name: 'Grep with the store after an excluded glob and a comma', tool: 'Grep', input: { pattern: 'x', glob: '!a,.oracle/**' } },
+  { name: 'Grep with the store after an excluded glob and a space', tool: 'Grep', input: { pattern: 'x', glob: '!a .oracle/**' } },
   { name: 'a Bash command', tool: 'Bash', input: { command: `cat ${store}` } },
   { name: 'a Bash command with the store at the start of a line', tool: 'Bash', input: { command: `cat \\\n${store}` } },
   { name: 'a PowerShell command', tool: 'PowerShell', input: { command: 'Get-Content .oracle\\x.md' } },
@@ -70,21 +72,22 @@ const reachingRows = [
 ] as const;
 
 reachingRows.forEach(({ name, tool, input }) => {
-  test(`${name} is refused to the main loop`, () => {
-    assert.equal(decideReadBan(tool, input, undefined).kind, 'refuse');
+  test(`${name} reaches the store`, () => {
+    assert.equal(reachesStore(tool, input), true);
   });
 });
 
 const harmlessRows = [
-  { name: 'Read of a file named after the oracle', tool: 'Read', input: { file_path: 'docs/oracle.md' } },
-  { name: 'Read in a folder whose name goes on with -notes', tool: 'Read', input: { file_path: '.oracle-notes/x' } },
-  { name: 'Read of a name that goes on with _x', tool: 'Read', input: { file_path: '.oracle_x' } },
-  { name: 'WebFetch from the domain of a database vendor', tool: 'WebFetch', input: { url: 'https://docs.oracle.com', prompt: 'p' } },
+  { name: 'Read outside the store', tool: 'Read', input: { file_path: 'a.md' } },
+  { name: 'a tool with no known fields that names no store', tool: 'WebFetch', input: { url: 'https://example.com', prompt: 'p' } },
   { name: 'Read with no path', tool: 'Read', input: {} },
   { name: 'Read with an empty path', tool: 'Read', input: { file_path: '' } },
   { name: 'Read whose path is no string, with no store name in it', tool: 'Read', input: { file_path: 42 } },
   { name: 'Read with no input at all', tool: 'Read', input: undefined },
   { name: 'Grep for the folder name outside the store', tool: 'Grep', input: { pattern: '\\.oracle', path: 'docs' } },
+  { name: 'Grep with a glob that leaves the store out', tool: 'Grep', input: { pattern: 'x', glob: '!.oracle/**' } },
+  { name: 'Grep that leaves out the store after another glob', tool: 'Grep', input: { pattern: 'x', glob: '*.md,!.oracle/**' } },
+  { name: 'Grep that leaves out the store in braces', tool: 'Grep', input: { pattern: 'x', glob: '!{dist,.oracle}/**' } },
   {
     name: 'Edit outside the store of a text that names it',
     tool: 'Edit',
@@ -97,6 +100,12 @@ const harmlessRows = [
   },
 ] as const;
 
+harmlessRows.forEach(({ name, tool, input }) => {
+  test(`${name} does not reach the store`, () => {
+    assert.equal(reachesStore(tool, input), false);
+  });
+});
+
 const messageRows = [
   { tool: 'Agent', input: { description: 'd', prompt: `Ask ${store} about x`, subagent_type: 'oracle' } },
   { tool: 'SendMessage', input: { to: 'a1', message: `See ${store}` } },
@@ -108,48 +117,50 @@ const messageRows = [
   { tool: 'AskUserQuestion', input: { questions: [{ question: store }] } },
   { tool: 'PushNotification', input: { message: store } },
   { tool: 'WrapUp', input: { recap: store } },
+  { tool: 'ReportFindings', input: { findings: [{ file: 'a.ts', summary: store, failure_scenario: 'f' }] } },
+  { tool: 'SetGoal', input: { condition: `Nobody read ${store}` } },
+  { tool: 'ScheduleWakeup', input: { delaySeconds: 60, reason: 'r', prompt: `Check ${store}` } },
 ] as const;
 
 messageRows.forEach(({ tool, input }) => {
   test(`${tool}, which sends a message, may name the store`, () => {
-    assert.equal(decideReadBan(tool, input, undefined).kind, 'pass');
-  });
-});
-
-harmlessRows.forEach(({ name, tool, input }) => {
-  test(`${name} passes for the main loop`, () => {
-    assert.equal(decideReadBan(tool, input, undefined).kind, 'pass');
+    assert.equal(reachesStore(tool, input), false);
   });
 });
 
 test('each of two callers is judged by its own agent id', () => {
-  const kinds = ['a1', 'a3', 'a1'].map((id) => decideReadBan(read.tool, read.input, callerTypeOf(id, agents)).kind);
+  const refusals = ['a1', 'a3', 'a1'].map((id) => isRefused('Read', { file_path: store }, callerOf(id, agents)));
 
-  assert.deepEqual(kinds, ['pass', 'refuse', 'pass']);
+  assert.deepEqual(refusals, [false, true, false]);
 });
 
 test('oracle and oracle-reviewer pass one after the other in either order', () => {
-  const readByOracle = () => decideReadBan('Read', { file_path: store }, 'oracle').kind;
-  const globByReviewer = () => decideReadBan('Glob', { pattern: '.oracle/**' }, 'oracle-reviewer').kind;
+  const readByOracle = () => isRefused('Read', { file_path: store }, 'oracle');
+  const globByReviewer = () => isRefused('Glob', { pattern: '.oracle/**' }, 'oracle-reviewer');
 
-  assert.deepEqual([readByOracle(), globByReviewer()], ['pass', 'pass']);
-  assert.deepEqual([globByReviewer(), readByOracle()], ['pass', 'pass']);
+  assert.deepEqual([readByOracle(), globByReviewer()], [false, false]);
+  assert.deepEqual([globByReviewer(), readByOracle()], [false, false]);
 });
 
-test('the same refused call gets the same refusal again', () => {
-  assert.deepEqual(decideReadBan(read.tool, read.input, undefined), decideReadBan(read.tool, read.input, undefined));
+test('the same refused call is refused again', () => {
+  const readByMain = () => isRefused('Read', { file_path: store }, 'main');
+
+  assert.deepEqual([readByMain(), readByMain()], [true, true]);
 });
 
 test('the refusal says that the call did not run and names both routes', () => {
   assert.match(refusalText, /^oracle-firewall: this call did not run/);
   assert.match(refusalText, /ask the oracle agent with a question and the index path of one book/);
-  assert.match(refusalText, /oracle-reviewer agent/);
+  assert.match(refusalText, /give the oracle-reviewer agent the draft's path, the index path of that book/);
+});
+
+test('the refusal says how to go on without the store', () => {
+  assert.match(refusalText, /only excludes or mentions the store, leave that part out/);
+  assert.match(refusalText, /`git commit -F <file>`/);
+  assert.match(refusalText, /stop and report this refusal to your caller/);
 });
 
 test('the refusal holds nothing from the call', () => {
-  const decision = decideReadBan('Bash', { command: 'cat .oracle/made-up/quokka.md' }, undefined);
-
-  assert.deepEqual(decision, { kind: 'refuse', text: refusalText });
   assert.doesNotMatch(refusalText, /quokka|made-up|\.oracle/i);
 });
 

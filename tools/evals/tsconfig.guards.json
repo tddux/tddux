@@ -5,6 +5,9 @@
     "moduleResolution": "bundler"
   },
   "include": ["../../plugins/tddux/hooks/*.ts", "../../.claude/mods/oracle-firewall/hooks/*.ts"],
+  // CI type-checks neither register.ts: both import the types of Claude Code, which only an installed Claude Code writes.
+  // After a change to one, run this from the repository root, with the path of that claude-code.d.ts as the last argument:
+  // node tools/evals/node_modules/typescript/bin/tsc --noEmit --strict --target es2023 --lib es2023 --module esnext --moduleResolution bundler --allowImportingTsExtensions --erasableSyntaxOnly --verbatimModuleSyntax --noUncheckedIndexedAccess --exactOptionalPropertyTypes --skipLibCheck <path of register.ts> <path of claude-code.d.ts>
   "exclude": [
     "../../plugins/tddux/hooks/register.ts",
     "../../.claude/mods/oracle-firewall/hooks/register.ts",

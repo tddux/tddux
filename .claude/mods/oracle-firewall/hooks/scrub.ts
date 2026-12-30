@@ -1,9 +1,17 @@
 import { holdsStoreName, namesStore } from './store-path.ts';
 
-export const droppedLinesNotice = 'oracle-firewall: lines that name the sealed book store were left out of this result.';
+export const droppedNotice =
+  'oracle-firewall: entries of this result that name the sealed book store were left out. Some may belong to other files that only mention the store, and Read can open those files.';
 
-export const withheldText =
-  'oracle-firewall: this output was withheld, because it names paths inside the sealed book store. Whatever the call did still stands. To see output, narrow the call to a place outside the store.';
+export const cutShortNotice =
+  'The search may also have stopped before its end, so other matches may be missing: search a narrower folder to find them.';
+
+const withheldAdvice =
+  'If you need the content of a repository file, open it with Read. If you need the output of a git command that changes nothing, run it again with `-- <paths>` at its end, for files that do not name the store.';
+
+export const withheldText = `oracle-firewall: this call ended without an error, but its output was withheld, because a line of it names the folder of the sealed book store. What the call did stands, so do not repeat it to change anything. ${withheldAdvice}`;
+
+export const withheldErrorText = `oracle-firewall: this call ended in an error, and its output was withheld, because a line of it names the folder of the sealed book store. Check what the call changed before you run it again. ${withheldAdvice}`;
 
 export const scrubFailedText =
   'oracle-firewall: this output was withheld, because the check for paths of the sealed book store failed on it. Whatever the call did still stands. Go on without the output. If the work needs it, stop and report that the check failed.';
@@ -64,7 +72,7 @@ export function scrubGrep(result: GrepResult): GrepResult {
   const { numLines, numMatches, totalFiles, totalLines, ...rest } = result;
   const scrubbed = {
     ...rest,
-    ...(hasDroppedLines ? { content: [...kept, droppedLinesNotice].join('\n') } : {}),
+    ...(hasDroppedLines ? { content: kept.join('\n') } : {}),
     filenames,
     numFiles: filenames.length,
   };
@@ -90,40 +98,56 @@ type Answer<T> =
   | { readonly deny?: undefined; readonly isError: true; readonly result: unknown; readonly text?: string }
   | ({ readonly deny?: undefined; readonly isError?: undefined } & Answered<T>);
 
-type ScrubDecision<T, TRan> =
-  | { readonly verdict: 'passed'; readonly answer: TRan }
-  | { readonly verdict: 'withheld'; readonly answer: { readonly deny: string } }
-  | { readonly verdict: 'scrubbed'; readonly answer: Answered<T> };
+interface ScrubDecision<T, TRan> {
+  readonly verdict: 'passed' | 'scrubbed' | 'withheld';
+  readonly answer: TRan | Answered<T> | { readonly deny: string };
+  // The engine's own object, for a caller that may read the store.
+  readonly ran: TRan;
+}
 
-const withheld = { verdict: 'withheld', answer: { deny: withheldText } } as const;
+// The fields by which Glob and Grep say that there may be more matches than they gave.
+interface SearchEnd {
+  readonly truncated?: unknown;
+  readonly timedOut?: unknown;
+  readonly appliedLimit?: unknown;
+}
+
+function noticeFor({ truncated, timedOut, appliedLimit }: SearchEnd): string {
+  const isCutShort = truncated === true || timedOut === true || appliedLimit !== undefined;
+
+  return isCutShort ? `${droppedNotice} ${cutShortNotice}` : droppedNotice;
+}
 
 // Decides what the caller gets of an answer. A search passes its own scrub, which drops single paths and lines; any
 // answer that names the store after that, a shell's above all, is withheld whole.
-export function decideScrub<T, TRan extends Answer<NoInfer<T>>>(
+export function decideScrub<T extends object, TRan extends Answer<NoInfer<T>>>(
   ran: TRan,
   scrub: (result: T) => T = (result) => result,
 ): ScrubDecision<T, TRan> {
+  const passed = { verdict: 'passed', answer: ran, ran } as const;
+
   if (ran.deny !== undefined) {
-    return { verdict: 'passed', answer: ran };
+    return passed;
   }
 
-  // A failed search can print paths too. The model reads a denial as an error, so it still sees that the call failed.
+  // A failed search can print paths too.
   if (ran.isError) {
-    return holdsStoreName([ran.result, ran.text]) ? withheld : { verdict: 'passed', answer: ran };
+    return holdsStoreName([ran.result, ran.text])
+      ? { verdict: 'withheld', answer: { deny: withheldErrorText }, ran }
+      : passed;
   }
 
   const result = scrub(ran.result);
 
-  if (holdsStoreName(result)) {
-    return withheld;
+  // The engine never shows the model a shell's `bashEditDiff`, so a path in there tells it nothing.
+  if (holdsStoreName({ ...result, bashEditDiff: undefined })) {
+    return { verdict: 'withheld', answer: { deny: withheldText }, ran };
   }
 
   // Only the very object the engine gave keeps what the engine knows about it.
   if (result === ran.result) {
-    return { verdict: 'passed', answer: ran };
+    return passed;
   }
 
-  const { context } = ran;
-
-  return { verdict: 'scrubbed', answer: { result, ...(context === undefined ? {} : { context }) } };
+  return { verdict: 'scrubbed', answer: { result, context: [...(ran.context ?? []), noticeFor(result)] }, ran };
 }
