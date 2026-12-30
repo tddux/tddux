@@ -91,6 +91,10 @@ async function run(
 const guard = 0;
 const storeRead = { tool: 'Read', file_path: '.oracle/made-up/quokka.md' } as const;
 
+test('the guard is asked about every call of every tool', () => {
+  assert.equal(registrations()[guard]?.matcher, undefined);
+});
+
 test('the guard refuses the main loop a Read in the store and does not run it', async () => {
   const { returned, calls } = await run(guard, { event: storeRead });
 
