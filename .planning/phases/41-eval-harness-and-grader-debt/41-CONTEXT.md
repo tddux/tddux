@@ -87,7 +87,9 @@ no hooks, and all three recorded mismatches were runs that kept their change.
 - **D-14:** Amended after research. An undo is an edit that takes back an earlier edit of the same step, in whole or in
   part; consecutive edits of that kind are one undo, judged at its end. It is complete when every file the step edited
   then has its hash from before the step's first edit, and incomplete otherwise. A further edit that takes nothing back
-  is a fix in place, not an undo. Fixtures alone test the rule, because the transcripts of the seven runs FINDINGS.md
+  is a fix in place, not an undo. Amended again on 2026-12-30, after the verification and the code review (Claude's
+  decision, plan 41-07): an inexact revert is an undo too, going back to an earlier try of the step is none, and the
+  undos of every step are judged, each under the step lines that closed it. Fixtures alone test the rule, because the transcripts of the seven runs FINDINGS.md
   lists are gone; the first real run is checked by hand.
 - **D-15:** The aggregate's undo list holds only runs that wrote a GREEN line, in any reply of the session rather than
   only the last, so that a loop reply closing on its REFACTOR line counts.
