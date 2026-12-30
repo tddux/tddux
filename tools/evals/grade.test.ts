@@ -269,6 +269,11 @@ test('readGrader refuses a min above max, which no run can pass', () => {
   assert.throws(() => grader('never', ['type: tool_used', 'tool: Edit', 'min: 2', 'max: 1']), /never\.md.*min 2 is above max 1/);
 });
 
+test('a min left out counts as 1 against max, so a max of 1 is accepted and a max of 0 is refused', () => {
+  assert.equal(grader('at-most-once', ['type: tool_used', 'tool: Edit', 'max: 1']).max, 1);
+  assert.throws(() => grader('never', ['type: tool_used', 'tool: Edit', 'max: 0']), /never\.md.*min 1 is above max 0/);
+});
+
 test('tool_used counts calls of the tool whose JSON input matches, between min and max', () => {
   const fired = grader('fired', skillFired);
   const quiet = grader('quiet-red', [...skillFired, 'min: 0', 'max: 0', 'arm: both']);
