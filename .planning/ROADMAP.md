@@ -309,6 +309,7 @@ Sonnet sessions, about 0.15-0.30 USD, run only after Lars's yes on count and cos
 
 **Plans**: TBD
 **Pre-planning:** Discuss (Claude, 2026-12-20). What is fixed: the restructure's shape, the named findings and the EVAL-03 pass rule. How is open: the order of edits, the `kinds.md` split, the heading names and the run set.
+**Also in scope for the discussion**: what the coach presents for a green that is two moves (`<move> + <move>`), the part of IN-03 that Phase 41's D-11 left open (41-03-SUMMARY.md).
 **Measure once**: MEAS-01 and SKL-01's eval are the same run (about 5.5 USD, Claude's estimate). If it reads below the pass rule, a run at the commit before the restructure tells the post-release fixes from the restructure; that run needs its own yes.
 **Size**: the restructure alone is about a phase (`.planning/v0.2.0-LARS-REVIEW.md`); if this phase plans past about ten plans, it splits in two, as v0.2.0's roadmap did for its larger phases.
 

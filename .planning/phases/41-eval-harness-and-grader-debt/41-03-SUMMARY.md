@@ -58,7 +58,7 @@ coverage:
     requirement: HARN-04
     verification:
       - kind: unit
-        ref: "tools/evals/loop-text.test.ts#tddux-coach keeps its no change sentence on change kinds exactly once"
+        ref: "tools/evals/loop-text.test.ts#tddux-coach keeps its walk-through sentence on change kinds exactly once"
         status: pass
     human_judgment: true
     rationale: "The test holds the words, not their quality. AGENTS.md asks for an instruction-file review, which the orchestrator runs after this plan."
@@ -84,12 +84,17 @@ and the coach has one clause for a green step that ends without a change.**
 
 ## Final text of the clause
 
-In the paragraph "Present the pick with its reason", between the green part and the refactor part:
+After the review (see "Orchestrator's review findings"), at c0f6ea1d. In the paragraph "Present the pick with its
+reason", at the end of the green part:
 
-> when the green step's procedure ends without a change (the test already passes, or a preparation comes first), say so
-> and name what comes next;
+> or, when the green step's procedure ends without a change, the reason and what comes next;
 
-The rest of that paragraph is only wrapped anew. The description and every other paragraph are unchanged.
+and at the end of the section's last paragraph:
+
+> Where a procedure depends on whether the test is inside tddux-red's loop, take the inside route: when the green step
+> hands back to tddux-red, tddux-red's procedure says what comes next.
+
+The rest of the first paragraph is only wrapped anew. The description and every other paragraph are unchanged.
 
 ## Note for the next CHANGELOG entry
 
@@ -146,8 +151,20 @@ Task 3 was test-first.
 
 ## Orchestrator's review findings
 
-Pending. The orchestrator records here each finding of the instruction-file review of `tddux-coach/SKILL.md`, fixed or
-with its reason, before the phase closes.
+Five reviews of the coach clause ran on 2026-12-30. Each fix changed the test row first and was seen red.
+
+| Review | Finding | Rating | Result |
+|--------|---------|--------|--------|
+| Behavior | The two endings in parentheses read as the full list; the green step has more | minor | Fixed in 7b7b7b43 |
+| Behavior, skill | The coach never says whether the walk-through counts as tddux-red's loop, so "what comes next" has two answers; read as outside the loop, a preparation sends the person to refactor on a red bar | minor, then major | Fixed in c0f6ea1d |
+| Writing | None | | |
+| Bugs | None, tests included | | |
+| Quality | The examples copy part of the green step's stop list and can go stale | minor | Fixed in e44248f3 |
+| Skill | "why it does and what it says" is hard to read | minor | Fixed in c0f6ea1d |
+| Skill | "what result shows the step worked" fits a green without a change badly | minor | Declined: a refactor step without a change has the same fit, and what comes next gives the person the action |
+
+Left open for Phase 43: IN-03 also names the Two moves situation (`<move> + <move>`), which D-11 did not take. How the
+coach behaves with the new text was not run in a session.
 
 ## Self-Check: PASSED
 
