@@ -84,6 +84,12 @@ export const missRows: readonly MissRow[] = [
     phrase: 'an option in front of the git command that the guard does not know',
   },
   { command: 'git clean -f -e "-n"', dialect: 'bash', phrase: 'a `git clean -e` pattern that looks like a dry run' },
+  {
+    command: 'cmd /c"git stash"',
+    dialect: 'powershell',
+    phrase: 'a `cmd` script with no blank between it and its flag',
+  },
+  { command: 'git reset &>/dev/null --hard', dialect: 'bash', phrase: 'a Bash command that goes on after `&>`' },
 ];
 
 // Commands the classifier refuses although they discard nothing here, kept because telling them apart costs more than
@@ -108,5 +114,11 @@ export const falseCatchRows: readonly FalseCatchRow[] = [
     dialect: 'bash',
     form: 'git reset',
     phrase: 'an undo in another repository',
+  },
+  {
+    command: 'bash run.sh -c "git stash"',
+    dialect: 'bash',
+    form: 'git stash',
+    phrase: 'the text of an undo after a `-c` option of a script file',
   },
 ];
