@@ -263,7 +263,7 @@ Sonnet sessions, about 0.15-0.30 USD, run only after Lars's yes on count and cos
   3. Every undo in a green-step run is checked against the file's before-hash, a fixture run that leaves a file differing from it is reported as an incomplete undo, and the aggregate's undo list holds only runs that wrote a GREEN line.
   4. An ask added to the seam but not to the ask-class registry is reported, and a registry token does not match an unrelated sentence, each shown by an evasion fixture.
 
-**Plans**: 4/6 plans executed
+**Plans**: 5/6 plans executed
 
 **Wave 1**
 - [x] 41-01-PLAN.md -- spend module, model list and spike code removal (HARN-01, HARN-03)
@@ -273,7 +273,7 @@ Sonnet sessions, about 0.15-0.30 USD, run only after Lars's yes on count and cos
 
 **Wave 2** *(blocked on Wave 1 completion)*
 - [ ] 41-05-PLAN.md -- registry check of the routing asks, after 41-04 (REG-01)
-- [ ] 41-06-PLAN.md -- hash-checked undos, after 41-01 and 41-02 (UNDO-01, UNDO-02)
+- [x] 41-06-PLAN.md -- hash-checked undos, after 41-01 and 41-02 (UNDO-01, UNDO-02)
 
 **Pre-planning:** Discuss (Claude, 2026-12-20). What is fixed: every item is a named finding to fix or decline, and UNDO-01, UNDO-02 and REG-01 name their checks. How is open: the record and module layout, and how the aggregate finds each undo in a run's tool calls (run-slim's before and after hashes miss an undo in the middle of a session).
 **Spend**: none; the tools' own tests prove the changes.

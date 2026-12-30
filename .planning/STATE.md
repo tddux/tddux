@@ -33,7 +33,7 @@ See: .planning/PROJECT.md (updated 2026-12-20 -- started milestone v0.2.1)
 Phase: 40 (Git-undo guard and oracle read ban) -- EXECUTING
 Plan: 7 of 8 (40-01 to 40-07 done: the guards' modules score 100.00 in CI and every probe passed; 40-08 Task 1 done and
 reviewed, Tasks 2 and 3 wait for Lars and the books).
-Phase 41 depends only on Phase 39 and runs meanwhile: its six plans passed the plan check, wave 1 (41-01 to 41-04) is merged, and wave 2 (41-05 and 41-06) is executing. The overnight run's contract, open items and decisions are in `.planning/AFK-LOG-v0.2.1.md`.
+Phase 41 depends only on Phase 39 and runs meanwhile: its six plans passed the plan check, wave 1 (41-01 to 41-04) is merged, so is 41-06 of wave 2, and 41-05 is executing. The overnight run's contract, open items and decisions are in `.planning/AFK-LOG-v0.2.1.md`.
 Status: Executing Phase 40
 Last activity: 2026-12-30 -- Phase 40 execution resumed on a new machine at plan 40-03, which restarts from the
 branch tip. The old machine's `D:/tmp/slim-claude-p/guard-40` and `guard-spike-38` folders are gone: read every
@@ -224,6 +224,8 @@ Recent decisions affecting current work:
 
 ### Pending Todos
 
+- 2026-12-30, at the first slim run of Phase 42 or 43 (owed by plan 41-06): read the run's `raw/undos.json` by hand
+  against its transcript. The undo rule has only been proved on made-up sessions.
 - 2026-12-30, before Phase 42's paid runs: refresh `evals/tddux-apply/lockfiles/srvx-a961c16/package-lock.json`. Four
   advisories newer than plan 39-03 cover its versions: node-forge 1.4.5 (alerts 108, 109 and 110, fixed in 1.5.0) and
   minimatch 11.0.19 (alert 116, fixed in 11.0.25). The lockfile is for eval templates only and does not ship. The other
