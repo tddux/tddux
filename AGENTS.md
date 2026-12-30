@@ -111,18 +111,19 @@ caller, the main conversation included, it:
 - refuses a call that names the folder in a path, a glob or anywhere in a shell command. A tool the guard does not know,
   such as Skill, is refused for any mention. Text you search for, write into a file or send to an agent may name it;
 - leaves lines that name the folder out of Glob and Grep results, and says so;
-- withholds the whole output of a shell command that prints such a line.
+- withholds the whole output of a shell command, or of a failed search, that prints such a line.
 
 How to work under it:
 
 - To get something from a book, ask `oracle` a question and give it the index path of one book, which has the form
-  `.oracle/<book>/index.md`. To check a draft, use `oracle-reviewer`. If you do not know the book's folder, ask Lars, or
-  your caller.
+  `.oracle/<book>/index.md`. To check a draft, give `oracle-reviewer` the draft's path, that index path, and the content
+  type with its axes. If you do not know the book's folder, ask Lars, or your caller.
 - Start both agents with the Agent tool. The guard does not recognize an agent that a workflow script starts, and
   refuses it.
 - Search with the Grep tool. It leaves out only the lines that name the folder, while a shell search loses its whole
   output.
-- Put a commit message that names the folder in a file, for `git commit -F <file>`.
+- Put text that names the folder, such as a commit message or a PR body, in a file and pass the file:
+  `git commit -F <file>`.
 - When output is withheld, never repeat a command that changes something: check its effect first.
 - Do not write the name another way to get past a refusal.
 - Only Lars adds or moves books, in a terminal outside Claude Code and not with a `!` command.
@@ -142,8 +143,11 @@ It also does not protect its own files. It is off:
 - in a folder that is not trusted
 - in a Claude Code version without plugin mods, and when the mod does not load
 
-If a notice says that the guard or its check failed, go on without that call, or stop if the work needs it. Either way,
-tell Lars, or your caller. If the guard refuses calls that do not name the folder, stop and tell them at once. Do not
-repair it or switch it off. In a terminal outside Claude Code, Lars restores `.claude/mods/oracle-firewall`, or sets
+You may not notice that it is off, and a call that goes through is not permission. Give Glob and every search a path
+that does not hold the folder.
+
+If a notice says that the guard or its check failed, go on without that call or its output, or stop if the work needs
+it. Either way, tell Lars, or your caller. If the guard keeps refusing calls that do not name the folder, stop and tell
+them at once. Do not repair it or switch it off. In a terminal outside Claude Code, Lars restores `.claude/mods/oracle-firewall`, or sets
 `oracle-firewall@tddux-dev` to `false` under `enabledPlugins` in `.claude/settings.local.json` until it is repaired, and
 then runs `/reload-plugins`.

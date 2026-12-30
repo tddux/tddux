@@ -9,12 +9,17 @@ decisions are Claude's (AFK run) unless quoted. No reviewer found a blocker.
 | Q: `thermos-experimental:claude-thermo-nuclear-code-quality-reviewer` | 2 major, 7 minor |
 | W: `/lars-review-agent-instructions`, writing | 1 major, 5 minor |
 | B: `/lars-review-agent-instructions`, behavior | 0 major, 6 minor |
-| S: `plugin-dev:skill-reviewer`, on the text after the fixes | pending |
+| S: `plugin-dev:skill-reviewer`, on the text after the fixes | 1 major, 8 minor |
+
+The gate is closed. Rows marked "Lars decides" stay open and block nothing.
 
 ## Fixed
 
-D and Q in 3652e338, W and B in the commit that adds this file.
+D and Q in 3652e338, W and B in da7ca1df, S in the commit after 4af2f496.
 
+- S1: a call that goes through while the guard is off is not permission; searches get a path without the folder.
+- S2, S3, S4, S6: the input `oracle-reviewer` needs, a withheld output after a call that did run, PR bodies, and failed
+  searches.
 - D5, Q1: the section said that any mention is refused. It now says which mentions are.
 - D1: the guard is off in a session that was not started at the repository root.
 - D2: never repeat a withheld command that changes something.
@@ -41,5 +46,8 @@ D and Q in 3652e338, W and B in the commit that adds this file.
   file to two keys. The section says that the guard does not protect its own files.
 - **W2, B3, `CLAUDE.md` names "`git grep`/`rg` for search".** Lars decides: the line is a constraint of his in
   PROJECT.md. The section gives its reason for the Grep tool.
-- **B5, a worktree or second clone may load the first checkout's copy of the mod.** Task 3 checks it after the reload:
+- **S5, a shell exclusion that names the folder is refused.** Declined: the refusal's own text says to leave it out.
+- **S8, S9, one paragraph for the gaps, and the repair steps in a file of their own.** Declined: W6 asked for the lists,
+  and an agent that meets a broken guard passes the steps on to Lars.
+- **S7 and B5, a worktree or second clone may load the first checkout's copy of the mod.** Task 3 checks it after the reload:
   read which path Claude Code keeps for `tddux-dev`, then again from a session in a worktree.
