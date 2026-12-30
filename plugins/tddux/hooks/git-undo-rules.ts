@@ -5,6 +5,16 @@ function hasOption(rest: readonly string[], letter: string, long?: string): bool
   return rest.some((word) => word === long || (word.startsWith('-') && !word.startsWith('--') && word.includes(letter)));
 }
 
+// The words, with the value cut off a short option that holds one, as in -bfix: no letter of a value is an option.
+// Each subcommand gives its own letters, since a letter that takes a value in one is a plain flag in another.
+function withoutValues(rest: readonly string[], valueLetters: RegExp): readonly string[] {
+  return rest.map((word) => {
+    const at = /^-[^-]/.test(word) ? word.search(valueLetters) : -1;
+
+    return at === -1 ? word : word.slice(0, at + 1);
+  });
+}
+
 function checkoutUndoes(rest: readonly string[]): boolean {
   const operands = rest.filter((word) => !word.startsWith('-'));
   // With one of these the second operand is a start point, not a path.
@@ -46,13 +56,13 @@ function switchUndoes(rest: readonly string[]): boolean {
 
 // Each key is the git subcommand; the form is "git " and the key.
 const undoes = {
-  checkout: checkoutUndoes,
-  restore: restoreUndoes,
+  checkout: (rest) => checkoutUndoes(withoutValues(rest, /[bB]/)),
+  restore: (rest) => restoreUndoes(withoutValues(rest, /s/)),
   stash: stashUndoes,
   reset: (rest) => rest.includes('--hard') || rest.includes('--merge'),
   // Without a dry run, clean.requireForce=false lets even a bare clean delete.
-  clean: (rest) => !hasOption(rest, 'n', '--dry-run'),
-  switch: switchUndoes,
+  clean: (rest) => !hasOption(withoutValues(rest, /e/), 'n', '--dry-run'),
+  switch: (rest) => switchUndoes(withoutValues(rest, /[cC]/)),
   'checkout-index': (rest) => hasOption(rest, 'f', '--force') || hasOption(rest, 'a', '--all'),
   'read-tree': (rest) => hasOption(rest, 'u'),
 } as const satisfies Record<string, (rest: readonly string[]) => boolean>;

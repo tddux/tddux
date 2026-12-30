@@ -277,6 +277,10 @@ const undoRows = [
   { command: 'git checkout -- (git diff --name-only)', dialect: 'powershell', form: 'git checkout' },
   { command: 'git checkout HEAD (git diff --name-only)', dialect: 'powershell', form: 'git checkout' },
   { command: 'git -C (Get-Location) reset --hard', dialect: 'powershell', form: 'git reset' },
+  { command: 'git clean -fdx -enode_modules', dialect: 'bash', form: 'git clean' },
+  { command: 'git clean -fd -e.env', dialect: 'bash', form: 'git clean' },
+  { command: 'git restore -sSNAPSHOT a.txt', dialect: 'bash', form: 'git restore' },
+  { command: 'git checkout -fbtopic', dialect: 'bash', form: 'git checkout' },
 ] as const;
 
 const passRows = [
@@ -418,6 +422,13 @@ const passRows = [
   { command: '$EDITOR git stash', dialect: 'bash' },
   { command: 'git checkout `git branch --show-current`', dialect: 'bash' },
   { command: 'git checkout topic-`date +%F`', dialect: 'bash' },
+  { command: 'git checkout -bfix-parser', dialect: 'bash' },
+  { command: 'git checkout -bmy-topic origin/main', dialect: 'bash' },
+  { command: 'git checkout -Bfix-parser origin/main', dialect: 'bash' },
+  { command: 'git switch -cfix-parser', dialect: 'bash' },
+  { command: 'git switch -Cfix-parser', dialect: 'bash' },
+  { command: 'git clean -nenode_modules', dialect: 'bash' },
+  { command: 'git restore -SsHEAD a.txt', dialect: 'bash' },
 ] as const;
 
 const oddRows = [
