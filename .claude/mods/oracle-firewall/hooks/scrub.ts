@@ -93,9 +93,9 @@ type Answer<T> =
 interface ScrubDecision<T, TRan> {
   readonly verdict: 'passed' | 'scrubbed' | 'withheld';
   readonly answer: TRan | Answered<T> | { readonly deny: string };
+  // The engine's own object, for a caller that may read the store.
+  readonly ran: TRan;
 }
-
-const withheld = { verdict: 'withheld', answer: { deny: withheldText } } as const;
 
 // Decides what the caller gets of an answer. A search passes its own scrub, which drops single paths and lines; any
 // answer that names the store after that, a shell's above all, is withheld whole.
@@ -103,13 +103,16 @@ export function decideScrub<T, TRan extends Answer<NoInfer<T>>>(
   ran: TRan,
   scrub: (result: T) => T = (result) => result,
 ): ScrubDecision<T, TRan> {
+  const passed = { verdict: 'passed', answer: ran, ran } as const;
+  const withheld = { verdict: 'withheld', answer: { deny: withheldText }, ran } as const;
+
   if (ran.deny !== undefined) {
-    return { verdict: 'passed', answer: ran };
+    return passed;
   }
 
   // A failed search can print paths too. The model reads a denial as an error, so it still sees that the call failed.
   if (ran.isError) {
-    return holdsStoreName([ran.result, ran.text]) ? withheld : { verdict: 'passed', answer: ran };
+    return holdsStoreName([ran.result, ran.text]) ? withheld : passed;
   }
 
   const result = scrub(ran.result);
@@ -120,10 +123,10 @@ export function decideScrub<T, TRan extends Answer<NoInfer<T>>>(
 
   // Only the very object the engine gave keeps what the engine knows about it.
   if (result === ran.result) {
-    return { verdict: 'passed', answer: ran };
+    return passed;
   }
 
   const { context } = ran;
 
-  return { verdict: 'scrubbed', answer: { result, ...(context === undefined ? {} : { context }) } };
+  return { verdict: 'scrubbed', answer: { result, ...(context === undefined ? {} : { context }) }, ran };
 }

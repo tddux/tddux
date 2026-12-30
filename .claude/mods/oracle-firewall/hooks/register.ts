@@ -97,22 +97,26 @@ export const register: Register = (on) => {
 
   // Registered second, so it runs inside the guard and sees only the calls the guard let through.
   on('tool.call', { tool: ['Glob', 'Grep', 'Bash', 'PowerShell', 'Monitor'] }, async ($, e, next) => {
-    // Only an oracle's own search of the store gets here, and its result stays whole.
-    if (reachesStore(e.tool, e)) {
-      return next(e);
-    }
-
     // A Monitor's lines arrive after its call has ended, so only its first answer is looked at.
-    const { verdict, answer } =
+    const { verdict, answer, ran } =
       e.tool === 'Glob'
         ? decideScrub(await next(e), scrubGlob)
         : e.tool === 'Grep'
           ? decideScrub(await next(e), scrubGrep)
           : decideScrub(await next(e));
 
-    if (verdict !== 'passed') {
-      await log($, { event: 'scrub', tool: e.tool, agentId: e.agentId }, { verdict, failed: false, namesStore: false });
+    if (verdict === 'passed') {
+      return ran;
     }
+
+    const call = { event: 'scrub', tool: e.tool, agentId: e.agentId } as const;
+    const caller = await findCaller($, call);
+
+    if (mayReadStore(e.tool, caller)) {
+      return ran;
+    }
+
+    await log($, call, { verdict, failed: false, namesStore: reachesStore(e.tool, e) }, caller);
 
     return answer;
   }).catch(async ($, e, next) => {

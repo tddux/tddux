@@ -103,7 +103,9 @@ const withheldRows = [
 
 withheldRows.forEach(({ name, result }) => {
   test(`a shell result whose ${name} names a store path is withheld whole`, () => {
-    assert.deepEqual(decideScrub({ result }), { verdict: 'withheld', answer: { deny: withheldText } });
+    const ran = { result };
+
+    assert.deepEqual(decideScrub(ran), { verdict: 'withheld', answer: { deny: withheldText }, ran });
   });
 });
 
@@ -114,7 +116,7 @@ const withheldErrorRows = [
 
 withheldErrorRows.forEach(({ name, ran }) => {
   test(`an error whose ${name} names a store path is withheld`, () => {
-    assert.deepEqual(decideScrub(ran), { verdict: 'withheld', answer: { deny: withheldText } });
+    assert.deepEqual(decideScrub(ran), { verdict: 'withheld', answer: { deny: withheldText }, ran });
   });
 });
 
@@ -146,6 +148,7 @@ test('a search result with store paths is answered without them, and what other 
   assert.deepEqual(decideScrub(ran, scrubGlob), {
     verdict: 'scrubbed',
     answer: { result: globResult('a.ts'), context: ['a reminder'] },
+    ran,
   });
 });
 

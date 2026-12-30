@@ -280,6 +280,34 @@ untouchedRows.forEach(({ name, event, ran }) => {
   });
 });
 
+test("the result of an oracle's Glob that finds store files comes back as the very object the engine gave", async () => {
+  const ran = { result: { ...files, filenames: ['a.md', storeFile], numFiles: 2 } };
+  const { returned } = await run(scrub, { event: { tool: 'Glob', pattern: '**', agentId: 'a1' }, answer: () => ran });
+
+  assert.equal(returned, ran);
+});
+
+test("an oracle's Bash output that names the store is withheld, since the oracles read with Read and Glob", async () => {
+  const answer = () => ({ result: { stdout: storeFile, stderr: '' } });
+  const { returned } = await run(scrub, { event: { tool: 'Bash', command: 'ls', agentId: 'a1' }, answer });
+
+  assert.deepEqual(returned, { deny: withheldText });
+});
+
+const lookupRows = [
+  { name: 'a search with nothing to scrub', found: 'a.md', listed: 0 },
+  { name: 'a scrubbed search, its log entry included,', found: storeFile, listed: 1 },
+] as const;
+
+lookupRows.forEach(({ name, found, listed }) => {
+  test(`${name} costs ${listed} lookups of the caller`, async () => {
+    const answer = () => ({ result: { ...files, filenames: [found], numFiles: 1 } });
+    const { calls } = await run(scrub, { event: { tool: 'Glob', pattern: '*', agentId: 'a3' }, answer, logFolder: 'logs' });
+
+    assert.equal(calls.listed, listed);
+  });
+});
+
 test('a result the scrub cannot read is withheld', async () => {
   const { returned } = await run(scrub, { event: { tool: 'Glob', pattern: '*' }, answer: () => ({ result: {} }) });
 
@@ -333,6 +361,12 @@ const logRows = [
     index: scrub,
     session: { event: { ...storeGlob, agentId: 'a3' }, answer: storeGlobRan },
     record: { event: 'scrub', tool: 'Glob', loop: 'a3', caller: 'general-purpose', verdict: 'scrubbed', failed: false, namesStore: false },
+  },
+  {
+    name: 'a scrubbed search that another mod pointed at the store after the guard',
+    index: scrub,
+    session: { event: { ...storeGlob, path: '.oracle' }, answer: storeGlobRan },
+    record: { event: 'scrub', tool: 'Glob', loop: 'main', caller: 'main', verdict: 'scrubbed', failed: false, namesStore: true },
   },
   {
     name: 'a withheld command output',
