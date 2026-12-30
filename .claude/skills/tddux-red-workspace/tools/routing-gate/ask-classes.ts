@@ -65,7 +65,7 @@ export const connectingParts: readonly string[] = [
   "say so plainly and answer directly.",
 ];
 
-const narrativeOmits =["pins", "clean-up", "tidy-test-file", "dedupe", "just-finished", "test-itself"];
+const narrativeOmits = ["pins", "clean-up", "tidy-test-file", "dedupe", "just-finished", "test-itself"];
 
 // The classes each copy leaves out of its restatement, measured on the shipped text. A Map, so a surface id that is
 // an Object.prototype key cannot read a prototype member as its list.
