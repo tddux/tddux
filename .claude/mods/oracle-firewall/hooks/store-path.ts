@@ -22,7 +22,7 @@ export function holdsStoreName(input: unknown): boolean {
   return isFound;
 }
 
-// What to do with a call the guard could not decide. This module imports nothing, so it works when the others fail.
+// Whether to refuse a call whose check failed. Input that cannot be read counts as naming the store.
 export function refusesOnFailure(input: unknown): boolean {
   try {
     return holdsStoreName(input);

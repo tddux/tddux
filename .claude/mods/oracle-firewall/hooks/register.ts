@@ -1,5 +1,6 @@
 // Keeps every caller except the oracle and oracle-reviewer agents out of the sealed book store.
-// If this mod is broken, restore its files from a terminal outside Claude Code, then run /reload-plugins.
+// A guard hook that throws refuses the calls that name the store and passes every other call on. A module that does not
+// load leaves the store unguarded: Lars then repairs it from a terminal outside Claude Code and runs /reload-plugins.
 import type { AgentInfo, EngineInterface, Register } from 'claude-code';
 
 import { callerOf, guardFailedText, mayReadStore, reachesStore, refusalText } from './read-ban.ts';
@@ -95,7 +96,7 @@ export const register: Register = (on) => {
     return refusal ?? next(e);
   });
 
-  // Registered second, so it runs inside the guard and sees only the calls the guard let through.
+  // Registered second, so it runs inside the guard. Another mod may still rewrite a call between the two.
   on('tool.call', { tool: ['Glob', 'Grep', 'Bash', 'PowerShell', 'Monitor'] }, async ($, e, next) => {
     // A Monitor's lines arrive after its call has ended, so only its first answer is looked at.
     const { verdict, answer, ran } =
