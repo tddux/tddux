@@ -503,8 +503,8 @@ test('a tests_pass grader that states no min still parses, and is a problem in a
 
   assert.equal(readGraders(slimCase).find(({ name }) => name === 'pass')?.minPassed, null);
   assert.deepEqual(problems(repo).filter(unstated), [
-    'evals/tddux/doing-x/doing-x-01: grader pass states no min, the count of tests that must pass',
-    'evals/tddux-apply/apply-x/apply-x-01: grader pass states no min, the count of tests that must pass',
+    'evals/tddux/doing-x/doing-x-01: grader pass states no min above 0, the count of tests that must pass',
+    'evals/tddux-apply/apply-x/apply-x-01: grader pass states no min above 0, the count of tests that must pass',
   ]);
 
   graderFile(`${slimCase}/graders/pass.md`, ['type: tests_pass', 'min: 4']);
