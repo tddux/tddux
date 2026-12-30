@@ -209,6 +209,14 @@ const undoRows = [
   { command: 'echo hi; git checkout --theirs a.txt', dialect: 'bash', form: 'git checkout' },
   { command: 'git checkout @{u} -- .', dialect: 'powershell', form: 'git checkout' },
   { command: 'if ($x) { git checkout @{u} -- . }', dialect: 'powershell', form: 'git checkout' },
+  { command: "git commit -m @'\nit's done\n'@; git stash", dialect: 'powershell', form: 'git stash' },
+  { command: 'git commit -m @"\n5" wide\n"@; git stash', dialect: 'powershell', form: 'git stash' },
+  { command: "$x = @' \r\nit's '@ here\r\n'@\r\ngit stash", dialect: 'powershell', form: 'git stash' },
+  { command: 'Write-Output @"\nit\'s "$(git stash)\n"@', dialect: 'powershell', form: 'git stash' },
+  { command: "pwsh -Command @'\ngit stash\n'@", dialect: 'powershell', form: 'git stash' },
+  { command: "git show HEAD@'{1}'; git stash", dialect: 'powershell', form: 'git stash' },
+  { command: "echo @'\nx'; git stash", dialect: 'bash', form: 'git stash' },
+  { command: "echo x'\ny'; git stash", dialect: 'powershell', form: 'git stash' },
 ] as const;
 
 const passRows = [
@@ -325,6 +333,8 @@ const passRows = [
   { command: "node \"'git stash'\"", dialect: 'bash' },
   { command: 'git checkout -m', dialect: 'bash' },
   { command: 'git checkout --ours', dialect: 'bash' },
+  { command: "git commit -m @'\nit's off\ngit stash\n'@", dialect: 'powershell' },
+  { command: 'git commit -m @"\n5" wide\ngit stash\n"@', dialect: 'powershell' },
 ] as const;
 
 // Undos the classifier is known to miss. A row that starts being caught fails here, so the list of misses the

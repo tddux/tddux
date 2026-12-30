@@ -5,7 +5,10 @@ export type Dialect = 'bash' | 'powershell';
 const blanks = new Set([' ', '\t', '\r']);
 const separators = new Set([';', '&', '|', '\n']);
 
-type Quote = 'none' | 'single' | 'double';
+// The rest of a line that holds nothing more, tried at one index at a time.
+const lineEnd = /[ \t]*\r?\n/y;
+
+type Quote ='none' | 'single' | 'double';
 
 type Closer = ')' | '`';
 
@@ -14,12 +17,14 @@ interface Reading {
   words: string[];
   word: string | undefined;
   quote: Quote;
+  // Whether the open quote is that of a PowerShell here-string, whose text may hold quotes of its own.
+  hereString: boolean;
   redirection: boolean;
   targetFollows: boolean;
 }
 
 function startReading(): Reading {
-  return { words: [], word: undefined, quote: 'none', redirection: false, targetFollows: false };
+  return { words: [], word: undefined, quote: 'none', hereString: false, redirection: false, targetFollows: false };
 }
 
 // A heredoc seen on a line: its body is the lines after it, up to the one that holds only the delimiter.
@@ -147,7 +152,19 @@ export function shellSegments(command: string, dialect: Dialect): readonly (read
     }
   };
 
-  [...command].forEach((character) => {
+  // PowerShell opens a here-string with @ and a quote that ends its line.
+  const opensHereString = (index: number): boolean => {
+    lineEnd.lastIndex = index + 1;
+
+    return dialect === 'powershell' && reading.word?.endsWith('@') === true && lineEnd.test(command);
+  };
+
+  // A here-string ends at a quote that starts a line and has @ after it; any other quote ends at the next one.
+  const closesQuote = (index: number): boolean =>
+    !reading.hereString || (command[index - 1] === '\n' && command[index + 1] === '@');
+
+  // By UTF-16 unit, so that an index here is an index into the command.
+  command.split('').forEach((character, index) => {
     if (bodyLine !== undefined) {
       afterDollar = false;
       skipBody(bodyLine, character);
@@ -175,15 +192,20 @@ export function shellSegments(command: string, dialect: Dialect): readonly (read
         append(keepsBackslash ? `\\${character}` : character);
       }
     } else if (reading.quote === 'single') {
-      if (character === "'") {
+      if (character === "'" && closesQuote(index)) {
         reading.quote = 'none';
+        reading.hereString = false;
       } else {
         append(character);
       }
     } else if (character === escape) {
       escaped = true;
-    } else if (character === '"') {
-      reading.quote = reading.quote === 'double' ? 'none' : 'double';
+    } else if (character === '"' && reading.quote === 'none') {
+      reading.hereString = opensHereString(index);
+      reading.quote = 'double';
+    } else if (character === '"' && closesQuote(index)) {
+      reading.quote = 'none';
+      reading.hereString = false;
     } else if (character === '`') {
       if (around.at(-1)?.closer === '`') {
         close('`');
@@ -195,6 +217,7 @@ export function shellSegments(command: string, dialect: Dialect): readonly (read
     } else if (reading.quote === 'double') {
       append(character);
     } else if (character === "'") {
+      reading.hereString = opensHereString(index);
       reading.quote = 'single';
     } else if (character === '(') {
       open(')');
