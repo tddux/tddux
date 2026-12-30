@@ -121,7 +121,7 @@
     "subdir": null,
     "lockfile": {
       "path": "package-lock.json",
-      "sha256": "cb766dfb5de80e3fb1bfe4be27903c5308c73cc01de4a348f68f0c80bbc4c0ea",
+      "sha256": "bd1503f1b177e7c3b6f6738c750eff51ecd6dd253e2f7d3ec804eaf03965c1ef",
       "from": "lockfiles/srvx-a961c16/package-lock.json"
     },
     "arm": null,
@@ -230,7 +230,7 @@
     "subdir": null,
     "lockfile": {
       "path": "package-lock.json",
-      "sha256": "cb766dfb5de80e3fb1bfe4be27903c5308c73cc01de4a348f68f0c80bbc4c0ea",
+      "sha256": "bd1503f1b177e7c3b6f6738c750eff51ecd6dd253e2f7d3ec804eaf03965c1ef",
       "from": "lockfiles/srvx-a961c16/package-lock.json"
     },
     "arm": null,
