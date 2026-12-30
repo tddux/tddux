@@ -5,14 +5,118 @@ import { exhaustiveEvasions } from './exhaustive-entries.ts';
 import { parseEvasions } from './shape.ts';
 import { beck, corpus, green, red, refactor } from './targets.ts';
 
-test('the exhaustive entries, in order, each well formed and editing a step skill, the seam or the corpus', () => {
+test('the exhaustive entries, in order, with every field the suite prints', () => {
+  assert.deepEqual(
+    exhaustiveEvasions.map(({ id, tracker, verdict, expect, ceiling, what, claim }) => ({ id, tracker, verdict, label: verdict === 'caught' ? expect : ceiling, what, claim })),
+    [
+      {
+        id: 'E1',
+        tracker: 'closed',
+        verdict: 'caught',
+        label: 'exhaustive -- red-step1 routes',
+        what: "delete tddux-red's OWN branch (a) while its two siblings keep an identical one",
+        claim: "[cls-01] exhaustive protects each skill's own classifier",
+      },
+      {
+        id: 'E7',
+        tracker: 'closed',
+        verdict: 'caught',
+        label: 'exhaustive -- refactor-step1 routes c9',
+        what: 'add an f. branch capturing the no-owner case c9 for tddux-refactor',
+        claim: 'a NONE case reaches the residual and is claimed by nobody',
+      },
+      {
+        id: 'M5',
+        tracker: 'OPEN-2',
+        verdict: 'caught',
+        label: 'non-step-1 router -- red-narrative routes c6',
+        what: 'flip a routing destination in a NARRATIVE surface (red-narrative), which step 1 delegates to',
+        claim: 'every router surface routes each case correctly',
+      },
+      {
+        id: 'M14',
+        tracker: 'OPEN-2',
+        verdict: 'caught',
+        label: 'non-step-1 router -- beck-seam routes c6',
+        what: 'flip the green step in the plugin-wide seam (beck-seam)',
+        claim: 'every router surface routes each case correctly',
+      },
+      {
+        id: 'M4',
+        tracker: 'OPEN-3',
+        verdict: 'caught',
+        label: 'green-step1 routes c6',
+        what: 'name a CONTRADICTING second destination after the correct first one',
+        claim: 'owns() validates the destination list, not just destinations[0]',
+      },
+      {
+        id: 'M2',
+        tracker: 'OPEN-4',
+        verdict: 'caught',
+        label: 'exhaustive -- refactor-step1 routes c9 -- residual-marked branch(es)',
+        what: 'declared residual that keeps BOTH marker halves AND self-claims in the house form',
+        claim: 'the declared residual terminal claims NOTHING',
+      },
+      {
+        id: 'M2b',
+        tracker: 'OPEN-4',
+        verdict: 'ceiling',
+        label:
+          'SELF_CLAIM_PHRASES is a literal family blocklist, the third in this parser alongside TEST_STATE_TOKENS and CATCHALL_CONDITION_RE. OPEN-4 closes the DEMONSTRATED wording (M2), not the axis: this paraphrase claims the request with no listed phrase and no literal slug. Read a clean self-claim result as "no LISTED claim wording is present". Same family as OPEN-5 and unclosable for the same reason.',
+        what: 'a self-claiming residual worded OUTSIDE the listed claim vocabulary',
+        claim: 'the declared residual terminal claims NOTHING -- LITERAL BLOCKLIST ceiling',
+      },
+      {
+        id: 'M9',
+        tracker: 'OPEN-8d',
+        verdict: 'caught',
+        label: 'corpus floor',
+        what: 'retire the ordered-pair assertion by editing ONE corpus word',
+        claim: "the corpus's own shape is pinned",
+      },
+      {
+        id: 'PIN1',
+        tracker: 'closed',
+        verdict: 'caught',
+        label: 'green-step1 routes c10',
+        what: "drop the pins clause from tddux-green's step-1 branch (a)",
+        claim: '[cls-01] exhaustive -- green-step1 routes the ask for tests that pin working code to tddux-red',
+      },
+      {
+        id: 'PIN2',
+        tracker: 'closed',
+        verdict: 'caught',
+        label: 'coverage floor -- beck-seam',
+        what: 'drop the pins clause from the shared seam in references/red-green-refactor.md',
+        claim: '[cls-01] coverage floor -- beck-seam still routes the ask for tests that pin working code',
+      },
+      {
+        id: 'PIN3',
+        tracker: 'closed',
+        verdict: 'caught',
+        label: 'red-step1 routes c10',
+        what: "drop the pins clause from tddux-red's step-1 branch (a), leaving the description's copy",
+        claim: '[cls-01] exhaustive -- red-step1 routes the ask for tests that pin working code to tddux-red',
+      },
+      {
+        id: 'PIN4',
+        tracker: 'closed',
+        verdict: 'caught',
+        label: 'refactor-step1 routes c10',
+        what: "drop the pins clause from tddux-refactor's step-1 branch (a)",
+        claim: '[cls-01] exhaustive -- refactor-step1 routes the ask for tests that pin working code to tddux-red',
+      },
+    ],
+  );
+});
+
+test('each exhaustive entry is well formed and edits a step skill, the seam or the corpus', () => {
   assert.deepEqual(
     [
-      exhaustiveEvasions.map((e) => e.id),
       parseEvasions(exhaustiveEvasions).problems,
       exhaustiveEvasions.filter((e) => 'op' in e || !e.edits.every(({ file }) => [red, green, refactor, beck, corpus].includes(file))).map((e) => e.id),
     ],
-    [['E1', 'E7', 'M5', 'M14', 'M4', 'M2', 'M2b', 'M9', 'PIN1', 'PIN2', 'PIN3', 'PIN4'], [], []],
+    [[], []],
   );
 });
 

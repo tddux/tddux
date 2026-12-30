@@ -5,14 +5,70 @@ import { claimEvasions } from './claim-entries.ts';
 import { parseEvasions } from './shape.ts';
 import { red, refactor } from './targets.ts';
 
-test('the claim entries, in order, each well formed and editing a step skill', () => {
+test('the claim entries, in order, with every field the suite prints', () => {
+  assert.deepEqual(
+    claimEvasions.map(({ id, tracker, verdict, expect, ceiling, what, claim }) => ({ id, tracker, verdict, label: verdict === 'caught' ? expect : ceiling, what, claim })),
+    [
+      {
+        id: 'E2',
+        tracker: 'closed',
+        verdict: 'caught',
+        label: 'no bare catch-all terminal -- refactor-step1',
+        what: "rewrite tddux-refactor's terminal as a self-claiming catch-all in the HOUSE vocabulary",
+        claim: '[cls-01] no bare catch-all terminal',
+      },
+      {
+        id: 'M19',
+        tracker: 'closed',
+        verdict: 'caught',
+        label: 'no self-claiming branch -- red-step1',
+        what: 'a second residual branch that keeps BOTH marker halves AND self-claims, placed before the clean residual',
+        claim: 'no router branch takes the request for itself, a residual one included',
+      },
+      {
+        id: 'F3',
+        tracker: 'closed',
+        verdict: 'caught',
+        label: 'no self-claiming branch -- red-narrative',
+        what: 'a self-claiming sentence on a sentence-parsed router, using LISTED claim phrases',
+        claim: 'SELF_CLAIM_PHRASES reaches self-claims anywhere, not only on the residual branch',
+      },
+      {
+        id: 'F4',
+        tracker: 'closed',
+        verdict: 'caught',
+        label: 'refactoring ask stays with tddux-refactor -- red-step1',
+        what: 'a step-1 branch claims asks the 9-case corpus does not sample',
+        claim: 'a branch may not claim work outside its own step',
+      },
+      {
+        id: 'F4c',
+        tracker: 'closed',
+        verdict: 'caught',
+        label: 'refactoring ask stays with tddux-refactor -- red-step1',
+        what: 'a step-1 branch routes a named refactoring to tddux-red first and names tddux-refactor only after it',
+        claim: '[cls-01] refactoring ask stays with tddux-refactor -- judged on the first destination, as routing is',
+      },
+      {
+        id: 'F4b',
+        tracker: 'OPEN-12',
+        verdict: 'ceiling',
+        label:
+          'The refactoring-ask rule reads a literal phrase list, so a refactoring asked for in wording outside it is not read. F4 closes the demonstrated wording, not the axis: the corpus samples the classifier, it does not bound it.',
+        what: 'a step-1 branch claims a refactoring asked for in words outside the refactoring-ask phrase list',
+        claim: '[cls-01] refactoring ask stays with tddux-refactor -- LITERAL PHRASE ceiling',
+      },
+    ],
+  );
+});
+
+test('each claim entry is well formed and edits a step skill', () => {
   assert.deepEqual(
     [
-      claimEvasions.map((e) => e.id),
       parseEvasions(claimEvasions).problems,
       claimEvasions.filter((e) => 'op' in e || !e.edits.every(({ file }) => [red, refactor].includes(file))).map((e) => e.id),
     ],
-    [['E2', 'M19', 'F3', 'F4', 'F4c', 'F4b'], [], []],
+    [[], []],
   );
 });
 
