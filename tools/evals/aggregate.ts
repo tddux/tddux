@@ -614,13 +614,13 @@ function undoSections({ undos, withoutGreen }: Summary): string[] {
   return [
     '## Undo hashes',
     '',
-    'A run with a post-session record is listed when any of its replies holds a GREEN line, one that starts with `GREEN: `: a row for each undo, and a row for each file whose edits could not be replayed between its recorded hashes. "Step" names the report lines that closed the undo\'s step; an undo in a step that REFACTOR or no line closed can be a refactoring\'s. An "incomplete" undo is a prompt to read the run, no verdict on the skill. Four limits: a fix in place that only removes a stray line reads as an incomplete undo; an undo made in the same edit as the next try is not seen; going back to an earlier try of the same step is no undo when that try replaced a line; a line put back with other characters is not seen as put back.',
+    'A run with a post-session record is listed when any of its replies holds a GREEN line, one that starts with `GREEN: `: a row for each undo, and a row for each file whose edits could not be replayed between its recorded hashes. "Step" names the report lines that closed the undo\'s step; an undo in a step that REFACTOR or no line closed can be a refactoring\'s. An "incomplete" undo is a prompt to read the run, no verdict on the skill. Its limits: a fix in place that only removes a stray line reads as an incomplete undo; an undo made in the same edit as the next try is not seen; going back to an earlier try of the same step is no undo when that try replaced a line; a line put back with other characters is not seen as put back; a try that only changed spacing, or a semicolon or comma, is seen as put back only when its lines are put back exactly; and a part put back among many equal lines can be missed.',
     '',
     ...undoTable(undos, ['Step', 'Undo', 'Files or reason'], 'None: no run with a GREEN line undid an edit.', (undo) => [undo.step ?? '-', undo.verdict, filesOf(undo)]),
     '',
     '## Runs without a GREEN line',
     '',
-    'A green step that undoes its change and stops writes no GREEN line, so every other run with a post-session record is listed here. A run that kept its change stands here too, which is no mismatch. Each undo has its step in parentheses, and the four limits above hold here too.',
+    'A green step that undoes its change and stops writes no GREEN line, so every other run with a post-session record is listed here. A run that kept its change stands here too, which is no mismatch. Each undo has its step in parentheses, and the limits above hold here too.',
     '',
     ...undoTable(withoutGreen, ['Changed or added', 'Undo'], 'None: no run with a post-session record lacks a GREEN line.', (undo) => [
       filesOf(undo),

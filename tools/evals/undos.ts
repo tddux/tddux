@@ -357,11 +357,13 @@ function looseLinesOf(text: string): string[] {
 
 // An edit takes back an earlier one when what still differs from the step's start is a strict part of what differed
 // before it, with nothing new. The loose lines see an inexact undo, and the exact ones the undo of a change that only
-// touched whitespace. Four limits:
+// touched whitespace. Its limits:
 // - a fix in place that only removes a stray line reads as an incomplete undo;
 // - an undo made in the same edit as the next try is not seen;
 // - going back to an earlier try of the same step is no undo when that try replaced a line;
-// - a line put back with other characters is not seen as put back.
+// - a line put back with other characters is not seen as put back;
+// - a try that only changed spacing, or a semicolon or comma, is seen as put back only when its lines are put back exactly;
+// - a part put back among many equal lines can be missed, since a line can be paired with another copy of it.
 function takesBack(start: string, { before, after }: Change): boolean {
   return [linesOf, looseLinesOf].some((linesIn) => {
     const [from, earlierLines, leftLines] = [linesIn(start), linesIn(before.text), linesIn(after.text)];
