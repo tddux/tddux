@@ -112,7 +112,7 @@ the right reason.
   spent it takes the test out by reversing its own edits instead of skipping it, and
   writes it again after the preparation. A test that passes right after a preparation
   stops the cycle with the preparation undone. These undos reverse edits by hand, never
-  through git; a guard in the plugin refuses a git undo during a step, as
+  through git; a guard in the plugin refuses the common git undos during a step, as
   [The git-undo guard](#the-git-undo-guard) describes.
 - **What it will not do:** edit production code itself beyond that stand-in (in the cycle,
   `tddux-green` makes the production change), or install a dependency to get a test run. A
@@ -310,65 +310,84 @@ person through the cycle while they write the code themselves.
 
 ## The git-undo guard
 
-While `tddux-red`, `tddux-green` or `tddux-refactor` runs, the plugin refuses a git command
-that would discard uncommitted work. The command is stopped before it runs, so your files
-stay as they are, and the agent is told to put the files back by editing them, as the
-step's own rule says. Nothing is discarded, so there is no recovery command. The skills'
-own instruction stays the main control; the guard is a backstop for when it is not followed.
+While `tddux-red`, `tddux-green` or `tddux-refactor` runs, the plugin refuses the common git
+commands that undo uncommitted work. It stops the whole command before any of it runs, so
+your files stay as they are. It tells the agent to put its own edits back by editing the
+files, or to go on without the command. The skills themselves also tell the agent never to
+undo through git. The guard is there for when the agent does it anyway.
 
 **What it refuses:**
 
-- `git checkout` of paths: with `--`, with a revision and a path, or with `.`, `-f` or `-p`
-- `git restore` when it touches the working tree
-- `git stash`, on its own or with `push` or `save`
+- `git checkout` when it overwrites files: with `-- <path>`, with a revision and a path, with
+  two or more paths, with `.`, with `-f`, `-p` or `--pathspec-from-file`, or with `--ours`,
+  `--theirs` or `-m` and a path
+- `git restore`, unless it only unstages (`--staged`)
+- `git stash`, on its own or with `push` or `save`. A stash keeps your work, but it takes the
+  work out of your files in the middle of a step.
 - `git reset --hard` and `git reset --merge`
 - `git clean` without a dry run
 - `git switch --discard-changes` or `-f`
 - `git checkout-index -f` or `-a`
 - `git read-tree -u`
 
-It finds these inside command chains, `bash -c`, `pwsh -Command`, `node -e` and `$(...)`
-too, and in both the Bash tool and the PowerShell tool.
+It checks the Bash tool and the PowerShell tool. It also finds these commands in a chain of
+commands and inside `bash -c`, `pwsh -Command`, `node -e` and `$(...)`.
 
-**When it is on:** from the moment the step's skill starts until that turn ends. It is
-never on for `tddux-coach`, before a step, in a later turn, after `/clear`, or in a resumed
-or continued session until a step starts again. Outside a step no git command is checked.
+**If you want the command to run:** run it yourself in your own terminal, or wait until
+Claude has finished its reply and then ask for it.
 
-**What it misses.** The guard reads the text of a command and does not run it, so these
-get through:
+**When it is on:** from the moment a step skill loads until Claude finishes that reply. All
+subagents are checked too, also one that was already running in the background.
 
-- a variable holding git (`G=git; $G restore a.txt`)
-- a git alias
-- a wrapper script
-- a wrapper command such as xargs, timeout or nohup
-- a string-built command
-- a Bash $-quoted string (`$'...'`) in front of the undo
-- an encoded PowerShell command
-- a script run by an interpreter other than a shell or node
-- a command substitution in an unquoted heredoc body
-- git show redirected to a file
-- git checkout of a single path with no --, which reads like a branch name
-- git checkout of one path written ./ with no --
-- git checkout of one path written :/ with no --
-- an abbreviated long option (`git reset --har`)
-- a git option with a value that is not listed (`git --attr-source HEAD reset --hard`)
-- a clean -e value read as the dry-run letter (`git clean -f -e "-n"`)
-- an undo form run by git submodule foreach
-- an undo form outside the supported list: git rm -f
-- an undo form outside the supported list: git apply -R
-- an undo form outside the supported list: --abort (such as `git merge --abort`)
-- an undo form outside the supported list: git submodule update --force
-- an undo form outside the supported list: git worktree remove --force
-- an undo form outside the supported list: git stash clear, and `git stash drop`
-- a command run by the Monitor tool
-- a command from a subagent still running after the main turn ends
+**When it is off:** in every later reply, until a step skill loads again. When a step stops
+to ask you something, your answer starts a new reply, and that reply has no guard unless a
+step skill loads again. The guard is also off:
 
-**What it refuses by mistake.** During a step it also stops a few commands that discard
-nothing: a `node -e` script that only holds the text of an undo, `git checkout -m` with a
-branch, and `git checkout-index -a` with a `--prefix`.
+- before the first step, and while `tddux-coach` explains something
+- after `/clear`, and in a resumed or continued session
+- after you reload the plugin during a step
 
-**What turns it off:** a Claude Code version without plugin mods, or a session with hooks
-disabled. With a project-scope install, the folder must be trusted as well.
+If you type a step command and another plugin or hook stops it, the guard is on for the next
+reply, although no step runs.
+
+**What it misses.** The guard reads the text of a command and does not run it, so some undos
+get through. The most likely one is `git checkout a.txt`. Without `--`, the path looks like
+the name of a branch. This list is not complete:
+
+- **The same, for a folder:** `git checkout ./` and `git checkout :/`
+- **Git under another name:** a variable that holds git (`G=git; $G restore a.txt`), a git
+  alias, a Bash function, or a script file that runs git
+- **Git started by another command:** a wrapper such as `xargs`, `timeout` or `nohup`,
+  `find -exec`, or `trap`
+- **Git inside a script:** a script fed to a shell on standard input, a script for an
+  interpreter other than a shell or Node.js, a `node -e` script that passes git's arguments
+  as a list, a command put together from pieces of text, or an encoded PowerShell command
+- **Text the guard reads wrongly:** a `$(...)` in a here-document, a Bash `$'...'` string in
+  front of the undo, a shortened option (`git reset --har`), an option in front of the git
+  command that the guard does not know (`git --attr-source HEAD reset --hard`), or a
+  `git clean -e` pattern that looks like a dry run (`git clean -f -e "-n"`)
+- **Other ways to lose work with git:** `git rm -f`, `git apply -R`, `git show` sent to a
+  file, `git stash drop`, `git stash clear`, `git submodule update --force`,
+  `git submodule foreach`, `git worktree remove --force`, and the `--abort` of a merge,
+  rebase, cherry-pick or `git am`
+- **Another tool:** any tool other than Bash and PowerShell, such as Monitor
+- **Some subagents:** one that still runs after Claude has finished the reply, one whose
+  settings load a step skill before it starts, and one started by a subagent that runs a
+  step of its own
+
+**What it refuses by mistake.** During a step it also stops a few commands that do your
+uncommitted work no harm: a `node -e` script that only holds the text of an undo,
+`git checkout -m` with a branch, `git checkout-index -a` with a `--prefix`, and an undo in
+another repository.
+
+**If the guard itself fails** while it checks a command during a step, it refuses the command
+when its text has "git" in it, and tells the agent so. Every other command runs.
+
+**When it cannot run at all:** with a Claude Code version without plugin mods, or in a session
+with hooks disabled. With a project-scope install, you must also trust the folder.
+
+**To see what it does,** set the environment variable `TDDUX_GUARD_LOG_DIR` to a folder. The
+guard then writes a small file there for each event it handles, without the command's text.
 
 ## License
 
