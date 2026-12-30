@@ -236,14 +236,14 @@ Plans:
   3. The main session, or any agent other than `oracle` and `oracle-reviewer`, that reads a file under `.oracle/` through Read, Grep, Glob or Bash is refused, shown by one probe per tool.
   4. The `oracle` and `oracle-reviewer` agents still read `.oracle/` files, shown by one probe each.
 
-**Plans**: 4/8 plans executed
+**Plans**: 5/8 plans executed
 - [x] 40-01-PLAN.md
 - [x] 40-02-PLAN.md
 - [x] 40-03-PLAN.md
 - [x] 40-04-PLAN.md
 - [ ] 40-05-PLAN.md
 - [ ] 40-06-PLAN.md
-- [ ] 40-07-PLAN.md
+- [x] 40-07-PLAN.md
 - [ ] 40-08-PLAN.md
 **Pre-planning:** Both, spec first (Claude, 2026-12-20). What is open: which spellings count as a git undo (aliases, wrappers and variables, which the 2026-12-15 spike showed a narrow check misses) and which `.oracle/` accesses count as a read (a listing, a search that walks into the folder). How is open: hook or mod, where each guard lives, and the arm and disarm points, taken from Phase 38's verdict.
 **First plan:** Phase 38 measured that a plugin mod cannot arm on `skill.prompt` (38-SPIKE-FINDINGS.md). Lars,
