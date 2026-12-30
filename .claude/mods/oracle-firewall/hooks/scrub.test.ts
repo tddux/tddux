@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { decideScrub, droppedLinesNotice, scrubFailedText, scrubGlob, scrubGrep, withheldText } from './scrub.ts';
+import { cutShortNotice, decideScrub,droppedNotice, scrubFailedText, scrubGlob, scrubGrep, withheldText } from './scrub.ts';
 
 const storeFile = '.oracle/made-up/quokka.md';
 
@@ -42,13 +42,10 @@ function contentResult(...lines: string[]) {
   return { mode: 'content', filenames: [], numFiles: 0, content: lines.join('\n'), numLines: lines.length } as const;
 }
 
-test('Grep content loses each line that names a store path anywhere and says so at its end', () => {
+test('Grep content loses each line that names a store path anywhere', () => {
   const found = contentResult(`${storeFile}:3:quokka`, 'a.ts:1:x', `docs/b.md:2:see ./${storeFile}`, 'a.ts-2-y');
 
-  assert.deepEqual(scrubGrep({ ...found, filenames: [], totalLines: 90 }), {
-    ...contentResult('a.ts:1:x', 'a.ts-2-y'),
-    content: `a.ts:1:x\na.ts-2-y\n${droppedLinesNotice}`,
-  });
+  assert.deepEqual(scrubGrep({ ...found, filenames: [], totalLines: 90 }), contentResult('a.ts:1:x', 'a.ts-2-y'));
 });
 
 const cleanGlobRows = [
@@ -64,7 +61,7 @@ test('Grep counts lose the lines of store files, and the sums follow', () => {
   assert.deepEqual(scrubGrep({ ...found, filenames: [] }), {
     mode: 'count',
     filenames: [],
-    content: `a.ts:2\nsrc/b.ts:3\n${droppedLinesNotice}`,
+    content: 'a.ts:2\nsrc/b.ts:3',
     numFiles: 2,
     numMatches: 5,
   });
@@ -142,13 +139,27 @@ test('a denied search, whose denial may name the store, passes as the same objec
   assert.equal(decideScrub(ran, scrubGlob).answer, ran);
 });
 
-test('a search result with store paths is answered without them, and what other hooks said stays', () => {
+test('a search result with store paths is answered without them, with a notice after what other hooks said', () => {
   const ran = { result: globResult('a.ts', storeFile), text: storeFile, ref: 7, context: ['a reminder'] };
 
   assert.deepEqual(decideScrub(ran, scrubGlob), {
     verdict: 'scrubbed',
-    answer: { result: globResult('a.ts'), context: ['a reminder'] },
+    answer: { result: globResult('a.ts'), context: ['a reminder', droppedNotice] },
     ran,
+  });
+});
+
+const cutShortRows = [
+  { name: 'at the file limit', part: { truncated: true } },
+  { name: 'at the time limit', part: { timedOut: true } },
+  { name: 'at the line limit', part: { appliedLimit: 250 } },
+] as const;
+
+cutShortRows.forEach(({ name, part }) => {
+  test(`the notice for a list cut short ${name} also says to search a narrower folder`, () => {
+    const { answer } = decideScrub({ result: { ...globResult(storeFile), ...part } }, scrubGlob);
+
+    assert.deepEqual(answer, { result: { ...globResult(), ...part }, context: [`${droppedNotice} ${cutShortNotice}`] });
   });
 });
 
@@ -164,7 +175,7 @@ test('a search result that still names the store after its scrub is withheld', (
   assert.equal(decideScrub({ result }, scrubGlob).verdict, 'withheld');
 });
 
-const texts = { droppedLinesNotice, withheldText, scrubFailedText } as const;
+const texts = { droppedNotice,withheldText, scrubFailedText } as const;
 
 Object.entries(texts).forEach(([name, text]) => {
   test(`${name} says who speaks and holds nothing of an output`, () => {

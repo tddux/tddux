@@ -1,6 +1,10 @@
 import { holdsStoreName, namesStore } from './store-path.ts';
 
-export const droppedLinesNotice = 'oracle-firewall: lines that name the sealed book store were left out of this result.';
+export const droppedNotice =
+  'oracle-firewall: entries of this result that name the sealed book store were left out. Some may belong to other files that only mention the store, and Read can open those files.';
+
+export const cutShortNotice =
+  'The search may also have stopped before its end, so other matches may be missing: search a narrower folder to find them.';
 
 export const withheldText =
   'oracle-firewall: this output was withheld, because it names paths inside the sealed book store. Whatever the call did still stands. To see output, narrow the call to a place outside the store.';
@@ -64,7 +68,7 @@ export function scrubGrep(result: GrepResult): GrepResult {
   const { numLines, numMatches, totalFiles, totalLines, ...rest } = result;
   const scrubbed = {
     ...rest,
-    ...(hasDroppedLines ? { content: [...kept, droppedLinesNotice].join('\n') } : {}),
+    ...(hasDroppedLines ? { content: kept.join('\n') } : {}),
     filenames,
     numFiles: filenames.length,
   };
@@ -97,9 +101,22 @@ interface ScrubDecision<T, TRan> {
   readonly ran: TRan;
 }
 
+// The fields by which Glob and Grep say that there may be more matches than they gave.
+interface SearchEnd {
+  readonly truncated?: unknown;
+  readonly timedOut?: unknown;
+  readonly appliedLimit?: unknown;
+}
+
+function noticeFor({ truncated, timedOut, appliedLimit }: SearchEnd): string {
+  const isCutShort = truncated === true || timedOut === true || appliedLimit !== undefined;
+
+  return isCutShort ? `${droppedNotice} ${cutShortNotice}` : droppedNotice;
+}
+
 // Decides what the caller gets of an answer. A search passes its own scrub, which drops single paths and lines; any
 // answer that names the store after that, a shell's above all, is withheld whole.
-export function decideScrub<T, TRan extends Answer<NoInfer<T>>>(
+export function decideScrub<T extends object, TRan extends Answer<NoInfer<T>>>(
   ran: TRan,
   scrub: (result: T) => T = (result) => result,
 ): ScrubDecision<T, TRan> {
@@ -126,7 +143,5 @@ export function decideScrub<T, TRan extends Answer<NoInfer<T>>>(
     return passed;
   }
 
-  const { context } = ran;
-
-  return { verdict: 'scrubbed', answer: { result, ...(context === undefined ? {} : { context }) }, ran };
+  return { verdict: 'scrubbed', answer: { result, context: [...(ran.context ?? []), noticeFor(result)] }, ran };
 }

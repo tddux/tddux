@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import { guardFailedText, refusalText } from './read-ban.ts';
-import { droppedLinesNotice, scrubFailedText, withheldText } from './scrub.ts';
+import { droppedNotice,scrubFailedText, withheldText } from './scrub.ts';
 
 interface Registration {
   readonly event: string;
@@ -223,13 +223,13 @@ const scrubRows = [
     name: 'a Glob result loses its store paths',
     event: { tool: 'Glob', pattern: '**/*.md' },
     result: { ...files, filenames: ['a.md', storeFile], numFiles: 2 },
-    expected: { result: { ...files, filenames: ['a.md'], numFiles: 1 } },
+    expected: { result: { ...files, filenames: ['a.md'], numFiles: 1 }, context: [droppedNotice] },
   },
   {
     name: 'a Grep result loses its store lines',
     event: { tool: 'Grep', pattern: 'x' },
     result: { mode: 'content', filenames: [], numFiles: 0, content: `${storeFile}:1:x`, numLines: 1 },
-    expected: { result: { mode: 'content', filenames: [], numFiles: 0, content: droppedLinesNotice, numLines: 0 } },
+    expected: { result: { mode: 'content', filenames: [], numFiles: 0, content: '', numLines: 0 }, context: [droppedNotice] },
   },
   {
     name: 'a Bash result with a store path is withheld',
