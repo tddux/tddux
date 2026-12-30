@@ -1,7 +1,7 @@
 {
   "name": "oracle-firewall",
   "version": "0.1.0",
-  "description": "Keeps every agent except oracle and oracle-reviewer out of this repository's sealed book store.",
+  "description": "For work in the tddux/tddux repository only, not for installing elsewhere. Keeps the main conversation and every agent except oracle and oracle-reviewer out of its sealed book store.",
   "author": {
     "name": "Lars Gyrup Brink Nielsen",
     "email": "larsbrinknielsen@gmail.com"

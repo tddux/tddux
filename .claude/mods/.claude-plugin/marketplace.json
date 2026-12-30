@@ -1,7 +1,7 @@
 {
   "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
   "name": "tddux-dev",
-  "description": "Mods for working in this repository only. Not for installing: the plugin for users is in the tddux marketplace.",
+  "description": "Mods for working in the tddux/tddux repository, enabled by its own settings. Not for users: the tddux plugin is in the tddux marketplace.",
   "owner": {
     "name": "Lars Gyrup Brink Nielsen",
     "email": "larsbrinknielsen@gmail.com"
@@ -10,7 +10,7 @@
     {
       "name": "oracle-firewall",
       "source": "./oracle-firewall",
-      "description": "Keeps every agent except oracle and oracle-reviewer out of this repository's sealed book store."
+      "description": "For work in the tddux/tddux repository only, not for installing elsewhere. Keeps the main conversation and every agent except oracle and oracle-reviewer out of its sealed book store."
     }
   ]
 }
