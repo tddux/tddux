@@ -110,6 +110,8 @@ export function shellSegments(command: string, dialect: Dialect): readonly (read
   };
 
   const open = (closer: Closer): void => {
+    // A substitution stands for an argument, so the command around it keeps a word for it.
+    reading.word ??= '';
     around.push({ reading, closer });
     reading = startReading();
   };

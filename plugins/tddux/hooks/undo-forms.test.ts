@@ -272,6 +272,11 @@ const undoRows = [
   { command: 'git checkout --patch', dialect: 'bash', form: 'git checkout' },
   { command: 'git checkout --pathspec-from-file=paths.txt main', dialect: 'bash', form: 'git checkout' },
   { command: 'git restore -q a.txt', dialect: 'bash', form: 'git restore' },
+  { command: 'git checkout -- `git diff --name-only`', dialect: 'bash', form: 'git checkout' },
+  { command: 'git -C `pwd` stash', dialect: 'bash', form: 'git stash' },
+  { command: 'git checkout -- (git diff --name-only)', dialect: 'powershell', form: 'git checkout' },
+  { command: 'git checkout HEAD (git diff --name-only)', dialect: 'powershell', form: 'git checkout' },
+  { command: 'git -C (Get-Location) reset --hard', dialect: 'powershell', form: 'git reset' },
 ] as const;
 
 const passRows = [
@@ -411,6 +416,8 @@ const passRows = [
   { command: './build=fast git stash', dialect: 'bash' },
   { command: 'echo = git stash', dialect: 'bash' },
   { command: '$EDITOR git stash', dialect: 'bash' },
+  { command: 'git checkout `git branch --show-current`', dialect: 'bash' },
+  { command: 'git checkout topic-`date +%F`', dialect: 'bash' },
 ] as const;
 
 const oddRows = [
