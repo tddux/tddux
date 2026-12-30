@@ -46,6 +46,16 @@ Lars, 2026-12-30 (02:00 CET): "/lars-mode You are running in AFK mode overnight"
    typed command. After that, any trap-quadrant question in Phases 42 and 43. Plans 40-05 to 40-07 do not need them:
    40-07 uses a made-up store. Default applied: no `oracle` agent runs until Lars says the books are in place.
 
+3. **Permission rules for the read ban's own files.** An agent can still edit `.claude/mods/` and the settings file that
+   enables the mod. Recommendation: two `ask` rules in `.claude/settings.json`; D-16 limits that file to two keys, so it
+   needs Lars's yes. Default applied: none added; AGENTS.md says that the guard does not protect its own files.
+4. **"`git grep`/`rg` for search" in CLAUDE.md and PROJECT.md.** Under the ban one matching line withholds the whole
+   output of a shell search. Recommendation: name the Grep tool instead. Default applied: unchanged.
+5. **The installed `tddux` plugin is active in this repository.** The untracked `.claude/settings.local.json` that
+   disabled it is missing on this machine. Recommendation: disable it again. Default applied: no `tddux:*` skill is used.
+6. **Five merged worktrees of Claude's agents** under `.claude/worktrees/`. Recommendation: delete them with their
+   branches. Default applied: left in place.
+
 ## Decision log (append only; stamped with `date -u`)
 
 | UTC | Call (Claude's unless quoted) | Evidence |
@@ -76,3 +86,4 @@ Lars, 2026-12-30 (02:00 CET): "/lars-mode You are running in AFK mode overnight"
 | 2026-12-30T09:40Z | Phase 41 research accepted with six amended decisions; its planner runs. It depends only on Phase 39, so it goes on while plan 40-08 waits for the books | 41-CONTEXT.md; 739be35a |
 | 2026-12-30T09:40Z | The 106 mutants of the guards are closed and merged (550e96c9); the worker's full local run scored 100. It also fixed undos the git guard missed (`cmd //c`, a PowerShell assignment without blanks). Pushed at 5fe19918 for the CI score | 736 guard tests on the merged tree |
 | 2026-12-30T09:40Z | Plan 40-06 ended with its latency pair: 1.1187 USD of the 1.50 stop. Median `git status` 92.5 ms with the idle guard, 77 ms without. The load sample before the pair was denied, so the pair ran without it | 40-GIT-UNDO-PROBES.md |
+| 2026-12-30T09:53Z | Task 1 of plan 40-08 done before the books arrive, since it needs neither them nor Lars: the settings file, the AGENTS.md section and five reviews, no blocker, gate closed. The ban goes live only at Lars's reload. For Task 2 Lars types `! true # .oracle` instead of `! ls .oracle`, so that a miss shows no file names | 40-08-REVIEW-GATE.md |
