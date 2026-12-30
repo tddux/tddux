@@ -199,6 +199,14 @@ test('the texts for a withheld output say whether the call ended in an error', (
   assert.match(withheldErrorText, /ended in an error, and its output was withheld/);
 });
 
+Object.entries({ withheldText, withheldErrorText }).forEach(([name, text]) => {
+  test(`${name} gives the true cause and two ways to go on`, () => {
+    assert.match(text, /a line of it names the folder of the sealed book store/);
+    assert.match(text, /open it with Read/);
+    assert.match(text, /`-- <paths>`/);
+  });
+});
+
 const texts = { droppedNotice, withheldText, withheldErrorText, scrubFailedText } as const;
 
 Object.entries(texts).forEach(([name, text]) => {

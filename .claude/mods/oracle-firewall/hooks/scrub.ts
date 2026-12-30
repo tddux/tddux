@@ -6,11 +6,12 @@ export const droppedNotice =
 export const cutShortNotice =
   'The search may also have stopped before its end, so other matches may be missing: search a narrower folder to find them.';
 
-export const withheldText =
-  'oracle-firewall: this call ended without an error, but its output was withheld, because it names paths inside the sealed book store. What the call did stands, so do not repeat it. To see output, narrow the call to a place outside the store.';
+const withheldAdvice =
+  'If you need the content of a repository file, open it with Read. If you need the output of a git command that changes nothing, run it again with `-- <paths>` at its end, for files that do not name the store.';
 
-export const withheldErrorText =
-  'oracle-firewall: this call ended in an error, and its output was withheld, because it names paths inside the sealed book store. Check what the call changed before you run it again. To see output, narrow the call to a place outside the store.';
+export const withheldText = `oracle-firewall: this call ended without an error, but its output was withheld, because a line of it names the folder of the sealed book store. What the call did stands, so do not repeat it to change anything. ${withheldAdvice}`;
+
+export const withheldErrorText = `oracle-firewall: this call ended in an error, and its output was withheld, because a line of it names the folder of the sealed book store. Check what the call changed before you run it again. ${withheldAdvice}`;
 
 export const scrubFailedText =
   'oracle-firewall: this output was withheld, because the check for paths of the sealed book store failed on it. Whatever the call did still stands. Go on without the output. If the work needs it, stop and report that the check failed.';

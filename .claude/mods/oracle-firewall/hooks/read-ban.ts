@@ -1,7 +1,7 @@
 import { holdsStoreName, namesStore } from './store-path.ts';
 
 export const refusalText =
-  'oracle-firewall: this call did not run, because it names the sealed book store. Only the oracle and oracle-reviewer agents may read the store, with Read and Glob. To get an answer from a book, ask the oracle agent with a question and the index path of one book. To check a draft against the books, hand it to the oracle-reviewer agent.';
+  'oracle-firewall: this call did not run, because it names the sealed book store. Only the oracle and oracle-reviewer agents may read the store, with Read and Glob. If the call only excludes or mentions the store, leave that part out: Glob and Grep results already omit it. A commit message that has to mention the store goes in a file, for `git commit -F <file>`. Do not write the name another way. To get an answer from a book, ask the oracle agent with a question and the index path of one book. To check a draft against a book, give the oracle-reviewer agent the draft\'s path, the index path of that book, and the content type with its axes. If you cannot start agents, or you are one of these two, stop and report this refusal to your caller.';
 
 export const guardFailedText =
   'oracle-firewall: this call did not run. The guard of the sealed book store failed while checking it, and the call names the store or could not be read. Go on without this call. If the work needs it, stop and report that the guard failed.';

@@ -156,7 +156,13 @@ test('the same refused call is refused again', () => {
 test('the refusal says that the call did not run and names both routes', () => {
   assert.match(refusalText, /^oracle-firewall: this call did not run/);
   assert.match(refusalText, /ask the oracle agent with a question and the index path of one book/);
-  assert.match(refusalText, /oracle-reviewer agent/);
+  assert.match(refusalText, /give the oracle-reviewer agent the draft's path, the index path of that book/);
+});
+
+test('the refusal says how to go on without the store', () => {
+  assert.match(refusalText, /only excludes or mentions the store, leave that part out/);
+  assert.match(refusalText, /`git commit -F <file>`/);
+  assert.match(refusalText, /stop and report this refusal to your caller/);
 });
 
 test('the refusal holds nothing from the call', () => {
