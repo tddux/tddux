@@ -16,6 +16,9 @@ In Claude Code, add the marketplace and install the plugin:
 /plugin install tddux@tddux
 ```
 
+Claude Code warns about a hook while it installs. The
+[repository README](https://github.com/tddux/tddux#the-git-undo-guard) explains that hook.
+
 ## Upgrading from 0.1.x
 
 In 0.2.0 the green-step skill is `tddux-green` (`/tddux:tddux-green`), and its GREEN line names the move with no

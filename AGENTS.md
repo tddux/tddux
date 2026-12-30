@@ -101,44 +101,36 @@ security review"
 
 ## The book store is sealed by a guard
 
-The git-ignored folder `.oracle/` holds copyrighted books. Only the `oracle` and `oracle-reviewer` agents may read it,
-with Read and Glob. That rule holds whether or not the guard below runs.
+The git-ignored folder `.oracle/`, and every worktree copy of it, holds copyrighted books. Only the `oracle` and
+`oracle-reviewer` agents may read it, with Read and Glob. That rule holds whether or not the guard below runs. If book
+text reaches you anyway, do not quote, save or pass it on: stop and tell Lars, or your caller, how it arrived.
 
-The guard is a Claude Code mod, `.claude/mods/oracle-firewall`, which `.claude/settings.json` enables for this
-repository. For every other caller, the main conversation included, it:
+The guard is a Claude Code mod, `.claude/mods/oracle-firewall`, which `.claude/settings.json` enables. For every other
+caller, the main conversation included, it:
 
-- refuses a tool call that names the folder, a shell command that only mentions it included;
+- refuses a call that names the folder in a path, a glob or anywhere in a shell command. A tool the guard does not know,
+  such as Skill, is refused for any mention. Text you search for, write into a file or send to an agent may name it;
 - leaves lines that name the folder out of Glob and Grep results, and says so;
-- withholds the whole output of a shell command when a line of it names the folder.
+- withholds the whole output of a shell command that prints such a line.
 
-**To get something from a book,** start one of the two agents with the Agent tool. Ask `oracle` a question and give it
-the index path of one book, or have `oracle-reviewer` check a draft. A brief may name the folder. An agent that a
-workflow script starts is refused, because the guard cannot tell its type.
+How to work under it:
 
-**To work without refusals:**
-
-- Search with the Grep tool. Open a file that mentions the folder, such as this one, with Read.
-- Put a commit message that names the folder in a file, for `git commit -F <file>`.
-- When the output of a git command is withheld, add `-- <paths>` for files that do not name the folder, or use a format
-  without messages, such as `--format=%h`. The command itself did run.
+- To get something from a book, ask `oracle` a question and give it the index path of one book. To check a draft, use
+  `oracle-reviewer`. Start both with the Agent tool, not from a workflow script.
+- Search with the Grep tool, not a shell command. Put a commit message that names the folder in a file, for
+  `git commit -F <file>`.
+- When output is withheld, never repeat a command that changes something: check its effect first.
 - Do not write the name another way to get past a refusal.
+- Add or move books in a terminal outside Claude Code, not with a `!` command.
 
-**`!` commands** count as calls of the main conversation. Add or move books in a terminal outside Claude Code. Whether
-the guard sees a `!` command has not been checked yet.
+The guard misses saved output files and background output that are read later, lines that a Monitor command streams,
+output that holds book text without the folder's name, a path that a command builds or matches with a wildcard, the
+folder's Windows short name, and results of MCP and LSP tools. Do not use these to reach the books.
 
-**What the guard misses.** Do not use these to reach the store:
+It is off in a session that was not started at the repository root or has left it, without project settings, with hooks
+disabled, in a folder that is not trusted, in a Claude Code version without plugin mods, and when the mod does not load.
 
-- a large shell output that Claude Code saved to a file, when that file is read later
-- output of a background command that is read later, and the lines a Monitor command streams
-- book text in output that does not name the folder, such as a search without file names or a copied file
-- a path that a command puts together while it runs, or the folder's Windows short name
-- results of MCP tools and of the LSP tool
-
-**When the guard is off:** in a Claude Code version without plugin mods, with hooks disabled, in a folder that is not
-trusted, and when the mod does not load.
-
-**When the guard is broken** and refuses calls it should not, stop and tell Lars. Do not repair it or switch it off from
-the session it refuses. Lars restores `.claude/mods/oracle-firewall`, or removes `.claude/settings.json`, in a terminal
-outside Claude Code and then runs `/reload-plugins`.
-
-The git-undo guard of the `tddux` plugin is a separate mod, described in `README.md`.
+If a notice says that the guard failed, or it refuses calls that do not name the folder, stop and tell Lars, or your
+caller. Do not repair it or switch it off. Lars restores `.claude/mods/oracle-firewall`, or sets
+`oracle-firewall@tddux-dev` to `false` in `.claude/settings.json`, in a terminal outside Claude Code, and then runs
+`/reload-plugins`.

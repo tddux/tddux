@@ -85,6 +85,7 @@ usable.
 |       '-- README.md                    # optional, per-plugin docs
 |-- LICENSE                              # MIT
 - `marketplace.json` MUST live at `<repo>/.claude-plugin/marketplace.json`.
+- `.claude/mods/` is a second marketplace, `tddux-dev`, for mods used only while working in this repository; see `AGENTS.md`.
 - Relative `source` paths resolve against the **marketplace root** (the dir that
 - Component dirs (`skills/`, `hooks/`) live at the plugin root, NOT inside `.claude-plugin/`.
 - The skill's **directory name** (`tddux-green`) determines the invocation command
@@ -137,7 +138,6 @@ usable.
 |-------------|-------------|-------------------------|
 | Relative-path source `"./plugins/tddux"` (single repo) | `github` / `git-subdir` / `url` / `npm` source objects | Use `github`/`git-subdir` if the plugin lives in a DIFFERENT repo than the marketplace, or for URL-only marketplace distribution (relative paths do NOT resolve when users add via a direct `marketplace.json` URL -- only that file is fetched). |
 | `version` in `plugin.json`, bump per release | Omit `version` everywhere (commit-SHA versioning) | Rapid internal iteration where "every push = update" is desired and human-readable semver is not needed. |
-| Skills plus one hooks module | Plugin that also bundles agents or MCP servers | When a TDD workflow needs them; none does yet. |
 | `owner.email` = `larsbrinknielsen@gmail.com` | Omit email | Only omit if you do not want a public contact; PROJECT.md requires the public contact, so include it. Never use the work email in this public repo. |
 ## Version Compatibility / Min-Version Notes
 | Feature | Min Claude Code version | Relevance to v1 |
