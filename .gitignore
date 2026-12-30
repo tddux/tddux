@@ -29,6 +29,8 @@ Thumbs.db
 # it, so the exposure was bulk rather than sensitive -- but these are throwaway by
 # construction: merge the branch by exact name, then `git worktree remove`.
 .claude/worktrees/
+# A person's own settings for this checkout, such as switching the read ban off while it is broken (AGENTS.md).
+.claude/settings.local.json
 
 # Skill-creator eval workspaces (.claude/skills/<skill-name>-workspace/).
 # Keep the eval RECORD tracked -- eval sets, eval_metadata.json, benchmark.json/.md,
