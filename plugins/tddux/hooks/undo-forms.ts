@@ -8,8 +8,9 @@ export type { UndoForm } from './git-undo-rules.ts';
 export type { Dialect } from './shell-segments.ts';
 
 const assignment = /^[A-Za-z_][A-Za-z0-9_]*=/;
-// PowerShell assigns with spaces: `$name = command`, or += and the like, so the command is what follows.
-const assignmentOperator = /^[-+*/%]?=$/;
+// PowerShell assigns a command's output with or without blanks: `$name = command`, `$name=command`, or += and the
+// like, so the command is what follows.
+const assignmentStart = /^(?:\$[^\s=]*|[-+*/%])?=/;
 // Commands that run the command after them, with options of their own in between.
 const prefixCommands = new Set(['env', 'command', 'rtk', 'exec', 'time', 'sudo', 'wsl']);
 // Shell keywords that stand in front of a command, as in `then git stash`.
@@ -75,31 +76,36 @@ interface CommandStart {
 function commandStart(words: readonly string[]): CommandStart | undefined {
   let shell: Dialect | undefined;
   // The options of a shell before its script flag may have values of their own, which are no command word.
+  // Stryker disable next-line MuirProteusJsNumericLiteral: no index is below 0, so -1 skips nothing either
   let skipTo = 0;
   const flagless = new Set<Shell>();
 
-  for (const [index, word] of words.entries()) {
+  for (const [index, written] of words.entries()) {
     const before = words[index - 1];
     const next = words[index + 1];
 
-    if (index < skipTo || word.startsWith('-') || valueFlags.has(before)) {
+    if (index < skipTo || written.startsWith('-') || valueFlags.has(before)) {
       continue;
     }
 
+    const word = written.replace(assignmentStart, '');
+    const startIn = (dialect: Dialect | undefined): CommandStart => ({
+      command: word,
+      args: words.slice(index + 1),
+      shell: dialect,
+    });
+
     if (before === commandLineFlag) {
-      return { command: word, args: words.slice(index + 1), shell: 'bash' };
+      return startIn('bash');
     }
 
-    if (
-      assignmentOperator.test(word) ||
-      (word.startsWith('$') && next !== undefined && assignmentOperator.test(next))
-    ) {
+    if (word === '' || (word.startsWith('$') && next !== undefined && assignmentStart.test(next))) {
       continue;
     }
 
     // After a shell, a word with a blank in it was quoted as one: it is the script, whatever it starts with.
     if (shell !== undefined && /\s/.test(word)) {
-      return { command: word, args: words.slice(index + 1), shell };
+      return startIn(shell);
     }
 
     const name = commandName(word);
@@ -122,7 +128,7 @@ function commandStart(words: readonly string[]): CommandStart | undefined {
     }
 
     if (!(assignment.test(word) || keywords.has(word) || prefixCommands.has(name) || found !== undefined)) {
-      return { command: word, args: words.slice(index + 1), shell };
+      return startIn(shell);
     }
   }
 

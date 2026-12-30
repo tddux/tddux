@@ -259,6 +259,13 @@ const undoRows = [
   { command: 'cmd /d/c "git stash"', dialect: 'powershell', form: 'git stash' },
   // Git Bash turns //c into /c before cmd sees it.
   { command: 'cmd //c "git stash"', dialect: 'bash', form: 'git stash' },
+  { command: '$out=git stash', dialect: 'powershell', form: 'git stash' },
+  { command: '$out= git stash', dialect: 'powershell', form: 'git stash' },
+  { command: '$out =git stash', dialect: 'powershell', form: 'git stash' },
+  { command: '$out+=git stash', dialect: 'powershell', form: 'git stash' },
+  { command: 'pwsh -c "$a;git stash;$b=1"', dialect: 'bash', form: 'git stash' },
+  { command: 'if git stash; then true; fi', dialect: 'bash', form: 'git stash' },
+  { command: 'env -S git stash', dialect: 'bash', form: 'git stash' },
   { command: 'git checkout -q main a.txt', dialect: 'bash', form: 'git checkout' },
   { command: 'git checkout --patch', dialect: 'bash', form: 'git checkout' },
   { command: 'git checkout --pathspec-from-file=paths.txt main', dialect: 'bash', form: 'git checkout' },
@@ -395,6 +402,10 @@ const passRows = [
   { command: 'cmd src/check.cmd "git stash"', dialect: 'powershell' },
   { command: 'node -e', dialect: 'bash' },
   { command: "node run.js \"'git stash'\"", dialect: 'bash' },
+  { command: "node run.js \"note--print='git stash'\"", dialect: 'bash' },
+  { command: './build=fast git stash', dialect: 'bash' },
+  { command: 'echo = git stash', dialect: 'bash' },
+  { command: '$EDITOR git stash', dialect: 'bash' },
 ] as const;
 
 const oddRows = [
