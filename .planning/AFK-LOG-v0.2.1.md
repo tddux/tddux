@@ -18,10 +18,16 @@ Lars, 2026-12-30 (02:00 CET): "/lars-mode You are running in AFK mode overnight"
   through the phases in order.
 - **Paid runs Lars has approved:** plan 40-06, 9 Sonnet sessions, hard stop 1.50 USD, with a temporary user-scope
   install of the probe plugin; plan 40-07, 5 sessions, hard stop 0.80 USD ("1-2: OK", 2026-12-30, STATE.md).
-- **Gates that still hold:** every other metered run (Phase 42's changed and new cases, Phase 43's re-measure of about
-  5.5 USD), merging a PR, tags, releases, filings, and deletes of things Claude did not create. Each is prepared in
-  full, listed under Open for Lars, and the run goes on with work that does not depend on it. Pushes of verified work
-  are allowed.
+- **All paid runs of this milestone are pre-approved.** Lars, 2026-12-30: "Pre-approve paid runs for this milestone".
+  Claude reads this as the Claude eval and probe runs that Phases 40 to 43 need, on the plan's own models. It replaces
+  the per-run yes that ROADMAP.md asks for in Phases 42 and 43, the diagnostic run of Phase 43 included. It does not
+  cover GitHub Copilot or another vendor's metered tool.
+- **Claude's own limits on paid runs:** before each set, a log row with its run count, estimate and hard stop (at most
+  1.5 times the estimate); a set that reaches its hard stop ends there and goes under Open for Lars; no re-run to
+  change a result.
+- **Gates that still hold:** merging a PR, tags, releases, filings, and deletes of things Claude did not create. Each is
+  prepared in full, listed under Open for Lars, and the run goes on with work that does not depend on it. Pushes of
+  verified work are allowed.
 - **Limits:** at most 2 agents at once (Lars, 2026-12-30: "Use a 2-agent cap"); heavy local work only in heavy-lock slots of at most 30
   minutes, whole suites and mutation in CI; trap-quadrant questions of Phases 40, 42 and 43 go to the `oracle` agent;
   every skill or agent-instruction change gets the instruction-file review.
@@ -38,3 +44,5 @@ None yet.
 | 2026-12-30T01:00Z | AFK contract written with plan 40-03 in flight in its own worktree | Lars's AFK instruction above |
 | 2026-12-30T01:00Z | Windows is set to sleep after 5 idle minutes on mains, so a background process of this session asks it to stay awake for 10 hours. No power setting changed; the request ends with the process | `powercfg /query`; the process's own output |
 | 2026-12-30T01:00Z | Probe harness for 40-06 and 40-07 rebuilt in `C:/tmp/slim-claude-p/guard-40` as one shared `harness.ts` with an entry file per set, where the plans copy `run-spike.ts`. Dry run, ledger refusal and working-folder refusal proved free; no session has run | type-check exit 0; ledger control exit 2 |
+| 2026-12-30T01:02Z | Lars: "PowerToys Awake is enabled with \"Keep awake indefinitely\" enabled". Claude's own keep-awake process stopped | Awake process running, its settings file says mode 1 |
+| 2026-12-30T01:02Z | Lars: "Pre-approve paid runs for this milestone". Contract updated; Phases 42 and 43 no longer stop for a yes on their runs | Lars's message |

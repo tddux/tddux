@@ -42,7 +42,9 @@ Lars, 2026-12-30: "Complete all phases in the milestone using /gsd-spec-phase <p
 discovered them" (fixed in ab92fad7).
 Lars, 2026-12-30, "1-2: OK" to Claude's two questions: (1) plan 40-06, 9 Sonnet sessions, about 0.85-1.15 USD, hard
 stop 1.50 USD, with a temporary user-scope install of the probe plugin; (2) plan 40-07, 5 sessions, about 0.40-0.60
-USD, hard stop 0.80 USD. Claude asks again if either count or cost changes.
+USD, hard stop 0.80 USD.
+Lars, 2026-12-30: "Pre-approve paid runs for this milestone". It covers the paid runs of Phases 40 to 43; Claude's
+reading and own limits are in `.planning/AFK-LOG-v0.2.1.md`.
 
 
 ## Performance Metrics
