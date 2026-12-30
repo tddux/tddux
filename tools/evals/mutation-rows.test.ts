@@ -151,14 +151,14 @@ test('the Evals mutation workflow has twelve rows, src a-k and test-code t', () 
   );
 });
 
-// Rows j and k keep these six files out of row i, so that row stays inside the job timeout.
+// Rows j and k keep these five files out of row i, so that row stays inside the job timeout.
 test('the catch-all row i leaves the files split out of it to rows j and k', () => {
   const rows = matrixRows(realWorkflow);
   const shardOf = (file: string): string[] => rows.filter(({ config, mutate }) => config === 'src' && selects(mutate, file)).map(({ shard }) => shard);
 
   assert.deepEqual(
-    ['first-skill.ts', 'green-kinds.ts', 'parity-0-1-1.ts', 'green-asks.ts', 'post-session.ts', 'regrade.ts'].map(shardOf),
-    [['j'], ['j'], ['j'], ['k'], ['k'], ['k']],
+    ['green-kinds.ts', 'parity-0-1-1.ts', 'spend.ts', 'post-session.ts', 'regrade.ts'].map(shardOf),
+    [['j'], ['j'], ['j'], ['k'], ['k']],
   );
 });
 

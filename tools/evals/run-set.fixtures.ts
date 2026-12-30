@@ -6,7 +6,7 @@ import { after } from 'node:test';
 
 import { planRuns, readRunSet, type PlannedRun } from './run-set.ts';
 
-export { opus, sonnet } from './aggregate.ts';
+export { opus, sonnet } from './models.ts';
 export { put } from './files.fixtures.ts';
 
 export const root = mkdtempSync(join(tmpdir(), 'tddux-evals-run-set-')).replaceAll('\\', '/');

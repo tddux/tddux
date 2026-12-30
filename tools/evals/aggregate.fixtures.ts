@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { after } from 'node:test';
 
 import { type Suite } from './cases.ts';
-import { opus, sonnet } from './aggregate.ts';
+import { opus, sonnet } from './models.ts';
 import { writeResult, type GraderVerdict, type PlannedRun, type RecordedCell } from './run-set.ts';
 
 export { opus, sonnet };

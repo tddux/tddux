@@ -14,6 +14,7 @@ import { z } from 'zod';
 import { evalsRoots } from './cases.ts';
 import { projectFolder } from './grade.ts';
 import { jsonLines, readJson } from './guards.ts';
+import { opus, sonnet } from './models.ts';
 import { planRuns, readRunSet, resultPath, runState, type PlannedRun } from './run-set.ts';
 import { slimStartedSchema } from './slim.ts';
 import { git } from './stage.ts';
@@ -22,8 +23,6 @@ const root = mkdtempSync(join(tmpdir(), 'tddux-evals-dry-run-')).replaceAll('\\'
 
 after(() => rmSync(root, { recursive: true, force: true }));
 
-const sonnet = 'claude-sonnet-5-5';
-const opus = 'claude-opus-5-5';
 const evalScript = join(import.meta.dirname, 'eval.ts');
 const stubScript = join(import.meta.dirname, 'stubs.ts');
 
