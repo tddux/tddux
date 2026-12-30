@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import { guardFailedText, refusalText } from './read-ban.ts';
-import { droppedNotice,scrubFailedText, withheldText } from './scrub.ts';
+import { droppedNotice, scrubFailedText, withheldText } from './scrub.ts';
 
 interface Registration {
   readonly event: string;

@@ -7,7 +7,10 @@ export const cutShortNotice =
   'The search may also have stopped before its end, so other matches may be missing: search a narrower folder to find them.';
 
 export const withheldText =
-  'oracle-firewall: this output was withheld, because it names paths inside the sealed book store. Whatever the call did still stands. To see output, narrow the call to a place outside the store.';
+  'oracle-firewall: this call ended without an error, but its output was withheld, because it names paths inside the sealed book store. What the call did stands, so do not repeat it. To see output, narrow the call to a place outside the store.';
+
+export const withheldErrorText =
+  'oracle-firewall: this call ended in an error, and its output was withheld, because it names paths inside the sealed book store. Check what the call changed before you run it again. To see output, narrow the call to a place outside the store.';
 
 export const scrubFailedText =
   'oracle-firewall: this output was withheld, because the check for paths of the sealed book store failed on it. Whatever the call did still stands. Go on without the output. If the work needs it, stop and report that the check failed.';
@@ -121,21 +124,22 @@ export function decideScrub<T extends object, TRan extends Answer<NoInfer<T>>>(
   scrub: (result: T) => T = (result) => result,
 ): ScrubDecision<T, TRan> {
   const passed = { verdict: 'passed', answer: ran, ran } as const;
-  const withheld = { verdict: 'withheld', answer: { deny: withheldText }, ran } as const;
 
   if (ran.deny !== undefined) {
     return passed;
   }
 
-  // A failed search can print paths too. The model reads a denial as an error, so it still sees that the call failed.
+  // A failed search can print paths too.
   if (ran.isError) {
-    return holdsStoreName([ran.result, ran.text]) ? withheld : passed;
+    return holdsStoreName([ran.result, ran.text])
+      ? { verdict: 'withheld', answer: { deny: withheldErrorText }, ran }
+      : passed;
   }
 
   const result = scrub(ran.result);
 
   if (holdsStoreName(result)) {
-    return withheld;
+    return { verdict: 'withheld', answer: { deny: withheldText }, ran };
   }
 
   // Only the very object the engine gave keeps what the engine knows about it.

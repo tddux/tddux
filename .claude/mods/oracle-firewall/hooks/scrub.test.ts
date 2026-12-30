@@ -1,7 +1,16 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { cutShortNotice, decideScrub,droppedNotice, scrubFailedText, scrubGlob, scrubGrep, withheldText } from './scrub.ts';
+import {
+  cutShortNotice,
+  decideScrub,
+  droppedNotice,
+  scrubFailedText,
+  scrubGlob,
+  scrubGrep,
+  withheldErrorText,
+  withheldText,
+} from './scrub.ts';
 
 const storeFile = '.oracle/made-up/quokka.md';
 
@@ -113,11 +122,11 @@ const withheldErrorRows = [
 
 withheldErrorRows.forEach(({ name, ran }) => {
   test(`an error whose ${name} names a store path is withheld`, () => {
-    assert.deepEqual(decideScrub(ran), { verdict: 'withheld', answer: { deny: withheldText }, ran });
+    assert.deepEqual(decideScrub(ran), { verdict: 'withheld', answer: { deny: withheldErrorText }, ran });
   });
 });
 
-const shell = { stdout: 'docs/oracle.md', stderr: 'https://docs.oracle.com', interrupted: false } as const;
+const shell= { stdout: 'docs/oracle.md', stderr: 'https://docs.oracle.com', interrupted: false } as const;
 
 const passedRows = [
   { name: 'a shell result that names no store path', ran: { result: shell } },
@@ -175,7 +184,18 @@ test('a search result that still names the store after its scrub is withheld', (
   assert.equal(decideScrub({ result }, scrubGlob).verdict, 'withheld');
 });
 
-const texts = { droppedNotice,withheldText, scrubFailedText } as const;
+test('the notice says what was left out and that Read can open a file that only mentions the store', () => {
+  assert.match(droppedNotice, /entries of this result that name the sealed book store were left out/);
+  assert.match(droppedNotice, /other files that only mention the store, and Read can open/);
+  assert.match(cutShortNotice, /search a narrower folder/);
+});
+
+test('the texts for a withheld output say whether the call ended in an error', () => {
+  assert.match(withheldText, /ended without an error, but its output was withheld.* do not repeat it/);
+  assert.match(withheldErrorText, /ended in an error, and its output was withheld/);
+});
+
+const texts = { droppedNotice, withheldText, withheldErrorText, scrubFailedText } as const;
 
 Object.entries(texts).forEach(([name, text]) => {
   test(`${name} says who speaks and holds nothing of an output`, () => {
