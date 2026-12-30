@@ -1,9 +1,10 @@
 // Refuses a git command that would discard uncommitted work while a tddux step runs, and passes every other call on.
 import type { EngineInterface, Register } from 'claude-code';
 
+import { callVerdict, refusedAfterFailure, skillLoaded } from './call-verdict.ts';
 import { idle, isChecked, stepAfter } from './step-window.ts';
 import type { StepEvent } from './step-window.ts';
-import { findUndo, mayHoldGit, refusalText } from './undo-forms.ts';
+import { refusalText } from './undo-forms.ts';
 import type { UndoForm } from './undo-forms.ts';
 
 const guardFailedText =
@@ -100,7 +101,7 @@ export const register: Register = (on) => {
     if (e.tool === 'Skill') {
       const ran = await next(e);
 
-      if (ran.deny === undefined && ran.isError !== true) {
+      if (skillLoaded(ran)) {
         const verdict = apply({ kind: 'skillCalled', agentId: e.agentId, skill: e.skill }, e.agentId);
 
         await log($, { ...call, verdict });
@@ -110,23 +111,11 @@ export const register: Register = (on) => {
       return ran;
     }
 
-    if (!isChecked(steps, e.agentId)) {
-      await log($, { ...call, verdict: 'unchecked' });
+    const decided = callVerdict(steps, e);
 
-      return next(e);
-    }
+    await log($, { ...call, ...decided });
 
-    const form = findUndo(e.command, e.tool === 'PowerShell' ? 'powershell' : 'bash');
-
-    if (form === undefined) {
-      await log($, { ...call, verdict: 'passed' });
-
-      return next(e);
-    }
-
-    await log($, { ...call, verdict: 'refused', form });
-
-    return { deny: refusalText(form) };
+    return decided.verdict === 'refused' ? { deny: refusalText(decided.form) } : next(e);
   }).catch(async ($, e, next) => {
     // The call already ran, so its own result stands.
     if (next.called) {
@@ -135,8 +124,6 @@ export const register: Register = (on) => {
 
     await log($, { event: 'tool.call', agentId: e.agentId, tool: e.tool, verdict: 'failed' });
 
-    const holdsBack = e.tool !== 'Skill' && isChecked(steps, e.agentId) && mayHoldGit(e.command);
-
-    return holdsBack ? { deny: guardFailedText } : next(e);
+    return refusedAfterFailure(steps, e) ? { deny: guardFailedText } : next(e);
   });
 };
