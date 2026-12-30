@@ -899,10 +899,11 @@ and the canary uses the target's toolchain rather than the workspace's.
   comments, so this is the record for the block, which tools/evals and both workspaces share
   (tools/evals/copies.test.ts fails when the three differ, so change all three together). The pins
   are exact; a lockfile-only update cannot move a package past its override.
-  - `minimatch` 11.0.12: `@stryker-mutator/core` 10.1.1 declares `~10.2.4`, and no 10.x carries the
-    fixes for GHSA-c859-jr93-m5j4 and GHSA-g3hv-75wg-m249; 11.0.6-11.0.9 carry GHSA-3924-r96c-gp9w,
-    so the floor is 11.0.10. Remove it once `@stryker-mutator/core` declares minimatch 11.0.10 or
-    later and nx (red workspace only; nx 24.1.1 declares `11.0.8`) does too.
+  - `minimatch` 11.0.28 (11.0.12 until 2026-12-30): `@stryker-mutator/core` 10.1.1 declares `~10.2.4`,
+    and no 10.x carries the fixes for GHSA-c859-jr93-m5j4 and GHSA-g3hv-75wg-m249; 11.0.0-11.0.24
+    carry GHSA-p9q2-3w37-w9wr, so the floor is 11.0.25. Remove it once `@stryker-mutator/core`
+    declares minimatch 11.0.25 or later and nx (red workspace only; nx 24.1.1 declares `11.0.8`)
+    does too.
   - `qs` 6.17.2: `typed-rest-client` 2.3.1, under Stryker, pins `6.15.1`, short of the fixes for
     GHSA-6pq8-jhm2-2vcw and GHSA-q8mj-m7cp-5q26 (6.16.1). Remove it once the resolved
     `typed-rest-client` declares qs 6.16.1 or later.
