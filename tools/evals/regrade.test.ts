@@ -129,7 +129,7 @@ test('regradeRuns writes the undo record of a run with a post-session record, an
 
   assert.equal(
     readText(`${s.run.runDir}/raw/undos.json`),
-    `${JSON.stringify({ schemaVersion: 1, greenLine: false, undos: [{ verdict: 'complete' }], notChecked: [] }, null, 2)}\n`,
+    `${JSON.stringify({ schemaVersion: 1, greenLine: false, undos: [{ verdict: 'complete', step: 'no line' }], notChecked: [] }, null, 2)}\n`,
   );
   assert.equal(existsSync(`${without.run.runDir}/raw/undos.json`), false);
 });

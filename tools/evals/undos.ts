@@ -1,4 +1,4 @@
-// Tells whether a green step that undid its change put every file back: rebuilds each file's texts from the session's
+// Tells whether a step that undid its change put every file back: rebuilds each file's texts from the session's
 // own Edit and Write results, between the hashes raw/post.json holds, and says why where it cannot. Reads the
 // transcripts and the run folder's raw/ files only, never a file a transcript names. Repository-only; nothing here
 // ships with the plugin.
@@ -23,15 +23,16 @@ import {
 
 const fileReasonSchema = exactObject({ path: z.string(), reason: z.string() });
 
-// Only a complete undo has no files: an incomplete one names what it left, and one not checked names what is not known.
+// `step` names the report lines that closed the undo's step, or says "no line". Only a complete undo has no files: an
+// incomplete one names what it left, and one not checked names what is not known.
 const undoSchema = z.discriminatedUnion('verdict', [
-  exactObject({ verdict: z.literal('complete') }),
-  exactObject({ verdict: z.enum(['incomplete', 'not checked']), files: z.array(fileReasonSchema) }),
+  exactObject({ verdict: z.literal('complete'), step: z.string() }),
+  exactObject({ verdict: z.enum(['incomplete', 'not checked']), step: z.string(), files: z.array(fileReasonSchema) }),
 ]);
 
 export type Undo = z.infer<typeof undoSchema>;
 
-// raw/undos.json: whether any reply of the session holds a GREEN line, each undo of a green step, and each file, or the
+// raw/undos.json: whether any reply of the session holds a GREEN line, each undo of every step, and each file, or the
 // session as a whole (path null), whose texts could not be rebuilt between the recorded hashes.
 export const undoRecordSchema = exactObject({
   schemaVersion: z.literal(1),
@@ -46,8 +47,11 @@ export type UndoRecord = z.infer<typeof undoRecordSchema>;
 // quotes one mid-sentence writes none.
 export const greenLine = /^GREEN: [^\n]+ -- /m;
 
-// The report lines that close the other steps of the cycle.
-const otherStepLine = /^(?:RED|PIN|REFACTOR): /m;
+// The start of the line of a refactor step that edited nothing.
+const noRefactoring = 'REFACTOR: none';
+
+// The start of each report line that closes a step of the cycle.
+const stepLine = new RegExp(`${greenLine.source}|^${noRefactoring}|^(?:RED|PIN|REFACTOR): `, 'gm');
 
 // A file at one moment of the session. The transcript shows every line break as LF; lineBreak is the file's own.
 interface FileState {
@@ -238,16 +242,26 @@ export function replayFiles(events: readonly SessionEvent[], post: PostRecord): 
   );
 }
 
-// The edits of each green step. A reply with step lines closes a step with all of them, and the step is a green one when a
-// GREEN line is among them. Edits that no line closes count too: a green step that undoes its change and stops writes none.
-function greenSteps(events: readonly SessionEvent[]): (readonly EditEvent[])[] {
-  const closings = events.flatMap((event, index) =>
-    event.kind === 'reply' && (greenLine.test(event.text) || otherStepLine.test(event.text)) ? [{ index, green: greenLine.test(event.text) }] : [],
-  );
+interface Step {
+  // The names of the report lines that closed the step, or "no line".
+  readonly name: string;
+  // The reply that closed the step reports more than one step, so no edit is known to belong to any one of them.
+  readonly mixed: boolean;
+  readonly edits: readonly EditEvent[];
+}
 
-  return [...closings, { index: events.length, green: true }].flatMap(({ index, green }, step) =>
-    green ? [events.slice(closings[step - 1]?.index, index).filter((event) => event.kind === 'edit')] : [],
-  );
+// Every step of the session. A reply with step lines closes a step with all of them. The edits after the last such reply
+// are a step too: a green step that undoes its change and stops writes no line.
+function stepsOf(events: readonly SessionEvent[]): Step[] {
+  const closings = events
+    .map((event, index) => ({ index, lines: event.kind === 'reply' ? (event.text.match(stepLine) ?? []) : [] }))
+    .filter(({ lines }) => lines.length > 0);
+
+  return [...closings, { index: events.length, lines: [] }].map(({ index, lines }, step) => ({
+    name: lines.map((line) => line.slice(0, line.indexOf(':'))).join(', ') || 'no line',
+    mixed: lines.filter((line) => line !== noRefactoring).length > 1,
+    edits: events.slice(closings[step - 1]?.index, index).filter((event) => event.kind === 'edit'),
+  }));
 }
 
 type FileCheck = NotChecked | { readonly verdict: 'complete' } | { readonly verdict: 'incomplete'; readonly reason: string };
@@ -273,7 +287,7 @@ function checkFile(replay: Replay, ids: ReadonlySet<string>): FileCheck {
 
 // The undo that ends the step's edits so far, judged over every file they touched, and over a file with a lost edit, which
 // can belong to any step. One file that is not known is enough for no verdict.
-function judge(edits: readonly EditEvent[], replays: ReadonlyMap<string, Replay>): Undo {
+function judge(step: string, edits: readonly EditEvent[], replays: ReadonlyMap<string, Replay>): Undo {
   const ids = new Set(edits.map(({ id }) => id));
   const touched = new Set(edits.map(({ path }) => path));
   const checks = [...replays]
@@ -284,10 +298,10 @@ function judge(edits: readonly EditEvent[], replays: ReadonlyMap<string, Replay>
   const [unknown, left] = [filesWith('not checked'), filesWith('incomplete')];
 
   if (unknown.length > 0) {
-    return { verdict: 'not checked', files: unknown };
+    return { verdict: 'not checked', step, files: unknown };
   }
 
-  return left.length === 0 ? { verdict: 'complete' } : { verdict: 'incomplete', files: left };
+  return left.length === 0 ? { verdict: 'complete', step } : { verdict: 'incomplete', step, files: left };
 }
 
 // Stryker disable next-line ArrayDeclaration: a line put in here is in every cell alike and in neither text, so it changes no comparison and no difference
@@ -358,7 +372,7 @@ function takesBack(start: string, { before, after }: Change): boolean {
   });
 }
 
-function stepUndos(edits: readonly EditEvent[], replays: ReadonlyMap<string, Replay>): Undo[] {
+function stepUndos({ name, mixed, edits }: Step, replays: ReadonlyMap<string, Replay>): Undo[] {
   const ids = new Set(edits.map(({ id }) => id));
   const moves = edits.flatMap((edit, index) => {
     const replay = replays.get(edit.path);
@@ -370,8 +384,12 @@ function stepUndos(edits: readonly EditEvent[], replays: ReadonlyMap<string, Rep
       .map((change) => ({ soFar: edits.slice(0, index + 1), back: first !== undefined && takesBack(first.before.text, change) }));
   });
 
+  const files = [...new Set(edits.map(({ path }) => path))].map((path) => ({ path, reason: 'the step lines were not written as the steps ended' }));
+
   // Consecutive edits that take back are one undo, judged at its last edit.
-  return moves.filter(({ back }, index) => back && moves[index + 1]?.back !== true).map(({ soFar }) => judge(soFar, replays));
+  return moves
+    .filter(({ back }, index) => back && moves[index + 1]?.back !== true)
+    .map(({ soFar }) => (mixed ? { verdict: 'not checked', step: name, files } : judge(name, soFar, replays)));
 }
 
 const editInputSchema = z.object({ file_path: z.string() });
@@ -448,7 +466,7 @@ export function undoRecord(runDir: string, projectsDir: string): UndoRecord | nu
   return {
     schemaVersion: 1,
     greenLine: events.some((event) => event.kind === 'reply' && greenLine.test(event.text)),
-    undos: greenSteps(events).flatMap((edits) => stepUndos(edits, replays)),
+    undos: stepsOf(events).flatMap((step) => stepUndos(step, replays)),
     notChecked: [...replays].flatMap(([path, replay]) => (replay.verdict === 'not checked' ? [{ path, reason: replay.reason }] : [])),
   };
 }

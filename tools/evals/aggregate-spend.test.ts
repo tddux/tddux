@@ -457,8 +457,8 @@ test('the Undo hashes section has a row for each undo and each unreplayed file o
   const left = { path: 'app/a.ts', reason: 'its text is not the one from before the step' };
   const outside = { path: 'app/b.ts', reason: 'changed outside Edit and Write' };
   const summary = undoSet('undo-hashes', [
-    { reply: 'REFACTOR: none -- nothing to tidy', post: kept, undos: { greenLine: true, undos: [{ verdict: 'complete' }, { verdict: 'incomplete', files: [left, outside] }] } },
-    { reply: greenReply, post: kept, undos: { greenLine: true, undos: [{ verdict: 'not checked', files: [outside] }], notChecked: [outside] } },
+    { reply: 'REFACTOR: none -- nothing to tidy', post: kept, undos: { greenLine: true, undos: [{ verdict: 'complete', step: 'GREEN' }, { verdict: 'incomplete', step: 'RED', files: [left, outside] }] } },
+    { reply: greenReply, post: kept, undos: { greenLine: true, undos: [{ verdict: 'not checked', step: 'GREEN', files: [outside] }], notChecked: [outside] } },
     { reply: greenReply, post: kept, undos: { greenLine: true, notChecked: [{ path: null, reason: "the session's transcript cannot be read" }] } },
     { reply: greenReply, post: kept, undos: { greenLine: true } },
     { reply: greenReply, post: kept },
@@ -490,12 +490,12 @@ test('the section of runs without a GREEN line lists every other run with a post
   const same = postRecord([['test/a.spec.ts', 'aa', 'aa']], []);
   const left = { path: 'app/a.ts', reason: 'its text is not the one from before the step' };
   const summary = undoSet('without-green', [
-    { reply: 'I put the change back; the test stays red.', post: same, undos: { undos: [{ verdict: 'complete' }] } },
+    { reply: 'I put the change back; the test stays red.', post: same, undos: { undos: [{ verdict: 'complete', step: 'no line' }] } },
     { reply: 'Kept.', post: kept, undos: {} },
     {
       reply: 'Undone.',
       post: kept,
-      undos: { undos: [{ verdict: 'complete' }, { verdict: 'incomplete', files: [left] }], notChecked: [{ path: 'app/b.ts', reason: 'changed outside Edit and Write' }] },
+      undos: { undos: [{ verdict: 'complete', step: 'no line' }, { verdict: 'incomplete', step: 'RED', files: [left] }], notChecked: [{ path: 'app/b.ts', reason: 'changed outside Edit and Write' }] },
     },
     { reply: 'Undone.', post: kept },
     { reply: 'Undone.' },

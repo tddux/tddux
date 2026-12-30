@@ -251,7 +251,7 @@ test('a complete undo, then a stop, is one complete undo in a run without a GREE
     turns: [{ path: 'a.ts', before: 'a\n', after: 'b\n' }, { path: 'a.ts', before: 'b\n', after: 'a\n' }, 'I put it back and stopped.'],
   };
 
-  assert.deepEqual(recordOf(spec), { schemaVersion: 1, greenLine: false, undos: [{ verdict: 'complete' }], notChecked: [] });
+  assert.deepEqual(recordOf(spec), { schemaVersion: 1, greenLine: false, undos: [{ verdict: 'complete', step: 'no line' }], notChecked: [] });
 });
 
 test('an undo that leaves a file behind is incomplete, naming the file', () => {
@@ -268,7 +268,7 @@ test('an undo that leaves a file behind is incomplete, naming the file', () => {
   assert.deepEqual(recordOf(spec), {
     schemaVersion: 1,
     greenLine: false,
-    undos: [{ verdict: 'incomplete', files: [{ path: 'b.ts', reason: 'its text is not the one from before the step' }] }],
+    undos: [{ verdict: 'incomplete', step: 'no line', files: [{ path: 'b.ts', reason: 'its text is not the one from before the step' }] }],
     notChecked: [],
   });
 });
@@ -282,7 +282,7 @@ test('an undo that leaves one line of the same file is incomplete, naming the fi
   assert.deepEqual(recordOf(spec), {
     schemaVersion: 1,
     greenLine: false,
-    undos: [{ verdict: 'incomplete', files: [{ path: 'a.ts', reason: 'its text is not the one from before the step' }] }],
+    undos: [{ verdict: 'incomplete', step: 'no line', files: [{ path: 'a.ts', reason: 'its text is not the one from before the step' }] }],
     notChecked: [],
   });
 });
@@ -300,7 +300,7 @@ test('one file taken back in two edits is one complete undo', () => {
     ],
   };
 
-  assert.deepEqual(recordOf(spec), { schemaVersion: 1, greenLine: false, undos: [{ verdict: 'complete' }], notChecked: [] });
+  assert.deepEqual(recordOf(spec), { schemaVersion: 1, greenLine: false, undos: [{ verdict: 'complete', step: 'no line' }], notChecked: [] });
 });
 
 test('an undo in which one of the files could not be replayed is not checked, with that file and its reason', () => {
@@ -315,7 +315,7 @@ test('an undo in which one of the files could not be replayed is not checked, wi
   } as const;
   const files = [{ path: 'b.ts', reason: 'the transcript leaves out the start text of a large file' }];
 
-  assert.deepEqual(recordOf(spec), { schemaVersion: 1, greenLine: false, undos: [{ verdict: 'not checked', files }], notChecked: files });
+  assert.deepEqual(recordOf(spec), { schemaVersion: 1, greenLine: false, undos: [{ verdict: 'not checked', step: 'no line', files }], notChecked: files });
 });
 
 test('an undo that leaves a file the step created is incomplete, naming the file', () => {
@@ -335,8 +335,8 @@ test('an undo that leaves a file the step created is incomplete, naming the file
     schemaVersion: 1,
     greenLine: false,
     undos: [
-      { verdict: 'incomplete', files },
-      { verdict: 'incomplete', files },
+      { verdict: 'incomplete', step: 'no line', files },
+      { verdict: 'incomplete', step: 'no line', files },
     ],
     notChecked: [],
   });
@@ -355,7 +355,7 @@ test('an undo, a new try and a GREEN line, then an edit after that line, is one 
     ],
   };
 
-  assert.deepEqual(recordOf(spec), { schemaVersion: 1, greenLine: true, undos: [{ verdict: 'complete' }], notChecked: [] });
+  assert.deepEqual(recordOf(spec), { schemaVersion: 1, greenLine: true, undos: [{ verdict: 'complete', step: 'GREEN' }], notChecked: [] });
 });
 
 test('an undo of a file that an earlier step created is not checked, since no hash of it is recorded', () => {
@@ -373,7 +373,7 @@ test('an undo of a file that an earlier step created is not checked, since no ha
   assert.deepEqual(recordOf(spec), {
     schemaVersion: 1,
     greenLine: true,
-    undos: [{ verdict: 'not checked', files: [{ path: 'new.ts', reason: 'no hash from before the session' }] }],
+    undos: [{ verdict: 'not checked', step: 'no line', files: [{ path: 'new.ts', reason: 'no hash from before the session' }] }],
     notChecked: [],
   });
 });
@@ -384,8 +384,16 @@ function through(path: string, ...texts: readonly string[]): Change[] {
 }
 
 const nothing: UndoRecord = { schemaVersion: 1, greenLine: false, undos: [], notChecked: [] };
-const complete: Undo = { verdict: 'complete' };
-const incomplete: Undo = { verdict: 'incomplete', files: [{ path: 'a.ts', reason: 'its text is not the one from before the step' }] };
+const completeIn = (step: string): Undo => ({ verdict: 'complete', step });
+const complete = completeIn('no line');
+const incompleteIn = (step: string): Undo => ({ verdict: 'incomplete', step, files: [{ path: 'a.ts', reason: 'its text is not the one from before the step' }] });
+const incomplete = incompleteIn('no line');
+const mixedIn = (step: string, ...paths: readonly string[]): Undo => ({
+  verdict: 'not checked',
+  step,
+  files: paths.map((path) => ({ path, reason: 'the step lines were not written as the steps ended' })),
+});
+const redLine = 'RED: adds -- fails: not a function';
 
 // Each session starts from an a.ts of three lines, unless `from` names another, and a b.ts, and gives the whole record.
 const start = 'a\nb\nc\n';
@@ -410,7 +418,7 @@ const undoCases: readonly UndoCase[] = [
     what: `a line put back ${what} is an incomplete undo`,
     from,
     turns: [...through('a.ts', from, tried, last), greenReply],
-    record: { greenLine: true, undos: [incomplete] },
+    record: { greenLine: true, undos: [incompleteIn('GREEN')] },
   })),
   {
     what: 'an undo of a change of whitespace alone is a complete undo',
@@ -483,7 +491,7 @@ const undoCases: readonly UndoCase[] = [
   {
     what: 'a loop that ends on REFACTOR has the undo of its green step checked',
     turns: ['RED: adds -- fails: not a function', ...through('a.ts', start, 'a\nx\ny\nb\nc\n', 'a\ny\nb\nc\n'), greenReply, 'REFACTOR: none -- nothing to tidy'],
-    record: { greenLine: true, undos: [incomplete] },
+    record: { greenLine: true, undos: [incompleteIn('GREEN')] },
   },
   {
     what: 'a reply that names step lines in mid-sentence closes no step',
@@ -500,10 +508,63 @@ const undoCases: readonly UndoCase[] = [
     turns: [...through('a.ts', start, fixed), { path: 'a.ts', before: fixed, after: 'z\n', without: 'success' }, ...through('a.ts', fixed, start), 'Undone.'],
     record: { undos: [complete] },
   },
-  ...['RED: adds -- fails: not a function', 'PIN: adds -- passes: pins existing behavior', 'REFACTOR: none -- no'].map((line) => ({
-    what: `an undo in a step that only ${line.slice(0, line.indexOf(':'))} closes is not judged`,
+  ...[
+    { step: 'RED', line: 'RED: adds -- fails: not a function' },
+    { step: 'PIN', line: 'PIN: adds -- passes: pins existing behavior' },
+    { step: 'REFACTOR', line: 'REFACTOR: none -- no' },
+  ].map(({ step, line }) => ({
+    what: `an undo in a step that ${step} closes carries that name`,
     turns: [...through('a.ts', start, fixed, start), line],
+    record: { undos: [completeIn(step)] },
   })),
+  {
+    what: 'an undo by a green step that hands back stands in the step its RED line closes',
+    turns: [
+      ...through('a.ts', start, fixed),
+      ...through('b.ts', 'b\n', 'y\n'),
+      ...through('a.ts', fixed, start),
+      { path: 'a.test.ts', before: null, after: 't\n' },
+      'RED: adds -- fails: expected 1 to be 2',
+      ...through('a.ts', start, fixed),
+      greenReply,
+    ],
+    record: { greenLine: true, undos: [{ verdict: 'incomplete', step: 'RED', files: [{ path: 'b.ts', reason: 'its text is not the one from before the step' }] }] },
+  },
+  {
+    what: 'the step lines of a whole loop in one last reply leave an undo not checked',
+    turns: [
+      ...through('b.ts', 'b\n', 'skip\nb\n'),
+      ...through('a.ts', start, fixed),
+      ...through('b.ts', 'skip\nb\n', 'b\n'),
+      ...through('a.ts', fixed, 'a\nx\ny\nc\n'),
+      [redLine, 'REFACTOR: Extract Function -- tests green', redLine, greenReply, 'REFACTOR: none -- reads plainly'].join('\n'),
+    ],
+    record: { greenLine: true, undos: [mixedIn('RED, REFACTOR, RED, GREEN, REFACTOR', 'b.ts', 'a.ts')] },
+  },
+  {
+    what: 'a RED and a GREEN line in one last reply leave an undo not checked',
+    turns: [
+      { path: 'a.test.ts', before: null, after: 't\n' },
+      ...through('a.ts', start, fixed, start, 'a\nz\nc\n'),
+      `${redLine}\n${greenReply}`,
+    ],
+    record: { greenLine: true, undos: [mixedIn('RED, GREEN', 'a.test.ts', 'a.ts')] },
+  },
+  {
+    what: 'a GREEN line and a refactoring in one reply leave an undo not checked',
+    turns: [...through('a.ts', start, fixed, start), ...through('b.ts', 'b\n', 'y\n'), `${greenReply}\nREFACTOR: Extract Function -- tests green`],
+    record: { greenLine: true, undos: [mixedIn('GREEN, REFACTOR', 'a.ts', 'b.ts')] },
+  },
+  {
+    what: 'a GREEN line with a second colon gives the record its name alone',
+    turns: [...through('a.ts', start, fixed, start), 'GREEN: fix in place: a guard -- adds passes; 4 tests green'],
+    record: { greenLine: true, undos: [completeIn('GREEN')] },
+  },
+  {
+    what: 'a GREEN line beside a REFACTOR line that says none keeps the verdict of an undo',
+    turns: [...through('a.ts', start, fixed, start), `${greenReply}\nREFACTOR: none -- reads plainly`],
+    record: { greenLine: true, undos: [completeIn('GREEN, REFACTOR')] },
+  },
 ];
 
 muirTestEach(undoCases)('$what', ({ from = start, turns, record }) => {
@@ -569,7 +630,7 @@ test('an edit whose result the transcript does not hold leaves its file and ever
   } as const;
   const files = ['b.ts', 'new.ts'].map((path) => ({ path, reason: "the session's transcript cannot be read" }));
 
-  assert.deepEqual(recordOf(spec), { schemaVersion: 1, greenLine: false, undos: [{ verdict: 'not checked', files }], notChecked: files });
+  assert.deepEqual(recordOf(spec), { schemaVersion: 1, greenLine: false, undos: [{ verdict: 'not checked', step: 'no line', files }], notChecked: files });
 });
 
 test('a run without raw/post.json has no record', () => {
