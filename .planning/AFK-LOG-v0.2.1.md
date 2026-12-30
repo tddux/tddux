@@ -36,7 +36,10 @@ Lars, 2026-12-30 (02:00 CET): "/lars-mode You are running in AFK mode overnight"
 
 ## Open for Lars
 
-None yet.
+1. **Leftover worktree of plan 40-03.** `.claude/worktrees/agent-a6cc5835d0eb6080b`, branch
+   `worktree-agent-a6cc5835d0eb6080b`, merged in c654bb75; it holds nothing uncommitted, only its own
+   `tools/evals/node_modules`. The command that would have removed it was denied, so Claude left it. Recommendation: remove the
+   worktree and its branch. Default applied: left in place; it blocks nothing.
 
 ## Decision log (append only; stamped with `date -u`)
 
@@ -47,3 +50,4 @@ None yet.
 | 2026-12-30T01:00Z | Probe harness for 40-06 and 40-07 rebuilt in `C:/tmp/slim-claude-p/guard-40` as one shared `harness.ts` with an entry file per set, where the plans copy `run-spike.ts`. Dry run, ledger refusal and working-folder refusal proved free; no session has run | type-check exit 0; ledger control exit 2 |
 | 2026-12-30T01:02Z | Lars: "PowerToys Awake is enabled with \"Keep awake indefinitely\" enabled". Claude's own keep-awake process stopped | Awake process running, its settings file says mode 1 |
 | 2026-12-30T01:02Z | Lars: "Pre-approve paid runs for this milestone". Contract updated; Phases 42 and 43 no longer stop for a yes on their runs | Lars's message |
+| 2026-12-30T01:18Z | Plan 40-03 merged (c654bb75); 601 tests of the hooks folder and the affected eval checks pass on the merged tree. Three reviewers started on it. Push held until Evals mutation on ab92fad7 finishes, since a new push could cancel it | re-run on the merged tree; `gh run list` |
