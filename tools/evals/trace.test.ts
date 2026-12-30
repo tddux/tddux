@@ -5,7 +5,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { limitStopped, modelRefusal, namesModel, outFiles, slimOutputSchema, toolCalls, traceModels, traceResult } from './trace.ts';
+import { limitStopped, modelRefusal, namesModel, outFiles, sessionEvents, slimOutputSchema, toolCalls, traceModels, traceResult } from './trace.ts';
 
 const usage = {
   'claude-sonnet-5-5': { inputTokens: 10, outputTokens: 20, cacheReadInputTokens: 30, cacheCreationInputTokens: 40 },
@@ -155,6 +155,106 @@ test('toolCalls pairs each tool_use with its tool_result by id and marks errors 
     { id: 't5', name: 'Bash', input: { command: 'grep -v x' }, isError: true, denied: true, exitCode: null },
     { id: 't6', name: 'Bash', input: { command: 'echo' }, isError: false, denied: false, exitCode: null },
   ]);
+});
+
+// One entry of each kind in the full shape Claude Code 2.1.358 writes, with made-up texts, so a changed format shows here.
+const editPatch = [{ oldStart: 1, oldLines: 2, newStart: 1, newLines: 2, lines: [' one', '-two', '+three'] }];
+const callEntry = (id: string, name: string): unknown => ({
+  type: 'assistant',
+  timestamp: '2026-12-30T10:00:01.000Z',
+  message: { role: 'assistant', content: [{ type: 'tool_use', id, name, input: { file_path: 'S:\\run\\src\\a.ts' } }] },
+});
+const resultEntry = (id: string, toolUseResult: unknown, isError = false): unknown => ({
+  type: 'user',
+  timestamp: '2026-12-30T10:00:02.000Z',
+  message: { role: 'user', content: [{ type: 'tool_result', tool_use_id: id, content: 'The file has been updated.', is_error: isError }] },
+  toolUseResult,
+});
+const editResult = {
+  filePath: 'S:\\run\\src\\a.ts',
+  oldString: 'two',
+  newString: 'three',
+  originalFile: 'one\ntwo\n',
+  structuredPatch: editPatch,
+  userModified: false,
+  replaceAll: false,
+};
+
+test('sessionEvents gives the replies and the edit results in the order of the entries', () => {
+  const entries = [
+    { type: 'assistant', timestamp: '2026-12-30T10:00:00.000Z', message: { role: 'assistant', content: [{ type: 'text', text: 'First.' }] } },
+    callEntry('e1', 'Edit'),
+    resultEntry('e1', editResult),
+    callEntry('w1', 'Write'),
+    resultEntry('w1', {
+      type: 'create',
+      filePath: 'S:\\run\\src\\b.ts',
+      content: 'new\n',
+      structuredPatch: [],
+      originalFile: null,
+      userModified: false,
+    }),
+    { type: 'assistant', message: { role: 'assistant', content: [{ type: 'text', text: 'Done.' }] } },
+  ];
+
+  assert.deepEqual(sessionEvents(entries), [
+    { kind: 'reply', time: '2026-12-30T10:00:00.000Z', text: 'First.' },
+    {
+      kind: 'edit',
+      id: 'e1',
+      time: '2026-12-30T10:00:02.000Z',
+      path: 'S:\\run\\src\\a.ts',
+      original: 'one\ntwo\n',
+      patch: [{ oldStart: 1, lines: [' one', '-two', '+three'] }],
+      written: null,
+    },
+    {
+      kind: 'edit',
+      id: 'w1',
+      time: '2026-12-30T10:00:02.000Z',
+      path: 'S:\\run\\src\\b.ts',
+      original: null,
+      patch: [],
+      written: { content: 'new\n', created: true },
+    },
+    { kind: 'reply', time: null, text: 'Done.' },
+  ]);
+});
+
+test('sessionEvents reads no reply out of a user entry, such as the text of a loaded skill', () => {
+  const entries = [{ type: 'user', message: { content: [{ type: 'text', text: 'GREEN: case -- adds passes; 1 tests green' }] } }];
+
+  assert.deepEqual(sessionEvents(entries), []);
+});
+
+test('sessionEvents gives no edit for a call whose result is a string, an error or a refusal', () => {
+  const refused = {
+    type: 'user',
+    permissionDecision: { decision: 'reject' },
+    message: { content: [{ type: 'tool_result', tool_use_id: 'r1', content: 'no' }] },
+    toolUseResult: editResult,
+  };
+  const entries = [
+    callEntry('s1', 'Edit'),
+    resultEntry('s1', 'Error: String to replace not found in file.'),
+    callEntry('e1', 'Edit'),
+    resultEntry('e1', editResult, true),
+    callEntry('r1', 'Edit'),
+    refused,
+  ];
+
+  assert.deepEqual(sessionEvents(entries), []);
+});
+
+test('sessionEvents reads a time that is no ISO time as none, and gives nothing for a part or a result of another kind', () => {
+  const entries = [
+    { type: 'assistant', timestamp: 'soon', message: { content: [{ type: 'text', text: 'Hi.' }, { type: 'thinking', thinking: 'x' }] } },
+    callEntry('b1', 'Bash'),
+    resultEntry('b1', { stdout: 'ok', stderr: '' }),
+    { type: 'user', message: { content: [{ type: 'text', text: 'x' }] }, toolUseResult: editResult },
+  ];
+
+  assert.deepEqual(sessionEvents(entries), [{ kind: 'reply', time: null, text: 'Hi.' }]);
 });
 
 test('limitStopped tells a session the usage limit ended from one that reported its work', () => {

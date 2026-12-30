@@ -375,7 +375,7 @@ function uniqueCalls(calls: readonly ToolCall[]): ToolCall[] {
 
 // A refused call, or a call whose result is an error (an Edit that found no match), changed nothing; a command that ran
 // and exited non-zero, such as a test run with a failing test, did run.
-function tookEffect(call: ToolCall): boolean {
+export function tookEffect(call: ToolCall): boolean {
   return !call.denied && (!call.isError || call.exitCode !== null);
 }
 

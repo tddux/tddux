@@ -185,6 +185,8 @@ const conversationSchema = z.object({
   type: z.enum(['assistant', 'user']),
   message: z.object({ content: z.array(z.unknown()) }),
   permissionDecision: z.object({ decision: z.string().optional().catch(undefined) }).optional().catch(undefined),
+  timestamp: z.iso.datetime().optional().catch(undefined),
+  toolUseResult: z.unknown().optional(),
 });
 
 const toolUsePartSchema = z.looseObject({ type: z.literal('tool_use') });
@@ -264,6 +266,80 @@ export function toolCalls(entries: readonly unknown[]): ToolCall[] {
       denied: found?.entry.permissionDecision?.decision === 'reject' || (isError && refusal(content)),
       exitCode: exitCode(isError, content),
     };
+  });
+}
+
+// structuredPatch lists each hunk's kept, removed and added lines behind ' ', '-' and '+'; a line that starts with a
+// backslash says that the line before it ends the file without a line break.
+const hunkSchema = z.object({ oldStart: z.number(), lines: z.array(z.string()) });
+
+export type Hunk = z.infer<typeof hunkSchema>;
+
+// What Claude Code records for an Edit or a Write that changed a file. originalFile is null for a large file and for a
+// file a Write created; only a Write has content and type.
+const editResultSchema = z.object({
+  filePath: z.string(),
+  originalFile: z.string().nullable(),
+  structuredPatch: z.array(hunkSchema),
+  content: z.string().optional(),
+  type: z.string().optional(),
+});
+
+export interface Reply {
+  readonly kind: 'reply';
+  readonly time: string | null;
+  readonly text: string;
+}
+
+export interface EditEvent {
+  readonly kind: 'edit';
+  readonly id: string;
+  readonly time: string | null;
+  readonly path: string;
+  // The file's text before the call, or null where the transcript leaves it out.
+  readonly original: string | null;
+  readonly patch: readonly Hunk[];
+  // A Write's own fields, or null for an Edit.
+  readonly written: { readonly content: string; readonly created: boolean } | null;
+}
+
+export type SessionEvent = Reply | EditEvent;
+
+// The session's replies and the results of its Edit and Write calls, in the order of the entries.
+export function sessionEvents(entries: readonly unknown[]): SessionEvent[] {
+  const failed = new Set(toolCalls(entries).flatMap(({ id, isError, denied }) => (isError || denied ? [id] : [])));
+
+  return parts(entries).flatMap(({ part, entry }): SessionEvent[] => {
+    const time = entry.timestamp ?? null;
+
+    if (entry.type === 'assistant') {
+      const reply = textPartSchema.safeParse(part).data;
+
+      return reply === undefined ? [] : [{ kind: 'reply', time, text: reply.text }];
+    }
+
+    const result = toolResultSchema.safeParse(part).data;
+    const edit = editResultSchema.safeParse(entry.toolUseResult).data;
+
+    const id = String(result?.tool_use_id);
+
+    if (result === undefined || edit === undefined || failed.has(id)) {
+      return [];
+    }
+
+    const { filePath, originalFile, structuredPatch, content, type } = edit;
+
+    return [
+      {
+        kind: 'edit',
+        id,
+        time,
+        path: filePath,
+        original: originalFile,
+        patch: structuredPatch,
+        written: content === undefined ? null : { content, created: type === 'create' },
+      },
+    ];
   });
 }
 
