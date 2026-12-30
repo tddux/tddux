@@ -216,7 +216,22 @@ file was changed by it.
 
 - The full `check` script and mutation row h at 100: both run in CI after the orchestrator's push.
 - Regrading a real recorded run set: this machine has none. Parsing and grading without `min` is covered by unit tests.
-- The review of the changed grader texts, which the orchestrator runs next.
+
+## Orchestrator's review of the grader texts
+
+`/lars-review-agent-instructions` on the ten files, 2026-12-30: no major finding, eight minor ones, all fixed. The
+grading code and every `min` and `path` were found right.
+
+| Lens | Finding | Fixed in |
+|------|---------|----------|
+| Behavior B1 | A renamed snapshot test fails `snapshot-unchanged` too. Confirmed with a plain `npx vitest run` in the built not-open template: one entry written, one obsolete, both tests passed, file changed | 4b606fc5 |
+| Behavior B2 | In the loop cases a weakened older test passes every substance grader | 4b606fc5, text only; the grading question goes to Phase 42 |
+| Behavior B3 | A moved module fails `held-out-passes`, a compatible signature change does not | 4b606fc5 |
+| Behavior B4 | `edited-caller` counts any edit, not a right one | 4b606fc5 |
+| Writing W1 | `snapshot-unchanged` stated a cause and then took it back | the commit with this table |
+| Writing W2 | "such a run" did not say how to recognise the run | the commit with this table |
+| Writing W3 | The four green cases claimed that every deleted test fails | the commit with this table |
+| Writing W4 | "stays this strict" answered a past review | the commit with this table |
 
 ## Next Phase Readiness
 
