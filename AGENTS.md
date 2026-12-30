@@ -115,22 +115,35 @@ caller, the main conversation included, it:
 
 How to work under it:
 
-- To get something from a book, ask `oracle` a question and give it the index path of one book. To check a draft, use
-  `oracle-reviewer`. Start both with the Agent tool, not from a workflow script.
-- Search with the Grep tool, not a shell command. Put a commit message that names the folder in a file, for
-  `git commit -F <file>`.
+- To get something from a book, ask `oracle` a question and give it the index path of one book, which has the form
+  `.oracle/<book>/index.md`. To check a draft, use `oracle-reviewer`. If you do not know the book's folder, ask Lars, or
+  your caller.
+- Start both agents with the Agent tool. The guard does not recognize an agent that a workflow script starts, and
+  refuses it.
+- Search with the Grep tool. It leaves out only the lines that name the folder, while a shell search loses its whole
+  output.
+- Put a commit message that names the folder in a file, for `git commit -F <file>`.
 - When output is withheld, never repeat a command that changes something: check its effect first.
 - Do not write the name another way to get past a refusal.
-- Add or move books in a terminal outside Claude Code, not with a `!` command.
+- Only Lars adds or moves books, in a terminal outside Claude Code and not with a `!` command.
 
-The guard misses saved output files and background output that are read later, lines that a Monitor command streams,
-output that holds book text without the folder's name, a path that a command builds or matches with a wildcard, the
-folder's Windows short name, and results of MCP and LSP tools. Do not use these to reach the books.
+The guard misses the following. Do not use any of it to reach the books:
 
-It is off in a session that was not started at the repository root or has left it, without project settings, with hooks
-disabled, in a folder that is not trusted, in a Claude Code version without plugin mods, and when the mod does not load.
+- saved output files and background output that are read later
+- lines that a Monitor command streams
+- output that holds book text without the folder's name
+- a path that a command builds or matches with a wildcard, and the folder's Windows short name
+- results of MCP and LSP tools
 
-If a notice says that the guard failed, or it refuses calls that do not name the folder, stop and tell Lars, or your
-caller. Do not repair it or switch it off. Lars restores `.claude/mods/oracle-firewall`, or sets
-`oracle-firewall@tddux-dev` to `false` in `.claude/settings.json`, in a terminal outside Claude Code, and then runs
-`/reload-plugins`.
+It also does not protect its own files. It is off:
+
+- in a session that was not started at the repository root, or has left it
+- without project settings, or with hooks disabled
+- in a folder that is not trusted
+- in a Claude Code version without plugin mods, and when the mod does not load
+
+If a notice says that the guard or its check failed, go on without that call, or stop if the work needs it. Either way,
+tell Lars, or your caller. If the guard refuses calls that do not name the folder, stop and tell them at once. Do not
+repair it or switch it off. In a terminal outside Claude Code, Lars restores `.claude/mods/oracle-firewall`, or sets
+`oracle-firewall@tddux-dev` to `false` under `enabledPlugins` in `.claude/settings.local.json` until it is repaired, and
+then runs `/reload-plugins`.

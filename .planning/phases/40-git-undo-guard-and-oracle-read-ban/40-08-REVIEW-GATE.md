@@ -1,0 +1,45 @@
+# Plan 40-08 review gate
+
+Reviewed: the AGENTS.md section "The book store is sealed by a guard" and `.claude/settings.json`, 2026-12-30. The
+decisions are Claude's (AFK run) unless quoted. No reviewer found a blocker.
+
+| Reviewer | Verdict |
+|----------|---------|
+| D: `thermos-experimental:claude-thermo-nuclear-reviewer` | 2 major, 7 minor; the settings file is safe to load |
+| Q: `thermos-experimental:claude-thermo-nuclear-code-quality-reviewer` | 2 major, 7 minor |
+| W: `/lars-review-agent-instructions`, writing | 1 major, 5 minor |
+| B: `/lars-review-agent-instructions`, behavior | 0 major, 6 minor |
+| S: `plugin-dev:skill-reviewer`, on the text after the fixes | pending |
+
+## Fixed
+
+D and Q in 3652e338, W and B in the commit that adds this file.
+
+- D5, Q1: the section said that any mention is refused. It now says which mentions are.
+- D1: the guard is off in a session that was not started at the repository root.
+- D2: never repeat a withheld command that changes something.
+- D6, D7, D8: what to do when book text arrives by accident; wildcards; worktree copies.
+- Q2, W6: shorter, with the misses and the off cases as lists.
+- D4, Q3: no status note about `!` commands. Only Lars adds books (W4).
+- W1, B2, D9: on a failed check, go on as the guard's own notice says, and always report it.
+- W3, B4: the form of the index path, and whom to ask for it.
+- W5, Q5: why a workflow script cannot start the two agents. Row "Owed elsewhere" of the 40-04 gate has the reason.
+- B6, Q4: the emergency switch goes in the untracked local settings file.
+- Q7, Q8, Q9: a line in the plugin's own README on the install warning, and two lines of CLAUDE.md.
+
+## Departures from the plan
+
+- The section has no pointer to README.md's git-undo guard (Q6): the two guards have nothing to do with each other.
+- For Task 2, Lars types `! true # .oracle` instead of `! ls .oracle` (D4). It answers the same question, and a miss
+  shows no file names.
+
+## Not fixed
+
+- **D3, a way to see the diff of a tracked file that names the folder.** Declined: `git diff --output` would teach the
+  first listed miss. Read opens the file itself.
+- **B1, permission rules that ask before an edit of the guard's own files.** Lars decides, since D-16 limits the settings
+  file to two keys. The section says that the guard does not protect its own files.
+- **W2, B3, `CLAUDE.md` names "`git grep`/`rg` for search".** Lars decides: the line is a constraint of his in
+  PROJECT.md. The section gives its reason for the Grep tool.
+- **B5, a worktree or second clone may load the first checkout's copy of the mod.** Task 3 checks it after the reload:
+  read which path Claude Code keeps for `tddux-dev`, then again from a session in a worktree.
