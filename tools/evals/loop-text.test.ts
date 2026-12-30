@@ -64,7 +64,7 @@ const coachKindSentences: ReadonlyArray<[string, RegExp]> = [
   ],
   [
     'no change',
-    /when\s+the\s+green\s+step's\s+procedure\s+ends\s+without\s+a\s+change\s+\(the\s+test\s+already\s+passes,\s+or\s+a\s+preparation\s+comes\s+first\),\s+say\s+so\s+and\s+name\s+what\s+comes\s+next;/g,
+    /when\s+the\s+green\s+step's\s+procedure\s+ends\s+without\s+a\s+change,\s+for\s+example\s+because\s+the\s+test\s+already\s+passes,\s+another\s+test\s+was\s+already\s+red,\s+or\s+a\s+preparation\s+or\s+a\s+simpler\s+test\s+comes\s+first,\s+say\s+why\s+and\s+name\s+what\s+the\s+procedure\s+says\s+comes\s+next;/g,
   ],
 ];
 
