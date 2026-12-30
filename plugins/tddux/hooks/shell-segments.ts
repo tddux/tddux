@@ -242,7 +242,7 @@ export function shellSegments(command: string, dialect: Dialect): readonly (read
       reading.arithmetic = arithmetic;
     } else if (character === ')') {
       close(')');
-    } else if (character === '#' && reading.word === undefined) {
+    } else if (character === '#' && !reading.word) {
       comment = true;
     } else if (blanks.has(character)) {
       endWord();

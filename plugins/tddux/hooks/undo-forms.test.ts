@@ -298,6 +298,7 @@ const undoRows = [
   { command: '$a , $b = git stash', dialect: 'powershell', form: 'git stash' },
   { command: '$a, [string]$b = git stash', dialect: 'powershell', form: 'git stash' },
   { command: "bash -c '$SETUP; git stash' $NAME", dialect: 'bash', form: 'git stash' },
+  { command: "(ls)# it's\ngit stash", dialect: 'bash', form: 'git stash' },
 ] as const;
 
 const passRows = [
