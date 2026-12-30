@@ -109,8 +109,11 @@ export const register: Register = (on) => {
       return next(e);
     }
 
+    // Decided before the log is awaited, since the step can end meanwhile.
+    const refused = refusedAfterFailure(steps, e);
+
     await log($, { event: 'tool.call', agentId: e.agentId, tool: e.tool, verdict: 'failed' });
 
-    return refusedAfterFailure(steps, e) ? { deny: guardFailedText } : next(e);
+    return refused ? { deny: guardFailedText } : next(e);
   });
 };

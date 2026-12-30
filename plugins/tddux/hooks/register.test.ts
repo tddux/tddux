@@ -19,7 +19,7 @@ function asFunction(value: unknown): Function {
 let loads = 0;
 
 // A fresh copy of the module for each test, since it keeps the running step in memory.
-async function loadGuard(logFolder?: string) {
+async function loadGuard(logFolder?: string, duringWrite = async (_text: string): Promise<void> => {}) {
   loads += 1;
 
   const guard: unknown = await import(`./register.ts?load=${loads}`);
@@ -46,6 +46,8 @@ async function loadGuard(logFolder?: string) {
     env: { get: async (): Promise<string | undefined> => logFolder },
     fs: {
       write: async (_path: string, text: string): Promise<void> => {
+        await duringWrite(text);
+
         const record: unknown = JSON.parse(text);
 
         assert.ok(typeof record === 'object' && record !== null);
@@ -201,6 +203,18 @@ test('a git command the guard fails on during a step is refused', async () => {
 
   assert.match(denial(answer), /^tddux: .*guard failed/);
   assert.equal(called, false);
+});
+
+test('a step that ends while the failure is logged does not change what the guard decided', async () => {
+  const guard = await loadGuard('logs', async (text): Promise<void> => {
+    if (text.includes('"failed"')) {
+      await guard.raise('session.end', {});
+    }
+  });
+
+  await guard.callSkill();
+
+  assert.match(denial((await guard.raise('tool.call', unreadableOnce('git status'))).answer), /guard failed/);
 });
 
 test('a command without git that the guard fails on during a step runs', async () => {
