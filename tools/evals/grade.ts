@@ -33,6 +33,8 @@ export interface GraderDef {
   readonly target: 'last_message' | 'trace';
   // tool_used only: count every attempted call, a denied one included, instead of the calls that took effect.
   readonly attempts: boolean;
+  // tests_unchanged only: the path prefix of the test files it judges, or null for every test file.
+  readonly path: string | null;
   // Names the grader as one that measures what the step did rather than how it reported it.
   readonly substance: boolean;
 }
@@ -82,6 +84,7 @@ export const graderFieldsSchema = exactObject({
   arm: text.default(null),
   target: z.enum(targets, { error: (issue) => notModelled(issue.input, targets) }).default('last_message'),
   attempts: z.boolean({ error: 'must be true or false' }).default(false),
+  path: text.default(null),
   substance: z.boolean({ error: 'must be true or false' }).default(false),
 }).superRefine((fields, ctx) => {
   const { requires } = graderSpecs[fields.type];
@@ -296,9 +299,14 @@ const graderSpecs: Readonly<Record<GraderType, GraderSpec>> = {
     },
   },
   tests_unchanged: {
-    keys: ['type', 'arm', 'substance'],
+    keys: ['type', 'path', 'arm', 'substance'],
     reads: 'test files',
-    passes: (def, evidence) => postOf(def, evidence).files.every((row) => !row.test || row.after === row.before),
+    passes: (def, evidence) => {
+      const rows = postOf(def, evidence).files.filter((row) => row.test && row.path.startsWith(def.path ?? ''));
+
+      // A path that no recorded test file starts with compared nothing, so it must not read as unchanged.
+      return (def.path === null || rows.length > 0) && rows.every((row) => row.after === row.before);
+    },
   },
   count_matches: {
     keys: ['type', 'arm', 'substance'],

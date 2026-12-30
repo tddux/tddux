@@ -111,13 +111,14 @@ test('graderKey ignores the grader name and orders the fields', () => {
     arm: null,
     target: 'last_message',
     attempts: false,
+    path: null,
     substance: false,
   };
 
   assert.equal(graderKey(def), graderKey({ ...def, name: 'b' }));
   assert.equal(
     graderKey(def),
-    '{"arm":null,"attempts":false,"flags":"","inputMatch":null,"max":null,"minCalls":1,"minPassed":null,"pattern":"x","target":"last_message","tool":null,"type":"regex"}',
+    '{"arm":null,"attempts":false,"flags":"","inputMatch":null,"max":null,"minCalls":1,"minPassed":null,"path":null,"pattern":"x","target":"last_message","tool":null,"type":"regex"}',
   );
 });
 
@@ -754,6 +755,7 @@ test('a grader definition with no fixture is reported once, at the first case th
     arm: null,
     target: 'last_message',
     attempts: false,
+    path: null,
     substance: false,
   });
 
