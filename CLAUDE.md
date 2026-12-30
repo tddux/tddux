@@ -74,6 +74,9 @@ usable.
 |   '-- tddux/                          # plugin root (source: "./plugins/tddux")
 |       |-- .claude-plugin/
 |       |   '-- plugin.json              # plugin manifest (see below)
+|       |-- hooks/
+|       |   |-- hooks.json               # names the hooks module
+|       |   '-- register.ts              # the git-undo guard; its other modules and tests sit beside it
 |       |-- skills/
 |       |   '-- tddux-green/                  # one folder per skill; dir name -> command /tddux:tddux-green
 |       |       |-- SKILL.md             # required; frontmatter + body (< 500 lines)
@@ -83,7 +86,7 @@ usable.
 |-- LICENSE                              # MIT
 - `marketplace.json` MUST live at `<repo>/.claude-plugin/marketplace.json`.
 - Relative `source` paths resolve against the **marketplace root** (the dir that
-- Component dirs (`skills/`) live at the plugin root, NOT inside `.claude-plugin/`.
+- Component dirs (`skills/`, `hooks/`) live at the plugin root, NOT inside `.claude-plugin/`.
 - The skill's **directory name** (`tddux-green`) determines the invocation command
 - `skills/` is auto-discovered from the plugin root; no path config in `plugin.json` is needed.
 ## Concrete Manifests (copy-ready for this repo)
@@ -98,7 +101,7 @@ usable.
 - `name` must match `^[a-z][a-z0-9]*(-[a-z0-9]+)*$` -- `tddux` passes.
 - `version` follows semver `MAJOR.MINOR.PATCH`. Start at `0.1.0`.
 - Because the plugin lives in a monorepo-style subdir, you MAY use the object form
-- No `commands`/`agents`/`hooks`/`mcpServers` path fields -- rely on auto-discovery of `skills/`.
+- No `commands`/`agents`/`hooks`/`mcpServers` path fields -- rely on auto-discovery of `skills/` and `hooks/hooks.json`.
 ### `plugins/tddux/skills/tddux-green/SKILL.md` (frontmatter skeleton)
 # tddux-green: Green step by Transformation Priority Premise
 | Field | Value for tddux-green | Reason |
@@ -123,7 +126,7 @@ usable.
 | Avoid | Why | Use Instead |
 |-------|-----|-------------|
 | `commands/` directory for the TPP feature | Custom commands have been MERGED into skills; a plugin subdirectory skill already produces the `/tddux:tddux-green` command. `commands/` is the legacy layout. | A single `skills/tddux-green/SKILL.md`. |
-| `agents/`, `hooks/`, `.mcp.json` in `tddux` | Out of scope per PROJECT.md; skill-first. Adds surface area and validation risk with no v1 value. | Skill-only plugin; add later if a real need appears. |
+| `agents/`, `.mcp.json`, or a second hooks module in `tddux` | Adds surface area and validation risk with no shown need. | Skills plus the one hooks module, the git-undo guard; add more only if a real need appears. |
 | `npm` source for the plugin | Git-based marketplace install is sufficient for v1 and needs no publish pipeline. | Relative `source: "./plugins/tddux"` in a GitHub-hosted marketplace. |
 | `version` field in `SKILL.md` frontmatter | NOT in the current Claude Code skill frontmatter spec (see below). Harmless but noise. | Version the plugin via `plugin.json`, not the skill. |
 | `version` in BOTH `plugin.json` and the marketplace entry | `plugin.json` wins silently; the other is masked and triggers a validator warning. | Declare `version` in `plugin.json` only. |
@@ -134,7 +137,7 @@ usable.
 |-------------|-------------|-------------------------|
 | Relative-path source `"./plugins/tddux"` (single repo) | `github` / `git-subdir` / `url` / `npm` source objects | Use `github`/`git-subdir` if the plugin lives in a DIFFERENT repo than the marketplace, or for URL-only marketplace distribution (relative paths do NOT resolve when users add via a direct `marketplace.json` URL -- only that file is fetched). |
 | `version` in `plugin.json`, bump per release | Omit `version` everywhere (commit-SHA versioning) | Rapid internal iteration where "every push = update" is desired and human-readable semver is not needed. |
-| Skill-only plugin | Plugin bundling agents/hooks/MCP | When TDD workflows need deterministic automation (e.g., a pre-commit test hook) -- future milestones, not v1. |
+| Skills plus one hooks module | Plugin that also bundles agents or MCP servers | When a TDD workflow needs them; none does yet. |
 | `owner.email` = `larsbrinknielsen@gmail.com` | Omit email | Only omit if you do not want a public contact; PROJECT.md requires the public contact, so include it. Never use the work email in this public repo. |
 ## Version Compatibility / Min-Version Notes
 | Feature | Min Claude Code version | Relevance to v1 |

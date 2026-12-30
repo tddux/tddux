@@ -39,6 +39,10 @@ In Claude Code, add the marketplace and install the plugin:
 /plugin install tddux@tddux
 ```
 
+While it installs, Claude Code warns that a hook of the plugin may approve or rewrite every tool
+call before you are asked. The hook is [the git-undo guard](#the-git-undo-guard). It can refuse a
+call, but it never approves or rewrites one.
+
 Then invoke the skills by name, or let Claude pick them up while you work:
 
 ```
