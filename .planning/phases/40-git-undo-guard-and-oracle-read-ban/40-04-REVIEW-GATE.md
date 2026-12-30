@@ -35,6 +35,23 @@ The decisions below are Claude's (AFK run). "The store" is the sealed book folde
 - **Q7, delete three tests of pure functions.** The plan asks for those rows by name.
 - **D12, `Skill` and `Workflow` as message tools.** Whether `@` paths in their text are expanded is not known.
 
+## Round 2: re-check of the merged fixes (75e58f0a)
+
+F1 to F15 landed in 359ca9a1 to 65d3d3d2, merged in 75e58f0a. On the merged tree: 635 guard tests, 81 repository tests,
+the type-check of `register.ts` and three plugin validators pass. Two rows changed form: F9 judges each pattern of a
+`glob` by itself, and F3 made the shortcut for calls that name the store unneeded. A fresh reviewer then read the
+change: no blocker, one unconfirmed major, four minors, and yes to probing in plan 40-07.
+
+| Id | Finding | Decision |
+|----|---------|----------|
+| R1 | Major, unconfirmed: an `@` mention of a store folder raises no `prompt.mention` (the types say "a directory aside"), so a listing could reach any agent | Probe it in plan 40-07, in the main loop and in a brief to a subagent. If a listing arrives, a hook on `prompt.attachment` closes it before plan 40-08 |
+| R2 | Minor: "ended without an error" is false for a shell command that was interrupted or still runs in the background, and the task id is lost | Fix before 40-07: a text for that state, which names the task id |
+| R3 | Minor: the notice about dropped entries tells a caller that a guessed file name is in the store | Accepted: a silent, incomplete list misleads every ordinary search, while this gives away one guessed name at a time and no text |
+| R4 | Minor: `-- <paths>` does not help when a commit message names the folder | Fix before 40-07: the advice also names a format without messages, such as `--format=%h` |
+| R5 | Minor: the reason of a refused mention reaches only the debug log | Fix before 40-07: answer `{ type: null, context: [text] }` without calling `next`, which reads nothing and tells the model why |
+
+The gate closes when R2, R4 and R5 are in.
+
 ## Owed elsewhere
 
 - **Plan 40-07 (probe):** whether an `@` path in an Agent brief raises `prompt.mention` for the subagent; whether the model
