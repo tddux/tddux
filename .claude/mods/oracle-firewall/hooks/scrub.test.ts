@@ -10,6 +10,7 @@ import {
   scrubGrep,
   withheldErrorText,
   withheldText,
+  withheldUnfinishedText,
 } from './scrub.ts';
 
 const storeFile = '.oracle/made-up/quokka.md';
@@ -112,6 +113,19 @@ withheldRows.forEach(({ name, result }) => {
   });
 });
 
+test('a withheld result of an interrupted command does not say that the command ended', () => {
+  const ran = { result: { stdout: storeFile, stderr: '', interrupted: true } };
+
+  assert.deepEqual(decideScrub(ran).answer, { deny: withheldUnfinishedText() });
+});
+
+test('a withheld result of a command that runs on in the background names its task', () => {
+  const ran = { result: { stdout: storeFile, stderr: '', interrupted: false, backgroundTaskId: 'b1' } };
+
+  assert.deepEqual(decideScrub(ran).answer, { deny: withheldUnfinishedText('b1') });
+  assert.match(withheldUnfinishedText('b1'), /background as task b1/);
+});
+
 const withheldErrorRows = [
   { name: 'text', ran: { isError: true, result: undefined, text: `rg: ${storeFile}: denied` } },
   { name: 'stored result', ran: { isError: true, result: `Error: ${storeFile}` } },
@@ -196,15 +210,18 @@ test('the texts for a withheld output say whether the call ended in an error', (
   assert.match(withheldErrorText, /ended in an error, and its output was withheld/);
 });
 
-Object.entries({ withheldText, withheldErrorText }).forEach(([name, text]) => {
-  test(`${name} gives the true cause and two ways to go on`, () => {
+const withheldTexts = { withheldText, withheldErrorText, withheldUnfinishedText: withheldUnfinishedText('b1') } as const;
+
+Object.entries(withheldTexts).forEach(([name, text]) => {
+  test(`${name} gives the true cause and the ways to go on`, () => {
     assert.match(text, /a line of it names the folder of the sealed book store/);
     assert.match(text, /open it with Read/);
     assert.match(text, /`-- <paths>`/);
+    assert.match(text, /`--format=%h`/);
   });
 });
 
-const texts = { droppedNotice, withheldText, withheldErrorText, scrubFailedText } as const;
+const texts = { droppedNotice, ...withheldTexts, scrubFailedText } as const;
 
 Object.entries(texts).forEach(([name, text]) => {
   test(`${name} says who speaks and holds nothing of an output`, () => {
