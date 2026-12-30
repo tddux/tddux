@@ -60,11 +60,7 @@ const coachKindSentences: ReadonlyArray<[string, RegExp]> = [
   ],
   [
     'walk-through',
-    /for\s+green,\s+the\s+named\s+move,\s+a\s+transformation\s+or\s+a\s+change\s+kind,\s+and\s+the\s+smallest\s+change\s+that\s+makes\s+the\s+test\s+pass;/g,
-  ],
-  [
-    'no change',
-    /when\s+the\s+green\s+step's\s+procedure\s+ends\s+without\s+a\s+change,\s+for\s+example\s+because\s+the\s+test\s+already\s+passes,\s+another\s+test\s+was\s+already\s+red,\s+or\s+a\s+preparation\s+or\s+a\s+simpler\s+test\s+comes\s+first,\s+say\s+why\s+and\s+name\s+what\s+the\s+procedure\s+says\s+comes\s+next;/g,
+    /for\s+green,\s+the\s+named\s+move,\s+a\s+transformation\s+or\s+a\s+change\s+kind,\s+and\s+the\s+smallest\s+change\s+that\s+makes\s+the\s+test\s+pass,\s+or,\s+when\s+the\s+green\s+step's\s+procedure\s+ends\s+without\s+a\s+change,\s+why\s+it\s+does\s+and\s+what\s+it\s+says\s+comes\s+next;/g,
   ],
 ];
 
