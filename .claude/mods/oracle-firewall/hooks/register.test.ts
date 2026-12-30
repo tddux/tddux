@@ -212,7 +212,7 @@ test('a mention guard that fails refuses a mention that names the store', async 
   assert.equal(calls.next, 0);
 });
 
-const files ={ durationMs: 1, truncated: false } as const;
+const files = {durationMs: 1, truncated: false } as const;
 
 test('the scrub is asked about searches and shells only', () => {
   assert.deepEqual(registrations()[scrub]?.matcher, { tool: ['Glob', 'Grep', 'Bash', 'PowerShell', 'Monitor'] });
