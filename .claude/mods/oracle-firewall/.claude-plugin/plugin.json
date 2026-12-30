@@ -1,0 +1,10 @@
+{
+  "name": "oracle-firewall",
+  "version": "0.1.0",
+  "description": "Keeps every agent except oracle and oracle-reviewer out of this repository's sealed book store.",
+  "author": {
+    "name": "Lars Gyrup Brink Nielsen",
+    "email": "larsbrinknielsen@gmail.com"
+  },
+  "license": "MIT"
+}
