@@ -57,6 +57,10 @@ Lars, 2026-12-30 (02:00 CET): "/lars-mode You are running in AFK mode overnight"
 6. **Five merged worktrees of Claude's agents** under `.claude/worktrees/`. Recommendation: delete them with their
    branches. Lars, 2026-12-30: "5: OK". All five are deleted. Closed.
 
+7. **The model pins of the evals** (`tools/evals/models.ts`) name Sonnet 5.5 and Opus 5.5, while 5.6 is current and the
+   recorded rule is to pin the current default. Phase 43's discussion settles it: the release run it compares with ran on
+   5.5. Default applied: unchanged, since Phase 41 starts no paid run.
+
 ## Decision log (append only; stamped with `date -u`)
 
 | UTC | Call (Claude's unless quoted) | Evidence |
