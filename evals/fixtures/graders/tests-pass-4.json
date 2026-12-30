@@ -1,6 +1,7 @@
 {
   "grader": {
-    "type": "tests_pass"
+    "type": "tests_pass",
+    "min": 4
   },
   "pass": {
     "toolCalls": [],
@@ -20,7 +21,7 @@
       "schemaVersion": 1,
       "files": [],
       "added": [],
-      "testRun": { "status": 1, "passed": 4, "failed": 0, "skipped": 0 },
+      "testRun": { "status": 0, "passed": 3, "failed": 0, "skipped": 0 },
       "heldOut": null
     }
   }

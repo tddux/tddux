@@ -10,7 +10,7 @@
 import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { evalRepo, listSuites, readCaseYaml, readFrontmatter, readSuite, type Suite } from './cases.ts';
-import { gradeRun, graderFieldsSchema, readGraders, readsOf, slimOnlyGrader, type Evidence, type GraderDef } from './grade.ts';
+import { gradeRun, graderFieldsSchema, lacksMin, readGraders, readsOf, slimOnlyGrader, type Evidence, type GraderDef } from './grade.ts';
 import { z } from 'zod';
 import { errorMessage, exactObject, parseJson, readJson } from './guards.ts';
 import { isMain } from './is-main.ts';
@@ -474,6 +474,10 @@ export function lintCases(repo: string): LintReport {
         problems.push(
           `${shown(repo, lintCase.path)}: grader ${def.name} targets the trace, which only a plugin-eval suite can grade`,
         );
+      }
+
+      if (lacksMin(def)) {
+        problems.push(`${shown(repo, lintCase.path)}: grader ${def.name} states no min, the count of tests that must pass`);
       }
 
       // A plugin-eval run has no post-session step, so the CLI could never grade these.

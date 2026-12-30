@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 import { muirTestEach } from '@muirjs/madrox-node-test';
 
 import { graderKey, lintCases } from './check-cases.ts';
-import type { GraderDef } from './grade.ts';
+import { readGraders, type GraderDef } from './grade.ts';
 
 const root = mkdtempSync(join(tmpdir(), 'tddux-evals-check-cases-')).replaceAll('\\', '/');
 
@@ -470,13 +470,13 @@ test('tests_pass needs a suite testCommand and testPaths, as count_matches does,
   const repo = cleanRepo();
   const apply = `${repo}/evals/tddux-apply/apply-x`;
   put(`${apply}/suite.json`, '{"backend":"slim","target":"kata","testPaths":["test/"],"testCommand":"npx vitest run"}\n');
-  graderFile(`${apply}/apply-x-01/graders/pass.md`, ['type: tests_pass']);
+  graderFile(`${apply}/apply-x-01/graders/pass.md`, ['type: tests_pass', 'min: 4']);
   const ran = (status: number, failed: number): unknown => ({
     toolCalls: [],
     lastMessage: '',
     post: { schemaVersion: 1, files: [], added: [], testRun: { status, passed: 4, failed, skipped: 0 }, heldOut: null },
   });
-  fixture(`${repo}/evals/fixtures/graders/tests-pass.json`, { type: 'tests_pass' }, ran(0, 0), ran(1, 1));
+  fixture(`${repo}/evals/fixtures/graders/tests-pass.json`, { type: 'tests_pass', min: 4 }, ran(0, 0), ran(1, 1));
 
   assert.deepEqual(problems(repo), []);
 
@@ -488,6 +488,27 @@ test('tests_pass needs a suite testCommand and testPaths, as count_matches does,
 
   graderFile(`${repo}/evals/tddux/doing-x/doing-x-01/graders/pass.md`, ['type: tests_pass']);
   expectProblem(repo, /^evals\/tddux\/doing-x\/doing-x-01: grader pass is tests_pass, which only a slim suite can grade$/);
+});
+
+test('a tests_pass grader that states no min still parses, and is a problem in a slim suite and in a plugin-eval one', () => {
+  const repo = cleanRepo();
+  const slimCase = `${repo}/evals/tddux-apply/apply-x/apply-x-01`;
+  const pluginCase = `${repo}/evals/tddux/doing-x/doing-x-01`;
+  const unstated = (problem: string): boolean => problem.includes('states no min');
+  put(`${repo}/evals/tddux-apply/apply-x/suite.json`, '{"backend":"slim","target":"kata","testPaths":["test/"],"testCommand":"npx vitest run"}\n');
+  graderFile(`${slimCase}/graders/pass.md`, ['type: tests_pass']);
+  graderFile(`${slimCase}/graders/count.md`, ['type: count_matches']);
+  graderFile(`${pluginCase}/graders/pass.md`, ['type: tests_pass']);
+
+  assert.equal(readGraders(slimCase).find(({ name }) => name === 'pass')?.minPassed, null);
+  assert.deepEqual(problems(repo).filter(unstated), [
+    'evals/tddux/doing-x/doing-x-01: grader pass states no min, the count of tests that must pass',
+    'evals/tddux-apply/apply-x/apply-x-01: grader pass states no min, the count of tests that must pass',
+  ]);
+
+  graderFile(`${slimCase}/graders/pass.md`, ['type: tests_pass', 'min: 4']);
+  graderFile(`${pluginCase}/graders/pass.md`, ['type: tests_pass', 'min: 4']);
+  assert.deepEqual(problems(repo).filter(unstated), []);
 });
 
 test('an unreadable suite.json or grader is a problem, not a crash', () => {
