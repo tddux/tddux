@@ -116,6 +116,9 @@ const messageRows = [
   { tool: 'AskUserQuestion', input: { questions: [{ question: store }] } },
   { tool: 'PushNotification', input: { message: store } },
   { tool: 'WrapUp', input: { recap: store } },
+  { tool: 'ReportFindings', input: { findings: [{ file: 'a.ts', summary: store, failure_scenario: 'f' }] } },
+  { tool: 'SetGoal', input: { condition: `Nobody read ${store}` } },
+  { tool: 'ScheduleWakeup', input: { delaySeconds: 60, reason: 'r', prompt: `Check ${store}` } },
 ] as const;
 
 messageRows.forEach(({ tool, input }) => {

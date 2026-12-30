@@ -43,6 +43,9 @@ const messageTools: ReadonlySet<string> = new Set([
   'AskUserQuestion',
   'PushNotification',
   'WrapUp',
+  'ReportFindings',
+  'SetGoal',
+  'ScheduleWakeup',
 ]);
 
 function isRecord(value: unknown): value is Record<string, unknown> {
