@@ -122,9 +122,7 @@ export function startedPermissionMode(runDir: string): string | null {
     return null;
   }
 
-  const argv = readJson(file, startedArgvSchema).argv ?? [];
-  const at = argv.indexOf('--permission-mode');
-  const mode = at === -1 ? undefined : argv[at + 1];
+  const mode = readJson(file, startedArgvSchema).argv?.find((_value, index, argv) => argv[index - 1] === '--permission-mode');
 
   return typeof mode === 'string' ? mode : null;
 }

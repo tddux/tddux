@@ -117,8 +117,12 @@ const pinnedLockSchema = z.object({ lockfile: z.object({ sha256: z.string(), fro
 // The key is compared with git's normalized paths, so a `from` that climbs out with ../ never matches a file.
 function pinnedLockfiles(repo: string): Map<string, ReadonlySet<string>> {
   const file = `${repo}/evals/tddux-apply/templates.json`;
-  const recipes = existsSync(file) ? Object.values(readJson(file, templatesSchema.catch({}))) : [];
-  const pins = recipes.flatMap((recipe) => {
+
+  if (!existsSync(file)) {
+    return new Map();
+  }
+
+  const pins = Object.values(readJson(file, templatesSchema.catch({}))).flatMap((recipe) => {
     const parsed = pinnedLockSchema.safeParse(recipe);
 
     return parsed.success && parsed.data.lockfile.from.startsWith('lockfiles/')

@@ -168,7 +168,8 @@ const allowCases: ReadonlyArray<[string, string, string | null, string]> = [
   ],
   ['a suite allowing no npx tool', 'Edit(src/**) Read({plugin}/**)', stagedPlugin, `Edit(src/**) Read(${rulePlugin}/**)`],
   ['an npm rule', 'Bash(npm test)', null, 'Bash(npm test)'],
-  ['a rule already in a no-install spelling', 'Bash(npx --no vitest *)', null, 'Bash(npx --no vitest *)'],
+  ['an npx tool rule that opens the list', 'Bash(npx vitest *) Edit', null, `${noInstallRules('vitest', ' *')} Edit`],
+  ['a rule already in a no-install spelling','Bash(npx --no vitest *)', null, 'Bash(npx --no vitest *)'],
   [
     'the v1 green suite, legacy suffix',
     'Edit Write Read({plugin}/**) Bash(npx vitest:*) Bash(npx tsc:*) Bash(npm test:*) Bash(npm run:*) Bash(cd:*) Bash(grep:*)',

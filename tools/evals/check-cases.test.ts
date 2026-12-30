@@ -244,7 +244,7 @@ test('a committed lockfile whose bytes a template pins may hold upstream email-s
   };
   const emailProblems = (repo: string): readonly string[] => problems(repo).filter((problem) => problem.includes('email'));
 
-  assert.deepEqual(emailProblems(withPin(sha256)), []);
+  assert.deepEqual(problems(withPin(sha256)), []);
   assert.deepEqual(emailProblems(withPin('0'.repeat(64))), [
     'evals/tddux-apply/lockfiles/k/package-lock.json:2: an email-shaped token other than the public contact',
   ]);
