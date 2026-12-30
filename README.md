@@ -324,7 +324,7 @@ undo through git. The guard is there for when the agent does it anyway.
 
 - `git checkout` when it overwrites files: with `-- <path>`, with a revision and a path, with
   two or more paths, with `.`, with `-f`, `-p` or `--pathspec-from-file`, or with `--ours`,
-  `--theirs` or `-m` and a path
+  `--theirs`, `-m` or `--conflict` and a path
 - `git restore`, unless it only unstages (`--staged`)
 - `git stash`, on its own or with `push` or `save`. A stash keeps your work, but it takes the
   work out of your files in the middle of a step.
@@ -369,8 +369,10 @@ the name of a branch. This list is not complete:
 - **Text the guard reads wrongly:** a `$(...)` in a here-document, a Bash `$'...'` string in
   front of the undo, an apostrophe in a PowerShell `<# #>` comment in front of it, a shortened
   option (`git reset --har`), an option in front of the git command that the guard does not
-  know (`git --attr-source HEAD reset --hard`), or a `git clean -e` pattern that looks like a
-  dry run (`git clean -f -e "-n"`)
+  know (`git --attr-source HEAD reset --hard`), a `git clean -e` pattern that looks like a
+  dry run (`git clean -f -e "-n"`), a `cmd` script with no blank between it and its flag
+  (`cmd /c"git stash"`), or a Bash command that goes on after `&>`
+  (`git reset &>/dev/null --hard`)
 - **Other ways to lose work with git:** `git rm -f`, `git apply -R`, `git show` sent to a
   file, `git stash drop`, `git stash clear`, `git submodule update --force`,
   `git submodule foreach`, `git worktree remove --force`, and the `--abort` of a merge,
@@ -382,8 +384,9 @@ the name of a branch. This list is not complete:
 
 **What it refuses by mistake.** During a step it also stops a few commands that do your
 uncommitted work no harm: a `node -e` script that only holds the text of an undo,
-`git checkout -m` with a branch, `git checkout-index -a` with a `--prefix`, and an undo in
-another repository.
+the text of an undo after a `-c` option of a script file (`bash run.sh -c "git stash"`),
+`git checkout` with `-m` or `--conflict` and a branch, `git checkout-index -a` with a
+`--prefix`, and an undo in another repository.
 
 **If the guard itself fails** while it checks a command during a step, it refuses the command
 when its text has "git" in it, and tells the agent so. Every other command runs.

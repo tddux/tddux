@@ -122,6 +122,6 @@ tools/evals/reports/
 /.stryker-tmp/
 
 # Clean-room oracle: authoritative copyrighted source excerpts (Fowler/Kerievsky/GoF book
-# patterns in Markdown). NEVER committed. Only the read-only oracle-reviewer subagent reads this;
-# the main authoring context never does, so verbatim book prose cannot leak into the repo.
+# patterns in Markdown). NEVER committed. Only the read-only oracle and oracle-reviewer subagents
+# read this; the main authoring context never does, so verbatim book prose cannot leak into the repo.
 .oracle/

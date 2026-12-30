@@ -1,5 +1,6 @@
-// The folder name of the sealed book store, alone or anywhere in a path, and no longer name that holds it.
-const storeName = /(?<![A-Za-z0-9_-])\.oracle(?![A-Za-z0-9_-])/i;
+// The folder name of the sealed book store, alone or anywhere in a path, and no longer name that holds it. A short
+// option may stand right in front of it, as in -C or -xf, and so may an escape as JSON prints it, as in \n.
+const storeName = /(?:^|[^\w-]|\\[bfnrt])(?:-[a-z]+)?\.oracle(?![\w-])/i;
 
 // A terminal colour code ends in a letter, which would hide a folder name right after it.
 const terminalCodes = /\x1b\[[0-?]*[@-~]/g;
@@ -9,7 +10,7 @@ export function namesStore(text: string): boolean {
 }
 
 // Whether any string or key of a tool input names the store. Each one is tested by itself, because in the serialized
-// text an escaped line break would put a letter right before the folder name. Throws on input that has no JSON form.
+// text an escaped terminal colour code would hide the folder name. Throws on input that has no JSON form.
 export function holdsStoreName(input: unknown): boolean {
   let isFound = false;
 

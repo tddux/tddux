@@ -20,6 +20,8 @@ interface Reading {
   // Whether the open quote is that of a PowerShell here-string, whose text may hold quotes of its own. Set as a quote
   // opens.
   hereString?: boolean;
+  // Whether this is Bash arithmetic, where << shifts a number and starts no heredoc.
+  arithmetic?: boolean;
   redirection: boolean;
   targetFollows: boolean;
 }
@@ -74,7 +76,7 @@ export function shellSegments(command: string, dialect: Dialect): readonly (read
     }
 
     if (reading.redirection) {
-      const heredoc = dialect === 'bash' ? /^\d*<<(-?)(?!<)(.*)/.exec(word) : null;
+      const heredoc = dialect === 'bash' && !reading.arithmetic ? /^\d*<<(-?)(?!<)(.*)/.exec(word) : null;
 
       if (heredoc) {
         const [, dash, delimiter] = heredoc;
@@ -110,6 +112,8 @@ export function shellSegments(command: string, dialect: Dialect): readonly (read
   };
 
   const open = (closer: Closer): void => {
+    // A substitution stands for an argument, so the command around it keeps a word for it.
+    reading.word ??= '';
     around.push({ reading, closer });
     reading = startReading();
   };
@@ -231,10 +235,14 @@ export function shellSegments(command: string, dialect: Dialect): readonly (read
       reading.hereString = opensHereString(index);
       reading.quote = 'single';
     } else if (character === '(') {
+      // Two in a row open arithmetic, and a parenthesis inside it only groups.
+      const arithmetic = reading.arithmetic || command[index - 1] === '(';
+
       open(')');
+      reading.arithmetic = arithmetic;
     } else if (character === ')') {
       close(')');
-    } else if (character === '#' && reading.word === undefined) {
+    } else if (character === '#' && !reading.word) {
       comment = true;
     } else if (blanks.has(character)) {
       endWord();

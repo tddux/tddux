@@ -11,6 +11,11 @@ const assignment = /^[A-Za-z_][A-Za-z0-9_]*=/;
 // PowerShell assigns a command's output with or without blanks: `$name = command`, `$name=command`, or += and the
 // like, so the command is what follows.
 const assignmentStart = /^(?:\$[^\s=]*|[-+*/%])?=/;
+// What may stand in front of a variable that PowerShell assigns to: its types, as in `[string]$name = command`, and the
+// comma of a list, as in `$a, $b = command`.
+const beforeVariable = /^(?:\[[^\s\]]+\]+|,)+/;
+// How the next word starts when a list of variables goes on.
+const listGoesOn = /^[,$[]/;
 // Commands that run the command after them, with options of their own in between.
 const prefixCommands = new Set(['env', 'command', 'rtk', 'exec', 'time', 'sudo', 'wsl']);
 // Shell keywords that stand in front of a command, as in `then git stash`.
@@ -88,7 +93,9 @@ function commandStart(words: readonly string[]): CommandStart | undefined {
       continue;
     }
 
-    const word = written.replace(assignmentStart, '');
+    const word = written.replace(beforeVariable, '').replace(assignmentStart, '');
+    const isAssignedTo =
+      word.startsWith('$') && next !== undefined && (assignmentStart.test(next) || listGoesOn.test(next));
     const startIn = (dialect: Dialect | undefined): CommandStart => ({
       command: word,
       args: words.slice(index + 1),
@@ -99,13 +106,13 @@ function commandStart(words: readonly string[]): CommandStart | undefined {
       return startIn('bash');
     }
 
-    if (word === '' || (word.startsWith('$') && next !== undefined && assignmentStart.test(next))) {
-      continue;
-    }
-
     // After a shell, a word with a blank in it was quoted as one: it is the script, whatever it starts with.
     if (shell !== undefined && /\s/.test(word)) {
       return startIn(shell);
+    }
+
+    if (word === '' || isAssignedTo) {
+      continue;
     }
 
     const name = commandName(word);
