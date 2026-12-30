@@ -87,7 +87,7 @@ function key(state: State): string {
   return `${label(state)}{skip ${String(state.skip)}, aside ${String(state.aside)}, own ${String(state.own)}}`;
 }
 
-export interface Exploration {
+interface Exploration {
   readonly reachable: number;
   readonly cycles: readonly string[];
   readonly deadEnds: readonly string[];
@@ -178,9 +178,7 @@ export function explore(table: LoopTable): Exploration {
   };
 }
 
-export function findings(table: LoopTable): string[] {
-  const { cycles, deadEnds, twoSetAsides, setAsideTwice, restoreWithNothingAside, doneStillAside, unusedEdges } = explore(table);
-
+export function findings({ cycles, deadEnds, twoSetAsides, setAsideTwice, restoreWithNothingAside, doneStillAside, unusedEdges }: Exploration): string[] {
   return [
     ...cycles.map((path) => `cycle: ${path}`),
     ...deadEnds.map((state) => `dead end: ${state} has no edge out`),
@@ -192,11 +190,11 @@ export function findings(table: LoopTable): string[] {
   ];
 }
 
-export function summary(table: LoopTable): [string, number] {
-  const count = findings(table).length;
+export function summary(exploration: Exploration): [string, number] {
+  const count = findings(exploration).length;
 
   if (count === 0) {
-    return [`SUMMARY: LOOP-TABLE GREEN -- ${String(explore(table).reachable)} states reachable from one test's red, with no other test set aside or with one, no cycle, no dead end, no second set-aside, every edge used; test-list growth is outside the model`, 0];
+    return [`SUMMARY: LOOP-TABLE GREEN -- ${String(exploration.reachable)} states reachable from one test's red, with no other test set aside or with one, no cycle, no dead end, no second set-aside, every edge used; test-list growth is outside the model`, 0];
   }
 
   return [`SUMMARY: LOOP-TABLE RED -- ${String(count)} finding(s)`, 1];
@@ -204,9 +202,10 @@ export function summary(table: LoopTable): [string, number] {
 
 // Stryker disable next-line ConditionalExpression: forced true, the block also runs on import in the test process, where the committed table prints only the GREEN line and sets exit code 0, which no test can tell apart
 if (isMain(import.meta.main, import.meta.filename)) {
-  const [summaryLine, exitCode] = summary(loopTable);
+  const exploration = explore(loopTable);
+  const [summaryLine, exitCode] = summary(exploration);
 
-  findings(loopTable).forEach((finding) => console.log(formatLine(row(false, 'loop table', finding))));
+  findings(exploration).forEach((finding) => console.log(formatLine(row(false, 'loop table', finding))));
   console.log(summaryLine);
   process.exitCode = exitCode;
 }

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { childStart, findings, start, starts, successors, type State } from './check-loop-table.ts';
+import { childStart, explore, findings, start, starts, successors, type State } from './check-loop-table.ts';
 import { loopTable, routes, type Edge, type LoopTable, type Step } from './loop-table.ts';
 
 // The states a walk along the given steps passes through, from the given start of one test's red; it stops at the
@@ -97,7 +97,7 @@ test('an impasse hand-back with the budget spent goes back to green at most once
 test('the committed table whose spent-budget impasse edge keeps its budget guard but loses its once flag gives a cycle through impasse-refused', () => {
   const seeded: LoopTable = { edges: loopTable.edges.map((edge): Edge => (edge.once === 'refused-impasse' ? { from: edge.from, to: edge.to, budget: 'spent' } : edge)) };
 
-  assert.equal(findings(seeded).includes('cycle: red -> green -> impasse-refused -> green'), true);
+  assert.equal(findings(explore(seeded)).includes('cycle: red -> green -> impasse-refused -> green'), true);
 });
 
 test('every edge into red or prepared-red leaves a step that only a once edge enters', () => {
@@ -170,7 +170,7 @@ test('the table has no green -> green edge: a fix in place stays inside the gree
 });
 
 test('no state reachable from either start has two set-asides in place or a test set aside twice', () => {
-  const found = findings(loopTable);
+  const found = findings(explore(loopTable));
 
   assert.deepEqual(
     [found.some((finding) => finding.startsWith('two set-asides in place') || finding.startsWith('a test set aside twice')), found],

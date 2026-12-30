@@ -2,11 +2,10 @@
 // the comments number are the nine hard rules in check-rgr-routing.evasions.ts. Repository-only; nothing here ships
 // with the plugin.
 import { execFileSync } from "node:child_process";
-import { createHash } from "node:crypto";
 import { cpSync, existsSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 
-import { hashTree } from "../plugin-tree.ts";
+import { hashFile, hashTree } from "../plugin-tree.ts";
 import {
   type CheckedEdit,
   type CheckedEvasion,
@@ -61,46 +60,48 @@ export function spawnGate(copyRoot: string): GateRun {
   }
 }
 
-// `restored` says whether every edit applied was undone to the same bytes, also when a later anchor missed.
-type Applied = { readonly restored: boolean } & ({ readonly landed: false; readonly problem: string } | { readonly landed: true; readonly result: GateRun });
+type Landing = { readonly landed: false; readonly problem: string } | { readonly landed: true; readonly result: GateRun };
 
-function sha(file: string): string {
-  return createHash("sha256").update(readFileSync(file)).digest("hex");
-}
+// `restored` says whether every edit applied was undone to the same bytes, also when a later anchor missed.
+type Applied = { readonly restored: boolean } & Landing;
 
 function applyMutation(copyRoot: string, edits: readonly TextEdit[], runGate: () => GateRun): Applied {
   // Each restore writes one file back and says whether it hashes as before; the last edit applied is undone first.
   const restores: (() => boolean)[] = [];
-  // Taking the restores out of the list makes a second call a no-op, so the finally undoes only what is still applied.
-  const restoreAll = (): boolean => restores.splice(0).map((restore) => restore()).every(Boolean);
+  // Writes one edit and lists its restore, or says that its anchor did not match.
+  const land = ({ file, find, repl }: TextEdit): boolean => {
+    const target = join(copyRoot, ...file.split("/"));
+    const before = hashFile(target);
+    const original = readFileSync(target, "utf8");
+    const mutated = original.replace(find, repl);
 
-  try {
-    for (const edit of edits) {
-      const target = join(copyRoot, ...edit.file.split("/"));
-      const before = sha(target);
-      const original = readFileSync(target, "utf8");
-      const mutated = original.replace(edit.find, edit.repl);
-
-      // RULE 1 -- a non-applying anchor is a BAD TEST, never a pass.
-      if (mutated === original) {
-        return { landed: false, problem: `anchor did not match ${edit.file}`, restored: restoreAll() };
-      }
-
-      restores.unshift(() => {
-        writeFileSync(target, original);
-
-        return sha(target) === before;
-      });
-      writeFileSync(target, mutated);
+    if (mutated === original) {
+      return false;
     }
 
-    const result = runGate();
+    restores.unshift(() => {
+      writeFileSync(target, original);
 
-    return { landed: true, result, restored: restoreAll() };
+      return hashFile(target) === before;
+    });
+    writeFileSync(target, mutated);
+
+    return true;
+  };
+  let outcome: Landing;
+  let restored: boolean;
+
+  try {
+    // RULE 1 -- a non-applying anchor is a BAD TEST, never a pass.
+    const missed = edits.find((edit) => !land(edit));
+
+    outcome = missed === undefined ? { landed: true, result: runGate() } : { landed: false, problem: `anchor did not match ${missed.file}` };
   } finally {
     // RULE 2 -- restore in a finally, and verify.
-    restoreAll();
+    restored = restores.map((restore) => restore()).every(Boolean);
   }
+
+  return { ...outcome, restored };
 }
 
 export interface FolderOp {

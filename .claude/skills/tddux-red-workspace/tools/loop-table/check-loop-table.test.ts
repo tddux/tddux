@@ -4,10 +4,11 @@ import path from 'node:path';
 import { test } from 'node:test';
 import { pathToFileURL } from 'node:url';
 
-import { findings, start, successors, summary } from './check-loop-table.ts';
+import { explore, findings as findingsOf, start, successors, summary } from './check-loop-table.ts';
 import { loopTable, routes, type Edge, type LoopTable, type Route } from './loop-table.ts';
 
 const entry = path.join(import.meta.dirname, 'check-loop-table.ts');
+const findings = (table: LoopTable): string[] => findingsOf(explore(table));
 
 const plain: LoopTable = {
   edges: [
@@ -30,10 +31,10 @@ test('a reachable non-terminal step with no outgoing edge gives a dead-end findi
 });
 
 test('summary of a table with a finding is the RED line and exit code 1; of a clean table the GREEN line and 0', () => {
-  const [greenLine, greenCode] = summary(plain);
+  const [greenLine, greenCode] = summary(explore(plain));
 
   assert.deepEqual(
-    [greenLine.startsWith('SUMMARY: LOOP-TABLE GREEN -- 8 states reachable from one test\'s red, with no other test set aside or with one, '), greenCode, summary({ edges: [...plain.edges, { from: 'refactor', to: 'red' }, { from: 'green', to: 'preparation' }] })],
+    [greenLine.startsWith('SUMMARY: LOOP-TABLE GREEN -- 8 states reachable from one test\'s red, with no other test set aside or with one, '), greenCode, summary(explore({ edges: [...plain.edges, { from: 'refactor', to: 'red' }, { from: 'green', to: 'preparation' }] }))],
     [true, 0, ['SUMMARY: LOOP-TABLE RED -- 2 finding(s)', 1]],
   );
 });
@@ -181,7 +182,7 @@ test('the committed table with the free guard removed from the preparation edge 
 
 test('the committed table gives no finding, and the GREEN summary says test-list growth is outside the model', () => {
   assert.deepEqual(
-    [findings(loopTable), summary(loopTable)],
+    [findings(loopTable), summary(explore(loopTable))],
     [[], ['SUMMARY: LOOP-TABLE GREEN -- 149 states reachable from one test\'s red, with no other test set aside or with one, no cycle, no dead end, no second set-aside, every edge used; test-list growth is outside the model', 0]],
   );
 });
