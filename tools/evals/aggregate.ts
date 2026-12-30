@@ -658,7 +658,7 @@ function spendOf(runSetDir: string): Spend {
   return { runs: costs.length, usd: sum(costs), byModel, unread };
 }
 
-export function assertPlanCoversResults(runSetDir: string, plan: readonly PlannedRun[]): void {
+function assertPlanCoversResults(runSetDir: string, plan: readonly PlannedRun[]): void {
   const below = (path: string): string => path.replaceAll(sep, '/');
   const planned = new Set(plan.map((run) => below(relative(runSetDir, resultPath(run.runDir)))));
   const outside = readdirSync(runSetDir, { recursive: true, encoding: 'utf8' })
@@ -673,14 +673,14 @@ export function assertPlanCoversResults(runSetDir: string, plan: readonly Planne
   }
 }
 
-export interface RecordedRun {
+interface RecordedRun {
   readonly run: PlannedRun;
   readonly casesTree: string | null;
 }
 
 // One cell's numbers must all come from one set of cases, or they compare different tests. A cases tree covers every
 // suite, so when an arm's results record several, each case's own files and its suite's suite.json decide.
-export function assertOneCaseVersion(recorded: readonly RecordedRun[]): void {
+function assertOneCaseVersion(recorded: readonly RecordedRun[]): void {
   unique(recorded.map(({ run }) => run.arm)).forEach((arm) => {
     const armRows = recorded.filter(({ run }) => run.arm === arm);
 
