@@ -1,0 +1,16 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "tddux-dev",
+  "description": "Mods for working in this repository only. Not for installing: the plugin for users is in the tddux marketplace.",
+  "owner": {
+    "name": "Lars Gyrup Brink Nielsen",
+    "email": "larsbrinknielsen@gmail.com"
+  },
+  "plugins": [
+    {
+      "name": "oracle-firewall",
+      "source": "./oracle-firewall",
+      "description": "Keeps every agent except oracle and oracle-reviewer out of this repository's sealed book store."
+    }
+  ]
+}
