@@ -76,6 +76,26 @@ test('a comma, a semicolon, a colon and a spaced double hyphen each end a part, 
   );
 });
 
+test('a slash between two words ends a part, with or without spaces around it', () => {
+  assert.deepEqual(
+    [realRow(/clean up this function, /, 'clean up this function/rename this variable, '), seamRow('Clean up this function / mock a clock.')],
+    [`  [FAIL] ${label} -- UNREGISTERED "rename this variable"`, `  [FAIL] ${label} -- UNREGISTERED "mock a clock."`],
+  );
+});
+
+test('an ask joined by a word, or put in parentheses, is not seen', () => {
+  const joined = [' or mock a clock', ' and mock a clock', ' then mock a clock', ' (mock a clock)'];
+
+  assert.deepEqual(
+    joined.map((ask) => seamRow(`Clean up this function${ask}.`)),
+    joined.map(() => `  [PASS] ${label} -- 1 parts, 0 connecting`),
+  );
+});
+
+test('a slash with a word on one side only does not end a part', () => {
+  assert.equal(seamRow('Clean up this function in test/ or with /tidy.'), `  [PASS] ${label} -- 1 parts, 0 connecting`);
+});
+
 test('a listed part passes, and the row counts the parts and the listed texts', () => {
   assert.equal(
     seamRow('Classify the ask, then clean up this\nfunction, and tidy up. Classify the ask, and tidy up.', ['Classify the ask', 'and tidy up.']),
