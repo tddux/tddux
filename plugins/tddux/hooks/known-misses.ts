@@ -19,7 +19,7 @@ const abort = 'the `--abort` of a merge, rebase, cherry-pick or `git am`';
 const shortenedOption = 'a shortened option';
 const bashFunction = 'a Bash function written on one line';
 const mergedSwitch = '`git checkout` with `-m` or `--conflict` and a branch';
-const argumentList ="a `node -e` script that passes git's arguments as a list";
+const argumentList = "a `node -e` script that passes git's arguments as a list";
 
 // Undos the classifier does not find.
 export const missRows: readonly MissRow[] = [
