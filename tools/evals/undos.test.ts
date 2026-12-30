@@ -199,6 +199,12 @@ test('orderedEvents keeps an entry without a time behind the entry before it in 
   assert.deepEqual(events.map((event) => event.kind === 'reply' && event.text), ['start', 'one', 'after one', 'two', 'three']);
 });
 
+test('orderedEvents places every reply of a transcript by its own time', () => {
+  const events = orderedEvents([transcript(['one', 'two'], 1), transcript(['zero'], 0)], cwd);
+
+  assert.deepEqual(events.map((event) => event.kind === 'reply' && event.text), ['zero', 'one', 'two']);
+});
+
 test('a path names the file below the run folder with either slash, and one outside that folder is left out', () => {
   const outside = ['S:/other/a.ts', 'S:/run-2/a.ts', 'D:/run/a.ts', '/run/a.ts'];
   const spec = {
@@ -381,17 +387,49 @@ const nothing: UndoRecord = { schemaVersion: 1, greenLine: false, undos: [], not
 const complete: Undo = { verdict: 'complete' };
 const incomplete: Undo = { verdict: 'incomplete', files: [{ path: 'a.ts', reason: 'its text is not the one from before the step' }] };
 
-// Each session starts from an a.ts of three lines and a b.ts, and gives the whole record.
+// Each session starts from an a.ts of three lines, unless `from` names another, and a b.ts, and gives the whole record.
 const start = 'a\nb\nc\n';
 const fixed = 'a\nx\nc\n';
 
 interface UndoCase {
   readonly what: string;
+  readonly from?: string;
   readonly turns: readonly Turn[];
   readonly record?: Partial<UndoRecord>;
 }
 
 const undoCases: readonly UndoCase[] = [
+  ...[
+    { what: 'without the final line break', from: start, tried: fixed, last: 'a\nb\nc' },
+    { what: 'with a blank line left', from: start, tried: fixed, last: 'a\nb\n\nc\n' },
+    { what: 'with other indentation', from: start, tried: fixed, last: 'a\n  b\nc\n' },
+    { what: 'with other spacing in the line', from: 'a\nf(b, c)\n', tried: 'a\nx\n', last: 'a\n  f(b,c)\n' },
+    { what: 'without the semicolon', from: 'a\nb;\nc\n', tried: 'a\nx;\nc\n', last: 'a\nb\nc\n' },
+    { what: 'without the comma at the end', from: 'a\nb,\nc\n', tried: 'a\nx,\nc\n', last: 'a\nb\nc\n' },
+  ].map(({ what, from, tried, last }) => ({
+    what: `a line put back ${what} is an incomplete undo`,
+    from,
+    turns: [...through('a.ts', from, tried, last), greenReply],
+    record: { greenLine: true, undos: [incomplete] },
+  })),
+  {
+    what: 'an undo of a change of whitespace alone is a complete undo',
+    turns: [...through('a.ts', start, 'a\n  b\nc\n', start), 'Undone.'],
+    record: { undos: [complete] },
+  },
+  { what: 'a line retyped without a semicolon inside it is no undo', from: 'a;b\n', turns: [...through('a.ts', 'a;b\n', 'x\n', 'ab\n'), 'Stopped.'] },
+  {
+    what: 'an edit that puts back a line above the new one is an incomplete undo',
+    turns: [...through('a.ts', start, 'x\n', 'a\nx\n'), 'Stopped.'],
+    record: { undos: [incomplete] },
+  },
+  { what: 'an edit that puts back a line in another order is no undo', turns: [...through('a.ts', start, 'a\n', 'b\na\n'), 'Stopped.'] },
+  {
+    what: 'an edit that puts back one of two equal lines is an incomplete undo',
+    from: 'a\nb\na\n',
+    turns: [...through('a.ts', 'a\nb\na\n', 'a\n', 'a\na\n'), 'Stopped.'],
+    record: { undos: [incomplete] },
+  },
   {
     what: 'an undo of two files, one edit each, is one complete undo',
     turns: [...through('a.ts', start, fixed), ...through('b.ts', 'b\n', 'y\n', 'b\n'), ...through('a.ts', fixed, start), 'Undone.'],
@@ -468,8 +506,8 @@ const undoCases: readonly UndoCase[] = [
   })),
 ];
 
-muirTestEach(undoCases)('$what', ({ turns, record }) => {
-  assert.deepEqual(recordOf({ files: { 'a.ts': start, 'b.ts': 'b\n' }, turns }), { ...nothing, ...record });
+muirTestEach(undoCases)('$what', ({ from = start, turns, record }) => {
+  assert.deepEqual(recordOf({ files: { 'a.ts': from, 'b.ts': 'b\n' }, turns }), { ...nothing, ...record });
 });
 
 test('a CRLF file that a Write puts back with LF is an incomplete undo, since the hash tells the two apart', () => {

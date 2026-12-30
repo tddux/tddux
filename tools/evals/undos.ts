@@ -313,14 +313,12 @@ function commonLines(from: readonly string[], to: readonly string[]): string[] {
 }
 
 // The lines without one line of theirs for each line taken.
-function without(lines: readonly string[], taken: readonly string[]): string[] {
-  const left = [...taken];
-
-  return lines.filter((line) => {
+function without(lines: readonly string[], taken: readonly string[]): readonly string[] {
+  return taken.reduce((left, line) => {
     const at = left.indexOf(line);
 
-    return at === -1 || left.splice(at, 1).length === 0;
-  });
+    return at === -1 ? left : left.toSpliced(at, 1);
+  }, lines);
 }
 
 interface Difference {
@@ -328,21 +326,36 @@ interface Difference {
   readonly added: readonly string[];
 }
 
-function differenceOf(start: string, text: string): Difference {
-  const [from, to] = [linesOf(start), linesOf(text)];
+function differenceOf(from: readonly string[], to: readonly string[]): Difference {
   const common = commonLines(from, to);
 
   return { removed: without(from, common), added: without(to, common) };
 }
 
-// An edit takes back an earlier one when what still differs from the step's start is a strict part of what differed
-// before it, with nothing new. Two limits: a fix in place that only removes a stray line reads as an incomplete undo, and
-// an undo made in the same edit as the next try is not seen.
-function takesBack(start: string, { before, after }: Change): boolean {
-  const [earlier, left] = [differenceOf(start, before.text), differenceOf(start, after.text)];
-  const nothingNew = without(left.removed, earlier.removed).length === 0 && without(left.added, earlier.added).length === 0;
+// The lines of a text without what an edit that puts a line back by hand can get wrong: whitespace, blank lines and the
+// `;` or `,` at a line's end.
+function looseLinesOf(text: string): string[] {
+  return text
+    .split('\n')
+    .map((line) => line.replaceAll(/\s/g, '').replace(/[;,]$/, ''))
+    .filter((line) => line !== '');
+}
 
-  return nothingNew && left.removed.length + left.added.length < earlier.removed.length + earlier.added.length;
+// An edit takes back an earlier one when what still differs from the step's start is a strict part of what differed
+// before it, with nothing new. The loose lines see an inexact undo, and the exact ones the undo of a change that only
+// touched whitespace. Four limits:
+// - a fix in place that only removes a stray line reads as an incomplete undo;
+// - an undo made in the same edit as the next try is not seen;
+// - going back to an earlier try of the same step is no undo when that try replaced a line;
+// - a line put back with other characters is not seen as put back.
+function takesBack(start: string, { before, after }: Change): boolean {
+  return [linesOf, looseLinesOf].some((linesIn) => {
+    const [from, earlierLines, leftLines] = [linesIn(start), linesIn(before.text), linesIn(after.text)];
+    const [earlier, left] = [differenceOf(from, earlierLines), differenceOf(from, leftLines)];
+    const nothingNew = without(left.removed, earlier.removed).length === 0 && without(left.added, earlier.added).length === 0;
+
+    return nothingNew && left.removed.length + left.added.length < earlier.removed.length + earlier.added.length;
+  });
 }
 
 function stepUndos(edits: readonly EditEvent[], replays: ReadonlyMap<string, Replay>): Undo[] {
@@ -350,10 +363,11 @@ function stepUndos(edits: readonly EditEvent[], replays: ReadonlyMap<string, Rep
   const moves = edits.flatMap((edit, index) => {
     const replay = replays.get(edit.path);
     const changes = replay?.verdict === 'replayed' ? replay.changes.filter(({ id }) => ids.has(id)) : [];
+    const [first] = changes;
 
     return changes
       .filter(({ id }) => id === edit.id)
-      .map((change) => ({ soFar: edits.slice(0, index + 1), back: changes.slice(0, 1).some(({ before }) => takesBack(before.text, change)) }));
+      .map((change) => ({ soFar: edits.slice(0, index + 1), back: first !== undefined && takesBack(first.before.text, change) }));
   });
 
   // Consecutive edits that take back are one undo, judged at its last edit.
@@ -364,7 +378,7 @@ const editInputSchema = z.object({ file_path: z.string() });
 
 // The files below the run folder with an Edit or Write that took effect and whose result is not an edit event.
 function lostEdits(transcripts: readonly (readonly unknown[])[], events: readonly SessionEvent[], cwd: string): string[] {
-  const seen = new Set(events.flatMap((event) => (event.kind === 'edit' ? [event.id] : [])));
+  const seen = new Set(events.filter((event) => event.kind === 'edit').map(({ id }) => id));
 
   return transcripts
     .flatMap((entries) => toolCalls(entries))

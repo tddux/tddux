@@ -307,7 +307,11 @@ export type SessionEvent = Reply | EditEvent;
 
 // The session's replies and the results of its Edit and Write calls, in the order of the entries.
 export function sessionEvents(entries: readonly unknown[]): SessionEvent[] {
-  const failed = new Set(toolCalls(entries).flatMap(({ id, isError, denied }) => (isError || denied ? [id] : [])));
+  const failed = new Set(
+    toolCalls(entries)
+      .filter(({ isError, denied }) => isError || denied)
+      .map(({ id }) => id),
+  );
 
   return parts(entries).flatMap(({ part, entry }): SessionEvent[] => {
     const time = entry.timestamp ?? null;
