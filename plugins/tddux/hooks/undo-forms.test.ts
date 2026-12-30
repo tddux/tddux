@@ -344,14 +344,14 @@ const missRows = [
   {
     command: 'xargs git reset --hard',
     dialect: 'bash',
-    miss: 'a wrapper command other than env, command and rtk',
+    miss: 'a wrapper command such as xargs, timeout or nohup',
   },
   {
     command: 'timeout 5 git reset --hard',
     dialect: 'bash',
-    miss: 'a wrapper command other than env, command and rtk',
+    miss: 'a wrapper command such as xargs, timeout or nohup',
   },
-  { command: 'nohup git stash', dialect: 'bash', miss: 'a wrapper command other than env, command and rtk' },
+  { command: 'nohup git stash', dialect: 'bash', miss: 'a wrapper command such as xargs, timeout or nohup' },
   { command: 'pwsh -EncodedCommand Z2l0IHN0YXNo', dialect: 'powershell', miss: 'an encoded PowerShell command' },
   {
     command: 'cat <<EOF\n$(git stash)\nEOF',
