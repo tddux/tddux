@@ -12,8 +12,9 @@ interface Agent {
   readonly type: string;
 }
 
-export function callerTypeOf(agentId: string | undefined, agents: readonly Agent[] | undefined): string | undefined {
-  return agents?.find(({ id }) => id === agentId)?.type;
+// Who makes a call: the type of a listed agent, `main` for the main loop, or `unknown`.
+export function callerOf(agentId: string | undefined, agents: readonly Agent[] | undefined): string {
+  return agentId === undefined ? 'main' : (agents?.find(({ id }) => id === agentId)?.type ?? 'unknown');
 }
 
 // The fields through which a tool reaches a file. Grep's pattern is left out, since it is searched for, not opened.
@@ -66,17 +67,9 @@ export function reachesStore(tool: string, input: unknown): boolean {
   return values.every((value) => typeof value === 'string') ? values.some(namesStore) : holdsStoreName(input);
 }
 
-const readerTypes: readonly unknown[] = ['oracle', 'oracle-reviewer'];
+const readerTypes: readonly string[] = ['oracle', 'oracle-reviewer'];
 const readerTools: readonly string[] = ['Read', 'Glob'];
 
-function isReader(tool: string, callerType: string | undefined): boolean {
-  return readerTypes.includes(callerType) && readerTools.includes(tool);
-}
-
-export type ReadBanDecision = { readonly kind: 'pass' } | { readonly kind: 'refuse'; readonly text: string };
-
-export function decideReadBan(tool: string, input: unknown, callerType: string | undefined): ReadBanDecision {
-  return isReader(tool, callerType) || !reachesStore(tool, input)
-    ? { kind: 'pass' }
-    : { kind: 'refuse', text: refusalText };
+export function mayReadStore(tool: string, caller: string): boolean {
+  return readerTypes.includes(caller) && readerTools.includes(tool);
 }

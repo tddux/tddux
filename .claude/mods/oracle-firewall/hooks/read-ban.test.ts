@@ -1,7 +1,11 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { callerTypeOf, decideReadBan, guardFailedText, refusalText } from './read-ban.ts';
+import { callerOf, guardFailedText, mayReadStore, reachesStore, refusalText } from './read-ban.ts';
+
+function isRefused(tool: string, input: unknown, caller: string): boolean {
+  return reachesStore(tool, input) && !mayReadStore(tool, caller);
+}
 
 const agents = [
   { id: 'a1', type: 'oracle' },
@@ -10,36 +14,35 @@ const agents = [
 ] as const;
 
 const callerRows = [
-  { name: 'the main loop, which has no agent id', agentId: undefined, agents, expected: undefined },
+  { name: 'the main loop, which has no agent id', agentId: undefined, agents, expected: 'main' },
   { name: 'a listed agent', agentId: 'a3', agents, expected: 'general-purpose' },
-  { name: 'an agent the list does not name', agentId: 'a9', agents, expected: undefined },
-  { name: 'an agent when the list is empty', agentId: 'a1', agents: [], expected: undefined },
-  { name: 'an agent when the list is not available', agentId: 'a1', agents: undefined, expected: undefined },
+  { name: 'an agent the list does not name', agentId: 'a9', agents, expected: 'unknown' },
+  { name: 'an agent when the list is empty', agentId: 'a1', agents: [], expected: 'unknown' },
+  { name: 'an agent when the list is not available', agentId: 'a1', agents: undefined, expected: 'unknown' },
 ] as const;
 
 callerRows.forEach(({ name, agentId, agents: listed, expected }) => {
-  test(`the type of ${name} is ${expected ?? 'unknown'}`, () => {
-    assert.equal(callerTypeOf(agentId, listed), expected);
+  test(`the caller is ${expected} for ${name}`, () => {
+    assert.equal(callerOf(agentId, listed), expected);
   });
 });
 
-const read = { tool: 'Read', input: { file_path: '.oracle/made-up/index.md' } } as const;
-
-const callerDecisionRows = [
-  { ...read, caller: undefined, kind: 'refuse' },
-  { ...read, caller: 'general-purpose', kind: 'refuse' },
-  { ...read, caller: 'oracle', kind: 'pass' },
-  { tool: 'Glob', input: { pattern: '.oracle/**' }, caller: 'oracle-reviewer', kind: 'pass' },
-  { tool: 'Glob', input: { pattern: '.oracle/**' }, caller: 'oracle', kind: 'pass' },
-  { ...read, caller: 'oracle-reviewer', kind: 'pass' },
-  { tool: 'Grep', input: { pattern: 'x', path: '.oracle/made-up' }, caller: 'oracle', kind: 'refuse' },
-  { tool: 'Bash', input: { command: 'cat .oracle/made-up/x.md' }, caller: 'oracle', kind: 'refuse' },
-  { tool: 'Write', input: { file_path: '.oracle/x.md', content: '' }, caller: 'oracle-reviewer', kind: 'refuse' },
+const readerRows = [
+  { tool: 'Read', caller: 'main', expected: false },
+  { tool: 'Read', caller: 'unknown', expected: false },
+  { tool: 'Read', caller: 'general-purpose', expected: false },
+  { tool: 'Read', caller: 'oracle', expected: true },
+  { tool: 'Read', caller: 'oracle-reviewer', expected: true },
+  { tool: 'Glob', caller: 'oracle', expected: true },
+  { tool: 'Glob', caller: 'oracle-reviewer', expected: true },
+  { tool: 'Grep', caller: 'oracle', expected: false },
+  { tool: 'Bash', caller: 'oracle', expected: false },
+  { tool: 'Write', caller: 'oracle-reviewer', expected: false },
 ] as const;
 
-callerDecisionRows.forEach(({ tool, input, caller, kind }) => {
-  test(`${tool} in the store by ${caller ?? 'the main loop'}: ${kind}`, () => {
-    assert.equal(decideReadBan(tool, input, caller).kind, kind);
+readerRows.forEach(({ tool, caller, expected }) => {
+  test(`${caller} ${expected ? 'may' : 'may not'} use ${tool} on the store`, () => {
+    assert.equal(mayReadStore(tool, caller), expected);
   });
 });
 
@@ -70,8 +73,8 @@ const reachingRows = [
 ] as const;
 
 reachingRows.forEach(({ name, tool, input }) => {
-  test(`${name} is refused to the main loop`, () => {
-    assert.equal(decideReadBan(tool, input, undefined).kind, 'refuse');
+  test(`${name} reaches the store`, () => {
+    assert.equal(reachesStore(tool, input), true);
   });
 });
 
@@ -112,32 +115,34 @@ const messageRows = [
 
 messageRows.forEach(({ tool, input }) => {
   test(`${tool}, which sends a message, may name the store`, () => {
-    assert.equal(decideReadBan(tool, input, undefined).kind, 'pass');
+    assert.equal(reachesStore(tool, input), false);
   });
 });
 
 harmlessRows.forEach(({ name, tool, input }) => {
-  test(`${name} passes for the main loop`, () => {
-    assert.equal(decideReadBan(tool, input, undefined).kind, 'pass');
+  test(`${name} does not reach the store`, () => {
+    assert.equal(reachesStore(tool, input), false);
   });
 });
 
 test('each of two callers is judged by its own agent id', () => {
-  const kinds = ['a1', 'a3', 'a1'].map((id) => decideReadBan(read.tool, read.input, callerTypeOf(id, agents)).kind);
+  const refusals = ['a1', 'a3', 'a1'].map((id) => isRefused('Read', { file_path: store }, callerOf(id, agents)));
 
-  assert.deepEqual(kinds, ['pass', 'refuse', 'pass']);
+  assert.deepEqual(refusals, [false, true, false]);
 });
 
 test('oracle and oracle-reviewer pass one after the other in either order', () => {
-  const readByOracle = () => decideReadBan('Read', { file_path: store }, 'oracle').kind;
-  const globByReviewer = () => decideReadBan('Glob', { pattern: '.oracle/**' }, 'oracle-reviewer').kind;
+  const readByOracle = () => isRefused('Read', { file_path: store }, 'oracle');
+  const globByReviewer = () => isRefused('Glob', { pattern: '.oracle/**' }, 'oracle-reviewer');
 
-  assert.deepEqual([readByOracle(), globByReviewer()], ['pass', 'pass']);
-  assert.deepEqual([globByReviewer(), readByOracle()], ['pass', 'pass']);
+  assert.deepEqual([readByOracle(), globByReviewer()], [false, false]);
+  assert.deepEqual([globByReviewer(), readByOracle()], [false, false]);
 });
 
-test('the same refused call gets the same refusal again', () => {
-  assert.deepEqual(decideReadBan(read.tool, read.input, undefined), decideReadBan(read.tool, read.input, undefined));
+test('the same refused call is refused again', () => {
+  const readByMain = () => isRefused('Read', { file_path: store }, 'main');
+
+  assert.deepEqual([readByMain(), readByMain()], [true, true]);
 });
 
 test('the refusal says that the call did not run and names both routes', () => {
@@ -147,9 +152,6 @@ test('the refusal says that the call did not run and names both routes', () => {
 });
 
 test('the refusal holds nothing from the call', () => {
-  const decision = decideReadBan('Bash', { command: 'cat .oracle/made-up/quokka.md' }, undefined);
-
-  assert.deepEqual(decision, { kind: 'refuse', text: refusalText });
   assert.doesNotMatch(refusalText, /quokka|made-up|\.oracle/i);
 });
 

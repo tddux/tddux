@@ -90,10 +90,10 @@ type Answer<T> =
   | { readonly deny?: undefined; readonly isError: true; readonly result: unknown; readonly text?: string }
   | ({ readonly deny?: undefined; readonly isError?: undefined } & Answered<T>);
 
-type ScrubDecision<T, TRan> =
-  | { readonly verdict: 'passed'; readonly answer: TRan }
-  | { readonly verdict: 'withheld'; readonly answer: { readonly deny: string } }
-  | { readonly verdict: 'scrubbed'; readonly answer: Answered<T> };
+interface ScrubDecision<T, TRan> {
+  readonly verdict: 'passed' | 'scrubbed' | 'withheld';
+  readonly answer: TRan | Answered<T> | { readonly deny: string };
+}
 
 const withheld = { verdict: 'withheld', answer: { deny: withheldText } } as const;
 

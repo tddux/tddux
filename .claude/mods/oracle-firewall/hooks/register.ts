@@ -2,9 +2,14 @@
 // If this mod is broken, restore its files from a terminal outside Claude Code, then run /reload-plugins.
 import type { AgentInfo, EngineInterface, Register } from 'claude-code';
 
-import { callerTypeOf, decideReadBan, guardFailedText, reachesStore } from './read-ban.ts';
+import { callerOf, guardFailedText, mayReadStore, reachesStore, refusalText } from './read-ban.ts';
 import { decideScrub, scrubFailedText, scrubGlob, scrubGrep } from './scrub.ts';
 import { refusesOnFailure } from './store-path.ts';
+
+interface Call {
+  readonly tool: string;
+  readonly agentId?: string;
+}
 
 async function listAgents($: EngineInterface): Promise<readonly AgentInfo[] | undefined> {
   try {
@@ -14,9 +19,8 @@ async function listAgents($: EngineInterface): Promise<readonly AgentInfo[] | un
   }
 }
 
-interface Call {
-  readonly tool: string;
-  readonly agentId?: string;
+async function findCaller($: EngineInterface, { agentId }: Call): Promise<string> {
+  return callerOf(agentId, await listAgents($));
 }
 
 interface LogRecord {
@@ -31,7 +35,7 @@ interface LogRecord {
 let logged = 0;
 
 // Writes one file per decision when the environment names a folder. No command, path or result line is ever written.
-async function log($: EngineInterface, { tool, agentId }: Call, record: LogRecord): Promise<void> {
+async function log($: EngineInterface, call: Call, record: LogRecord, knownCaller?: string): Promise<void> {
   try {
     const folder = await $.env.get('ORACLE_FIREWALL_LOG_DIR');
 
@@ -41,8 +45,8 @@ async function log($: EngineInterface, { tool, agentId }: Call, record: LogRecor
 
     const ts = Date.now();
     const seq = logged++;
-    const loop = agentId ?? 'main';
-    const caller = agentId === undefined ? 'main' : (callerTypeOf(agentId, await listAgents($)) ?? 'unknown');
+    const { tool, agentId: loop = 'main' } = call;
+    const caller = knownCaller ?? (await findCaller($, call));
     const name = `${ts}-${String(seq).padStart(4, '0')}-${record.event}.json`;
 
     await $.fs.write(`${folder}/${name}`, JSON.stringify({ ts, seq, tool, loop, caller, ...record }));
@@ -57,12 +61,13 @@ export const register: Register = (on) => {
       return next(e);
     }
 
-    const decision = decideReadBan(e.tool, e, callerTypeOf(e.agentId, await listAgents($)));
-    const isRefused = decision.kind === 'refuse';
+    const caller = await findCaller($, e);
+    const isRefused = !mayReadStore(e.tool, caller);
+    const verdict = isRefused ? 'refused' : 'passed';
 
-    await log($, e, { event: 'guard', verdict: isRefused ? 'refused' : 'passed', failed: false, namesStore: true });
+    await log($, e, { event: 'guard', verdict, failed: false, namesStore: true }, caller);
 
-    return isRefused ? { deny: decision.text } : next(e);
+    return isRefused ? { deny: refusalText } : next(e);
   }).catch(async ($, e, next) => {
     // The call already ran, so its own result stands.
     if (next.called) {
