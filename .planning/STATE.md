@@ -5,10 +5,10 @@ milestone_name: Debt and hardening (Phases 38-43)
 current_phase: 42
 current_phase_name: Eval case redesign
 status: executing
-stopped_at: Phase 42 waits for Lars (AFK log item 18) and its security audit; Phase 43 context gathered, research next
-last_updated: "2026-12-31T09:42:00.000Z"
+stopped_at: Phase 43 executing, plans 06 to 08 merged, 01 in review fixes; Phase 42 can be re-verified (Lars answered item 18)
+last_updated: "2026-12-31T14:53:00.000Z"
 last_activity: 2026-12-31
-last_activity_desc: Phase 42 paid run done
+last_activity_desc: Phase 43 plans 06, 07 and 08 merged
 state_head: 193d0def
 progress:
   total_phases: 6
@@ -30,7 +30,9 @@ See: .planning/PROJECT.md (updated 2026-12-20 -- started milestone v0.2.1)
 
 ## Current Position
 
-Phase: 42 (Eval case redesign) -- EXECUTING, all 5 plans done, gates to come. Four cases are built, three were dropped after a
+Phase 43 (Step-skill text and re-measure) -- EXECUTING beside Phase 42's last gates: plans 06, 07 and 08 are merged, plan 01
+has its four reviews and is being fixed. Lars answered the open questions on 2026-12-31 (D-32 to D-34 in 43-CONTEXT.md).
+Phase: 42 (Eval case redesign) -- all 5 plans done, to be re-verified. Four cases are built, three were dropped after a
 blind reading (42-PREMISES.md). The paid run: 20 of 24 pass, 6.16 USD (evals/results/cases-42/FINDINGS.md).
 Phase 40 is complete (2026-12-31): 8 of 8 plans, verification `passed` 9/9 with Lars's sign-off, code review with
 nothing open, security with no blocking threat open, validation done, learnings extracted. The read ban is live.
