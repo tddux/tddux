@@ -321,7 +321,7 @@ Sonnet sessions, about 0.15-0.30 USD, run only after Lars's yes on count and cos
 **Plans**: 11 plans in 8 waves, on two tracks: the shipped text (01 to 03, 11, 04 and 05, one after another) beside the harness and the cases (06 to 08), then the set and the paid run
 
 - [x] 43-01-PLAN.md -- one reference for the run rules, the undo forms as the guard has them, the line for a refused test command (wave 1)
-- [ ] 43-02-PLAN.md -- one home for the routing between the skills, and the routing gate on it (wave 2)
+- [x] 43-02-PLAN.md -- one home for the routing between the skills, and the routing gate on it (wave 2)
 - [ ] 43-03-PLAN.md -- one home for collaborator, default, seam order and deviation clause; Q1 to Q7 (wave 3)
 - [ ] 43-11-PLAN.md -- Lars's two answers: the green hands a passed collaborator on, and an impasse only when a simpler test is left; the hand-on case (wave 4)
 - [ ] 43-04-PLAN.md -- the green procedure first, step 4 as one list, headed paragraphs, a second reader (wave 5)
@@ -364,7 +364,7 @@ Sonnet sessions, about 0.15-0.30 USD, run only after Lars's yes on count and cos
 | 40. Git-undo guard and oracle read ban | v0.2.1 | 8/8 | Complete | 2026-12-31 |
 | 41. Eval harness and grader debt | v0.2.1 | 7/7 | Complete | 2026-12-31 |
 | 42. Eval case redesign | v0.2.1 | 5/5 | Verified 5/6, 1 deferred; item 27 waits for Lars | - |
-| 43. Step-skill text and re-measure | v0.2.1 | 4/11 | In Progress | - |
+| 43. Step-skill text and re-measure | v0.2.1 | 5/11 | In Progress | - |
 
 ## Backlog
 

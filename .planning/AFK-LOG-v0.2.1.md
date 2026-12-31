@@ -136,6 +136,11 @@ Lars, 2026-12-30 (02:00 CET): "/lars-mode You are running in AFK mode overnight"
     not decide these itself. Recommendation: yes. Checked: no file below `evals/` changed since the run ref 7e6a83fb, the
     six reruns were of runs that ended in a spawn error before a session started, and the four prompts name none.
     Claude's default until he answers: Phase 42 stays open; Phase 43 goes on.
+28. **May two parts of the routing gate go?** The reviews of plan 43-02 found (Q4, W3) that `red-green-refactor.md` says
+    twice which skill owns which step, which the gate's minimum of two forces: lower it to one and cut one sentence. And
+    (Q2) that the gate keeps code and tests for two lists that are empty since that plan, `omits` and `roleSentences`:
+    delete them. "Plan 2's two commits: OK" covers neither. Recommendation: yes to both. Claude's default until he
+    answers: both stay, and Q1, Q3 and Q8 of the same review wait with them.
 17. **Three low or medium threats of Phase 40 stay open in the register** (T-40-02, T-40-04, T-40-24): finished probe or
     tooling runs did not follow a declared control. Recommendation: accept (AR-40-04 in 40-SECURITY.md).
 
@@ -250,3 +255,4 @@ Leftover scratch folders: OK / /plugin-authoring Item 14: Could a Claude mod clo
 | 2026-12-31T19:21Z | Lars tried the `!` hook live in Claude Code 2.1.358: Claude received the notice instead of the output. "3: Plugins reloaded. Hook activated." Two reviewers read the new AGENTS.md line: no major finding, one wording fix | 862bbb8d |
 | 2026-12-31T19:21Z | The core value sentence, items 24 and 25 are answered (above). Plan 43-02 is merged after the main session read both approved commits: 618 and 840 tests pass, the routing gate and its evasions are green. Its instruction reviews run | 1122fb77, acd2fd6e, e820ddb4 |
 | 2026-12-31T19:21Z | The Phase 42 verifier asks for one more yes, on three judgment rules (item 27) | 3c1b495c |
+| 2026-12-31T19:40Z | Plan 43-02 is closed. Its reviews found 24 points, none blocking; planted wrong edits showed that nothing guarded the two references, against what the SUMMARY had claimed. That is fixed and corrected there. Five points wait with item 28. Next: push, then plan 43-03 | 3ecfd077, 43-02-SUMMARY.md |

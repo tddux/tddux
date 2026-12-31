@@ -5,16 +5,16 @@ milestone_name: Debt and hardening (Phases 38-43)
 current_phase: 43
 current_phase_name: Step-skill text and re-measure
 status: executing
-stopped_at: Phase 43 executing, plans 01, 06, 07 and 08 closed, 02 merged and in review; Phase 42 waits for Lars's yes on item 27
-last_updated: "2026-12-31T19:21:00.000Z"
+stopped_at: Phase 43 executing, plans 01, 02, 06, 07 and 08 closed, 03 next; Phase 42 waits for Lars's yes on item 27
+last_updated: "2026-12-31T19:40:00.000Z"
 last_activity: 2026-12-31
 last_activity_desc: Phase 43 plan 02 merged
-state_head: e820ddb4
+state_head: 3ecfd077
 progress:
   total_phases: 6
   completed_phases: 4
   total_plans: 42
-  completed_plans: 35
+  completed_plans: 36
   percent: 67
 ---
 
@@ -39,7 +39,7 @@ Phase 40 is complete (2026-12-31): 8 of 8 plans, verification `passed` 9/9 with 
 nothing open, security with no blocking threat open, validation done, learnings extracted. The read ban is live.
 Phase 41, which depends only on Phase 39, is complete (2026-12-31): 7 of 7 plans, verification `passed` 22/22 with three overrides by Lars, code review with nothing open, security and validation done, learnings extracted. The books are in place (Lars, 2026-12-31). The overnight run's contract, open items and decisions are in `.planning/AFK-LOG-v0.2.1.md`.
 Status: Executing Phase 43
-Last activity: 2026-12-31 -- Phase 43 plan 02 merged; Phase 40 complete. On 2026-12-30 its execution had resumed on a new machine at plan 40-03, which restarts from the
+Last activity: 2026-12-31 -- Phase 43 plan 02 closed; Phase 40 complete. On 2026-12-30 its execution had resumed on a new machine at plan 40-03, which restarts from the
 branch tip. The old machine's `D:/tmp/slim-claude-p/guard-40` and `guard-spike-38` folders are gone: read every
 `D:/tmp` path in plans 40-03 to 40-07 as `C:/tmp`, where `guard-40/types/claude-code.d.ts` is now the types file of
 Claude Code 2.1.358; plans 40-06 and 40-07 rebuild the probe harness first.

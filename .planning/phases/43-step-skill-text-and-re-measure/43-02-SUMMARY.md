@@ -3,7 +3,7 @@ phase: 43-step-skill-text-and-re-measure
 plan: 02
 subsystem: skill-text
 tags: [skills, routing-gate, evasions, variants, text-pins]
-status: partial
+status: complete
 
 requires:
   - phase: 43-step-skill-text-and-re-measure
@@ -72,8 +72,14 @@ coverage:
       - kind: unit
         ref: "tools/evals/shipped-contract.test.ts#the residual sentence of the router stands once in each step skill, inside its procedure, and in no other shipped file"
         status: pass
+      - kind: unit
+        ref: "tools/evals/shipped-contract.test.ts#no step skill says outside its decision procedure which skill an ask belongs to"
+        status: pass
+      - kind: unit
+        ref: "tools/evals/shipped-contract.test.ts#outside the skills, the shipped sentences that tie a request to a step skill are these"
+        status: pass
     human_judgment: true
-    rationale: "The test reads the residual sentence only; that no fact stood in a removed section alone is a reading, which Task 3's reviewers check."
+    rationale: "The tests read one phrase shape in the skills and a word list in the references; that no fact stood in a removed section alone is a reading, which Task 3's reviewers made."
   - id: D3
     description: "The placement variants build from the new text, with four changed paths each"
     verification:
@@ -144,10 +150,13 @@ Task 2:
 
 ## What the plan removed
 
+Corrected after the reviews: the first two rows had claimed that the holder test and the drift rows still guard the two
+references. They do not read them, and planted wrong edits passed. The tests of `3ecfd077` guard them now.
+
 | Removed | Commit | Why | What still guards the rule |
 |---------|--------|-----|----------------------------|
-| surface `beck-seam`, its omission list and coverage floor | `516a8f53` | the section no longer sorts requests | the holder test on the residual sentence; the drift rows over the three step 1 lists |
-| surface `laws-classify`, its omissions, three role sentences and coverage floor | `516a8f53` | the paragraph is one sentence that points to step 1 | the same |
+| surface `beck-seam`, its omission list and coverage floor | `516a8f53` | the section no longer sorts requests | nothing until `3ecfd077`; since then the pin on its paragraph and on the reference sentences that tie a request to a skill |
+| surface `laws-classify`, its omissions, three role sentences and coverage floor | `516a8f53` | the paragraph was one sentence that points to step 1, now in the Scope | nothing until `3ecfd077`; since then the same pin on the reference sentences |
 | evasion entry M14 | `516a8f53` | it flipped the owner of the green step in the removed section | M4 on step 1 of tddux-green; M14b on the reference's intro |
 | evasion entry PIN2 | `516a8f53` | it dropped the pins clause from the removed section | PIN1, PIN3 and PIN4 on the three step 1 lists |
 | binding floor of three-laws-and-test-selection.md, 1/1/1 | `516a8f53` | measured 0/0/0: its bindings stood in the removed paragraph | the binding rule reads every shipped file |
@@ -186,7 +195,8 @@ Binding floors (red/green/refactor), measured at each commit:
 ## Connecting parts of step 1
 
 Each names no ask of its own. None of them hides an ask that lacks a class. Commit 3 took out the pointer to the removed
-section, so 31 are left.
+section, so 31 were left. The reviews found that two of them are asks; `3ecfd077` made both ask classes with an owner
+(21 classes), so 29 are left.
 
 | Texts of step 1 | Why |
 |-----------------|-----|
@@ -194,8 +204,6 @@ section, so 31 are left.
 | "A developer's own report ...", "not a condition to route on", "so classify from ..." | rule for every ask |
 | "A request carrying more than one ask ...", "and the secondary ask ..." | rule for every ask |
 | "A request for a behavior that names both ...", "branch (c)", "and runs tddux-red's loop." | rule for the ask that add-behavior holds |
-| "Asking which test to write next" | the same ask as "what test comes next", class next-test |
-| "which minimal change turns this red test green" | the same ask as make-pass |
 | "that is the red step", "that is the green step", "that is the refactor step", and the "... is tddux-..." parts | names the owner |
 | "the red step starts here in tddux-red", "because Law 1 gates ...", "then tddux-green applies ..." | the owner of branch (c) and the reason |
 | 'what now?"' | the end of the ask that just-finished holds |
@@ -216,7 +224,8 @@ of each skill says too. The frontmatter of all three keeps every byte.
    readers for both, so "a." does not become a part.
 3. **One drift test tests another joined sentence.** Its old semicolon was in the shared section; in step 1 it joins the
    "is (a)" sentence to the one before it.
-4. **Variant B's insert names three lines, not the heading alone.** `replaceRun` fails when the lines it looks for still
+4. **Variant B's insert names three lines, not the heading alone** (replaced in `3ecfd077` by an operation
+   `insertBefore`, anchored on the heading). `replaceRun` fails when the lines it looks for still
    stand afterwards, so the last line before the procedure, the blank line and the heading are the anchor. The check
    stays as strict as it was; the comment that described the one-line form was wrong and is corrected.
 5. **Variant B's section is headed "The routing table".** A new heading would not be in the set the judge-blinding pass
@@ -245,11 +254,45 @@ At `ae6f6648`:
 The gate names 6 surfaces and 3 step 1 procedures. Each variant has four changed paths. Also exit 0: `guard-controls`
 and `judge-blinding` (28 tests), `e2e-nx/arms.test.ts` (7), the type check of `tools/evals`, and the hygiene check.
 
+## Instruction reviews
+
+Run on the merged change at e820ddb4. None of the reviewers had seen an earlier finding, and none blocks the plan. Claude
+ran the reviews and decided what to fix. The fixed text was not read again by a reviewer.
+
+| Reviewer | Verdict | Findings |
+|---|---|---|
+| lars-review-agent-instructions | accepted | 6 findings: 5 fixed, 1 fixed in part |
+| plugin-dev:skill-reviewer | accepted | 3 findings: 3 fixed |
+| claude-thermo-nuclear-reviewer | accepted | 5 findings: 5 fixed |
+| claude-thermo-nuclear-code-quality-reviewer | accepted | 10 findings: 5 fixed, 5 open |
+
+Ids: B and W are the behavior and writing lens of `lars-review-agent-instructions`, S the skill reviewer, T the thermos
+reviewer, Q the thermos quality reviewer. Every fix is in `3ecfd077`.
+
+| Finding | Outcome | Reason |
+|---|---|---|
+| T1: nothing guards the two reference paragraphs | fixed | sentence pins in the contract test |
+| T2: two asks listed as connecting text | fixed | classes write-next and minimal-change |
+| T3: a denied skill passes as the owner | fixed | the tokens of test-file-code and no-tests hold the verb; `routeOf` is unchanged, so a denial in another ask is still not read |
+| S1, S3, B1, W1, W2, Q5: scope notes, a heading and a closing sentence describe text that is gone | fixed | the topic check stays as it was |
+| S2, W4, Q9: the first-match sentence stands away from the branches | fixed | pinned in all three skills |
+| B2, T5: the loop reference names no path for a reader without the skills | fixed | |
+| Q6: variant B is anchored on unrelated prose | fixed | operation `insertBefore`; no check of the builder removed |
+| Q7, T4: the run guide contradicts itself on arms A and C | fixed | `RUN-GATE.md` and `targets.json` |
+| Q10: a stale comment | fixed | |
+| W3, Q4: the loop reference says twice which skill owns which step | open; "beat" is now "step" | needs a lower binding floor, item 28 |
+| Q2: code and tests for two lists that are empty | open | deletes check code, item 28 |
+| Q1, Q3, Q8: owners in a test, two names for one kind, the name "seam" | open | the same files as Q2, so they go with it |
+
+At `3ecfd077` the reviewer's wrong edits were planted again in a scratch copy, and each fails a test or the gate. So does
+a second "who owns a request" section in tddux-red. 771 tests in seven files of `tools/evals`, the routing gate, its
+evasions (59 caught, 0 open, 11 ceiling), the variant build and both type checks pass.
+
 ## Open
 
-- Task 3, the four instruction reviews.
-- `suite.json`, `targets.json` and one paragraph of `RUN-GATE.md` in `e2e-rgr-routing`, and two notes in
-  `fixtures-routing/fixtures.json`, still describe arm C as replacing the three sections. The plan keeps the rest of
-  `RUN-GATE.md` as it was, and the run they describe has not been approved.
-- Not run: the whole suites, Stryker and the evals. CI runs the `check` scripts after the push.
+- Item 28 in the AFK log: Q4 and Q2 above wait for Lars.
+- `suite.json` in `e2e-rgr-routing` and two notes in `fixtures-routing/fixtures.json` still describe arm C as replacing
+  the three sections. `RUN-GATE.md` says what holds now.
+- In the red workspace 10 tests that compile samples, and `extract-samples.ts`, cannot run on this machine: TypeScript is
+  not installed there. CI runs them after the push, and Stryker too. No eval ran.
 - `actuals.tokens` is left out, since the tokens of this run were not measured on the scale of the estimate.
