@@ -17,10 +17,13 @@ import { limitStopped, modelRefusal, traceLineSchema, traceModels, traceResult }
 // A count or cost the CLI wrote; anything but a number reads as 0.
 const countOrZero = z.number().catch(0);
 
-export function claudeCommand(env: NodeJS.ProcessEnv): Command {
-  return scriptOrBinary(
-    env['_TDDUX_INTERNAL_EVAL_CLAUDE'] ?? join(homedir(), '.local/bin/node_modules/@anthropic-ai/claude-code/bin/claude.exe'),
-  );
+// The environment's claude, else the npm install below `home`, else the native install; with none, the npm path, so the
+// spawn error names a file.
+export function claudeCommand(env: NodeJS.ProcessEnv, home: string = homedir()): Command {
+  const npm = join(home, '.local/bin/node_modules/@anthropic-ai/claude-code/bin/claude.exe');
+  const native = join(home, '.local/bin/claude.exe');
+
+  return scriptOrBinary(env['_TDDUX_INTERNAL_EVAL_CLAUDE'] ?? (existsSync(native) && !existsSync(npm) ? native : npm));
 }
 
 export interface PluginEvalInput {

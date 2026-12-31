@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 
+import { muirTestEach } from '@muirjs/madrox-node-test';
 import { z } from 'zod';
 
 import type { Ablation, Suite } from './cases.ts';
@@ -204,7 +205,30 @@ test('copyTraces keeps a claude-eval folder that is not directly inside the temp
 test('claudeCommand runs a .ts stand-in under this Node.js and anything else directly', () => {
   assert.deepEqual(claudeCommand({ _TDDUX_INTERNAL_EVAL_CLAUDE: 'W:/tools/stubs.ts' }), { file: process.execPath, prefix: ['W:/tools/stubs.ts'] });
   assert.deepEqual(claudeCommand({ _TDDUX_INTERNAL_EVAL_CLAUDE: 'W:/bin/claude.exe' }), { file: 'W:/bin/claude.exe', prefix: [] });
-  assert.match(claudeCommand({}).file, /claude-code[/\\]bin[/\\]claude\.exe$/);
+});
+
+const npmClaude = '.local/bin/node_modules/@anthropic-ai/claude-code/bin/claude.exe';
+const nativeClaude = '.local/bin/claude.exe';
+const claudeCases: ReadonlyArray<[string, NodeJS.ProcessEnv, readonly string[], string]> = [
+  ['the environment variable, over both installs', { _TDDUX_INTERNAL_EVAL_CLAUDE: 'W:/bin/claude.exe' }, [npmClaude, nativeClaude], 'W:/bin/claude.exe'],
+  ['the npm install below the home folder, over the native one', {}, [npmClaude, nativeClaude], npmClaude],
+  ['the native install when there is no npm install', {}, [nativeClaude], nativeClaude],
+  ['the npm path when there is neither, so the error names a file', {}, [], npmClaude],
+];
+
+muirTestEach(claudeCases)('claudeCommand starts %s', (_name, env, installed, expected) => {
+  const home = mkdtempSync(join(tmpdir(), 'tddux-evals-home-'));
+
+  try {
+    installed.forEach((path) => {
+      mkdirSync(join(home, path, '..'), { recursive: true });
+      writeFileSync(join(home, path), '');
+    });
+
+    assert.deepEqual(claudeCommand(env, home), { file: expected.startsWith('.local') ? join(home, expected) : expected, prefix: [] });
+  } finally {
+    rmSync(home, { recursive: true, force: true });
+  }
 });
 
 test('pluginEvalTarget is the case target of the ref for the cases tree the run records, and refuses an arm without a ref', () => {

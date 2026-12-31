@@ -64,7 +64,7 @@ function withNoInstallSpellings(allow: string): string {
   return allow.replaceAll(/(?<=^|\s)Bash\(npx ([^\s()-][^\s()]*)( \*|:\*)\)(?=\s|$)/g, (rule, tool: string, suffix: string) =>
     [
       rule,
-      ...['npx --no', 'npx --no --', 'npm exec --no', 'npm exec --no --'].map((prefix) => `Bash(${prefix} ${tool}${suffix})`),
+      ...['npx --no-install', 'npx --no', 'npx --no --', 'npm exec --no', 'npm exec --no --'].map((prefix) => `Bash(${prefix} ${tool}${suffix})`),
       ...['./node_modules/.bin/', 'node_modules/.bin/'].map((bin) => `Bash(${bin}${tool}${suffix})`),
     ].join(' '),
   );
