@@ -2,7 +2,7 @@
   "backend": "slim",
   "heavy": true,
   "target": "gilded-rose-ts-container-red",
-  "allow": "Edit(app/**) Read({plugin}/**) Bash(npx vitest *) Bash(npx tsc *)",
+  "allow": "Edit(app/**) Read({plugin}/**) Bash(npx vitest *) Bash(npx tsc *) Bash(npm run test:vitest -- --run *)",
   "timeoutMinutes": 20,
   "skill": "tddux-green",
   "testPaths": [
