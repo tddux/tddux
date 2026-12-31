@@ -127,7 +127,7 @@ Every choice is Claude's under `--auto`, unless it quotes Lars.
 
 ### Open for Lars, added after the research
 
-- **D-30** (was UNRESOLVED-3): The price. The whole set of D-17 and D-29 runs: 62 runs at about 19.11 USD, with a stop
+- **D-30:** (Was UNRESOLVED-3.) The price. The whole set of D-17 and D-29 runs: 62 runs at about 19.11 USD, with a stop
   at 28.67. Lars, 2026-12-31: "Item 10, 15, 16, 17, 19, 20, 21: OK" (AFK log item 21 holds the recommendation).
 - **UNRESOLVED-4:** What step 7 does with a plain computed expression. The oracle settled the names of D-13: a computed
   expression or a built-in call is `expression -> function` (43-ORACLE.md). With that name, step 7 would call
@@ -148,7 +148,7 @@ Every choice is Claude's under `--auto`, unless it quotes Lars.
 - **UNRESOLVED-1:** What the green does with a collaborator that the test passes to a public function and an inner one
   needs (AFK log item 18, F42-1). High impact, since it is a rule of the shipped skill. Claude's recommendation: the
   green hands it on in the same step. No plan writes this rule, or builds the not-open case, before he answers.
-- **D-31** (was UNRESOLVED-2): When a shell exists but every allowed test command was refused (F42-5), the step may try
+- **D-31:** (Was UNRESOLVED-2.) When a shell exists but every allowed test command was refused (F42-5), the step may try
   another form that the run rules already allow, never a way around the refusal; then it keeps the change and writes
   `passes: not run (test command refused)`. Lars, 2026-12-31: "Item 10, 15, 16, 17, 19, 20, 21: OK" (AFK log item 19).
 
