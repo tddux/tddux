@@ -18,8 +18,8 @@ reason, and the other checks read the change and the tests as written.
    counted once: the passed count of the fast suite when it ran, plus that of each module run or importer run whose
    test files the fast suite leaves out; else the sum of the passed counts of the module runs and the importer run,
    with runs that share a test file made together as one command and its one summary read. It is never counted by
-   hand, never from output a filter cut, and never from the run of the new test alone, unless every wider run after
-   the last edit was refused: then `<n>` is the passed count of that run, and the sentence before the GREEN line names
+   hand, never from output a filter cut, and never from the run of the new test alone, unless a refusal left no wider
+   run after the last edit: then `<n>` is the passed count of that run, and the sentence before the GREEN line names
    the refused runs. When a runner's summary gives
    no passed count, as `go test`'s does, the count is the number of top-level tests its verbose output reports as
    passed (`--- PASS:` lines not indented under another test), added over the runs split per package or module;

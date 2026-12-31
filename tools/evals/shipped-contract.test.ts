@@ -50,7 +50,7 @@ const doneCheckPhrases = [
   "is read from the runner's own summaries of the runs after the step's last edit, each test counted once",
   'the passed count of the fast suite when it ran, plus that of each module run or importer run whose test files the fast suite leaves out',
   'else the sum of the passed counts of the module runs and the importer run, with runs that share a test file made together as one command and its one summary read',
-  'never from output a filter cut, and never from the run of the new test alone, unless every wider run after the last edit was refused: then `<n>` is the passed count of that run, and the sentence before the green line names the refused runs',
+  'never from output a filter cut, and never from the run of the new test alone, unless a refusal left no wider run after the last edit: then `<n>` is the passed count of that run, and the sentence before the green line names the refused runs',
   "when a runner's summary gives no passed count",
   'the count is the number of top-level tests its verbose output reports as passed',
   'the check fails only when a run it reads reports neither',
@@ -111,7 +111,7 @@ const runRulePhrases = [
   "never install a dependency or download a tool to get a run, beyond what the project's own build tool or wrapper fetches for the dependencies it pins; that changes the project beyond the step",
   'when the refusal message says that a command was refused only because of its form (it was chained or piped, or no rule allows that form yet), you may run the same tests or the same check once more, with the same tool, in a form this file allows',
   'in every other case, as when a person, a deny rule or a hook refused the run itself or the reason is unclear, and when the second form is refused too, the refusal covers the run in every form: try no other, and never look for a way around it',
-  'a refusal holds for the rest of the reply, in the next steps too. when a person refused a test run, ask for no other test run; after any other refusal, a run of other tests that the step makes, such as the module run, is a run of its own, also when it includes the refused test',
+  'a refusal holds for the rest of the reply, in the next steps too. when a person refused a test run for any reason but its form, ask for no other test run; after any other refusal, a run of other tests that the step makes, such as the module run, is a run of its own, also when it includes the refused test',
   'a refused check is not run, and one sentence before the report line names it; refused tests do not stop the checks',
   "the tests did not run when there is no shell tool, or when a refusal left the new test, or in a refactor step the tests of the changed code, without a run after the step's last edit",
   'the step still makes its edit, or keeps the one it made, and its report line takes the not-run form for the reason: `green-done.md`, in the same folder as this file, gives it for the green step; tddux-red and tddux-refactor each give theirs in "doing the step"',
@@ -151,9 +151,10 @@ muirTestEach(doingSkills.flatMap((skill) => limitSentences.map((sentence) => ({ 
   assert.equal(count(folded(join('plugins', 'tddux', 'skills', skill, 'SKILL.md')), sentence), 1);
 });
 
-test('tddux-refactor applies no further refactoring once its tests cannot run', () => {
-  const sentence = 'When the tests cannot run, or the run after a refactoring is refused, apply no further refactoring: keep the one made and end with the not-run line.';
-
+muirTestEach([
+  'When the tests cannot run, or the run after a refactoring is refused, apply no further refactoring: keep the one made and end with the not-run line.',
+  'A sweep that stops before its fixpoint ends as a stopped step does: one sentence, no REFACTOR line; one that stops because its tests cannot run or were refused ends with the not-run line.',
+])('tddux-refactor says how a step without its tests ends: %s', (sentence) => {
   assert.equal(count(folded(join('plugins', 'tddux', 'skills', 'tddux-refactor', 'SKILL.md')), sentence), 1);
 });
 

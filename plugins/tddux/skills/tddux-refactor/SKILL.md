@@ -303,7 +303,7 @@ Keep to the scope the request named, and stop and report if the next refactoring
 Stop at the fixpoint (a scan finds nothing warranted left in scope), not at zero smells at any cost,
 and end with one REFACTOR line naming the refactorings the sweep applied, or the `none` line when it
 applied none. A sweep that stops before its fixpoint ends as a stopped step does: one sentence, no
-REFACTOR line.
+REFACTOR line; one that stops because its tests cannot run or were refused ends with the not-run line.
 
 ## Refactorings catalog (mechanical refactorings)
 

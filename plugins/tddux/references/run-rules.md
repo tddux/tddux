@@ -43,10 +43,10 @@ When the refusal message says that a command was refused only because of its for
 allows that form yet), you may run the same tests or the same check once more, with the same tool, in a form this file
 allows. In every other case, as when a person, a deny rule or a hook refused the run itself or the reason is unclear,
 and when the second form is refused too, the refusal covers the run in every form: try no other, and never look for a
-way around it. A refusal holds for the rest of the reply, in the next steps too. When a person refused a test run, ask
-for no other test run; after any other refusal, a run of other tests that the step makes, such as the module run, is a
-run of its own, also when it includes the refused test. A refused check is not run, and one sentence before the report
-line names it; refused tests do not stop the checks.
+way around it. A refusal holds for the rest of the reply, in the next steps too. When a person refused a test run for
+any reason but its form, ask for no other test run; after any other refusal, a run of other tests that the step makes,
+such as the module run, is a run of its own, also when it includes the refused test. A refused check is not run, and
+one sentence before the report line names it; refused tests do not stop the checks.
 
 The tests did not run when there is no shell tool, or when a refusal left the new test, or in a refactor step the
 tests of the changed code, without a run after the step's last edit. The step still makes its edit, or keeps the one it
