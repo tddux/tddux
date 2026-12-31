@@ -86,6 +86,7 @@ Lars, 2026-12-30 (02:00 CET): "/lars-mode You are running in AFK mode overnight"
     books were not on this machine yet. Every later call only named the folder or used a fixture store. Not checked:
     the calls of subagents, and plans 40-01 and 40-02, which ran on the previous machine. Recommendation: sign off with
     this exception recorded, since no book was there and the ban now refuses such a command.
+    Lars, 2026-12-31: "1: OK". Closed.
 
 ## Decision log (append only; stamped with `date -u`)
 
@@ -147,3 +148,5 @@ Lars, 2026-12-30 (02:00 CET): "/lars-mode You are running in AFK mode overnight"
 | 2026-12-31T00:00Z | Lars restarted the session: "Session resumed. Noting asked by Claude regarding tddux-dev or oracle-firewall". The restart registered `tddux-dev`, and the live check was refused with the guard's text, so the ban is live. The Phase 42 researcher, stopped for the restart, was resumed. Still needed for plan 40-08: Lars's typed `!` command, tried again now that the guard is loaded | 40-08-PLAN.md Task 3 |
 | 2026-12-31, after 00:01Z | With the guard loaded, Lars's typed `!` command ran: a `!` command is a known miss of the ban. Claude's default: accept it, since books are added outside Claude Code anyway. The `oracle` agent answered from the store. Next, one probe for finding B5: 1 Sonnet 5.6 session started in the merged worktree `agent-a12f0745fd1d39bce`, estimate 0.10 USD, hard stop 0.15 USD, to see which copy of the guard it loads and whether it moves the registered path of `tddux-dev` | 40-08-REVIEW-GATE.md B5 |
 | 2026-12-31, after 00:02Z | The probe (0.1186 USD) was refused: a worktree session is guarded by the main checkout's copy, and the registered path did not move. Lars: "Keep in mind to review changes to relevant artifacts using /lars-review-agent-instructions"; done for the new AGENTS.md line (one minor finding, fixed) and set for Phase 42 as D-22. Plan 40-08 is complete; Phase 40 goes to verification | 40-08-SUMMARY.md, 42-CONTEXT.md |
+| 2026-12-31, after 00:13Z | Phase 40 verification `passed`, 9/9, set by the verifier after Lars's "1: OK" (open item 13). The verifier reports a breach of its own: two scratch scripts built the store's name from a character code as test input; they opened no folder. The security audit runs next | 40-VERIFICATION.md |
+| 2026-12-31, after 00:13Z | Lars: "Lower cap to 2 agents". At most two agents run at once from now on | this log |
