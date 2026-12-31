@@ -3,9 +3,16 @@
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
+import { z } from 'zod';
 import { evalRepo, treeFiles } from './cases.ts';
 
 export const pluginRoot = 'plugins/tddux';
+
+// The git subcommands the plugin's guard refuses as an undo. Parsed, since a static import would type-check the plugin's
+// folder under this folder's module settings.
+export const { undoSubcommands } = z
+  .object({ undoSubcommands: z.array(z.string()).min(1) })
+  .parse(await import(new URL('../../plugins/tddux/hooks/git-undo-rules.ts', import.meta.url).href));
 
 // The repository whose shipped text the checks read: this checkout, or the one _TDDUX_INTERNAL_EVAL_REPO names.
 export const repoRoot = evalRepo(process.env);

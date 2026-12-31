@@ -33,17 +33,17 @@ export const doingSkills: readonly DoingSkill[] = [
   {
     name: 'tddux-red',
     next: 'tddux-green',
-    lines: ['RED: adds two numbers -- fails: expected 3, received NaN', 'RED: adds two numbers -- fails: not run (no shell)'],
+    lines: ['RED: adds two numbers -- fails: expected 3, received NaN', 'RED: adds two numbers -- fails: not run (no shell tool)'],
   },
   {
     name: 'tddux-green',
     next: 'tddux-refactor',
-    lines: ['GREEN: (constant -> scalar) -- add passes; 4 tests green', 'GREEN: (constant -> scalar) -- add passes (not run: no shell)'],
+    lines: ['GREEN: (constant -> scalar) -- add passes; 4 tests green', 'GREEN: (constant -> scalar) -- add passes: not run (no shell tool)'],
   },
   {
     name: 'tddux-refactor',
     next: 'tddux-red',
-    lines: ['REFACTOR: Extract Function -- tests green', 'REFACTOR: Extract Function -- tests not run (no shell)'],
+    lines: ['REFACTOR: Extract Function -- tests green', 'REFACTOR: Extract Function -- tests not run (no shell tool)'],
   },
 ];
 
@@ -53,8 +53,6 @@ export const explainBulletText = [
   '  which one fits the code, goes to the explaining skill.',
 ].join('\n');
 export const pointerText = 'An ask to explain goes where the Explain-mode bullet above sends it.';
-export const runOutputText =
-  "Run the tests as one plain command -- no pipe, no redirect, no chained `cd`, no `head`, `tail`, `grep` or other filter, and never watch mode, which does not exit, so the runner's summary lines and first failure line reach you whole. When the tool output is still cut, run again with the runner's own quieter reporter, never a filter.";
 
 export function doingText(skill: DoingSkill, lines: readonly string[] = skill.lines): string {
   return [
@@ -117,7 +115,7 @@ export function cleanRepo(): string {
   }
 
   put(skillPath(repo, 'tddux-coach'), coachText());
-  put(runRulesPath(repo), runOutputText);
+  put(runRulesPath(repo), '# Run rules\n');
   put(`${repo}/plugins/tddux/skills/tddux-red/references/test-selection.md`, '# Test selection\n');
   put(`${repo}/plugins/tddux/skills/tddux-green/references/transformations.md`, '# Transformations\n');
   put(`${repo}/plugins/tddux/skills/tddux-refactor/references/smells.md`, '# Smells\n');

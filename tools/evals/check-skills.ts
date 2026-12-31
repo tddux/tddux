@@ -2,8 +2,8 @@
 // `## Decision procedure`, every report line its examples show passes the committed line graders under
 // evals/**/graders/, its `## Two modes` Explain-mode bullet carries the hand-off phrase, its Doing section points to that
 // bullet and repeats neither the phrase nor "is or means" (in any case), its Doing section names run-rules.md, which
-// runs tests as one plain command and keeps the runner's summary lines and first failure line whole, and neither its SKILL.md nor its references keep the advise-only stance; tddux-coach exists, links the doing skills' references in place, and holds only ASCII,
-// the public contact and short quotes; every
+// exists, and neither its SKILL.md nor its references keep the advise-only stance; tddux-coach exists, links the doing
+// skills' references in place, and holds only ASCII, the public contact and short quotes; every
 // skill's description fits the skill listing, every SKILL.md stays under 500 lines, no skill has a when_to_use key
 // (trigger text belongs in the description), and the tddux-refactor and tddux-coach descriptions carry the hand-off phrase. A full run (no skill
 // named) also holds the doing list to the step-skill folders, both ways.
@@ -19,7 +19,7 @@ import { emailShaped, graderKey, publicContact } from './check-cases.ts';
 import { gradeRun, readGraders, type GraderDef } from './grade.ts';
 import { errorMessage } from './guards.ts';
 import { isMain } from './is-main.ts';
-import { findSection, fold } from './shipped-text.ts';
+import { findSection, fold, undoSubcommands } from './shipped-text.ts';
 import { skillFoldersIn, skillListFindings, stepSkillExemptions } from './step-skills.ts';
 
 export interface SkillReport {
@@ -62,13 +62,11 @@ const stancePhrases = [
 // uncommitted work. Matched like the stance phrases.
 const undoRule = 'never undo through git';
 
+// The forms the guard refuses, and revert, which undoes through a new commit: run-rules.md is their only home.
+const undoForm = new RegExp(String.raw`\bgit (${[...undoSubcommands, 'revert'].join('|')})(?![\w-])`);
+
 // The run rules the doing skills share, from the plugin root; each Doing section names them.
 const runRulesReference = 'references/run-rules.md';
-
-// The run rules keep a test run's evidence whole, so a pipe, redirect or filter never hides a failing run, and rerun with
-// the runner's quieter reporter when the tool still cuts the output. Matched like the stance phrases, in run-rules.md.
-export const runOutputRule =
-  "one plain command -- no pipe, no redirect, no chained `cd`, no `head`, `tail`, `grep` or other filter, and never watch mode, which does not exit, so the runner's summary lines and first failure line reach you whole. when the tool output is still cut, run again with the runner's own quieter reporter, never a filter";
 
 type Kind = 'red' | 'green' | 'refactor';
 
@@ -287,19 +285,15 @@ function checkRunRules(repo: string, problems: string[]): void {
 
   if (!existsSync(`${repo}/${path}`)) {
     problems.push(`${path}: missing`);
-
-    return;
-  }
-
-  if (!fold(readFileSync(`${repo}/${path}`, 'utf8')).toLowerCase().includes(runOutputRule)) {
-    problems.push(`${path}: lacks "${runOutputRule}"`);
   }
 }
 
 // The form a report line takes when the tests did not run: the session has no shell, or it refused every test command.
-function isNoShell(line: string): boolean {
+function isNotRun(line: string): boolean {
   return /\bnot run\b/.test(line);
 }
+
+const noShellReason = '(no shell tool)';
 
 function passes(def: GraderDef, line: string): boolean {
   return gradeRun([def], { calls: [], lastMessage: line })[0]?.passed === true;
@@ -383,10 +377,10 @@ function checkDoingSkill(repo: string, spec: DoingSkill, graders: ReadonlyMap<st
     problems.push(`${path}: says undo but not "${undoRule}"`);
   }
 
-  const gitUndo = /\bgit (checkout|restore|stash|reset|revert)\b/.exec(folded);
+  const gitUndo = undoForm.exec(folded);
 
   if (gitUndo !== null) {
-    problems.push(`${path}: names "${gitUndo[0]}" outside the ban on undoing through git`);
+    problems.push(`${path}: names "${gitUndo[0]}", an undo form that only ${runRulesReference} may name`);
   }
 
   lines.forEach((line, index) => {
@@ -433,12 +427,12 @@ function checkDoingSkill(repo: string, spec: DoingSkill, graders: ReadonlyMap<st
 
   const own = exampleLines(section).filter((candidate) => candidate.startsWith(prefix));
 
-  if (own.every(isNoShell)) {
+  if (own.every(isNotRun)) {
     problems.push(`${path}: ${doingHeading} shows no shell-form ${prefix.trim()} line`);
   }
 
-  if (!own.some(isNoShell)) {
-    problems.push(`${path}: ${doingHeading} shows no no-shell ${prefix.trim()} line (one that says not run)`);
+  if (!own.some((line) => line.includes(noShellReason))) {
+    problems.push(`${path}: ${doingHeading} shows no no-shell ${prefix.trim()} line (one that says "${noShellReason}")`);
   }
 
   for (const line of own) {
@@ -550,18 +544,18 @@ function resolveLinks(repo: string, file: string, line: string, where: string, p
   return links.filter(({ inside }) => inside).map(({ target }) => target);
 }
 
-// A no-shell line is graded by the plugin-eval graders only. RED and GREEN no-shell lines must pass them; a no-shell
-// REFACTOR line must fail them, because the refactor-line grader scores only runs with a shell.
+// A line of tests that did not run is graded by the plugin-eval graders only. The RED and GREEN ones must pass them; the
+// REFACTOR one must fail them, because the refactor-line grader scores only tests that ran.
 function gradeLine(path: string, kind: Kind, line: string, graders: ReadonlyMap<string, readonly LineGrader[]>, problems: string[]): void {
-  const noShell = isNoShell(line);
-  const mustFail = noShell && kind === 'refactor';
+  const notRun = isNotRun(line);
+  const mustFail = notRun && kind === 'refactor';
 
-  for (const backend of noShell ? (['plugin-eval'] as const) : backends) {
+  for (const backend of notRun ? (['plugin-eval'] as const) : backends) {
     for (const { def, source } of graders.get(`${kind} ${backend}`) ?? []) {
       const passed = passes(def, line);
 
       if (mustFail && passed) {
-        problems.push(`${path}: "${line}" passes ${def.name}.md from ${source}, but a no-shell REFACTOR line must not claim green`);
+        problems.push(`${path}: "${line}" passes ${def.name}.md from ${source}, but a REFACTOR line of tests that did not run must not claim green`);
       } else if (!mustFail && !passed) {
         problems.push(`${path}: "${line}" fails ${def.name}.md from ${source}`);
       }

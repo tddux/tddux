@@ -6,6 +6,8 @@ import { test } from 'node:test';
 
 import { z } from 'zod';
 
+import { fold, section, undoSubcommands } from './shipped-text.ts';
+
 const rows = z.array(z.object({ phrase: z.string().min(1) })).min(1);
 
 // Parsed, since a static import would type-check the plugin's folder under this folder's module settings.
@@ -14,10 +16,8 @@ const { missRows, falseCatchRows } = z
   .parse(await import(new URL('../../plugins/tddux/hooks/known-misses.ts', import.meta.url).href));
 
 const readme = readFileSync(new URL('../../README.md', import.meta.url), 'utf8');
-const [, afterHeading = ''] = readme.split(/^## The git-undo guard$/m);
-const [section = ''] = afterHeading.split(/^## /m);
 // A phrase may run over the end of a line.
-const text = section.replace(/\s+/g, ' ');
+const text = fold(section(readme, '## The git-undo guard'));
 
 const { scripts } = z
   .object({ scripts: z.object({ 'check:guards': z.string() }) })
@@ -53,16 +53,37 @@ test('README.md no longer says the plugin does not enforce the undo rule', () =>
   assert.doesNotMatch(readme.replace(/\s+/g, ' '), /not a guard the plugin enforces/);
 });
 
-test('the undo section of run-rules.md names every git subcommand the guard refuses, and no other', async () => {
-  const { undoSubcommands } = z
-    .object({ undoSubcommands: z.array(z.string()).min(1) })
-    .parse(await import(new URL('../../plugins/tddux/hooks/git-undo-rules.ts', import.meta.url).href));
-  const runRules = readFileSync(new URL('../../plugins/tddux/references/run-rules.md', import.meta.url), 'utf8');
-  const [, afterUndoHeading = ''] = runRules.split(/^## Undoing an edit$/m);
-  const [undoSection = ''] = afterUndoHeading.split(/^## /m);
-  const named = new Set([...undoSection.matchAll(/`git ([a-z][a-z-]*)/g)].map(([, subcommand]) => subcommand));
+const { gitUndo } = z
+  .object({ gitUndo: z.instanceof(Function) })
+  .parse(await import(new URL('../../plugins/tddux/hooks/git-undo-rules.ts', import.meta.url).href));
 
-  assert.deepEqual([...named].sort(), [...undoSubcommands].sort());
+// Each undo form of run-rules.md as the words after git: a bullet's first code span, and that span again with its option
+// replaced by each later one ("`git reset --hard` or `--merge`").
+const undoForms = findUndoForms(readFileSync(new URL('../../plugins/tddux/references/run-rules.md', import.meta.url), 'utf8'));
+
+function findUndoForms(runRules: string): readonly (readonly string[])[] {
+  return section(runRules, '## Undoing an edit')
+    .split('\n')
+    .filter((line) => line.startsWith('- '))
+    .flatMap((bullet) => {
+      const [form = '', ...options] = [...bullet.matchAll(/`([^`]+)`/g)].map(([, span = '']) => span);
+      const words = form.split(' ').slice(1);
+
+      return [words, ...options.map((option) => [...words.slice(0, 1), option])];
+    });
+}
+
+test('the undo section of run-rules.md names every git subcommand the guard refuses, and no other', () => {
+  assert.deepEqual([...new Set(undoForms.map(([subcommand]) => subcommand))].sort(), [...undoSubcommands].sort());
+});
+
+// A form that overwrites files needs a path, and git stash takes none, so the guard may refuse either spelling.
+undoForms.forEach((words) => {
+  test(`the guard refuses the undo form git ${words.join(' ')} of run-rules.md`, () => {
+    const verdicts: readonly unknown[] = [words, [...words, '.']].map((args) => Reflect.apply(gitUndo, undefined, [args]));
+
+    assert.ok(verdicts.includes(`git ${String(words[0])}`));
+  });
 });
 
 [

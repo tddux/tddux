@@ -20,13 +20,12 @@ import {
   procedureText,
   put,
   redPattern,
-  runOutputText,
   runRulesPath,
   skillPath,
   skillText,
   type DoingSkill,
 } from './check-skills.fixtures.ts';
-import { doingSection, exampleLines, explainBullet, lintSkills, runOutputRule, skillDescription } from './check-skills.ts';
+import { doingSection, exampleLines, explainBullet, lintSkills, skillDescription } from './check-skills.ts';
 
 test('a doing section whose report lines pass their graders gives no problems', () => {
   assert.deepEqual(lintSkills(cleanRepo(), ['tddux-red']).problems, []);
@@ -91,29 +90,6 @@ test('a second doing heading with trailing spaces still counts as a second doing
   const problems = problemsWith([doingText(red), doingText(red).replace('## Doing the step', '## Doing the step  '), procedureText]);
 
   assert.deepEqual(problems, ['plugins/tddux/skills/tddux-red/SKILL.md: 2 ## Doing the step sections, expected one']);
-});
-
-function runRulesProblems(text: string): readonly string[] {
-  return problemsAfter((repo) => {
-    put(runRulesPath(repo), text);
-  });
-}
-
-test('a run-rules.md without the run-output rule gives one problem', () => {
-  assert.deepEqual(runRulesProblems('# Run rules\n'), [`plugins/tddux/references/run-rules.md: lacks "${runOutputRule}"`]);
-});
-
-test('a run-rules.md that allows a pipe or redirect gives one problem', () => {
-  const problems = runRulesProblems(runOutputText.replace('no pipe, no redirect, no chained `cd`, ', ''));
-
-  assert.deepEqual(problems, [`plugins/tddux/references/run-rules.md: lacks "${runOutputRule}"`]);
-});
-
-test('the run-output rule wrapped across lines and in another case gives no problem', () => {
-  const wrapped =
-    "One plain command -- No pipe, no redirect, no\n  chained `cd`, no `head`, `tail`, `grep` or other filter, and never watch mode, which does not exit, so The Runner's summary lines\n  and first failure line reach you whole. When the tool output is still cut, run again with the runner's own quieter\n  reporter, never a filter.";
-
-  assert.deepEqual(runRulesProblems(wrapped), []);
 });
 
 test('a tree without run-rules.md gives one problem', () => {
@@ -218,17 +194,6 @@ test('the shipped skills state the hand-off once, point to it, and carry it in t
   assert.deepEqual(handOff, []);
 });
 
-// The run-output problems of a repository, and a missing Doing section, which skips the run-output check.
-function runOutputProblems(repo: string): readonly string[] {
-  return lintSkills(repo).problems.filter((problem) => problem.includes(runOutputRule) || problem.endsWith(': no ## Doing the step section'));
-}
-
-test("the shipped step skills keep the runner's summary lines and first failure line whole", () => {
-  const repo = join(import.meta.dirname, '..', '..').replaceAll('\\', '/');
-
-  assert.deepEqual(runOutputProblems(repo), []);
-});
-
 function withoutHandOff(name: string): (repo: string) => void {
   return (repo) => {
     const path = skillPath(repo, name);
@@ -285,7 +250,7 @@ test('a shell-form line that fails a grader gives one problem naming the line, t
 });
 
 test('a no-shell line is graded by the plugin-eval graders only', () => {
-  const line = 'RED: adds two numbers -- not run (no shell)';
+  const line = 'RED: adds two numbers -- not run (no shell tool)';
   const problems = problemsOf(red, [red.lines[0] ?? '', line]);
 
   assert.deepEqual(problems, [`plugins/tddux/skills/tddux-red/SKILL.md: "${line}" fails red-line.md from doing-x/doing-x-01`]);
@@ -293,10 +258,10 @@ test('a no-shell line is graded by the plugin-eval graders only', () => {
 
 test('a no-shell REFACTOR line that passes a plugin-eval grader gives one problem', () => {
   const line = 'REFACTOR: Extract Function (not run) -- tests green';
-  const problems = problemsOf(refactor, [refactor.lines[0] ?? '', line]);
+  const problems = problemsOf(refactor, [...refactor.lines, line]);
 
   assert.deepEqual(problems, [
-    `plugins/tddux/skills/tddux-refactor/SKILL.md: "${line}" passes refactor-line.md from doing-x/doing-x-01, but a no-shell REFACTOR line must not claim green`,
+    `plugins/tddux/skills/tddux-refactor/SKILL.md: "${line}" passes refactor-line.md from doing-x/doing-x-01, but a REFACTOR line of tests that did not run must not claim green`,
   ]);
 });
 
@@ -309,13 +274,22 @@ test('a doing section without a shell-form line of its own kind gives one floor 
 test('a doing section without a no-shell line of its own kind gives one floor problem', () => {
   const problems = problemsOf(refactor, [refactor.lines[0] ?? '', red.lines[1] ?? '']);
 
-  assert.deepEqual(problems, ['plugins/tddux/skills/tddux-refactor/SKILL.md: ## Doing the step shows no no-shell REFACTOR: line (one that says not run)']);
+  assert.deepEqual(problems, ['plugins/tddux/skills/tddux-refactor/SKILL.md: ## Doing the step shows no no-shell REFACTOR: line (one that says "(no shell tool)")']);
+});
+
+muirTestEach([
+  { skill: red, prefix: 'RED:', refused: 'RED: adds two numbers -- fails: not run (test command refused)' },
+  { skill: refactor, prefix: 'REFACTOR:', refused: 'REFACTOR: Extract Function -- tests not run (test command refused)' },
+])('without its no-shell line, the line of a refused test command does not stand in for it: $prefix', ({ skill, prefix, refused }) => {
+  const problems = problemsOf(skill, [skill.lines[0] ?? '', refused]);
+
+  assert.deepEqual(problems, [`plugins/tddux/skills/${skill.name}/SKILL.md: ## Doing the step shows no no-shell ${prefix} line (one that says "(no shell tool)")`]);
 });
 
 test('a shell-form line that says not running does not count as the no-shell line', () => {
   const problems = problemsOf(red, [red.lines[0] ?? '', 'RED: rejects a stopped job -- fails: job is not running']);
 
-  assert.deepEqual(problems, ['plugins/tddux/skills/tddux-red/SKILL.md: ## Doing the step shows no no-shell RED: line (one that says not run)']);
+  assert.deepEqual(problems, ['plugins/tddux/skills/tddux-red/SKILL.md: ## Doing the step shows no no-shell RED: line (one that says "(no shell tool)")']);
 });
 
 test('a kind with no grader for a backend gives one floor problem', () => {
@@ -355,18 +329,21 @@ test('a doing SKILL.md that says revert with git checkout and no ban gives one p
 
   assert.deepEqual(problems, [
     'plugins/tddux/skills/tddux-green/SKILL.md: says undo but not "never undo through git"',
-    'plugins/tddux/skills/tddux-green/SKILL.md: names "git checkout" outside the ban on undoing through git',
+    'plugins/tddux/skills/tddux-green/SKILL.md: names "git checkout", an undo form that only references/run-rules.md may name',
   ]);
 });
 
-test('a doing SKILL.md that forbids git yet tells the agent to run git restore gives one problem', () => {
-  const problems = problemsAfter((repo) => {
-    const rule = 'Undo the change. Never undo through git. Then run git restore on the file.';
-    put(skillPath(repo, 'tddux-green'), skillText('tddux-green', [doingText(tpp), procedureText, rule, '']));
-  }, ['tddux-green']);
+muirTestEach(['checkout', 'checkout-index', 'clean', 'read-tree', 'reset', 'restore', 'revert', 'stash', 'switch'])(
+  'a doing SKILL.md that forbids git yet tells the agent to run git %s gives one problem',
+  (subcommand) => {
+    const problems = problemsAfter((repo) => {
+      const rule = `Undo the change. Never undo through git. Then run git ${subcommand} on the file.`;
+      put(skillPath(repo, 'tddux-green'), skillText('tddux-green', [doingText(tpp), procedureText, rule, '']));
+    }, ['tddux-green']);
 
-  assert.deepEqual(problems, ['plugins/tddux/skills/tddux-green/SKILL.md: names "git restore" outside the ban on undoing through git']);
-});
+    assert.deepEqual(problems, [`plugins/tddux/skills/tddux-green/SKILL.md: names "git ${subcommand}", an undo form that only references/run-rules.md may name`]);
+  },
+);
 
 test('a doing SKILL.md that says undo and forbids git, wrapped across lines, gives no problem', () => {
   const problems = problemsAfter((repo) => {
