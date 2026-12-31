@@ -77,18 +77,18 @@ research skipped) and "3: Include" (IR-13). Sources: backlog 999.6-999.10 in ROA
 - [x] **GUARD-01**: A spike of about 1 USD settles the arm and disarm timing, the snapshot path, and whether a
   marketplace-installed plugin's mod loads without a consent prompt; its verdict is recorded before the guard is
   planned.
-- [ ] **GUARD-02**: While a tddux step runs, an undo of uncommitted work through git (`checkout -- <path>`, `restore`,
+- [x] **GUARD-02**: While a tddux step runs, an undo of uncommitted work through git (`checkout -- <path>`, `restore`,
   `stash`, `reset`, `clean`, `switch --discard-changes`) is refused or leaves the work recoverable.
-- [ ] **GUARD-03**: Git commands outside a tddux step are never checked by the guard.
+- [x] **GUARD-03**: Git commands outside a tddux step are never checked by the guard.
 
 ### Oracle read ban (ORCL)
 
 - [x] **ORCL-01**: The oracle setups of the Nuenen and OOdour projects are studied through their sessions or their
   committed agent and hook files, never their `.oracle/` folders, and the guard choice is recorded with what it took
   from them.
-- [ ] **ORCL-02**: An agent other than `oracle` and `oracle-reviewer` that reads `.oracle/` through Read, Grep, Glob or
+- [x] **ORCL-02**: An agent other than `oracle` and `oracle-reviewer` that reads `.oracle/` through Read, Grep, Glob or
   Bash is refused.
-- [ ] **ORCL-03**: The `oracle` and `oracle-reviewer` agents still read `.oracle/`.
+- [x] **ORCL-03**: The `oracle` and `oracle-reviewer` agents still read `.oracle/`.
 
 ### Eval inputs (INP)
 
@@ -146,11 +146,11 @@ research skipped) and "3: Include" (IR-13). Sources: backlog 999.6-999.10 in ROA
 | SEC-02 | Phase 39 | Complete |
 | SEC-03 | Phase 39 | Complete |
 | GUARD-01 | Phase 38 | Complete |
-| GUARD-02 | Phase 40 | Pending |
-| GUARD-03 | Phase 40 | Pending |
+| GUARD-02 | Phase 40 | Complete |
+| GUARD-03 | Phase 40 | Complete |
 | ORCL-01 | Phase 38 | Complete |
-| ORCL-02 | Phase 40 | Pending |
-| ORCL-03 | Phase 40 | Pending |
+| ORCL-02 | Phase 40 | Complete |
+| ORCL-03 | Phase 40 | Complete |
 | INP-01 | Phase 39 | Complete |
 | INP-02 | Phase 39 | Complete |
 | INP-03 | Phase 39 | Complete |
