@@ -45,11 +45,12 @@ rule, a hook or an automatic check refused it, when the reason is unclear, or wh
 refusal covers the run in every form: try no other, and never look for a way around it. A refused check is not run, and
 one sentence before the report line names it; refused tests do not stop the checks.
 
-The tests did not run when there is no shell tool, or when a refusal left no test run after the step's last edit.
-The step still makes its edit, or keeps the one it made, and its report line takes the not-run form for the reason:
-`green-done.md`, in the same folder as this file, gives it for the green step; tddux-red and tddux-refactor each give
-theirs in "Doing the step". When only some of the step's test runs were refused, report from the runs made after the
-last edit, and name each refused run in one sentence before the report line.
+The tests did not run when there is no shell tool, or when a refusal left the new test, or in a refactor step the
+tests of the changed code, without a run after the step's last edit. The step still makes its edit, or keeps the one it
+made, and its report line takes the not-run form for the reason: `green-done.md`, in the same folder as this file,
+gives it for the green step; tddux-red and tddux-refactor each give theirs in "Doing the step". When only some of the
+step's test runs were refused, report from the runs made after the last edit, and name each refused run in one sentence
+before the report line.
 
 ## Installs and downloads
 
