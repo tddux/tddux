@@ -298,7 +298,7 @@ Sonnet sessions, about 0.15-0.30 USD, run only after Lars's yes on count and cos
 the premises (42-PREMISES.md; Claude's decisions D-23 and D-24, open with Lars as AFK log item 18).
 
 - [x] 42-01-PLAN.md -- hash guard over every suite and overlay, the 5.6 model pins, the near-miss and coach cases (wave 1)
-- [ ] 42-02-PLAN.md -- the container case (wave 2)
+- [x] 42-02-PLAN.md -- the container case (wave 2)
 - [ ] 42-03-PLAN.md -- the new-argument loop case (wave 3)
 - [ ] 42-04-PLAN.md -- instruction review, green CI, run set and free dry run; main session (wave 4)
 - [ ] 42-05-PLAN.md -- the paid run and the findings; main session (wave 5)

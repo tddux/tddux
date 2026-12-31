@@ -5,7 +5,7 @@ milestone_name: Debt and hardening (Phases 38-43)
 current_phase: 42
 current_phase_name: Eval case redesign
 status: executing
-stopped_at: Plan 42-01 merged; plan 42-02 is next
+stopped_at: Plan 42-02 merged; plan 42-03 is next
 last_updated: "2026-12-31T05:04:46.000Z"
 last_activity: 2026-12-31
 last_activity_desc: Phase 42 planned
@@ -14,7 +14,7 @@ progress:
   total_phases: 6
   completed_phases: 4
   total_plans: 31
-  completed_plans: 27
+  completed_plans: 28
   percent: 67
 ---
 
