@@ -27,7 +27,6 @@ type StepCounts = Readonly<Record<Step, number>>;
 export const bindingFloor = {
   "plugins/tddux/references/red-green-refactor.md": { red: 2, green: 2, refactor: 2 },
   "plugins/tddux/skills/tddux-red/SKILL.md": { red: 1, green: 2, refactor: 3 },
-  "plugins/tddux/skills/tddux-red/references/three-laws-and-test-selection.md": { red: 1, green: 1, refactor: 1 },
   "plugins/tddux/skills/tddux-refactor/SKILL.md": { red: 1, green: 1, refactor: 1 },
   "plugins/tddux/skills/tddux-green/SKILL.md": { red: 2, green: 1, refactor: 2 },
 } as const satisfies Readonly<Record<string, StepCounts>>;

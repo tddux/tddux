@@ -2,7 +2,7 @@
 // the right skill, the residual claims nothing, the coverage floor holds, and the corpus keeps its shape.
 // Repository-only; nothing here ships with the plugin.
 import type { Evasion } from "./shape.ts";
-import { beck, corpus, green, red, refactor } from "./targets.ts";
+import { corpus, green, red, refactor } from "./targets.ts";
 
 export const exhaustiveEvasions: readonly Evasion[] = [
   {
@@ -51,23 +51,6 @@ export const exhaustiveEvasions: readonly Evasion[] = [
     ],
     verdict: "caught",
     expect: "non-step-1 router -- red-narrative routes c6",
-  },
-  {
-    id: "M14",
-    tracker: "OPEN-2",
-    what: "flip the green step in the plugin-wide seam (beck-seam)",
-    claim: "every router surface routes each case correctly",
-    edits: [
-      {
-        file: beck,
-        // A string `find` replaces only its first occurrence, and the bare "green step is tddux-green" first
-        // occurs in the file's intro, outside every surface; the extra words keep the edit in the seam.
-        find: "green step is tddux-green. An ask to add a new behavior",
-        repl: "green step is tddux-refactor. An ask to add a new behavior",
-      },
-    ],
-    verdict: "caught",
-    expect: "non-step-1 router -- beck-seam routes c6",
   },
   {
     id: "M4",
@@ -159,21 +142,6 @@ export const exhaustiveEvasions: readonly Evasion[] = [
     ],
     verdict: "caught",
     expect: "green-step1 routes c10",
-  },
-  {
-    id: "PIN2",
-    tracker: "closed",
-    what: "drop the pins clause from the shared seam in references/red-green-refactor.md",
-    claim: "[cls-01] coverage floor -- beck-seam still routes the ask for tests that pin working code",
-    edits: [
-      {
-        file: beck,
-        find: /,\s+which\s+tests\s+to\s+add\s+to\s+code\s+that\s+already\s+works\s+\(each\s+such\s+test\s+is\s+a\s+pin\)/,
-        repl: "",
-      },
-    ],
-    verdict: "caught",
-    expect: "coverage floor -- beck-seam",
   },
   {
     id: "PIN3",

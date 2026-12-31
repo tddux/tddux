@@ -12,10 +12,6 @@ test("the three skill slugs, in their fixed order", () => {
   assert.deepEqual(skillNames, ["tddux-red", "tddux-green", "tddux-refactor"]);
 });
 
-test("routingSurfaces declares the eleven classifier surfaces", () => {
-  assert.equal(routingSurfaces.length, 11);
-});
-
 test("each surface keeps its id, kind, owner, parse mode and variant scope", () => {
   assert.deepEqual(
     routingSurfaces.map((s) => [s.id, s.kind, s.owner, s.parseMode, s.variantScope].join(" ")),
@@ -29,8 +25,6 @@ test("each surface keeps its id, kind, owner, parse mode and variant scope", () 
       "green-step1 router tddux-green lettered all",
       "green-modes mode-gate tddux-green sentences all",
       "green-narrative router tddux-green sentences variant-a",
-      "laws-classify router tddux-red sentences all",
-      "beck-seam router plugin sentences all",
     ],
   );
 });
@@ -48,8 +42,6 @@ test("each surface names its file and heading", () => {
       "plugins/tddux/skills/tddux-green/SKILL.md ## Decision procedure",
       "plugins/tddux/skills/tddux-green/SKILL.md ## Two modes",
       "plugins/tddux/skills/tddux-green/SKILL.md ## The green step vs the red step (tddux-red) and the refactor step (tddux-refactor)",
-      "plugins/tddux/skills/tddux-red/references/three-laws-and-test-selection.md ## The Three Laws spine and classify-first",
-      "plugins/tddux/references/red-green-refactor.md ## The seam across the three steps",
     ],
   );
 });

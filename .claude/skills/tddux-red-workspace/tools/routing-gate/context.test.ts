@@ -53,7 +53,7 @@ test('buildContext derives the step-1 and router lists and parses every surface'
 
   assert.deepEqual(
     [context.step1Surfaces.map((s) => s.id), context.routerSurfaces.length, context.parsed.size, context.parsed.get('red-step1')?.ok],
-    [['refactor-step1', 'red-step1', 'green-step1'], 8, 11, false],
+    [['refactor-step1', 'red-step1', 'green-step1'], 6, 9, false],
   );
 });
 
@@ -177,7 +177,7 @@ test('header prints the surface split and the corpus source', () => {
 
   assert.deepEqual(header(context).map(formatLine), [
     'RGR routing gate (exhaustive + at-most-one + single-axis over a parsed routing table)',
-    '  surfaces: 11 (8 router, 3 mode-gate)',
+    '  surfaces: 9 (6 router, 3 mode-gate)',
     '  corpus:   2 cases from here.json',
     '',
   ]);

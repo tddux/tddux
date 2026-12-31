@@ -6,7 +6,7 @@ import { parseRoutingBranches } from '../lib/routing/branches.ts';
 import type { RoutingCase } from '../lib/routing/case-routing.ts';
 import { type RoutingSurface, routingSurfaces } from '../lib/routing/surfaces.ts';
 import { buildContext, type GateContext } from './context.ts';
-import { casesById, editSurface, realGateContext, withoutWords } from './context-edits.ts';
+import { casesById, realGateContext, withoutWords } from './context-edits.ts';
 import { nonStep1Routers } from './exhaustive.ts';
 import { corpusFloor, corpusFloorOk, corpusFloorReasons, coverageFloor, scanFloor, scanFloorOk } from './floors.ts';
 
@@ -116,7 +116,7 @@ test('the corpus floor row names the counts and the two pinned cases, or the rea
     [corpusFloor(context(fixtureCases)).map(formatLine), corpusFloor(context([])).map(formatLine)[0]?.slice(0, 60)],
     [
       [
-        '  [PASS] [cls] corpus floor -- cases loaded with non-empty matchTokens, declared shape intact, over a non-empty surface list -- 3 cases, 11 surfaces, 3 step-1 procedures, 1 no-owner case (f3), 1 ordered two-hop (f2)',
+        '  [PASS] [cls] corpus floor -- cases loaded with non-empty matchTokens, declared shape intact, over a non-empty surface list -- 3 cases, 9 surfaces, 3 step-1 procedures, 1 no-owner case (f3), 1 ordered two-hop (f2)',
         '',
       ],
       '  [FAIL] [cls] corpus floor -- cases loaded with non-empty m',
@@ -174,14 +174,12 @@ test('the scan floor prints one row per surface, with the branch count or the re
 });
 
 test('the coverage floor of each free router is the registry minus its omissions, once per case in corpus order', () => {
-  const freeRouters = ['refactor-narrative', 'red-narrative', 'green-narrative', 'laws-classify', 'beck-seam'];
+  const freeRouters = ['refactor-narrative', 'red-narrative', 'green-narrative'];
 
   assert.deepEqual(Object.fromEntries(freeRouters.map((id) => [id, coverageFloor(id)])), {
     'refactor-narrative': ['c3', 'c4', 'c5', 'c6', 'c11', 'c12', 'c13'],
     'red-narrative': ['c3', 'c4', 'c5', 'c6', 'c11', 'c12', 'c13'],
     'green-narrative': ['c3', 'c4', 'c5', 'c6', 'c11', 'c12', 'c13'],
-    'laws-classify': ['c1', 'c3', 'c4', 'c5', 'c6', 'c10', 'c11', 'c12', 'c13'],
-    'beck-seam': ['c1', 'c3', 'c4', 'c5', 'c6', 'c10', 'c11', 'c12', 'c13'],
   });
 });
 
@@ -189,10 +187,7 @@ test('a surface with no omission list has an empty coverage floor', () => {
   assert.deepEqual(coverageFloor('other-narrative'), []);
 });
 
-const seamFloor = '[cls-01] coverage floor -- beck-seam still claims its measured cases';
-const seamCases = '[c1, c3, c4, c5, c6, c10, c11, c12, c13]';
-
-const floorRow = (context: GateContext, surfaceId = 'beck-seam'): string | undefined =>
+const floorRow = (context: GateContext, surfaceId: string): string | undefined =>
   nonStep1Routers(context)
     .map(formatLine)
     .find((line) => line.includes(`coverage floor -- ${surfaceId} `));
@@ -200,8 +195,6 @@ const floorRow = (context: GateContext, surfaceId = 'beck-seam'): string | undef
 const narrativeCases = '[c3, c4, c5, c6, c11, c12, c13]';
 
 [
-  { surfaceId: 'beck-seam', covered: seamCases },
-  { surfaceId: 'laws-classify', covered: seamCases },
   { surfaceId: 'red-narrative', covered: narrativeCases },
   { surfaceId: 'green-narrative', covered: narrativeCases },
   { surfaceId: 'refactor-narrative', covered: narrativeCases },
@@ -221,17 +214,4 @@ const narrativeCases = '[c3, c4, c5, c6, c11, c12, c13]';
       );
     });
   });
-});
-
-test('the beck-seam floor fails for c10 when the seam loses the pins clause', () => {
-  const real = realGateContext();
-  const edited = editSurface(real, 'beck-seam', /,\s+which\s+tests\s+to\s+add\s+to\s+code\s+that\s+already\s+works\s+\(each\s+such\s+test\s+is\s+a\s+pin\)/, '');
-
-  assert.deepEqual(
-    [floorRow(real), floorRow(edited)],
-    [
-      `  [PASS] ${seamFloor} -- covers ${seamCases} (floor ${seamCases})`,
-      '  [FAIL] [cls-01] coverage floor -- beck-seam still claims its measured cases -- ask-words for [c10] have gone MISSING from this surface, which would silently exempt them from the routing assertion below',
-    ],
-  );
 });

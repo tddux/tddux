@@ -19,8 +19,6 @@ test('the real tree passes every coverage row', () => {
     `  [PASS] ${label} red-narrative -- 6 destination sentences, 2 role sentences`,
     `  [PASS] ${label} refactor-narrative -- 6 destination sentences, 2 role sentences`,
     `  [PASS] ${label} green-narrative -- 6 destination sentences, 2 role sentences`,
-    `  [PASS] ${label} laws-classify -- 8 destination sentences, 3 role sentences`,
-    `  [PASS] ${label} beck-seam -- 6 destination sentences, 0 role sentences`,
     `  [PASS] ${label} red-step1 -- 6 destination sentences, 0 role sentences`,
     '',
   ]);
@@ -61,7 +59,6 @@ test('the role-sentence ledger lists the measured sentences per surface', () => 
       ['red-narrative', 2],
       ['refactor-narrative', 2],
       ['green-narrative', 2],
-      ['laws-classify', 3],
     ],
   );
 });

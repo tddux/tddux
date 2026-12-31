@@ -359,6 +359,16 @@ muirTestEach([
   assert.ok(doneChecks.includes(phrase), `${phrase} is missing from the done checks section`);
 });
 
+test('the residual sentence of the router stands in the three step skills and in no other shipped file', () => {
+  const holders = shippedMarkdown.filter((file) => folded(file).includes('red-green-refactor-loop request'));
+
+  assert.deepEqual(holders, [
+    'plugins/tddux/skills/tddux-green/SKILL.md',
+    'plugins/tddux/skills/tddux-red/SKILL.md',
+    'plugins/tddux/skills/tddux-refactor/SKILL.md',
+  ]);
+});
+
 const seamLevels = [
   'the real thing',
   "the framework's injection point",

@@ -89,8 +89,6 @@ export const omits: ReadonlyMap<string, readonly string[]> = new Map<string, rea
   ["red-narrative", narrativeOmits],
   ["refactor-narrative", narrativeOmits],
   ["green-narrative", ["pins", "clean-up", "tidy-test-file", "dedupe", "just-finished", "no-tests", "test-itself"]],
-  ["laws-classify", ["test-file-code", "no-tests"]],
-  ["beck-seam", []],
 ]);
 
 // Every surface that carries ask classes: each copy with an omission list, then the seam.
@@ -149,14 +147,6 @@ export const roleSentences: ReadonlyMap<string, readonly string[]> = new Map<str
     [
       "tddux-green does the green / transformation step: turning a failing (red) test green by changing behavior.",
       "Deciding and writing the next failing (red) test is the red step (tddux-red).",
-    ],
-  ],
-  [
-    "laws-classify",
-    [
-      "- Law 3 -- the tddux-green handoff: write only as much production code as it takes to pass the one failing test.",
-      "That is the green step, and it is tddux-green's job, not this skill's.",
-      "tddux-red confirms the red bar fails for the right reason and hands the failing test forward; tddux-green then chooses the minimal transformation that turns it green.",
     ],
   ],
 ]);

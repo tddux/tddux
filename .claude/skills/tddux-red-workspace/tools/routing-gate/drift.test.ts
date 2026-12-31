@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import { formatLine } from '../lib/report.ts';
 import { covers } from '../lib/routing/case-routing.ts';
 import type { RoutingSurface } from '../lib/routing/surfaces.ts';
-import { beckReferenceFile, buildContext, type GateContext, surfaceBranches } from './context.ts';
+import { buildContext, type GateContext, surfaceBranches } from './context.ts';
 import { editSurface, realGateContext, withoutWords } from './context-edits.ts';
 import { type AskClass, askClasses, classMap, classOwner, omits } from './ask-classes.ts';
 import { askClassDrift } from './drift.ts';
@@ -29,7 +29,6 @@ function withoutClass(context: GateContext, surfaceId: string, classId: string):
 const green = 'plugins/tddux/skills/tddux-green/SKILL.md';
 const red = 'plugins/tddux/skills/tddux-red/SKILL.md';
 const refactor = 'plugins/tddux/skills/tddux-refactor/SKILL.md';
-const laws = 'plugins/tddux/skills/tddux-red/references/three-laws-and-test-selection.md';
 const registry = '[cls-05] ask-class registry -- red-step1 carries every registered class';
 const narrativeOmits = 'pins, clean-up, tidy-test-file, dedupe, just-finished, test-itself';
 
@@ -41,15 +40,13 @@ test('the real tree prints one passing ask-class drift row per guarded copy', ()
     `  [PASS] [cls-05] ask-class drift -- red-narrative matches red-step1 -- 13 ask classes, omits [${narrativeOmits}]`,
     '  [PASS] [cls-05] ask-class drift -- green-step1 matches red-step1 -- 19 ask classes, omits []',
     '  [PASS] [cls-05] ask-class drift -- green-narrative matches red-step1 -- 12 ask classes, omits [pins, clean-up, tidy-test-file, dedupe, just-finished, no-tests, test-itself]',
-    '  [PASS] [cls-05] ask-class drift -- laws-classify matches red-step1 -- 17 ask classes, omits [test-file-code, no-tests]',
-    '  [PASS] [cls-05] ask-class drift -- beck-seam matches red-step1 -- 19 ask classes, omits []',
     `  [PASS] ${registry} -- 19 classes`,
     '',
   ]);
 });
 
 test('removing an ask from the seam and every copy at once fails the registry row, though no copy drifts', () => {
-  const context = ['red-step1', 'green-step1', 'refactor-step1', 'laws-classify', 'beck-seam'].reduce(
+  const context = ['red-step1', 'green-step1', 'refactor-step1'].reduce(
     (edited, surfaceId) => withoutWords(edited, surfaceId, [', de-duplicate this module']),
     realGateContext(),
   );
@@ -131,8 +128,6 @@ test('removing the three asks from the seam fails every copy with EXTRA on all t
     `  [FAIL] [cls-05] ask-class drift -- red-narrative matches red-step1 -- ${red}: ${extras('s5')}`,
     `  [FAIL] [cls-05] ask-class drift -- green-step1 matches red-step1 -- ${green}: ${extras('1a')}`,
     `  [FAIL] [cls-05] ask-class drift -- green-narrative matches red-step1 -- ${green}: ${extras('s7')}`,
-    `  [FAIL] [cls-05] ask-class drift -- laws-classify matches red-step1 -- ${laws}: ${extras('s20')}`,
-    `  [FAIL] [cls-05] ask-class drift -- beck-seam matches red-step1 -- ${beckReferenceFile}: ${extras('s3')}`,
     `  [FAIL] ${registry} -- red-step1 lacks [stance, shape, right-reason]`,
   ]);
 });
@@ -147,9 +142,9 @@ test('removing de-duplicate this module from the tpp step-1 table fails only the
 
 const removals: readonly { readonly surface: string; readonly askClass: string; readonly row: string }[] = [
   {
-    surface: 'beck-seam',
+    surface: 'green-step1',
     askClass: 'tidy-test-file',
-    row: `  [FAIL] [cls-05] ask-class drift -- beck-seam matches red-step1 -- ${beckReferenceFile}: MISSING tidy-test-file (red-step1 #1d -> tddux-refactor)`,
+    row: `  [FAIL] [cls-05] ask-class drift -- green-step1 matches red-step1 -- ${green}: MISSING tidy-test-file (red-step1 #1d -> tddux-refactor)`,
   },
   {
     surface: 'green-step1',
@@ -175,21 +170,6 @@ const removals: readonly { readonly surface: string; readonly askClass: string; 
     surface: 'refactor-narrative',
     askClass: 'change-behavior',
     row: `  [FAIL] [cls-05] ask-class drift -- refactor-narrative matches red-step1 -- ${refactor}: MISSING change-behavior (red-step1 #1c -> tddux-red>tddux-green)`,
-  },
-  {
-    surface: 'laws-classify',
-    askClass: 'clean-up',
-    row: `  [FAIL] [cls-05] ask-class drift -- laws-classify matches red-step1 -- ${laws}: MISSING clean-up (red-step1 #1d -> tddux-refactor)`,
-  },
-  {
-    surface: 'laws-classify',
-    askClass: 'right-reason',
-    row: `  [FAIL] [cls-05] ask-class drift -- laws-classify matches red-step1 -- ${laws}: MISSING right-reason (red-step1 #1a -> tddux-red)`,
-  },
-  {
-    surface: 'laws-classify',
-    askClass: 'shape',
-    row: `  [FAIL] [cls-05] ask-class drift -- laws-classify matches red-step1 -- ${laws}: MISSING shape (red-step1 #1a -> tddux-red)`,
   },
   {
     surface: 'red-narrative',
@@ -464,7 +444,6 @@ test('joining the "is (a)" sentence of the seam to the one before it fails each 
     `  [FAIL] [cls-05] ask-class drift -- red-narrative matches red-step1 -- ${red}: OWNER test-file-code (#s8 -> tddux-refactor, ${joined}); OWNER no-tests (#s8 -> tddux-refactor, ${joined})`,
     `  [FAIL] [cls-05] ask-class drift -- green-step1 matches red-step1 -- ${green}: OWNER test-file-code (#1d -> tddux-refactor, ${joined}); OWNER no-tests (#1d -> tddux-refactor, ${joined})`,
     `  [FAIL] [cls-05] ask-class drift -- green-narrative matches red-step1 -- ${green}: OWNER test-file-code (#s9 -> tddux-refactor, ${joined})`,
-    `  [FAIL] [cls-05] ask-class drift -- beck-seam matches red-step1 -- ${beckReferenceFile}: OWNER test-file-code (#s7 -> tddux-refactor, ${joined}); OWNER no-tests (#s7 -> tddux-refactor, ${joined})`,
   ]);
 });
 
@@ -542,7 +521,7 @@ test('an absent or unparsed source fails every copy row, and an unparsed copy fa
 
 test('an omission that names no registered class fails the registry row, and every registry problem joins it', () => {
   const madeUp = new Map([...omits, ['green-step1', ['made-up', 'other']]]);
-  const withoutDedupe = ['red-step1', 'green-step1', 'refactor-step1', 'laws-classify', 'beck-seam'].reduce(
+  const withoutDedupe = ['red-step1', 'green-step1', 'refactor-step1'].reduce(
     (edited, surfaceId) => withoutWords(edited, surfaceId, [', de-duplicate this module']),
     realGateContext(),
   );

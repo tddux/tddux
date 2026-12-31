@@ -23,7 +23,7 @@ export interface RoutingSurface {
   // The `## ` heading the surface is read from; a renamed heading makes the parse fail instead of reading nothing.
   readonly heading: string;
   readonly kind: SurfaceKind;
-  // The skill whose file the surface lives in, or "plugin" for the plugin-wide reference.
+  // The skill whose file the surface lives in.
   readonly owner: string;
   readonly parseMode: ParseMode;
   readonly variantScope: VariantScope;
@@ -110,23 +110,5 @@ export const routingSurfaces: readonly RoutingSurface[] = [
     owner: "tddux-green",
     parseMode: "sentences",
     variantScope: "variant-a",
-  },
-  {
-    id: "laws-classify",
-    file: "plugins/tddux/skills/tddux-red/references/three-laws-and-test-selection.md",
-    heading: "The Three Laws spine and classify-first",
-    kind: "router",
-    owner: "tddux-red",
-    parseMode: "sentences",
-    variantScope: "all",
-  },
-  {
-    id: "beck-seam",
-    file: "plugins/tddux/references/red-green-refactor.md",
-    heading: "The seam across the three steps",
-    kind: "router",
-    owner: "plugin",
-    parseMode: "sentences",
-    variantScope: "all",
   },
 ];
