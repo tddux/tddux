@@ -87,9 +87,10 @@ Run the new test with the project's own test command. Before the first run of a 
 reply, open `${CLAUDE_PLUGIN_ROOT}/references/run-rules.md` with the Read tool: it says how to find,
 limit and run the project's commands, and how to undo an edit. Never install a dependency or download
 a tool to get a run, beyond what the project's own build tool or wrapper fetches for the dependencies
-it pins, and never undo through git, which also discards the developer's uncommitted work. Run the
-command narrowed to that one test; the mechanics reference shows how to narrow it. A compile, import
-or collection error is a prerequisite to clear, not the red.
+it pins, and never undo through git, which also discards the developer's uncommitted work. Make each
+run one plain, unfiltered command that exits. With no shell tool, still make the step's edit and
+report the run as not run. Run the command narrowed to that one test; the mechanics reference shows
+how to narrow it. A compile, import or collection error is a prerequisite to clear, not the red.
 
 Stop and report instead of acting when no test command can be found, when the red would need a
 second behavior, when a seam is needed before the red test can be written (making it is the
@@ -110,11 +111,13 @@ RED: applyDiscount should take ten percent off a total -- fails: not run (no she
 RED: applyDiscount should take ten percent off a total -- fails: not run (test command refused); expected an AssertionError on the returned total
 ```
 
-The last form is for when the session refused every form of the test command that run-rules.md allows.
+The last two forms are for when the tests did not run, as run-rules.md says.
 
 A test that passes on its first run gets no RED line. A characterization test, or a test added to
 code that already has the behavior it is named for, is a pin: keep it and report
-`PIN: <test name> -- passes: pins existing behavior`. Sharpen a false green (step 5) until it fails,
+`PIN: <test name> -- passes: pins existing behavior`. A test that did not run gets no PIN line: a
+test for new behavior gets its RED line in the not-run form, and one sentence before the report lines
+names a pin that did not run. Sharpen a false green (step 5) until it fails,
 or, when the code already has the behavior the test is named for, keep it as a pin and pick the
 next test from the list. A test you fixed after a verdict is reported like a new one: a test that
 pins existing behavior gets its PIN line, and a test meant to drive new behavior gets its RED line
@@ -154,11 +157,11 @@ loop added that is still in place or test it took out to write again, and each e
 expected value the loop changed.
 Each step writes its report line exactly in the form its skill shows -- yours is the RED or PIN line
 above -- as plain text on a line of its own, with no list marker, bold or code block, inside the loop
-as well. Inside the loop, each step writes its line as soon as its last run ends (with no shell tool,
-or when every allowed form of the test command was refused, as soon as its edit is made), before the
-next step's first tool call: the RED line before tddux-green takes the test, a PIN line before the
-next test, the GREEN line before the refactor step, and the REFACTOR line (`none` when no refactoring earns its keep) before the next test. That holds in every
-cycle, also after the first, when all three skills are already loaded and no Skill call comes
+as well. Inside the loop, each step writes its line as soon as its last run ends (when the tests did
+not run, as soon as its edit is made), before the next step's first tool call: the RED line before
+tddux-green takes the test, a PIN line before the next test, the GREEN line before the refactor step,
+and the REFACTOR line (`none` when no refactoring earns its keep) before the next test. That holds in
+every cycle, also after the first, when all three skills are already loaded and no Skill call comes
 between the steps. The reply ends on the last report line, followed only by a stopped step's one
 sentence: a next step the answer names goes before the report lines, and no summary, recap or offer
 comes after them. Inside the loop, the reply's last message, the text after its last tool call,
@@ -171,7 +174,8 @@ stopped.
 
 ### Setting a test aside
 
-The loop sets a test aside in two cases, an impasse and a preparation.
+The loop sets a test aside in two cases, an impasse and a preparation. When a test brought back did
+not run, write no line for it and stop, naming the test and whether its skip is still in place.
 
 **Impasse.** When tddux-green hands back an impasse, mark the hard test skipped with the runner's own
 skip, keep it on the test list, and write a simpler test first. Right after that simpler test's cycle

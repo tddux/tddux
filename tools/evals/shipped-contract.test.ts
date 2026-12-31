@@ -44,7 +44,7 @@ const shippedMarkdown = scannedFiles(repo, ['plugins/tddux']).files.filter((file
 
 // Each done check's key phrase and the failed-check procedure, so a skill that restates either fails here.
 const doneCheckPhrases = [
-  'with no shell tool, or when the session refused every form of the test command that `run-rules.md` allows, the tests did not run: the first check has no count to read',
+  'when the tests did not run, as `run-rules.md` says, the first check has no count to read, the line takes the not-run form for its reason, and the other checks read the change and the tests as written',
   'runs these checks after the runs that follow the change and before its green line',
   "undo the change by reversing the step's own edits and running the module tests again, try no other candidate, write no green line, and name the failed check by its bold name in the stop sentence",
   "is read from the runner's own summaries of the runs after the step's last edit, each test counted once",
@@ -89,7 +89,7 @@ const doneCheckPhrases = [
   'a type assertion that tells the checker to trust a type it cannot prove',
   'a typescript `as` other than `as const`, a non-null `!`, an angle-bracket assertion, an `any` the change introduces, `typing.cast` or a downcast of an object',
   'a conversion that computes a new value, such as `number(x)`, `int(x)` or a numeric cast, is not such an assertion',
-  'with no shell tool this check still runs, on the change as written',
+  'when the tests did not run, this check still runs, on the change as written',
 ];
 
 const runRules = 'plugins/tddux/references/run-rules.md';
@@ -108,15 +108,17 @@ const runRulePhrases = [
   "run again with the runner's own quieter reporter, never a filter",
   "when the runner's summary gives no passed count, as `go test`'s does, make each run with the runner's own verbose flag from the start",
   'split it into one run per package or module instead of using a quieter reporter',
-  'that changes the project beyond the step',
-  'nothing is installed to run a check',
-  "with no shell tool, still make the step's edit, and report the run as not run in the step's report line",
-  'when the session refuses a test command, run the same tests in another form that this file allows',
-  'a refusal is final for the form it refused: never look for a way around it',
-  "when every form this file allows is refused, keep the step's edit, as with no shell tool, and give the refusal as the reason in the step's report line",
-  '`green-done.md`, in the same folder as this file, gives that line for the green step; tddux-red and tddux-refactor each give theirs in "doing the step"',
+  'a step skill opens it before the first run of a test or a check in the reply, and again when its text is out of view',
+  "never install a dependency or download a tool to get a run, beyond what the project's own build tool or wrapper fetches for the dependencies it pins; that changes the project beyond the step",
+  'when a command is refused only because of its form (it was chained or piped, or no rule allows that form yet), you may run the same tests or the same check once more, with the same tool, in a form this file allows',
+  'when a person, a deny rule, a hook or an automatic check refused it, when the reason is unclear, or when the second form is refused too, the refusal covers the run in every form: try no other, and never look for a way around it',
+  'a refused check is not run, and one sentence before the report line names it; refused tests do not stop the checks',
+  "the tests did not run when there is no shell tool, or when a refusal left no test run after the step's last edit",
+  'the step still makes its edit, or keeps the one it made, and its report line takes the not-run form for the reason: `green-done.md`, in the same folder as this file, gives it for the green step; tddux-red and tddux-refactor each give theirs in "doing the step"',
+  "when only some of the step's test runs were refused, report from the runs made after the last edit, and name each refused run in one sentence before the report line",
   "undo by reversing the step's own edits with the editing tools",
-  'when the edits to reverse are no longer in the conversation, as after a compaction, stop and report instead of reconstructing them',
+  'each of these forms is an undo through git, and so is any other git command that puts a file back or discards a change',
+  'when the edits to reverse are no longer in the conversation, as after a compaction, stop and report, naming the edits not reversed, instead of reconstructing them',
 ];
 
 muirTestEach(runRulePhrases)('%s lives only in run-rules.md', (phrase) => {
@@ -139,12 +141,14 @@ muirTestEach([
 });
 
 // The limits that protect the user stay in each skill, for a session that never opens the run rules.
-muirTestEach(doingSkills)('the step skill %s holds the limit sentence once', (skill) => {
-  const text = folded(join('plugins', 'tddux', 'skills', skill, 'SKILL.md'));
-  const limit =
-    "Never install a dependency or download a tool to get a run, beyond what the project's own build tool or wrapper fetches for the dependencies it pins, and never undo through git, which also discards the developer's uncommitted work.";
+const limitSentences = [
+  "Never install a dependency or download a tool to get a run, beyond what the project's own build tool or wrapper fetches for the dependencies it pins, and never undo through git, which also discards the developer's uncommitted work.",
+  'Make each run one plain, unfiltered command that exits.',
+  "With no shell tool, still make the step's edit and report the run as not run.",
+];
 
-  assert.equal(count(text, limit), 1);
+muirTestEach(doingSkills.flatMap((skill) => limitSentences.map((sentence) => ({ skill, sentence }))))('the step skill $skill holds the limit sentence once: $sentence', ({ skill, sentence }) => {
+  assert.equal(count(folded(join('plugins', 'tddux', 'skills', skill, 'SKILL.md')), sentence), 1);
 });
 
 muirTestEach(['kind-bounded-loop.md', 'kind-mechanism.md', 'kind-data.md'])('%s makes preparation only of a collaborator the new test does not pass, as done check 5 does', (leaf) => {
@@ -288,7 +292,7 @@ muirTestEach([
   const doing = section(readFileSync(join(repo, `plugins/tddux/skills/${skill}/SKILL.md`), 'utf8'), '## Doing the step');
 
   assert.ok(doing.split('\n').includes(line), `the examples lack: ${line}`);
-  assert.ok(fold(doing).includes('when the session refused every form of the test command that run-rules.md allows'), 'the condition is missing');
+  assert.ok(fold(doing).includes('when the tests did not run, as run-rules.md says'), 'the condition is missing');
 });
 
 test('green-done.md gives the GREEN line of a step whose every test command was refused, and the deviation clause may follow it', () => {
@@ -296,6 +300,7 @@ test('green-done.md gives the GREEN line of a step whose every test command was 
   const form = '`GREEN: <move> -- <test name> passes: not run (test command refused)`';
 
   assert.ok(section(text, '## The GREEN line').includes(form), 'the GREEN line section lost the form');
+  assert.ok(fold(section(text, '## The GREEN line')).includes('When the tests did not run, the line says so and gives the reason'), 'the condition is missing');
   assert.ok(fold(section(text, '## The deviation clause')).includes('after `(no shell tool)` or `(test command refused)` when the tests did not run'));
 });
 

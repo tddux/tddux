@@ -73,9 +73,11 @@ Run the tests with the project's own test command. Before the first run of a tes
 reply, open `${CLAUDE_PLUGIN_ROOT}/references/run-rules.md` with the Read tool: it says how to find,
 limit and run the project's commands, and how to undo an edit. Never install a dependency or download
 a tool to get a run, beyond what the project's own build tool or wrapper fetches for the dependencies
-it pins, and never undo through git, which also discards the developer's uncommitted work. Run them
-before the first refactoring and confirm every test passes, then again after each refactoring. When a
-refactoring turns a test red, undo that refactoring by reversing your own edits and stop.
+it pins, and never undo through git, which also discards the developer's uncommitted work. Make each
+run one plain, unfiltered command that exits. With no shell tool, still make the step's edit and
+report the run as not run. Run them before the first refactoring and confirm every test passes, then
+again after each refactoring. When a refactoring turns a test red, undo that refactoring by reversing
+your own edits and stop.
 
 tddux-red also loads this skill inside its loop for a preparation: it names a preparatory refactoring
 that opens the code to the change one test needs, a test it has set aside or will write again. That
@@ -104,7 +106,8 @@ any test that fails before the first refactoring.
 Stop and report instead of acting when no test command can be found; when a test fails before the
 first refactoring, because a refactoring needs every test passing to prove it kept the behavior (a
 test the runner reports as skipped is not a failing one); when a refactoring turned a test red and
-was undone; or before changing an exported or public-API symbol
+was undone; when the edits to reverse are no longer in the conversation (run-rules.md says what to
+name); or before changing an exported or public-API symbol
 whose consumers the local tests do not cover (step 5). A target with no tests is not a stop: step 5
 pins it with characterization tests first. A stopped step ends with one sentence naming why it
 stopped, what is needed, and any refactorings it already applied and kept green, and no REFACTOR line
@@ -116,9 +119,8 @@ each earlier test whose expected value the loop changed.
 
 End every completed refactor step with one REFACTOR line, `REFACTOR: <refactoring names> -- tests green`,
 using the catalog names, once the run after the last refactoring passes;
-`REFACTOR: <refactoring names> -- tests not run (no shell tool)` when no shell tool can run them, with
-`(test command refused)` as the reason instead when the session refused every form of the test command
-that run-rules.md allows; or
+`REFACTOR: <refactoring names> -- tests not run (no shell tool)`, or with the reason
+`(test command refused)`, when the tests did not run, as run-rules.md says; or
 `REFACTOR: none -- <why>` when no refactoring earns its keep in scope (step 4 declined it, or nothing
 warranted is left):
 
@@ -136,6 +138,8 @@ the REFACTOR line, in tddux-red's format, `PIN: <test name> -- passes: pins exis
 PIN: totalPrice applies the bulk discount at 10 items -- passes: pins existing behavior
 REFACTOR: Extract Function -- tests green
 ```
+
+A pinning test that did not run gets no PIN line; one sentence before the REFACTOR line names it.
 
 Each catalog name in the REFACTOR line names a catalog leaf you opened with the Read tool in this
 reply. A move goes in the line in plain words, after the catalog names, only after you looked for

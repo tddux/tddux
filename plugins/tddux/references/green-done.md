@@ -10,10 +10,9 @@ result is.
 A green step that changed code runs these checks after the runs that follow the change and before its GREEN line,
 in the order below. The first check that fails stops the step: undo the change by reversing the step's
 own edits and running the module tests again, try no other candidate, write no GREEN line, and name the failed
-check by its bold name in the stop sentence. A step that changed no code runs none of them. With no shell tool, or
-when the session refused every form of the test command that `run-rules.md` allows, the tests did not run: the first
-check has no count to read, the line takes the not-run form for its reason, and the other checks read the change and
-the tests as written.
+check by its bold name in the stop sentence. A step that changed no code runs none of them. When the tests
+did not run, as `run-rules.md` says, the first check has no count to read, the line takes the not-run form for its
+reason, and the other checks read the change and the tests as written.
 
 1. **Real count.** `<n>` is read from the runner's own summaries of the runs after the step's last edit, each test
    counted once: the passed count of the fast suite when it ran, plus that of each module run or importer run whose
@@ -82,8 +81,8 @@ the tests as written.
    on a type assertion that tells the checker to trust a type it cannot prove: a TypeScript `as` other than
    `as const`, a non-null `!`, an angle-bracket assertion, an `any` the change introduces, `typing.cast` or a
    downcast of an object. A conversion that computes
-   a new value, such as `Number(x)`, `int(x)` or a numeric cast, is not such an assertion. With no shell tool this
-   check still runs, on the change as written.
+   a new value, such as `Number(x)`, `int(x)` or a numeric cast, is not such an assertion. When the tests did
+   not run, this check still runs, on the change as written.
 
 ## The GREEN line
 
@@ -91,12 +90,9 @@ Every completed green step that changed code ends with one line:
 
 `GREEN: <move> -- <test name> passes; <n> tests green`
 
-With no shell tool the tests did not run, and the line says so:
+When the tests did not run, the line says so and gives the reason:
 
 `GREEN: <move> -- <test name> passes: not run (no shell tool)`
-
-When there is a shell but the session refused every form of the test command that `run-rules.md` allows, the line
-gives that reason instead:
 
 `GREEN: <move> -- <test name> passes: not run (test command refused)`
 

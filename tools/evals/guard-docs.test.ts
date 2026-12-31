@@ -60,7 +60,7 @@ test('the undo section of run-rules.md names every git subcommand the guard refu
   const runRules = readFileSync(new URL('../../plugins/tddux/references/run-rules.md', import.meta.url), 'utf8');
   const [, afterUndoHeading = ''] = runRules.split(/^## Undoing an edit$/m);
   const [undoSection = ''] = afterUndoHeading.split(/^## /m);
-  const named = new Set([...undoSection.matchAll(/\bgit\s+([a-z][a-z-]*)/g)].map(([, subcommand]) => subcommand));
+  const named = new Set([...undoSection.matchAll(/`git ([a-z][a-z-]*)/g)].map(([, subcommand]) => subcommand));
 
   assert.deepEqual([...named].sort(), [...undoSubcommands].sort());
 });
