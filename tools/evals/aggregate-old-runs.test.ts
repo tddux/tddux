@@ -6,7 +6,6 @@ import { after, test } from 'node:test';
 
 import { aggregate } from './aggregate.ts';
 import { evalsRoots } from './cases.ts';
-import { opus } from './models.ts';
 import { oldName } from './names.ts';
 import { planRuns, readRunSet, writeResult, type GraderVerdict, type PlannedRun } from './run-set.ts';
 import { git } from './stage.ts';
@@ -74,7 +73,7 @@ test('an old run set aggregates with the Skill graders of its recorded cases tre
   mkdirSync(setDir, { recursive: true });
   writeFileSync(
     `${setDir}/run-set.json`,
-    JSON.stringify({ cells: [{ arm: 'head', ref: sha, models: { [opus]: 5 }, suites: [{ suite }, { suite: `${suite}-invoke` }] }] }),
+    JSON.stringify({ cells: [{ arm: 'head', ref: sha, models: { 'claude-opus-5-5': 5 }, suites: [{ suite }, { suite: `${suite}-invoke` }] }] }),
   );
   const plan = planRuns(readRunSet(setDir), evalsRoots(repo));
   plan.forEach((run) =>

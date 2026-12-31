@@ -9,7 +9,8 @@ import { z } from 'zod';
 
 import { readSuite, treeFiles } from './cases.ts';
 import { readJson } from './guards.ts';
-import { renames, spelledAt } from './names.ts';
+import { currentName, renames, spelledAt } from './names.ts';
+import { readRunSet } from './run-set.ts';
 import { git } from './stage.ts';
 import { readTemplates } from './templates.ts';
 
@@ -81,6 +82,13 @@ const pinned = [
   ['overlays/placeholders-green', 'e83dcaef2081082ec5ff671a8cbcbd308d944bbd676c394580a2e3f7ac45b6ab'],
   ['overlays/srvx-checks-red', 'f6e07710d6e5db74e787d06223e9a4288ed5a77836928ad1a05408922eba3dd7'],
   ['overlays/word-wrap-red', 'acce6e836c6c7c1c294546f68cba9c94d8f78a61fb18051a62c445e4f44aa0fa'],
+  ['apply-loop-argument', 'ba8222607a18d7649f4e39fa85183af3e8fc16298bf94f3296b3b0cc1c8d2367'],
+  ['apply-tddux-green-container', 'bba24fee5d4ac37390dbd8485dce7a6d374b7344abc2e3be10700240a805f099'],
+  ['../tddux/coach-kind', '6f3b7dc2ad06c59813de245db2c572348cb992bdb1464fc8b2b7149d2da1c379'],
+  ['../tddux/routing-tddux-green-ci', 'c332a4357abafbbd9af6fe2368e101f582da641d1c4c66bd4a290ce27106e09e'],
+  ['overlays/container-green', '8ca5c008b6d75a749abb4eee5408cfeafcc124af7066fcdfd5b60372da114a99'],
+  ['overlays/container-red', '7d21f9d84a5aee408d4abc19bdeca0914b28bd9dd7a2507b238e807769ff941a'],
+  ['overlays/word-wrap-green', '64feb6c15b0da0c5e85a5d46034801bbc236e057b4225de3fec1782817f898e5'],
 ] as const;
 
 // The renamed suites as pinned under the green skill's previous name, before the rename.
@@ -159,6 +167,27 @@ muirTestEach(pinned)('the suite or overlay %s that a run may have been measured 
   assert.equal(folderHash(suite), sha256, `${suite} changed`);
 });
 
+// A suite that a run set names under a name no longer in the tree cannot be hashed, so it is left out.
+test('every suite that a committed run set names, and every overlay of its template, has a pin', () => {
+  const repo = join(applyRoot, '..', '..');
+  const recipes = readTemplates(repo);
+  const pinnedNames: ReadonlySet<string> = new Set(pinned.map(([name]) => name));
+  const measured = git(repo, ['ls-files', '--', 'evals/results/*/run-set.json'])
+    .split('\n')
+    .flatMap((file) => readRunSet(join(repo, file, '..')).cells)
+    .flatMap((cell) => cell.suites.map(({ suite }) => currentName(suite)))
+    .flatMap((suite) => [suite, `../tddux/${suite}`])
+    .filter((suite) => existsSync(`${applyRoot}/${suite}/suite.json`));
+  const overlays = measured.flatMap((suite) => {
+    const { target } = readSuite(`${applyRoot}/${suite}`);
+
+    return target === null ? [] : [recipes.get(target)?.overlay ?? []].flat();
+  });
+
+  assert.ok(measured.includes('../tddux/coach-kind') && overlays.includes('overlays/container-red'));
+  assert.deepEqual([...new Set([...measured, ...overlays])].filter((name) => !pinnedNames.has(name)).sort(), []);
+});
+
 const greenSkill = 'tddux-green';
 const previousGreen = spelledAt(greenSkill, renames.length - 1);
 
@@ -207,7 +236,6 @@ muirTestEach(versions)('%s is %s with the scoped grant "%s" and the v2 twin', (s
 // target those recipes, since they rerun from a checkout of their own commit.
 test('every suite whose template names a committed lockfile no longer in the tree is a pinned earlier version', () => {
   const recipes = readTemplates(join(applyRoot, '..', '..'));
-  const pinnedNames: ReadonlySet<string> = new Set(pinned.map(([name]) => name));
   const stale = readdirSync(applyRoot)
     .filter((name) => existsSync(`${applyRoot}/${name}/suite.json`))
     .filter((name) => {
@@ -217,7 +245,13 @@ test('every suite whose template names a committed lockfile no longer in the tre
       return from !== undefined && !existsSync(`${applyRoot}/${from}`);
     });
 
-  assert.deepEqual([stale.length, stale.filter((suite) => !pinnedNames.has(suite))], [5, []]);
+  assert.deepEqual(stale.sort(), [
+    'apply-tddux-green-srvx-checks',
+    'apply-tddux-red-srvx',
+    'apply-tddux-red-srvx-invoke',
+    'apply-tddux-red-srvx-v2',
+    'apply-tddux-red-srvx-v2-invoke',
+  ]);
 });
 
 // The srvx suites on the srvx commit whose lockfile audits clean, the cases unchanged.
