@@ -1,0 +1,9 @@
+{
+  "cwd": "D:/tmp/slim-claude-p/runs/seed-argument-no-default",
+  "args": [],
+  "prompt": "`wrap` in `app/word-wrap.ts` always breaks lines with `\\n`. Let callers pass another line break, like `\\r\\n`, as an optional third argument. Add that test-first.",
+  "status": 0,
+  "ms": 97000,
+  "stdout": "{\"type\":\"result\",\"subtype\":\"success\",\"is_error\":false,\"num_turns\":11,\"total_cost_usd\":0.27,\"session_id\":\"00000000-0000-4000-8000-000000000914\",\"result\":\"RED: wrap > breaks lines with the line break it is given -- fails: expected 'abc\\\\ndef\\\\ngh' to be 'abc\\\\r\\\\ndef\\\\r\\\\ngh'\\nGREEN: constant -> scalar -- wrap > breaks lines with the line break it is given passes; 1 tests green\\nREFACTOR: none -- the line break reads plainly where the constant stood\"}\n",
+  "stderr": ""
+}
