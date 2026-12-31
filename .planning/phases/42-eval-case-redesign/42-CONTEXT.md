@@ -151,6 +151,8 @@ Every choice is Claude's under `--auto`. Q42-1 to Q42-3 went to the `oracle` age
   passes a collaborator to a public function and an inner function needs it, the green hands it on in the same step
   (D-32 of `43-CONTEXT.md`). So criterion 1 moves to Phase 43: plan 43-11 builds the drafted case with that expectation
   and it joins the paid run there. Criterion 2 closes without a case, since its premise cannot be shown (D-23).
+- **D-29:** Lars, 2026-12-31: "Case-01 done: OK". The recommendation he accepted: CASE-01 is done once the hand-on case
+  has run in Phase 43. No loop twin is built, and no case in which the test does not pass the collaborator.
 
 ### Claude's Discretion
 

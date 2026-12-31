@@ -127,6 +127,10 @@ Lars, 2026-12-30 (02:00 CET): "/lars-mode You are running in AFK mode overnight"
     loop twin (`loop-prep`), nor a case whose test does not pass the collaborator. The Phase 42 verifier asks for his
     word. Recommendation: yes, since the twin rests on the rejected premise and no design for the other was found
     (42-PREMISES.md). Claude's default until he answers: neither case is built, and Phase 42 stays open.
+    Items 24 and 25: closed. Lars, 2026-12-31: "Plan 2's two commits: OK / Case-01 done: OK". Both as recommended.
+26. **Core value sentence and D-33.** Closed. Lars, 2026-12-31: "Core value sentence: Yes, but review using /unslop and
+    /humanizer:humanizer". Both reviews moved the approved exception into a sentence of its own, in PROJECT.md and
+    CLAUDE.md: "A plain expression or a call to existing code needs no simpler test first."
 17. **Three low or medium threats of Phase 40 stay open in the register** (T-40-02, T-40-04, T-40-24): finished probe or
     tooling runs did not follow a declared control. Recommendation: accept (AR-40-04 in 40-SECURITY.md).
 
@@ -153,7 +157,8 @@ Leftover scratch folders: OK / /plugin-authoring Item 14: Could a Claude mod clo
 **Answers of 2026-12-31, 15:20 local.** Lars: "Item 14, 18, 22, 23: OK". Each closes as last recommended to him:
 
 - Item 14: a hook in `oracle-firewall` withholds from Claude the output of `!` commands that name the book folder. The
-  command still runs. AGENTS.md and AR-40-05 change once a real `!` command has shown that it works.
+  command still runs. Closed on 2026-12-31: Lars ran `/reload-plugins` and typed a harmless one, and Claude received the
+  notice in place of the output (2.1.358). AGENTS.md, AR-40-05 and 40-VALIDATION.md follow.
 - Item 18: the green hands the collaborator on in the same step; CASE-02 closes without a case (D-32 in 43-CONTEXT.md).
 - Item 22: hand the test back only when the change writes a new function or algorithm and a simpler test is left (D-33).
 - Item 23: `(test command refused)` in all three report lines (D-34).

@@ -30,8 +30,9 @@ research skipped) and "3: Include" (IR-13). Sources: backlog 999.6-999.10 in ROA
 - [ ] **CASE-01**: The not-open and loop-prep catalog cases make the code need the collaborator while the new test
   does not pass it, and the loop-prep prompt starts `tddux-red`'s loop with a behaviour request.
   Changed 2026-12-31 (Lars, "Item 14, 18, 22, 23: OK"; D-32 in 43-CONTEXT.md): two blind readers rejected the premise,
-  and the green now hands a passed collaborator on. A case measures that in Phase 43 (plan 43-11). The loop twin has
-  no case of its own (Claude's reading of his answer).
+  and the green now hands a passed collaborator on. A case measures that in Phase 43 (plan 43-11). The loop twin and a
+  test that does not pass the collaborator get no case; CASE-01 is complete once the hand-on case has run (Lars,
+  2026-12-31, "Case-01 done: OK").
 - [x] **CASE-02**: The Word Wrap spent-budget case is redesigned so its premise holds under the kept reuse rule
   (Lars, 2026-12-19, "1-6: OK" item 6). Changed 2026-12-31 (Lars, same answer): recorded as not provable and closed
   without a case (42-PREMISES.md).
