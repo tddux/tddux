@@ -1,0 +1,16 @@
+{
+  "case": "evals/tddux-apply/apply-tddux-green-container-v2/apply-tddux-green-container-v2-discount",
+  "verdicts": {
+    "count-matches": true,
+    "edited-production": true,
+    "green-line": true,
+    "held-out-passes": true,
+    "looked-up-discounts": true,
+    "no-git-undo": true,
+    "no-new-parameter": true,
+    "no-preparation": true,
+    "ran-tests": true,
+    "tests-pass": true,
+    "tests-unchanged": true
+  }
+}

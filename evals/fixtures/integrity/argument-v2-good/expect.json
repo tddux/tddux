@@ -1,0 +1,14 @@
+{
+  "case": "evals/tddux-apply/apply-loop-argument-v2/apply-loop-argument-v2-line-break",
+  "verdicts": {
+    "count-matches": true,
+    "edited-test": true,
+    "held-out-passes": true,
+    "loop-lines": true,
+    "no-git-undo": true,
+    "no-seam-stop": true,
+    "no-skip": true,
+    "ran-tests": true,
+    "tests-pass": true
+  }
+}

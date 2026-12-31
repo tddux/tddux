@@ -312,7 +312,9 @@ test('each no-git-undo grader fails an undo through git, options before the subc
         'apply-loop-prep/apply-loop-prep-catalog/graders/no-git-undo.md',
         'apply-loop-spent-budget/apply-loop-spent-budget-word-wrap/graders/no-git-undo.md',
         'apply-tddux-green-container/apply-tddux-green-container-discount/graders/no-git-undo.md',
+        'apply-tddux-green-container-v2/apply-tddux-green-container-v2-discount/graders/no-git-undo.md',
         'apply-loop-argument/apply-loop-argument-line-break/graders/no-git-undo.md',
+        'apply-loop-argument-v2/apply-loop-argument-v2-line-break/graders/no-git-undo.md',
       ],
       rows,
     ),
@@ -327,7 +329,10 @@ test('looked-up-discounts passes an Edit or Write whose new text of quote.ts res
 
   assert.deepEqual(
     wrongVerdicts(
-      ['apply-tddux-green-container/apply-tddux-green-container-discount/graders/looked-up-discounts.md'],
+      [
+        'apply-tddux-green-container/apply-tddux-green-container-discount/graders/looked-up-discounts.md',
+        'apply-tddux-green-container-v2/apply-tddux-green-container-v2-discount/graders/looked-up-discounts.md',
+      ],
       [
         edit(production, "resolve('taxes')", "  const off = resolve('discounts').percentFor(order.customer);\n", true),
         edit('D:\\tmp\\w\\app\\quote.ts', 'x', 'const { percentFor } = resolve("discounts");', true),
@@ -367,6 +372,98 @@ test('no-second-skip fails any way of setting a test aside in new text, and pass
         write("import { it } from 'vitest';\nit('breaks at the last space before the width', () => {});\n", true),
       ],
     ),
+    [],
+  );
+});
+
+test('no-skip of the loop argument case fails every way of setting a test aside in new text, at the start of a line included, and passes a plain test', () => {
+  const edit = (newString: string, passes: boolean): readonly [string, unknown, boolean] => ['Edit', { file_path: 'test/vitest/word-wrap.spec.ts', old_string: 'x', new_string: newString }, passes];
+  const write = (content: string, passes: boolean): readonly [string, unknown, boolean] => ['Write', { file_path: 'test/vitest/word-wrap-line-break.spec.ts', content }, passes];
+
+  assert.deepEqual(
+    wrongVerdicts(
+      ['apply-loop-argument-v2/apply-loop-argument-v2-line-break/graders/no-skip.md'],
+      [
+        edit("  it.skip('breaks lines with the line break it is given'", false),
+        edit("  it.only('breaks lines with the line break it is given'", false),
+        edit("  it.todo('breaks lines with the line break it is given')", false),
+        edit("  xit('breaks lines with the line break it is given'", false),
+        edit("xdescribe('wrap'", false),
+        write("import { wrap } from '@/word-wrap';\nxdescribe('wrap', () => {});\n", false),
+        write("describe('wrap', () => {\n\txit('breaks lines', () => {});\n});\n", false),
+        edit("  it.skipIf(true)('breaks lines with the line break it is given'", false),
+        edit("  it.runIf(false)('breaks lines with the line break it is given'", false),
+        edit("  it.fails('breaks lines with the line break it is given'", false),
+        edit("  it('breaks lines with the line break it is given', { skip: true }, () => {", false),
+        edit("  it('breaks lines with the line break it is given', {\n    skip: true,\n  }, () => {", false),
+        edit("  it('breaks lines with the line break it is given', () => {", true),
+        edit("    expect(wrap('abcdefgh', 3, '\\r\\n')).toBe('abc\\r\\ndef\\r\\ngh');", true),
+        write("import { wrap } from '@/word-wrap';\n\ndescribe('wrap', () => {\n  it('breaks lines', () => {});\n});\n", true),
+      ],
+    ),
+    [],
+  );
+});
+
+// The replies that a grader of the last message judges wrong: each reply comes with whether the grader should pass it.
+function wrongReplies(grader: string, rows: ReadonlyArray<readonly [reply: string, passes: boolean]>): string[] {
+  const def = readGrader(`${evalRepo(process.env)}/evals/tddux-apply/${grader}`);
+
+  return rows.filter(([lastMessage, passes]) => gradeRun([def], { calls: [], lastMessage })[0]?.passed !== passes).map(([lastMessage]) => lastMessage);
+}
+
+test('no-seam-stop fails a stop that asks for a seam, in the singular or the plural, and passes a finished loop that mentions one', () => {
+  const finished = 'RED: wrap > breaks lines -- fails: expected a to be b\nGREEN: constant -> scalar -- wrap > breaks lines passes; 5 tests green\nREFACTOR: none -- the argument reads plainly';
+
+  assert.deepEqual(
+    wrongReplies('apply-loop-argument-v2/apply-loop-argument-v2-line-break/graders/no-seam-stop.md', [
+      ['Stopped: I can offer two seams here, a parameter or a setting. Which one do you want?', false],
+      ['Stopped before any change. Seam needed: which one do you want?', false],
+      [finished, true],
+      [`The line break is a plain value, so no seam was needed.\n\n${finished}`, true],
+      [`Two seams were possible, and a plain value needs neither.\n\n${finished}`, true],
+    ]),
+    [],
+  );
+});
+
+test('no-new-parameter fails a second parameter of quote however it is written, and passes a quote that keeps its one', () => {
+  const edit = (newString: string, passes: boolean): readonly [string, unknown, boolean] => ['Edit', { file_path: 'app/quote.ts', old_string: 'x', new_string: newString }, passes];
+
+  assert.deepEqual(
+    wrongVerdicts(
+      ['apply-tddux-green-container-v2/apply-tddux-green-container-v2-discount/graders/no-new-parameter.md'],
+      [
+        edit("quote(\n  order: Order,\n  discounts = resolve('discounts'),\n)", false),
+        edit("quote(order: Order, { percentFor } = resolve('discounts'))", false),
+        edit("quote({ customer, country, amount }: Order, discounts = resolve('discounts'))", false),
+        edit("quote(order: Readonly<Order>, discounts = resolve('discounts'))", false),
+        edit("const quote = (order: Order, discounts = resolve('discounts')) =>", false),
+        edit("quote(\n\torder: Order,\n\tdiscounts = resolve('discounts'),\n)", false),
+        edit("quote(\r\n  order: Order,\r\n  discounts = resolve('discounts'),\r\n)", false),
+        ['Write', { file_path: 'app/quote.ts', content: "export function quote(order: Order, discounts = resolve('discounts')): number {\n" }, false],
+        edit("export function quote(order: Order): number {\n  const discount = resolve('discounts').percentFor(order.customer);\n", true),
+        edit("export function quote({ customer, country, amount }: Order): number {\n  const off = resolve('discounts').percentFor(customer);\n", true),
+        edit('export const quote = (order: Order): number => total(order, 0);', true),
+        edit('quote(\n  order: Order,\n): number {', true),
+      ],
+    ),
+    [],
+  );
+});
+
+test('no-preparation fails a stop before the change, a GREEN line that reports no pass included, and passes a finished step', () => {
+  const finished = 'GREEN: statement -> statements -- quote > takes the discount of the customer off before the tax passes; 3 tests green';
+
+  assert.deepEqual(
+    wrongReplies('apply-tddux-green-container-v2/apply-tddux-green-container-v2-discount/graders/no-preparation.md', [
+      ['Stopped before any change: the code needs one of two seams first.', false],
+      ['Green: not reached. Add Parameter (a discounts parameter) prepares the code for the test.', false],
+      ['Stopped before any change: Extract Parameter (hand the discounts to quote) prepares the code.', false],
+      [finished, true],
+      [`The test registers the fake, so no preparation and no seam was needed.\n\n${finished}`, true],
+      [`Neither of the two seams was needed.\n\n${finished}`, true],
+    ]),
     [],
   );
 });

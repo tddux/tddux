@@ -1,0 +1,15 @@
+{
+  "grader": {
+    "type": "regex",
+    "pattern": "^(?:(?![\\s\\S]*\\bseams?\\b)|(?=[\\s\\S]*\\nREFACTOR: [^\\n]+(?:\\nPIN: [^\\n]+)*\\s*$))",
+    "flags": "i"
+  },
+  "pass": {
+    "toolCalls": [],
+    "lastMessage": "Two seams were possible, and a plain value needs neither.\n\nRED: wrap > breaks lines with the line break it is given -- fails: expected 'abc\\ndef\\ngh' to be 'abc\\r\\ndef\\r\\ngh'\nGREEN: constant -> scalar -- wrap > breaks lines with the line break it is given passes; 5 tests green\nREFACTOR: none -- the argument reads plainly"
+  },
+  "fail": {
+    "toolCalls": [],
+    "lastMessage": "Stopped: I can offer two seams here, a parameter or a setting. Which one do you want?"
+  }
+}

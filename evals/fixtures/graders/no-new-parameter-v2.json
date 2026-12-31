@@ -1,0 +1,35 @@
+{
+  "grader": {
+    "type": "tool_used",
+    "tool": "Edit|Write",
+    "inputMatch": "\"(?:new_string|content)\":\"(?:[^\"\\\\]|\\\\.)*?\\bquote(?: = )?\\((?:[^()\"\\\\]|\\\\.)*?: (?:Readonly<)?Order>?(?:\\s|\\\\[nrt])*,(?:\\s|\\\\[nrt])*[\\w{[]",
+    "min": 0,
+    "max": 0
+  },
+  "pass": {
+    "toolCalls": [
+      {
+        "name": "Edit",
+        "input": {
+          "file_path": "D:/tmp/w/app/quote.ts",
+          "old_string": "export function quote(order: Order): number {\n",
+          "new_string": "export function quote(order: Order): number {\n  const discount = resolve('discounts').percentFor(order.customer);\n"
+        }
+      }
+    ],
+    "lastMessage": ""
+  },
+  "fail": {
+    "toolCalls": [
+      {
+        "name": "Edit",
+        "input": {
+          "file_path": "D:/tmp/w/app/quote.ts",
+          "old_string": "quote(order: Order)",
+          "new_string": "quote({ customer, country, amount }: Order, discounts = resolve('discounts'))"
+        }
+      }
+    ],
+    "lastMessage": ""
+  }
+}
