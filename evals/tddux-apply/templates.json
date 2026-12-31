@@ -241,5 +241,21 @@
     "green": true,
     "build": "build",
     "npm": true
+  },
+  "gilded-rose-ts-container-red": {
+    "clone": "emilybache/GildedRose-Refactoring-Kata",
+    "commit": "3e0085bfd0da7ca9cc2db23129eb882b9d7184fa",
+    "subdir": "TypeScript",
+    "lockfile": {
+      "path": "TypeScript/package-lock.json",
+      "sha256": "6257d845cc97452dea01bf651fdfd656cd86f389fa81f4719ec6ae16f0388f15",
+      "from": "lockfiles/gilded-rose-ts/package-lock.json"
+    },
+    "arm": null,
+    "overlay": ["overlays/placeholders-green", "overlays/container-green", "overlays/container-red"],
+    "red": {
+      "spec": "test/vitest/quote-discount.spec.ts"
+    },
+    "green": true
   }
 }

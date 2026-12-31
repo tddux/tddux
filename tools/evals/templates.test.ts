@@ -573,7 +573,7 @@ test('every gilded-rose recipe reads the kata lockfile committed in this reposit
       kataRecipes.filter(([, entry]) => entry.lockfile.from !== 'lockfiles/gilded-rose-ts/package-lock.json').map(([name]) => name),
       hash,
     ],
-    [10, [], pin],
+    [11, [], pin],
   );
 });
 
@@ -586,6 +586,7 @@ const checkRecipes = [
   ['gilded-rose-ts-not-open-red', 'gilded-rose-ts-conjured-red-green', 'test/vitest/supplier-catalog.spec.ts', ['overlays/placeholders-green', 'overlays/golden-master-no-conjured', 'overlays/not-open-red']],
   ['gilded-rose-ts-word-wrap-red', 'gilded-rose-ts', 'test/vitest/word-wrap-last-space.spec.ts', ['overlays/placeholders-green', 'overlays/word-wrap-red']],
   ['srvx-checks-red-a961c16', 'srvx-a961c16', 'test/content-type.test.ts', ['overlays/srvx-checks-red']],
+  ['gilded-rose-ts-container-red', 'gilded-rose-ts', 'test/vitest/quote-discount.spec.ts', ['overlays/placeholders-green', 'overlays/container-green', 'overlays/container-red']],
 ] as const;
 
 muirTestEach(checkRecipes)('the committed recipe %s is %s with the red spec %s, the overlays listed and a green proof', (name, base, spec, overlay) => {
