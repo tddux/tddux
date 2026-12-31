@@ -3,6 +3,7 @@ import { test } from 'node:test';
 
 import { guardFailedText, refusalText } from './read-ban.ts';
 import { droppedNotice, scrubFailedText, withheldText } from './scrub.ts';
+import { withheldTypedText } from './typed-shell.ts';
 
 interface Registration {
   readonly event: string;
@@ -509,6 +510,117 @@ test('a log that cannot be written changes no decision', async () => {
   const { returned } = await run(guard, { event: storeRead, logFolder: 'logs', write });
 
   assert.deepEqual(returned, { deny: refusalText });
+});
+
+const shellRows = 4;
+
+function row(text: string): object {
+  return { door: 'command', uuid: 'u', message: { type: 'user', role: 'user', content: [{ type: 'text', text }] } };
+}
+
+// Hands rows to one registration, as a session does, and gives the text of each row as it was passed on.
+async function keptTexts(events: readonly object[], write?: (text: string) => void): Promise<readonly unknown[]> {
+  const registration = registrations()[shellRows];
+  const env = { get: async () => (write === undefined ? undefined : 'logs') };
+  const fs = { write: async (_path: string, text: string) => write?.(text) };
+  const agent = { list: async () => agents };
+
+  return events.reduce<Promise<readonly unknown[]>>(async (earlier, event) => {
+    const kept = [...(await earlier)];
+    const next = Object.assign(
+      async (handed: { readonly message: { readonly content: readonly { readonly text: unknown }[] } }) => {
+        next.called = true;
+        kept.push(handed.message.content[0]?.text);
+      },
+      { called: false },
+    );
+
+    try {
+      await call(registration?.hook, { agent, env, fs }, event, next);
+    } catch {
+      await call(registration?.onFailure, { agent, env, fs }, event, next);
+    }
+
+    return kept;
+  }, Promise.resolve([]));
+}
+
+const plainInput = '<bash-input>cat notes.md</bash-input>';
+const storeInput = `<bash-input>cat ${storeFile}</bash-input>`;
+const plainOutput = '<bash-stdout>one line</bash-stdout><bash-stderr></bash-stderr>';
+const storeOutput = `<bash-stdout>${storeFile}</bash-stdout><bash-stderr></bash-stderr>`;
+const withheldOutput = `<bash-stdout>${withheldTypedText}</bash-stdout><bash-stderr></bash-stderr>`;
+
+const typedRows = [
+  { name: 'an output that names the store is withheld', rows: [plainInput, storeOutput], kept: [plainInput, withheldOutput] },
+  {
+    name: 'an output without the name is withheld when its command names the store',
+    rows: [storeInput, plainOutput],
+    kept: [storeInput, withheldOutput],
+  },
+  {
+    name: 'an error output is withheld too',
+    rows: [storeInput, '<bash-stderr>no such file</bash-stderr>'],
+    kept: [storeInput, withheldOutput],
+  },
+  { name: 'any other output is kept', rows: [plainInput, plainOutput], kept: [plainInput, plainOutput] },
+  {
+    name: 'the output of the next command is kept again',
+    rows: [storeInput, plainOutput, plainInput, plainOutput],
+    kept: [storeInput, withheldOutput, plainInput, plainOutput],
+  },
+  {
+    name: 'a prompt between a command and its output changes nothing',
+    rows: [storeInput, 'go on', plainOutput],
+    kept: [storeInput, 'go on', withheldOutput],
+  },
+  {
+    name: 'a prompt that names the store or quotes such an output is kept',
+    rows: ['read .oracle', `why? ${storeOutput}`],
+    kept: ['read .oracle', `why? ${storeOutput}`],
+  },
+] as const;
+
+typedRows.forEach(({ name, rows, kept }) => {
+  test(`of a command the person typed after an exclamation mark, ${name}`, async () => {
+    assert.deepEqual(await keptTexts(rows.map(row)), kept);
+  });
+});
+
+test('the rows of tool results and responses never reach the check of typed commands', () => {
+  const { event, matcher } = registrations()[shellRows] ?? {};
+
+  assert.equal(event, 'session.append');
+  assert.deepEqual(matcher, { door: ['prompt', 'command', 'delivery', 'tool-message', 'attachment'] });
+});
+
+test('a check of typed commands that fails withholds an output and keeps any other row', async () => {
+  const failing = (text: string) => failingOnce(row(text), 'message', Reflect.get(row(text), 'message'));
+
+  assert.deepEqual(await keptTexts([failing(plainOutput), failing('hello')]), [
+    `<bash-stdout>${scrubFailedText}</bash-stdout><bash-stderr></bash-stderr>`,
+    'hello',
+  ]);
+});
+
+test('the log says that a typed command lost its output, and nothing of the text', async () => {
+  const written: string[] = [];
+
+  await keptTexts([storeInput, plainOutput, plainInput, plainOutput].map(row), (text) => written.push(text));
+
+  assert.equal(written.length, 1);
+
+  const { ts, seq, ...rest }: Record<string, unknown> = JSON.parse(written[0] ?? '');
+
+  assert.deepEqual(rest, {
+    event: 'typed',
+    tool: 'Bash',
+    loop: 'main',
+    caller: 'main',
+    verdict: 'withheld',
+    failed: false,
+    namesStore: true,
+  });
 });
 
 const ranRows = [

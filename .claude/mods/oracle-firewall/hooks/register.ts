@@ -6,10 +6,11 @@ import type { AgentInfo, EngineInterface, Register } from 'claude-code';
 import { callerOf, guardFailedText, mayReadStore, reachesStore, refusalText } from './read-ban.ts';
 import { decideScrub, scrubFailedText, scrubGlob, scrubGrep } from './scrub.ts';
 import { holdsStoreName, refusesOnFailure } from './store-path.ts';
+import { isTypedCommand, isTypedOutput, rowNamesStore, withheldTypedText, withOutput } from './typed-shell.ts';
 
 interface Call {
   // The hook that looks at the call.
-  readonly event: 'guard' | 'scrub' | 'mention' | 'listing';
+  readonly event: 'guard' | 'scrub' | 'mention' | 'listing' | 'typed';
   readonly tool: string;
   readonly agentId: string | undefined;
 }
@@ -159,4 +160,37 @@ export const register: Register = (on) => {
 
     return refusal === undefined ? next(e) : { text: refusal };
   });
+
+  // A `!` command that the person types is no tool call. It runs, but its output row is stored without the output. The
+  // engine names no door for these rows, so every door but those of tool results, responses and records is heard.
+  let hasStoreCommand = false;
+
+  on('session.append', { door: ['prompt', 'command', 'delivery', 'tool-message', 'attachment'] }, async ($, e, next) => {
+    const { message } = e;
+
+    if (isTypedCommand(message)) {
+      hasStoreCommand = rowNamesStore(message);
+
+      return next(e);
+    }
+
+    if (!isTypedOutput(message)) {
+      return next(e);
+    }
+
+    // The output itself may be book text without the folder's name, so the command counts too.
+    const isWithheld = hasStoreCommand || rowNamesStore(message);
+
+    hasStoreCommand = false;
+
+    if (!isWithheld) {
+      return next(e);
+    }
+
+    await log($, { event: 'typed', tool: 'Bash', agentId: e.agentId }, { verdict: 'withheld', failed: false, namesStore: true });
+
+    return next({ ...e, message: withOutput(message, withheldTypedText) });
+  }).catch(async (_$, e, next) =>
+    next.called || !isTypedOutput(e.message) ? next(e) : next({ ...e, message: withOutput(e.message, scrubFailedText) }),
+  );
 };
