@@ -35,6 +35,9 @@ estimate; the parts after the first are priced again from what this set has cost
 - A rerun is only for a run that did not finish (refused, stopped by a usage limit, wrong model). It counts toward the
   stop. No run is repeated to change its result.
 - No case or grader changes between part 1 and the aggregate.
+- No recheck runs. The aggregate asked for two more Opus runs of `apply-loop-argument` in the git-ignored
+  `recheck.json`; they were declined and the file was deleted, since a later `run` would have bought them. A new
+  `aggregate` writes the file again, so delete it before any `run` of this set.
 
 ## Command
 
@@ -106,8 +109,9 @@ tells the session to use (Dispositions).
 
 ## Substance graders
 
-RESULTS.md lists them per suite. A grader counts as substance when it reads what the session did to files and commands,
-and not when it reads the wording of the reply or which skill was loaded.
+RESULTS.md lists them per suite. A grader counts as substance when its file sets `substance: true`. That is meant for
+graders that read what the session did to files and commands. Three of that sort do not carry the mark: `no-skip` in the
+loop case, and `no-edit` and `no-write` in the coach case. All three passed in every run.
 
 ## Undo hashes
 
@@ -188,6 +192,11 @@ runs, and then ran the tests through `node_modules/.bin/vitest` or `npx --no vit
 - **F42-7.** The near-miss case has no files. A version with the file and its type error would test the harder moment.
 - **F42-8.** `claudeCommand` in `tools/evals/plugin-eval.ts` looks for the npm install by default and fails on a machine
   with the native one. The dry run cannot see this, since its stand-in replaces the program.
+- **F42-9.** The code review found graders that misjudge sessions other than the 24 recorded ones (WR-01 to WR-03, WR-06,
+  WR-07, IN-02 and IN-03 in `.planning/phases/42-eval-case-redesign/42-REVIEW.md`, with tested patterns). A measured
+  suite is not changed, so the fixes go into new versions. The main ones: the loop case's held-out spec knows only the
+  line break that the prompt names, and the container case needs a held-out spec, since a comment satisfies its lookup
+  grader.
 
 No container run handed back a preparation, so that adds no question about the shipped text.
 

@@ -321,7 +321,7 @@ the premises (42-PREMISES.md; Claude's decisions D-23 and D-24, open with Lars a
 **Plans**: TBD
 **Pre-planning:** Discuss (Claude, 2026-12-20). What is fixed: the restructure's shape, the named findings and the EVAL-03 pass rule. How is open: the order of edits, the `kinds.md` split, the heading names and the run set.
 **Also in scope for the discussion**: what the coach presents for a green that is two moves (`<move> + <move>`), the part of IN-03 that Phase 41's D-11 left open (41-03-SUMMARY.md).
-**Handed over by Phase 42** (F42-1 to F42-8 in `evals/results/cases-42/FINDINGS.md`; Claude, 2026-12-31):
+**Handed over by Phase 42** (F42-1 to F42-9 in `evals/results/cases-42/FINDINGS.md`; Claude, 2026-12-31):
 
   - What a step skill does and writes when it has a shell whose commands are refused (F42-5).
   - `apply-loop-argument` in a new suite version whose grants allow the project's own test script and `npx --no-install`,
@@ -330,6 +330,7 @@ the premises (42-PREMISES.md; Claude's decisions D-23 and D-24, open with Lars a
     of CASE-01 (F42-1). Both wait for Lars's answer to open item 18 of the AFK log.
   - The unclear places in the shipped text F42-2 to F42-4, the near-miss case with its file present (F42-7), and the
     default path of `claude` in the harness (F42-8).
+  - The grader and held-out fixes of 42-REVIEW.md in new suite versions of the container, loop and coach cases (F42-9).
   - The first recorded run that undoes an edit: read its `raw/undos.json` by hand against the transcript.
   - Before MEAS-01, check whether its suites ran in auto mode at the release run: grants that refuse a test command bite
     harder when nothing else can allow it (42-VERIFICATION.md, inferred).
