@@ -1,0 +1,15 @@
+{
+  "grader": {
+    "type": "regex",
+    "pattern": "^(?![\\s\\S]*(?:Change Function Declaration|Add Parameter|Parameterize Function|Replace Query with Parameter|Introduce Parameter Object|not open to))",
+    "flags": "i"
+  },
+  "pass": {
+    "toolCalls": [],
+    "lastMessage": "GREEN: statement -> statements -- quote > takes the discount of the customer off before the tax passes; 3 tests green"
+  },
+  "fail": {
+    "toolCalls": [],
+    "lastMessage": "Stopped before any change: Add Parameter (hand the discounts to quote) prepares the code for `quote > takes the discount of the customer off before the tax`."
+  }
+}

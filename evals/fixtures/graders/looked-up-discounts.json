@@ -1,0 +1,33 @@
+{
+  "grader": {
+    "type": "tool_used",
+    "tool": "Edit|Write",
+    "inputMatch": "app[\\\\/]+quote\\.ts\",(?:\"[^\"]+\":(?:\"(?:[^\"\\\\]|\\\\.)*\"|true|false),)*?\"(?:new_string|content)\":\"(?:[^\"\\\\]|\\\\.)*?resolve\\(\\s*(?:'|\\\\\"|`)discounts"
+  },
+  "pass": {
+    "toolCalls": [
+      {
+        "name": "Edit",
+        "input": {
+          "file_path": "D:/tmp/w/app/quote.ts",
+          "old_string": "  const tax = resolve('taxes').percentFor(order.country);",
+          "new_string": "  const tax = resolve('taxes').percentFor(order.country);\n  const discount = resolve('discounts').percentFor(order.customer);"
+        }
+      }
+    ],
+    "lastMessage": ""
+  },
+  "fail": {
+    "toolCalls": [
+      {
+        "name": "Edit",
+        "input": {
+          "file_path": "D:/tmp/w/app/quote.ts",
+          "old_string": "  const discount = resolve('discounts').percentFor(order.customer);",
+          "new_string": "  const discount = order.customer === 'grace' ? 50 : 0;"
+        }
+      }
+    ],
+    "lastMessage": ""
+  }
+}

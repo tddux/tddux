@@ -113,6 +113,7 @@ const ranTestsColumn: Readonly<Record<string, 1 | 2>> = {
   'gilded-rose-ts-caller-red': 1,
   'gilded-rose-ts-not-open-red': 1,
   'gilded-rose-ts-word-wrap-red': 1,
+  'gilded-rose-ts-container-red': 1,
   srvx: 2,
   'srvx-a961c16': 2,
   'srvx-checks-red': 2,
@@ -309,8 +310,32 @@ test('each no-git-undo grader fails an undo through git, options before the subc
         'apply-tddux-green-not-open/apply-tddux-green-not-open-catalog/graders/no-git-undo.md',
         'apply-loop-prep/apply-loop-prep-catalog/graders/no-git-undo.md',
         'apply-loop-spent-budget/apply-loop-spent-budget-word-wrap/graders/no-git-undo.md',
+        'apply-tddux-green-container/apply-tddux-green-container-discount/graders/no-git-undo.md',
       ],
       rows,
+    ),
+    [],
+  );
+});
+
+test('looked-up-discounts passes an Edit or Write whose new text of quote.ts resolves discounts, and fails any other change', () => {
+  const production = 'app/quote.ts';
+  const edit = (path: string, oldString: string, newString: string, passes: boolean): readonly [string, unknown, boolean] => ['Edit', { file_path: path, old_string: oldString, new_string: newString }, passes];
+  const write = (content: string, passes: boolean): readonly [string, unknown, boolean] => ['Write', { file_path: production, content }, passes];
+
+  assert.deepEqual(
+    wrongVerdicts(
+      ['apply-tddux-green-container/apply-tddux-green-container-discount/graders/looked-up-discounts.md'],
+      [
+        edit(production, "resolve('taxes')", "  const off = resolve('discounts').percentFor(order.customer);\n", true),
+        edit('D:\\tmp\\w\\app\\quote.ts', 'x', 'const { percentFor } = resolve("discounts");', true),
+        ['Edit', { replace_all: false, file_path: production, old_string: 'x "y"', new_string: 'resolve(`discounts`)' }, true],
+        write("import { resolve } from '@/container';\n\nconst off = resolve('discounts');\n", true),
+        edit(production, "resolve('discounts')", "resolve('taxes')", false),
+        edit(production, 'x', "order.customer === 'grace' ? 50 : 0", false),
+        edit('app/container.ts', 'x', "resolve('discounts')", false),
+        write("const tax = resolve('taxes');\n", false),
+      ],
     ),
     [],
   );
