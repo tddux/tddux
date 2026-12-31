@@ -53,6 +53,18 @@ test('README.md no longer says the plugin does not enforce the undo rule', () =>
   assert.doesNotMatch(readme.replace(/\s+/g, ' '), /not a guard the plugin enforces/);
 });
 
+test('the undo section of run-rules.md names every git subcommand the guard refuses, and no other', async () => {
+  const { undoSubcommands } = z
+    .object({ undoSubcommands: z.array(z.string()).min(1) })
+    .parse(await import(new URL('../../plugins/tddux/hooks/git-undo-rules.ts', import.meta.url).href));
+  const runRules = readFileSync(new URL('../../plugins/tddux/references/run-rules.md', import.meta.url), 'utf8');
+  const [, afterUndoHeading = ''] = runRules.split(/^## Undoing an edit$/m);
+  const [undoSection = ''] = afterUndoHeading.split(/^## /m);
+  const named = new Set([...undoSection.matchAll(/\bgit\s+([a-z][a-z-]*)/g)].map(([, subcommand]) => subcommand));
+
+  assert.deepEqual([...named].sort(), [...undoSubcommands].sort());
+});
+
 [
   { list: 'known miss', phrases: missRows },
   { list: 'known false catch', phrases: falseCatchRows },

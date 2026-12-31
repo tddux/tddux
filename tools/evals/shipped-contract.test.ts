@@ -110,6 +110,8 @@ const runRulePhrases = [
   'that changes the project beyond the step',
   'nothing is installed to run a check',
   "with no shell tool, still make the step's edit, and report the run as not run in the step's report line",
+  "undo by reversing the step's own edits with the editing tools",
+  'when the edits to reverse are no longer in the conversation, as after a compaction, stop and report instead of reconstructing them',
 ];
 
 muirTestEach(runRulePhrases)('%s lives only in run-rules.md', (phrase) => {

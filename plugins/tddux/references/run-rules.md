@@ -1,8 +1,8 @@
 # Run rules
 
 Scope: how tddux-red, tddux-green and tddux-refactor find, limit and run the project's test command and its checks,
-and what they never install. Each step skill opens it before its first run of a test or a check, and again when its
-text is out of view. Which runs a step makes, and when, stands in the step's own skill.
+what they never install, and how they undo an edit. Each step skill opens it before its first run of a test or a
+check, and again when its text is out of view. Which runs a step makes, and when, stands in the step's own skill.
 
 ## Finding the command
 
@@ -45,3 +45,20 @@ With no shell tool, still make the step's edit, and report the run as not run in
 
 Never install a dependency to get a run, beyond what the project's own build tool or wrapper fetches for the
 dependencies it pins; that changes the project beyond the step. Nothing is installed to run a check.
+
+## Undoing an edit
+
+Undo by reversing the step's own edits with the editing tools, and never undo through git, which also discards the
+developer's uncommitted work. Each of these forms is an undo through git:
+
+- `git checkout` when it overwrites files
+- `git restore`, unless it only unstages
+- `git stash` when it puts changes away
+- `git reset --hard` or `--merge`
+- `git clean` without a dry run
+- `git switch --discard-changes` or `-f`
+- `git checkout-index -f` or `-a`
+- `git read-tree -u`
+
+When the edits to reverse are no longer in the conversation, as after a compaction, stop and report instead of
+reconstructing them.

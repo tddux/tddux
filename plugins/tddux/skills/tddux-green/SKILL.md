@@ -60,9 +60,9 @@ skill, and tidying the green code is the refactor step's.
 
 Run the tests with the project's own test command. Before the first run of a test or a check in the
 reply, open `${CLAUDE_PLUGIN_ROOT}/references/run-rules.md` with the Read tool: it says how to find,
-limit and run the project's commands. Never install a dependency or download a tool to get a run,
-beyond what the project's own build tool or wrapper fetches for the dependencies it pins, and never
-undo through git, which also discards the developer's uncommitted work.
+limit and run the project's commands, and how to undo an edit. Never install a dependency or download
+a tool to get a run, beyond what the project's own build tool or wrapper fetches for the dependencies
+it pins, and never undo through git, which also discards the developer's uncommitted work.
 
 Before the change, run the new test alone and confirm it is red, then run the tests of the module the
 new test exercises, so a test that was already failing is seen before any code changes, then the type
@@ -194,9 +194,6 @@ edit or delete the test to get past it. A test is prepared once at most: when td
 over saying it was already prepared once and the code is still not open, stop, naming the refactoring
 still needed and the test. When step 8's done check 5 fails on an edit a preparation would make, undo
 the change as green-done.md says, then take this paragraph's route instead of the done-check stop.
-
-Never undo through git (`checkout`, `restore`, `stash`, `reset`), which also discards the developer's
-uncommitted work.
 
 The new test is the one tddux-red handed over, or the one the developer asked you to make pass. After
 an expectation hand-back, tddux-red hands over each earlier test it changed together with the new
@@ -430,7 +427,7 @@ clause. Do not frame any transformation as mandatory.
   [references/fibonacci-worked-example.md](references/fibonacci-worked-example.md)
 - Paired functional/imperative TypeScript plus TCO-safe recursion guidance:
   [references/typescript-and-tco.md](references/typescript-and-tco.md)
-- Finding, limiting and running the project's test command and checks (plugin-wide reference):
+- Finding, limiting and running the project's commands, and undoing an edit (plugin-wide reference):
   `${CLAUDE_PLUGIN_ROOT}/references/run-rules.md`
 - The done checks, then the GREEN line's form, its move, its count and the deviation clause
   (plugin-wide reference):

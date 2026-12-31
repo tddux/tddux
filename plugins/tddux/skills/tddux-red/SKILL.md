@@ -85,11 +85,11 @@ function beside the test to stay short; in a project the test imports it.
 
 Run the new test with the project's own test command. Before the first run of a test or a check in the
 reply, open `${CLAUDE_PLUGIN_ROOT}/references/run-rules.md` with the Read tool: it says how to find,
-limit and run the project's commands. Never install a dependency or download a tool to get a run,
-beyond what the project's own build tool or wrapper fetches for the dependencies it pins, and never
-undo through git, which also discards the developer's uncommitted work. Run the command narrowed to
-that one test; the mechanics reference shows how to narrow it. A compile, import or collection error
-is a prerequisite to clear, not the red.
+limit and run the project's commands, and how to undo an edit. Never install a dependency or download
+a tool to get a run, beyond what the project's own build tool or wrapper fetches for the dependencies
+it pins, and never undo through git, which also discards the developer's uncommitted work. Run the
+command narrowed to that one test; the mechanics reference shows how to narrow it. A compile, import
+or collection error is a prerequisite to clear, not the red.
 
 Stop and report instead of acting when no test command can be found, when the red would need a
 second behavior, when a seam is needed before the red test can be written (making it is the
@@ -218,10 +218,9 @@ named preparation on the green bar the undo leaves, and right after its REFACTOR
 stops as above) make those edits again and run the test alone as a new test, going on as after any
 preparation.
 
-**Undoing by hand.** Never undo through git (`checkout`, `restore`, `stash`, `reset`), which also
-discards the developer's uncommitted work. When the edits to reverse are no longer in the
-conversation, as after a compaction, stop and report instead of reconstructing them, naming the
-edits not reversed, the test, and any skip in place or test taken out.
+**Undoing by hand.** Undo as run-rules.md says. When it says to stop because the edits to reverse are
+no longer in the conversation, stop, naming the edits not reversed, the test, and any skip in place or
+test taken out.
 
 ## RED vs the green step (tddux-green) and the refactor step (tddux-refactor)
 
@@ -374,7 +373,7 @@ export function applyDiscount(total: number, percent: number): number {
   them): [references/vitest-typescript-mechanics.md](references/vitest-typescript-mechanics.md)
 - The red-green-refactor loop this skill's red step opens, and who owns which rule in it (plugin-wide
   reference, shared with tddux-refactor): `${CLAUDE_PLUGIN_ROOT}/references/red-green-refactor.md`
-- Finding, limiting and running the project's test command (plugin-wide reference):
+- Finding, limiting and running the project's commands, and undoing an edit (plugin-wide reference):
   `${CLAUDE_PLUGIN_ROOT}/references/run-rules.md`
 - The done checks and the GREEN line tddux-green ends its step with, its move and its count, and what
   a hard-coded result is (the No memorizing table check):

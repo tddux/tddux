@@ -71,12 +71,11 @@ characterization tests step 5 writes for an untested target. Do not commit unles
 
 Run the tests with the project's own test command. Before the first run of a test or a check in the
 reply, open `${CLAUDE_PLUGIN_ROOT}/references/run-rules.md` with the Read tool: it says how to find,
-limit and run the project's commands. Never install a dependency or download a tool to get a run,
-beyond what the project's own build tool or wrapper fetches for the dependencies it pins, and never
-undo through git, which also discards the developer's uncommitted work. Run them before the first
-refactoring and confirm every test passes, then again after each refactoring. When a refactoring turns
-a test red, undo that refactoring by reversing your own edits (never `checkout`, `restore`, `stash` or
-`reset`) and stop.
+limit and run the project's commands, and how to undo an edit. Never install a dependency or download
+a tool to get a run, beyond what the project's own build tool or wrapper fetches for the dependencies
+it pins, and never undo through git, which also discards the developer's uncommitted work. Run them
+before the first refactoring and confirm every test passes, then again after each refactoring. When a
+refactoring turns a test red, undo that refactoring by reversing your own edits and stop.
 
 tddux-red also loads this skill inside its loop for a preparation: it names a preparatory refactoring
 that opens the code to the change one test needs, a test it has set aside or will write again. That
@@ -345,5 +344,5 @@ no-tests core techniques: [references/refactoring-without-tests.md](references/r
 
 ## Run rules
 
-Finding, limiting and running the project's test command (plugin-wide reference):
+Finding, limiting and running the project's commands, and undoing an edit (plugin-wide reference):
 `${CLAUDE_PLUGIN_ROOT}/references/run-rules.md`

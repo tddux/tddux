@@ -502,11 +502,11 @@ test('tddux-green states the install and git bans before its first run, and the 
   ]);
 });
 
-test('tddux-green runs the open check in step 4, after the pre-change runs and before ranking, and states the not-open paragraph between the contradiction exception and the git ban', () => {
+test('tddux-green runs the open check in step 4, after the pre-change runs and before ranking, and states the not-open paragraph after the contradiction exception', () => {
   const text = fold(skillText('tddux-green'));
   const orders = [
     ['Still make the pre-change runs', 'dropped by done check 5 alone', '5. Pick the highest-priority'],
-    ['One case is the exception to trying the next candidate', 'When step 4 finds the code not open to the change', 'Never undo through git'],
+    ['One case is the exception to trying the next candidate', 'When step 4 finds the code not open to the change'],
   ];
 
   for (const anchors of orders) {
@@ -620,7 +620,7 @@ const setAsideSentences: ReadonlyArray<[string, RegExp]> = [
   ['tddux-red', /Right\s+after\s+any\s+other\s+REFACTOR\s+line,\s+remove\s+the\s+skip\s+and\s+run\s+the\s+test\s+alone/g],
   ['tddux-red', /saying\s+that\s+it\s+was\s+already\s+prepared\s+once,\s+and\s+passing\s+on\s+any\s+impasse\s+or\s+expectation\s+hand-back/g],
   ['tddux-red', /write\s+no\s+PIN\s+line/g],
-  ['tddux-red', /Never\s+undo\s+through\s+git/g],
+  ['tddux-red', /Undo\s+as\s+run-rules\.md\s+says/g],
   ['tddux-red', /undo\s+the\s+preparation\s+by\s+reversing\s+tddux-refactor's\s+edits\s+by\s+hand/g],
   ['tddux-red', /naming\s+the\s+refactoring,\s+the\s+test,\s+what\s+that\s+run\s+shows\s+and\s+any\s+skip\s+still\s+in\s+place/g],
   ['tddux-red', /still\s+passing\s+means\s+the\s+undo\s+may\s+be\s+incomplete\s+or\s+the\s+pass\s+did\s+not\s+come\s+from\s+the\s+preparation/g],
@@ -641,7 +641,6 @@ const setAsideSentences: ReadonlyArray<[string, RegExp]> = [
   ['tddux-red', /when\s+a\s+test\s+passes\s+on\s+its\s+own\s+run\s+right\s+after\s+a\s+preparation,\s+a\s+preparation\s+is\s+declined,\s+or\s+the\s+edits/g],
   ['tddux-red', /when\s+a\s+seam\s+is\s+needed\s+before\s+the\s+red\s+test\s+can\s+be\s+written/g],
   ['tddux-red', /The\s+undone\s+REFACTOR\s+line\s+is\s+left\s+out\s+of\s+the\s+closing\s+list,\s+and\s+the\s+stop\s+sentence\s+names\s+it/g],
-  ['tddux-red', /stop\s+and\s+report\s+instead\s+of\s+reconstructing\s+them/g],
   ['tddux-red', /at\s+its\s+REFACTOR\s+line\s+\(not\s+a\s+preparation's\)/g],
   [
     'tddux-red',
