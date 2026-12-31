@@ -24,7 +24,8 @@ the tests. The move follows confidence: the obvious implementation for a small, 
 result when unsure; a second example when even the general form is unclear. When passing the test
 needs the code to handle more cases, `tddux-green` picks the transformation by TPP's priority order,
 which is rough and may vary by language; when only a low-priority transformation would pass, a simpler
-test comes first if one exists. Production code never recognizes the failing test's own inputs to
+test comes first if one exists. A plain expression or a call to existing code needs no simpler test
+first. Production code never recognizes the failing test's own inputs to
 stand in for a general rule; a separate branch for a genuinely distinct case whose shared form is not
 yet clear is allowed. Greens that do not generalize -- an error path, a data or config change, reuse of
 existing code, a fix in place -- follow their own references. Changing structure with behaviour
