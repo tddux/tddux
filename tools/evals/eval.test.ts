@@ -699,6 +699,22 @@ test('run --recheck starts exactly the runs that recheck.json asks for', () => {
   );
 });
 
+test('run counts only the unfinished recheck runs as left out, and rerun starts one it names', () => {
+  const s = recheckScenario(`${root}/recheck-one-left`);
+  const missing = 'head/claude-opus-5-6/demo-01/run-5';
+  assert.equal(evalCli(['run', s.setDir, '--recheck'], s.env).status, 0);
+  rmSync(`${s.setDir}/${missing}`, { recursive: true });
+  const before = argvLines(s.stubDir);
+
+  const ran = evalCli(['run', s.setDir], s.env);
+  assert.deepEqual([ran.status, argvLines(s.stubDir) - before], [0, 0], ran.output);
+  assert.ok(outputLines(ran.output).includes('recheck runs left out: 1; run --recheck starts them'), ran.output);
+
+  const redo = evalCli(['rerun', s.setDir, missing], s.env);
+  assert.deepEqual([redo.status, argvLines(s.stubDir) - before], [0, 1], redo.output);
+  assert.ok(!redo.output.includes('left out'), redo.output);
+});
+
 test('aggregate does not miss recheck runs that were never bought', () => {
   const s = recheckScenario(`${root}/recheck-unbought`);
 
