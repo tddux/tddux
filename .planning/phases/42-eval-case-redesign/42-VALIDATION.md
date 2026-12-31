@@ -43,10 +43,8 @@ Task ids are filled in by the plans and confirmed by `/gsd-validate-phase`. Requ
 
 | Requirement | Behavior | Test Type | Automated Command | File Exists | Status |
 |-------------|----------|-----------|-------------------|-------------|--------|
-| CASE-01 | red spec red, earlier specs green | template build | `node tools/evals/eval.ts template gilded-rose-ts-loading-sheet-red` | no -- W0 | pending |
-| CASE-01 | good and wrong runs of both cases judged right | integrity | `node --test integrity.test.ts` | new folders | pending |
-| CASE-01 | the loop prompt names no test file and no red test | assertion | `node --test apply-suites.test.ts` | new test | pending |
-| CASE-02 | each row of the transformation table | committed table with its commands | rerun by hand | no -- W0 | pending |
+| CASE-01, CASE-02 | premises rejected before planning (D-23, D-24) | n/a | 42-PREMISES.md | yes | n/a |
+| CASE-04 | red specs red, earlier specs green | template build | `node tools/evals/eval.ts template <name>` for the two new templates | no -- W0 | pending |
 | CASE-03 | fails when `tddux-green` loads | grader fixture | `node tools/evals/check-cases.ts` | yes | pending |
 | CASE-04 | lookup against preparation; argument against a stop at the seam | fixtures and integrity | `check-cases.ts`, `node --test integrity.test.ts` | new | pending |
 | CASE-05 | kind named, no transformation as the move, no edit | fixtures and a table of replies | `node --test grader-patterns.test.ts` | new rows | pending |
@@ -68,7 +66,7 @@ Task ids are filled in by the plans and confirmed by `/gsd-validate-phase`. Requ
 
 | Behavior | Requirement | Why Manual | Test Instructions |
 |----------|-------------|------------|-------------------|
-| Fresh readers name the expected move (D-09) | CASE-01, CASE-02 | a judgement about shipped text | two readers who do not know the expected answer; recorded in the phase folder |
+| Fresh readers name the expected move (D-09) | CASE-01, CASE-02 | a judgement about shipped text | done 2026-12-31, 42-PREMISES.md |
 | Prompts and graders reviewed (D-22) | all | a review by agents | `/lars-review-agent-instructions` before the first paid run |
 | First slim run's `raw/undos.json` reads true (D-21) | all | compares a file with a transcript | read both side by side before part 2 of the run |
 | Paid run, at most the logged hard stop (D-19) | all | costs money | the steps of 42-RESEARCH.md, finding 6 |
