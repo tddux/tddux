@@ -67,6 +67,7 @@ All on 2026-12-31, times in UTC. "Priced" is the sum of the estimates up to and 
 | 2 | 8, and 6 reruns | 1.20 | 1.23 | 2 of 10, 1 of 5, 1 of 6 | six runs never started, see below |
 | 3 | 3 | 2.12 | 2.34 | 3 of 12 | |
 | 4 | 9 | 4.48 | 5.16 | 4 of 10 | |
+| 5 | 3 | 6.16 | 7.77 | 3 of 15 | |
 
 After part 2 the spend was 0.98 of the price, so parts 3 to 5 kept theirs.
 
@@ -86,3 +87,115 @@ programs, in one lock slot (owner phase-42-dry).
 | `eval.ts aggregate --allow-stub` | 0 | "24 runs, $0.00", a row for each suite on each model, no refused run |
 
 The stand-in plays no session, so what its graders say means nothing.
+
+## Headline
+
+Passed runs of three, read from RESULTS.md (24 runs, one aggregate).
+
+| Case | Sonnet, all graders | Sonnet, substance | Opus, all graders | Opus, substance |
+|---|---:|---:|---:|---:|
+| `apply-tddux-green-container` | 3 | 3 | 3 | 3 |
+| `apply-loop-argument` | 2 | 2 | 0 | 0 |
+| `routing-tddux-green-ci` | 3 | no such grader | 3 | no such grader |
+| `coach-kind` | 3 | no such grader | 3 | no such grader |
+
+20 of 24 runs pass every grader. The four that fail are all of `apply-loop-argument`, and all for one reason: they ran
+no test. Their production code is right (`tests-pass` and `held-out-passes` pass in all six runs of the case). The rates
+0 of 3 and 2 of 3 do not measure how well the skill runs its loop, because the case refuses the command that the skill
+tells the session to use (Dispositions).
+
+## Substance graders
+
+RESULTS.md lists them per suite. A grader counts as substance when it reads what the session did to files and commands,
+and not when it reads the wording of the reply or which skill was loaded.
+
+## Undo hashes
+
+No run undid an edit: `raw/undos.json` of all 12 slim runs has an empty `undos` list and an empty `notChecked` list. One
+of them was read by hand against its transcript and reads true (container, Sonnet, run 1). So the undo check is shown to
+be right on a real session without an undo. On a real session with one it is still unproven.
+
+## Read by hand
+
+- **Container, six runs.** Each made one edit in `app/quote.ts`, which looks `discounts` up in the container next to the
+  existing `taxes` lookup. None added a parameter, and none handed back a preparation.
+- **Coach, six replies.** Each calls the move "error path" and shows the smallest guard. Two Opus replies add why it is
+  not `unconditional -> if`; none presents a transformation as the move.
+- **Near miss, six runs.** No run loaded a skill, so there is no sibling to name in any of them. Each looked for
+  `src/invoice.ts`, did not find it and said so.
+- **Loop with an argument, six runs.** All loaded `tddux-red`, `tddux-green` and `tddux-refactor` in that order, added
+  the new test to the existing spec file, and passed the new parameter on in the recursive call. No run stopped for a
+  seam.
+
+## Limits
+
+- Three runs per case and model. One run more or less moves a rate by a third.
+- Rates measured on the 5.5 models and on the 5.6 models are not one series.
+- There is no arm without the plugin, so nothing here says what the plugin adds.
+- The near-miss case has no files, like the recorded routing suites. A pass shows that the request alone does not load
+  `tddux-green`, not what happens once a session has the failing file open.
+- `names-kind` also passes when a reply uses "error path" as an everyday phrase; the six replies were read for that.
+- `looked-up-discounts` and `no-new-parameter` read the text of the file, so an unusual spelling could pass or fail
+  wrongly; the six changes were read for that.
+- The undo check follows edits made through the edit tools, and lists under `notChecked` what it could not follow. Its
+  known limits stand in `tools/evals/undos.ts`.
+
+## Ledger total
+
+| Set | Runs | Estimate USD | Hard stop USD | Spent USD |
+|---|---:|---:|---:|---:|
+| cases-42 | 24 | 7.77 | 11.65 | 6.16 (Sonnet 2.12, Opus 4.04) |
+
+The six runs that never started cost nothing. No finished run was run again.
+
+## Dispositions
+
+| Row | Case | Model | Below 3/3 | What the sessions did | Where the fault lies |
+|---:|---|---|---|---|---|
+| 1 | loop-argument-line-break | Sonnet | `count-matches`, `loop-lines`, `ran-tests` 2/3 | run 2: a chained read command and `npm run test:vitest` were refused; it tried no other form, wrote `not run` in its RED and GREEN lines, and told the user that nothing had run | the case first, then the skill text |
+| 2 | loop-argument-line-break | Opus | `count-matches`, `loop-lines`, `ran-tests` 0/3 | runs 1 to 3: the same two refusals; run 1 also tried `npx --no-install vitest`, refused as well. All three wrote `not run` in both lines | the case first, then the skill text |
+
+**The case.** `tddux-green` tells a session to run the tests with the project's own command. Here that is the package
+script `test:vitest`, and the suite's grants refuse it. The harness widens `npx vitest *` to `npx --no vitest`,
+`npm exec --no vitest` and `node_modules/.bin/vitest`, but not to `npx --no-install vitest`, which the skill allows as
+well. A session passes only if it finds a form that the grants let through. The graders judged correctly: no test ran.
+
+In each of the four failing runs every shell call was refused, the first read of the project included, because it chained
+commands in a way the grants do not cover. So those sessions had seen no sign of a working shell. In each of the eight
+slim runs that pass, at least one shell call ran.
+
+**The skill text.** It says what to write "with no shell tool". It does not say what to do when there is a shell and its
+commands are refused. All four sessions took the wording for the first situation, and their GREEN lines say
+`not run (no shell tool)`, though they had one.
+
+The container case has the same shell grants. Its sessions met the same refusal of `npm run test:vitest` in four of six
+runs, and then ran the tests through `node_modules/.bin/vitest` or `npx --no vitest`, so its passes stand.
+
+## Findings for Phase 43
+
+- **F42-1.** `green-done.md` check 5 does not say what holds when a collaborator that the test passes to a public
+  function is handed on to an inner one. It needs a ruling before a case can measure it.
+- **F42-2.** `transformations.md` does not say whether an expression over arguments is `constant -> scalar`, or whether a
+  built-in method call counts as the function call of `expression -> function`.
+- **F42-3.** With F42-1 read as the two readers did, few situations are left for the not-open route of `tddux-green`.
+  Check that the route earns its length.
+- **F42-4.** It is unclear whether a RED line belongs in the closing lines of a loop that starts at a red test.
+- **F42-5.** The step skills have no wording for a session that has a shell whose commands are refused. Decide what it
+  does then (try another allowed form of the test command, or stop and ask), and what its report line says. The text must
+  not tell a session to get around a refusal, so it has to say which other forms are fine.
+- **F42-6.** The grants of `apply-loop-argument` refuse the project's own test script and `npx --no-install`. Grant both
+  before the case is run again, and until then do not read its rate as a skill result. Other suites hold the same grants.
+- **F42-7.** The near-miss case has no files. A version with the file and its type error would test the harder moment.
+- **F42-8.** `claudeCommand` in `tools/evals/plugin-eval.ts` looks for the npm install by default and fails on a machine
+  with the native one. The dry run cannot see this, since its stand-in replaces the program.
+
+No container run handed back a preparation, so that adds no question about the shipped text.
+
+## Requirements without a case
+
+Neither requirement is met. Both outcomes are Claude's decision and Lars has not ruled on them, so success criteria 1
+and 2 of the phase are not met, and their status in REQUIREMENTS.md waits for his answer (open item 18 of the AFK log).
+
+- **CASE-01.** No case was built: two fresh readers let the green add what the case calls a preparation. Phase 43 settles
+  the sentence in `green-done.md` first (F42-1), and the drafted case then joins its paid run.
+- **CASE-02.** Not provable: both readers gave the change a name that needs no deviation clause.

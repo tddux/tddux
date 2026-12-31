@@ -5,16 +5,16 @@ milestone_name: Debt and hardening (Phases 38-43)
 current_phase: 42
 current_phase_name: Eval case redesign
 status: executing
-stopped_at: Plan 42-04 done; plan 42-05, the paid run in five parts, starts in the main session
-last_updated: "2026-12-31T05:04:46.000Z"
+stopped_at: All five plans of Phase 42 done; next are verification, code review, security, validation and learnings
+last_updated: "2026-12-31T06:26:23.000Z"
 last_activity: 2026-12-31
-last_activity_desc: Phase 42 planned
+last_activity_desc: Phase 42 paid run done
 state_head: 193d0def
 progress:
   total_phases: 6
   completed_phases: 4
   total_plans: 31
-  completed_plans: 30
+  completed_plans: 31
   percent: 67
 ---
 
@@ -30,8 +30,8 @@ See: .planning/PROJECT.md (updated 2026-12-20 -- started milestone v0.2.1)
 
 ## Current Position
 
-Phase: 42 (Eval case redesign) -- EXECUTING. 5 plans in 5 waves, checked; four cases are built, three were dropped after a
-blind reading (42-PREMISES.md).
+Phase: 42 (Eval case redesign) -- EXECUTING, all 5 plans done, gates to come. Four cases are built, three were dropped after a
+blind reading (42-PREMISES.md). The paid run: 20 of 24 pass, 6.16 USD (evals/results/cases-42/FINDINGS.md).
 Phase 40 is complete (2026-12-31): 8 of 8 plans, verification `passed` 9/9 with Lars's sign-off, code review with
 nothing open, security with no blocking threat open, validation done, learnings extracted. The read ban is live.
 Phase 41, which depends only on Phase 39, is complete (2026-12-31): 7 of 7 plans, verification `passed` 22/22 with three overrides by Lars, code review with nothing open, security and validation done, learnings extracted. The books are in place (Lars, 2026-12-31). The overnight run's contract, open items and decisions are in `.planning/AFK-LOG-v0.2.1.md`.
@@ -225,8 +225,8 @@ Recent decisions affecting current work:
 
 ### Pending Todos
 
-- 2026-12-30, at the first slim run of Phase 42 or 43 (owed by plan 41-06): read the run's `raw/undos.json` by hand
-  against its transcript. The undo rule has only been proved on made-up sessions.
+- 2026-12-30 (owed by plan 41-06), half done 2026-12-31 in plan 42-05: one slim run without an undo was read by hand
+  against its transcript and is right. Still owed: the first run whose `raw/undos.json` lists an undo; `cases-42` had none.
 - 2026-12-30, done 2026-12-31 in plan 42-04 (the `srvx-a961c16` template builds): check that `npm ci` and the build pass
   with the refreshed `evals/tddux-apply/lockfiles/srvx-a961c16/package-lock.json` (70e7feb4: node-forge 1.5.0, minimatch
   11.0.28, audit clean; closes alerts 108, 109, 110 and 116 for it). The other six open alerts on `main` end with the old `srvx`
