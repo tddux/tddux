@@ -170,10 +170,10 @@ test('RESULTS.md names the ref, the models that ran, runs, cost and wall clock, 
   const text = renderResults(aggregate(setDir, plan, { allowStub: false, record: [] }));
 
   assert.match(text, /- Ref: 0{40}/);
-  assert.match(text, /- claude-sonnet-5-5: 2 runs; models that ran \(CLI output\): claude-sonnet-5-5/);
+  assert.match(text, /- claude-sonnet-5-6: 2 runs; models that ran \(CLI output\): claude-sonnet-5-6/);
   assert.match(text, /- Cost \(agent plus judge\): \$0\.24/);
   assert.match(text, /- Wall clock \(summed\): 20 s/);
-  assert.match(text, /\| trigger-x \| with \| claude-sonnet-5-5 \| skill-fired \| 1\/2 \|/);
+  assert.match(text, /\| trigger-x \| with \| claude-sonnet-5-6 \| skill-fired \| 1\/2 \|/);
   assert.match(text, /partial: 2 of 3 planned runs have results/);
   assert.doesNotMatch(text, /W:|[/\\]head[/\\]/);
 });
@@ -218,8 +218,8 @@ test('a with-without suite and its invoke twin get with and without rows, Wilson
   assert.match(section, /^\| doing-x \| head \| discriminates \|$/m);
   assert.match(section, /^\| doing-x-invoke \| head \| does not discriminate \|$/m);
   assert.match(section, /^\| trigger-x \| head \| no without arm \|$/m);
-  assert.match(section, /^\| doing-x \| head \| claude-sonnet-5-5 \| wrote-test \| 5\/5 \| 0\/5 \| 1\.00 \| \[0\.566, 1\.000\] \| \[0\.000, 0\.434\] \| no \|$/m);
-  assert.match(section, /^\| doing-x-invoke \| head \| claude-sonnet-5-5 \| wrote-test \| 3\/5 \| 0\/5 \| 0\.60 \| \[0\.231, 0\.882\] \| \[0\.000, 0\.434\] \| yes \|$/m);
+  assert.match(section, /^\| doing-x \| head \| claude-sonnet-5-6 \| wrote-test \| 5\/5 \| 0\/5 \| 1\.00 \| \[0\.566, 1\.000\] \| \[0\.000, 0\.434\] \| no \|$/m);
+  assert.match(section, /^\| doing-x-invoke \| head \| claude-sonnet-5-6 \| wrote-test \| 3\/5 \| 0\/5 \| 0\.60 \| \[0\.231, 0\.882\] \| \[0\.000, 0\.434\] \| yes \|$/m);
   assert.doesNotMatch(section, /skill-fired/);
   assert.equal(text.indexOf('## With and without') > text.lastIndexOf('## Arm head'), true);
 });

@@ -21,7 +21,7 @@ import {
 import { resultSchema, type PlannedRun } from './run-set.ts';
 import { caseTarget } from './stage.ts';
 
-const sonnet = 'claude-sonnet-5-5';
+const sonnet = 'claude-sonnet-5-6';
 // A result.json's verdicts as written, with no key dropped and no default filled in.
 const writtenArmsSchema = z.object({ arms: z.json() });
 // raw/started.json, written as a plugin-eval run starts.
@@ -145,7 +145,7 @@ test('pluginEvalArgs puts the target first, one run per invocation, and --allow-
       '--no-publish',
       '--keep-temp',
       '--judge-model',
-      'claude-sonnet-5-5',
+      'claude-sonnet-5-6',
       '--output-dir',
       'W:/set/run-1/raw',
       '--json',
@@ -223,7 +223,7 @@ test('normalizePluginEval sorts every run state the CLI can leave', () => {
       outcome(cliJson({ error: 'exit 1: API Error' })),
       outcome(null),
       outcome(cliJson(), { with: null, without: null }),
-      outcome(cliJson(), { with: traceOf('claude-opus-5-5'), without: null }),
+      outcome(cliJson(), { with: traceOf('claude-opus-5-6'), without: null }),
       outcome(cliJson(), { with: traceOf(sonnet, { 'claude-haiku-4-5-20251001': { inputTokens: 1 } }), without: null }),
       outcome(cliJson({ name: 'demo-02' })),
       outcome(cliJson({ ablated: true }), { with: traceOf(sonnet), without: traceOf(sonnet) }, 'with-without'),
@@ -251,11 +251,11 @@ test('normalizePluginEval sorts every run state the CLI can leave', () => {
 });
 
 test('a model mismatch fails with a reason naming both models', () => {
-  const normalized = normalizePluginEval(cliJson(), { with: traceOf('claude-opus-5-5'), without: null }, plannedRun('none'), meta);
+  const normalized = normalizePluginEval(cliJson(), { with: traceOf('claude-opus-5-6'), without: null }, plannedRun('none'), meta);
 
   assert.deepEqual(
     normalized.outcome === 'done' ? null : normalized.reason,
-    'model mismatch: claude-opus-5-5 ran where claude-sonnet-5-5 was requested',
+    'model mismatch: claude-opus-5-6 ran where claude-sonnet-5-6 was requested',
   );
 });
 

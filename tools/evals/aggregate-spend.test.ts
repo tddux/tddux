@@ -31,7 +31,7 @@ test('RESULTS.md of a complete run set without records, substance graders or a w
       '',
       '| Suite | Arm | Side | Model | Pass@k | Pass^k |',
       '|---|---|---|---|---|---|',
-      '| trigger-x | head | with | claude-sonnet-5-5 | 1/1 | 1/1 |',
+      '| trigger-x | head | with | claude-sonnet-5-6 | 1/1 | 1/1 |',
       '',
       '## Substance graders',
       '',
@@ -58,13 +58,13 @@ test('RESULTS.md of a complete run set without records, substance graders or a w
       '## Arm head',
       '',
       `- Ref: ${'0'.repeat(40)}`,
-      '- claude-sonnet-5-5: 1 runs; models that ran (CLI output): claude-sonnet-5-5',
+      '- claude-sonnet-5-6: 1 runs; models that ran (CLI output): claude-sonnet-5-6',
       '- Cost (agent plus judge): $0.12',
       '- Wall clock (summed): 10 s',
       '',
       '| Suite | Side | Model | Grader | Passed |',
       '|---|---|---|---|---|',
-      '| trigger-x | with | claude-sonnet-5-5 | skill-fired | 1/1 |',
+      '| trigger-x | with | claude-sonnet-5-6 | skill-fired | 1/1 |',
       '',
     ].join('\n'),
   );
@@ -123,14 +123,14 @@ test('RESULTS.md renders each section in full: partial line, substance-only rate
       '',
       '| Suite | Arm | Side | Model | Pass@k | Pass^k |',
       '|---|---|---|---|---|---|',
-      '| trigger-x | head | with | claude-sonnet-5-5 | 2/2 | 1/2 |',
-      '| trigger-x | head | without | claude-sonnet-5-5 | 1/2 | 0/2 |',
+      '| trigger-x | head | with | claude-sonnet-5-6 | 2/2 | 1/2 |',
+      '| trigger-x | head | without | claude-sonnet-5-6 | 1/2 | 0/2 |',
       '',
       '## All graders',
       '',
       '| Suite | Arm | Side | Model | Pass@k | Pass^k |',
       '|---|---|---|---|---|---|',
-      '| trigger-x | head | with | claude-sonnet-5-5 | 1/2 | 0/2 |',
+      '| trigger-x | head | with | claude-sonnet-5-6 | 1/2 | 0/2 |',
       '',
       '## Substance graders',
       '',
@@ -143,14 +143,14 @@ test('RESULTS.md renders each section in full: partial line, substance-only rate
       undoLegend,
       '',
       ...undoHead,
-      '| trigger-x | trigger-x-01 | head | claude-sonnet-5-5 | 2 | RED | incomplete | app/a\\|b.ts (left), app/c d.ts (left) |',
+      '| trigger-x | trigger-x-01 | head | claude-sonnet-5-6 | 2 | RED | incomplete | app/a\\|b.ts (left), app/c d.ts (left) |',
       '',
       '## Runs without a GREEN line',
       '',
       withoutGreenLegend,
       '',
       ...withoutGreenHead,
-      '| trigger-x | trigger-x-01 | head | claude-sonnet-5-5 | 1 | a\\|b.ts, c d.ts | not checked: a\\|b.ts (gone) |',
+      '| trigger-x | trigger-x-01 | head | claude-sonnet-5-6 | 1 | a\\|b.ts, c d.ts | not checked: a\\|b.ts (gone) |',
       '',
       '## Spend',
       '',
@@ -158,7 +158,7 @@ test('RESULTS.md renders each section in full: partial line, substance-only rate
       '',
       '| Model | Runs | USD |',
       '|---|---|---|',
-      '| claude-sonnet-5-5 | 3 | $0.60 |',
+      '| claude-sonnet-5-6 | 3 | $0.60 |',
       '',
       '## Recorded cells',
       '',
@@ -169,24 +169,24 @@ test('RESULTS.md renders each section in full: partial line, substance-only rate
       '## Arm head',
       '',
       `- Ref: ${sha}`,
-      '- claude-sonnet-5-5: 2 runs; models that ran (CLI output): claude-haiku-5-5, claude-sonnet-5-5',
+      '- claude-sonnet-5-6: 2 runs; models that ran (CLI output): claude-haiku-5-5, claude-sonnet-5-6',
       '- Cost (agent plus judge): $0.50',
       '- Wall clock (summed): 11 s',
       '',
       '| Suite | Side | Model | Grader | Passed |',
       '|---|---|---|---|---|',
-      '| trigger-x | with | claude-sonnet-5-5 | skill-fired | 1/2 |',
+      '| trigger-x | with | claude-sonnet-5-6 | skill-fired | 1/2 |',
       '',
       '## Arm no-plugin',
       '',
       '- Ref: none (no plugin)',
-      '- claude-opus-5-5: 1 runs; models that ran (CLI output): none',
+      '- claude-opus-5-6: 1 runs; models that ran (CLI output): none',
       '- Cost (agent plus judge): $0.00',
       '- Wall clock (summed): 4 s',
       '',
       '| Suite | Side | Model | Grader | Passed |',
       '|---|---|---|---|---|',
-      '| trigger-x | without | claude-opus-5-5 | skill-fired | 0/1 |',
+      '| trigger-x | without | claude-opus-5-6 | skill-fired | 0/1 |',
       '',
       '## With and without',
       '',
@@ -196,7 +196,7 @@ test('RESULTS.md renders each section in full: partial line, substance-only rate
       '',
       '| Suite | Arm | Model | Grader | With | Without | Delta | With 95% | Without 95% | Overlap |',
       '|---|---|---|---|---|---|---|---|---|---|',
-      '| trigger-x | head | claude-sonnet-5-5 | skill-fired | 1/2 | 0/1 | 0.50 | [0.250, 0.750] | [0.000, 0.500] | yes |',
+      '| trigger-x | head | claude-sonnet-5-6 | skill-fired | 1/2 | 0/1 | 0.50 | [0.250, 0.750] | [0.000, 0.500] | yes |',
       '',
     ].join('\n'),
   );
@@ -314,7 +314,7 @@ test('RESULTS.md opens with the substance-only section, Pass@k and Pass^k per su
 
   assert.equal(/^## .*$/m.exec(text)?.[0], '## Substance-only (headline)');
   assert.match(headline, /^\| Suite \| Arm \| Side \| Model \| Pass@k \| Pass\^k \|$/m);
-  assert.match(headline, /^\| apply-h \| head \| with \| claude-opus-5-5 \| 1\/1 \| 0\/1 \|$/m);
+  assert.match(headline, /^\| apply-h \| head \| with \| claude-opus-5-6 \| 1\/1 \| 0\/1 \|$/m);
   assert.doesNotMatch(headline, /green-line/);
 });
 
@@ -347,7 +347,7 @@ test('the All graders section follows the headline with Pass@k and Pass^k over e
       { suite: 'doing-a', arm: 'head', side: 'without', model: sonnet, scope: 'all', cases: 1, passAtK: 0, passHatK: 0 },
     ],
   );
-  assert.match(section(text, '## All graders'), /^\| doing-a \| head \| with \| claude-sonnet-5-5 \| 1\/1 \| 0\/1 \|$/m);
+  assert.match(section(text, '## All graders'), /^\| doing-a \| head \| with \| claude-sonnet-5-6 \| 1\/1 \| 0\/1 \|$/m);
   assert.equal(text.indexOf('## All graders') > text.indexOf('## Substance-only (headline)'), true);
   assert.equal(text.indexOf('## All graders') < text.indexOf('## Arm head'), true);
 });
@@ -449,7 +449,7 @@ function undoSet(
   return aggregate(setDir, plan, { allowStub: false, record: [] });
 }
 
-const runRow = '| apply-u | apply-u-01 | head | claude-opus-5-5 |';
+const runRow = '| apply-u | apply-u-01 | head | claude-opus-5-6 |';
 const greenReply = 'GREEN: constant -> variable -- 4 passed';
 const kept = postRecord([['test/a.spec.ts', 'aa', 'aa'], ['app/a.ts', 'bb', 'cc'], ['app/b.ts', 'dd', null]], ['app/0.ts']);
 
@@ -561,8 +561,8 @@ test('the Spend section sums the usage record of every run folder below the run 
       '',
       '| Model | Runs | USD |',
       '|---|---|---|',
-      '| claude-opus-5-5 | 3 | $0.55 |',
-      '| claude-sonnet-5-5 | 1 | $0.35 |',
+      '| claude-opus-5-6 | 3 | $0.55 |',
+      '| claude-sonnet-5-6 | 1 | $0.35 |',
       '',
     ].join('\n'),
   );
@@ -621,7 +621,7 @@ test('the Spend section lists several unread run folders on one line, comma-sepa
       '',
       '| Model | Runs | USD |',
       '|---|---|---|',
-      '| claude-sonnet-5-5 | 2 | $0.00 |',
+      '| claude-sonnet-5-6 | 2 | $0.00 |',
       '',
     ].join('\n'),
   );
@@ -783,7 +783,7 @@ test('Pass@k and Pass^k leave out a case with a planned run that has no result, 
   );
   assert.equal(
     section(text, '## All graders'),
-    ['', '## All graders', '', '| Suite | Arm | Side | Model | Pass@k | Pass^k |', '|---|---|---|---|---|---|', '| trigger-x | head | with | claude-sonnet-5-5 | 1/1 | 0/1 |', '', listed, ''].join('\n'),
+    ['', '## All graders', '', '| Suite | Arm | Side | Model | Pass@k | Pass^k |', '|---|---|---|---|---|---|', '| trigger-x | head | with | claude-sonnet-5-6 | 1/1 | 0/1 |', '', listed, ''].join('\n'),
   );
   assert.ok(section(text, '## Substance-only (headline)').split('\n').includes(listed));
 });

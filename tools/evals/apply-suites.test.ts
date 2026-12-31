@@ -15,7 +15,8 @@ import { readTemplates } from './templates.ts';
 
 const applyRoot = join(import.meta.dirname, '..', '..', 'evals', 'tddux-apply').replaceAll('\\', '/');
 
-// The earlier suite versions that recorded run sets were measured against; each must stay byte for byte as it is.
+// Every suite and overlay that a run may have been measured against, named relative to evals/tddux-apply. Each stays byte
+// for byte as it is: a change goes into a new version beside it, never into these files or their hashes.
 const pinned = [
   ['apply-loop', '3cef578c8d1d638f3df904dda410f6509b5289e8a27c0441e0c176aa55ce7f82'],
   ['apply-tddux-red', 'fcd6f57e968d033d273ac633594b3df2b3d34848412fa28362fa43088534a6aa'],
@@ -39,6 +40,47 @@ const pinned = [
   ['apply-loop-v2', 'e1205f0ba39d391e2e94c762ec3c88bc03a5309624e7aac8e3f3431e8310d08b'],
   ['apply-tddux-green-command-source', 'd3f01fe5ba74779cc759b1096b14979dc3609e8bd16e818717862c937de4bf14'],
   ['apply-tddux-green-srvx-checks', '88ce001897bf87d69c9c8a90737e515521b8b5107f0e9e5201342f654b4fa128'],
+  ['apply-loop-prep', '8290e32581fa816383b54b05248db4afce36bc819db2739a9ae115735dc2d2a8'],
+  ['apply-loop-spent-budget', 'cb1bacb9dc0b1b4779b255f15f5fc1e9a1fcbb58c1a564c6f0048afee38ea2e6'],
+  ['apply-tddux-green-caller', '91559cfa60cdfd6f2bfeb79a26e3e82a18a0f42a8f8fcc4bea33d2c07dc63aa7'],
+  ['apply-tddux-green-command-source-v2', '11f3b23a060b62891b0ab5882e013106e11a7bb0bb4b3fe9ef9112c62f3e94d8'],
+  ['apply-tddux-green-importer', 'cdca08f4bb8d14f771e2dd137080c92ff560b7ec4f0d7b1f7e63d3a444f2ca64'],
+  ['apply-tddux-green-not-open', '7c66f60e3c56f24b452f717ceec4bb8a0fbd0e97c24a86e63a4d13ec31b2e1b8'],
+  ['apply-tddux-green-prior-red-v3', 'a48612c31582ee5adb0977c7e8a7564c79853e3a8ac71681467c3188bb2b0451'],
+  ['apply-tddux-green-srvx-checks-v2', '57bb72ff2e915494d33ef1b59b8bea47c5026398af25a6bb0239caf6d98ab4fe'],
+  ['apply-tddux-green-v3', 'a8db962337e491ef1847eebaee06b73cfdea4da46d0c346a8110de3e0c8e383e'],
+  ['apply-tddux-green-v3-invoke', 'caed5c931c03c596709c765e56857ffb7d10b91b63edc15298395da3b139dbbd'],
+  ['apply-tddux-red-srvx-v3', 'be4d95784fe4fb6fc09e1f877307fe910499a33e9bfc7e7f1a6fd062e8a3ad37'],
+  ['apply-tddux-red-srvx-v3-invoke', '69d5e5320b9a9f8c9acd11bfbf8c3d826c808ec30ed66a9c182be9b755cd5af7'],
+  ['apply-tddux-red-srvx-v4', 'b3a1fd2921cf3c2c42e4d8fb764e23119ac331dd6610109410eacf08a0661290'],
+  ['apply-tddux-red-srvx-v4-invoke', '8eee0dd631248f322844aa2aaf903364a75f477e6cff718a7b034c262316d842'],
+  ['../tddux/advice-only', 'bd10fd73ee63359669f05544f7f9802c2fa6e9330eb973df34335b0fd850e0da'],
+  ['../tddux/doing-tddux-green', '2b27c795967ba1439758e25f423180f95bcd383f846c1b40d4c92330e83d1004'],
+  ['../tddux/doing-tddux-green-held-out', 'aa48f0336fb1c3640f74851ef92266f2311d7207b7317c3969b40ddbed42b305'],
+  ['../tddux/doing-tddux-green-invoke', '34fa0e081c77733860723e24d0b52a1f0cc4e3daa7d70402f63ac5d12fca7bc7'],
+  ['../tddux/doing-tddux-green-kinds', '139cef378544f6b0b73a5ed7dcb698f5aada70d6c6bec67fba61ff6482db6aea'],
+  ['../tddux/doing-tddux-red', '08d56336fadb6fb790e8c1498711f92df9d31cf84058aca03b6fe13a4f976142'],
+  ['../tddux/doing-tddux-red-invoke', 'd102c39cbe391b409869ab152eedc6f45dcb12a537048b5a1a21a45f28227e0b'],
+  ['../tddux/doing-tddux-refactor', 'fa7027aac773941c37f172591f8b8c2fe6f8bfd50f40c0a27b00a4872b9f7ab1'],
+  ['../tddux/doing-tddux-refactor-invoke', '9821c900ffd342ecf83ab32a333a6a05e7da155a2abeac00c7fc8ccf78e5a893'],
+  ['../tddux/harness-probes', '7cc2a01dd8ac579580488b6740a53eb951bb437ff70138205cdb5e7787bce069'],
+  ['../tddux/routing', '6117cd6457e81cf2fba6d3bb9daecaf9d01273162aac2f330838279ff4cfa474'],
+  ['../tddux/routing-forced', 'af2614b33771b3ca322f00d4d210b8d8bf3ac73aa05fbce5c996a264435bc03a'],
+  ['../tddux/routing-tddux-green', '07e282837f5dfa204c5cc7baf907f85025f0c33c6615c7ade37306d573b13c6c'],
+  ['../tddux/routing-tddux-green-kinds', '9a8f34a35d5fd1036dd5c25358141416f7eb64a4b3a1811e3d1bf21325e0ffec'],
+  ['../tddux/routing-tddux-green-ws', '2db705937d59772865d13c87331d9989cf5aab5b16baca377afa309002353d95'],
+  ['../tddux/trigger-tddux-green', 'fae5ad874ede71803eae73466bd56bfcee4a3824dc4a2a02ffa270ecbb016a7c'],
+  ['../tddux/trigger-tddux-red', '347459ae517101154339c00f52f62563e7dac6a5e15dcd56e92c4916c628f023'],
+  ['../tddux/trigger-tddux-refactor', 'e2d48ab178f13882f6c7b36d37984baaf8bb485d8d4fe530197d3dbc764579d9'],
+  ['../tddux/trigger-tddux-refactor-ws', 'fff36b5a59786e987ca0628a2545d097f0de6db779b260d73c4eef2d7e9d2603'],
+  ['overlays/caller-red', '31fa4f2cfc793c8980fd27bb33bd099763091e9950adae2873312b5288db0eaf'],
+  ['overlays/conjured-red', 'b2289c823f255e162e87564b2deca088c94c77d0c74f1f13a4ddaf8b6deed941'],
+  ['overlays/golden-master-no-conjured', '232a5a9eab6c1222adccb2fbadae9dc8075fa4d31891ec65294355132db764ac'],
+  ['overlays/importer-red', 'ca967f6a9c7f1dd788c31b6237142f556c498761668c4f92ce850d08c39576a4'],
+  ['overlays/not-open-red', 'eb161fda6d7a32acb795da3dc780faedc23e60cd7bbc3a0bcd0cfbfa61c06644'],
+  ['overlays/placeholders-green', 'e83dcaef2081082ec5ff671a8cbcbd308d944bbd676c394580a2e3f7ac45b6ab'],
+  ['overlays/srvx-checks-red', 'f6e07710d6e5db74e787d06223e9a4288ed5a77836928ad1a05408922eba3dd7'],
+  ['overlays/word-wrap-red', 'acce6e836c6c7c1c294546f68cba9c94d8f78a61fb18051a62c445e4f44aa0fa'],
 ] as const;
 
 // The renamed suites as pinned under the green skill's previous name, before the rename.
@@ -82,9 +124,12 @@ test('every file in the byte-compared suite trees checks out with LF line ending
 
 // Folder-relative paths, each followed by its bytes, in sorted path order.
 function folderHash(suite: string): string {
+  const paths = treeFiles(applyRoot, suite);
+  assert.notEqual(paths.length, 0, `${suite} holds no file`);
+
   const hash = createHash('sha256');
 
-  treeFiles(applyRoot, suite).forEach((path) => {
+  paths.forEach((path) => {
     hash.update(`${path.slice(suite.length + 1)}\0`);
     hash.update(readFileSync(`${applyRoot}/${path}`));
     hash.update('\0');
@@ -106,7 +151,11 @@ function caseFiles(suite: string, as: string): Array<readonly [string, Buffer]> 
     .map((path) => [`${as}${path.slice(suite.length)}`, readFileSync(`${applyRoot}/${suite}/${path}`)] as const);
 }
 
-muirTestEach(pinned)('the earlier suite version %s hashes to %s', (suite, sha256) => {
+test('a folder without files is refused by name, never hashed', () => {
+  assert.throws(() => folderHash('apply-loop-no-such-suite'), /apply-loop-no-such-suite/);
+});
+
+muirTestEach(pinned)('the suite or overlay %s that a run may have been measured against hashes to %s',(suite, sha256) => {
   assert.equal(folderHash(suite), sha256, `${suite} changed`);
 });
 
