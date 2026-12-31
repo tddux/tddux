@@ -71,8 +71,8 @@ and the `oracle` agent still reads it.
 ## Open items
 
 - A `!` command that names the store is a known miss. Accepted; books are added outside Claude Code.
-- The output of a `!` command is not withheld either. This follows from the code and the live result; it was not observed
-  directly. In `register.ts` the refusal and the withholding both hang on the `tool.call` event. The refusal has no tool
+- The output of a `!` command is not withheld either. Observed on 2026-12-31: Lars typed one that prints only the folder's
+  name, and the name reached the conversation. The code explains it. In `register.ts` the refusal and the withholding both hang on the `tool.call` event. The refusal has no tool
   filter, and it refuses a call that names the store even when its own check fails, so Lars's command, which ran, raised
   no such event. The mod's other two events cover `@` mentions and their attachments only.
 - Not tried: a second clone of the repository on the same machine.
