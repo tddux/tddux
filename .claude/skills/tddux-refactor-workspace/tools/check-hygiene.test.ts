@@ -253,6 +253,7 @@ test('missing anchors fail the scan floor; removing every plugin-wide reference 
   rmSync(join(copy, 'plugins', 'tddux', 'references', 'red-green-refactor.md'));
   rmSync(join(copy, 'plugins', 'tddux', 'references', 'green-done.md'));
   rmSync(join(copy, 'plugins', 'tddux', 'references', 'seam-order.md'));
+  rmSync(join(copy, 'plugins', 'tddux', 'references', 'run-rules.md'));
 
   assert.deepEqual(failing(checkHygiene(copy).lines), [
     row(false, anchorLabel, 'missing: SKILL.md, plugin.json, marketplace.json, plugins/tddux/references/red-green-refactor.md'),
@@ -261,10 +262,10 @@ test('missing anchors fail the scan floor; removing every plugin-wide reference 
       scopeLabel,
       [
         'wideTargets reaches no file under plugins/tddux/references',
-        belowFloor('wide', base.wide - 6),
+        belowFloor('wide', base.wide - 7),
         'verbatimTargets reaches no file under plugins/tddux/references',
-        belowFloor('verbatim', base.verbatim - 4),
-      ].join('; ') + ` -- ${totals(base.wide - 6, base.verbatim - 4)}`,
+        belowFloor('verbatim', base.verbatim - 5),
+      ].join('; ') + ` -- ${totals(base.wide - 7, base.verbatim - 5)}`,
     ),
     row(false, skillTreesLabel, 'hygieneSkillTrees names tddux-refactor, which is not a skill folder'),
   ]);

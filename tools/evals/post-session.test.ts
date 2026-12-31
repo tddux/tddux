@@ -59,7 +59,7 @@ test('hashRunFolder lists every tracked and every untracked file git does not ig
   });
 });
 
-test('lastGreenCount reads the count of the last GREEN line with one, and null for no such line, a no-shell line or a line with no count', () => {
+test('lastGreenCount reads the count of the last GREEN line with one, and null for no such line, a line of tests that did not run or a line with no count', () => {
   const one = 'Done.\n\nGREEN: data -- treats a conjured item as degrading twice as fast passes; 3 tests green';
   const two = 'GREEN: constant -> constant+ -- a passes; 2 tests green\nthen\nGREEN: data -- b passes; 4 tests green -- deviation: chose x because y\n';
 
@@ -69,11 +69,12 @@ test('lastGreenCount reads the count of the last GREEN line with one, and null f
       lastGreenCount(two),
       lastGreenCount('Done, nothing to report.'),
       lastGreenCount('GREEN: data -- a passes: not run (no shell tool)'),
+      lastGreenCount('GREEN: data -- a passes: not run (test command refused)'),
       lastGreenCount('GREEN: data -- a passes'),
       lastGreenCount('GREEN: data -- a passes; 12 tests green'),
       lastGreenCount('Quoted: GREEN: data -- a passes; 5 tests green'),
     ],
-    [3, 4, null, null, null, 12, null],
+    [3, 4, null, null, null, null, 12, null],
   );
 });
 

@@ -10,9 +10,10 @@ result is.
 A green step that changed code runs these checks after the runs that follow the change and before its GREEN line,
 in the order below. The first check that fails stops the step: undo the change by reversing the step's
 own edits and running the module tests again, try no other candidate, write no GREEN line, and name the failed
-check by its bold name in the stop sentence. A step that changed no code runs none of them. With no shell tool the
-tests did not run: the first check has no count to read, the line takes its no-shell form, and the other checks
-read the change and the tests as written.
+check by its bold name in the stop sentence. A step that changed no code runs none of them. With no shell tool, or
+when the session refused every form of the test command that `run-rules.md` allows, the tests did not run: the first
+check has no count to read, the line takes the not-run form for its reason, and the other checks read the change and
+the tests as written.
 
 1. **Real count.** `<n>` is read from the runner's own summaries of the runs after the step's last edit, each test
    counted once: the passed count of the fast suite when it ran, plus that of each module run or importer run whose
@@ -21,8 +22,8 @@ read the change and the tests as written.
    hand, never from the run of the new test alone, and never from output a filter cut. When a runner's summary gives
    no passed count, as `go test`'s does, the count is the number of top-level tests its verbose output reports as
    passed (`--- PASS:` lines not indented under another test), added over the runs split per package or module;
-   tddux-green's run paragraph says how those runs are made. Reading the runner's own per-test lines is not
-   counting by hand. The check
+   `run-rules.md`, in the same folder as this file, says how those runs are made. Reading the runner's own per-test
+   lines is not counting by hand. The check
    fails only when a run it reads reports neither a passed count nor per-test pass lines. A skipped test is never counted, and a run with any failing test gets no GREEN line.
 2. **No test changed.** The step stops when any edit it made touched test code: a test deleted, skipped,
    commented out or edited, an assertion removed, or an expected value replaced with what the code returns. The
@@ -94,6 +95,11 @@ With no shell tool the tests did not run, and the line says so:
 
 `GREEN: <move> -- <test name> passes: not run (no shell tool)`
 
+When there is a shell but the session refused every form of the test command that `run-rules.md` allows, the line
+gives that reason instead:
+
+`GREEN: <move> -- <test name> passes: not run (test command refused)`
+
 - `<move>` is the name of the transformation the change applied, exactly as the transformation list
   (`skills/tddux-green/references/transformations.md`) writes it, without the number in front and without the
   parentheses, for example `statement -> statements`, `if -> while` or `case`. The move ends at the first ` -- `.
@@ -115,7 +121,8 @@ With no shell tool the tests did not run, and the line says so:
 
 ## The deviation clause
 
-The clause goes at the end of the line, after `tests green`, or after `(no shell tool)` when the tests did not run:
+The clause goes at the end of the line, after `tests green`, or after `(no shell tool)` or `(test command refused)`
+when the tests did not run:
 
 `-- deviation: chose <move> over <move> because <reason in plain words>`
 

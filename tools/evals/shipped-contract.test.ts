@@ -44,6 +44,7 @@ const shippedMarkdown = scannedFiles(repo, ['plugins/tddux']).files.filter((file
 
 // Each done check's key phrase and the failed-check procedure, so a skill that restates either fails here.
 const doneCheckPhrases = [
+  'with no shell tool, or when the session refused every form of the test command that `run-rules.md` allows, the tests did not run: the first check has no count to read',
   'runs these checks after the runs that follow the change and before its green line',
   "undo the change by reversing the step's own edits and running the module tests again, try no other candidate, write no green line, and name the failed check by its bold name in the stop sentence",
   "is read from the runner's own summaries of the runs after the step's last edit, each test counted once",
@@ -91,9 +92,58 @@ const doneCheckPhrases = [
   'with no shell tool this check still runs, on the change as written',
 ];
 
-muirTestEach(doingSkills)('the doing skill %s forbids installing a dependency to get a test run', (skill) => {
+const runRules = 'plugins/tddux/references/run-rules.md';
+
+// One key phrase for each run rule, so a skill that restates one fails here.
+const runRulePhrases = [
+  'the project names its commands in a package script or makefile target, a target an nx workspace gives the project',
+  'wins over one from its readme.md or contributing.md',
+  'take the command with the runner, script, target and options the project gives, as one command that runs the tests or a check',
+  'a script or target whose body installs anything or holds a form that can download a tool',
+  'only for a tool already in a `node_modules/.bin` of the project or its workspace root',
+  'counts as neither an install nor a form that can download a tool',
+  "running the tests runs the project's own code, so these limits guard against a slip",
+  "the rules of this file and of the step's skill win over the form the project gives",
+  'one plain command -- no pipe, no redirect',
+  "run again with the runner's own quieter reporter, never a filter",
+  "when the runner's summary gives no passed count, as `go test`'s does, make each run with the runner's own verbose flag from the start",
+  'split it into one run per package or module instead of using a quieter reporter',
+  'that changes the project beyond the step',
+  'nothing is installed to run a check',
+  "with no shell tool, still make the step's edit, and report the run as not run in the step's report line",
+  'when the session refuses a test command, run the same tests in another form that this file allows',
+  'a refusal is final for the form it refused: never look for a way around it',
+  'when every form this file allows is refused, the green step keeps its change and its green line says so',
+  "undo by reversing the step's own edits with the editing tools",
+  'when the edits to reverse are no longer in the conversation, as after a compaction, stop and report instead of reconstructing them',
+];
+
+muirTestEach(runRulePhrases)('%s lives only in run-rules.md', (phrase) => {
+  const holders = shippedMarkdown.filter((file) => folded(file).toLowerCase().includes(phrase));
+
+  assert.deepEqual(holders, [runRules]);
+});
+
+// Each step skill opens the run rules once, ahead of the words that start its own first run.
+muirTestEach([
+  ['tddux-red', 'narrowed to that one test'],
+  ['tddux-green', 'Before the change, run the new test alone'],
+  ['tddux-refactor', 'Run them before the first refactoring'],
+] as const)('the step skill %s opens run-rules.md with the Read tool once, before "%s"', (skill, firstRun) => {
   const text = folded(join('plugins', 'tddux', 'skills', skill, 'SKILL.md'));
-  assert.ok(text.includes('Never install a dependency'), `${skill} lost the no-install rule`);
+  const opening = 'Before the first run of a test or a check in the reply, open `${CLAUDE_PLUGIN_ROOT}/references/run-rules.md` with the Read tool';
+
+  assert.equal(count(text, opening), 1);
+  assert.ok(text.indexOf(opening) < text.indexOf(firstRun), `${skill} starts a run before it opens the run rules`);
+});
+
+// The limits that protect the user stay in each skill, for a session that never opens the run rules.
+muirTestEach(doingSkills)('the step skill %s holds the limit sentence once', (skill) => {
+  const text = folded(join('plugins', 'tddux', 'skills', skill, 'SKILL.md'));
+  const limit =
+    "Never install a dependency or download a tool to get a run, beyond what the project's own build tool or wrapper fetches for the dependencies it pins, and never undo through git, which also discards the developer's uncommitted work.";
+
+  assert.equal(count(text, limit), 1);
 });
 
 muirTestEach(['kind-bounded-loop.md', 'kind-mechanism.md', 'kind-data.md'])('%s makes preparation only of a collaborator the new test does not pass, as done check 5 does', (leaf) => {
@@ -172,33 +222,28 @@ test('the TypeScript forms tddux-green references teach hold no assertion the No
 });
 
 // Review round 1 of milestone v0.2.0: rules each named file must state (reload after compaction, formatter print
-// mode, pinned dependencies, stop sentence, trusting the project's code).
+// mode, stop sentence).
 const reviewRules: readonly (readonly [string, string])[] = [
   ['tddux-green/SKILL.md', 'unless it is already loaded in this reply and its text is still in view'],
   ['tddux-red/SKILL.md', 'unless it is already loaded in this reply and its text is still in view'],
   ['tddux-green/SKILL.md', 'when its text is no longer in view, open it again with the read tool'],
   ['tddux-green/SKILL.md', 'a mode that prints the formatted file without writing it'],
-  ['tddux-green/SKILL.md', "beyond what the project's own build tool or wrapper fetches for the dependencies it pins"],
   ['tddux-green/SKILL.md', 'and each earlier test whose expected value the loop changed.'],
   ['tddux-red/SKILL.md', 'or test it took out to write again, and each earlier test whose expected value the loop changed.'],
   ['tddux-refactor/SKILL.md', 'still in place, and each earlier test whose expected value the loop changed.'],
   ['tddux-green/SKILL.md', 'or an earlier test handed over with it, already passes before any change'],
-  ['tddux-green/SKILL.md', "running the tests runs the project's own code"],
-  ['tddux-red/SKILL.md', "running the tests runs the project's own code"],
-  ['tddux-refactor/SKILL.md', "running the tests runs the project's own code"],
   ['tddux-coach/SKILL.md', 'stands for the plugin root these paths start from'],
   ['tddux-green/SKILL.md', 'load or open it again before you follow it; that includes tddux-red when the step returns to it'],
   ['tddux-refactor/SKILL.md', 'load or open it again before you follow it; that includes tddux-red when the step returns to it'],
   ['tddux-red/SKILL.md', 'when the text of a skill or reference this step follows is no longer in view'],
-  ['tddux-green/SKILL.md', 'make each run with the runner\'s own verbose flag from the start'],
-  ['tddux-green/SKILL.md', 'split it into one run per package or module instead of using a quieter reporter'],
 ];
 
-test('green-done.md, read with the Read tool, names its sibling by a path that needs no substitution', () => {
-  const text = readFileSync(join(repo, greenReference), 'utf8');
+test('green-done.md and run-rules.md, read with the Read tool, name a sibling by a path that needs no substitution', () => {
+  const text = folded(greenReference);
 
-  assert.equal(text.includes('${CLAUDE_PLUGIN_ROOT}'), false);
-  assert.ok(fold(text).includes('`seam-order.md`, in the same folder as this file'));
+  assert.deepEqual([text, folded(runRules)].map((reference) => reference.includes('${CLAUDE_PLUGIN_ROOT}')), [false, false]);
+  assert.ok(text.includes('`seam-order.md`, in the same folder as this file'));
+  assert.ok(text.includes('`run-rules.md`, in the same folder as this file, says how those runs are made'));
 });
 
 test('the doing skills state the rules review round 1 added', () => {
@@ -226,6 +271,15 @@ muirTestEach(doneCheckPhrases)('%s lives only in the done checks of green-done.m
 
   assert.deepEqual(holders, [greenReference]);
   assert.ok(doneChecks.includes(phrase), `${phrase} is outside the done checks section`);
+});
+
+test('green-done.md alone gives the GREEN line of a step whose every test command was refused, and the deviation clause may follow it', () => {
+  const text = readFileSync(join(repo, greenReference), 'utf8');
+  const form = '`GREEN: <move> -- <test name> passes: not run (test command refused)`';
+
+  assert.deepEqual(shippedMarkdown.filter((file) => folded(file).includes('not run (test command refused)')), [greenReference]);
+  assert.ok(section(text, '## The GREEN line').includes(form), 'the GREEN line section lost the form');
+  assert.ok(fold(section(text, '## The deviation clause')).includes('after `(no shell tool)` or `(test command refused)` when the tests did not run'));
 });
 
 test('green-done.md lists the six done checks in order', () => {

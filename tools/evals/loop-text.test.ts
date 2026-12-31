@@ -30,6 +30,10 @@ const loopSentences: ReadonlyArray<[string, RegExp]> = [
   ],
   ['tddux-red', /A\s+constant\s+the\s+request\s+itself\s+gives,\s+such\s+as\s+a\s+base\s+case\s+or\s+a\s+behavior\s+that\s+is\s+constant,\s+is\s+not\s+one/g],
   ['tddux-green', /write\s+the\s+GREEN\s+line\s+as\s+soon\s+as\s+the\s+runs\s+after\s+the\s+change,\s+the\s+project's\s+checks\s+and\s+the\s+done\s+checks\s+pass/g],
+  [
+    'tddux-green',
+    /\(with\s+no\s+shell\s+tool,\s+or\s+when\s+every\s+allowed\s+form\s+of\s+the\s+test\s+command\s+was\s+refused,\s+as\s+soon\s+as\s+the\s+change\s+is\s+made\s+and\s+the\s+checks\s+pass\)/g,
+  ],
   ['tddux-green', /load\s+the\s+tddux-refactor\s+skill[^.]*Skill\s+tool/g],
   ['tddux-green', /Before\s+every\s+GREEN\s+line,\s+run\s+its\s+done\s+checks/g],
   ['tddux-green', /when\s+one\s+fails,\s+stop\s+as\s+that\s+reference\s+says/g],
@@ -140,7 +144,7 @@ const projectCheckSentences: ReadonlyArray<[string, RegExp]> = [
   // The project's own checks share the test command's sources, and run in a fixed order.
   [
     'tddux-green',
-    /When\s+the\s+change\s+passes,\s+run\s+the\s+project's\s+own\s+type\s+check,\s+formatter\s+and\s+lint,\s+in\s+that\s+order,\s+so\s+lint\s+reads\s+the\s+formatted\s+lines,\s+each\s+found\s+where\s+the\s+test\s+command\s+is\s+found\s+\(the\s+run\s+paragraph\s+above\),\s+or\s+in\s+the\s+tool's\s+own\s+config\s+file/g,
+    /When\s+the\s+change\s+passes,\s+run\s+the\s+project's\s+own\s+type\s+check,\s+formatter\s+and\s+lint,\s+in\s+that\s+order,\s+so\s+lint\s+reads\s+the\s+formatted\s+lines,\s+each\s+found\s+where\s+the\s+test\s+command\s+is\s+found\s+\(run-rules\.md\s+says\s+where\),\s+or\s+in\s+the\s+tool's\s+own\s+config\s+file/g,
   ],
   // A named script or target picks the tool; the installed binary runs on the edited production files only.
   ['tddux-green', /The\s+script,\s+target\s+or\s+config\s+only\s+tells\s+which\s+tool\s+and\s+settings\s+the\s+project\s+uses/g],
@@ -167,7 +171,7 @@ const projectCheckSentences: ReadonlyArray<[string, RegExp]> = [
     /Never\s+run\s+a\s+script\s+or\s+target\s+that\s+formats\s+or\s+fixes\s+the\s+whole\s+project,\s+or\s+a\s+write\s+or\s+fix\s+mode\s+on\s+any\s+other\s+file;\s+a\s+read-only\s+check\s+that\s+cannot\s+be\s+narrowed\s+to\s+those\s+files,\s+lint\s+included,\s+runs\s+as\s+named,\s+and\s+only\s+its\s+findings\s+in\s+those\s+files\s+are\s+read/g,
   ],
   // A check never fetches its tool, not even through the project's build wrapper.
-  ['tddux-green', /Nothing\s+is\s+installed\s+to\s+run\s+a\s+check,\s+and\s+a\s+check\s+whose\s+tool\s+only\s+a\s+build\s+tool\s+or\s+wrapper\s+provides,\s+such\s+as\s+a\s+`\.\/gradlew`\s+or\s+`\.\/mvnw`\s+plugin\s+task\s+or\s+a\s+tool\s+`uv\s+run`\s+would\s+sync\s+that\s+the\s+venv\s+does\s+not\s+already\s+hold,\s+is\s+not\s+run,\s+and\s+the\s+same\s+sentence\s+before\s+the\s+GREEN\s+line\s+names\s+it;/g],
+  ['tddux-green', /A\s+check\s+whose\s+tool\s+only\s+a\s+build\s+tool\s+or\s+wrapper\s+provides,\s+such\s+as\s+a\s+`\.\/gradlew`\s+or\s+`\.\/mvnw`\s+plugin\s+task\s+or\s+a\s+tool\s+`uv\s+run`\s+would\s+sync\s+that\s+the\s+venv\s+does\s+not\s+already\s+hold,\s+is\s+not\s+run,\s+and\s+the\s+same\s+sentence\s+before\s+the\s+GREEN\s+line\s+names\s+it;/g],
   // The type check runs before the change, and lint before each production file's first edit.
   ['tddux-green', /then\s+the\s+type\s+check\s+as\s+the\s+checks\s+paragraph\s+below\s+says,\s+keeping\s+every\s+finding\s+it\s+reports\s+in\s+any\s+file,\s+so\s+a\s+finding\s+already\s+there\s+is\s+seen\s+too;\s+before\s+the\s+first\s+edit\s+to\s+each\s+production\s+file,\s+lint\s+that\s+file\s+once\s+as\s+the\s+checks\s+paragraph\s+says\s+\(a\s+lint\s+that\s+cannot\s+be\s+narrowed\s+runs\s+once,\s+before\s+the\s+first\s+edit\);/g],
   // A finding on the change's own lines counts, and so does one in a production file the run before lacked.
@@ -198,13 +202,12 @@ const projectCheckSentences: ReadonlyArray<[string, RegExp]> = [
     /Otherwise\s+read\s+each\s+production\s+file\s+the\s+change\s+edited,\s+run\s+the\s+formatter's\s+write\s+mode\s+on\s+those\s+files,\s+then\s+compare\s+each\s+with\s+the\s+copy\s+you\s+read\s+and\s+reverse\s+every\s+change\s+it\s+made\s+to\s+another\s+line/g,
   ],
   ['tddux-green', /When\s+the\s+formatter\s+changed\s+a\s+line,\s+or\s+you\s+made\s+a\s+change\s+its\s+diff\s+mode\s+or\s+print\s+mode\s+showed,\s+run\s+the\s+test\s+runs\s+above\s+again,\s+then\s+lint\./g],
-  // A check nothing names is silent; a named one whose tool is missing gets one sentence; nothing is installed.
+  // A check nothing names is silent; a named one whose tool is missing gets one sentence.
   ['tddux-green', /A\s+check\s+the\s+project\s+names\s+nowhere\s+is\s+not\s+run\s+and\s+not\s+mentioned/g],
   [
     'tddux-green',
     /A\s+check\s+whose\s+tool\s+is\s+not\s+already\s+in\s+the\s+project\s+or\s+its\s+language's\s+toolchain\s+is\s+not\s+run\s+either,\s+and\s+one\s+sentence\s+before\s+the\s+GREEN\s+line\s+names\s+that\s+check\s+and\s+where\s+the\s+project\s+names\s+it/g,
   ],
-  ['tddux-green', /Nothing\s+is\s+installed\s+to\s+run\s+a\s+check/g],
   ['tddux-green', /with\s+no\s+shell\s+tool,\s+none\s+of\s+these\s+checks\s+runs/g],
   // The stop list names this stop and what its sentence names.
   [
@@ -218,23 +221,21 @@ muirTestEach(projectCheckSentences)('%s keeps the project-check sentence %s exac
   assert.equal(countMatches(skillText(name), pattern), 1);
 });
 
-// Where the test command is found, which command wins, and the form it is taken in: the same sentences in each doing
-// skill.
+// Where the test command is found, which command wins, and the form it is taken in: run-rules.md, which each doing skill
+// opens before its first run.
 const testCommandSentences: readonly RegExp[] = [
   /The\s+project\s+names\s+its\s+commands\s+in\s+a\s+package\s+script\s+or\s+Makefile\s+target,\s+a\s+target\s+an\s+Nx\s+workspace\s+gives\s+the\s+project\s+in\s+project\.json\s+or\s+nx\.json,\s+the\s+runner's\s+own\s+config,\s+its\s+CLAUDE\.md,\s+AGENTS\.md,\s+README\.md,\s+CONTRIBUTING\.md\s+or\s+`\.claude\/rules`\s+files,\s+a\s+file\s+one\s+of\s+those\s+names\s+for\s+tests\s+or\s+checks,\s+or\s+the\s+project's\s+own\s+skills\./g,
   /A\s+command\s+from\s+the\s+project's\s+CLAUDE\.md,\s+AGENTS\.md,\s+`\.claude\/rules`\s+files\s+or\s+skills,\s+or\s+a\s+file\s+one\s+of\s+them\s+names,\s+wins\s+over\s+one\s+from\s+its\s+README\.md\s+or\s+CONTRIBUTING\.md\s+or\s+a\s+file\s+one\s+of\s+those\s+names,\s+and\s+both\s+win\s+over\s+one\s+built\s+from\s+a\s+script,\s+target\s+or\s+config\./g,
   /Take\s+the\s+command\s+with\s+the\s+runner,\s+script,\s+target\s+and\s+options\s+the\s+project\s+gives,\s+as\s+one\s+command\s+that\s+runs\s+the\s+tests\s+or\s+a\s+check,\s+with\s+no\s+install,\s+download\s+or\s+chained\s+command\s+and\s+no\s+form\s+that\s+can\s+download\s+a\s+tool\s+\(such\s+as\s+`npx`\s+without\s+`--no`\s+or\s+`--no-install`,\s+`pnpm\s+dlx`\s+or\s+`uvx`\):\s+drop\s+a\s+pipe,\s+redirect\s+or\s+filter,\s+and\s+turn\s+a\s+`cd`\s+into\s+the\s+folder's\s+own\s+script\s+or\s+the\s+runner's\s+own\s+path\s+option;\s+a\s+line\s+that\s+holds\s+more\s+than\s+that\s+is\s+not\s+the\s+project's\s+command\./g,
   /A\s+script\s+or\s+target\s+whose\s+body\s+installs\s+anything\s+or\s+holds\s+a\s+form\s+that\s+can\s+download\s+a\s+tool,\s+such\s+as\s+`pnpm\s+dlx`,\s+`yarn\s+dlx`,\s+`bunx`\s+or\s+`uvx`,\s+is\s+not\s+the\s+project's\s+command;\s+`npx`\s+or\s+`npm\s+exec`\s+without\s+`--no`\s+or\s+`--no-install`\s+is\s+allowed,\s+as\s+the\s+command\s+itself\s+or\s+in\s+a\s+script\s+or\s+target's\s+body,\s+only\s+for\s+a\s+tool\s+already\s+in\s+a\s+`node_modules\/\.bin`\s+of\s+the\s+project\s+or\s+its\s+workspace\s+root,\s+named\s+with\s+no\s+version\s+and\s+no\s+`--package`\s+or\s+`-p`\./g,
   /A\s+project's\s+own\s+build\s+tool\s+or\s+wrapper\s+that\s+fetches\s+the\s+dependencies\s+or\s+distribution\s+the\s+project\s+pins,\s+such\s+as\s+`\.\/gradlew\s+<task>`,\s+`\.\/mvnw\s+<goal>`,\s+`cargo\s+test`\s+or\s+`uv\s+run`\s+without\s+`--with`,\s+counts\s+as\s+neither\s+an\s+install\s+nor\s+a\s+form\s+that\s+can\s+download\s+a\s+tool,\s+as\s+the\s+command\s+itself\s+or\s+in\s+a\s+script\s+or\s+target's\s+body,\s+unless\s+the\s+goal,\s+task\s+or\s+an\s+option\s+names\s+or\s+applies\s+a\s+plugin\s+the\s+project's\s+build\s+file\s+does\s+not\s+declare\./g,
-  /This\s+step's\s+own\s+run\s+rules\s+win\s+over\s+the\s+form\s+the\s+project\s+gives\./g,
+  /The\s+rules\s+of\s+this\s+file\s+and\s+of\s+the\s+step's\s+skill\s+win\s+over\s+the\s+form\s+the\s+project\s+gives\./g,
 ];
 
-const testCommandRows = ['tddux-red', 'tddux-green', 'tddux-refactor'].flatMap((name) =>
-  testCommandSentences.map((pattern): [string, RegExp] => [name, pattern]),
-);
+const runRules = readFileSync(new URL(`${pluginRoot}/references/run-rules.md`, root), 'utf8');
 
-muirTestEach(testCommandRows)('%s finds the test command as the sentence %s says, exactly once', (name, pattern) => {
-  assert.equal(countMatches(skillText(name), pattern), 1);
+muirTestEach(testCommandSentences)('run-rules.md finds the test command as the sentence %s says, exactly once', (pattern) => {
+  assert.equal(countMatches(runRules, pattern), 1);
 });
 
 test('no doing skill finds the test command only in the package scripts or the runner config', () => {
@@ -495,20 +496,21 @@ test('the once-only expectation rule lives in tddux-green, and tddux-red only pa
   );
 });
 
-test('tddux-green states the contradiction exception after the two-candidate rule and before the git and install bans', () => {
+test('tddux-green states the install and git bans before its first run, and the contradiction exception after the two-candidate rule', () => {
   assertInOrder(fold(skillText('tddux-green')), [
+    'Never install a dependency',
+    'never undo through git',
+    'Before the change, run the new test alone',
     'try the next candidate from step 3 once',
     'One case is the exception to trying the next candidate',
-    'Never undo through git',
-    'Never install a dependency',
   ]);
 });
 
-test('tddux-green runs the open check in step 4, after the pre-change runs and before ranking, and states the not-open paragraph between the contradiction exception and the git ban', () => {
+test('tddux-green runs the open check in step 4, after the pre-change runs and before ranking, and states the not-open paragraph after the contradiction exception', () => {
   const text = fold(skillText('tddux-green'));
   const orders = [
     ['Still make the pre-change runs', 'dropped by done check 5 alone', '5. Pick the highest-priority'],
-    ['One case is the exception to trying the next candidate', 'When step 4 finds the code not open to the change', 'Never undo through git'],
+    ['One case is the exception to trying the next candidate', 'When step 4 finds the code not open to the change'],
   ];
 
   for (const anchors of orders) {
@@ -532,7 +534,6 @@ test('tddux-green runs the type check, formatter and lint after the test runs pa
     "When the change passes, run the project's own type check",
     "When no check that ran has a finding that counts against the change, step 8 runs the done checks",
     'Undoing a change means',
-    'Never install a dependency',
   ]);
 });
 
@@ -623,7 +624,7 @@ const setAsideSentences: ReadonlyArray<[string, RegExp]> = [
   ['tddux-red', /Right\s+after\s+any\s+other\s+REFACTOR\s+line,\s+remove\s+the\s+skip\s+and\s+run\s+the\s+test\s+alone/g],
   ['tddux-red', /saying\s+that\s+it\s+was\s+already\s+prepared\s+once,\s+and\s+passing\s+on\s+any\s+impasse\s+or\s+expectation\s+hand-back/g],
   ['tddux-red', /write\s+no\s+PIN\s+line/g],
-  ['tddux-red', /Never\s+undo\s+through\s+git/g],
+  ['tddux-red', /Undo\s+as\s+run-rules\.md\s+says/g],
   ['tddux-red', /undo\s+the\s+preparation\s+by\s+reversing\s+tddux-refactor's\s+edits\s+by\s+hand/g],
   ['tddux-red', /naming\s+the\s+refactoring,\s+the\s+test,\s+what\s+that\s+run\s+shows\s+and\s+any\s+skip\s+still\s+in\s+place/g],
   ['tddux-red', /still\s+passing\s+means\s+the\s+undo\s+may\s+be\s+incomplete\s+or\s+the\s+pass\s+did\s+not\s+come\s+from\s+the\s+preparation/g],
@@ -644,7 +645,6 @@ const setAsideSentences: ReadonlyArray<[string, RegExp]> = [
   ['tddux-red', /when\s+a\s+test\s+passes\s+on\s+its\s+own\s+run\s+right\s+after\s+a\s+preparation,\s+a\s+preparation\s+is\s+declined,\s+or\s+the\s+edits/g],
   ['tddux-red', /when\s+a\s+seam\s+is\s+needed\s+before\s+the\s+red\s+test\s+can\s+be\s+written/g],
   ['tddux-red', /The\s+undone\s+REFACTOR\s+line\s+is\s+left\s+out\s+of\s+the\s+closing\s+list,\s+and\s+the\s+stop\s+sentence\s+names\s+it/g],
-  ['tddux-red', /stop\s+and\s+report\s+instead\s+of\s+reconstructing\s+them/g],
   ['tddux-red', /at\s+its\s+REFACTOR\s+line\s+\(not\s+a\s+preparation's\)/g],
   [
     'tddux-red',

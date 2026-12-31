@@ -21,6 +21,7 @@ import {
   put,
   redPattern,
   runOutputText,
+  runRulesPath,
   skillPath,
   skillText,
   type DoingSkill,
@@ -92,30 +93,49 @@ test('a second doing heading with trailing spaces still counts as a second doing
   assert.deepEqual(problems, ['plugins/tddux/skills/tddux-red/SKILL.md: 2 ## Doing the step sections, expected one']);
 });
 
-test('a doing section without the run-output rule gives one problem', () => {
-  const problems = problemsWith([doingText(red).replace(` ${runOutputText}`, ''), procedureText]);
+function runRulesProblems(text: string): readonly string[] {
+  return problemsAfter((repo) => {
+    put(runRulesPath(repo), text);
+  });
+}
 
-  assert.deepEqual(problems, [`plugins/tddux/skills/tddux-red/SKILL.md: ## Doing the step lacks "${runOutputRule}"`]);
+test('a run-rules.md without the run-output rule gives one problem', () => {
+  assert.deepEqual(runRulesProblems('# Run rules\n'), [`plugins/tddux/references/run-rules.md: lacks "${runOutputRule}"`]);
 });
 
-test('a doing section that allows a pipe or redirect gives one problem', () => {
-  const problems = problemsWith([doingText(red).replace('no pipe, no redirect, no chained `cd`, ', ''), procedureText]);
+test('a run-rules.md that allows a pipe or redirect gives one problem', () => {
+  const problems = runRulesProblems(runOutputText.replace('no pipe, no redirect, no chained `cd`, ', ''));
 
-  assert.deepEqual(problems, [`plugins/tddux/skills/tddux-red/SKILL.md: ## Doing the step lacks "${runOutputRule}"`]);
+  assert.deepEqual(problems, [`plugins/tddux/references/run-rules.md: lacks "${runOutputRule}"`]);
 });
 
 test('the run-output rule wrapped across lines and in another case gives no problem', () => {
   const wrapped =
     "One plain command -- No pipe, no redirect, no\n  chained `cd`, no `head`, `tail`, `grep` or other filter, and never watch mode, which does not exit, so The Runner's summary lines\n  and first failure line reach you whole. When the tool output is still cut, run again with the runner's own quieter\n  reporter, never a filter.";
-  const problems = problemsWith([doingText(red).replace(` ${runOutputText}`, `\n${wrapped}`), procedureText]);
+
+  assert.deepEqual(runRulesProblems(wrapped), []);
+});
+
+test('a tree without run-rules.md gives one problem', () => {
+  const problems = problemsAfter((repo) => {
+    rmSync(runRulesPath(repo));
+  });
+
+  assert.deepEqual(problems, ['plugins/tddux/references/run-rules.md: missing']);
+});
+
+test('a lint of tddux-coach alone does not read run-rules.md', () => {
+  const problems = problemsAfter((repo) => {
+    rmSync(runRulesPath(repo));
+  }, ['tddux-coach']);
 
   assert.deepEqual(problems, []);
 });
 
-test('the run-output rule outside the doing section gives one problem', () => {
-  const problems = problemsWith([doingText(red).replace(` ${runOutputText}`, ''), procedureText, runOutputText, '']);
+test('a doing section that does not name run-rules.md gives one problem', () => {
+  const problems = problemsWith([doingText(red).replace('references/run-rules.md', 'the run rules'), procedureText]);
 
-  assert.deepEqual(problems, [`plugins/tddux/skills/tddux-red/SKILL.md: ## Doing the step lacks "${runOutputRule}"`]);
+  assert.deepEqual(problems, ['plugins/tddux/skills/tddux-red/SKILL.md: ## Doing the step does not name references/run-rules.md']);
 });
 
 test('a doing skill without a decision procedure heading gives one problem', () => {

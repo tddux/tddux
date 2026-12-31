@@ -184,7 +184,8 @@ the test asks for.
   one sentence, a check nothing names is not run, and nothing is installed. It ends with
   one line, `GREEN: <move> -- <test name> passes; <n> tests green`, or
   `GREEN: <move> -- <test name> passes: not run (no shell tool)` when it has no shell
-  tool, where the move is the
+  tool, or `GREEN: <move> -- <test name> passes: not run (test command refused)` when the
+  session refused every form of the test command it may use, where the move is the
   transformation's name or, for a green the transformation list has no transformation for,
   the move name of its kind from its `references/kinds.md`, adding
   `-- deviation: chose <move> over <move> because <reason>` when it picked a lower-priority

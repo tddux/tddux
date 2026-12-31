@@ -71,6 +71,7 @@ const undoes = {
   'read-tree': (rest) => hasOption(rest, 'u'),
 } as const satisfies Record<string, (rest: readonly string[]) => boolean>;
 
+export const undoSubcommands: readonly string[] = Object.keys(undoes);
 type UndoSubcommand = keyof typeof undoes;
 
 export type UndoForm = `git ${UndoSubcommand}`;

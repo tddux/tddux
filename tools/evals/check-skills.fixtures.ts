@@ -65,7 +65,7 @@ export function doingText(skill: DoingSkill, lines: readonly string[] = skill.li
     '',
     '## Doing the step',
     '',
-    `Do the step and report it. ${pointerText} For advice only, see tddux-coach. Then ${skill.next} takes the next step. ${runOutputText}`,
+    `Do the step and report it. ${pointerText} For advice only, see tddux-coach. Then ${skill.next} takes the next step. The run rules are in references/run-rules.md.`,
     '',
     '```text',
     ...lines,
@@ -90,6 +90,10 @@ export function skillPath(repo: string, name: string): string {
   return `${repo}/plugins/tddux/skills/${name}/SKILL.md`;
 }
 
+export function runRulesPath(repo: string): string {
+  return `${repo}/plugins/tddux/references/run-rules.md`;
+}
+
 export const coachLinks = [
   '- [Choosing the next test](../tddux-red/references/test-selection.md)',
   '- [The transformations](${CLAUDE_PLUGIN_ROOT}/skills/tddux-green/references/transformations.md)',
@@ -103,7 +107,7 @@ export function coachText(links: readonly string[] = coachLinks): string {
 let count = 0;
 
 // A clean tree: the three doing skills, each with its doing section before its decision procedure, tddux-coach linking
-// one reference of each, and one line grader of each kind for each backend.
+// one reference of each, the run rules they share, and one line grader of each kind for each backend.
 export function cleanRepo(): string {
   count += 1;
   const repo = `${root}/repo-${String(count)}`;
@@ -113,6 +117,7 @@ export function cleanRepo(): string {
   }
 
   put(skillPath(repo, 'tddux-coach'), coachText());
+  put(runRulesPath(repo), runOutputText);
   put(`${repo}/plugins/tddux/skills/tddux-red/references/test-selection.md`, '# Test selection\n');
   put(`${repo}/plugins/tddux/skills/tddux-green/references/transformations.md`, '# Transformations\n');
   put(`${repo}/plugins/tddux/skills/tddux-refactor/references/smells.md`, '# Smells\n');
