@@ -125,7 +125,9 @@ Leftover scratch folders: OK / /plugin-authoring Item 14: Could a Claude mod clo
 
 - Item 10: closed. The 11 merged worktrees named to him are removed, with their branches; none held a link.
 - Items 16, 17, 19, 20 and 21: closed as recommended (40-SECURITY.md, 42-SECURITY.md, D-30 and D-31 in 43-CONTEXT.md).
-- Item 15: accepted; the rule is drafted in AGENTS.md and gets its review before it is committed.
+- Item 15: closed. The rule is in AGENTS.md, "Before you check out someone else's branch". The behavior review (3 major,
+  3 minor) and the writing review (3 minor) changed it: it lists file names instead of reading the diff, and covers all
+  of `.claude/` and `.mcp.json`, which is wider than the two paths Lars approved. Not tried on a fork.
 - Scratch folders: guard-40, review-40-03-deep, plan-41-02, plan-42-02, plan-42-03 and cases-42-dry are deleted.
 - Items 18 and 22: open. For 18 the oracle had been asked in Phase 42 (Q42-3), but not Martin on this exact case; for 22
   only about the names. Both asked since: 43-ORACLE.md, Q43-3 and Q43-4. Item 18's recommendation stands. Item 22's now
