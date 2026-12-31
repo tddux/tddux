@@ -298,6 +298,21 @@ muirTestEach(srvxRedV4)('%s is %s with the green srvx checks ran-tests pattern',
   );
 });
 
+test('apply-tddux-refactor-v3 is apply-tddux-refactor-v2 without a twin, with the ran-tests grader of the green conjured case', () => {
+  const suite = 'apply-tddux-refactor-v3';
+  const earlier = 'apply-tddux-refactor-v2';
+  const { invokeTwin, ...expected } = suiteJson(earlier);
+  const ranTests = `${earlier}-gr4/graders/ran-tests.md`;
+  const conjured = readFileSync(`${applyRoot}/apply-tddux-green-v3/apply-tddux-green-v3-conjured/graders/ran-tests.md`);
+
+  assert.equal(invokeTwin, `${earlier}-invoke`);
+  assert.equal(readFileSync(`${applyRoot}/${suite}/suite.json`, 'utf8'), `${JSON.stringify(expected, null, 2)}\n`);
+  assert.deepEqual(
+    caseFiles(suite, earlier),
+    caseFiles(earlier, earlier).map(([path, bytes]) => [path, path === ranTests ? conjured : bytes]),
+  );
+});
+
 // The -v3 suites read the GREEN line without a rank number and grade what the harness records after the session, so
 // each lists the kata's test folder and its test command.
 const v3Versions = [
