@@ -32,14 +32,14 @@ research skipped) and "3: Include" (IR-13). Sources: backlog 999.6-999.10 in ROA
   Changed 2026-12-31 (Lars, "Item 14, 18, 22, 23: OK"; D-32 in 43-CONTEXT.md): two blind readers rejected the premise,
   and the green now hands a passed collaborator on. A case measures that in Phase 43 (plan 43-11). The loop twin has
   no case of its own (Claude's reading of his answer).
-- [ ] **CASE-02**: The Word Wrap spent-budget case is redesigned so its premise holds under the kept reuse rule
+- [x] **CASE-02**: The Word Wrap spent-budget case is redesigned so its premise holds under the kept reuse rule
   (Lars, 2026-12-19, "1-6: OK" item 6). Changed 2026-12-31 (Lars, same answer): recorded as not provable and closed
   without a case (42-PREMISES.md).
-- [ ] **CASE-03**: A near-miss routing case checks that a request near the green step but outside it does not load
+- [x] **CASE-03**: A near-miss routing case checks that a request near the green step but outside it does not load
   `tddux-green`.
-- [ ] **CASE-04**: A case covers a DI-registered fake, and a case covers a red test that passes a new argument
+- [x] **CASE-04**: A case covers a DI-registered fake, and a case covers a red test that passes a new argument
   (36-13-INSTRUCTION-REVIEW.md V5 and V6).
-- [ ] **CASE-05**: A coach case covers a next green that is a change kind (37-04 F2), and a trigger eval runs before
+- [x] **CASE-05**: A coach case covers a next green that is a change kind (37-04 F2), and a trigger eval runs before
   any kind question is added to the `tddux-coach` description (W1).
 
 ### Step-skill text (SKL)
@@ -133,10 +133,10 @@ research skipped) and "3: Include" (IR-13). Sources: backlog 999.6-999.10 in ROA
 | UNDO-01 | Phase 41 | Complete |
 | UNDO-02 | Phase 41 | Complete |
 | CASE-01 | Phase 43 (moved from 42) | Pending |
-| CASE-02 | Phase 42 | Pending |
-| CASE-03 | Phase 42 | Pending |
-| CASE-04 | Phase 42 | Pending |
-| CASE-05 | Phase 42 | Pending |
+| CASE-02 | Phase 42 | Complete |
+| CASE-03 | Phase 42 | Complete |
+| CASE-04 | Phase 42 | Complete |
+| CASE-05 | Phase 42 | Complete |
 | SKL-01 | Phase 43 | Pending |
 | SKL-02 | Phase 43 | Pending |
 | SKL-03 | Phase 43 | Pending |

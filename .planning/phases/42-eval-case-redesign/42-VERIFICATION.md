@@ -1,8 +1,8 @@
 ---
 phase: 42-eval-case-redesign
-verified: 2026-12-31T09:26:51Z
-status: gaps_found
-score: 3/6 must-haves verified
+verified: 2026-12-31T15:30:00Z
+status: human_needed
+score: 5/6 must-haves verified
 behavior_unverified: 0
 overrides_applied: 0
 covered_files:
@@ -61,6 +61,7 @@ covered_files:
   - "evals/results/cases-42/FINDINGS.md"
   - "evals/results/cases-42/RESULTS.md"
   - "evals/results/cases-42/run-set.json"
+  - "evals/tddux-apply/apply-loop-argument-v2/suite.json"
   - "evals/tddux-apply/apply-loop-argument/apply-loop-argument-line-break/graders/count-matches.md"
   - "evals/tddux-apply/apply-loop-argument/apply-loop-argument-line-break/graders/edited-test.md"
   - "evals/tddux-apply/apply-loop-argument/apply-loop-argument-line-break/graders/held-out-passes.md"
@@ -118,200 +119,215 @@ covered_files:
   - "tools/evals/plugin-eval.test.ts"
   - "tools/evals/run-set.test.ts"
   - "tools/evals/templates.test.ts"
-covered_digest: "v5:sha256:018eeb5cc748fdbdaa80bd25ba9c3e48238ba781482c26cff717956587e2189b"
-gaps:
-  - truth: "SC1 (CASE-01): in the not-open and loop-prep catalog cases the code needs the collaborator while the new test does not pass it, and the loop-prep prompt starts tddux-red's loop with a behaviour request"
-    status: failed
-    reason: "No case was built (Claude's decision D-24, after two blind readers let the green add what the case calls a preparation). The two old cases are unchanged and keep the broken premise. Lars has not ruled (AFK log open item 18). No later phase's ROADMAP text names this work."
-    artifacts:
-      - path: "evals/tddux-apply/apply-loop-prep/"
-        issue: "Unchanged since 193d0def; the prompt still names an existing red test"
-      - path: "evals/tddux-apply/apply-tddux-green-not-open/"
-        issue: "Unchanged since 193d0def; the new test still passes the catalog"
-    missing:
-      - "Lars's answer to item 18 (what green-done.md check 5 means), then the two new suite versions, or the move of CASE-01 and SC1 to Phase 43 in ROADMAP.md and REQUIREMENTS.md"
-  - truth: "SC2 (CASE-02): the Word Wrap spent-budget case's premise holds under the kept reuse rule"
-    status: failed
-    reason: "No redesigned case exists (Claude's decision D-23: not provable, since both blind readers named a move with no deviation clause). The old case is unchanged. Lars has not ruled. No later phase names it."
-    artifacts:
-      - path: "evals/tddux-apply/apply-loop-spent-budget/"
-        issue: "Unchanged since 193d0def; a new branch passes its test with no deviation"
-    missing:
-      - "Lars's decision: drop CASE-02 and SC2 from ROADMAP.md and REQUIREMENTS.md (or an override in his own name), or a new design"
-  - truth: "Phase goal: a pass or a fail of each built case says something about what the case claims (apply-loop-argument-line-break)"
-    status: partial
-    reason: "4 of 6 runs fail three graders because no test ran. The suite's grants refuse the project's own test script (npm run test:vitest) and npx --no-install, which tddux-green allows. Allowed forms existed (npx vitest run), and the failing sessions did not try one that worked, so the skill text shares the fault (F42-5). A fail of this case cannot be read without the transcript. A pass can."
-    artifacts:
-      - path: "evals/tddux-apply/apply-loop-argument/suite.json"
-        issue: "allow holds only Bash(npx vitest *) and Bash(npx tsc *), as harness constant runnerRules"
-    missing:
-      - "A new suite version whose grants let the project's test command through, run again (the loop case cost 2.61 USD here), or F42-6 written into Phase 43's ROADMAP scope"
+covered_digest: "v5:sha256:f9f4e0da527313f5918cc86d055837061d058f94d0e120d6c2113505f092a75e"
+re_verification:
+  previous_status: gaps_found
+  previous_score: 3/6
+  gaps_closed:
+    - "SC2 (CASE-02): reworded to what Lars accepted; the premise was tested and the case is closed as not provable"
+    - "SC1: reworded; met as reworded, with CASE-01 itself deferred to Phase 43 (not met)"
+    - "Loop case grants: a new suite version exists and Phase 43's ROADMAP scope carries the re-measure (deferred, not yet run)"
+  gaps_remaining: []
+  regressions: []
+deferred:
+  - truth: "CASE-01: a not-open case (and a loop-prep twin) in which the code needs the collaborator"
+    addressed_in: "Phase 43, plan 43-11 (not executed; waits on AFK log item 24)"
+    evidence: "ROADMAP Phase 43, 'Handed over by Phase 42': 'then the drafted not-open case of CASE-01 (F42-1) ... plan 43-11 writes both.' Covers the hand-on case only; see Human Verification for the rest"
+  - truth: "Phase goal for apply-loop-argument-line-break: a fail says something about what the case claims"
+    addressed_in: "Phase 43, plans 43-07 (done) and 43-10 (the run, not done)"
+    evidence: "ROADMAP Phase 43: 'apply-loop-argument in a new suite version whose grants allow the project's own test script and npx --no-install, then measured again'"
+human_verification:
+  - test: "Lars decides: is CASE-01 complete in Phase 43 with the hand-on case alone, with no loop-prep twin and no case in which the new test does not pass the collaborator? Claude recommends yes."
+    expected: "A yes, recorded in CASE-01's change note in REQUIREMENTS.md as Lars's words; or a no, and the missing case added to Phase 43"
+    why_human: "The recommendation he accepted for item 18 names only 'the drafted case'. Dropping the loop twin is Claude's reading, and no override in his name exists"
 ---
 
 # Phase 42: Eval case redesign Verification Report
 
 **Phase Goal:** The redesigned and new eval cases test what they claim, so a pass or a fail says something about the
 green step, its routing and the coach.
-**Verified:** 2026-12-31T09:26:51Z, at HEAD f0433f95 (base 193d0def)
-**Status:** gaps_found
-**Re-verification:** No, initial verification
+**Verified:** 2026-12-31T15:30:00Z, at HEAD 8f80a485 (phase base 193d0def, run ref 7e6a83fb)
+**Status:** human_needed
+**Re-verification:** Yes, after Lars's answer on AFK log item 18 and the rewording of criteria 1 and 2 (47304014)
 
-Labels below: **measured** means I ran or read it; **inferred** means I reasoned from what I read.
+Labels below: **measured** means I ran or read it in this pass; **inferred** means I reasoned from what I read.
 
 ## Goal Achievement
 
 ### Observable Truths
 
-| # | Truth | Status | Evidence |
-|---|-------|--------|----------|
-| 1 | SC1: not-open and loop-prep catalog cases redesigned | FAILED | Measured: under `evals/`, the only changed existing file since 193d0def is `templates.json` (two added entries). No new not-open or loop-prep suite exists. |
-| 2 | SC2: spent-budget premise holds | FAILED | Measured: the old case is unchanged and no new one exists. 42-PREMISES.md records that both readers named `constant -> scalar`, no clause (the Sonnet reader's first answer differed). |
-| 3 | SC3: near-miss, DI-registered fake and new-argument cases | VERIFIED | All three exist with graders and fixtures; 24-run set bought. Near miss: measured, `tddux:tddux-green` is listed in each session's init and no run called any skill. Container: the red spec passes `quote` only an order; 6 of 6 added `resolve('discounts')` and no parameter. New argument: 6 of 6 wrote a test passing the argument, handed it on in the recursion, and did not stop for a seam. |
-| 4 | SC4: coach change-kind case; no kind question in the description before a trigger eval | VERIFIED | Measured: `git diff 193d0def HEAD -- plugins` is empty, so the description is unchanged. 6 of 6 replies call the move "error path"; Edit and Write were offered and never called. The premise (a `RangeError` test is an error path) matches `kinds.md`. |
-| 5 | SC5: only changed and new cases run, recorded runs keep inputs, after Lars's yes on count and cost | VERIFIED | Measured: the run set names the four new suites; 24 finished runs; count, 7.77 USD estimate and 11.65 stop committed at 06:09:54Z, first run started 06:10:21Z; spend 6.16 USD. The yes is Lars's recorded blanket pre-approval of 2026-12-30 ("Pre-approve paid runs for this milestone"), given before the count existed; reading it as the yes is Claude's. |
-| 6 | Goal: a pass or a fail of each built case says something about what it claims | FAILED (partial) | Holds for three cases. For `apply-loop-argument-line-break`, a fail mixes a grant refusal with a skill fault. See below. |
+| #   | Truth | Status | Evidence |
+|-----|-------|--------|----------|
+| 1   | SC1 (reworded): the premise of the not-open and loop-prep cases is tested before any run is bought, and recorded | VERIFIED (as reworded) | Measured: 42-PREMISES.md, dated before planning; the first run of cases-42 came later. Two readers read the not-open case; the loop twin's verdict is by shared production code (inferred). CASE-01 itself is not met. |
+| 2   | SC2 (reworded): the Word Wrap premise is tested and the case closed as not provable | VERIFIED | Measured: 42-PREMISES.md, both readers ended on a name with no deviation clause; D-23; D-28. |
+| 3   | SC3: near-miss, DI-registered fake and new-argument cases | VERIFIED | Measured in the run folders. Near miss: `tddux:tddux-green` is listed in all 6 traces and no trace holds a Skill call. Container: 6 of 6 runs changed only `app/quote.ts`; `looked-up-discounts` and `no-new-parameter` 3/3 on each model. Loop: 6 of 6 changed the spec and `word-wrap.ts`; held-out 6 of 6 tests pass; `no-seam-stop` 3/3 on each model. |
+| 4   | SC4: coach change-kind case; no kind question in the description before a trigger eval | VERIFIED | Measured: 6 traces each call one skill and hold no Edit or Write call; `names-kind` 3/3 on each model; `git diff 193d0def HEAD -- plugins/tddux/skills/tddux-coach` is empty. |
+| 5   | SC5: only changed and new cases run, recorded runs keep their inputs, after Lars's yes on count and cost | VERIFIED | Measured: `run-set.json` names the four new suites, 3 runs per model; 24 run folders; 30 spend records, 6.16 USD under the 11.65 stop; `git diff --diff-filter=MDR 7e6a83fb HEAD -- evals` is empty, although later Phase 43 commits added suites under `evals/`. The yes is Lars's "Pre-approve paid runs for this milestone" (2026-12-30); reading it as the yes for this count is Claude's. |
+| 6   | Goal: a pass or a fail of each built case says something about what it claims | DEFERRED (loop case) | Holds for three cases. The recorded loop case is unchanged, so its fails still mix a grant refusal with a skill fault. See below. |
 
-**Score:** 3/6 truths verified (success criteria 3/5; 0 present, behavior-unverified)
+**Score:** 5/6 truths verified (success criteria 5/5 as reworded; 1 truth deferred; 0 present, behavior-unverified)
 
-### How success criteria 1 and 2 are counted
+### Are the reworded criteria a fair record of the owner's answer?
 
-FAILED, both, and they count against the score. Two blind readers and Claude's decisions D-23 and D-24 explain why
-nothing was built. They do not meet the criteria. Open item 18 has no answer, so there is no override and none is
-written here. Neither is deferred: Phase 43's ROADMAP section names no not-open, loop-prep or spent-budget case, so
-D-24's "joins Phase 43's paid run" lives only in 42-CONTEXT.md.
+The answer: Lars, "Item 14, 18, 22, 23: OK", to the recommendation "the green hands it on ... Phase 43 writes that into
+`green-done.md`, and the drafted case measures it there. CASE-02 (spent budget) is recorded as not provable and closed
+without a case."
 
-This looks like an intentional deviation. It stays a gap until Lars answers item 18: an override in his own name, or
-a change to ROADMAP.md and REQUIREMENTS.md that moves or drops the two requirements. His answer on item 18's first
-question does not by itself close CASE-02.
+**SC2: fair.** It says what that last sentence says. It lowers nothing beyond it.
 
-### The loop case: what 4 of 6 means
+**SC1: partly. It goes beyond the answer in one respect.**
 
-Measured from the six transcripts:
+- Moving the not-open case to Phase 43 is in his words ("the drafted case measures it there").
+- The new criterion text ("tested ... and its outcome is recorded") passes on any outcome, and the work it asks for was
+  done before he answered. Taken alone it is a much lower bar than anything he approved. It is fair only together with
+  CASE-01 staying open in Phase 43, which is why CASE-01 is reported here as deferred and not met.
+- Dropping the loop-prep twin is **not** in his words. The recommendation speaks of "the drafted case", singular.
+  REQUIREMENTS.md says openly that this is Claude's reading. It still removes half of CASE-01 and its clause "the
+  loop-prep prompt starts `tddux-red`'s loop with a behaviour request".
 
-- All six loaded red, green and refactor, edited the spec before the production file, and left code that passes the
-  5 session tests and the held-out tests.
-- The two passing Sonnet runs ran `npx --no vitest run`, saw the new test fail, and then pass.
-- The four failing runs (Sonnet run 2, Opus runs 1 to 3) ran no test. Their shell calls were all refused: a chained
-  read command, then `npm run test:vitest`; Opus run 1 also `npx --no-install vitest`. None tried plain
-  `npx vitest run`, which the grant allows.
-- So the grant refusal is real, and the sessions also gave up early. FINDINGS.md's "the case first, then the skill
-  text" is fair.
+**What plan 43-11 covers.** It builds `apply-tddux-green-hand-on` from the drafted loading-sheet code, with graders, a
+held-out spec and three seeded runs, and plans 43-09 and 43-10 buy 6 runs of it. So it covers the case Lars accepted.
+It does not cover CASE-01 as first written: its test **passes** the catalog, where CASE-01 asks for a test that does
+not, and it has no loop case. The plan itself says that a pass does not show that D-32 changed a session.
 
-What it means:
+### The loop case against the code as it is now
 
-- **Phase goal:** the case does not fully meet it. Its rate (2/3, 0/3) is not a skill result, as FINDINGS.md says
-  itself (F42-6). Its pass still says something, and its own question (does the loop stop for a seam on a plain
-  argument?) got an answer, 6 of 6 no. The answer is narrow: the prompt itself names "an optional third argument"
-  (noted in 42-04-SUMMARY.md), which is narrower than 42-SPEC R6's "behaviour request".
-- **CASE-03:** nothing. The loop case belongs to CASE-04 (and success criterion 3). CASE-03 is the near-miss case,
-  which has no shell grants and passed 6 of 6. If CASE-03 in the brief meant criterion 3, that criterion asks that
-  the cases cover the three situations, which they do.
+- Measured: `apply-loop-argument` is byte for byte as measured (pinned in `apply-suites.test.ts`). Its rates, 2/3 and
+  0/3, are still not a skill result.
+- Measured: `apply-loop-argument-v2` (plan 43-07) adds `Bash(npm run test:vitest -- --run *)`, and `slim.ts` widens
+  `npx vitest *` to `npx --no-install vitest` (plan 43-06). Its pinned test passes.
+- Measured: the kata's script is `vitest --coverage`. The bare `npm run test:vitest` that the failing runs tried is
+  still refused; `run-rules.md` forbids watch mode and accepts another form after a refusal for form.
+- Not measured: no run of v2 exists (no result folder). Whether a session now runs its tests is for plan 43-10.
+
+The earlier report's third gap asked for a new suite version that is run, **or** F42-6 written into Phase 43's ROADMAP
+scope. The second is done, so this is deferred.
+
+### Deferred Items
+
+| # | Item | Addressed In | Evidence |
+|---|------|--------------|----------|
+| 1 | CASE-01, the case Lars accepted | Phase 43, plan 43-11 | "Handed over by Phase 42": "plan 43-11 writes both". Not executed |
+| 2 | Loop case readable on a fail | Phase 43, plans 43-07 and 43-10 | v2 written; the run is outstanding |
+
+The evidence is the hand-over list in Phase 43's section, not one of its success criteria.
+
+### Advisory (New Scope, Unevidenced)
+
+None.
+
+### Warnings
+
+| # | Warning | What would fix it |
+|---|---------|-------------------|
+| W1 | **CASE-01 has no owner in Phase 43's checks.** REQUIREMENTS.md maps it to Phase 43, but Phase 43's Requirements line in ROADMAP.md omits it, no 43 plan lists it in `requirements` (43-11 has SKL-02, SKL-03), and Phase 42's line still lists it. A Phase 43 verification could pass without looking. | Add CASE-01 to Phase 43's line and to plan 43-11; take it off Phase 42's |
+| W2 | **Plan 43-11 is blocked.** AFK log item 24: plans 43-02, 43-03 and 43-11 onward wait for Lars after an auto mode denial. CASE-01 waits with them. | Lars's answer on item 24 |
+| W3 | (inferred) The old `apply-tddux-green-not-open` and `apply-loop-prep` cases expect a handed-back preparation where the test passes the catalog. Once 43-11 ships D-32, a correct session fails them. No plan retires or marks them. They are not in MEAS-01's set. | A line that says they are kept as records only |
+| W4 | (measured) `FINDINGS.md`, "Requirements without a case", still says "Lars has not ruled" and "waits for his answer". | Update the paragraph |
+| W5 | (measured) Phase 41's F6 and W2 grader notes were handed to this phase, and the case that carries them was not redesigned. By Phase 41's D-12 that means declined, with the reason beside each grader; neither file holds one, and both are now byte-pinned. | Record the decline outside the graders |
+| W6 | (inferred) `apply-tddux-green-container-v2` still does not grant the project's test script, and `run-rules.md` can now end testing on a refusal whose reason is unclear. Its `ran-tests` could fail for that reason. | Check before plan 43-10 buys it |
 
 ### Required Artifacts
 
-| Artifact | Expected | Status | Details |
-|----------|----------|--------|---------|
-| `tools/evals/apply-suites.test.ts` | 63 pinned folders (D-26) | VERIFIED | 55 suites and 8 overlays at 193d0def, counted; test passes; committed (6ff67943) before any `evals/` change |
-| `evals/tddux/routing-tddux-green-ci/` | near-miss case | VERIFIED | type error, no test named; fails when `tddux-green` loads |
-| `evals/tddux-apply/apply-tddux-green-container/` and `overlays/container-*` | DI case | VERIFIED | substantive; template in `templates.json`; used by 6 runs |
-| `evals/tddux-apply/apply-loop-argument/` and `overlays/word-wrap-green` | new-argument loop case | VERIFIED, with gap 3 | graders and held-out tests present; grants too narrow |
-| `evals/tddux/coach-kind/` | coach case | VERIFIED | scaffold, 6 graders, ran on both models |
-| `tools/evals/models.ts` | 5.6 pair | VERIFIED | `claude-sonnet-5-6`, `claude-opus-5-6` |
-| `evals/results/cases-42/{run-set.json,RESULTS.md,FINDINGS.md}` | run record and findings | VERIFIED | numbers match the run folders; F42-1 to F42-8 and both unmet requirements recorded |
-| new not-open, loop-prep and spent-budget suites | CASE-01, CASE-02 | MISSING | see gaps 1 and 2 |
+| Artifact | Status | Details |
+|----------|--------|---------|
+| `evals/tddux/routing-tddux-green-ci/` | VERIFIED | unchanged since its runs |
+| `evals/tddux-apply/apply-tddux-green-container/`, `overlays/container-*` | VERIFIED | unchanged since its runs |
+| `evals/tddux-apply/apply-loop-argument/`, `overlays/word-wrap-green` | VERIFIED | unchanged; grants limit above |
+| `evals/tddux/coach-kind/` | VERIFIED | unchanged since its runs |
+| `tools/evals/apply-suites.test.ts` | VERIFIED | the earlier warning is closed: the measured suites are pinned, and a test fails on a run-set suite or overlay without a pin |
+| `evals/results/cases-42/` | VERIFIED, with W4 | RESULTS.md matches the 24 run folders |
+| new not-open, loop-prep, spent-budget suites | deferred, deferred or dropped (human item), closed | criteria 1 and 2 |
 
 ### Key Link Verification
 
-| From | To | Via | Status | Details |
-|------|----|-----|--------|---------|
-| `run-set.json` | four suite folders | suite names | `WIRED` | each has 3 runs per model |
-| suite `target` | `templates.json` | template names | `WIRED` | both new templates exist and were used |
-| graders | `evals/fixtures/graders` and `integrity` | grader keys | `WIRED` | `check-cases: OK - 59 suites, 291 cases, 215 grader definitions, 216 fixtures` |
-| plugin under test | sessions | session init | `WIRED` | `tddux` skills listed; coach fired in 6 of 6, step skills in the apply runs |
+| From | To | Status | Details |
+|------|----|--------|---------|
+| `run-set.json` | four suite folders | `WIRED` | 3 runs per model each |
+| suite `target` | `templates.json` | `WIRED` | `templates.test.ts` passes |
+| graders | `evals/fixtures` | `WIRED` | `check-cases: OK - 64 suites, 296 cases, 220 grader definitions, 221 fixtures` |
 
-The data-flow trace (level 4) does not apply: nothing renders data.
+No data is rendered, so the data-flow trace does not apply.
 
 ### Behavioral Spot-Checks
 
 | Behavior | Command | Result | Status |
 |----------|---------|--------|--------|
-| Phase tests | `node --test` on apply-suites, grader-patterns, integrity, templates | 265 pass, 0 fail, 0 skipped | PASS |
-| Case and report checker | `node tools/evals/check-cases.ts` | OK | PASS |
-| Type check | `tsc --noEmit -p tools/evals/tsconfig.json` | exit 0 | PASS |
-| Spend | `spendOf('evals/results/cases-42')` | 30 runs, 6.16 USD, 6 unread | PASS |
-| Cases unchanged after the run | `git diff 7e6a83fb HEAD -- evals/tddux evals/tddux-apply evals/fixtures plugins tools` | empty | PASS |
-| CI mutation run | `gh run view 52913708883` | success on 96eb1a66 | PASS |
+| Phase tests | `node --test` on apply-suites, grader-patterns, integrity, templates | 289 pass, 0 fail, 0 skipped | PASS |
+| Case checker | `node tools/evals/check-cases.ts` | OK | PASS |
 
-No probes are declared (Step 7c: not applicable). No paid run and no `claude` process was started.
-
-### Plan 42-05's two checks that do not work as written
-
-| Check | Why it fails | The fact behind it |
-|-------|--------------|--------------------|
-| `spend.unread.length === 0` | six folders in `set-aside-1` and `set-aside-2` | Measured: they hold spawn errors (`ENOENT`), stderr and `started.json`, and no trace. No session ran. 24 runs finished and 6.16 USD is under the stop. Holds. |
-| count of result rows with `cases / with / model / n/3` | RESULTS.md has no such row layout | Measured: 8 suite and model pairs, each with grader rows out of 3. Holds. |
+No probes are declared. No paid run and no `claude` process was started.
 
 ### Requirements Coverage
 
-| Requirement | Source Plan | Description | Status | Evidence |
-|-------------|------------|-------------|--------|----------|
-| CASE-01 | none (ORPHANED) | not-open and loop-prep redesign | BLOCKED | no case built |
-| CASE-02 | none (ORPHANED) | spent-budget redesign | BLOCKED | no case built |
-| CASE-03 | 42-01, 42-04, 42-05 | near-miss routing | SATISFIED | 6 of 6, no skill loaded. Limit: no files, so only the first turn is tested (F42-7) |
-| CASE-04 | 42-02, 42-03, 42-04, 42-05 | DI fake and new argument | SATISFIED, with gap 3 | both cases exist and ran; the loop case's fails are confounded |
-| CASE-05 | 42-01, 42-04, 42-05 | coach change kind; trigger eval before a kind question | SATISFIED | 6 of 6; description unchanged |
+| Requirement | Source Plan | Status | Evidence |
+|-------------|-------------|--------|----------|
+| CASE-01 | none in 42 | DEFERRED, not met | see deferred item 1 and the human item |
+| CASE-02 | none | CLOSED without a case | Lars's accepted recommendation; 42-PREMISES.md |
+| CASE-03 | 42-01, 42-04, 42-05 | SATISFIED | 6 of 6, no skill loaded; no files, first turn only (F42-7) |
+| CASE-04 | 42-02 to 42-05 | SATISFIED | both cases exist and ran; loop fails deferred |
+| CASE-05 | 42-01, 42-04, 42-05 | SATISFIED | 6 of 6; coach description unchanged |
+
+The `tddux-green` description is also unchanged since the phase base, so the near-miss result still describes the
+routing text at HEAD (inferred: routing is decided by the description). The step skills' bodies changed in Phase 43;
+cases-42 measures the text at 7e6a83fb only.
 
 ### Prohibitions (judgment tier)
 
-Autonomous verification: these verdicts are a model's judgment and are not authoritative.
-**unverified-prohibition, human review recommended**, for all three.
+These verdicts are a model's judgment. **unverified-prohibition, human review recommended**, for all three.
 
 | Must-not | Model verdict |
 |----------|---------------|
-| Change a case or grader after its runs to turn a fail into a pass | Not done (measured: empty diff from the run's `ref`) |
-| Rerun a case to change its result | Not done: the six reruns are of runs that never started |
-| Hint at the expected move, kind or skill in a prompt | None found. "test-first" (loop) and "red, green and refactor" (coach) name the practice, not the expected move or kind |
+| Change a case or grader after its runs to turn a fail into a pass | Not done (measured: no file under `evals/` modified since the run ref) |
+| Rerun a case to change its result | Not done (part log: the six reruns are of runs that never started) |
+| Hint at the expected move, kind or skill in a prompt | None found (carried from the first pass; prompts unchanged) |
 
 ### Anti-Patterns Found
 
-No `TBD`, `FIXME` or `XXX` in added lines of `tools` or `evals`; no non-ASCII; the `.skip` strings in
-`grader-patterns.test.ts` are fixture input.
-
-| File | Pattern | Severity | Impact |
-|------|---------|----------|--------|
-| `apply-suites.test.ts` `pinned` | the four new suites, which now have recorded runs, are not pinned (D-26 pins the base only) | Warning | a later edit to them passes unnoticed; Phase 43 must add versions, not edit |
-| suites with `runnerRules` | they refuse `npm run test:*` under `dontAsk` | Warning (inferred) | `apply-tddux-green-v3`, in the release run set, was run in auto mode before SEC-02. Whether MEAS-01's rates move is not measured |
-| `tools/evals/plugin-eval.ts` | looks for the npm install of Claude Code | Info | F42-8 |
+No `TBD`, `FIXME` or `XXX` in the four phase test files.
 
 ### Test Quality Audit
 
-| Test File | Linked Req | Active | Skipped | Circular | Assertion Level | Verdict |
-|-----------|-----------|--------|---------|----------|-----------------|---------|
-| the four files run above | CASE-03 to 05 | 265 | 0 | none seen | value (grader verdicts against seeded runs and reply tables) | OK |
-
-The seeded runs and reply tables are hand-written, so they prove the graders, not the model (inferred). The wrong
-routes are covered for the container and loop cases by integrity fixtures. Known misses are listed in FINDINGS.md
-"Limits" and 42-04-SUMMARY.md.
+289 active, 0 skipped, no circular pattern seen. The assertions are grader verdicts against hand-written seeded runs and
+reply tables: they prove the graders, not the model (inferred). The code review's known grader weaknesses (WR-01 to
+WR-03, WR-06, WR-07) stay in the measured suites by design and are Phase 43's (F42-9).
 
 ### Decision Coverage
 
-All trackable CONTEXT.md decisions are honored by shipped artifacts (27 of 27). This is a text-match check; D-01 to
-D-08 were replaced by D-23 and D-24.
+Measured: 27 of 28 trackable CONTEXT.md decisions are found in shipped artifacts. The one not found is D-28, whose work
+lives in plan 43-11, not executed yet. Warning only.
 
-### Human Verification Required
+## Re-verification
 
-None for behavior: this is eval tooling. One decision is open, AFK log item 18.
+| Earlier gap | Now | How |
+|-------------|-----|-----|
+| SC1 (CASE-01) not met | Criterion met as reworded; requirement deferred | rewording plus plan 43-11; the loop twin needs Lars |
+| SC2 (CASE-02) not met | Closed | Lars's answer; the rewording matches it |
+| Loop case says too little on a fail | Deferred | v2 written, F42-6 in Phase 43's scope, no run yet |
 
-### Gaps Summary
+No regression in criteria 3 to 5.
 
-Four cases were built, proved against fixtures and bought inside the approved stop, and their record matches the run
-folders. Two of the five success criteria are not met because their cases were never built, and that waits on Lars.
-One built case, the loop with a new argument, gives a fail that cannot be read as a skill result until its grants are
-fixed. None of the three is scheduled in a later phase's ROADMAP text.
+## Human Verification Required
+
+### 1. Scope of CASE-01
+
+**Test:** Lars decides whether CASE-01 is complete in Phase 43 with the hand-on case alone: no loop-prep twin, and no
+case in which the new test does not pass the collaborator. Claude recommends yes: the old loop prompt has no premise
+left once the green hands a passed collaborator on, and no design with a test that passes nothing was found
+(42-PREMISES.md, reasoning, not run).
+**Expected:** His answer in CASE-01's change note; on a no, the missing case in Phase 43.
+**Why human:** It removes part of a requirement, and his accepted recommendation does not say so.
+
+## Not Checked
+
+- The session transcripts of the slim runs (container and loop): the refused commands and the edit texts are carried
+  from the first pass; this pass read file hashes, held-out results, plugin eval traces and RESULTS.md.
+- CI at HEAD, the type check, the full suite, and any run of the Phase 43 suites.
+- Plan 43-11's seeded runs and overlays, which do not exist yet.
 
 `42-VALIDATION.md` already reads `nyquist_compliant: false`, so it was not touched.
 
 ---
 
-_Verified: 2026-12-31T09:26:51Z_
+_Verified: 2026-12-31T15:30:00Z_
 _Verifier: Claude (gsd-verifier)_

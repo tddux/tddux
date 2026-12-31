@@ -285,7 +285,7 @@ Sonnet sessions, about 0.15-0.30 USD, run only after Lars's yes on count and cos
 
 **Goal**: The redesigned and new eval cases test what they claim, so a pass or a fail says something about the green step, its routing and the coach.
 **Depends on**: Phase 41 (hash-checked undos and the one grader-spec record grade the changed cases)
-**Requirements**: CASE-01, CASE-02, CASE-03, CASE-04, CASE-05
+**Requirements**: CASE-02, CASE-03, CASE-04, CASE-05 (CASE-01 moved to Phase 43 on 2026-12-31)
 **Success Criteria** (what must be TRUE):
 
   1. The premise of the not-open and loop-prep catalog cases is tested before any run is bought, and its outcome is recorded. (Changed 2026-12-31 after Lars, "Item 14, 18, 22, 23: OK": the premise was rejected, and the case for the rule he chose, CASE-01, moves to plan 43-11.)
@@ -310,7 +310,7 @@ Sonnet sessions, about 0.15-0.30 USD, run only after Lars's yes on count and cos
 
 **Goal**: Each fact in the step skills has one home, `tddux-green/SKILL.md` puts its decision procedure where a reader meets it first, and one paid run shows that the shipped text since the release run keeps the release run's pass rates.
 **Depends on**: Phases 40, 41 and 42 (a guard shipped inside the plugin is part of the measured text; the registry check and the near-miss routing case are in place before routing text changes)
-**Requirements**: SKL-01, SKL-02, SKL-03, SKL-04, SKL-05, MEAS-01
+**Requirements**: SKL-01, SKL-02, SKL-03, SKL-04, SKL-05, MEAS-01, CASE-01
 **Success Criteria** (what must be TRUE):
 
   1. `tddux-green/SKILL.md` holds its decision procedure inside its first 5,000 tokens, with step 4 as one ordered list, `kinds.md` split into kinds and situations, and headed "Doing the step" paragraphs.
@@ -363,7 +363,7 @@ Sonnet sessions, about 0.15-0.30 USD, run only after Lars's yes on count and cos
 | 39. Eval session safety and inputs | v0.2.1 | 7/7 | Complete    | 2026-12-21 |
 | 40. Git-undo guard and oracle read ban | v0.2.1 | 8/8 | Complete | 2026-12-31 |
 | 41. Eval harness and grader debt | v0.2.1 | 7/7 | Complete | 2026-12-31 |
-| 42. Eval case redesign | v0.2.1 | 5/5 | To re-verify: Lars answered CASE-01, CASE-02 (D-28) | - |
+| 42. Eval case redesign | v0.2.1 | 5/5 | Verified 5/6, 1 deferred; item 25 waits for Lars | - |
 | 43. Step-skill text and re-measure | v0.2.1 | 4/11 | In Progress | - |
 
 ## Backlog

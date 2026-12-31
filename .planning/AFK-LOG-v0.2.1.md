@@ -123,6 +123,10 @@ Lars, 2026-12-30 (02:00 CET): "/lars-mode You are running in AFK mode overnight"
     those of three more paragraphs. Recommendation: yes to both commits, files staged by name. Until he answers: the 19
     files stay uncommitted in worktree agent-aaa2f450a2669dcf8, and plans 43-02, 43-03, 43-11, 43-04, 43-05, 43-09 and
     43-10 wait.
+25. **Is CASE-01 complete with the hand-on case alone?** Item 18 moved the drafted case to Phase 43. It did not name the
+    loop twin (`loop-prep`), nor a case whose test does not pass the collaborator. The Phase 42 verifier asks for his
+    word. Recommendation: yes, since the twin rests on the rejected premise and no design for the other was found
+    (42-PREMISES.md). Claude's default until he answers: neither case is built, and Phase 42 stays open.
 17. **Three low or medium threats of Phase 40 stay open in the register** (T-40-02, T-40-04, T-40-24): finished probe or
     tooling runs did not follow a declared control. Recommendation: accept (AR-40-04 in 40-SECURITY.md).
 
