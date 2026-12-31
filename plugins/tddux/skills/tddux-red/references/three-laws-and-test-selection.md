@@ -112,25 +112,5 @@ triangulation all operate inside the discipline these laws impose.
   minimal transformation that turns it green. The handoff is how this skill applies Law 3; the law
   itself only limits the production code.
 
-Classify first: before writing or selecting any test, sort the request by what the developer is
-asking for, never by the state of the suite, and take the first branch that fits. A developer's own
-report of where they are in the loop is context for the ask, not a condition to route on, so
-classify from what they are asking for next. A request carrying more than one ask is owned whole by
-its primary ask, and the secondary ask is named as a next step in the answer rather than routed as
-a second hop. A request for a behavior that names both its test and its implementation is one ask,
-the new-behavior branch below. An ask about which test comes next -- what a test should assert, how
-to name it, how to structure the test being written (arrange-act-assert or given-when-then), whether
-this test fails or will fail for the right reason, how to fit a new test to the way the codebase
-already writes its tests, whether this is a good test, or which tests to add to code that already
-works -- is the red step, and the red step is tddux-red: apply the selection moves above under the
-Three Laws. An ask to make a failing test pass is the green step, and the green step is tddux-green:
-hand it off and stop. An ask to add a new behavior, or to change what working code does, starts in
-tddux-red, because Law 1 gates production code behind a failing test, and moves on to tddux-green once
-that test is red, which is the Law 3 handoff described above. An ask to improve structure or
-readability without changing behavior -- clean up this function, tidy this test file, de-duplicate
-this module -- or saying "I just finished making a test pass, what now?" is the refactor step, and
-the refactor step is tddux-refactor. An ask about the test itself -- what it should assert, whether
-it reads well as a test -- is the red step, and that step is tddux-red. Anything outside those is not a
-red-green-refactor-loop request and no skill in this loop owns it; say so plainly and answer
-directly. This is the same red-vs-green-vs-refactor split the SKILL.md router states; it is repeated
-here as the entry gate to the selection moves, not to re-argue the seam.
+Classify first: step 1 of tddux-red's decision procedure sorts the request before the selection moves
+above apply.

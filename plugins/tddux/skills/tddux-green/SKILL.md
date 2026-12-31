@@ -273,24 +273,6 @@ references/kinds.md is a behavior change the list has no transformation for as a
 rows are situations the step meets, not candidate changes. Classify every candidate change before ranking
 it.
 
-## The green step vs the red step (tddux-red) and the refactor step (tddux-refactor)
-
-tddux-green does the green / transformation step: turning a failing (red) test green by changing
-behavior. Its two siblings own the neighboring steps. Deciding and writing the next failing (red)
-test is the red step (tddux-red). Restructuring working code without altering what it does is the
-refactor step (tddux-refactor). Classify the request by what the developer is asking for, before
-ranking a transformation, and take the first branch that fits. An ask to make a failing test pass --
-which minimal change turns this red test green -- is this step, and this step is tddux-green. An ask
-about which test comes next, what a test should assert, how to name it, how to structure the test
-being written (arrange-act-assert or given-when-then), whether this test fails or will fail for the
-right reason, how to fit a new test to the way the codebase already writes its tests, or whether it
-is a good test is the red step: hand off to tddux-red. An ask to add a new behavior, or to change
-what working code does, opens the red step first: hand off to tddux-red, and it returns here to
-tddux-green once that test is red. An ask to improve structure or readability without changing
-behavior -- including a tidy of code that happens to live in a test file -- is the refactor step:
-hand off to tddux-refactor. Anything outside those is not a red-green-refactor-loop request and no
-skill in this loop owns it; say so plainly and answer directly.
-
 ## Amended red-green-refactor
 
 - When passing a test, prefer higher-priority transformations (nearer the top of the list).
@@ -301,8 +283,7 @@ skill in this loop owns it; say so plainly and answer directly.
 
 1. Classify the request by what the developer is asking for, never by the state of the suite. A
    cleanup ask is a structure-only refactoring that belongs to tddux-refactor, so it is never
-   priority-ranked here. See "The green step vs the red step (tddux-red) and the refactor step
-   (tddux-refactor)" above. Take the FIRST branch that matches:
+   priority-ranked here. Take the first branch that matches:
    A developer's own report of where they are in the loop is context for the ask, not a condition
    to route on, so classify from what they are asking for next. A request carrying more than one
    ask is owned whole by its primary ask, and the secondary ask is named as a next step in the

@@ -23,10 +23,10 @@ test('a sentence that uses the words of an ask in another sense holds no class',
 
 test('the ask-class registry has unique ids and usable tokens, and every omission names a registered class', () => {
   const broken: readonly AskClass[] = [
-    { id: 'pins', matchTokens: ['code that already works'], cases: [] },
-    { id: '', matchTokens: ['test comes next'], cases: [] },
-    { id: 'tokenless', matchTokens: [], cases: [] },
-    { id: 'blank', matchTokens: ['good test', ' '], cases: [] },
+    { id: 'pins', matchTokens: ['code that already works'] },
+    { id: '', matchTokens: ['test comes next'] },
+    { id: 'tokenless', matchTokens: [] },
+    { id: 'blank', matchTokens: ['good test', ' '] },
   ];
 
   assert.deepEqual(

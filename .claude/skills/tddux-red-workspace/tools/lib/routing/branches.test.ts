@@ -43,7 +43,6 @@ const router: RoutingSurface = {
   kind: "router",
   owner: "tddux-refactor",
   parseMode: "lettered",
-  variantScope: "all",
 };
 
 const modeGate: RoutingSurface = { ...router, id: "fixture-modes", heading: "Two modes", kind: "mode-gate", parseMode: "sentences" };

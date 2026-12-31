@@ -753,7 +753,7 @@ test('tddux-red\'s "Setting a test aside" comes right after the loop paragraph a
 
   assert.ok(at > 0, 'missing the "Setting a test aside" heading');
   assert.deepEqual(
-    [doing.startsWith('## Doing the step'), loop.startsWith('The request sets where you stop.'), parts[at + 1]?.startsWith('## RED vs') ?? false],
+    [doing.startsWith('## Doing the step'), loop.startsWith('The request sets where you stop.'), parts[at + 1]?.startsWith('## Listen to the tests') ?? false],
     [true, true, true],
   );
   assert.equal(setAside.replace(/^.*\r?\n\s*/, '').startsWith('The loop sets a test aside'), true);

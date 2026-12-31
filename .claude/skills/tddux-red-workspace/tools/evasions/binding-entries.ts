@@ -42,7 +42,7 @@ export const bindingEvasions: readonly Evasion[] = [
   {
     id: "F6",
     // The edit removes tddux-red's "green step and its sibling skill tddux-green" binding, so the file falls
-    // below its binding floor. A case coverage floor would miss it: the leading destination left is c6's owner.
+    // below its binding floor.
     tracker: "closed",
     what: "collapse ownership in tddux-red's INTRO prose, which carries no destination assertion",
     claim: "[cls-03] intro checks generalise across the three skills they loop over",

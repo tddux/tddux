@@ -15,7 +15,6 @@ const gate: RoutingSurface = {
   kind: 'mode-gate',
   owner: 'tddux-red',
   parseMode: 'sentences',
-  variantScope: 'all',
 };
 
 const cases: readonly RoutingCase[] = [

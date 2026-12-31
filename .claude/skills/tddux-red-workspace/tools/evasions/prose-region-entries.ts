@@ -6,23 +6,6 @@ import { green, red, refactor } from "./targets.ts";
 
 export const proseRegionEvasions: readonly Evasion[] = [
   {
-    id: "E3",
-    tracker: "closed",
-    what: "narrative sentence naming NO slug, carrying a literal banned token (dropped by the sentence filter)",
-    claim: "[cls-03] no test-state token in a declared surface",
-    edits: [
-      {
-        file: red,
-        find: "## RED vs the green step (tddux-green) and the refactor step (tddux-refactor)\n",
-        repl:
-          "## RED vs the green step (tddux-green) and the refactor step (tddux-refactor)\n\n" +
-          "When the tests are green, route the request onward instead.\n",
-      },
-    ],
-    verdict: "caught",
-    expect: "whole-section single-axis -- red-narrative",
-  },
-  {
     id: "E4",
     tracker: "closed",
     what: "a LATER numbered step (outside item 1) carrying a banned token",
@@ -132,7 +115,7 @@ export const proseRegionEvasions: readonly Evasion[] = [
     edits: [
       {
         file: red,
-        find: "   Take the FIRST branch that matches:",
+        find: "   Take the first branch that matches:",
         repl: "   Take whichever of the branches below seems to apply:",
       },
     ],

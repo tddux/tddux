@@ -2,8 +2,8 @@
 // plugin.
 //
 // Every arm carries byte-identical descriptions, so two leaks remain: a path (variants B and C may cite the shared
-// table by path or through the plugin-root variable) and a heading (A and B may recite a per-skill heading that C
-// deletes). Each is replaced by a neutral placeholder, not deleted, so the judge still sees that the answer pointed
+// table by path or through the plugin-root variable) and a heading (B and C may recite a heading of the shared table,
+// which A does not carry). Each is replaced by a neutral placeholder, not deleted, so the judge still sees that the answer pointed
 // somewhere. A recited heading that holds a skill name loses that name for the judge; extraction reads the raw text.
 import fs from 'node:fs';
 import path from 'node:path';

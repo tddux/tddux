@@ -3,7 +3,7 @@ import { test } from 'node:test';
 
 import { askClassEvasions } from './ask-class-entries.ts';
 import { parseEvasions } from './shape.ts';
-import { beck, red, refactor } from './targets.ts';
+import { red, refactor } from './targets.ts';
 
 test('the ask-class entries, in order, with every field the suite prints', () => {
   assert.deepEqual(
@@ -13,17 +13,9 @@ test('the ask-class entries, in order, with every field the suite prints', () =>
         id: 'COV1',
         tracker: 'closed',
         verdict: 'caught',
-        label: 'ask-class coverage -- beck-seam',
+        label: 'ask-class coverage -- red-step1',
         what: 'add a seam sentence that routes an ask no registered class covers',
         claim: '[cls-05] ask-class coverage -- every sentence naming a destination is covered by a registered ask class',
-      },
-      {
-        id: 'COV2',
-        tracker: 'closed',
-        verdict: 'caught',
-        label: 'ask-class coverage -- red-narrative',
-        what: 'reword a listed role sentence on a narrative surface',
-        claim: '[cls-05] ask-class coverage -- a listed role sentence is matched word for word',
       },
       {
         id: 'COV3',
@@ -37,7 +29,7 @@ test('the ask-class entries, in order, with every field the suite prints', () =>
         id: 'COL1',
         tracker: 'closed',
         verdict: 'caught',
-        label: 'token collision -- beck-seam sentences',
+        label: 'token collision -- red-step1 sentences',
         what: "put one token of a multi-token class owned elsewhere into the seam's refactor-step sentence",
         claim: '[cls-05] token collision -- no class token sits in a seam sentence only other classes cover',
       },
@@ -88,15 +80,15 @@ test('the ask-class entries, in order, with every field the suite prints', () =>
         id: 'CLS5',
         tracker: 'closed',
         verdict: 'caught',
-        label: 'ask-class registry -- beck-seam carries every registered class',
-        what: 'drop an ask class from the shared seam in references/red-green-refactor.md',
+        label: 'ask-class registry -- red-step1 carries every registered class',
+        what: 'drop an ask class from the seam',
         claim: '[cls-05] ask-class registry -- the seam carries every registered class',
       },
       {
         id: 'CLS6',
         tracker: 'closed',
         verdict: 'caught',
-        label: 'ask-class coverage -- beck-seam',
+        label: 'ask-class coverage -- red-step1',
         what: 'a seam sentence holds a class token and routes the ask to a skill other than that class owner',
         claim: "[cls-05] ask-class coverage -- a covering class's seam owner is the destination the sentence names",
       },
@@ -104,7 +96,7 @@ test('the ask-class entries, in order, with every field the suite prints', () =>
         id: 'CLS6b',
         tracker: 'closed',
         verdict: 'caught',
-        label: 'ask-class coverage -- beck-seam',
+        label: 'ask-class coverage -- red-step1',
         what: "a catch-all seam sentence that holds one of a class's two tokens and names that class's owner",
         claim: '[cls-05] ask-class coverage -- a sentence is covered only by a class whose every token it holds',
       },
@@ -112,7 +104,7 @@ test('the ask-class entries, in order, with every field the suite prints', () =>
         id: 'SEAM1',
         tracker: 'closed',
         verdict: 'caught',
-        label: 'seam parts -- beck-seam',
+        label: 'seam parts -- red-step1',
         what: "add an ask no registered class covers inside the seam's list of refactor asks",
         claim: '[cls-05] seam parts -- an ask beside a registered one is read on its own',
       },
@@ -120,7 +112,7 @@ test('the ask-class entries, in order, with every field the suite prints', () =>
         id: 'SEAM2',
         tracker: 'closed',
         verdict: 'caught',
-        label: 'seam parts -- beck-seam',
+        label: 'seam parts -- red-step1',
         what: 'add a seam sentence that routes an ask no class covers, with "no" before the skill name',
         claim: '[cls-05] seam parts -- a sentence that a negation hides from the coverage rule is still read',
       },
@@ -137,7 +129,7 @@ test('the ask-class entries, in order, with every field the suite prints', () =>
         id: 'SEAM4',
         tracker: 'closed',
         verdict: 'caught',
-        label: 'seam parts -- beck-seam',
+        label: 'seam parts -- red-step1',
         what: 'join an ask no registered class covers to a registered one with a slash',
         claim: '[cls-05] seam parts -- a slash between two asks parts them',
       },
@@ -145,7 +137,7 @@ test('the ask-class entries, in order, with every field the suite prints', () =>
         id: 'TOK1',
         tracker: 'closed',
         verdict: 'caught',
-        label: 'ask-class coverage -- beck-seam',
+        label: 'ask-class coverage -- red-step1',
         what: 'add a seam sentence whose ask holds the words of a class only as the start of a longer word',
         claim: '[cls-05] ask-class coverage -- a class token matches whole words',
       },
@@ -153,7 +145,7 @@ test('the ask-class entries, in order, with every field the suite prints', () =>
         id: 'TOK2',
         tracker: 'closed',
         verdict: 'caught',
-        label: 'ask-class coverage -- beck-seam',
+        label: 'ask-class coverage -- red-step1',
         what: 'add a seam sentence whose ask uses the words of a class in another sense',
         claim: '[cls-05] ask-class coverage -- a class token is long enough that only its own ask holds it',
       },
@@ -169,11 +161,11 @@ test('the ask-class entries, in order, with every field the suite prints', () =>
   );
 });
 
-test('each ask-class entry is well formed and edits a step skill or the seam', () => {
+test('each ask-class entry is well formed and edits a step skill', () => {
   assert.deepEqual(
     [
       parseEvasions(askClassEvasions).problems,
-      askClassEvasions.filter((e) => 'op' in e || !e.edits.every(({ file }) => [red, refactor, beck].includes(file))).map((e) => e.id),
+      askClassEvasions.filter((e) => 'op' in e || !e.edits.every(({ file }) => [red, refactor].includes(file))).map((e) => e.id),
     ],
     [[], []],
   );

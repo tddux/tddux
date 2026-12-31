@@ -3,7 +3,7 @@ import { test } from 'node:test';
 
 import { exhaustiveEvasions } from './exhaustive-entries.ts';
 import { parseEvasions } from './shape.ts';
-import { beck, corpus, green, red, refactor } from './targets.ts';
+import { corpus, green, red, refactor } from './targets.ts';
 
 test('the exhaustive entries, in order, with every field the suite prints', () => {
   assert.deepEqual(
@@ -29,16 +29,8 @@ test('the exhaustive entries, in order, with every field the suite prints', () =
         id: 'M5',
         tracker: 'OPEN-2',
         verdict: 'caught',
-        label: 'non-step-1 router -- red-narrative routes c6',
-        what: 'flip a routing destination in a NARRATIVE surface (red-narrative), which step 1 delegates to',
-        claim: 'every router surface routes each case correctly',
-      },
-      {
-        id: 'M14',
-        tracker: 'OPEN-2',
-        verdict: 'caught',
-        label: 'non-step-1 router -- beck-seam routes c6',
-        what: 'flip the green step in the plugin-wide seam (beck-seam)',
+        label: 'exhaustive -- red-step1 routes c6',
+        what: "flip a routing destination in tddux-red's own step 1, while its two siblings keep the right one",
         claim: 'every router surface routes each case correctly',
       },
       {
@@ -83,14 +75,6 @@ test('the exhaustive entries, in order, with every field the suite prints', () =
         claim: '[cls-01] exhaustive -- green-step1 routes the ask for tests that pin working code to tddux-red',
       },
       {
-        id: 'PIN2',
-        tracker: 'closed',
-        verdict: 'caught',
-        label: 'coverage floor -- beck-seam',
-        what: 'drop the pins clause from the shared seam in references/red-green-refactor.md',
-        claim: '[cls-01] coverage floor -- beck-seam still routes the ask for tests that pin working code',
-      },
-      {
         id: 'PIN3',
         tracker: 'closed',
         verdict: 'caught',
@@ -110,11 +94,11 @@ test('the exhaustive entries, in order, with every field the suite prints', () =
   );
 });
 
-test('each exhaustive entry is well formed and edits a step skill, the seam or the corpus', () => {
+test('each exhaustive entry is well formed and edits a step skill or the corpus', () => {
   assert.deepEqual(
     [
       parseEvasions(exhaustiveEvasions).problems,
-      exhaustiveEvasions.filter((e) => 'op' in e || !e.edits.every(({ file }) => [red, green, refactor, beck, corpus].includes(file))).map((e) => e.id),
+      exhaustiveEvasions.filter((e) => 'op' in e || !e.edits.every(({ file }) => [red, green, refactor, corpus].includes(file))).map((e) => e.id),
     ],
     [[], []],
   );
@@ -153,12 +137,10 @@ test('the branch anchors match the branch label only at the start of a line', ()
 });
 
 test('the pins-clause anchors match their clause however it is wrapped, at every word gap', () => {
-  const wrapped = (clause: string) => clause.replaceAll(' ', '\n      ');
-  const withOr = wrapped(', or which tests to add to code that already works (each such test is a pin)');
-  const withoutOr = wrapped(', which tests to add to code that already works (each such test is a pin)');
+  const clause = ', or which tests to add to code that already works (each such test is a pin)'.replaceAll(' ', '\n      ');
 
   assert.deepEqual(
-    [withOr.replace(findOf('PIN1'), ''), withoutOr.replace(findOf('PIN2'), ''), withOr.replace(findOf('PIN3'), ''), withOr.replace(findOf('PIN4'), '')],
-    ['', '', '', ''],
+    ['PIN1', 'PIN3', 'PIN4'].map((id) => clause.replace(findOf(id), '')),
+    ['', '', ''],
   );
 });

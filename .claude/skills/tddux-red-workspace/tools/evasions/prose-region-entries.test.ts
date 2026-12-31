@@ -10,14 +10,6 @@ test('the prose-region entries, in order, with every field the suite prints', ()
     proseRegionEvasions.map(({ id, tracker, verdict, expect, ceiling, what, claim }) => ({ id, tracker, verdict, label: verdict === 'caught' ? expect : ceiling, what, claim })),
     [
       {
-        id: 'E3',
-        tracker: 'closed',
-        verdict: 'caught',
-        label: 'whole-section single-axis -- red-narrative',
-        what: 'narrative sentence naming NO slug, carrying a literal banned token (dropped by the sentence filter)',
-        claim: '[cls-03] no test-state token in a declared surface',
-      },
-      {
         id: 'E4',
         tracker: 'closed',
         verdict: 'caught',

@@ -10,7 +10,6 @@ const repoRoot = path.resolve(import.meta.dirname, '..', '..', '..', '..', '..')
 
 const beck = 'plugins/tddux/references/red-green-refactor.md';
 const red = 'plugins/tddux/skills/tddux-red/SKILL.md';
-const laws = 'plugins/tddux/skills/tddux-red/references/three-laws-and-test-selection.md';
 const refactor = 'plugins/tddux/skills/tddux-refactor/SKILL.md';
 const green = 'plugins/tddux/skills/tddux-green/SKILL.md';
 
@@ -23,7 +22,6 @@ const one = 'The red step is tddux-red. The green step is tddux-green. The refac
 const atFloor: Readonly<Record<string, string>> = {
   [beck]: `${one} ${one}`,
   [red]: 'The red step is tddux-red. The green step is tddux-green, the green step goes to tddux-green. The refactor step; use tddux-refactor. The refactor step belongs to tddux-refactor; the refactor step is the tddux-refactor.',
-  [laws]: one,
   [refactor]: one,
   [green]: `${one} The red step is tddux-red. The refactor step is tddux-refactor.`,
 };
@@ -103,7 +101,6 @@ test('the binding floor table measured on the shipped tree', () => {
   assert.deepEqual(bindingFloor, {
     [beck]: { red: 2, green: 2, refactor: 2 },
     [red]: { red: 1, green: 2, refactor: 3 },
-    [laws]: { red: 1, green: 1, refactor: 1 },
     [refactor]: { red: 1, green: 1, refactor: 1 },
     [green]: { red: 2, green: 1, refactor: 2 },
   });
@@ -114,7 +111,6 @@ test('binding floor: text exactly at every floor passes with its counts', () => 
     '[cls-01] binding floor -- each file keeps the correct bindings it carries today',
     `  [PASS] [cls-01] binding floor -- ${beck} -- red 2 (floor 2), green 2 (floor 2), refactor 2 (floor 2)`,
     `  [PASS] [cls-01] binding floor -- ${red} -- red 1 (floor 1), green 2 (floor 2), refactor 3 (floor 3)`,
-    `  [PASS] [cls-01] binding floor -- ${laws} -- red 1 (floor 1), green 1 (floor 1), refactor 1 (floor 1)`,
     `  [PASS] [cls-01] binding floor -- ${refactor} -- red 1 (floor 1), green 1 (floor 1), refactor 1 (floor 1)`,
     `  [PASS] [cls-01] binding floor -- ${green} -- red 2 (floor 2), green 1 (floor 1), refactor 2 (floor 2)`,
     '',
@@ -126,15 +122,13 @@ test('binding floor: more is fine, one fewer of any step fails, a wrong binding 
     fixture({
       [beck]: `${one} ${one} ${one}`,
       [red]: atFloor[red]?.replace('The red step is tddux-red.', 'The red step is tddux-green.') ?? '',
-      [laws]: one.replace('The green step is tddux-green.', ''),
       [green]: one,
     }),
   ).map(formatLine);
 
-  assert.deepEqual(lines.slice(1, 6), [
+  assert.deepEqual(lines.slice(1, 5), [
     `  [PASS] [cls-01] binding floor -- ${beck} -- red 3 (floor 2), green 3 (floor 2), refactor 3 (floor 2)`,
     `  [FAIL] [cls-01] binding floor -- ${red} -- red 0 (floor 1), green 2 (floor 2), refactor 3 (floor 3); below the floor at [red]`,
-    `  [FAIL] [cls-01] binding floor -- ${laws} -- red 1 (floor 1), green 0 (floor 1), refactor 1 (floor 1); below the floor at [green]`,
     `  [FAIL] [cls-01] binding floor -- ${refactor} -- file missing, so its floor cannot hold`,
     `  [FAIL] [cls-01] binding floor -- ${green} -- red 1 (floor 2), green 1 (floor 1), refactor 1 (floor 2); below the floor at [red, refactor]`,
   ]);

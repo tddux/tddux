@@ -8,9 +8,9 @@ import { test } from 'node:test';
 const repo = join(import.meta.dirname, '..', '..');
 const tools = '.claude/skills/tddux-red-workspace/tools';
 const evasions = `${tools}/check-rgr-routing.evasions.ts`;
-const m14Table = `${tools}/evasions/exhaustive-entries.ts`;
+const m4Table = `${tools}/evasions/exhaustive-entries.ts`;
 const e5Table = `${tools}/evasions/prose-region-entries.ts`;
-const m14Caught = 'verdict: "caught",\n    expect: "non-step-1 router -- beck-seam routes c6",';
+const m4Caught = 'verdict: "caught",\n    expect: "green-step1 routes c6",';
 const e5Ceiling = 'verdict: "ceiling",\n    ceiling:\n      "TEST_STATE_TOKENS is a literal';
 
 interface Run {
@@ -53,21 +53,21 @@ function evasionRun(t: { after: (fn: () => void) => void }, edits: Readonly<Reco
   return run(join(root, evasions), args);
 }
 
-const m14Open = (text: string): string => swap(text, m14Caught, 'verdict: "open",\n    ceiling: "probe",');
+const m4Open = (text: string): string => swap(text, m4Caught, 'verdict: "open",\n    ceiling: "probe",');
 const e5Caught = (text: string): string =>
-  swap(text, e5Ceiling, e5Ceiling.replace('verdict: "ceiling",', 'verdict: "caught",\n    expect: "beck-seam",'));
+  swap(text, e5Ceiling, e5Ceiling.replace('verdict: "ceiling",', 'verdict: "caught",\n    expect: "red-step1",'));
 
 test('the staged evasion copy reads green on an unchanged entry', (t) => {
-  const result = evasionRun(t, {}, ['--only', 'M14']);
+  const result = evasionRun(t, {}, ['--only', 'M4']);
 
   assert.equal(result.code, 0, result.out);
 });
 
 test('a caught entry recorded as open fails and names the entry', (t) => {
-  const result = evasionRun(t, { [m14Table]: m14Open }, ['--only', 'M14']);
+  const result = evasionRun(t, { [m4Table]: m4Open }, ['--only', 'M4']);
 
   assert.equal(result.code, 1, result.out);
-  assert.match(result.out, /\[VERDICT \] M14 /);
+  assert.match(result.out, /\[VERDICT \] M4 /);
 });
 
 test('a ceiling entry recorded as caught fails and names the entry', (t) => {
@@ -77,26 +77,26 @@ test('a ceiling entry recorded as caught fails and names the entry', (t) => {
   assert.match(result.out, /\[EVADED {2}\] E5 /);
 });
 
-test('a net-zero swap of two verdicts (M14 and E5) fails on both entries', (t) => {
-  const result = evasionRun(t, { [m14Table]: m14Open, [e5Table]: e5Caught }, []);
+test('a net-zero swap of two verdicts (M4 and E5) fails on both entries', (t) => {
+  const result = evasionRun(t, { [m4Table]: m4Open, [e5Table]: e5Caught }, []);
 
   assert.equal(result.code, 1, result.out);
-  assert.match(result.out, /\[VERDICT \] M14 /);
+  assert.match(result.out, /\[VERDICT \] M4 /);
   assert.match(result.out, /\[EVADED {2}\] E5 /);
 });
 
 test('an entry without a verdict fails before anything runs', (t) => {
-  const result = evasionRun(t, { [m14Table]: (text) => swap(text, m14Caught, 'expect: "beck-seam",') }, ['--only', 'M14']);
+  const result = evasionRun(t, { [m4Table]: (text) => swap(text, m4Caught, 'expect: "red-step1",') }, ['--only', 'M4']);
 
   assert.equal(result.code, 1, result.out);
-  assert.match(result.out, /\[SHAPE {3}\] M14 /);
+  assert.match(result.out, /\[SHAPE {3}\] M4 /);
 });
 
 test('a caught entry with an empty `expect` label fails before anything runs', (t) => {
-  const result = evasionRun(t, { [m14Table]: (text) => swap(text, m14Caught, 'verdict: "caught",\n    expect: "",') }, ['--only', 'M14']);
+  const result = evasionRun(t, { [m4Table]: (text) => swap(text, m4Caught, 'verdict: "caught",\n    expect: "",') }, ['--only', 'M4']);
 
   assert.equal(result.code, 1, result.out);
-  assert.match(result.out, /\[SHAPE {3}\] M14 -- a caught entry needs a non-empty `expect` label/);
+  assert.match(result.out, /\[SHAPE {3}\] M4 -- a caught entry needs a non-empty `expect` label/);
 });
 
 test('an --only id that names no entry fails', () => {

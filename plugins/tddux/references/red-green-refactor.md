@@ -54,21 +54,7 @@ tddux-green's decision procedure, step 3, says when each one applies:
 
 ## The seam across the three steps
 
-Each of the three beats above has a different owning skill, and a request belongs to the beat it ASKS
-for -- never to the beat the suite happens to be sitting in. Classify the ask, then take the first
-branch that fits. An ask about which test comes next -- what a test should assert, how to name it,
-how to structure the test being written (arrange-act-assert or given-when-then), whether this test
-fails or will fail for the right reason, how to fit a new test to the way the codebase already
-writes its tests, whether this is a good test, which tests to add to code that already works (each
-such test is a pin) -- is the red step, and the red step is tddux-red. An ask to make a failing
-test pass, by picking and applying the next transformation by priority or a change kind, is the green step, and the
-green step is tddux-green. An ask to add a new behavior, or to change what working code does, starts in
-tddux-red, because production code waits for a failing test, and moves on to
-tddux-green once that test is red. An ask to improve structure or readability without changing behavior --
-clean up this function, tidy this test file, de-duplicate this module -- or saying "I just finished
-making a test pass, what now?" is the refactor step, and the refactor step is tddux-refactor. A
-structure-only tidy of code that happens to live in a test file belongs to tddux-refactor as well, and so
-does a target that carries no tests (characterization tests pin its behavior first). An
-ask about the test itself -- what it should assert, whether it reads well as a test -- is the red
-step, and that step is tddux-red. Anything outside those is not a red-green-refactor-loop request and
-no skill in this loop owns it; say so plainly and answer directly.
+Each of the three beats above has its own skill: the red step is tddux-red, the green step is
+tddux-green, and the refactor step is tddux-refactor. A request belongs to the beat it asks for,
+never to the beat the suite is sitting in, and step 1 of each skill's decision procedure says which
+asks belong to which step.

@@ -13,7 +13,6 @@ const surface: RoutingSurface = {
   kind: 'router',
   owner: 'tddux-red',
   parseMode: 'lettered',
-  variantScope: 'all',
 };
 
 const procedure = (leadIn: string): string => `## Decision procedure\n\n1. ${leadIn}\n   a. That is tddux-red.\n   b. That is tddux-green.\n`;

@@ -1,4 +1,4 @@
-// Ask-class drift: every restatement of the router names the ask classes the seam in red-green-refactor.md names,
+// Ask-class drift: every restatement of the router names the ask classes the seam, step 1 of tddux-red, names,
 // minus the ones it declares it leaves out. Routing facts are compared, never bytes: the words around an ask may
 // change, its tokens may not, and a dropped or added ask fails. Repository-only; nothing here ships with the plugin.
 import { type ClassRoute, isUnresolved } from "../lib/routing/branches.ts";

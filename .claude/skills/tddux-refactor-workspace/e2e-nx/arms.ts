@@ -38,7 +38,7 @@ export const forcingDir = path.join(repoRoot, 'out', 'tddux-forcing');
 
 // The PLACEMENT variant trees on the `placement` arm group: generated copies of plugins/tddux
 // carrying the routing content in variant B (shared table PLUS inline rationale) and variant C
-// (shared table REPLACING the per-skill narrative sections). Built on demand by
+// (shared table linked from step 1 of each SKILL.md). Built on demand by
 // .claude/skills/tddux-red-workspace/variants/build-variants.ts, which hardcodes these same paths.
 // KEEP THE TWO IN SYNC -- if they drift, the arm loads a stale or absent tree and the run silently
 // degrades into a second variant_a baseline, which is the failure mode that looks healthiest.

@@ -6,7 +6,7 @@ import type { RoutingCase } from '../lib/routing/case-routing.ts';
 import type { RoutingSurface } from '../lib/routing/surfaces.ts';
 import { buildContext, type GateContext } from './context.ts';
 import { casesById, editSurface, realGateContext, withoutWords } from './context-edits.ts';
-import { atMostOne, exhaustive, nonStep1Routers } from './exhaustive.ts';
+import { atMostOne, exhaustive } from './exhaustive.ts';
 
 const step1 = (owner: string): RoutingSurface => ({
   id: `${owner}-step1`,
@@ -15,10 +15,7 @@ const step1 = (owner: string): RoutingSurface => ({
   kind: 'router',
   owner,
   parseMode: 'lettered',
-  variantScope: 'all',
 });
-
-const narrative: RoutingSurface = { ...step1('tddux-red'), id: 'red-narrative', heading: 'Narrative', parseMode: 'sentences' };
 
 const procedure = (...branches: string[]): string =>
   ['## Decision procedure', '', '1. Lead.', ...branches.map((b, i) => `   ${'abcdef'.charAt(i)}. ${b}`), ''].join('\n');
@@ -46,13 +43,13 @@ function failures(rendered: readonly string[]): string[] {
   return rendered.filter((line) => line.startsWith('  [FAIL]'));
 }
 
-test('the real tree passes exhaustive, non-step-1 and at-most-one with one row per pair', () => {
+test('the real tree passes exhaustive and at-most-one with one row per pair', () => {
   const context = realGateContext();
-  const rendered = [exhaustive, nonStep1Routers, atMostOne].map((family) => lines(context, family));
+  const rendered = [exhaustive, atMostOne].map((family) => lines(context, family));
 
   assert.deepEqual(
     [rendered.flatMap(failures), rendered.map((r) => r.filter((line) => line.startsWith('  [PASS]')).length)],
-    [[], [39, 49, 13]],
+    [[], [39, 13]],
   );
 });
 
@@ -91,41 +88,6 @@ test('exhaustive fails the one surface that lost its own branch, naming the toke
   assert.deepEqual(failures(lines(fixture({ ...allRouting, 'tddux-green.md': procedure(residual) }), exhaustive)), [
     '  [FAIL] [cls-01] exhaustive -- tddux-green-step1 routes c2 -- no branch on this surface routes it to tddux-red; tokens [what test]',
   ]);
-});
-
-test('a non-step-1 router routes the no-owner case and every case it covers', () => {
-  const context = fixture({ 'tddux-red.md': `${procedure(redBranch, residual)}\n## Narrative\n\nAsking what test comes next is tddux-green. ${residual}\n` }, [
-    step1('tddux-red'),
-    { ...narrative, id: 'other-narrative' },
-  ]);
-
-  assert.deepEqual(lines(context, nonStep1Routers), [
-    '[cls-01] non-step-1 routers -- every case a surface CLAIMS, it routes correctly',
-    '  [PASS] [cls-01] coverage floor -- other-narrative still claims its measured cases -- covers [c2] (floor [])',
-    '  [FAIL] [cls-01] non-step-1 router -- other-narrative routes c2 -- no branch on this surface routes it to tddux-red; tokens [what test]',
-    '  [PASS] [cls-01] non-step-1 router -- other-narrative routes c9 -- declared residual claims no owner, and nothing captures it via #s2',
-    '',
-  ]);
-});
-
-test('a non-step-1 router skips a case it does not cover, and its floor fails when measured cases go missing', () => {
-  const context = fixture({ 'tddux-red.md': `${procedure(redBranch, residual)}\n## Narrative\n\nA good test is tddux-red's.\n` }, [step1('tddux-red'), narrative]);
-
-  assert.deepEqual(lines(context, nonStep1Routers), [
-    '[cls-01] non-step-1 routers -- every case a surface CLAIMS, it routes correctly',
-    '  [FAIL] [cls-01] coverage floor -- red-narrative still claims its measured cases -- ask-words for [c3, c4, c5, c6, c11, c12, c13] have gone MISSING from this surface, which would silently exempt them from the routing assertion below',
-    '  [FAIL] [cls-01] non-step-1 router -- red-narrative routes c9 -- no declared residual terminal on this surface; tokens [argument parsing]',
-    '',
-  ]);
-});
-
-test('a router with no coverage floor of its own has an empty floor', () => {
-  const context = fixture({ 'tddux-red.md': `${procedure(redBranch, residual)}\n## Narrative\n\nThat is tddux-red. ${residual}\n` }, [
-    step1('tddux-red'),
-    { ...narrative, id: 'other-narrative' },
-  ]);
-
-  assert.equal(lines(context, nonStep1Routers)[1], '  [PASS] [cls-01] coverage floor -- other-narrative still claims its measured cases -- covers [] (floor [])');
 });
 
 test('at-most-one passes a case claimed by one procedure and a no-owner case claimed by none', () => {

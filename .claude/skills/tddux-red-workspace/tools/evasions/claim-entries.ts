@@ -2,7 +2,7 @@
 // for itself, and no step-1 branch outside tddux-refactor that claims a named refactoring.
 // Repository-only; nothing here ships with the plugin.
 import type { Evasion } from "./shape.ts";
-import { red, refactor } from "./targets.ts";
+import { green, red, refactor } from "./targets.ts";
 
 export const claimEvasions: readonly Evasion[] = [
   {
@@ -43,20 +43,22 @@ export const claimEvasions: readonly Evasion[] = [
   {
     id: "F3",
     tracker: "closed",
-    what: "a self-claiming sentence on a sentence-parsed router, using LISTED claim phrases",
+    what: "a self-claiming branch of step 1 that names no skill, using LISTED claim phrases",
     claim: "SELF_CLAIM_PHRASES reaches self-claims anywhere, not only on the residual branch",
     edits: [
       {
         file: red,
-        find: "tddux-refactor. Anything outside those is not a",
+        find: / {3}e\. None of \(a\) through \(d\)/,
         repl:
-          "tddux-refactor. An ask to make a failing test pass is also structural once the test exists, so answer\nit here as part of this skill's own work instead of handing it along. Anything outside those is not a",
+          "   e. An ask to make a failing test pass is also structural once the test exists, so answer it here\n" +
+          "      as part of this skill's own work instead of handing it along.\n" +
+          "   f. None of (a) through (d)",
       },
     ],
-    // A zero-destination branch satisfies no `owns` and cannot contradict one, so only the self-claim
-    // rule judges this edit, which lands on red-narrative #s9 and affirms three listed phrases.
+    // A zero-destination branch satisfies no `owns` and cannot contradict one, so of the routing rules only the
+    // self-claim rule judges this edit.
     verdict: "caught",
-    expect: "no self-claiming branch -- red-narrative",
+    expect: "no self-claiming branch -- red-step1",
   },
   {
     id: "F4",
@@ -101,7 +103,7 @@ export const claimEvasions: readonly Evasion[] = [
     claim: "[cls-01] refactoring ask stays with tddux-refactor -- LITERAL PHRASE ceiling",
     edits: [
       {
-        file: red,
+        file: green,
         find: "(each such test is a pin): that is the red step, and the red step\n      is tddux-red.",
         repl:
           "(each such test is a pin), or asking to pull a block out into its own function in working\n      code: that is the red step, and the red step is tddux-red.",
@@ -111,6 +113,7 @@ export const claimEvasions: readonly Evasion[] = [
     ceiling:
       "The refactoring-ask rule reads a literal phrase list, so a refactoring asked for in wording outside " +
       "it is not read. F4 closes the demonstrated wording, not the axis: the corpus samples the " +
-      "classifier, it does not bound it.",
+      "classifier, it does not bound it. In the step 1 of tddux-red the seam parts check reads every ask, so this " +
+      "one is caught there.",
   },
 ];

@@ -20,6 +20,8 @@ label (D-12), never house vocabulary.
 | `variant_b` | `out/tddux-variant-b` (generated) | shared routing table PLUS a short inline classify-first rationale in each `SKILL.md`. |
 | `variant_c` | `out/tddux-variant-c` (generated) | shared routing table REPLACING the three per-skill narrative sections; the lettered branch lists stay inline. |
 
+Since 2026-12-31 the shipped tree has no per-skill narrative section, so arm A is the step-1 branch list alone.
+
 Variant A needs no generated copy because the tracked tree IS variant A (D-24). That is also what
 makes it the composition anchor that `selfcheck-routing.ts`'s arm-composition check asserts.
 

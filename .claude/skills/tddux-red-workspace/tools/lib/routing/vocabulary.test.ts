@@ -222,7 +222,7 @@ test("selfClaimsIn finds no claim in the shipped terminal wording", () => {
   );
 });
 
-test("selfClaimsIn does NOT count a phrase inside a NEGATED clause -- the live laws-classify wording", () => {
+test("selfClaimsIn does NOT count a phrase inside a NEGATED clause -- the live wording of the third law", () => {
   assert.deepEqual(selfClaimsIn("That is the green step, and it is tddux-green's job, not this skill's."), []);
 });
 
