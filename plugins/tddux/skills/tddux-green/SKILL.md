@@ -254,8 +254,8 @@ no GREEN line of its own; a sibling that acts ends with its own line.
 Where you stop depends on whether the test came from tddux-red's loop, which tddux-red starts and keeps
 for a behavior, a test list or a test-first bug fix. Outside it, a request to make a failing test
 pass is done at its GREEN line, which is the last line of the reply. Inside it, write the GREEN line
-as soon as the runs after the change, the project's checks and the done checks pass (when the tests
-did not run, as soon as the change is made and every check that can run passes), in every cycle and
+as soon as the runs after the change, the checks that can run and the done checks pass (when the tests
+did not run, as soon as the change is made and those checks pass), in every cycle and
 before the refactor step starts; it is not the last line of the reply: load the tddux-refactor skill
 next through the Skill tool (unless it is already loaded in this reply and its text is still in view;
 after a compaction, load it again) and follow it for the refactor step, in the same reply and without

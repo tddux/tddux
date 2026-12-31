@@ -50,7 +50,7 @@ const doneCheckPhrases = [
   "is read from the runner's own summaries of the runs after the step's last edit, each test counted once",
   'the passed count of the fast suite when it ran, plus that of each module run or importer run whose test files the fast suite leaves out',
   'else the sum of the passed counts of the module runs and the importer run, with runs that share a test file made together as one command and its one summary read',
-  'never from the run of the new test alone, and never from output a filter cut',
+  'never from output a filter cut, and never from the run of the new test alone, unless every wider run after the last edit was refused: then `<n>` is the passed count of that run, and the sentence before the green line names the refused runs',
   "when a runner's summary gives no passed count",
   'the count is the number of top-level tests its verbose output reports as passed',
   'the check fails only when a run it reads reports neither',
@@ -109,8 +109,9 @@ const runRulePhrases = [
   'split it into one run per package or module instead of using a quieter reporter',
   'a step skill opens it before the first run of a test or a check in the reply, and again when its text is out of view',
   "never install a dependency or download a tool to get a run, beyond what the project's own build tool or wrapper fetches for the dependencies it pins; that changes the project beyond the step",
-  'when a command is refused only because of its form (it was chained or piped, or no rule allows that form yet), you may run the same tests or the same check once more, with the same tool, in a form this file allows',
-  'when a person, a deny rule, a hook or an automatic check refused it, when the reason is unclear, or when the second form is refused too, the refusal covers the run in every form: try no other, and never look for a way around it',
+  'when the refusal message says that a command was refused only because of its form (it was chained or piped, or no rule allows that form yet), you may run the same tests or the same check once more, with the same tool, in a form this file allows',
+  'in every other case, as when a person, a deny rule or a hook refused the run itself or the reason is unclear, and when the second form is refused too, the refusal covers the run in every form: try no other, and never look for a way around it',
+  'a refusal holds for the rest of the reply, in the next steps too. when a person refused a test run, ask for no other test run; after any other refusal, a run of other tests that the step makes, such as the module run, is a run of its own, also when it includes the refused test',
   'a refused check is not run, and one sentence before the report line names it; refused tests do not stop the checks',
   "the tests did not run when there is no shell tool, or when a refusal left the new test, or in a refactor step the tests of the changed code, without a run after the step's last edit",
   'the step still makes its edit, or keeps the one it made, and its report line takes the not-run form for the reason: `green-done.md`, in the same folder as this file, gives it for the green step; tddux-red and tddux-refactor each give theirs in "doing the step"',
@@ -148,6 +149,12 @@ const limitSentences = [
 
 muirTestEach(doingSkills.flatMap((skill) => limitSentences.map((sentence) => ({ skill, sentence }))))('the step skill $skill holds the limit sentence once: $sentence', ({ skill, sentence }) => {
   assert.equal(count(folded(join('plugins', 'tddux', 'skills', skill, 'SKILL.md')), sentence), 1);
+});
+
+test('tddux-refactor applies no further refactoring once its tests cannot run', () => {
+  const sentence = 'When the tests cannot run, or the run after a refactoring is refused, apply no further refactoring: keep the one made and end with the not-run line.';
+
+  assert.equal(count(folded(join('plugins', 'tddux', 'skills', 'tddux-refactor', 'SKILL.md')), sentence), 1);
 });
 
 muirTestEach(['kind-bounded-loop.md', 'kind-mechanism.md', 'kind-data.md'])('%s makes preparation only of a collaborator the new test does not pass, as done check 5 does', (leaf) => {

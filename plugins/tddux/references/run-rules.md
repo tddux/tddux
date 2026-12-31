@@ -39,11 +39,14 @@ count, as `go test`'s does, make each run with the runner's own verbose flag fro
 script or target, through the variable or option it passes to the runner, such as `GOFLAGS=-v`), and when such a run's
 output is cut, split it into one run per package or module instead of using a quieter reporter.
 
-When a command is refused only because of its form (it was chained or piped, or no rule allows that form yet), you may
-run the same tests or the same check once more, with the same tool, in a form this file allows. When a person, a deny
-rule, a hook or an automatic check refused it, when the reason is unclear, or when the second form is refused too, the
-refusal covers the run in every form: try no other, and never look for a way around it. A refused check is not run, and
-one sentence before the report line names it; refused tests do not stop the checks.
+When the refusal message says that a command was refused only because of its form (it was chained or piped, or no rule
+allows that form yet), you may run the same tests or the same check once more, with the same tool, in a form this file
+allows. In every other case, as when a person, a deny rule or a hook refused the run itself or the reason is unclear,
+and when the second form is refused too, the refusal covers the run in every form: try no other, and never look for a
+way around it. A refusal holds for the rest of the reply, in the next steps too. When a person refused a test run, ask
+for no other test run; after any other refusal, a run of other tests that the step makes, such as the module run, is a
+run of its own, also when it includes the refused test. A refused check is not run, and one sentence before the report
+line names it; refused tests do not stop the checks.
 
 The tests did not run when there is no shell tool, or when a refusal left the new test, or in a refactor step the
 tests of the changed code, without a run after the step's last edit. The step still makes its edit, or keeps the one it

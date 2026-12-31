@@ -77,7 +77,8 @@ it pins, and never undo through git, which also discards the developer's uncommi
 run one plain, unfiltered command that exits. With no shell tool, still make the step's edit and
 report the run as not run. Run them before the first refactoring and confirm every test passes, then
 again after each refactoring. When a refactoring turns a test red, undo that refactoring by reversing
-your own edits and stop.
+your own edits and stop. When the tests cannot run, or the run after a refactoring is refused, apply
+no further refactoring: keep the one made and end with the not-run line.
 
 tddux-red also loads this skill inside its loop for a preparation: it names a preparatory refactoring
 that opens the code to the change one test needs, a test it has set aside or will write again. That
