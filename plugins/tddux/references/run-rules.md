@@ -42,8 +42,10 @@ output is cut, split it into one run per package or module instead of using a qu
 With no shell tool, still make the step's edit, and report the run as not run in the step's report line. When the
 session refuses a test command, run the same tests in another form that this file allows, such as the runner's
 installed binary instead of a package script, or one plain command instead of a chained one. A refusal is final for
-the form it refused: never look for a way around it. When every form this file allows is refused, the green step
-keeps its change and its GREEN line says so; `green-done.md`, in the same folder as this file, gives that line.
+the form it refused: never look for a way around it. When every form this file allows is refused, keep the step's
+edit, as with no shell tool, and give the refusal as the reason in the step's report line. `green-done.md`, in the same
+folder as this file, gives that line for the green step; tddux-red and tddux-refactor each give theirs in "Doing the
+step".
 
 ## Installing nothing
 

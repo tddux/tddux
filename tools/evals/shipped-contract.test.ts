@@ -113,7 +113,8 @@ const runRulePhrases = [
   "with no shell tool, still make the step's edit, and report the run as not run in the step's report line",
   'when the session refuses a test command, run the same tests in another form that this file allows',
   'a refusal is final for the form it refused: never look for a way around it',
-  'when every form this file allows is refused, the green step keeps its change and its green line says so',
+  "when every form this file allows is refused, keep the step's edit, as with no shell tool, and give the refusal as the reason in the step's report line",
+  '`green-done.md`, in the same folder as this file, gives that line for the green step; tddux-red and tddux-refactor each give theirs in "doing the step"',
   "undo by reversing the step's own edits with the editing tools",
   'when the edits to reverse are no longer in the conversation, as after a compaction, stop and report instead of reconstructing them',
 ];
@@ -273,11 +274,27 @@ muirTestEach(doneCheckPhrases)('%s lives only in the done checks of green-done.m
   assert.ok(doneChecks.includes(phrase), `${phrase} is outside the done checks section`);
 });
 
-test('green-done.md alone gives the GREEN line of a step whose every test command was refused, and the deviation clause may follow it', () => {
+test('each step gives the report line of a refused test command in one place', () => {
+  assert.deepEqual(
+    shippedMarkdown.filter((file) => folded(file).includes('not run (test command refused)')).sort(),
+    [greenReference, 'plugins/tddux/skills/tddux-red/SKILL.md', 'plugins/tddux/skills/tddux-refactor/SKILL.md'],
+  );
+});
+
+muirTestEach([
+  { skill: 'tddux-red', line: 'RED: applyDiscount should take ten percent off a total -- fails: not run (test command refused); expected an AssertionError on the returned total' },
+  { skill: 'tddux-refactor', line: 'REFACTOR: Extract Function -- tests not run (test command refused)' },
+])('$skill shows its report line of a refused test command and says when it holds', ({ skill, line }) => {
+  const doing = section(readFileSync(join(repo, `plugins/tddux/skills/${skill}/SKILL.md`), 'utf8'), '## Doing the step');
+
+  assert.ok(doing.split('\n').includes(line), `the examples lack: ${line}`);
+  assert.ok(fold(doing).includes('when the session refused every form of the test command that run-rules.md allows'), 'the condition is missing');
+});
+
+test('green-done.md gives the GREEN line of a step whose every test command was refused, and the deviation clause may follow it', () => {
   const text = readFileSync(join(repo, greenReference), 'utf8');
   const form = '`GREEN: <move> -- <test name> passes: not run (test command refused)`';
 
-  assert.deepEqual(shippedMarkdown.filter((file) => folded(file).includes('not run (test command refused)')), [greenReference]);
   assert.ok(section(text, '## The GREEN line').includes(form), 'the GREEN line section lost the form');
   assert.ok(fold(section(text, '## The deviation clause')).includes('after `(no shell tool)` or `(test command refused)` when the tests did not run'));
 });
