@@ -1,0 +1,15 @@
+{
+  "cells": [
+    {
+      "arm": "cases",
+      "ref": "7e6a83fbca709900e81cdb607a8915fc1479da3d",
+      "models": { "claude-sonnet-5-6": 3, "claude-opus-5-6": 3 },
+      "suites": [
+        { "suite": "apply-tddux-green-container" },
+        { "suite": "apply-loop-argument" },
+        { "suite": "routing-tddux-green-ci" },
+        { "suite": "coach-kind" }
+      ]
+    }
+  ]
+}

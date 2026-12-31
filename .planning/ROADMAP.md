@@ -300,7 +300,7 @@ the premises (42-PREMISES.md; Claude's decisions D-23 and D-24, open with Lars a
 - [x] 42-01-PLAN.md -- hash guard over every suite and overlay, the 5.6 model pins, the near-miss and coach cases (wave 1)
 - [x] 42-02-PLAN.md -- the container case (wave 2)
 - [x] 42-03-PLAN.md -- the new-argument loop case (wave 3)
-- [ ] 42-04-PLAN.md -- instruction review, green CI, run set and free dry run; main session (wave 4)
+- [x] 42-04-PLAN.md -- instruction review, green CI, run set and free dry run; main session (wave 4)
 - [ ] 42-05-PLAN.md -- the paid run and the findings; main session (wave 5)
 
 **Pre-planning:** Both, spec first (Claude, 2026-12-20). What is open: what each case's graders must show for its premise to hold -- the Word Wrap case under the kept reuse rule, the DI-registered fake, the new argument -- has no acceptance yet. How is open: fixtures, suite versions and which runs to buy.

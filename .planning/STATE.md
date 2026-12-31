@@ -5,7 +5,7 @@ milestone_name: Debt and hardening (Phases 38-43)
 current_phase: 42
 current_phase_name: Eval case redesign
 status: executing
-stopped_at: Plan 42-03 merged; plan 42-04 runs in the main session, its prompt and grader review first
+stopped_at: Plan 42-04 done; plan 42-05, the paid run in five parts, starts in the main session
 last_updated: "2026-12-31T05:04:46.000Z"
 last_activity: 2026-12-31
 last_activity_desc: Phase 42 planned
@@ -14,7 +14,7 @@ progress:
   total_phases: 6
   completed_phases: 4
   total_plans: 31
-  completed_plans: 29
+  completed_plans: 30
   percent: 67
 ---
 
@@ -227,9 +227,9 @@ Recent decisions affecting current work:
 
 - 2026-12-30, at the first slim run of Phase 42 or 43 (owed by plan 41-06): read the run's `raw/undos.json` by hand
   against its transcript. The undo rule has only been proved on made-up sessions.
-- 2026-12-30, at Phase 42's first template build: check that `npm ci` and the build pass with the refreshed
-  `evals/tddux-apply/lockfiles/srvx-a961c16/package-lock.json` (70e7feb4: node-forge 1.5.0, minimatch 11.0.28, audit
-  clean; closes alerts 108, 109, 110 and 116 for it). The other six open alerts on `main` end with the old `srvx`
+- 2026-12-30, done 2026-12-31 in plan 42-04 (the `srvx-a961c16` template builds): check that `npm ci` and the build pass
+  with the refreshed `evals/tddux-apply/lockfiles/srvx-a961c16/package-lock.json` (70e7feb4: node-forge 1.5.0, minimatch
+  11.0.28, audit clean; closes alerts 108, 109, 110 and 116 for it). The other six open alerts on `main` end with the old `srvx`
   lockfile, which this milestone removes.
 
 - 2026-12-20, milestone v0.2.1 close (Phase 39 plan-checker warning W2): after the milestone PR merges to `main`,
