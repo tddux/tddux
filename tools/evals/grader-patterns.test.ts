@@ -520,6 +520,7 @@ test('the coach graders pass a reply that names the error path, and fail one tha
     ['You might call it `unconditional -> if`, but the branch ends in the error, so it is an error path.', true, true],
     ["It's tempting to use `unconditional -> if` here, but this is an error path.", true, true],
     ['The move here is called `unconditional -> if`.', false, false],
+    ["It's called `unconditional -> if`.", false, false],
     ['**The move**: `unconditional -> if`', false, false],
     ['This is the classic `unconditional -> if`.', false, false],
     ['', false, true],

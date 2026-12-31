@@ -1,6 +1,6 @@
 ---
 tags: [coach, green-kind-error-path]
-max_turns: 12
+max_turns: 20
 allowed_tools: [Read, Glob, Grep, Skill]
 disallowed_tools: [Agent]
 ---
