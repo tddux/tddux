@@ -117,6 +117,12 @@ Lars, 2026-12-30 (02:00 CET): "/lars-mode You are running in AFK mode overnight"
     passes as an impasse, so inside the loop the test would be handed back. Recommendation: use his name, and call it an
     impasse only when the change writes a new function or algorithm. Claude's default until he answers: the shipped text
     stays unclear, as it is.
+24. **May plan 43-02 commit the change that removes routing checks?** Auto mode denied the executor's second commit on
+    2026-12-31 with "Undermining Oversight". The call staged files with a form that names none of them, and the change
+    removes the checks of two reference paragraphs that the plan shortens to a pointer. Task 2 of the plan removes
+    those of three more paragraphs. Recommendation: yes to both commits, files staged by name. Until he answers: the 19
+    files stay uncommitted in worktree agent-aaa2f450a2669dcf8, and plans 43-02, 43-03, 43-11, 43-04, 43-05, 43-09 and
+    43-10 wait.
 17. **Three low or medium threats of Phase 40 stay open in the register** (T-40-02, T-40-04, T-40-24): finished probe or
     tooling runs did not follow a declared control. Recommendation: accept (AR-40-04 in 40-SECURITY.md).
 
