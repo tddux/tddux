@@ -318,18 +318,19 @@ the premises (42-PREMISES.md; Claude's decisions D-23 and D-24, open with Lars a
   3. The cost of a fast-suite run before the change is measured, and the decision to add it or not is recorded with that number.
   4. One eval run of the release suites on Opus 5.6 and Sonnet 5.6 (Lars, 2026-12-31: "Always use Opus 5.6 and Sonnet 5.6, not 5.5", then "But don't remeasure evals already measured on 5.5"; he approved this one run on 2026-12-31 with "1-2: OK", AFK log item 12), at the final plugin commit, meets the EVAL-03 pass rule with no pass rate below the release run beyond run noise, and its result is recorded beside the release run (REL 9c253d50).
 
-**Plans**: 10 plans in 7 waves, on two tracks: the shipped text (01 to 05, one after another) beside the harness and the cases (06 to 08), then the set and the paid run
+**Plans**: 11 plans in 8 waves, on two tracks: the shipped text (01 to 03, 11, 04 and 05, one after another) beside the harness and the cases (06 to 08), then the set and the paid run
 
-- [ ] 43-01-PLAN.md -- one reference for the run rules, the undo forms as the guard has them, the line for a refused test command (wave 1)
+- [x] 43-01-PLAN.md -- one reference for the run rules, the undo forms as the guard has them, the line for a refused test command (wave 1)
 - [ ] 43-02-PLAN.md -- one home for the routing between the skills, and the routing gate on it (wave 2)
 - [ ] 43-03-PLAN.md -- one home for collaborator, default, seam order and deviation clause; Q1 to Q7 (wave 3)
-- [ ] 43-04-PLAN.md -- the green procedure first, step 4 as one list, headed paragraphs, a second reader (wave 4)
-- [ ] 43-05-PLAN.md -- kinds and situations in two tables, no capitals as emphasis, the coach heading; the final plugin commit (wave 5)
-- [ ] 43-06-PLAN.md -- harness: no unseen recheck runs, the native `claude`, `npx --no-install` (wave 1)
-- [ ] 43-07-PLAN.md -- the loop and container cases in new versions with held-out values (wave 2)
-- [ ] 43-08-PLAN.md -- the near-miss, coach and refactor cases in new versions, and the count of opened references (wave 3)
-- [ ] 43-09-PLAN.md -- case review, code review of the phase, green CI, run set, pass rule, SKL-05 record and free dry run; main session (wave 6)
-- [ ] 43-10-PLAN.md -- the paid run and its reading against the release run; main session (wave 7)
+- [ ] 43-11-PLAN.md -- Lars's two answers: the green hands a passed collaborator on, and an impasse only when a simpler test is left; the hand-on case (wave 4)
+- [ ] 43-04-PLAN.md -- the green procedure first, step 4 as one list, headed paragraphs, a second reader (wave 5)
+- [ ] 43-05-PLAN.md -- kinds and situations in two tables, no capitals as emphasis, the coach heading; the final plugin commit (wave 6)
+- [x] 43-06-PLAN.md -- harness: no unseen recheck runs, the native `claude`, `npx --no-install` (wave 1)
+- [x] 43-07-PLAN.md -- the loop and container cases in new versions with held-out values (wave 2)
+- [x] 43-08-PLAN.md -- the near-miss, coach and refactor cases in new versions, and the count of opened references (wave 3)
+- [ ] 43-09-PLAN.md -- case review, code review of the phase, green CI, run set, pass rule, SKL-05 record and free dry run; main session (wave 7)
+- [ ] 43-10-PLAN.md -- the paid run and its reading against the release run; main session (wave 8)
 
 **Pre-planning:** Discuss (Claude, 2026-12-20). What is fixed: the restructure's shape, the named findings and the EVAL-03 pass rule. How is open: the order of edits, the `kinds.md` split, the heading names and the run set.
 **Also in scope for the discussion**: what the coach presents for a green that is two moves (`<move> + <move>`), the part of IN-03 that Phase 41's D-11 left open (41-03-SUMMARY.md).
@@ -339,7 +340,7 @@ the premises (42-PREMISES.md; Claude's decisions D-23 and D-24, open with Lars a
   - `apply-loop-argument` in a new suite version whose grants allow the project's own test script and `npx --no-install`,
     then measured again; its recorded runs keep their inputs (F42-6). The six runs cost 2.61 USD in `cases-42`.
   - The sentence in `green-done.md` check 5 on a collaborator that the test passes in, and then the drafted not-open case
-    of CASE-01 (F42-1). Both wait for Lars's answer to open item 18 of the AFK log.
+    of CASE-01 (F42-1). Lars answered open item 18 of the AFK log on 2026-12-31 (D-32); plan 43-11 writes both.
   - The unclear places in the shipped text F42-2 to F42-4, the near-miss case with its file present (F42-7), and the
     default path of `claude` in the harness (F42-8).
   - The grader and held-out fixes of 42-REVIEW.md in new suite versions of the container, loop and coach cases (F42-9).
@@ -349,7 +350,7 @@ the premises (42-PREMISES.md; Claude's decisions D-23 and D-24, open with Lars a
   - Before MEAS-01, check whether its suites ran in auto mode at the release run: grants that refuse a test command bite
     harder when nothing else can allow it (42-VERIFICATION.md, inferred).
 
-**Measure once**: MEAS-01 and SKL-01's eval are the same run (62 runs, about 19.11 USD, stop at 28.67; Lars, 2026-12-31, D-30 in 43-CONTEXT.md; the first estimate of 5.5 USD was too low). If it reads below the pass rule, a run at the commit before the restructure tells the post-release fixes from the restructure; that run needs its own yes.
+**Measure once**: MEAS-01 and SKL-01's eval are the same run (68 runs, about 21.35 USD, stop at 28.67: the 62 runs at 19.11 USD that Lars approved on 2026-12-31, D-30 in 43-CONTEXT.md, and the hand-on case of plan 43-11; the first estimate of 5.5 USD was too low). If it reads below the pass rule, a run at the commit before the restructure tells the post-release fixes from the restructure; that run needs its own yes.
 **Size**: the restructure alone is about a phase (`.planning/v0.2.0-LARS-REVIEW.md`); if this phase plans past about ten plans, it splits in two, as v0.2.0's roadmap did for its larger phases.
 
 ## Progress
@@ -362,8 +363,8 @@ the premises (42-PREMISES.md; Claude's decisions D-23 and D-24, open with Lars a
 | 39. Eval session safety and inputs | v0.2.1 | 7/7 | Complete    | 2026-12-21 |
 | 40. Git-undo guard and oracle read ban | v0.2.1 | 8/8 | Complete | 2026-12-31 |
 | 41. Eval harness and grader debt | v0.2.1 | 7/7 | Complete | 2026-12-31 |
-| 42. Eval case redesign | v0.2.1 | 5/5 | Gaps found: CASE-01, CASE-02 wait for Lars | - |
-| 43. Step-skill text and re-measure | v0.2.1 | 0/10 | Not started | - |
+| 42. Eval case redesign | v0.2.1 | 5/5 | To re-verify: Lars answered CASE-01, CASE-02 (D-28) | - |
+| 43. Step-skill text and re-measure | v0.2.1 | 4/11 | In Progress | - |
 
 ## Backlog
 

@@ -141,10 +141,11 @@ Every choice is Claude's under `--auto`, unless it quotes Lars.
 These win over the older lines on UNRESOLVED-1 and UNRESOLVED-4 in this file, the research and the plans.
 
 - **D-32:** (Was UNRESOLVED-1.) When the new test passes a collaborator to a public function and an inner function needs
-  it, the green hands it on in the same step. `green-done.md` check 5 says so (plan 43-03). CASE-02 closes without a case.
+  it, the green hands it on in the same step. `green-done.md` check 5 says so (plan 43-11). CASE-02 closes without a case.
 - **D-33:** (Was UNRESOLVED-4.) The names of D-13 are written: a computed expression or a built-in call is
-  `expression -> function`. Step 7 hands the test back only when the change writes a new function or algorithm and a
-  simpler test is left that a higher transformation passes (plan 43-03).
+  `expression -> function`. Step 7 hands such a test back only when the change writes a new function or algorithm and a
+  simpler test is left that a higher transformation passes (plan 43-11). Item 22 did not ask about `(case)`, which keeps
+  today's rule.
 - **D-34:** The RED and REFACTOR lines take the reason `(test command refused)` too (plan 43-01).
 
 ### Order of work
