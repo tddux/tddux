@@ -103,9 +103,33 @@ Every choice is Claude's under `--auto`, unless it quotes Lars.
 
 - **D-22:** An aggregate must not enlarge a paid set unseen. After an aggregate, `run` starts no recheck run unless its
   command asks for rechecks. Test-first, before MEAS-01, with a threat row.
-- **D-23:** The wider grant of the new loop case names one script exactly (`npm run test:vitest`), with no wildcard, and
-  the suite gives no edit right on `package.json`. The session can already run any code through its test files, so the
-  exact script adds no reach. The check that refuses npm rules keeps refusing every other form. It gets a threat row.
+- **D-23:** The wider grant of the new loop case is `Bash(npm run test:vitest -- --run *)`: one script, single-run mode.
+  The suite gives no edit right on `package.json`. The session can already run any code through its test files, so this
+  adds no reach. The check that refuses npm rules stays as it is, and only this suite's row expects exactly this rule.
+  It gets a threat row. (Corrected after the research: the first version allowed the bare script only, which starts
+  watch mode and matches none of the refused calls.)
+
+### Settled after the research (43-RESEARCH.md, Q2, Q3 and Q8)
+
+- **D-24:** A whole first green against a transformation: the transformation when one alone passes the test, else the
+  whole first green. Its own leaf already says so.
+- **D-25:** Reuse against mechanism: mechanism when the new test observes the platform call itself, else reuse. Both
+  leaves already say so.
+- **D-26:** When no candidate is left, the not-open route is taken if at least one was dropped by check 5 alone. In
+  every other case, check 6 included, step 3's next strategy is listed before any stop. Only check 6 is new here: today
+  the text states no outcome for it.
+- **D-27:** Copies that differ in meaning are merged to the fuller rule: how to read a runner that prints no passed
+  count, stopping when the edits to undo have left the conversation, and the three conditions of the deviation clause
+  hold for every skill that needs them. The clause that skips seam level 3 stays as it is while UNRESOLVED-1 is open.
+- **D-28:** The text on routing in `red-green-refactor.md` is a further copy and falls under D-06.
+- **D-29:** For the paid run, the red case is `apply-tddux-red-srvx-v4-r1` as it is, and the refactor case is a new
+  `apply-tddux-refactor-v3` whose `ran-tests` grader counts every granted spelling.
+
+### Open for Lars, added after the research
+
+- **UNRESOLVED-3:** The price. The set of D-17 is 62 runs at about 19.11 USD, with a stop at 28.67; the two release
+  suites alone are about 7.60. The figure he approved for MEAS-01 was about 5.5 USD (AFK log item 21). Plan 10 does not
+  start its paid part before he answers.
 
 ### Order of work
 
@@ -165,6 +189,8 @@ The heading names, the file name of the shared reference, the split into plans a
 
 - A kind question in the coach description: it needs a trigger eval first (W1).
 - A run at the commit before the restructure (D-19).
+- The decision procedures of `tddux-red` and `tddux-refactor` also start past the first 5,000 tokens, wholly or in part,
+  so a compaction loses them too (43-RESEARCH.md, Q1). SKL-01 covers only the green skill. For the backlog.
 
 </deferred>
 

@@ -108,6 +108,10 @@ Lars, 2026-12-30 (02:00 CET): "/lars-mode You are running in AFK mode overnight"
 20. **Threat T-42-22 (medium) stays open:** the plugin eval sessions work in the temp folder, inside the home folder,
     though the plan said outside. Recommendation: accept (AR-42-04 in 42-SECURITY.md), since those sessions have no shell
     tool and a config folder of their own. It does not block.
+21. **How much may the paid run of Phase 43 cost?** Lars approved MEAS-01 at about 5.5 USD. The research prices the two
+    release suites at about 7.60 USD, and the whole set (62 runs, with one red case, one refactor case and the four
+    corrected cases) at about 19.11 USD, with a stop at 28.67. Recommendation: the whole set, since the phase changes all
+    three step skills and the release suites read only green. Claude's default until he answers: no paid run starts.
 17. **Three low or medium threats of Phase 40 stay open in the register** (T-40-02, T-40-04, T-40-24): finished probe or
     tooling runs did not follow a declared control. Recommendation: accept (AR-40-04 in 40-SECURITY.md).
 
