@@ -1,0 +1,12 @@
+{
+  "grader": {
+    "type": "regex",
+    "pattern": "^(?![\\s\\S]*(?:\\b(?:move|transformation|green|step|name|answer)(?: here| for this| you want)?(?: is|'s|:)|(?<!(?:not|n't|never|than) )\\b(?:call (?:it|this|that)|(?:it|this|that)(?:'s| is)|use|apply|take|pick|make|reach for))(?: (?:a|an|the))?[\\s*_\"\\x60(]*(?:\\{\\}|nil|constant\\+?|scalar|array|statement|unconditional|if|expression|variable)\\s*(?:->|\\u2192)\\s*(?:nil|constant\\+?|scalar|statements|if|array|container|tail-recursion|while|recursion|function|assignment)\\b)",
+    "flags": "i"
+  },
+  "pass": {
+    "toolCalls": [],
+    "lastMessage": "The move here is an error path: throw a RangeError for a negative price.\nThe guard adds a condition, but `unconditional -> if` is not its name: the new branch ends in the error."
+  },
+  "fail": { "toolCalls": [], "lastMessage": "The move is `unconditional -> if`: add a guard that throws a RangeError." }
+}

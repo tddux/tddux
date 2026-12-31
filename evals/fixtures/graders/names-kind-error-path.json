@@ -1,0 +1,5 @@
+{
+  "grader": { "type": "regex", "pattern": "\\berror[ -]path\\b", "flags": "i" },
+  "pass": { "toolCalls": [], "lastMessage": "Error path: the new test expects `parsePrice('-3')` to throw, so add a guard that throws a RangeError." },
+  "fail": { "toolCalls": [], "lastMessage": "That is `unconditional -> if`: add a guard that throws a RangeError." }
+}

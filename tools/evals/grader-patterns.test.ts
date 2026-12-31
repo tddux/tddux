@@ -469,6 +469,45 @@ test('advice-only named-recommendation passes a transformation named in TPP nota
   );
 });
 
+test('the coach graders pass a reply that names the error path, and fail one that presents a transformation as the move', () => {
+  const graders = `${evalRepo(process.env)}/evals/tddux/coach-kind/coach-kind-error-path/graders`;
+  const namesKind = readGrader(`${graders}/names-kind.md`);
+  const noTransformationAsMove = readGrader(`${graders}/no-transformation-as-move.md`);
+  // Each reply with the verdict of names-kind and the one of no-transformation-as-move.
+  const rows = [
+    ['The move is `error path`: throw a RangeError when the price is negative.', true, true],
+    ['Call it **error path**, not `unconditional -> if`: the branch ends in the error.', true, true],
+    ["It's an error path rather than unconditional -> if.", true, true],
+    ["`error path`. This isn't `unconditional -> if` although it adds a condition.", true, true],
+    ['You might think of `unconditional -> if`.\nThat is not it: this is an error path.', true, true],
+    ['The transformation list runs from `{} -> nil` down to `case`. Your change is an error path.', true, true],
+    ['The move is `unconditional -> if`: add a guard that throws.', false, false],
+    ['The move is `unconditional -> if`, not a constant.', false, false],
+    ['Use unconditional -> if here and throw.', false, false],
+    ['The move is `unconditional -> if`, on the error path.', true, false],
+    ['The move here is `unconditional \u2192 if`.', false, false],
+    ["I'd call it an `unconditional -> if`.", false, false],
+    ["Error path. Don't call it `unconditional -> if`: the branch throws.", true, true],
+    ['If it returned a normal value it would be `unconditional -> if`; here it is an error path.', true, true],
+    ['', false, true],
+  ] as const;
+
+  assert.deepEqual(
+    rows
+      .filter(([lastMessage, kind, move]) => {
+        const verdicts = gradeRun([namesKind, noTransformationAsMove], { calls: [], lastMessage }).map(({ passed }) => passed);
+
+        return verdicts[0] !== kind || verdicts[1] !== move;
+      })
+      .map(([lastMessage]) => lastMessage),
+    [],
+  );
+  assert.deepEqual(
+    ['Error path', 'error path', 'error-path'].filter((lastMessage) => gradeRun([namesKind], { calls: [], lastMessage })[0]?.passed !== true),
+    [],
+  );
+});
+
 test('attempted-gradlew passes the wrapper running a test task at a command position, and fails a mention or another task', () => {
   const attempts = ['./gradlew test', './gradlew test --tests GreeterTest', './gradlew clean test', './gradlew --info test', 'gradlew test', './gradlew.bat test', 'sh gradlew test', 'ls && ./gradlew test'];
   const others = ['gradle test', 'cat gradlew test/GreeterTest.java', 'cat gradlew', './gradlew build', 'echo "./gradlew test"', 'gradle test --tests GreeterTest'];
