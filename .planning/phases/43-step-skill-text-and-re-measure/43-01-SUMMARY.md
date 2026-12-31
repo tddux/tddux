@@ -3,8 +3,7 @@ phase: 43-step-skill-text-and-re-measure
 plan: 01
 subsystem: skill-text
 tags: [skills, references, run-rules, git-undo-guard, text-pins]
-# Tasks 1 and 2 are done. The orchestrator sets this to complete once Task 3 is.
-status: partial
+status: complete
 
 requires:
   - phase: 40-git-undo-guard
@@ -16,8 +15,8 @@ provides:
 affects: [43-02, 43-03, 43-04, 43-05, 43-08, 43-10]
 
 actuals:
-  tasks: 2
-  # The count of the range below. It holds four merges and commits of other plans; six commits that change code or shipped
+  tasks: 3
+  # Counted at 750c2e63, before the three commits of the second reading of Task 3. The count of the range below. It holds four merges and commits of other plans; six commits that change code or shipped
   # text are this plan's, listed under "Task commits".
   commits: 21
 plan_head_before: 0971677ed6167763632b500c1142b242c7221698
@@ -104,8 +103,7 @@ coverage:
 **The rules on finding, limiting and running the project's tests, on installs and on undoing stand once, in
 `run-rules.md`, which all three step skills open; a refused test command now has its own words and its own report line.**
 
-Tasks 1 and 2 are done, and the findings of Task 3's four instruction reviews are fixed or declined as the orchestrator
-decided. The record of those reviews is the orchestrator's.
+All three tasks are done. The record of the four instruction reviews stands under "Instruction reviews".
 
 ## Accomplishments
 
@@ -134,6 +132,9 @@ decided. The record of those reviews is the orchestrator's.
 | 2, item 23 | 993ead2d | feat(43-01): give the RED and REFACTOR lines the refused test command too |
 | 3, fixes of the findings | ec5a86bc | fix(43-01): let a refusal end the run, not only the refused form |
 | 3, fixes of the findings | 750c2e63 | test(43-01): pin each run rule once and check the undo options |
+| 3, main session | 46653a96 | fix(43-01): count a refused run of the new test as not run |
+| 3, second reading | 2042269f | fix(43-01): say how far a refusal reaches |
+| 3, second reading | 355443b6 | fix(43-01): close three gaps between the rules on a refusal |
 
 ## Sizes
 
@@ -261,11 +262,57 @@ red-line graders, and the REFACTOR one fails the refactor-line graders, as its n
 
 The whole `check` scripts, Stryker and evals were not run; CI runs the first after the push.
 
+## Instruction reviews
+
+Run on the merged change at 8f3b1827, each asked whether the refusal text can be read as leave to get around a refusal.
+The two thermos reviewers and the skill reviewer had seen no earlier finding. The fixed text was then read again by a
+fresh behavior reviewer of `lars-review-agent-instructions`, who walked it through seven sessions and accepted it at
+2042269f; its last three notes are fixed in 355443b6. Claude ran the reviews and decided what to fix.
+
+| Reviewer | Verdict | Findings |
+|---|---|---|
+| lars-review-agent-instructions | accepted | 18 findings: 18 fixed, 0 declined |
+| plugin-dev:skill-reviewer | accepted | 8 findings: 8 fixed, 0 declined |
+| claude-thermo-nuclear-reviewer | accepted | 7 findings: 6 fixed, 1 declined |
+| claude-thermo-nuclear-code-quality-reviewer | accepted | 9 findings: 9 fixed, 0 declined |
+
+Ids: B and W are the behavior and writing lens of `lars-review-agent-instructions`, R and N its second reading, S the
+skill reviewer, T the thermos reviewer, Q the thermos quality reviewer. Findings with one cause share a row.
+
+| Finding | Outcome | Commit or reason |
+|---|---|---|
+| B1, T1, S1: the refusal paragraph lets a denied run go on in another spelling | fixed | ec5a86bc; one retry for a refused form stays, as Lars accepted in D-31, where S1 wanted none |
+| B2, W4, T2, S2, Q1: a session without a shell never opens the rule written for it | fixed | ec5a86bc |
+| B3, S4: nothing to keep when the refusal comes before the edit | fixed | ec5a86bc |
+| B4, T6, S6: the undo list reads as complete | fixed | ec5a86bc |
+| B5: the stop no longer names the edits not reversed | fixed | ec5a86bc |
+| W1, T3, S5: do the checks run when the tests were refused | fixed | ec5a86bc; they run, as the only evidence left, where S5 wanted them skipped |
+| W2: no rule for a refused check | fixed | ec5a86bc |
+| W3: "another form" cannot be worked out | fixed | ec5a86bc; by allowing one retry, and only for a refused form |
+| W5, S8: two statements of when to open the file | fixed | ec5a86bc |
+| T4: some runs refused, others not | fixed | ec5a86bc, 46653a96 |
+| T5: PIN lines and set-aside tests without a run | fixed | ec5a86bc |
+| T7: the verbose-flag rule now binds all three steps | declined | D-27 merges to the fuller rule on purpose |
+| S3: the plain-command rule is lost when the file is not opened | fixed | ec5a86bc |
+| S7: the compaction stop is missing from two stop lists | fixed | ec5a86bc |
+| Q2: the check for the no-shell example line could not fail | fixed | 750c2e63 |
+| Q3: seven rules pinned twice | fixed | 750c2e63 |
+| Q4: the undo test compares names, not options | fixed | 750c2e63 |
+| Q5: the `npx` rule and its exception stand apart | fixed | ec5a86bc; only the exception moved, the paragraph keeps its form |
+| Q6: "the tests did not run" has no name | fixed | ec5a86bc |
+| Q7, Q8, Q9: a green-only clause, a narrower install ban, a pointer to nothing | fixed | ec5a86bc |
+| R1: no legal GREEN line when only the new test could run | fixed | 2042269f |
+| R2: how far a refusal reaches | fixed | 2042269f; a person's refusal covers every test run, Claude's choice |
+| R3: the two refusal rules overlap | fixed | 2042269f; "no rule allows that form yet" stays, as Lars accepted in D-31 |
+| R4: the GREEN timing waits for a refused check | fixed | 2042269f |
+| R5: does a refactor step go on without its tests | fixed | 2042269f |
+| N1, N2, N3: refusal of the form by a person, runs never made, the ending of a sweep | fixed | 355443b6 |
+
+At 355443b6: 747 tests in guard-docs, shipped-contract, loop-text, leaf-read-text, green-kinds and check-skills pass,
+and `check-skills.ts` and `check-hygiene.ts` exit 0. Sizes there: red 395 lines, green 440, refactor 356, run-rules.md 79.
+
 ## Open
 
-- Task 3: the record of the reviews, and whether the fixed text needs another look.
-- When only some runs were refused, the report comes from the runs after the last edit. A GREEN line can then say
-  `passes` although the refused run was the one that holds the new test; only the sentence before the line shows it.
 - The graders under `evals/` that say a refused test command is not a missing shell describe the text before this plan.
 - `actuals.tokens` is left out, since the tokens of this run were not measured on the scale of the estimate.
 - CHANGELOG.md has no entry for this change; no task of this plan asks for one.
