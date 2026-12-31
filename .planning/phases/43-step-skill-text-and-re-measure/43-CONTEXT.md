@@ -1,7 +1,7 @@
 # Phase 43: Step-skill text and re-measure - Context
 
 **Gathered:** 2026-12-31 (`/gsd-discuss-phase 43 --analyze --auto`, Claude; AFK, no human in the loop)
-**Status:** Ready for planning, with two questions open for Lars (UNRESOLVED-1 and UNRESOLVED-2)
+**Status:** Ready for planning, with two questions open for Lars (UNRESOLVED-1 and UNRESOLVED-4)
 
 <domain>
 ## Phase Boundary
@@ -127,13 +127,13 @@ Every choice is Claude's under `--auto`, unless it quotes Lars.
 
 ### Open for Lars, added after the research
 
-- **UNRESOLVED-3:** The price. The set of D-17 is 62 runs at about 19.11 USD, with a stop at 28.67; the two release
-  suites alone are about 7.60. The figure he approved for MEAS-01 was about 5.5 USD (AFK log item 21). Plan 10 does not
-  start its paid part before he answers.
+- **D-30** (was UNRESOLVED-3): The price. The whole set of D-17 and D-29 runs: 62 runs at about 19.11 USD, with a stop
+  at 28.67. Lars, 2026-12-31: "Item 10, 15, 16, 17, 19, 20, 21: OK" (AFK log item 21 holds the recommendation).
 - **UNRESOLVED-4:** What step 7 does with a plain computed expression. The oracle settled the names of D-13: a computed
   expression or a built-in call is `expression -> function` (43-ORACLE.md). With that name, step 7 would call
-  `return a + b` an impasse. Claude's recommendation: write the names, and let step 7's impasse apply only when the
-  change writes a new function or algorithm, which is the reason step 7 gives today. Until he answers (AFK log item
+  `return a + b` an impasse. Claude's recommendation, after 43-ORACLE.md, Q43-3: write the names, and let step 7
+  hand the test back only when the change writes a new function or algorithm and a simpler test is left that a higher
+  transformation passes. The first condition is Claude's proposal; the second is Martin's own practice. Until he answers (AFK log item
   22), the sentences of D-13 are not written and step 7 keeps its meaning.
 
 ### Order of work
@@ -148,10 +148,9 @@ Every choice is Claude's under `--auto`, unless it quotes Lars.
 - **UNRESOLVED-1:** What the green does with a collaborator that the test passes to a public function and an inner one
   needs (AFK log item 18, F42-1). High impact, since it is a rule of the shipped skill. Claude's recommendation: the
   green hands it on in the same step. No plan writes this rule, or builds the not-open case, before he answers.
-- **UNRESOLVED-2:** What the GREEN line says when a shell exists but every allowed test command was refused (F42-5). The
-  line's form is public vocabulary, so it is his. Claude's recommendation: the step may try another form that the run
-  rules already allow, never a way around the refusal; then it keeps the change and writes
-  `passes: not run (test command refused)`. Until he answers, the text stays as it is.
+- **D-31** (was UNRESOLVED-2): When a shell exists but every allowed test command was refused (F42-5), the step may try
+  another form that the run rules already allow, never a way around the refusal; then it keeps the change and writes
+  `passes: not run (test command refused)`. Lars, 2026-12-31: "Item 10, 15, 16, 17, 19, 20, 21: OK" (AFK log item 19).
 
 ### Claude's Discretion
 

@@ -30,3 +30,22 @@ Asked 2026-12-31 by Claude, one `oracle` call on Martin's posts. The text below 
 - So the question goes to Lars (UNRESOLVED-4, AFK log item 22), and the shipped text waits.
 
 Coverage: the oracle read eight posts in full, among them all four on the premise.
+
+## Q43-3: is a need for `expression -> function` an impasse? (asked after Lars's question of 2026-12-31)
+
+- **Stated.** An impasse is the point where the next test cannot pass without redoing the whole algorithm. It comes at
+  the test after a poor low-priority move, not at that move.
+- **Stated.** A separate rule: when an implementation seems to need a low transformation, look for a simpler test.
+- **Shown.** With no simpler test left, he takes `expression -> function` without complaint, several times. He
+  criticizes it once, where another test could be passed by a higher transformation.
+- **Not settled.** No post has the sum of two arguments, or says whether so small a step must look for a simpler test.
+
+## Q43-4: a new argument that an inner function needs (for UNRESOLVED-1)
+
+- **Martin: no rule.** The closest example (2019, types and tests) adds the parameter to two inner functions within the
+  step that answers the test, without comment. Another example prepares first while a test is red.
+- **Beck and the others** were asked in Phase 42 (42-ORACLE.md, Q42-3): a 2021 piece on nearly this case passes the test
+  first, TDD by Example does so in Ch. 14, and only the 2025 instructions for a coding agent put structure first.
+- **Inferred (oracle, 60 of 100).** When the test cannot pass without the inner parameter, the same step is acceptable.
+
+Coverage: 55 of 77 posts read in full for these two; the rest are mostly on other subjects.

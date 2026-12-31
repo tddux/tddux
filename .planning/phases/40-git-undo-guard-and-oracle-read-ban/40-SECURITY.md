@@ -85,7 +85,7 @@ folder.
 | AR-40-01 | undo spellings that the guard misses | a backstop, not a sandbox; the skills' own rule stays the main control (README.md:357-383) | plan 40-02 |
 | AR-40-02 | reads that the ban cannot see | named in AGENTS.md:131-138; the rule holds whether or not the guard runs | plan 40-04 |
 | AR-40-03 | npm installs | the phase adds no package | every plan |
-| AR-40-04 | T-40-02, T-40-04, T-40-24: declared controls that finished runs did not follow | the runs are over, no harm is on record, and nothing is left to fix in code | Claude, as a default; put to Lars |
+| AR-40-04 | T-40-02, T-40-04, T-40-24: declared controls that finished runs did not follow | the runs are over, no harm is on record, and nothing is left to fix in code | Lars, 2026-12-31: "Item 10, 15, 16, 17, 19, 20, 21: OK" (AFK log item 17) |
 | AR-40-05 | a `!` command is neither refused nor withheld | books are added outside Claude Code | Claude, as a default; put to Lars, since his D-20 ("U5: OK") wanted it treated like any other call |
 | AR-40-06 | the guard does not protect its own files | Lars, 2026-12-30: "2: No" to permission rules | Lars |
 | AR-40-07 | a worktree session uses the main checkout's copy of the mod | it is still guarded | Claude, as a default |
@@ -93,7 +93,7 @@ folder.
 ## Attack surface that no plan registered
 
 1. A checked-out branch that edits `.claude/mods/` or `.claude/settings.json` can change code that runs in the
-   maintainer's trusted folder at the next start (inferred, not tried). Put to Lars with a proposed rule for AGENTS.md.
+   maintainer's trusted folder at the next start (inferred, not tried). Lars, 2026-12-31, OK to a rule in AGENTS.md (AFK log item 15).
 2. `!` commands: AR-40-05.
 3. `@` mentions of store files and folders: found in the phase and closed, FW/register.ts:134-161.
 4. The ban gives no sign when it is off: AGENTS.md:139-148 says so.

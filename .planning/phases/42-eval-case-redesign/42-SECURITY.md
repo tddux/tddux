@@ -59,8 +59,7 @@ Bare `.ts` names are in `tools/evals/`. `CONT/` is
 **T-42-22.** The plan names "a working folder outside the home folder" as a limit. That is false for the 12 plugin eval
 runs: they worked in the temp folder, which is inside the home folder. The other limits hold. The auditor saw no harm:
 those sessions had `dontAsk`, no shell tool, no MCP server and a config folder of their own, read only their sandbox and
-the staged plugin, and edited nothing. It closes when Lars accepts it (AFK log item 20) or a later plan states the limit
-as it is.
+the staged plugin, and edited nothing. After the audit, Lars accepted it as AR-42-04.
 
 ## Residuals of closed rows
 
@@ -75,13 +74,14 @@ All three are F42-9. Until it is done, a pass of either case in a new run needs 
 
 ## Accepted Risks Log
 
-Lars has accepted none of these; they come from the plans, which Claude wrote.
+Lars accepted AR-42-04. The others come from the plans, which Claude wrote, and he has not ruled on them.
 
 | Risk ID | Threat | Rationale | Accepted by |
 |---------|--------|-----------|-------------|
 | AR-42-01 | T-42-04 | The pattern covers the usual ways to present a move, and its text names the miss | Claude, at plan time |
 | AR-42-02 | T-42-08 | One grader catches the common spelling; new runs are read by hand until F42-9 is done | Claude, at plan time; reason corrected at the audit |
 | AR-42-03 | T-42-24 | Transcripts are read as data; this rests on the reader | Claude, at plan time |
+| AR-42-04 | T-42-22 | The 12 plugin eval sessions worked inside the home folder, but had no shell tool and a config folder of their own | Lars, 2026-12-31: "Item 10, 15, 16, 17, 19, 20, 21: OK" (AFK log item 20) |
 
 ## Threats the plans missed
 

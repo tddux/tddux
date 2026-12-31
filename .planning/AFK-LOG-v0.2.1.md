@@ -120,6 +120,20 @@ Lars, 2026-12-30 (02:00 CET): "/lars-mode You are running in AFK mode overnight"
 17. **Three low or medium threats of Phase 40 stay open in the register** (T-40-02, T-40-04, T-40-24): finished probe or
     tooling runs did not follow a declared control. Recommendation: accept (AR-40-04 in 40-SECURITY.md).
 
+**Answers of 2026-12-31.** Lars: "Item 18, 22: Have you asked the oracle? / Item 10, 15, 16, 17, 19, 20, 21: OK /
+Leftover scratch folders: OK / /plugin-authoring Item 14: Could a Claude mod close the gap?"
+
+- Item 10: closed. The 11 merged worktrees named to him are removed, with their branches; none held a link.
+- Items 16, 17, 19, 20 and 21: closed as recommended (40-SECURITY.md, 42-SECURITY.md, D-30 and D-31 in 43-CONTEXT.md).
+- Item 15: accepted; the rule is drafted in AGENTS.md and gets its review before it is committed.
+- Scratch folders: guard-40, review-40-03-deep, plan-41-02, plan-42-02, plan-42-03 and cases-42-dry are deleted.
+- Items 18 and 22: open. For 18 the oracle had been asked in Phase 42 (Q42-3), but not Martin on this exact case; for 22
+  only about the names. Both asked since: 43-ORACLE.md, Q43-3 and Q43-4. Item 18's recommendation stands. Item 22's now
+  reads: hand the test back only when the change writes a new function or algorithm and a simpler test is left.
+- Item 14: open. "The engine raises no event for it" was too strong: it holds for `tool.call`. In 2.1.358,
+  `session.append` is documented to see every row a conversation keeps, before it is stored, and the three `!` commands
+  of this session were stored as user rows. A mod could so withhold the output from the model. Not tried.
+
 ## Decision log (append only; stamped with `date -u`)
 
 | UTC | Call (Claude's unless quoted) | Evidence |
