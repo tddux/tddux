@@ -492,6 +492,7 @@ test('the committed templates.json pins six GildedRose recipes with clone-relati
     'srvx',
     'srvx-a961c16',
     ...checkRecipes.map(([name]) => name),
+    'gilded-rose-ts-word-wrap-green',
   ]);
   // The kata, its lockfile and its arm as gilded-rose-ts-armed has them; the overlays make every test pass first.
   const armed = kata('gilded-rose-ts-armed');
@@ -513,6 +514,13 @@ test('the committed templates.json pins six GildedRose recipes with clone-relati
     [armedGreen?.arm, ['overlays/placeholders-green', 'overlays/golden-master-no-conjured', 'overlays/conjured-red'], { spec: 'test/vitest/conjured.spec.ts' }],
   );
   assert.deepEqual([green?.arm, green?.overlay, green?.red], [null, 'overlays/placeholders-green', null]);
+  // The unarmed kata with the word wrap code, green throughout.
+  const wordWrapGreen = kata('gilded-rose-ts-word-wrap-green');
+  assert.deepEqual(kataOf(wordWrapGreen), kataOf(kata('gilded-rose-ts')));
+  assert.deepEqual(
+    [wordWrapGreen?.arm, wordWrapGreen?.overlay, wordWrapGreen?.red, wordWrapGreen?.green],
+    [null, ['overlays/placeholders-green', 'overlays/word-wrap-green'], null, true],
+  );
   // The build proves each of the three green apart from its red spec.
   assert.deepEqual([armedGreen?.green, conjuredRedGreen?.green, green?.green], [true, true, true]);
   assert.deepEqual(
@@ -573,7 +581,7 @@ test('every gilded-rose recipe reads the kata lockfile committed in this reposit
       kataRecipes.filter(([, entry]) => entry.lockfile.from !== 'lockfiles/gilded-rose-ts/package-lock.json').map(([name]) => name),
       hash,
     ],
-    [11, [], pin],
+    [12, [], pin],
   );
 });
 
