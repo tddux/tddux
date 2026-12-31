@@ -5,8 +5,8 @@ milestone_name: Debt and hardening (Phases 38-43)
 current_phase: 42
 current_phase_name: Eval case redesign
 status: executing
-stopped_at: All five plans of Phase 42 done; next are verification, code review, security, validation and learnings
-last_updated: "2026-12-31T06:26:23.000Z"
+stopped_at: Phase 42 waits for Lars (AFK log item 18) and its security audit; Phase 43 context gathered, research next
+last_updated: "2026-12-31T09:42:00.000Z"
 last_activity: 2026-12-31
 last_activity_desc: Phase 42 paid run done
 state_head: 193d0def

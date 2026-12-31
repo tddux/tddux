@@ -100,6 +100,11 @@ Lars, 2026-12-30 (02:00 CET): "/lars-mode You are running in AFK mode overnight"
     Recommendation: the green hands it on, as both blind readers did and as the Beck piece in 42-ORACLE.md advises; Phase
     43 writes that into `green-done.md`, and the drafted case measures it there. CASE-02 (spent budget) is recorded as
     not provable and closed without a case. Claude's default until he answers: Phase 42 builds the four other cases.
+19. **What does the GREEN line say when a shell exists but every allowed test command was refused?** (F42-5; UNRESOLVED-2
+    in 43-CONTEXT.md.) Today only `not run (no shell tool)` exists, and the four failed loop runs had no wording to use.
+    The line's form is public vocabulary. Recommendation: the step may try another form that the run rules already
+    allow, never a way around the refusal; then it keeps the change and writes `passes: not run (test command refused)`.
+    Claude's default until he answers: the shipped text stays as it is.
 17. **Three low or medium threats of Phase 40 stay open in the register** (T-40-02, T-40-04, T-40-24): finished probe or
     tooling runs did not follow a declared control. Recommendation: accept (AR-40-04 in 40-SECURITY.md).
 
@@ -172,3 +177,5 @@ Lars, 2026-12-30 (02:00 CET): "/lars-mode You are running in AFK mode overnight"
 | 2026-12-31, after 06:11Z | `cases-42` part 1: one Sonnet container run, 0.2119 USD beside 0.20, all ten graders passed. Its `raw/undos.json` was read by hand against the transcript and reads true: one Edit that stood, a GREEN line, nothing unfollowed. It lists no undo, so the first later run that does is read the same way. The set goes on with part 2 | 42-05-PLAN.md Task 1 |
 | 2026-12-31, after 06:26Z | `cases-42` complete: 24 runs, 6.16 USD beside 7.77, one aggregate. Container 6 of 6, near miss 6 of 6, coach 6 of 6, loop with an argument 2 of 6 (Sonnet 2 of 3, Opus 0 of 3). The four failures ran no test: the case's grants refuse the project's own test script, and the skill text has no wording for a refused command (F42-5, F42-6, for Phase 43; nothing was repaired or run again). Six plugin eval runs had first failed to start, at no cost, because the harness looked for the npm install of Claude Code; they were started over with the path set. No run undid an edit, so the undo check is still unproven on a real undo | evals/results/cases-42/FINDINGS.md |
 | 2026-12-31, after 09:28Z | Phase 42 verification: `gaps_found`, 3 of 6. Success criteria 1 and 2 (CASE-01, CASE-02) are not met and wait for Lars (item 18); the loop case says too little when it fails. ROADMAP.md now carries the work handed to Phase 43. A gap-closure plan for criteria 1 and 2 would presume his answer, so none is made; the phase stays open while the other gates run | 42-VERIFICATION.md |
+| 2026-12-31T09:42Z | Phase 42 code review: 0 critical, 7 warnings, 5 info. Five fixed, seven handed to Phase 43 as F42-9. The aggregate had written a `recheck.json` that would have bought two more Opus runs; it is deleted. Validation audit: partial, since CASE-01 and CASE-02 have no case. The security audit is running | 42-REVIEW-DISPOSITION.md, 42-VALIDATION.md |
+| 2026-12-31T09:42Z | Phase 43 discussed while Phase 42 waits for item 18. The paid run also takes one red and one refactor case, since the release run read green text only. New open item 19 | 43-CONTEXT.md |
