@@ -185,9 +185,9 @@ the test asks for.
   one line, `GREEN: <move> -- <test name> passes; <n> tests green`, or
   `GREEN: <move> -- <test name> passes: not run (no shell tool)` when it has no shell
   tool, or `GREEN: <move> -- <test name> passes: not run (test command refused)` when the
-  session refused every form of the test command it may use, where the move is the
-  transformation's name or, for a green the transformation list has no transformation for,
-  the move name of its kind from its `references/kinds.md`, adding
+  session refused the test runs, where the move is the transformation's name or, for a
+  green the transformation list has no transformation for, the move name of its kind from
+  its `references/kinds.md`, adding
   `-- deviation: chose <move> over <move> because <reason>` when it picked a lower-priority
   transformation on purpose. That index lists seven change kinds and four situations, each
   with its own reference. The kinds are an error path, a condition edit, a call to code that

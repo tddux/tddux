@@ -62,7 +62,9 @@ Run the tests with the project's own test command. Before the first run of a tes
 reply, open `${CLAUDE_PLUGIN_ROOT}/references/run-rules.md` with the Read tool: it says how to find,
 limit and run the project's commands, and how to undo an edit. Never install a dependency or download
 a tool to get a run, beyond what the project's own build tool or wrapper fetches for the dependencies
-it pins, and never undo through git, which also discards the developer's uncommitted work.
+it pins, and never undo through git, which also discards the developer's uncommitted work. Make each
+run one plain, unfiltered command that exits. With no shell tool, still make the step's edit and
+report the run as not run.
 
 Before the change, run the new test alone and confirm it is red, then run the tests of the module the
 new test exercises, so a test that was already failing is seen before any code changes, then the type
@@ -93,10 +95,10 @@ as three separate commands, one right after another, with no other command betwe
 not cheap, skip it and say so in one sentence before the GREEN line. The change passes when every test
 in these runs passes.
 
-When the change passes, run the project's own type check, formatter and lint, in that order, so lint
-reads the formatted lines, each found where the test command is found (run-rules.md says where), or
-in the tool's own config file. The script, target or config only tells which tool and settings the
-project uses. Run lint and the formatter as that tool's installed binary (`node_modules/.bin`,
+When the change passes, or when there is a shell but the tests did not run, run the project's own
+type check, formatter and lint, in that order, so lint reads the formatted lines, each found where the
+test command is found (run-rules.md says where), or in the tool's own config file. The script, target
+or config only tells which tool and settings the project uses. Run lint and the formatter as that tool's installed binary (`node_modules/.bin`,
 `npm exec --no -- <tool>`, the venv or the toolchain, never a form that can download it), with the
 production files the change edited as its only paths, and never on a test file; run the type check as
 the project defines it, in a mode that writes no files, such as `tsc --noEmit`, and read its
@@ -114,8 +116,8 @@ nowhere is not run and not mentioned. A check whose tool is not already in the p
 language's toolchain is not run either, and one sentence before the GREEN line names that check and
 where the project names it. A check whose tool only a build tool or wrapper provides, such as a
 `./gradlew` or `./mvnw` plugin task or a tool `uv run` would sync that the venv does not already hold,
-is not run, and the same sentence before the GREEN line names it; with no shell tool, none of these
-checks runs.
+is not run, and the same sentence before the GREEN line names it. Nothing is installed to run a check,
+and with no shell tool, none of these checks runs.
 
 A finding counts against the change only when it is on a line the change added or changed, or is in a
 production file and the check's run before the change did not have it; any other finding is not the
@@ -213,7 +215,8 @@ when a test that passed
 before is now failing after an unrelated change (a regression to diagnose, never to pass with a
 special case for its input); when a test other than the new one fails before the change (the
 paragraph above says what the stop sentence names); when two candidates in turn failed, or an undo
-left a test red (the undo paragraph says what to name); when no candidate matches a transformation or
+left a test red (the undo paragraph says what to name); when the edits to reverse are no longer in the
+conversation (run-rules.md says what to name); when no candidate matches a transformation or
 a kind (step 4 says what to name); when two kinds pass and their Nearest neighbor sections do not pick
 one (step 4 says what to name); when a change turns red earlier tests that the new test
 contradicts, outside tddux-red's loop (the exception paragraph says what to name); when the code is
@@ -251,11 +254,12 @@ no GREEN line of its own; a sibling that acts ends with its own line.
 Where you stop depends on whether the test came from tddux-red's loop, which tddux-red starts and keeps
 for a behavior, a test list or a test-first bug fix. Outside it, a request to make a failing test
 pass is done at its GREEN line, which is the last line of the reply. Inside it, write the GREEN line
-as soon as the runs after the change, the project's checks and the done checks pass (with no shell
-tool, or when every allowed form of the test command was refused, as soon as the change is made and
-the checks pass), in every cycle and before the refactor step starts; it is not the last line of the reply: load the tddux-refactor skill next through the Skill tool (unless it is already loaded in
-this reply and its text is still in view; after a compaction, load it again) and follow it for the refactor step, in the same reply and without asking; it returns to
-tddux-red for the next test. A step that stopped and reported ends the loop; when this step stops,
+as soon as the runs after the change, the project's checks and the done checks pass (when the tests
+did not run, as soon as the change is made and every check that can run passes), in every cycle and
+before the refactor step starts; it is not the last line of the reply: load the tddux-refactor skill
+next through the Skill tool (unless it is already loaded in this reply and its text is still in view;
+after a compaction, load it again) and follow it for the refactor step, in the same reply and without
+asking; it returns to tddux-red for the next test. A step that stopped and reported ends the loop; when this step stops,
 its last message lists the loop's report lines first, as tddux-red says, then the stop sentence.
 Write the GREEN line exactly in the form green-done.md defines, inside the loop as well. The reply
 ends on the last report line, followed only by a stopped step's one sentence: a next step the answer

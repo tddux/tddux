@@ -1,8 +1,8 @@
 # Run rules
 
 Scope: how tddux-red, tddux-green and tddux-refactor find, limit and run the project's test command and its checks,
-what they never install, and how they undo an edit. Each step skill opens it before its first run of a test or a
-check, and again when its text is out of view. Which runs a step makes, and when, stands in the step's own skill.
+what they never install, and how they undo an edit. A step skill opens it before the first run of a test or a check in
+the reply, and again when its text is out of view. Which runs a step makes, and when, stands in the step's own skill.
 
 ## Finding the command
 
@@ -16,11 +16,11 @@ config.
 Take the command with the runner, script, target and options the project gives, as one command that runs the tests or
 a check, with no install, download or chained command and no form that can download a tool (such as `npx` without
 `--no` or `--no-install`, `pnpm dlx` or `uvx`): drop a pipe, redirect or filter, and turn a `cd` into the folder's own
-script or the runner's own path option; a line that holds more than that is not the project's command. A script or
-target whose body installs anything or holds a form that can download a tool, such as `pnpm dlx`, `yarn dlx`, `bunx`
-or `uvx`, is not the project's command; `npx` or `npm exec` without `--no` or `--no-install` is allowed, as the
-command itself or in a script or target's body, only for a tool already in a `node_modules/.bin` of the project or its
-workspace root, named with no version and no `--package` or `-p`. A project's own build tool or wrapper that fetches
+script or the runner's own path option; a line that holds more than that is not the project's command. `npx` or
+`npm exec` without `--no` or `--no-install` is allowed, as the command itself or in a script or target's body, only for
+a tool already in a `node_modules/.bin` of the project or its workspace root, named with no version and no `--package`
+or `-p`. A script or target whose body installs anything or holds a form that can download a tool, such as `pnpm dlx`,
+`yarn dlx`, `bunx` or `uvx`, is not the project's command. A project's own build tool or wrapper that fetches
 the dependencies or distribution the project pins, such as `./gradlew <task>`, `./mvnw <goal>`, `cargo test` or
 `uv run` without `--with`, counts as neither an install nor a form that can download a tool, as the command itself or
 in a script or target's body, unless the goal, task or an option names or applies a plugin the project's build file
@@ -39,23 +39,28 @@ count, as `go test`'s does, make each run with the runner's own verbose flag fro
 script or target, through the variable or option it passes to the runner, such as `GOFLAGS=-v`), and when such a run's
 output is cut, split it into one run per package or module instead of using a quieter reporter.
 
-With no shell tool, still make the step's edit, and report the run as not run in the step's report line. When the
-session refuses a test command, run the same tests in another form that this file allows, such as the runner's
-installed binary instead of a package script, or one plain command instead of a chained one. A refusal is final for
-the form it refused: never look for a way around it. When every form this file allows is refused, keep the step's
-edit, as with no shell tool, and give the refusal as the reason in the step's report line. `green-done.md`, in the same
-folder as this file, gives that line for the green step; tddux-red and tddux-refactor each give theirs in "Doing the
-step".
+When a command is refused only because of its form (it was chained or piped, or no rule allows that form yet), you may
+run the same tests or the same check once more, with the same tool, in a form this file allows. When a person, a deny
+rule, a hook or an automatic check refused it, when the reason is unclear, or when the second form is refused too, the
+refusal covers the run in every form: try no other, and never look for a way around it. A refused check is not run, and
+one sentence before the report line names it; refused tests do not stop the checks.
 
-## Installing nothing
+The tests did not run when there is no shell tool, or when a refusal left no test run after the step's last edit.
+The step still makes its edit, or keeps the one it made, and its report line takes the not-run form for the reason:
+`green-done.md`, in the same folder as this file, gives it for the green step; tddux-red and tddux-refactor each give
+theirs in "Doing the step". When only some of the step's test runs were refused, report from the runs made after the
+last edit, and name each refused run in one sentence before the report line.
 
-Never install a dependency to get a run, beyond what the project's own build tool or wrapper fetches for the
-dependencies it pins; that changes the project beyond the step. Nothing is installed to run a check.
+## Installs and downloads
+
+Never install a dependency or download a tool to get a run, beyond what the project's own build tool or wrapper
+fetches for the dependencies it pins; that changes the project beyond the step.
 
 ## Undoing an edit
 
 Undo by reversing the step's own edits with the editing tools, and never undo through git, which also discards the
-developer's uncommitted work. Each of these forms is an undo through git:
+developer's uncommitted work. Each of these forms is an undo through git, and so is any other git command that puts a
+file back or discards a change:
 
 - `git checkout` when it overwrites files
 - `git restore`, unless it only unstages
@@ -66,5 +71,5 @@ developer's uncommitted work. Each of these forms is an undo through git:
 - `git checkout-index -f` or `-a`
 - `git read-tree -u`
 
-When the edits to reverse are no longer in the conversation, as after a compaction, stop and report instead of
-reconstructing them.
+When the edits to reverse are no longer in the conversation, as after a compaction, stop and report, naming the
+edits not reversed, instead of reconstructing them.
