@@ -6,8 +6,8 @@
 <domain>
 ## Phase Boundary
 
-Seven eval cases, three redesigned and four new, whose premises are proved before a session is bought, and one paid run
-of exactly these cases. No shipped skill text changes and no harness or grader type changes.
+Four new eval cases, whose premises are proved before a session is bought, and one paid run of exactly these cases. Three
+redesigned cases were in scope too, until their premises failed the blind reading (D-23, D-24). No shipped skill text changes and no harness or grader type changes.
 
 </domain>
 
@@ -129,6 +129,21 @@ Every choice is Claude's under `--auto`. Q42-1 to Q42-3 went to the `oracle` age
   `/lars-review-agent-instructions` before the first paid run, and its findings are fixed or recorded. Lars, 2026-12-31:
   "Keep in mind to review changes to relevant artifacts using /lars-review-agent-instructions". The orchestrator runs
   it, because an executor cannot start agents.
+
+### After the research and the blind reading (2026-12-31, Claude; put to Lars as AFK log item 18)
+
+- **D-23:** The blind reading of D-09 is done (`42-PREMISES.md`). The spent-budget case is not provable: nothing is built
+  or bought for it. It replaces D-07 and D-08.
+- **D-24:** The not-open case and its loop twin are not built in this phase. Two fresh readers let the green add what the
+  cases call a preparation. The shipped sentence is settled in Phase 43 first; the drafted code in `42-RESEARCH.md`
+  (Code Examples) then gets the expectation that the ruling gives it and joins Phase 43's paid run. It replaces D-01 to
+  D-06 for this phase.
+- **D-25:** This phase builds and buys four cases: container, new argument, near miss and coach. That is 4 x 2 models x 3
+  runs = 24 runs, estimate 7.77 USD from the rates in `42-RESEARCH.md` finding 6, hard stop 11.65 USD. It replaces the
+  count of D-19; its other limits stand.
+- **D-26:** The guard of D-17 pins every suite folder and every overlay that exists at the phase's base commit, by
+  extending the `pinned` table of `apply-suites.test.ts`.
+- **D-27:** No recheck runs: `aggregate` runs once, after the last part, and no `run` follows it.
 
 ### Claude's Discretion
 

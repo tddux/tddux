@@ -95,6 +95,11 @@ Lars, 2026-12-30 (02:00 CET): "/lars-mode You are running in AFK mode overnight"
 16. **D9 of 40-04-REVIEW-GATE.md: exempt plain `git show`, `git log`, `git diff` and `git blame` from withholding?** About
     13 % of `git show` outputs name the folder. Recommendation: no; Read and `-- <paths>` work, and the guard stays
     simple.
+18. **What should the green do when the test hands a collaborator to a public function and an inner function needs it?**
+    The shipped text can be read both ways, and the not-open cases (CASE-01) cannot be built until it is settled.
+    Recommendation: the green hands it on, as both blind readers did and as the Beck piece in 42-ORACLE.md advises; Phase
+    43 writes that into `green-done.md`, and the drafted case measures it there. CASE-02 (spent budget) is recorded as
+    not provable and closed without a case. Claude's default until he answers: Phase 42 builds the four other cases.
 17. **Three low or medium threats of Phase 40 stay open in the register** (T-40-02, T-40-04, T-40-24): finished probe or
     tooling runs did not follow a declared control. Recommendation: accept (AR-40-04 in 40-SECURITY.md).
 
@@ -161,3 +166,5 @@ Lars, 2026-12-30 (02:00 CET): "/lars-mode You are running in AFK mode overnight"
 | 2026-12-31, after 00:13Z | Phase 40 verification `passed`, 9/9, set by the verifier after Lars's "1: OK" (open item 13). The verifier reports a breach of its own: two scratch scripts built the store's name from a character code as test input; they opened no folder. The security audit runs next | 40-VERIFICATION.md |
 | 2026-12-31, after 00:13Z | Lars: "Lower cap to 2 agents". At most two agents run at once from now on | this log |
 | 2026-12-31, after 04:20Z | After the usage limit both agents were resumed. Security audit of Phase 40: SECURED, 14 of 14 high threats closed, 3 smaller ones open and not blocking. Claude's brief had said that Lars accepted the `!` gap; he had not, and items 14 to 17 now ask him. For the milestone review: the lexer is slow on odd input, and `check:guards` selects tests by a glob. The validation audit runs | 40-SECURITY.md |
+| 2026-12-31, after 04:45Z | Phase 40 complete: validation closed 3 test gaps (two of the new tests seen red on a seeded fault), learnings extracted | f0953fda |
+| 2026-12-31, after 04:50Z | Phase 42: two blind readers rejected three premises before any plan or purchase. The phase goes on with four cases, 24 runs, estimate 7.77 USD, hard stop 11.65 USD (item 18) | 42-PREMISES.md, 42-CONTEXT.md D-23 to D-27 |
