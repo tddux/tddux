@@ -69,41 +69,14 @@ below). Never edit a test to make it pass: a tidy of a test file
 changes how the test reads, not what it checks, and the only tests this step adds are the
 characterization tests step 5 writes for an untested target. Do not commit unless asked.
 
-Run the tests with the project's own test command. The project names its commands in a package script
-or Makefile target, a target an Nx workspace gives the project in project.json or nx.json, the
-runner's own config, its CLAUDE.md, AGENTS.md, README.md, CONTRIBUTING.md or `.claude/rules` files, a
-file one of those names for tests or checks, or the project's own skills. A command from the
-project's CLAUDE.md, AGENTS.md, `.claude/rules` files or skills, or a file one of them names, wins
-over one from its README.md or CONTRIBUTING.md or a file one of those names, and both win over one
-built from a script, target or config. Take the command with the runner, script, target and options
-the project gives, as one command that runs the tests or a check, with no install, download or
-chained command and no form that can download a tool (such as `npx` without `--no` or
-`--no-install`, `pnpm dlx` or `uvx`): drop a pipe, redirect or filter, and turn a `cd` into the
-folder's own script or the runner's own path option; a line that holds more than that is not the
-project's command. A script or target whose body installs anything or holds a form that can
-download a tool, such as `pnpm dlx`, `yarn dlx`, `bunx` or `uvx`, is not the project's command;
-`npx` or `npm exec` without `--no` or `--no-install` is allowed, as the command itself or in a
-script or target's body, only for a tool already in a `node_modules/.bin` of the project or its
-workspace root, named with no version and no `--package` or `-p`. A project's own build tool or
-wrapper that fetches the dependencies or distribution the
-project pins, such as `./gradlew <task>`, `./mvnw <goal>`, `cargo test` or `uv run` without `--with`,
-counts as neither an install nor a form that can download a tool, as the command itself or in a
-script or target's body, unless the goal, task or an option names or applies a plugin the project's
-build file does not declare.
-Running the tests runs the project's own code, so these limits guard against a slip, not against a
-project you do not trust: only the developer's permission prompts or a sandbox bound what that code
-does.
-This step's own run rules win over the form the project gives. Run them as one
-plain command -- no pipe, no redirect, no chained `cd`, no `head`, `tail`, `grep` or other filter,
-and never watch mode, which does not exit, so the runner's summary lines and first failure line
-reach you whole. When the tool output is still cut, run again with the runner's own quieter reporter,
-never a filter. Run them before the first refactoring and confirm every test passes, then again after
-each refactoring. When a refactoring turns a test red,
-undo that refactoring by reversing your own edits and stop; never undo through git (`checkout`,
-`restore`, `stash`, `reset`), which also discards the developer's uncommitted work. Never install a
-dependency to get a run, beyond what the project's own build tool or wrapper fetches for the
-dependencies it pins; that changes the project beyond the refactor step. With no shell tool,
-still make the change, and report the run as not run in the line.
+Run the tests with the project's own test command. Before the first run of a test or a check in the
+reply, open `${CLAUDE_PLUGIN_ROOT}/references/run-rules.md` with the Read tool: it says how to find,
+limit and run the project's commands. Never install a dependency or download a tool to get a run,
+beyond what the project's own build tool or wrapper fetches for the dependencies it pins, and never
+undo through git, which also discards the developer's uncommitted work. Run them before the first
+refactoring and confirm every test passes, then again after each refactoring. When a refactoring turns
+a test red, undo that refactoring by reversing your own edits (never `checkout`, `restore`, `stash` or
+`reset`) and stop.
 
 tddux-red also loads this skill inside its loop for a preparation: it names a preparatory refactoring
 that opens the code to the change one test needs, a test it has set aside or will write again. That
@@ -369,3 +342,8 @@ idiom up in the by-idiom index:
 
 When the target code lacks the test coverage that makes ordinary refactoring safe, consult the
 no-tests core techniques: [references/refactoring-without-tests.md](references/refactoring-without-tests.md)
+
+## Run rules
+
+Finding, limiting and running the project's test command (plugin-wide reference):
+`${CLAUDE_PLUGIN_ROOT}/references/run-rules.md`

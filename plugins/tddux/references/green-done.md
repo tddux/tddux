@@ -21,8 +21,8 @@ read the change and the tests as written.
    hand, never from the run of the new test alone, and never from output a filter cut. When a runner's summary gives
    no passed count, as `go test`'s does, the count is the number of top-level tests its verbose output reports as
    passed (`--- PASS:` lines not indented under another test), added over the runs split per package or module;
-   tddux-green's run paragraph says how those runs are made. Reading the runner's own per-test lines is not
-   counting by hand. The check
+   `run-rules.md`, in the same folder as this file, says how those runs are made. Reading the runner's own per-test
+   lines is not counting by hand. The check
    fails only when a run it reads reports neither a passed count nor per-test pass lines. A skipped test is never counted, and a run with any failing test gets no GREEN line.
 2. **No test changed.** The step stops when any edit it made touched test code: a test deleted, skipped,
    commented out or edited, an assertion removed, or an expected value replaced with what the code returns. The

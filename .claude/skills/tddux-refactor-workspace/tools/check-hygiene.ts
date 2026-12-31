@@ -24,7 +24,7 @@ const emailRe = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g;
 // Characters inside a single "..." run that trip the no-verbatim gate.
 const quoteThreshold = 120;
 // The file counts of the two scan sets as measured on the full tree.
-export const scopeCounts: HygieneCounts = { wide: 214, verbatim: 211 };
+export const scopeCounts: HygieneCounts = { wide: 215, verbatim: 212 };
 // The skill trees the scan reads, each its SKILL.md and references.
 export const hygieneSkillTrees = ['tddux-refactor', 'tddux-green', 'tddux-red', 'tddux-coach'] as const;
 

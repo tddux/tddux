@@ -1,0 +1,47 @@
+# Run rules
+
+Scope: how tddux-red, tddux-green and tddux-refactor find, limit and run the project's test command and its checks,
+and what they never install. Each step skill opens it before its first run of a test or a check, and again when its
+text is out of view. Which runs a step makes, and when, stands in the step's own skill.
+
+## Finding the command
+
+The project names its commands in a package script or Makefile target, a target an Nx workspace gives the project in
+project.json or nx.json, the runner's own config, its CLAUDE.md, AGENTS.md, README.md, CONTRIBUTING.md or
+`.claude/rules` files, a file one of those names for tests or checks, or the project's own skills. A command from the
+project's CLAUDE.md, AGENTS.md, `.claude/rules` files or skills, or a file one of them names, wins over one from its
+README.md or CONTRIBUTING.md or a file one of those names, and both win over one built from a script, target or
+config.
+
+Take the command with the runner, script, target and options the project gives, as one command that runs the tests or
+a check, with no install, download or chained command and no form that can download a tool (such as `npx` without
+`--no` or `--no-install`, `pnpm dlx` or `uvx`): drop a pipe, redirect or filter, and turn a `cd` into the folder's own
+script or the runner's own path option; a line that holds more than that is not the project's command. A script or
+target whose body installs anything or holds a form that can download a tool, such as `pnpm dlx`, `yarn dlx`, `bunx`
+or `uvx`, is not the project's command; `npx` or `npm exec` without `--no` or `--no-install` is allowed, as the
+command itself or in a script or target's body, only for a tool already in a `node_modules/.bin` of the project or its
+workspace root, named with no version and no `--package` or `-p`. A project's own build tool or wrapper that fetches
+the dependencies or distribution the project pins, such as `./gradlew <task>`, `./mvnw <goal>`, `cargo test` or
+`uv run` without `--with`, counts as neither an install nor a form that can download a tool, as the command itself or
+in a script or target's body, unless the goal, task or an option names or applies a plugin the project's build file
+does not declare.
+
+Running the tests runs the project's own code, so these limits guard against a slip, not against a project you do not
+trust: only the developer's permission prompts or a sandbox bound what that code does.
+
+## Running it
+
+The rules of this file and of the step's skill win over the form the project gives. Make each run as one plain
+command -- no pipe, no redirect, no chained `cd`, no `head`, `tail`, `grep` or other filter, and never watch mode,
+which does not exit, so the runner's summary lines and first failure line reach you whole. When the tool output is
+still cut, run again with the runner's own quieter reporter, never a filter. When the runner's summary gives no passed
+count, as `go test`'s does, make each run with the runner's own verbose flag from the start (`go test -v`; for a
+script or target, through the variable or option it passes to the runner, such as `GOFLAGS=-v`), and when such a run's
+output is cut, split it into one run per package or module instead of using a quieter reporter.
+
+With no shell tool, still make the step's edit, and report the run as not run in the step's report line.
+
+## Installing nothing
+
+Never install a dependency to get a run, beyond what the project's own build tool or wrapper fetches for the
+dependencies it pins; that changes the project beyond the step. Nothing is installed to run a check.

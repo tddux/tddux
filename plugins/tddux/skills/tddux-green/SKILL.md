@@ -58,47 +58,20 @@ Change production code only, as little as the transformation needs, and leave th
 written: it is the specification. A simpler test from step 7 is the red step's work, for the tddux-red
 skill, and tidying the green code is the refactor step's.
 
-Run the tests with the project's own test command. The project names its commands in a package script
-or Makefile target, a target an Nx workspace gives the project in project.json or nx.json, the
-runner's own config, its CLAUDE.md, AGENTS.md, README.md, CONTRIBUTING.md or `.claude/rules` files, a
-file one of those names for tests or checks, or the project's own skills. A command from the
-project's CLAUDE.md, AGENTS.md, `.claude/rules` files or skills, or a file one of them names, wins
-over one from its README.md or CONTRIBUTING.md or a file one of those names, and both win over one
-built from a script, target or config. Take the command with the runner, script, target and options
-the project gives, as one command that runs the tests or a check, with no install, download or
-chained command and no form that can download a tool (such as `npx` without `--no` or
-`--no-install`, `pnpm dlx` or `uvx`): drop a pipe, redirect or filter, and turn a `cd` into the
-folder's own script or the runner's own path option; a line that holds more than that is not the
-project's command. A script or target whose body installs anything or holds a form that can
-download a tool, such as `pnpm dlx`, `yarn dlx`, `bunx` or `uvx`, is not the project's command;
-`npx` or `npm exec` without `--no` or `--no-install` is allowed, as the command itself or in a
-script or target's body, only for a tool already in a `node_modules/.bin` of the project or its
-workspace root, named with no version and no `--package` or `-p`. A project's own build tool or
-wrapper that fetches the dependencies or distribution the
-project pins, such as `./gradlew <task>`, `./mvnw <goal>`, `cargo test` or `uv run` without `--with`,
-counts as neither an install nor a form that can download a tool, as the command itself or in a
-script or target's body, unless the goal, task or an option names or applies a plugin the project's
-build file does not declare.
-Running the tests runs the project's own code, so these limits guard against a slip, not against a
-project you do not trust: only the developer's permission prompts or a sandbox bound what that code
-does.
-This step's own run rules win over the form the project gives. Before the change,
-run the new test alone and confirm it is red, then run the tests of the module the new test
-exercises, so a test that was already failing is seen before any code changes, then the type check
-as the checks paragraph below says, keeping every finding it reports in any file, so a finding
+Run the tests with the project's own test command. Before the first run of a test or a check in the
+reply, open `${CLAUDE_PLUGIN_ROOT}/references/run-rules.md` with the Read tool: it says how to find,
+limit and run the project's commands. Never install a dependency or download a tool to get a run,
+beyond what the project's own build tool or wrapper fetches for the dependencies it pins, and never
+undo through git, which also discards the developer's uncommitted work.
+
+Before the change, run the new test alone and confirm it is red, then run the tests of the module the
+new test exercises, so a test that was already failing is seen before any code changes, then the type
+check as the checks paragraph below says, keeping every finding it reports in any file, so a finding
 already there is seen too; before the first edit to each production file, lint that file once as the
 checks paragraph says (a lint that cannot be narrowed runs once, before the first edit); when a
-candidate
-changes another module, run that module's tests before applying it too. After the change,
+candidate changes another module, run that module's tests before applying it too. After the change,
 run the new test alone again, then the tests of every module you ran before the change, so a change
-that turns another test red is seen. Run each as one plain command -- no pipe, no redirect, no chained
-`cd`, no `head`, `tail`, `grep` or other filter, and never watch mode, which does not exit, so the
-runner's summary lines and first failure line reach you whole. When the tool output is still cut, run
-again with the runner's own quieter reporter, never a filter. When the runner's summary gives no
-passed count, as `go test`'s does, make each run with the runner's own verbose flag from the start
-(`go test -v`; for a script or target, through the variable or option it passes to the runner, such as
-`GOFLAGS=-v`), and when such a run's output is cut, split it into one run per package or module
-instead of using a quieter reporter.
+that turns another test red is seen.
 
 When every test in those module runs passes, widen the run. First the importer run: search the test
 files for an import of each production module the change edited, and run together every test file
@@ -121,7 +94,7 @@ not cheap, skip it and say so in one sentence before the GREEN line. The change 
 in these runs passes.
 
 When the change passes, run the project's own type check, formatter and lint, in that order, so lint
-reads the formatted lines, each found where the test command is found (the run paragraph above), or
+reads the formatted lines, each found where the test command is found (run-rules.md says where), or
 in the tool's own config file. The script, target or config only tells which tool and settings the
 project uses. Run lint and the formatter as that tool's installed binary (`node_modules/.bin`,
 `npm exec --no -- <tool>`, the venv or the toolchain, never a form that can download it), with the
@@ -139,10 +112,10 @@ write or fix mode on any other file; a read-only check that cannot be narrowed t
 included, runs as named, and only its findings in those files are read. A check the project names
 nowhere is not run and not mentioned. A check whose tool is not already in the project or its
 language's toolchain is not run either, and one sentence before the GREEN line names that check and
-where the project names it. Nothing is installed to run a check, and a check whose tool only a build
-tool or wrapper provides, such as a `./gradlew` or `./mvnw` plugin task or a tool `uv run` would
-sync that the venv does not already hold, is not run, and the same sentence before the GREEN line
-names it; with no shell tool, none of these checks runs.
+where the project names it. A check whose tool only a build tool or wrapper provides, such as a
+`./gradlew` or `./mvnw` plugin task or a tool `uv run` would sync that the venv does not already hold,
+is not run, and the same sentence before the GREEN line names it; with no shell tool, none of these
+checks runs.
 
 A finding counts against the change only when it is on a line the change added or changed, or is in a
 production file and the check's run before the change did not have it; any other finding is not the
@@ -223,9 +196,7 @@ still needed and the test. When step 8's done check 5 fails on an edit a prepara
 the change as green-done.md says, then take this paragraph's route instead of the done-check stop.
 
 Never undo through git (`checkout`, `restore`, `stash`, `reset`), which also discards the developer's
-uncommitted work. Never install a dependency to get a run, beyond what the project's own build tool or
-wrapper fetches for the dependencies it pins; that changes the project
-beyond the green step. With no shell tool, still make the change, and report the run as not run in the line.
+uncommitted work.
 
 The new test is the one tddux-red handed over, or the one the developer asked you to make pass. After
 an expectation hand-back, tddux-red hands over each earlier test it changed together with the new
@@ -459,6 +430,8 @@ clause. Do not frame any transformation as mandatory.
   [references/fibonacci-worked-example.md](references/fibonacci-worked-example.md)
 - Paired functional/imperative TypeScript plus TCO-safe recursion guidance:
   [references/typescript-and-tco.md](references/typescript-and-tco.md)
+- Finding, limiting and running the project's test command and checks (plugin-wide reference):
+  `${CLAUDE_PLUGIN_ROOT}/references/run-rules.md`
 - The done checks, then the GREEN line's form, its move, its count and the deviation clause
   (plugin-wide reference):
   `${CLAUDE_PLUGIN_ROOT}/references/green-done.md`

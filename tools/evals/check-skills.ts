@@ -1,8 +1,8 @@
 // Skill-contract check: each doing skill (tddux-red, tddux-green, tddux-refactor) has a `## Doing the step` section before its
 // `## Decision procedure`, every report line its examples show passes the committed line graders under
 // evals/**/graders/, its `## Two modes` Explain-mode bullet carries the hand-off phrase, its Doing section points to that
-// bullet and repeats neither the phrase nor "is or means" (in any case), its Doing section runs tests as one plain
-// command and keeps the runner's summary lines and first failure line whole, and neither its SKILL.md nor its references keep the advise-only stance; tddux-coach exists, links the doing skills' references in place, and holds only ASCII,
+// bullet and repeats neither the phrase nor "is or means" (in any case), its Doing section names run-rules.md, which
+// runs tests as one plain command and keeps the runner's summary lines and first failure line whole, and neither its SKILL.md nor its references keep the advise-only stance; tddux-coach exists, links the doing skills' references in place, and holds only ASCII,
 // the public contact and short quotes; every
 // skill's description fits the skill listing, every SKILL.md stays under 500 lines, no skill has a when_to_use key
 // (trigger text belongs in the description), and the tddux-refactor and tddux-coach descriptions carry the hand-off phrase. A full run (no skill
@@ -62,9 +62,11 @@ const stancePhrases = [
 // uncommitted work. Matched like the stance phrases.
 const undoRule = 'never undo through git';
 
-// Each doing skill's Doing section keeps a test run's evidence whole, so a pipe, redirect or filter never hides a failing
-// run, and reruns with the runner's quieter reporter when the tool still cuts the output; the same clause in all three
-// keeps the copies from drifting apart. Matched like the stance phrases, in the Doing section only.
+// The run rules the doing skills share, from the plugin root; each Doing section names them.
+const runRulesReference = 'references/run-rules.md';
+
+// The run rules keep a test run's evidence whole, so a pipe, redirect or filter never hides a failing run, and rerun with
+// the runner's quieter reporter when the tool still cuts the output. Matched like the stance phrases, in run-rules.md.
 export const runOutputRule =
   "one plain command -- no pipe, no redirect, no chained `cd`, no `head`, `tail`, `grep` or other filter, and never watch mode, which does not exit, so the runner's summary lines and first failure line reach you whole. when the tool output is still cut, run again with the runner's own quieter reporter, never a filter";
 
@@ -280,6 +282,20 @@ function checkStance(repo: string, tree: string, problems: string[]): void {
   }
 }
 
+function checkRunRules(repo: string, problems: string[]): void {
+  const path = `${pluginRoot}/${runRulesReference}`;
+
+  if (!existsSync(`${repo}/${path}`)) {
+    problems.push(`${path}: missing`);
+
+    return;
+  }
+
+  if (!fold(readFileSync(`${repo}/${path}`, 'utf8')).toLowerCase().includes(runOutputRule)) {
+    problems.push(`${path}: lacks "${runOutputRule}"`);
+  }
+}
+
 // The form a report line takes when the session has no shell, so the tests did not run.
 function isNoShell(line: string): boolean {
   return /\bnot run\b/.test(line);
@@ -309,6 +325,7 @@ export function lintSkills(repo: string, only?: readonly string[]): SkillReport 
 
   if (selected.length > 0) {
     stanceTrees.push(`${pluginRoot}/references`);
+    checkRunRules(repo, problems);
   }
 
   for (const tree of stanceTrees) {
@@ -408,8 +425,8 @@ function checkDoingSkill(repo: string, spec: DoingSkill, graders: ReadonlyMap<st
     problems.push(`${path}: ${doingHeading} does not name the next skill ${next}`);
   }
 
-  if (!fold(section).toLowerCase().includes(runOutputRule)) {
-    problems.push(`${path}: ${doingHeading} lacks "${runOutputRule}"`);
+  if (!section.includes(runRulesReference)) {
+    problems.push(`${path}: ${doingHeading} does not name ${runRulesReference}`);
   }
 
   checkHandOff(path, text, section, problems);

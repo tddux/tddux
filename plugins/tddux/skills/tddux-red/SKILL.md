@@ -83,39 +83,13 @@ not exist yet, or the existing class for a missing method -- never in the test f
 never removes or rewrites anything already there. Some reference samples define the production
 function beside the test to stay short; in a project the test imports it.
 
-Run the new test with the project's own test command. The project names its commands in a package
-script or Makefile target, a target an Nx workspace gives the project in project.json or nx.json, the
-runner's own config, its CLAUDE.md, AGENTS.md, README.md, CONTRIBUTING.md or `.claude/rules` files, a
-file one of those names for tests or checks, or the project's own skills. A command from the
-project's CLAUDE.md, AGENTS.md, `.claude/rules` files or skills, or a file one of them names, wins
-over one from its README.md or CONTRIBUTING.md or a file one of those names, and both win over one
-built from a script, target or config. Take the command with the runner, script, target and options
-the project gives, as one command that runs the tests or a check, with no install, download or
-chained command and no form that can download a tool (such as `npx` without `--no` or
-`--no-install`, `pnpm dlx` or `uvx`): drop a pipe, redirect or filter, and turn a `cd` into the
-folder's own script or the runner's own path option; a line that holds more than that is not the
-project's command. A script or target whose body installs anything or holds a form that can
-download a tool, such as `pnpm dlx`, `yarn dlx`, `bunx` or `uvx`, is not the project's command;
-`npx` or `npm exec` without `--no` or `--no-install` is allowed, as the command itself or in a
-script or target's body, only for a tool already in a `node_modules/.bin` of the project or its
-workspace root, named with no version and no `--package` or `-p`. A project's own build tool or
-wrapper that fetches the dependencies or distribution the
-project pins, such as `./gradlew <task>`, `./mvnw <goal>`, `cargo test` or `uv run` without `--with`,
-counts as neither an install nor a form that can download a tool, as the command itself or in a
-script or target's body, unless the goal, task or an option names or applies a plugin the project's
-build file does not declare.
-Running the tests runs the project's own code, so these limits guard against a slip, not against a
-project you do not trust: only the developer's permission prompts or a sandbox bound what that code
-does.
-This step's own run rules win over the form the project gives. Run it narrowed to
-that one test, as one plain command -- no pipe, no redirect, no chained `cd`, no `head`, `tail`,
-`grep` or other filter, and never watch mode, which does not exit, so the runner's summary lines and
-first failure line reach you whole. When the tool output is still cut, run again with the runner's
-own quieter reporter, never a filter. The mechanics reference shows how to narrow the command. Never
-install a dependency to get a run, beyond what the project's own build tool or wrapper fetches for the
-dependencies it pins; that changes the project beyond the test. A compile, import or
-collection error is a prerequisite to clear, not the red. With no shell tool, still write the test, and
-report the run as not run in the line.
+Run the new test with the project's own test command. Before the first run of a test or a check in the
+reply, open `${CLAUDE_PLUGIN_ROOT}/references/run-rules.md` with the Read tool: it says how to find,
+limit and run the project's commands. Never install a dependency or download a tool to get a run,
+beyond what the project's own build tool or wrapper fetches for the dependencies it pins, and never
+undo through git, which also discards the developer's uncommitted work. Run the command narrowed to
+that one test; the mechanics reference shows how to narrow it. A compile, import or collection error
+is a prerequisite to clear, not the red.
 
 Stop and report instead of acting when no test command can be found, when the red would need a
 second behavior, when a seam is needed before the red test can be written (making it is the
@@ -400,6 +374,8 @@ export function applyDiscount(total: number, percent: number): number {
   them): [references/vitest-typescript-mechanics.md](references/vitest-typescript-mechanics.md)
 - The red-green-refactor loop this skill's red step opens, and who owns which rule in it (plugin-wide
   reference, shared with tddux-refactor): `${CLAUDE_PLUGIN_ROOT}/references/red-green-refactor.md`
+- Finding, limiting and running the project's test command (plugin-wide reference):
+  `${CLAUDE_PLUGIN_ROOT}/references/run-rules.md`
 - The done checks and the GREEN line tddux-green ends its step with, its move and its count, and what
   a hard-coded result is (the No memorizing table check):
   `${CLAUDE_PLUGIN_ROOT}/references/green-done.md`
