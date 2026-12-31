@@ -29,7 +29,7 @@ const seamRow = (seam: string, listed: readonly string[] = []): string | undefin
 test('the real tree passes the seam parts row', () => {
   assert.deepEqual(seamParts(realGateContext()).map(formatLine), [
     '[cls-05] seam parts -- every part of the seam holds a registered ask class or is listed connecting text',
-    `  [PASS] ${label} -- 50 parts, 31 connecting`,
+    `  [PASS] ${label} -- 50 parts, 29 connecting`,
     '',
   ]);
 });

@@ -27,12 +27,15 @@ export const askClasses: readonly AskClass[] = [
   { id: "tidy-test-file", matchTokens: ["tidy this test file"] },
   { id: "dedupe", matchTokens: ["de-duplicate this module"] },
   { id: "just-finished", matchTokens: ["just finished making a test pass"] },
-  { id: "test-file-code", matchTokens: ["code that happens to live in a test file"] },
-  { id: "no-tests", matchTokens: ["target", "no tests"] },
+  // These two hold the verb, so a list that denies the ask lacks the class.
+  { id: "test-file-code", matchTokens: ["code that happens to live in a test file belongs"] },
+  { id: "no-tests", matchTokens: ["and so does a target that carries no tests"] },
   { id: "test-itself", matchTokens: ["whether it reads well as a test"] },
   { id: "stance", matchTokens: ["the way the codebase already writes its tests"] },
   { id: "shape", matchTokens: ["how to structure", "arrange-act-assert", "the test being written"] },
   { id: "right-reason", matchTokens: ["fails or will fail for the right reason"] },
+  { id: "write-next", matchTokens: ["which test to write next"] },
+  { id: "minimal-change", matchTokens: ["which minimal change turns this red test green"] },
 ];
 
 // The seam: the one list of asks that every other list is compared with, step 1 of tddux-red's decision procedure.
@@ -44,7 +47,7 @@ export const sourceSurface = "red-step1";
 export const connectingParts: readonly string[] = [
   "Classify the request by what the developer is asking for",
   "never by the state of the suite.",
-  "Take the first branch that matches",
+  "Take the first branch that matches:",
   "A developer's own report of where they are in the loop is context for the ask",
   "not a condition to route on",
   "so classify from what they are asking for next.",
@@ -53,10 +56,8 @@ export const connectingParts: readonly string[] = [
   "A request for a behavior that names both its test and its implementation is one ask",
   "branch (c)",
   "and runs tddux-red's loop.",
-  "Asking which test to write next",
   "that is the red step",
   "and the red step is tddux-red.",
-  "which minimal change turns this red test green",
   "that is the green step",
   "and the green step is tddux-green.",
   "the red step starts here in tddux-red",

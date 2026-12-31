@@ -65,7 +65,7 @@ const lines = (context: GateContext): string[] => askClassCollisions(context).ma
 test('the real tree passes both collision rows', () => {
   assert.deepEqual(lines(realGateContext()), [
     "[cls-05] token collision -- no ask class claims another class's trigger words",
-    '  [PASS] [cls-05] token collision -- registry tokens -- 19 classes, no token inside another',
+    '  [PASS] [cls-05] token collision -- registry tokens -- 21 classes, no token inside another',
     '  [PASS] [cls-05] token collision -- red-step1 sentences -- 8 sentences, no class token inside a sentence other classes cover',
     '',
   ]);

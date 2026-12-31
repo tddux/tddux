@@ -33,9 +33,9 @@ const registry = '[cls-05] ask-class registry -- red-step1 carries every registe
 test('the real tree prints one passing ask-class drift row per guarded copy', () => {
   assert.deepEqual(lines(realGateContext()), [
     "[cls-05] ask-class drift -- each copy carries the seam's ask classes, minus its declared omissions",
-    '  [PASS] [cls-05] ask-class drift -- refactor-step1 matches red-step1 -- 19 ask classes, omits []',
-    '  [PASS] [cls-05] ask-class drift -- green-step1 matches red-step1 -- 19 ask classes, omits []',
-    `  [PASS] ${registry} -- 19 classes`,
+    '  [PASS] [cls-05] ask-class drift -- refactor-step1 matches red-step1 -- 21 ask classes, omits []',
+    '  [PASS] [cls-05] ask-class drift -- green-step1 matches red-step1 -- 21 ask classes, omits []',
+    `  [PASS] ${registry} -- 21 classes`,
     '',
   ]);
 });
@@ -70,6 +70,8 @@ const classOwners = {
   stance: 'tddux-red',
   shape: 'tddux-red',
   'right-reason': 'tddux-red',
+  'write-next': 'tddux-red',
+  'minimal-change': 'tddux-green',
 };
 
 test('every ask class goes to its owner in each step 1 list', () => {
@@ -92,6 +94,38 @@ test('every ask class goes to its owner in each step 1 list', () => {
   assert.deepEqual(
     lists.map((id) => [id, Object.fromEntries(ownersIn(id))]),
     lists.map((id) => [id, classOwners]),
+  );
+});
+
+const step1Lists = ['red-step1', 'green-step1', 'refactor-step1'];
+
+// One wrong edit made in all three lists at once, so no list drifts from another.
+const editedEverywhere = (edits: readonly (readonly [RegExp, string])[]): GateContext =>
+  step1Lists.reduce((outer, id) => edits.reduce((inner, [find, repl]) => editSurface(inner, id, find, repl), outer), realGateContext());
+
+test('a tidy of test code, or of a target without tests, that every list denies fails the registry row', () => {
+  assert.deepEqual(
+    [
+      failures(lines(editedEverywhere([[/(live\s+in\s+a\s+test\s+file)\s+belongs\s+(?:t?here)/, '$1 does not belong to tddux-refactor']]))),
+      failures(lines(editedEverywhere([[/and\s+so\s+does\s+a(\s+target\s+that\s+carries\s+no\s+tests)/, 'but not a$1']]))),
+    ],
+    [[`  [FAIL] ${registry} -- red-step1 lacks [test-file-code]`], [`  [FAIL] ${registry} -- red-step1 lacks [no-tests]`]],
+  );
+});
+
+test('the minimal-change ask moved to the refactor branch of every list changes its owner', () => {
+  const moved = editedEverywhere([
+    [/\s+--\s+which\s+minimal\s+change\s+turns\s+this\s+red\s+test\s+green(?=:)/, ''],
+    [/(without\s+changing\s+behavior\s+--)(\s+clean\s+up\s+this)/, '$1 which minimal change turns this red test green,$2'],
+  ]);
+
+  assert.deepEqual(
+    step1Lists.map((surfaceId) => {
+      const read = surfaceBranches(moved, surfaceId);
+
+      return read.ok ? classMap(read.branches).get('minimal-change') : read.why;
+    }),
+    step1Lists.map(() => ({ branchId: '1d', owner: 'tddux-refactor' })),
   );
 });
 

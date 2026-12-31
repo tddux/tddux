@@ -125,7 +125,7 @@ export const exhaustiveEvasions: readonly Evasion[] = [
     expect: "corpus floor",
   },
 
-  // The pins clause of branch (a), one entry per copy. Three copies wrap across two lines, so each `find` matches the
+  // The pins clause of branch (a), one entry per copy. Each copy wraps across two lines, so each `find` matches the
   // whitespace between words as \s+.
   {
     id: "PIN1",

@@ -2,9 +2,9 @@
 
 Scope: the Three Laws of TDD spine plus how to choose the NEXT failing (red) unit test --
 the running test list, taking one step at a time, starting from the degenerate or starter
-case, and triangulating with another concrete example to drive out the next test. Also the
-classify-first framing that keeps the red step distinct from the green step (tddux-green) and the
-refactor step (tddux-refactor). This is the red step's entry point: what to test next, and why.
+case, and triangulating with another concrete example to drive out the next test. This is the red
+step's entry point: what to test next, and why. To classify a request, see step 1 of tddux-red's
+decision procedure.
 
 ## Keep a running test list
 
@@ -85,7 +85,7 @@ export function sumOf(values: number[]): number {
   priority is tddux-green's job, not this skill's. Triangulation in this reference selects the next test;
   it never generalizes production code. tddux-red picks the test; tddux-green makes it pass.
 
-## The Three Laws spine and classify-first
+## The Three Laws spine
 
 The red step rests on three laws that fix the order of work in a TDD cycle. They are the spine the
 selection moves above hang from: the running test list, the small step, the starter case, and
@@ -111,6 +111,3 @@ triangulation all operate inside the discipline these laws impose.
   the red bar fails for the right reason and hands the failing test forward; tddux-green then chooses the
   minimal transformation that turns it green. The handoff is how this skill applies Law 3; the law
   itself only limits the production code.
-
-Classify first: step 1 of tddux-red's decision procedure sorts the request before the selection moves
-above apply.

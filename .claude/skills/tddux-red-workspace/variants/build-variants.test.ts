@@ -106,35 +106,33 @@ const rationale = [
 
 const pointers: Readonly<Record<string, readonly [readonly string[], readonly string[]]>> = {
   'tddux-red': [
-    ['1. Classify the request by what the developer is asking for, never by the state of the suite.', '   Take the first branch that matches:'],
+    ['1. Classify the request by what the developer is asking for, never by the state of the suite.'],
     [
       '1. Classify the request by what the developer is asking for, never by the state of the suite. The',
       '   full case-to-owner table, the two-hop rule and the edge cases live in the plugin-wide routing',
-      `   reference ${tableCite}; read it rather than`,
-      '   restating it here. Take the first branch that matches:',
+      `   reference ${tableCite}; read it rather than restating it here.`,
     ],
   ],
   'tddux-green': [
     [
       '1. Classify the request by what the developer is asking for, never by the state of the suite. A',
       '   cleanup ask is a structure-only refactoring that belongs to tddux-refactor, so it is never',
-      '   priority-ranked here. Take the first branch that matches:',
+      '   priority-ranked here.',
     ],
     [
       '1. Classify the request by what the developer is asking for, never by the state of the suite. A',
       '   cleanup ask is a structure-only refactoring that belongs to tddux-refactor, so it is never',
       '   priority-ranked here. The full case-to-owner table, the two-hop rule and the edge cases live',
       `   in the plugin-wide routing reference ${tableCite}; read it`,
-      '   rather than restating it here. Take the first branch that matches:',
+      '   rather than restating it here.',
     ],
   ],
   'tddux-refactor': [
-    ['1. Classify the request by what the developer is asking for, never by the state of the suite.', '   Take the first branch that matches:'],
+    ['1. Classify the request by what the developer is asking for, never by the state of the suite.'],
     [
       '1. Classify the request by what the developer is asking for, never by the state of the suite. The',
       '   full case-to-owner table, the two-hop rule and the edge cases live in the plugin-wide routing',
       `   reference ${tableCite}; read it rather than restating it here.`,
-      '   Take the first branch that matches:',
     ],
   ],
 };
@@ -229,7 +227,7 @@ test('the declared deltas, skills and variants', () => {
   assert.deepEqual(
     variants.map((v) => [v.id, v.outName, v.transforms.map((t) => t.op)]),
     [
-      ['variant-b', 'tddux-variant-b', ['addFile', 'deleteSection', 'replaceRun', 'replaceRun', 'replaceRun']],
+      ['variant-b', 'tddux-variant-b', ['addFile', 'deleteSection', 'insertBefore', 'insertBefore', 'insertBefore']],
       ['variant-c', 'tddux-variant-c', ['addFile', 'deleteSection', 'replaceRun', 'replaceRun', 'replaceRun']],
     ],
   );
@@ -348,6 +346,12 @@ test('replaceRun swaps the one matching run of lines, also at the very end', () 
   assert.equal(builtFile([swap], 'x\nA\nB'), 'x\nA\nC M');
 });
 
+test('insertBefore puts its lines before the one matching line and keeps that line', () => {
+  const insert: Transform = { op: 'insertBefore', file: 'a.md', before: '## P', lines: ['## N', 'M', ''], marker: 'M' };
+
+  assert.equal(builtFile([insert], 'x\n## P\ny\n'), 'x\n## N\nM\n\n## P\ny\n');
+});
+
 test('addFile copies the artifact in as an added file', () => {
   const artifact = put(join(mkdtempSync(join(root, 'artifact-')), 'table.md'), 'H\nbody\n');
   const { repo, outcome: built } = attempt(variant([{ op: 'addFile', file: 'added.md', src: artifact, marker: 'H' }], { expectedDeltas: ['added   added.md'] }), source());
@@ -388,6 +392,19 @@ test('each operation fails closed, naming the variant, operation and file', () =
   assert.equal(
     outcome([{ op: 'replaceRun', file: 'a.md', from: ['A'], to: ['M', 'x'], marker: 'Mx' }], 'A\n'),
     'v: replaceRun in a.md: marker "Mx" occurs 0 time(s) after the replace, expected exactly 1',
+  );
+
+  const insert = (lines: readonly string[]): Transform => ({ op: 'insertBefore', file: 'a.md', before: 'P', lines, marker: 'M' });
+  const noInsert = 'time(s), expected exactly 1. A zero-match insert would leave the file unchanged and yield a tree whose lever is absent.';
+
+  assert.deepEqual(
+    [outcome([insert(['M'])], 'A\n'), outcome([insert(['M'])], 'P\nP\n'), outcome([insert(['x'])], 'P\n'), outcome([insert(['M'])], 'M\nP\n')],
+    [
+      `v: insertBefore in a.md: line "P" matched 0 ${noInsert}`,
+      `v: insertBefore in a.md: line "P" matched 2 ${noInsert}`,
+      'v: insertBefore in a.md: marker "M" occurs 0 time(s) after the insert, expected exactly 1',
+      'v: insertBefore in a.md: marker "M" occurs 2 time(s) after the insert, expected exactly 1',
+    ],
   );
 
   const { repo, outcome: noTarget } = attempt(variant([{ op: 'deleteSection', file: 'none.md', heading: 'S' }]), source());
@@ -517,8 +534,8 @@ test('a reworded procedure heading fails the build with exit 1, naming variant, 
     status: 1,
     stdout: '',
     stderr:
-      `[FAIL] variant-b: replaceRun in ${skillRels['tddux-red']}: the 3-line run matched 0 time(s), expected exactly 1. First line: "rule is allowed; state the reason.". ` +
-      'A zero-match replace would leave the file unchanged and yield a tree whose lever is absent.\n',
+      `[FAIL] variant-b: insertBefore in ${skillRels['tddux-red']}: line "## Decision procedure" matched 0 time(s), expected exactly 1. ` +
+      'A zero-match insert would leave the file unchanged and yield a tree whose lever is absent.\n',
   });
 });
 

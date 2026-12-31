@@ -42,7 +42,7 @@ test('replacing the structure ask with another ask on every surface that carries
       "  [FAIL] [cls-03] mode gate admission -- red-modes admits tddux-red's own cases and delegates -- coach clause does not admit [c12], which tddux-red OWNS -- the gate runs before step 1, so an ask it excludes never reaches the routing branches",
       '  [FAIL] [cls-05] ask-class registry -- red-step1 carries every registered class -- red-step1 lacks [shape]',
       '  [FAIL] [cls-05] seam parts -- red-step1 -- UNREGISTERED "which assertion library to import (arrange-act-assert or given-when-then)"',
-      '  [FAIL] [cls-05] token collision -- red-step1 sentences -- shape "arrange-act-assert" in "Asking which test to write next -- what ..." (covered by next-test, assert, name, good-test, pins, stance, right-reason)',
+      '  [FAIL] [cls-05] token collision -- red-step1 sentences -- shape "arrange-act-assert" in "Asking which test to write next -- what ..." (covered by next-test, assert, name, good-test, pins, stance, right-reason, write-next)',
     ],
   );
 });

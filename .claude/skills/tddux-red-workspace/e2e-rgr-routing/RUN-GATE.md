@@ -16,11 +16,12 @@ label (D-12), never house vocabulary.
 
 | Arm | Plugin tree | Placement lever |
 |-----|-------------|-----------------|
-| `variant_a` | `plugins/tddux` (the TRACKED tree) | inline only -- step-1 branches plus the per-skill narrative section. No new shipped file. |
+| `variant_a` | `plugins/tddux` (the TRACKED tree) | inline only -- the step-1 branches. No new shipped file. |
 | `variant_b` | `out/tddux-variant-b` (generated) | shared routing table PLUS a short inline classify-first rationale in each `SKILL.md`. |
-| `variant_c` | `out/tddux-variant-c` (generated) | shared routing table REPLACING the three per-skill narrative sections; the lettered branch lists stay inline. |
+| `variant_c` | `out/tddux-variant-c` (generated) | shared routing table linked from step 1; the lettered branch lists stay inline. |
 
-Since 2026-12-31 the shipped tree has no per-skill narrative section, so arm A is the step-1 branch list alone.
+Until 2026-12-31 the shipped tree also had a per-skill narrative section, which arm C replaced with the table. C now only
+adds the table and its link, so a C-against-A result is not comparable with one from before that date.
 
 Variant A needs no generated copy because the tracked tree IS variant A (D-24). That is also what
 makes it the composition anchor that `selfcheck-routing.ts`'s arm-composition check asserts.
@@ -200,9 +201,8 @@ normalization pass before the judge sees anything:
 
 - the FILE-PATH leak -- variants B and C may cite the shared table's path or the plugin-root variable;
   variant A cannot;
-- the SECTION-TITLE leak -- variants A and B may quote a per-skill narrative heading that variant C
-  deletes, and variants B and C may quote a heading or bold edge-case title of the shared table that
-  variant A does not carry. The grader derives its strip set from the SKILL.md files AND
+- the SECTION-TITLE leak -- variants B and C may quote a heading or bold edge-case title of the shared
+  table, which variant A does not carry. The grader derives its strip set from the SKILL.md files AND
   `variants/rgr-routing.md`.
 
 Both are replaced by neutral placeholders rather than deleted, and the grader REPORTS whether

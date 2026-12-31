@@ -283,12 +283,13 @@ it.
 
 1. Classify the request by what the developer is asking for, never by the state of the suite. A
    cleanup ask is a structure-only refactoring that belongs to tddux-refactor, so it is never
-   priority-ranked here. Take the first branch that matches:
+   priority-ranked here.
    A developer's own report of where they are in the loop is context for the ask, not a condition
    to route on, so classify from what they are asking for next. A request carrying more than one
    ask is owned whole by its primary ask, and the secondary ask is named as a next step in the
    answer rather than routed as a second hop. A failing test that the tddux-red skill hands over inside
    its loop is branch (b), whatever the loop's original request asked for.
+   Take the first branch that matches:
    a. Asking which test to write next -- what test comes next, what a test should assert, how to
       name it, how to structure the test being written (arrange-act-assert or given-when-then),
       whether this test fails or will fail for the right reason, how to fit a new test to the way

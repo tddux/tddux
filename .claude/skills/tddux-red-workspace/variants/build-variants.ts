@@ -44,8 +44,7 @@ export const skillRels: Readonly<Record<SkillName, string>> = {
 // The operation vocabulary. Every operation is used by at least one variant, and each asserts its anchor before the
 // edit (it resolves exactly once: zero is a silent no-op after a rewording, more is ambiguous) and its own marker
 // after it. deleteSection has no marker: its pre-assert finds the heading exactly once and the delete removes that
-// line, so the heading occurs zero times afterwards. replaceRun covers an insert: pass the lines on both sides of the
-// insertion point as `from`, and the same lines with the new ones between them as `to`, so `from` no longer stands.
+// line, so the heading occurs zero times afterwards. insertBefore keeps its anchor line, which replaceRun may not.
 interface AddFile {
   readonly op: 'addFile';
   readonly file: string;
@@ -67,7 +66,15 @@ interface ReplaceRun {
   readonly marker: string;
 }
 
-export type Transform = AddFile | DeleteSection | ReplaceRun;
+interface InsertBefore {
+  readonly op: 'insertBefore';
+  readonly file: string;
+  readonly before: string;
+  readonly lines: readonly string[];
+  readonly marker: string;
+}
+
+export type Transform = AddFile | DeleteSection | ReplaceRun | InsertBefore;
 
 export interface Variant {
   readonly id: string;
@@ -85,14 +92,6 @@ const stagingHeading = 'Staging note -- workspace artifact, not shipped';
 const artifactH1 = '# Red-green-refactor routing table';
 
 const procedureHeading = '## Decision procedure';
-
-// The last line before the decision procedure in each shipped SKILL.md, matched exactly: a rewording makes the
-// pre-assert see zero matches and fail.
-const lineBeforeProcedure: Readonly<Record<SkillName, string>> = {
-  'tddux-red': 'rule is allowed; state the reason.',
-  'tddux-green': '- When only a low-priority transformation seems to fit, backtrack: look for a simpler test.',
-  'tddux-refactor': 'summary, recap or offer comes after them.',
-};
 
 // Inline code, never a Markdown link: the reference checker reads a variable-prefixed link target as a relative path
 // and checks that it exists, which it never does. Single-quoted so the dollar-brace stays literal.
@@ -119,35 +118,33 @@ const bRationaleLines = [
 // the rule where it may never be read.
 const cPointer: Readonly<Record<SkillName, { readonly from: readonly string[]; readonly to: readonly string[] }>> = {
   'tddux-red': {
-    from: ['1. Classify the request by what the developer is asking for, never by the state of the suite.', '   Take the first branch that matches:'],
+    from: ['1. Classify the request by what the developer is asking for, never by the state of the suite.'],
     to: [
       '1. Classify the request by what the developer is asking for, never by the state of the suite. The',
       '   full case-to-owner table, the two-hop rule and the edge cases live in the plugin-wide routing',
-      '   reference ' + tableCite + '; read it rather than',
-      '   restating it here. Take the first branch that matches:',
+      '   reference ' + tableCite + '; read it rather than restating it here.',
     ],
   },
   'tddux-green': {
     from: [
       '1. Classify the request by what the developer is asking for, never by the state of the suite. A',
       '   cleanup ask is a structure-only refactoring that belongs to tddux-refactor, so it is never',
-      '   priority-ranked here. Take the first branch that matches:',
+      '   priority-ranked here.',
     ],
     to: [
       '1. Classify the request by what the developer is asking for, never by the state of the suite. A',
       '   cleanup ask is a structure-only refactoring that belongs to tddux-refactor, so it is never',
       '   priority-ranked here. The full case-to-owner table, the two-hop rule and the edge cases live',
       '   in the plugin-wide routing reference ' + tableCite + '; read it',
-      '   rather than restating it here. Take the first branch that matches:',
+      '   rather than restating it here.',
     ],
   },
   'tddux-refactor': {
-    from: ['1. Classify the request by what the developer is asking for, never by the state of the suite.', '   Take the first branch that matches:'],
+    from: ['1. Classify the request by what the developer is asking for, never by the state of the suite.'],
     to: [
       '1. Classify the request by what the developer is asking for, never by the state of the suite. The',
       '   full case-to-owner table, the two-hop rule and the edge cases live in the plugin-wide routing',
       '   reference ' + tableCite + '; read it rather than restating it here.',
-      '   Take the first branch that matches:',
     ],
   },
 };
@@ -171,10 +168,10 @@ export const variants: readonly Variant[] = [
       ...sharedTableTransforms(),
       ...skillNames.map(
         (name): Transform => ({
-          op: 'replaceRun',
+          op: 'insertBefore',
           file: skillRels[name],
-          from: [lineBeforeProcedure[name], '', procedureHeading],
-          to: [lineBeforeProcedure[name], '', bRationaleHeading, '', ...bRationaleLines, '', procedureHeading],
+          before: procedureHeading,
+          lines: [bRationaleHeading, '', ...bRationaleLines, ''],
           marker: tableCite,
         }),
       ),
@@ -302,6 +299,27 @@ function replaceRun(where: string, transform: ReplaceRun, target: string, lines:
   }
 }
 
+function insertBefore(where: string, transform: InsertBefore, target: string, lines: readonly string[]): void {
+  const at = runIndexes(lines, [transform.before]);
+  const start = at.length === 1 ? at[0] : undefined;
+
+  if (start === undefined) {
+    fail(
+      `${where}: line ${JSON.stringify(transform.before)} matched ${at.length} time(s), expected exactly 1. ` +
+        'A zero-match insert would leave the file unchanged and yield a tree whose lever is absent.',
+    );
+  }
+
+  const inserted = [...lines.slice(0, start), ...transform.lines, ...lines.slice(start)];
+  const markerCount = occurrences(inserted.join('\n'), transform.marker);
+
+  if (markerCount !== 1) {
+    fail(`${where}: marker ${JSON.stringify(transform.marker)} occurs ${markerCount} time(s) after the insert, expected exactly 1`);
+  }
+
+  writeLines(target, inserted);
+}
+
 function applyTransform(variant: Variant, transform: Transform, dest: string): void {
   const where = `${variant.id}: ${transform.op} in ${transform.file}`;
   const target = path.join(dest, transform.file);
@@ -326,6 +344,11 @@ function applyTransform(variant: Variant, transform: Transform, dest: string): v
 
     case 'replaceRun': {
       replaceRun(where, transform, target, lines);
+      break;
+    }
+
+    case 'insertBefore': {
+      insertBefore(where, transform, target, lines);
       break;
     }
   }

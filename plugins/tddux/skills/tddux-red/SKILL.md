@@ -242,12 +242,12 @@ Run these steps in order on a doing request. Each step is a move plus a pointer 
 reference leaf that carries the detail.
 
 1. Classify the request by what the developer is asking for, never by the state of the suite.
-   Take the first branch that matches:
    A developer's own report of where they are in the loop is context for the ask, not a condition
    to route on, so classify from what they are asking for next. A request carrying more than one
    ask is owned whole by its primary ask, and the secondary ask is named as a next step in the
    answer rather than routed as a second hop. A request for a behavior that names both its test and
    its implementation is one ask, branch (c), and runs tddux-red's loop.
+   Take the first branch that matches:
    a. Asking which test to write next -- what test comes next, what a test should assert, how to
       name it, how to structure the test being written (arrange-act-assert or given-when-then),
       whether this test fails or will fail for the right reason, how to fit a new test to the way

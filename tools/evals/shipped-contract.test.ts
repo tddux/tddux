@@ -377,6 +377,72 @@ test('the residual sentence of the router stands once in each step skill, inside
   );
 });
 
+// The routing gate reads the three step 1 lists only, so a reference that sends a request to a skill is listed here.
+test('outside the skills, the shipped sentences that tie a request to a step skill are these', () => {
+  const requestOfSkill = (sentence: string) => /\b(?:asks?|asking|requests?)\b/i.test(sentence) && /tddux-(?:red|green|refactor)\b/.test(sentence);
+
+  assert.deepEqual(
+    shippedMarkdown
+      .filter((file) => file.includes('/references/'))
+      .flatMap((file) =>
+        folded(file)
+          .split(/(?<=[.!?]) /)
+          .filter(requestOfSkill)
+          .map((sentence) => [file, sentence]),
+      ),
+    [
+      [
+        'plugins/tddux/references/red-green-refactor.md',
+        "Step 1 of each skill's decision procedure says which asks belong to which step; to look it up without doing a step, read step 1 in `skills/tddux-red/SKILL.md` under the plugin root.",
+      ],
+      [
+        'plugins/tddux/skills/tddux-red/references/three-laws-and-test-selection.md',
+        "To classify a request, see step 1 of tddux-red's decision procedure.",
+      ],
+      [
+        'plugins/tddux/skills/tddux-refactor/references/refactoring-without-tests.md',
+        'When a request adds behavior to untested code, hand it to tddux-red: its failing test drives the new method or class, and the green step adds the one call from the untested code that Sprout or Wrap needs.',
+      ],
+      [
+        'plugins/tddux/skills/tddux-refactor/references/refactoring-without-tests.md',
+        'If the request adds behavior, it is not a refactoring: hand it to tddux-red (see "Adding behavior to untested code" above).',
+      ],
+    ],
+  );
+});
+
+test('the loop reference names the owner of each step and routes by the ask, never by the state of the suite', () => {
+  assert.ok(
+    folded('plugins/tddux/references/red-green-refactor.md').trimEnd().endsWith(
+      '## The seam across the three steps Each of the three steps has its own skill: the red step is tddux-red, the green step is tddux-green, and the refactor step is tddux-refactor. ' +
+        "A request belongs to the step it asks for, never to the step the suite is in. Step 1 of each skill's decision procedure says which asks belong to which step; " +
+        'to look it up without doing a step, read step 1 in `skills/tddux-red/SKILL.md` under the plugin root.',
+    ),
+  );
+});
+
+test('no step skill says outside its decision procedure which skill an ask belongs to', () => {
+  const ownerOfAsk = /\basks?\b[^.]*\b(?:goes|go|belongs?) to tddux-(?:red|green|refactor)\b[^.]*\./gi;
+
+  assert.deepEqual(
+    ['tddux-red', 'tddux-green', 'tddux-refactor'].flatMap((skill) => {
+      const text = readFileSync(join(skills, skill, 'SKILL.md'), 'utf8');
+
+      return fold(text.replace(section(text, '## Decision procedure'), () => '')).match(ownerOfAsk) ?? [];
+    }),
+    [],
+  );
+});
+
+test('each step skill reads its first-match rule directly before the branches of step 1', () => {
+  assert.deepEqual(
+    ['tddux-red', 'tddux-green', 'tddux-refactor'].map((skill) =>
+      count(folded(`plugins/tddux/skills/${skill}/SKILL.md`), 'Take the first branch that matches: a. Asking which test to write next'),
+    ),
+    [1, 1, 1],
+  );
+});
+
 const seamLevels = [
   'the real thing',
   "the framework's injection point",

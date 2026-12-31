@@ -1,8 +1,8 @@
 # The red-green-refactor loop
 
 Scope: the core of the test-first loop in which tddux's three step skills (tddux-red, tddux-green, tddux-refactor)
-work; tddux-coach explains the loop but edits nothing. This is a plugin-wide reference; it names the seams each of
-the three steps owns and the seams it hands off.
+work; tddux-coach explains the loop but edits nothing. This is a plugin-wide reference; it names the skill that
+owns each of the three steps.
 The red step is tddux-red's concern, the green step is tddux-green's, and the refactor step begins where
 tddux-refactor takes over. The two-hats framing of the same boundary, seen from the refactoring side,
 lives in tddux-refactor's principles.md reference.
@@ -54,7 +54,7 @@ tddux-green's decision procedure, step 3, says when each one applies:
 
 ## The seam across the three steps
 
-Each of the three beats above has its own skill: the red step is tddux-red, the green step is
-tddux-green, and the refactor step is tddux-refactor. A request belongs to the beat it asks for,
-never to the beat the suite is sitting in, and step 1 of each skill's decision procedure says which
-asks belong to which step.
+Each of the three steps has its own skill: the red step is tddux-red, the green step is tddux-green,
+and the refactor step is tddux-refactor. A request belongs to the step it asks for, never to the step
+the suite is in. Step 1 of each skill's decision procedure says which asks belong to which step; to
+look it up without doing a step, read step 1 in `skills/tddux-red/SKILL.md` under the plugin root.
