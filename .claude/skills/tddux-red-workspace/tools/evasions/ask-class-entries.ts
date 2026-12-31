@@ -22,21 +22,6 @@ export const askClassEvasions: readonly Evasion[] = [
     expect: "ask-class coverage -- red-step1",
   },
   {
-    id: "COV2",
-    tracker: "closed",
-    what: "reword a listed role sentence on a narrative surface",
-    claim: "[cls-05] ask-class coverage -- a listed role sentence is matched word for word",
-    edits: [
-      {
-        file: red,
-        find: "The red step (choose and write the next failing test) is tddux-red.",
-        repl: "The red step (pick and write the next failing test) is tddux-red.",
-      },
-    ],
-    verdict: "caught",
-    expect: "ask-class coverage -- red-narrative",
-  },
-  {
     id: "COV3",
     tracker: "closed",
     what: "add a sentence routing an ask no class covers inside a step-1 branch, naming no slug",
@@ -125,8 +110,8 @@ export const askClassEvasions: readonly Evasion[] = [
     edits: [
       {
         file: refactor,
-        find: "   Take the FIRST branch that matches:",
-        repl: "   Take the FIRST branch that matches:\n   In all remaining cases the refactor step takes the request, and that is tddux-refactor.",
+        find: "   Take the first branch that matches:",
+        repl: "   Take the first branch that matches:\n   In all remaining cases the refactor step takes the request, and that is tddux-refactor.",
       },
     ],
     verdict: "ceiling",

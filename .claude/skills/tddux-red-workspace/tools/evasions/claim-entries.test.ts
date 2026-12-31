@@ -29,8 +29,8 @@ test('the claim entries, in order, with every field the suite prints', () => {
         id: 'F3',
         tracker: 'closed',
         verdict: 'caught',
-        label: 'no self-claiming branch -- red-narrative',
-        what: 'a self-claiming sentence on a sentence-parsed router, using LISTED claim phrases',
+        label: 'no self-claiming branch -- red-step1',
+        what: 'a self-claiming branch of step 1 that names no skill, using LISTED claim phrases',
         claim: 'SELF_CLAIM_PHRASES reaches self-claims anywhere, not only on the residual branch',
       },
       {

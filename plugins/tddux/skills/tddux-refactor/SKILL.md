@@ -163,29 +163,10 @@ or code block, inside the loop as well. The reply ends on the last report line, 
 stopped step's one sentence: a next step the answer names goes before the report lines, and no
 summary, recap or offer comes after them.
 
-## Refactoring vs the red step (tddux-red) and the green step (tddux-green)
-
-tddux-refactor owns the refactor step: improving the structure or readability of code without changing
-what it does. Its two siblings own the neighboring steps -- tddux-green the green / transformation step
-(changing behavior so that a failing test passes), tddux-red the red step (deciding and writing the
-next failing test). Classify the request by what the developer is asking for, before acting, and
-take the first branch that fits. An ask about which test comes next, what a test should assert, how
-to name it, how to structure the test being written (arrange-act-assert or given-when-then), whether
-this test fails or will fail for the right reason, how to fit a new test to the way the codebase
-already writes its tests, or whether it is a good test is the red step: hand off to tddux-red. An
-ask to make a failing test pass is the green step: hand off to tddux-green. An ask to add a new
-behavior, or to change what working code does, opens the red step first: hand off to tddux-red, then
-on to tddux-green once that test is red. An ask to improve structure or readability without changing
-behavior -- including a tidy of code that happens to live in a test file, and including a target
-with no tests -- is the refactor step, and that is tddux-refactor. Anything outside those is not a
-red-green-refactor-loop request and no skill in this loop owns it; say so plainly and answer
-directly.
-
 ## Decision procedure
 
-1. Classify the request by what the developer is asking for, never by the state of the suite. See
-   "Refactoring vs the red step (tddux-red) and the green step (tddux-green)" above.
-   Take the FIRST branch that matches:
+1. Classify the request by what the developer is asking for, never by the state of the suite.
+   Take the first branch that matches:
    A developer's own report of where they are in the loop is context for the ask, not a condition
    to route on, so classify from what they are asking for next. A request carrying more than one
    ask is owned whole by its primary ask, and the secondary ask is named as a next step in the

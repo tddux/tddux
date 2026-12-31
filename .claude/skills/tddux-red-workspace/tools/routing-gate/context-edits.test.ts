@@ -36,7 +36,7 @@ test('wordsPattern reads every character of its words literally and ignores surr
 });
 
 const editSurfaces: readonly RoutingSurface[] = [
-  { id: 'steps', file: 'skill.md', heading: 'Steps', kind: 'router', owner: 'tddux-red', parseMode: 'sentences', variantScope: 'all' },
+  { id: 'steps', file: 'skill.md', heading: 'Steps', kind: 'router', owner: 'tddux-red', parseMode: 'sentences' },
 ];
 
 const editable = buildContext({

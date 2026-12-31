@@ -5,10 +5,8 @@ import { formatLine } from '../lib/report.ts';
 import { parseRoutingBranches } from '../lib/routing/branches.ts';
 import type { RoutingCase } from '../lib/routing/case-routing.ts';
 import { type RoutingSurface, routingSurfaces } from '../lib/routing/surfaces.ts';
-import { buildContext, type GateContext } from './context.ts';
-import { casesById, realGateContext, withoutWords } from './context-edits.ts';
-import { nonStep1Routers } from './exhaustive.ts';
-import { corpusFloor, corpusFloorOk, corpusFloorReasons, coverageFloor, scanFloor, scanFloorOk } from './floors.ts';
+import { buildContext } from './context.ts';
+import { corpusFloor, corpusFloorOk, corpusFloorReasons, scanFloor, scanFloorOk } from './floors.ts';
 
 const pristine = [
   '# Fixture coach',
@@ -31,7 +29,6 @@ const router: RoutingSurface = {
   kind: 'router',
   owner: 'tddux-refactor',
   parseMode: 'lettered',
-  variantScope: 'all',
 };
 
 const modeGate: RoutingSurface = { ...router, id: 'fixture-modes', heading: 'Two modes', kind: 'mode-gate', parseMode: 'sentences' };
@@ -116,7 +113,7 @@ test('the corpus floor row names the counts and the two pinned cases, or the rea
     [corpusFloor(context(fixtureCases)).map(formatLine), corpusFloor(context([])).map(formatLine)[0]?.slice(0, 60)],
     [
       [
-        '  [PASS] [cls] corpus floor -- cases loaded with non-empty matchTokens, declared shape intact, over a non-empty surface list -- 3 cases, 9 surfaces, 3 step-1 procedures, 1 no-owner case (f3), 1 ordered two-hop (f2)',
+        '  [PASS] [cls] corpus floor -- cases loaded with non-empty matchTokens, declared shape intact, over a non-empty surface list -- 3 cases, 6 surfaces, 3 step-1 procedures, 1 no-owner case (f3), 1 ordered two-hop (f2)',
         '',
       ],
       '  [FAIL] [cls] corpus floor -- cases loaded with non-empty m',
@@ -171,47 +168,4 @@ test('the scan floor prints one row per surface, with the branch count or the re
     '  [FAIL] [cls] scan floor -- fixture-modes -- heading absent -- no "## Two modes" line in this file (fixture/coach.md)',
     '',
   ]);
-});
-
-test('the coverage floor of each free router is the registry minus its omissions, once per case in corpus order', () => {
-  const freeRouters = ['refactor-narrative', 'red-narrative', 'green-narrative'];
-
-  assert.deepEqual(Object.fromEntries(freeRouters.map((id) => [id, coverageFloor(id)])), {
-    'refactor-narrative': ['c3', 'c4', 'c5', 'c6', 'c11', 'c12', 'c13'],
-    'red-narrative': ['c3', 'c4', 'c5', 'c6', 'c11', 'c12', 'c13'],
-    'green-narrative': ['c3', 'c4', 'c5', 'c6', 'c11', 'c12', 'c13'],
-  });
-});
-
-test('a surface with no omission list has an empty coverage floor', () => {
-  assert.deepEqual(coverageFloor('other-narrative'), []);
-});
-
-const floorRow = (context: GateContext, surfaceId: string): string | undefined =>
-  nonStep1Routers(context)
-    .map(formatLine)
-    .find((line) => line.includes(`coverage floor -- ${surfaceId} `));
-
-const narrativeCases = '[c3, c4, c5, c6, c11, c12, c13]';
-
-[
-  { surfaceId: 'red-narrative', covered: narrativeCases },
-  { surfaceId: 'green-narrative', covered: narrativeCases },
-  { surfaceId: 'refactor-narrative', covered: narrativeCases },
-].forEach(({ surfaceId, covered }) => {
-  const floor = `[cls-01] coverage floor -- ${surfaceId} still claims its measured cases`;
-
-  casesById(realGateContext(), ['c11', 'c12', 'c13']).forEach(({ id, matchTokens }) => {
-    test(`the ${surfaceId} floor fails for ${id} when that surface loses the ask`, () => {
-      const real = realGateContext();
-
-      assert.deepEqual(
-        [floorRow(real, surfaceId), floorRow(withoutWords(real, surfaceId, matchTokens), surfaceId)],
-        [
-          `  [PASS] ${floor} -- covers ${covered} (floor ${covered})`,
-          `  [FAIL] ${floor} -- ask-words for [${id}] have gone MISSING from this surface, which would silently exempt them from the routing assertion below`,
-        ],
-      );
-    });
-  });
 });

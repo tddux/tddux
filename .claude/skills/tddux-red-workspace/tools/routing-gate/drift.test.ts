@@ -27,19 +27,14 @@ function withoutClass(context: GateContext, surfaceId: string, classId: string):
 }
 
 const green = 'plugins/tddux/skills/tddux-green/SKILL.md';
-const red = 'plugins/tddux/skills/tddux-red/SKILL.md';
 const refactor = 'plugins/tddux/skills/tddux-refactor/SKILL.md';
 const registry = '[cls-05] ask-class registry -- red-step1 carries every registered class';
-const narrativeOmits = 'pins, clean-up, tidy-test-file, dedupe, just-finished, test-itself';
 
 test('the real tree prints one passing ask-class drift row per guarded copy', () => {
   assert.deepEqual(lines(realGateContext()), [
     "[cls-05] ask-class drift -- each copy carries the seam's ask classes, minus its declared omissions",
     '  [PASS] [cls-05] ask-class drift -- refactor-step1 matches red-step1 -- 19 ask classes, omits []',
-    `  [PASS] [cls-05] ask-class drift -- refactor-narrative matches red-step1 -- 13 ask classes, omits [${narrativeOmits}]`,
-    `  [PASS] [cls-05] ask-class drift -- red-narrative matches red-step1 -- 13 ask classes, omits [${narrativeOmits}]`,
     '  [PASS] [cls-05] ask-class drift -- green-step1 matches red-step1 -- 19 ask classes, omits []',
-    '  [PASS] [cls-05] ask-class drift -- green-narrative matches red-step1 -- 12 ask classes, omits [pins, clean-up, tidy-test-file, dedupe, just-finished, no-tests, test-itself]',
     `  [PASS] ${registry} -- 19 classes`,
     '',
   ]);
@@ -124,10 +119,7 @@ test('removing the three asks from the seam fails every copy with EXTRA on all t
 
   assert.deepEqual(failures(lines(context)), [
     `  [FAIL] [cls-05] ask-class drift -- refactor-step1 matches red-step1 -- ${refactor}: ${extras('1a')}`,
-    `  [FAIL] [cls-05] ask-class drift -- refactor-narrative matches red-step1 -- ${refactor}: ${extras('s4')}`,
-    `  [FAIL] [cls-05] ask-class drift -- red-narrative matches red-step1 -- ${red}: ${extras('s5')}`,
     `  [FAIL] [cls-05] ask-class drift -- green-step1 matches red-step1 -- ${green}: ${extras('1a')}`,
-    `  [FAIL] [cls-05] ask-class drift -- green-narrative matches red-step1 -- ${green}: ${extras('s7')}`,
     `  [FAIL] ${registry} -- red-step1 lacks [stance, shape, right-reason]`,
   ]);
 });
@@ -157,34 +149,34 @@ const removals: readonly { readonly surface: string; readonly askClass: string; 
     row: `  [FAIL] [cls-05] ask-class drift -- refactor-step1 matches red-step1 -- ${refactor}: MISSING test-itself (red-step1 #1d -> tddux-red)`,
   },
   {
-    surface: 'red-narrative',
+    surface: 'green-step1',
     askClass: 'assert',
-    row: `  [FAIL] [cls-05] ask-class drift -- red-narrative matches red-step1 -- ${red}: MISSING assert (red-step1 #1a -> tddux-red)`,
+    row: `  [FAIL] [cls-05] ask-class drift -- green-step1 matches red-step1 -- ${green}: MISSING assert (red-step1 #1a -> tddux-red)`,
   },
   {
-    surface: 'green-narrative',
+    surface: 'refactor-step1',
     askClass: 'make-pass',
-    row: `  [FAIL] [cls-05] ask-class drift -- green-narrative matches red-step1 -- ${green}: MISSING make-pass (red-step1 #1b -> tddux-green)`,
+    row: `  [FAIL] [cls-05] ask-class drift -- refactor-step1 matches red-step1 -- ${refactor}: MISSING make-pass (red-step1 #1b -> tddux-green)`,
   },
   {
-    surface: 'refactor-narrative',
+    surface: 'refactor-step1',
     askClass: 'change-behavior',
-    row: `  [FAIL] [cls-05] ask-class drift -- refactor-narrative matches red-step1 -- ${refactor}: MISSING change-behavior (red-step1 #1c -> tddux-red>tddux-green)`,
+    row: `  [FAIL] [cls-05] ask-class drift -- refactor-step1 matches red-step1 -- ${refactor}: MISSING change-behavior (red-step1 #1c -> tddux-red>tddux-green)`,
   },
   {
-    surface: 'red-narrative',
+    surface: 'green-step1',
     askClass: 'stance',
-    row: `  [FAIL] [cls-05] ask-class drift -- red-narrative matches red-step1 -- ${red}: MISSING stance (red-step1 #1a -> tddux-red)`,
+    row: `  [FAIL] [cls-05] ask-class drift -- green-step1 matches red-step1 -- ${green}: MISSING stance (red-step1 #1a -> tddux-red)`,
   },
   {
-    surface: 'green-narrative',
+    surface: 'refactor-step1',
     askClass: 'shape',
-    row: `  [FAIL] [cls-05] ask-class drift -- green-narrative matches red-step1 -- ${green}: MISSING shape (red-step1 #1a -> tddux-red)`,
+    row: `  [FAIL] [cls-05] ask-class drift -- refactor-step1 matches red-step1 -- ${refactor}: MISSING shape (red-step1 #1a -> tddux-red)`,
   },
   {
-    surface: 'refactor-narrative',
+    surface: 'refactor-step1',
     askClass: 'right-reason',
-    row: `  [FAIL] [cls-05] ask-class drift -- refactor-narrative matches red-step1 -- ${refactor}: MISSING right-reason (red-step1 #1a -> tddux-red)`,
+    row: `  [FAIL] [cls-05] ask-class drift -- refactor-step1 matches red-step1 -- ${refactor}: MISSING right-reason (red-step1 #1a -> tddux-red)`,
   },
 ];
 
@@ -197,19 +189,6 @@ test('removing one carried ask class from each guarded copy fails only that copy
   );
 });
 
-test('adding tidy this test file to the tpp narrative fails only the green-narrative row with EXTRA', () => {
-  const context = editSurface(
-    realGateContext(),
-    'green-narrative',
-    /without\s+changing\s+behavior\s+--\s+including/,
-    'without changing behavior, tidy this test file -- including',
-  );
-
-  assert.deepEqual(failures(lines(context)), [
-    `  [FAIL] [cls-05] ask-class drift -- green-narrative matches red-step1 -- ${green}: EXTRA tidy-test-file (#s9 -> tddux-refactor)`,
-  ]);
-});
-
 const seamSurface: RoutingSurface = {
   id: 'red-step1',
   file: 'seam.md',
@@ -217,7 +196,6 @@ const seamSurface: RoutingSurface = {
   kind: 'router',
   owner: 'plugin',
   parseMode: 'sentences',
-  variantScope: 'all',
 };
 
 const tableSurface: RoutingSurface = {
@@ -227,7 +205,6 @@ const tableSurface: RoutingSurface = {
   kind: 'router',
   owner: 'tddux-green',
   parseMode: 'lettered',
-  variantScope: 'all',
 };
 
 const seam = [
@@ -282,6 +259,20 @@ test('a fixture copy lacking a seam class fails with MISSING, and one with a cla
   );
 });
 
+test('a class on the omission list of a copy may be absent from it, and fails with EXTRA when it is there', () => {
+  const omissions = new Map([['green-step1', ['make-pass']]]);
+  const nextTest = 'Asking what test comes next: that is tddux-red.';
+  const row = (copy: string): string | undefined => askClassDrift(fixture(copy), omissions).map(formatLine)[1];
+
+  assert.deepEqual(
+    [row(procedure(nextTest)), row(procedure(nextTest, 'Asking to make a failing test pass: that is tddux-green.'))],
+    [
+      '  [PASS] [cls-05] ask-class drift -- green-step1 matches red-step1 -- 1 ask classes, omits [make-pass]',
+      '  [FAIL] [cls-05] ask-class drift -- green-step1 matches red-step1 -- copy.md: EXTRA make-pass (#1b -> tddux-green)',
+    ],
+  );
+});
+
 test('a fixture copy that routes a seam class to another skill fails with OWNER, naming both branches and owners', () => {
   assert.equal(
     rowOf(fixture(procedure('Asking what test comes next: that is tddux-red.', 'Asking to make a failing test pass: that is tddux-red.')), 'green-step1'),
@@ -289,7 +280,7 @@ test('a fixture copy that routes a seam class to another skill fails with OWNER,
   );
 });
 
-const testItself: AskClass = { id: 'test-itself', matchTokens: ['how it reads as a test'], cases: [] };
+const testItself: AskClass = { id: 'test-itself', matchTokens: ['how it reads as a test'] };
 
 const lettered = (id: string, conditionText: string, destinations: readonly string[]) => ({ branchId: id, conditionText, destinations });
 
@@ -440,10 +431,7 @@ test('joining the "is (a)" sentence of the seam to the one before it fails each 
 
   assert.deepEqual(failures(lines(context)), [
     `  [FAIL] [cls-05] ask-class drift -- refactor-step1 matches red-step1 -- ${refactor}: OWNER test-file-code (#1d -> tddux-refactor, ${joined}); OWNER no-tests (#1d -> tddux-refactor, ${joined})`,
-    `  [FAIL] [cls-05] ask-class drift -- refactor-narrative matches red-step1 -- ${refactor}: OWNER test-file-code (#s7 -> tddux-refactor, ${joined}); OWNER no-tests (#s7 -> tddux-refactor, ${joined})`,
-    `  [FAIL] [cls-05] ask-class drift -- red-narrative matches red-step1 -- ${red}: OWNER test-file-code (#s8 -> tddux-refactor, ${joined}); OWNER no-tests (#s8 -> tddux-refactor, ${joined})`,
     `  [FAIL] [cls-05] ask-class drift -- green-step1 matches red-step1 -- ${green}: OWNER test-file-code (#1d -> tddux-refactor, ${joined}); OWNER no-tests (#1d -> tddux-refactor, ${joined})`,
-    `  [FAIL] [cls-05] ask-class drift -- green-narrative matches red-step1 -- ${green}: OWNER test-file-code (#s9 -> tddux-refactor, ${joined})`,
   ]);
 });
 

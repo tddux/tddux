@@ -18,14 +18,6 @@ test('the ask-class entries, in order, with every field the suite prints', () =>
         claim: '[cls-05] ask-class coverage -- every sentence naming a destination is covered by a registered ask class',
       },
       {
-        id: 'COV2',
-        tracker: 'closed',
-        verdict: 'caught',
-        label: 'ask-class coverage -- red-narrative',
-        what: 'reword a listed role sentence on a narrative surface',
-        claim: '[cls-05] ask-class coverage -- a listed role sentence is matched word for word',
-      },
-      {
         id: 'COV3',
         tracker: 'closed',
         verdict: 'caught',

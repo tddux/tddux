@@ -56,6 +56,8 @@ directions. What it did NOT close: CLS-05, which is BUILD-complete and honestly 
 | `variant_b` | `out/tddux-variant-b` (generated) | shared routing table PLUS a short inline classify-first rationale per skill |
 | `variant_c` | `out/tddux-variant-c` (generated) | shared routing table REPLACING the three per-skill narrative sections; branch lists stay inline |
 
+Since 2026-12-31 the shipped tree has no per-skill narrative section, so arm A is the step-1 branch list alone.
+
 All three carry BYTE-IDENTICAL `description` frontmatter per skill, asserted independently at
 generation time and again at measurement time. That is what makes this a placement comparison rather
 than a triggering comparison (D-11).

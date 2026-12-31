@@ -1,11 +1,11 @@
 // Regenerates the placement variant plugin trees from tracked inputs, one per variant that is not the tracked tree.
 // Repository-only; nothing here ships with the plugin.
 //
-//   out/tddux-variant-b -- the shared routing table PLUS a short inline classify-first rationale in each of the three
-//                          SKILL.md files. Each file keeps its sibling-seam heading and its step-1 branch list.
-//   out/tddux-variant-c -- the shared routing table REPLACING the three per-skill narrative sections: the section is
-//                          deleted and step 1's closing pointer links out to the table instead of naming a now-absent
-//                          heading. The step-1 branch list stays inline.
+//   out/tddux-variant-b -- the shared routing table PLUS a short inline classify-first rationale, as a section of its
+//                          own before the decision procedure in each of the three SKILL.md files.
+//   out/tddux-variant-c -- the shared routing table, linked from step 1 of each of the three SKILL.md files.
+//
+// Both keep the step-1 branch list inline.
 //
 // There is no variant A entry: the tracked tree is variant A, so it needs no generated copy, and selfcheck-routing.ts
 // asserts it is the composition anchor.
@@ -44,20 +44,12 @@ export const skillRels: Readonly<Record<SkillName, string>> = {
 // The operation vocabulary. Every operation is used by at least one variant, and each asserts its anchor before the
 // edit (it resolves exactly once: zero is a silent no-op after a rewording, more is ambiguous) and its own marker
 // after it. deleteSection has no marker: its pre-assert finds the heading exactly once and the delete removes that
-// line, so the heading occurs zero times afterwards. replaceRun covers an insert at an anchor: pass the anchor line as
-// `from` and the anchor plus the new lines as `to`.
+// line, so the heading occurs zero times afterwards. replaceRun covers an insert: pass the lines on both sides of the
+// insertion point as `from`, and the same lines with the new ones between them as `to`, so `from` no longer stands.
 interface AddFile {
   readonly op: 'addFile';
   readonly file: string;
   readonly src: string;
-  readonly marker: string;
-}
-
-interface ReplaceSection {
-  readonly op: 'replaceSection';
-  readonly file: string;
-  readonly heading: string;
-  readonly body: readonly string[];
   readonly marker: string;
 }
 
@@ -75,7 +67,7 @@ interface ReplaceRun {
   readonly marker: string;
 }
 
-export type Transform = AddFile | ReplaceSection | DeleteSection | ReplaceRun;
+export type Transform = AddFile | DeleteSection | ReplaceRun;
 
 export interface Variant {
   readonly id: string;
@@ -92,21 +84,25 @@ const stagingHeading = 'Staging note -- workspace artifact, not shipped';
 // The artifact's H1, the addFile marker: it survives the staging strip, occurs once, and never in the shipped tree.
 const artifactH1 = '# Red-green-refactor routing table';
 
-// The sibling-seam narrative heading in each shipped SKILL.md, matched exactly: a rewording makes the pre-assert see
-// zero matches and fail. Step 1 of each file cites its own by name, which is why variant C rewrites that pointer
-// in the same breath as deleting the section.
-const narrativeHeading: Readonly<Record<SkillName, string>> = {
-  'tddux-red': 'RED vs the green step (tddux-green) and the refactor step (tddux-refactor)',
-  'tddux-green': 'The green step vs the red step (tddux-red) and the refactor step (tddux-refactor)',
-  'tddux-refactor': 'Refactoring vs the red step (tddux-red) and the green step (tddux-green)',
+const procedureHeading = '## Decision procedure';
+
+// The last line before the decision procedure in each shipped SKILL.md, matched exactly: a rewording makes the
+// pre-assert see zero matches and fail.
+const lineBeforeProcedure: Readonly<Record<SkillName, string>> = {
+  'tddux-red': 'rule is allowed; state the reason.',
+  'tddux-green': '- When only a low-priority transformation seems to fit, backtrack: look for a simpler test.',
+  'tddux-refactor': 'summary, recap or offer comes after them.',
 };
 
 // Inline code, never a Markdown link: the reference checker reads a variable-prefixed link target as a relative path
 // and checks that it exists, which it never does. Single-quoted so the dollar-brace stays literal.
 const tableCite = '`${CLAUDE_PLUGIN_ROOT}/references/rgr-routing.md`';
 
-// Variant B's replacement body for each sibling-seam section, identical in all three files: three divergent
-// rationales would be a fourth variant.
+// A heading the shared table also has, so the judge-blinding pass strips it from an answer that recites it.
+const bRationaleHeading = '## The routing table';
+
+// The body of the section variant B adds, identical in all three files: three divergent rationales would be a fourth
+// variant.
 const bRationaleLines = [
   'Classify the request before acting, by what the developer is asking for and never by the state of',
   'the suite. Classifying first is what keeps exactly one owner per request: the red step (choosing',
@@ -118,49 +114,40 @@ const bRationaleLines = [
   'rather than restating it here.',
 ];
 
-// Variant C's step-1 closing pointer per skill: `from` is the exact run in the shipped file; `to` swaps the "See
-// <heading> above" pointer for a link to the shared table. The branch list stays inline: reference-file retrieval
-// has a measured zero rate here, so moving it would put the rule where it may never be read.
+// Variant C's step-1 pointer per skill: `from` is the exact run in the shipped file; `to` adds a link to the shared
+// table. The branch list stays inline: reference-file retrieval has a measured zero rate here, so moving it would put
+// the rule where it may never be read.
 const cPointer: Readonly<Record<SkillName, { readonly from: readonly string[]; readonly to: readonly string[] }>> = {
   'tddux-red': {
-    from: [
-      '1. Classify the request by what the developer is asking for, never by the state of the suite. See',
-      '   "RED vs the green step (tddux-green) and the refactor step (tddux-refactor)" above.',
-      '   Take the FIRST branch that matches:',
-    ],
+    from: ['1. Classify the request by what the developer is asking for, never by the state of the suite.', '   Take the first branch that matches:'],
     to: [
       '1. Classify the request by what the developer is asking for, never by the state of the suite. The',
       '   full case-to-owner table, the two-hop rule and the edge cases live in the plugin-wide routing',
       '   reference ' + tableCite + '; read it rather than',
-      '   restating it here. Take the FIRST branch that matches:',
+      '   restating it here. Take the first branch that matches:',
     ],
   },
   'tddux-green': {
     from: [
       '1. Classify the request by what the developer is asking for, never by the state of the suite. A',
       '   cleanup ask is a structure-only refactoring that belongs to tddux-refactor, so it is never',
-      '   priority-ranked here. See "The green step vs the red step (tddux-red) and the refactor step',
-      '   (tddux-refactor)" above. Take the FIRST branch that matches:',
+      '   priority-ranked here. Take the first branch that matches:',
     ],
     to: [
       '1. Classify the request by what the developer is asking for, never by the state of the suite. A',
       '   cleanup ask is a structure-only refactoring that belongs to tddux-refactor, so it is never',
       '   priority-ranked here. The full case-to-owner table, the two-hop rule and the edge cases live',
       '   in the plugin-wide routing reference ' + tableCite + '; read it',
-      '   rather than restating it here. Take the FIRST branch that matches:',
+      '   rather than restating it here. Take the first branch that matches:',
     ],
   },
   'tddux-refactor': {
-    from: [
-      '1. Classify the request by what the developer is asking for, never by the state of the suite. See',
-      '   "Refactoring vs the red step (tddux-red) and the green step (tddux-green)" above.',
-      '   Take the FIRST branch that matches:',
-    ],
+    from: ['1. Classify the request by what the developer is asking for, never by the state of the suite.', '   Take the first branch that matches:'],
     to: [
       '1. Classify the request by what the developer is asking for, never by the state of the suite. The',
       '   full case-to-owner table, the two-hop rule and the edge cases live in the plugin-wide routing',
       '   reference ' + tableCite + '; read it rather than restating it here.',
-      '   Take the FIRST branch that matches:',
+      '   Take the first branch that matches:',
     ],
   },
 };
@@ -179,11 +166,17 @@ export const variants: readonly Variant[] = [
   {
     id: 'variant-b',
     outName: 'tddux-variant-b',
-    lever: 'shared routing table PLUS a short inline classify-first rationale in each SKILL.md',
+    lever: 'shared routing table PLUS a short inline classify-first section in each SKILL.md',
     transforms: [
       ...sharedTableTransforms(),
       ...skillNames.map(
-        (name): Transform => ({ op: 'replaceSection', file: skillRels[name], heading: narrativeHeading[name], body: bRationaleLines, marker: tableCite }),
+        (name): Transform => ({
+          op: 'replaceRun',
+          file: skillRels[name],
+          from: [lineBeforeProcedure[name], '', procedureHeading],
+          to: [lineBeforeProcedure[name], '', bRationaleHeading, '', ...bRationaleLines, '', procedureHeading],
+          marker: tableCite,
+        }),
       ),
     ],
     expectedDeltas,
@@ -191,10 +184,9 @@ export const variants: readonly Variant[] = [
   {
     id: 'variant-c',
     outName: 'tddux-variant-c',
-    lever: 'shared routing table REPLACING the three per-skill narrative sections; branch lists stay inline',
+    lever: 'shared routing table linked from step 1 of each SKILL.md; branch lists stay inline',
     transforms: [
       ...sharedTableTransforms(),
-      ...skillNames.map((name): Transform => ({ op: 'deleteSection', file: skillRels[name], heading: narrativeHeading[name] })),
       ...skillNames.map(
         (name): Transform => ({ op: 'replaceRun', file: skillRels[name], from: cPointer[name].from, to: cPointer[name].to, marker: tableCite }),
       ),
@@ -227,29 +219,10 @@ export function variantDest(outName: string): string {
   return path.resolve(path.join(repoRoot, 'out', outName));
 }
 
-function exactLineIndexes(lines: readonly string[], wanted: string): number[] {
-  return lines.flatMap((line, i) => (line === wanted ? [i] : []));
-}
-
 // Start index of every occurrence of the contiguous run of exact lines. Past the end, lines[i + k] is undefined and
 // never equals a wanted string, so a run that would overrun the end does not match.
 function runIndexes(lines: readonly string[], run: readonly string[]): number[] {
   return lines.flatMap((_, i) => (run.every((wanted, k) => lines[i + k] === wanted) ? [i] : []));
-}
-
-// [start, end) of the one level-2 section with this heading: the heading line through the line before the next `## `
-// heading, or the end. Anything but exactly one match fails.
-function sectionRange(lines: readonly string[], heading: string, failure: (count: number) => string): { readonly start: number; readonly end: number } {
-  const at = exactLineIndexes(lines, `## ${heading}`);
-  const start = at.length === 1 ? at[0] : undefined;
-
-  if (start === undefined) {
-    return fail(failure(at.length));
-  }
-
-  const next = lines.findIndex((line, i) => i > start && line.startsWith('## '));
-
-  return { start, end: next === -1 ? lines.length : next };
 }
 
 function occurrences(text: string, needle: string): number {
@@ -285,41 +258,21 @@ function addFile(where: string, transform: AddFile, target: string): void {
   }
 }
 
-function replaceSection(where: string, transform: ReplaceSection, target: string, lines: readonly string[]): void {
-  const range = sectionRange(
-    lines,
-    transform.heading,
-    (count) =>
-      `${where}: heading ${JSON.stringify(transform.heading)} matched ${count} time(s), expected exactly 1. ` +
-      'A zero-match replace would leave the section unchanged and yield a tree whose lever is absent.',
-  );
-
-  writeLines(target, [...lines.slice(0, range.start + 1), '', ...transform.body, '', ...lines.slice(range.end)]);
-
-  const after = fs.readFileSync(target, 'utf8');
-  const headingCount = exactLineIndexes(after.split(/\r?\n/), `## ${transform.heading}`).length;
-
-  if (headingCount !== 1) {
-    fail(`${where}: the heading survived ${headingCount} time(s) after the replace, expected exactly 1`);
-  }
-
-  const markerCount = occurrences(after, transform.marker);
-
-  if (markerCount !== 1) {
-    fail(`${where}: marker ${JSON.stringify(transform.marker)} occurs ${markerCount} time(s) after the replace, expected exactly 1`);
-  }
-}
-
+// The section runs from its heading line through the line before the next `## ` heading, or to the end.
 function deleteSection(where: string, transform: DeleteSection, target: string, lines: readonly string[]): void {
-  const range = sectionRange(
-    lines,
-    transform.heading,
-    (count) =>
-      `${where}: heading ${JSON.stringify(transform.heading)} matched ${count} time(s), expected exactly 1. ` +
-      'A zero-match delete would leave the section in place and yield a tree whose lever is absent.',
-  );
+  const at = runIndexes(lines, [`## ${transform.heading}`]);
+  const start = at.length === 1 ? at[0] : undefined;
 
-  writeLines(target, [...lines.slice(0, range.start), ...lines.slice(range.end)]);
+  if (start === undefined) {
+    fail(
+      `${where}: heading ${JSON.stringify(transform.heading)} matched ${at.length} time(s), expected exactly 1. ` +
+        'A zero-match delete would leave the section in place and yield a tree whose lever is absent.',
+    );
+  }
+
+  const next = lines.findIndex((line, i) => i > start && line.startsWith('## '));
+
+  writeLines(target, [...lines.slice(0, start), ...lines.slice(next === -1 ? lines.length : next)]);
 }
 
 function replaceRun(where: string, transform: ReplaceRun, target: string, lines: readonly string[]): void {
@@ -329,8 +282,8 @@ function replaceRun(where: string, transform: ReplaceRun, target: string, lines:
   if (start === undefined) {
     fail(
       `${where}: the ${transform.from.length}-line run matched ${at.length} time(s), expected exactly 1. ` +
-        `First line: ${JSON.stringify(transform.from[0])}. A zero-match replace would leave the pointer ` +
-        'naming a section this variant deletes.',
+        `First line: ${JSON.stringify(transform.from[0])}. A zero-match replace would leave the file ` +
+        'unchanged and yield a tree whose lever is absent.',
     );
   }
 
@@ -366,11 +319,6 @@ function applyTransform(variant: Variant, transform: Transform, dest: string): v
   const lines = readLines(target);
 
   switch (transform.op) {
-    case 'replaceSection': {
-      replaceSection(where, transform, target, lines);
-      break;
-    }
-
     case 'deleteSection': {
       deleteSection(where, transform, target, lines);
       break;

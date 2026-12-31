@@ -7,7 +7,7 @@ import { askClassCollisions, sentenceCollisions, tokenCollisions } from './colli
 import type { GateContext } from './context.ts';
 import { editSurface, realGateContext } from './context-edits.ts';
 
-const askClass = (id: string, ...matchTokens: string[]): AskClass => ({ id, matchTokens, cases: [] });
+const askClass = (id: string, ...matchTokens: string[]): AskClass => ({ id, matchTokens });
 
 const fixture = [askClass('tidy', 'restructure'), askClass('shape', 'structure')];
 

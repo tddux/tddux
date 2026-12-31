@@ -29,8 +29,8 @@ test('the exhaustive entries, in order, with every field the suite prints', () =
         id: 'M5',
         tracker: 'OPEN-2',
         verdict: 'caught',
-        label: 'non-step-1 router -- red-narrative routes c6',
-        what: 'flip a routing destination in a NARRATIVE surface (red-narrative), which step 1 delegates to',
+        label: 'exhaustive -- red-step1 routes c6',
+        what: "flip a routing destination in tddux-red's own step 1, while its two siblings keep the right one",
         claim: 'every router surface routes each case correctly',
       },
       {

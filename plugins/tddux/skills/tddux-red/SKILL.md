@@ -229,24 +229,6 @@ preparation.
 no longer in the conversation, stop, naming the edits not reversed, the test, and any skip in place or
 test taken out.
 
-## RED vs the green step (tddux-green) and the refactor step (tddux-refactor)
-
-The red step (choose and write the next failing test) is tddux-red. Making that failing test pass by
-changing behavior is the green / transformation step (tddux-green). Restructuring working code without
-changing what it does is the refactor step (tddux-refactor). Classify the request by what the developer
-is asking for, before acting, and take the first branch that fits. An ask about which test comes
-next, what a test should assert, how to name it, how to structure the test being written
-(arrange-act-assert or given-when-then), whether this test fails or will fail for the right reason,
-how to fit a new test to the way the codebase already writes its tests, or whether it is a good
-test is this step, and this step is tddux-red. An ask to make a failing test pass is the green
-step: hand off to tddux-green. An ask to add a new behavior, or to change what working code does,
-starts here in tddux-red -- Law 1 gates production code behind a failing test -- and moves on to
-tddux-green once that test is red. An ask to improve structure or readability without changing
-behavior -- including a tidy of code that happens to live in a test file, and including a target
-with no tests -- is the refactor step: hand off to tddux-refactor. Anything outside those is not a
-red-green-refactor-loop request and no skill in this loop owns it; say so plainly and answer
-directly.
-
 ## Listen to the tests
 
 RED guidance is a heuristic and a thinking aid, not a law. When a test is hard to write -- heavy
@@ -259,9 +241,8 @@ rule is allowed; state the reason.
 Run these steps in order on a doing request. Each step is a move plus a pointer to the
 reference leaf that carries the detail.
 
-1. Classify the request by what the developer is asking for, never by the state of the suite. See
-   "RED vs the green step (tddux-green) and the refactor step (tddux-refactor)" above.
-   Take the FIRST branch that matches:
+1. Classify the request by what the developer is asking for, never by the state of the suite.
+   Take the first branch that matches:
    A developer's own report of where they are in the loop is context for the ask, not a condition
    to route on, so classify from what they are asking for next. A request carrying more than one
    ask is owned whole by its primary ask, and the secondary ask is named as a next step in the

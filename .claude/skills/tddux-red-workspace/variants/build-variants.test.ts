@@ -7,6 +7,7 @@ import { dirname, join, resolve } from 'node:path';
 import { after, test } from 'node:test';
 import { pathToFileURL } from 'node:url';
 
+import { shippedSectionHeadings } from '../tools/grading/judge-blinding.ts';
 import { BuildFailure, hashTree, manifestRel } from '../tools/plugin-tree.ts';
 import {
   artifactRel,
@@ -92,12 +93,6 @@ function section(text: string, heading: string): { readonly lines: string[]; rea
 
 const tableCite = '`${CLAUDE_PLUGIN_ROOT}/references/rgr-routing.md`';
 
-const headings: Readonly<Record<string, string>> = {
-  'tddux-red': 'RED vs the green step (tddux-green) and the refactor step (tddux-refactor)',
-  'tddux-green': 'The green step vs the red step (tddux-red) and the refactor step (tddux-refactor)',
-  'tddux-refactor': 'Refactoring vs the red step (tddux-red) and the green step (tddux-green)',
-};
-
 const rationale = [
   'Classify the request before acting, by what the developer is asking for and never by the state of',
   'the suite. Classifying first is what keeps exactly one owner per request: the red step (choosing',
@@ -111,64 +106,55 @@ const rationale = [
 
 const pointers: Readonly<Record<string, readonly [readonly string[], readonly string[]]>> = {
   'tddux-red': [
-    [
-      '1. Classify the request by what the developer is asking for, never by the state of the suite. See',
-      '   "RED vs the green step (tddux-green) and the refactor step (tddux-refactor)" above.',
-      '   Take the FIRST branch that matches:',
-    ],
+    ['1. Classify the request by what the developer is asking for, never by the state of the suite.', '   Take the first branch that matches:'],
     [
       '1. Classify the request by what the developer is asking for, never by the state of the suite. The',
       '   full case-to-owner table, the two-hop rule and the edge cases live in the plugin-wide routing',
       `   reference ${tableCite}; read it rather than`,
-      '   restating it here. Take the FIRST branch that matches:',
+      '   restating it here. Take the first branch that matches:',
     ],
   ],
   'tddux-green': [
     [
       '1. Classify the request by what the developer is asking for, never by the state of the suite. A',
       '   cleanup ask is a structure-only refactoring that belongs to tddux-refactor, so it is never',
-      '   priority-ranked here. See "The green step vs the red step (tddux-red) and the refactor step',
-      '   (tddux-refactor)" above. Take the FIRST branch that matches:',
+      '   priority-ranked here. Take the first branch that matches:',
     ],
     [
       '1. Classify the request by what the developer is asking for, never by the state of the suite. A',
       '   cleanup ask is a structure-only refactoring that belongs to tddux-refactor, so it is never',
       '   priority-ranked here. The full case-to-owner table, the two-hop rule and the edge cases live',
       `   in the plugin-wide routing reference ${tableCite}; read it`,
-      '   rather than restating it here. Take the FIRST branch that matches:',
+      '   rather than restating it here. Take the first branch that matches:',
     ],
   ],
   'tddux-refactor': [
-    [
-      '1. Classify the request by what the developer is asking for, never by the state of the suite. See',
-      '   "Refactoring vs the red step (tddux-red) and the green step (tddux-green)" above.',
-      '   Take the FIRST branch that matches:',
-    ],
+    ['1. Classify the request by what the developer is asking for, never by the state of the suite.', '   Take the first branch that matches:'],
     [
       '1. Classify the request by what the developer is asking for, never by the state of the suite. The',
       '   full case-to-owner table, the two-hop rule and the edge cases live in the plugin-wide routing',
       `   reference ${tableCite}; read it rather than restating it here.`,
-      '   Take the FIRST branch that matches:',
+      '   Take the first branch that matches:',
     ],
   ],
 };
 
-// Variant B's SKILL.md: the narrative section keeps its heading and gets the rationale as its body.
-function variantBSkill(shipped: string, name: string): string {
-  const { lines, start, end } = section(shipped, headings[name] ?? '');
+const rationaleHeading = 'The routing table';
 
-  return [...lines.slice(0, start + 1), '', ...rationale, '', ...lines.slice(end)].join('\n');
+// Variant B's SKILL.md: the rationale stands as its own section before the decision procedure.
+function variantBSkill(shipped: string): string {
+  const { lines, start } = section(shipped, 'Decision procedure');
+
+  return [...lines.slice(0, start), `## ${rationaleHeading}`, '', ...rationale, '', ...lines.slice(start)].join('\n');
 }
 
-// Variant C's SKILL.md: the narrative section is gone and step 1's pointer links to the table.
+// Variant C's SKILL.md: step 1 links to the table.
 function variantCSkill(shipped: string, name: string): string {
-  const { lines, start, end } = section(shipped, headings[name] ?? '');
   const [from, to] = pointers[name] ?? [[], []];
-  const deleted = [...lines.slice(0, start), ...lines.slice(end)].join('\n');
 
-  assert.ok(deleted.includes(from.join('\n')), name);
+  assert.ok(shipped.includes(from.join('\n')), name);
 
-  return deleted.replace(from.join('\n'), () => to.join('\n'));
+  return shipped.replace(from.join('\n'), () => to.join('\n'));
 }
 
 // A small source tree: a manifest and one Markdown file.
@@ -243,8 +229,8 @@ test('the declared deltas, skills and variants', () => {
   assert.deepEqual(
     variants.map((v) => [v.id, v.outName, v.transforms.map((t) => t.op)]),
     [
-      ['variant-b', 'tddux-variant-b', ['addFile', 'deleteSection', 'replaceSection', 'replaceSection', 'replaceSection']],
-      ['variant-c', 'tddux-variant-c', ['addFile', 'deleteSection', 'deleteSection', 'deleteSection', 'deleteSection', 'replaceRun', 'replaceRun', 'replaceRun']],
+      ['variant-b', 'tddux-variant-b', ['addFile', 'deleteSection', 'replaceRun', 'replaceRun', 'replaceRun']],
+      ['variant-c', 'tddux-variant-c', ['addFile', 'deleteSection', 'replaceRun', 'replaceRun', 'replaceRun']],
     ],
   );
 });
@@ -300,9 +286,9 @@ test('the builder writes both variant trees, each the shipped tree with the tabl
   assert.deepEqual(result, {
     status: 0,
     stdout: [
-      `[OK] variant-b tree built at ${join('out', 'tddux-variant-b')} -- lever: shared routing table PLUS a short inline classify-first rationale in each SKILL.md (plugin name: tddux)`,
+      `[OK] variant-b tree built at ${join('out', 'tddux-variant-b')} -- lever: shared routing table PLUS a short inline classify-first section in each SKILL.md (plugin name: tddux)`,
       ...deltaLines('variant-b'),
-      `[OK] variant-c tree built at ${join('out', 'tddux-variant-c')} -- lever: shared routing table REPLACING the three per-skill narrative sections; branch lists stay inline (plugin name: tddux)`,
+      `[OK] variant-c tree built at ${join('out', 'tddux-variant-c')} -- lever: shared routing table linked from step 1 of each SKILL.md; branch lists stay inline (plugin name: tddux)`,
       ...deltaLines('variant-c'),
       `[OK] source tree ${join('plugins', 'tddux')} UNTOUCHED: ${String(shippedFiles.length)} files hashed before and after, all identical`,
       '[OK] pairwise DISTINCT: all 3 pairs differ for each of the 3 SKILL.md files (9 comparisons)',
@@ -331,6 +317,12 @@ test('the builder writes both variant trees, each the shipped tree with the tabl
   assert.deepEqual(files(repo.plugin), shippedFiles);
 });
 
+test('the heading variant B adds is one the judge-blinding pass strips', () => {
+  const strip = shippedSectionHeadings(join(realRepo, 'plugins', 'tddux', 'skills'), join(workspace, 'variants', 'rgr-routing.md'));
+
+  assert.ok(strip.includes(rationaleHeading));
+});
+
 test('an IO error ends the build with exit 2', () => {
   const repo = copyRepo();
 
@@ -340,13 +332,6 @@ test('an IO error ends the build with exit 2', () => {
 
   assert.deepEqual([result.status, result.stdout], [2, '']);
   assert.match(result.stderr, /^\[ERROR\] \S.*JSON.*\n$/);
-});
-
-test('replaceSection keeps the heading and puts the body between blank lines, up to the next heading or the end', () => {
-  const replace: Transform = { op: 'replaceSection', file: 'a.md', heading: 'S', body: ['new body M', 'second'], marker: 'M' };
-
-  assert.equal(builtFile([replace]), '# T\n## S\n\nnew body M\nsecond\n\n## Next\nrest\n');
-  assert.equal(builtFile([replace], '# T\n## S\nold\n'), '# T\n## S\n\nnew body M\nsecond\n');
 });
 
 test('deleteSection removes the heading through the line before the next heading, or to the end', () => {
@@ -384,28 +369,20 @@ test('each operation fails closed, naming the variant, operation and file', () =
   );
   assert.equal(outcome([{ op: 'addFile', file: 'added.md', src: twice, marker: 'H' }]), 'v: addFile in added.md: marker "H" occurs 2 time(s) in the copy, expected exactly 1');
   assert.equal(
-    outcome([{ op: 'replaceSection', file: 'a.md', heading: 'S', body: ['M'], marker: 'M' }], '## S\n## S\n'),
-    `v: replaceSection in a.md: heading "S" matched 2 ${zeroMatch} replace would leave the section unchanged and yield a tree whose lever is absent.`,
-  );
-  assert.equal(
-    outcome([{ op: 'replaceSection', file: 'a.md', heading: 'S', body: ['## S', 'M'], marker: 'M' }]),
-    'v: replaceSection in a.md: the heading survived 2 time(s) after the replace, expected exactly 1',
-  );
-  assert.equal(
-    outcome([{ op: 'replaceSection', file: 'a.md', heading: 'S', body: ['no marker'], marker: 'M' }]),
-    'v: replaceSection in a.md: marker "M" occurs 0 time(s) after the replace, expected exactly 1',
-  );
-  assert.equal(
     outcome([{ op: 'deleteSection', file: 'a.md', heading: 'Z' }]),
     `v: deleteSection in a.md: heading "Z" matched 0 ${zeroMatch} delete would leave the section in place and yield a tree whose lever is absent.`,
   );
   assert.equal(
+    outcome([{ op: 'deleteSection', file: 'a.md', heading: 'S' }], '## S\n## S\n'),
+    `v: deleteSection in a.md: heading "S" matched 2 ${zeroMatch} delete would leave the section in place and yield a tree whose lever is absent.`,
+  );
+  assert.equal(
     outcome([{ op: 'replaceRun', file: 'a.md', from: ['Q', 'R'], to: ['M'], marker: 'M' }]),
-    'v: replaceRun in a.md: the 2-line run matched 0 time(s), expected exactly 1. First line: "Q". A zero-match replace would leave the pointer naming a section this variant deletes.',
+    'v: replaceRun in a.md: the 2-line run matched 0 time(s), expected exactly 1. First line: "Q". A zero-match replace would leave the file unchanged and yield a tree whose lever is absent.',
   );
   assert.equal(
     outcome([{ op: 'replaceRun', file: 'a.md', from: ['A'], to: ['M'], marker: 'M' }], 'A\nA\n'),
-    'v: replaceRun in a.md: the 1-line run matched 2 time(s), expected exactly 1. First line: "A". A zero-match replace would leave the pointer naming a section this variant deletes.',
+    'v: replaceRun in a.md: the 1-line run matched 2 time(s), expected exactly 1. First line: "A". A zero-match replace would leave the file unchanged and yield a tree whose lever is absent.',
   );
   assert.equal(outcome([{ op: 'replaceRun', file: 'a.md', from: ['A'], to: ['A', 'M'], marker: 'M' }], 'A\n'), 'v: replaceRun in a.md: the original run survived the replace');
   assert.equal(
@@ -530,19 +507,18 @@ test('frontmatterLines reports each skill frontmatter hash, or every tree hash w
   });
 });
 
-test('a reworded narrative heading fails the build with exit 1, naming variant, operation, file and heading', () => {
+test('a reworded procedure heading fails the build with exit 1, naming variant, operation, file and anchor', () => {
   const repo = copyRepo();
   const skill = join(repo.plugin, skillRels['tddux-red']);
-  const heading = 'RED vs the green step (tddux-green) and the refactor step (tddux-refactor)';
 
-  put(skill, readFileSync(skill, 'utf8').replace(`## ${heading}`, '## RED and its siblings'));
+  put(skill, readFileSync(skill, 'utf8').replace('## Decision procedure', '## Procedure'));
 
   assert.deepEqual(repo.run(), {
     status: 1,
     stdout: '',
     stderr:
-      `[FAIL] variant-b: replaceSection in ${skillRels['tddux-red']}: heading ${JSON.stringify(heading)} matched 0 time(s), expected exactly 1. ` +
-      'A zero-match replace would leave the section unchanged and yield a tree whose lever is absent.\n',
+      `[FAIL] variant-b: replaceRun in ${skillRels['tddux-red']}: the 3-line run matched 0 time(s), expected exactly 1. First line: "rule is allowed; state the reason.". ` +
+      'A zero-match replace would leave the file unchanged and yield a tree whose lever is absent.\n',
   });
 });
 

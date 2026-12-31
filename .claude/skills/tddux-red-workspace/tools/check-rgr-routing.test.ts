@@ -15,17 +15,17 @@ const entry = path.join(import.meta.dirname, 'check-rgr-routing.ts');
 const repoRoot = repoRootFrom(undefined, import.meta.dirname);
 const corpus = path.join('.claude', 'skills', 'tddux-red-workspace', 'tools', 'rgr-cases.json');
 
-test('the rule families pass on the real tree with 192 rows, the header first', () => {
+test('the rule families pass on the real tree with 144 rows, the header first', () => {
   const lines = runGate(realGateContext());
 
   assert.deepEqual(
     [lines.map(formatLine).filter((line) => line.startsWith('  [FAIL]')), rowLabels(lines).length, formatLine(lines[0] ?? { kind: 'text', text: '' })],
-    [[], 192,'RGR routing gate (exhaustive + at-most-one + single-axis over a parsed routing table)'],
+    [[], 144, 'RGR routing gate (exhaustive + at-most-one + single-axis over a parsed routing table)'],
   );
 });
 
 test('replacing the structure ask with another ask on every surface that carries it, keeping its gloss, turns the gate red', () => {
-  const surfaces = ['red-step1', 'green-step1', 'refactor-step1', 'red-modes', 'red-narrative', 'green-narrative', 'refactor-narrative'];
+  const surfaces = ['red-step1', 'green-step1', 'refactor-step1', 'red-modes'];
   const context = surfaces.reduce(
     (edited, surfaceId) => editSurface(edited, surfaceId, /how\s+to\s+structure\s+the\s+test\s+being\s+written/, 'which assertion library to import'),
     realGateContext(),
@@ -38,10 +38,6 @@ test('replacing the structure ask with another ask on every surface that carries
     [
       ...['refactor-step1', 'red-step1', 'green-step1'].map(
         (table) => `  [FAIL] [cls-01] exhaustive -- ${table} routes c12 -- no branch on this surface routes it to tddux-red; tokens [how to structure | arrange-act-assert | the test being written]`,
-      ),
-      ...['refactor-narrative', 'red-narrative', 'green-narrative'].map(
-        (surfaceId) =>
-          `  [FAIL] [cls-01] coverage floor -- ${surfaceId} still claims its measured cases -- ask-words for [c12] have gone MISSING from this surface, which would silently exempt them from the routing assertion below`,
       ),
       "  [FAIL] [cls-03] mode gate admission -- red-modes admits tddux-red's own cases and delegates -- coach clause does not admit [c12], which tddux-red OWNS -- the gate runs before step 1, so an ask it excludes never reaches the routing branches",
       '  [FAIL] [cls-05] ask-class registry -- red-step1 carries every registered class -- red-step1 lacks [shape]',
@@ -71,7 +67,7 @@ test('the summary line is GREEN with the counts, or RED with the failure count',
   assert.deepEqual(
     [summaryLine(context, failureCount(runGate(context))), summaryLine(context, 2)],
     [
-      'SUMMARY: RGR-ROUTING GREEN -- 13 corpus cases exhaustive and at-most-one over 3 step-1 procedures, no bare catch-all terminal, no test-state key in any of 9 surfaces, in any intro paragraph, or in any of 3 step-1 lead-ins, citations resolve, descriptions within the 1536-char cap and single-axis',
+      'SUMMARY: RGR-ROUTING GREEN -- 13 corpus cases exhaustive and at-most-one over 3 step-1 procedures, no bare catch-all terminal, no test-state key in any of 6 surfaces, in any intro paragraph, or in any of 3 step-1 lead-ins, citations resolve, descriptions within the 1536-char cap and single-axis',
       'SUMMARY: RGR-ROUTING RED -- 2 hard failure(s)',
     ],
   );

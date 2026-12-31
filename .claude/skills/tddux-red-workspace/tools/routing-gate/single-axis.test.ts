@@ -16,7 +16,6 @@ const step1: RoutingSurface = {
   kind: 'router',
   owner: 'tddux-red',
   parseMode: 'lettered',
-  variantScope: 'all',
 };
 
 const modes: RoutingSurface = { ...step1, id: 'fixture-modes', heading: 'Two modes', kind: 'mode-gate', parseMode: 'sentences' };

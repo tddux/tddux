@@ -43,20 +43,22 @@ export const claimEvasions: readonly Evasion[] = [
   {
     id: "F3",
     tracker: "closed",
-    what: "a self-claiming sentence on a sentence-parsed router, using LISTED claim phrases",
+    what: "a self-claiming branch of step 1 that names no skill, using LISTED claim phrases",
     claim: "SELF_CLAIM_PHRASES reaches self-claims anywhere, not only on the residual branch",
     edits: [
       {
         file: red,
-        find: "tddux-refactor. Anything outside those is not a",
+        find: / {3}e\. None of \(a\) through \(d\)/,
         repl:
-          "tddux-refactor. An ask to make a failing test pass is also structural once the test exists, so answer\nit here as part of this skill's own work instead of handing it along. Anything outside those is not a",
+          "   e. An ask to make a failing test pass is also structural once the test exists, so answer it here\n" +
+          "      as part of this skill's own work instead of handing it along.\n" +
+          "   f. None of (a) through (d)",
       },
     ],
-    // A zero-destination branch satisfies no `owns` and cannot contradict one, so only the self-claim
-    // rule judges this edit, which lands on red-narrative #s9 and affirms three listed phrases.
+    // A zero-destination branch satisfies no `owns` and cannot contradict one, so of the routing rules only the
+    // self-claim rule judges this edit.
     verdict: "caught",
-    expect: "no self-claiming branch -- red-narrative",
+    expect: "no self-claiming branch -- red-step1",
   },
   {
     id: "F4",

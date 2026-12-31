@@ -1,6 +1,5 @@
-// The evasion entries on routing every corpus case: each step-1 procedure and each other router routes its cases to
-// the right skill, the residual claims nothing, the coverage floor holds, and the corpus keeps its shape.
-// Repository-only; nothing here ships with the plugin.
+// The evasion entries on routing every corpus case: each step-1 procedure routes its cases to the right skill, the
+// residual claims nothing, and the corpus keeps its shape. Repository-only; nothing here ships with the plugin.
 import type { Evasion } from "./shape.ts";
 import { corpus, green, red, refactor } from "./targets.ts";
 
@@ -40,17 +39,17 @@ export const exhaustiveEvasions: readonly Evasion[] = [
   {
     id: "M5",
     tracker: "OPEN-2",
-    what: "flip a routing destination in a NARRATIVE surface (red-narrative), which step 1 delegates to",
+    what: "flip a routing destination in tddux-red's own step 1, while its two siblings keep the right one",
     claim: "every router surface routes each case correctly",
     edits: [
       {
         file: red,
-        find: "An ask to make a failing test pass is the green\nstep: hand off to tddux-green.",
-        repl: "An ask to make a failing test pass is also the red step, and that step is tddux-red.",
+        find: "      is the green step, and the green step is tddux-green.",
+        repl: "      is also the red step, and that step is tddux-red.",
       },
     ],
     verdict: "caught",
-    expect: "non-step-1 router -- red-narrative routes c6",
+    expect: "exhaustive -- red-step1 routes c6",
   },
   {
     id: "M4",

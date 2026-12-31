@@ -359,14 +359,22 @@ muirTestEach([
   assert.ok(doneChecks.includes(phrase), `${phrase} is missing from the done checks section`);
 });
 
-test('the residual sentence of the router stands in the three step skills and in no other shipped file', () => {
-  const holders = shippedMarkdown.filter((file) => folded(file).includes('red-green-refactor-loop request'));
+test('the residual sentence of the router stands once in each step skill, inside its procedure, and in no other shipped file', () => {
+  const residual = 'red-green-refactor-loop request';
+  const holders = shippedMarkdown.flatMap((file) => Array.from({ length: count(folded(file), residual) }, () => file));
+  const inProcedure = [...new Set(holders)].map((file) => count(fold(section(readFileSync(join(repo, file), 'utf8'), '## Decision procedure')), residual));
 
-  assert.deepEqual(holders, [
-    'plugins/tddux/skills/tddux-green/SKILL.md',
-    'plugins/tddux/skills/tddux-red/SKILL.md',
-    'plugins/tddux/skills/tddux-refactor/SKILL.md',
-  ]);
+  assert.deepEqual(
+    [holders, inProcedure],
+    [
+      [
+        'plugins/tddux/skills/tddux-green/SKILL.md',
+        'plugins/tddux/skills/tddux-red/SKILL.md',
+        'plugins/tddux/skills/tddux-refactor/SKILL.md',
+      ],
+      [1, 1, 1],
+    ],
+  );
 });
 
 const seamLevels = [

@@ -1,12 +1,10 @@
-// The floors that keep the gate from passing with nothing to check: every surface parses, the corpus is loaded and
-// keeps its declared shape, and each free router still covers its measured cases. Repository-only; nothing here ships
-// with the plugin.
+// The floors that keep the gate from passing with nothing to check: every surface parses, and the corpus is loaded and
+// keeps its declared shape. Repository-only; nothing here ships with the plugin.
 import type { ParseResult } from "../lib/routing/branches.ts";
 import type { RoutingCase } from "../lib/routing/case-routing.ts";
 import { type RoutingSurface, routingSurfaces, skillNames } from "../lib/routing/surfaces.ts";
 import { type ReportLine, row, text } from "../lib/report.ts";
 import { type GateContext, parsedOf } from "./context.ts";
-import { askClasses, omits, sourceSurface } from "./ask-classes.ts";
 
 const ownerVocabulary: readonly string[] = [...skillNames, "NONE"];
 const skills: readonly string[] = skillNames;
@@ -87,21 +85,4 @@ export function corpusFloor(context: GateContext): ReportLine[] {
     ),
     text(""),
   ];
-}
-
-// The cases a free router must keep covering: the registry minus the surface's declared omissions, read through
-// each carried class's cases, so a class added to the registry is held on every surface that does not omit it. The
-// seam omits nothing; a surface with no omission list has an empty floor. A case id the corpus lacks can never be
-// covered, so its floor row fails. A surface may cover more than its floor; never less.
-export function coverageFloor(surfaceId: string): readonly string[] {
-  // The seam has no omission list: it is the source every other list is measured against.
-  const omitted = omits.get(surfaceId);
-
-  if (surfaceId !== sourceSurface && omitted === undefined) {
-    return [];
-  }
-
-  const ids = askClasses.filter(({ id }) => omitted?.includes(id) !== true).flatMap(({ cases }) => cases);
-
-  return [...new Set(ids)].toSorted((a, b) => a.localeCompare(b, "en", { numeric: true }));
 }

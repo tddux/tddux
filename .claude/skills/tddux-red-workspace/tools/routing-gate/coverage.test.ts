@@ -16,9 +16,6 @@ test('the real tree passes every coverage row', () => {
     `${label} every branch sentence that routes to a destination is covered by a registered ask class or is a listed role sentence`,
     `  [PASS] ${label} green-step1 -- 6 destination sentences, 0 role sentences`,
     `  [PASS] ${label} refactor-step1 -- 6 destination sentences, 0 role sentences`,
-    `  [PASS] ${label} red-narrative -- 6 destination sentences, 2 role sentences`,
-    `  [PASS] ${label} refactor-narrative -- 6 destination sentences, 2 role sentences`,
-    `  [PASS] ${label} green-narrative -- 6 destination sentences, 2 role sentences`,
     `  [PASS] ${label} red-step1 -- 6 destination sentences, 0 role sentences`,
     '',
   ]);
@@ -47,20 +44,9 @@ const ledgerRow = (context: GateContext, ledger: ReadonlyMap<string, readonly st
     .find((line) => line.includes(`${label} ${surfaceId} -- `));
 
 test('a listed role sentence that matches no sentence on its surface fails as stale', () => {
-  const ledger = new Map(roleSentences).set('red-narrative', [...(roleSentences.get('red-narrative') ?? []), 'The blue step is tddux-red.']);
+  const ledger = new Map([['red-step1', ['The blue step is tddux-red.']]]);
 
-  assert.equal(ledgerRow(realGateContext(), ledger, 'red-narrative'), `  [FAIL] ${label} red-narrative -- STALE "The blue step is tddux-red."`);
-});
-
-test('the role-sentence ledger lists the measured sentences per surface', () => {
-  assert.deepEqual(
-    [...roleSentences].map(([surfaceId, sentences]) => [surfaceId, sentences.length]),
-    [
-      ['red-narrative', 2],
-      ['refactor-narrative', 2],
-      ['green-narrative', 2],
-    ],
-  );
+  assert.equal(ledgerRow(realGateContext(), ledger, 'red-step1'), `  [FAIL] ${label} red-step1 -- STALE "The blue step is tddux-red."`);
 });
 
 test('a surface with no destination-affirming sentence passes its row', () => {
@@ -114,20 +100,20 @@ test('the residual-marker sentence that names lettered branches routes nowhere, 
 
 const redRole = 'The red step (choose and write the next failing test) is tddux-red.';
 
-test('a role sentence listed for another surface does not exempt this one', () => {
-  const ledger = new Map(roleSentences)
-    .set(
-      'red-narrative',
-      (roleSentences.get('red-narrative') ?? []).filter((sentence) => sentence !== redRole),
-    )
-    .set('green-narrative', [...(roleSentences.get('green-narrative') ?? []), redRole]);
-  const context = realGateContext();
+test('a listed role sentence passes on its surface, and only there', () => {
+  const context = withSeamSentence(redRole);
+  const listedFor = (surfaceId: string): ReadonlyMap<string, readonly string[]> => new Map([[surfaceId, [redRole]]]);
 
   assert.deepEqual(
-    [ledgerRow(context, ledger, 'red-narrative'), ledgerRow(context, ledger, 'green-narrative')],
     [
-      `  [FAIL] ${label} red-narrative -- UNCOVERED "The red step (choose and write the next ..."`,
-      `  [FAIL] ${label} green-narrative -- STALE "The red step (choose and write the next ..."`,
+      ledgerRow(context, listedFor('red-step1'), 'red-step1'),
+      ledgerRow(context, listedFor('green-step1'), 'red-step1'),
+      ledgerRow(realGateContext(), listedFor('green-step1'), 'green-step1'),
+    ],
+    [
+      `  [PASS] ${label} red-step1 -- 7 destination sentences, 1 role sentences`,
+      `  [FAIL] ${label} red-step1 -- UNCOVERED "The red step (choose and write the next ..."`,
+      `  [FAIL] ${label} green-step1 -- STALE "The red step (choose and write the next ..."`,
     ],
   );
 });
@@ -149,9 +135,9 @@ test('a surface that does not parse fails its row with the reason', () => {
 
 test('a checked surface the gate does not declare fails its row', () => {
   const real = realGateContext();
-  const context = buildContext({ ...real, surfaces: real.surfaces.filter((surface) => surface.id !== 'red-narrative') });
+  const context = buildContext({ ...real, surfaces: real.surfaces.filter((surface) => surface.id !== 'green-step1') });
 
-  assert.equal(rowOf(context, 'red-narrative'), `  [FAIL] ${label} red-narrative -- the surface red-narrative is not declared`);
+  assert.equal(rowOf(context, 'green-step1'), `  [FAIL] ${label} green-step1 -- the surface green-step1 is not declared`);
 });
 
 test('a sentence that holds a class token but names a destination other than the seam owner of that class is uncovered', () => {
@@ -189,10 +175,10 @@ test('the coverage rows read the classes they are given', () => {
 });
 
 test('a changed role sentence fails both as stale and as uncovered', () => {
-  const context = editSurface(realGateContext(), 'red-narrative', /\(choose and write/, '(pick and write');
+  const context = withSeamSentence(redRole.replace('choose', 'pick'));
 
   assert.equal(
-    rowOf(context, 'red-narrative'),
-    `  [FAIL] ${label} red-narrative -- UNCOVERED "The red step (pick and write the next ..."; STALE "The red step (choose and write the next ..."`,
+    ledgerRow(context, new Map([['red-step1', [redRole]]]), 'red-step1'),
+    `  [FAIL] ${label} red-step1 -- UNCOVERED "The red step (pick and write the next ..."; STALE "The red step (choose and write the next ..."`,
   );
 });

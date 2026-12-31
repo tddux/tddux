@@ -16,7 +16,6 @@ const step1: RoutingSurface = {
   kind: 'router',
   owner: 'tddux-refactor',
   parseMode: 'lettered',
-  variantScope: 'all',
 };
 
 const narrative: RoutingSurface = { ...step1, id: 'fixture-narrative', heading: 'Narrative', parseMode: 'sentences' };

@@ -23,7 +23,7 @@ import { askClassCollisions } from "./routing-gate/collisions.ts";
 import { askCoverage } from "./routing-gate/coverage.ts";
 import { askClassDrift } from "./routing-gate/drift.ts";
 import { bindingFloorRows, stepBindings } from "./routing-gate/bindings.ts";
-import { atMostOne, exhaustive, nonStep1Routers } from "./routing-gate/exhaustive.ts";
+import { atMostOne, exhaustive } from "./routing-gate/exhaustive.ts";
 import { corpusFloor, scanFloor } from "./routing-gate/floors.ts";
 import { forwardHandoffs, handBacks } from "./routing-gate/handoffs.ts";
 import { introSingleAxis, introTwoHop } from "./routing-gate/intro.ts";
@@ -40,7 +40,6 @@ export function runGate(context: GateContext): ReportLine[] {
     ...scanFloor(context),
     ...corpusFloor(context),
     ...exhaustive(context),
-    ...nonStep1Routers(context),
     ...modeGates(context),
     ...noBareCatchAll(context),
     ...noSelfClaim(context),

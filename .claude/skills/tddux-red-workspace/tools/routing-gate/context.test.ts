@@ -53,7 +53,7 @@ test('buildContext derives the step-1 and router lists and parses every surface'
 
   assert.deepEqual(
     [context.step1Surfaces.map((s) => s.id), context.routerSurfaces.length, context.parsed.size, context.parsed.get('red-step1')?.ok],
-    [['refactor-step1', 'red-step1', 'green-step1'], 6, 9, false],
+    [['refactor-step1', 'red-step1', 'green-step1'], 3, 6, false],
   );
 });
 
@@ -69,7 +69,7 @@ test('a lettered mode gate is not a step-1 procedure', () => {
 });
 
 test('textOf reads an absent file as empty, parsedOf returns a declared surface parse, and throws on an undeclared one', () => {
-  const surface: RoutingSurface = { id: 'extra', file: 'x.md', heading: 'H', kind: 'router', owner: 'tddux-red', parseMode: 'lettered', variantScope: 'all' };
+  const surface: RoutingSurface = { id: 'extra', file: 'x.md', heading: 'H', kind: 'router', owner: 'tddux-red', parseMode: 'lettered' };
   const markdown = new Map([['x.md', '## H\n\n1. Lead.\n   a. that is tddux-red\n']]);
   const declared = buildContext({ corpusShown: '', cases: [], corpusProblems: [], surfaces: [surface], markdown, skillFolders: [] });
   const undeclared = buildContext({ corpusShown: '', cases: [], corpusProblems: [], surfaces: [], markdown, skillFolders: [] });
@@ -177,7 +177,7 @@ test('header prints the surface split and the corpus source', () => {
 
   assert.deepEqual(header(context).map(formatLine), [
     'RGR routing gate (exhaustive + at-most-one + single-axis over a parsed routing table)',
-    '  surfaces: 9 (6 router, 3 mode-gate)',
+    '  surfaces: 6 (3 router, 3 mode-gate)',
     '  corpus:   2 cases from here.json',
     '',
   ]);
