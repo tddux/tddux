@@ -321,6 +321,19 @@ the premises (42-PREMISES.md; Claude's decisions D-23 and D-24, open with Lars a
 **Plans**: TBD
 **Pre-planning:** Discuss (Claude, 2026-12-20). What is fixed: the restructure's shape, the named findings and the EVAL-03 pass rule. How is open: the order of edits, the `kinds.md` split, the heading names and the run set.
 **Also in scope for the discussion**: what the coach presents for a green that is two moves (`<move> + <move>`), the part of IN-03 that Phase 41's D-11 left open (41-03-SUMMARY.md).
+**Handed over by Phase 42** (F42-1 to F42-8 in `evals/results/cases-42/FINDINGS.md`; Claude, 2026-12-31):
+
+  - What a step skill does and writes when it has a shell whose commands are refused (F42-5).
+  - `apply-loop-argument` in a new suite version whose grants allow the project's own test script and `npx --no-install`,
+    then measured again; its recorded runs keep their inputs (F42-6). The six runs cost 2.61 USD in `cases-42`.
+  - The sentence in `green-done.md` check 5 on a collaborator that the test passes in, and then the drafted not-open case
+    of CASE-01 (F42-1). Both wait for Lars's answer to open item 18 of the AFK log.
+  - The unclear places in the shipped text F42-2 to F42-4, the near-miss case with its file present (F42-7), and the
+    default path of `claude` in the harness (F42-8).
+  - The first recorded run that undoes an edit: read its `raw/undos.json` by hand against the transcript.
+  - Before MEAS-01, check whether its suites ran in auto mode at the release run: grants that refuse a test command bite
+    harder when nothing else can allow it (42-VERIFICATION.md, inferred).
+
 **Measure once**: MEAS-01 and SKL-01's eval are the same run (about 5.5 USD, Claude's estimate). If it reads below the pass rule, a run at the commit before the restructure tells the post-release fixes from the restructure; that run needs its own yes.
 **Size**: the restructure alone is about a phase (`.planning/v0.2.0-LARS-REVIEW.md`); if this phase plans past about ten plans, it splits in two, as v0.2.0's roadmap did for its larger phases.
 
@@ -334,7 +347,7 @@ the premises (42-PREMISES.md; Claude's decisions D-23 and D-24, open with Lars a
 | 39. Eval session safety and inputs | v0.2.1 | 7/7 | Complete    | 2026-12-21 |
 | 40. Git-undo guard and oracle read ban | v0.2.1 | 8/8 | Complete | 2026-12-31 |
 | 41. Eval harness and grader debt | v0.2.1 | 7/7 | Complete | 2026-12-31 |
-| 42. Eval case redesign | v0.2.1 | 0/TBD | Not started | - |
+| 42. Eval case redesign | v0.2.1 | 5/5 | Gaps found: CASE-01, CASE-02 wait for Lars | - |
 | 43. Step-skill text and re-measure | v0.2.1 | 0/TBD | Not started | - |
 
 ## Backlog
