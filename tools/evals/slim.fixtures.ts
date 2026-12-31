@@ -44,6 +44,7 @@ export function plannedRun(runDir: string, heavy = false): PlannedRun {
     caseInfo: { name: 'apply-01', dir: 'W:/repo/evals/tddux-apply/apply/apply-01', tags: [], body: 'Make it pass.\n' },
     recorded: { suite: 'apply', case: 'apply-01' },
     k: 2,
+    recheck: false,
   };
 }
 

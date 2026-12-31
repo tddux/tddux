@@ -694,6 +694,7 @@ function plannedRun(runDir: string, caseName: string): PlannedRun {
     caseInfo: { name: caseName, dir: `${suite.dir}/${caseName}`, tags: [], body: 'x' },
     recorded: { suite: suite.name, case: caseName },
     k: 1,
+    recheck: false,
   };
 }
 

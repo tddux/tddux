@@ -623,6 +623,7 @@ const plannedStub: PlannedRun = {
   caseInfo: { name: 'demo-01', dir: 'W:/repo/evals/tddux/demo/demo-01', tags: [], body: '' },
   recorded: { suite: 'demo', case: 'demo-01' },
   k: 1,
+  recheck: false,
 };
 
 test('runAll stops taking new runs after a usage-limit outcome', async () => {
@@ -678,6 +679,10 @@ test('planRuns plans up to the recheck count for a case listed in recheck.json',
   assert.deepEqual(
     opusRuns.map((run) => `${run.caseInfo.name}/${String(run.k)}`),
     ['demo-01/1', 'demo-01/2', 'demo-01/3', 'demo-02/1', 'demo-02/2', 'demo-02/3', 'demo-02/4', 'demo-02/5'],
+  );
+  assert.deepEqual(
+    opusRuns.filter((run) => run.recheck).map((run) => `${run.caseInfo.name}/${String(run.k)}`),
+    ['demo-02/4', 'demo-02/5'],
   );
 });
 

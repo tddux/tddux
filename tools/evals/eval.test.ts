@@ -363,7 +363,7 @@ test('a command line the harness cannot read prints a usage line that names ever
 
   assert.equal(status, 1, output);
   assert.deepEqual(commands.split(' | '), [
-    'run <run set dir> [--concurrency 3]',
+    'run <run set dir> [--concurrency 3] [--recheck]',
     'rerun <run set dir> <run dir>... [--concurrency 3]',
     'resume <run set dir> <run dir>...',
     'regrade <run set dir> <run dir>...',
@@ -647,17 +647,7 @@ test('a usage-limit stop in the plugin-eval runs starts no slim run', () => {
 });
 
 test('aggregate adds a case that passes on Sonnet and fails on Opus to recheck.json, keeping what it listed before, and refuses a recheck.json the planner refuses', () => {
-  const s = stubScenario(`${root}/recheck`);
-  writeRunSet(s.setDir, s.sha, { 'claude-sonnet-5-6': 1, 'claude-opus-5-6': 1 }, [{ suite: 'demo' }]);
-  assert.equal(evalCli(['run', s.setDir], s.env).status, 0);
-  const opusResult = `${s.setDir}/head/claude-opus-5-6/demo-01/run-1/result.json`;
-  const result = readJson(opusResult, resultSchema);
-  writeFileSync(opusResult, JSON.stringify({ ...result, arms: { ...result.arms, with: [{ name: 'stub', passed: false, scored: true }] } }));
-  const first = evalCli(['aggregate', s.setDir, '--allow-stub'], s.env);
-  assert.deepEqual(
-    [first.status, readFileSync(`${s.setDir}/recheck.json`, 'utf8')],
-    [0, '{\n  "head/claude-opus-5-6/demo-01": 5\n}\n'],
-  );
+  const s = recheckScenario(`${root}/recheck`);
   put(`${s.setDir}/recheck.json`, '{"head/claude-opus-5-6/demo-00": 2}\n');
 
   const aggregated = evalCli(['aggregate', s.setDir, '--allow-stub'], s.env);
@@ -672,6 +662,61 @@ test('aggregate adds a case that passes on Sonnet and fails on Opus to recheck.j
     [refused.status, errorLine(refused.output), readFileSync(`${s.setDir}/recheck.json`, 'utf8')],
     [1, `Error: ${s.setDir}/recheck.json: head/claude-opus-5-6/demo-00 must be a run count`, '{"head/claude-opus-5-6/demo-00": "x"}\n'],
   );
+});
+
+// One finished Sonnet run and one failed Opus run of demo-01, aggregated, so recheck.json asks for 4 more Opus runs.
+function recheckScenario(base: string): StubScenario {
+  const s = stubScenario(base);
+  writeRunSet(s.setDir, s.sha, { 'claude-sonnet-5-6': 1, 'claude-opus-5-6': 1 }, [{ suite: 'demo' }]);
+  assert.equal(evalCli(['run', s.setDir], s.env).status, 0);
+  const opusResult = `${s.setDir}/head/claude-opus-5-6/demo-01/run-1/result.json`;
+  const result = readJson(opusResult, resultSchema);
+  writeFileSync(opusResult, JSON.stringify({ ...result, arms: { ...result.arms, with: [{ name: 'stub', passed: false, scored: true }] } }));
+  assert.equal(evalCli(['aggregate', s.setDir, '--allow-stub'], s.env).status, 0);
+  assert.equal(readFileSync(`${s.setDir}/recheck.json`, 'utf8'), '{\n  "head/claude-opus-5-6/demo-01": 5\n}\n');
+
+  return s;
+}
+
+test('run after an aggregate that lists rechecks starts none of them and says how many it left out', () => {
+  const s = recheckScenario(`${root}/recheck-plain`);
+  const before = argvLines(s.stubDir);
+
+  const ran = evalCli(['run', s.setDir], s.env);
+  assert.deepEqual([ran.status, argvLines(s.stubDir) - before], [0, 0], ran.output);
+  assert.ok(outputLines(ran.output).includes('recheck runs left out: 4; run --recheck starts them'), ran.output);
+});
+
+test('run --recheck starts exactly the runs that recheck.json asks for', () => {
+  const s = recheckScenario(`${root}/recheck-flag`);
+  const before = argvLines(s.stubDir);
+
+  const ran = evalCli(['run', s.setDir, '--recheck'], s.env);
+  assert.deepEqual([ran.status, argvLines(s.stubDir) - before], [0, 4], ran.output);
+  assert.deepEqual(
+    outputLines(ran.output).filter((line) => / done$|left out/.test(line)).sort(),
+    [2, 3, 4, 5].map((k) => `${s.setDir}/head/claude-opus-5-6/demo-01/run-${String(k)} done`),
+  );
+});
+
+test('aggregate does not miss recheck runs that were never bought', () => {
+  const s = recheckScenario(`${root}/recheck-unbought`);
+
+  const aggregated = evalCli(['aggregate', s.setDir, '--allow-stub'], s.env);
+  assert.equal(aggregated.status, 0, aggregated.output);
+  assert.deepEqual(outputLines(readFileSync(`${s.setDir}/RESULTS.md`, 'utf8')).filter((line) => /^partial:|^Cases left out/.test(line)), []);
+});
+
+test('aggregate counts the recheck runs that are on disk, two of four', () => {
+  const s = recheckScenario(`${root}/recheck-two`);
+  assert.equal(evalCli(['run', s.setDir, '--recheck'], s.env).status, 0);
+  [4, 5].forEach((k) => rmSync(`${s.setDir}/head/claude-opus-5-6/demo-01/run-${String(k)}`, { recursive: true }));
+
+  const aggregated = evalCli(['aggregate', s.setDir, '--allow-stub'], s.env);
+  assert.equal(aggregated.status, 0, aggregated.output);
+  assert.deepEqual(outputLines(readFileSync(`${s.setDir}/RESULTS.md`, 'utf8')).filter((line) => /opus-5-6 \| stub|^partial:/.test(line)), [
+    '| demo | with | claude-opus-5-6 | stub | 2/3 |',
+  ]);
 });
 
 test('a stub run of a heavy slim suite needs the heavy lock and refuses before any spawn without it', () => {
@@ -760,6 +805,13 @@ test('rerun, resume and regrade without a run folder, a run folder after run, an
   });
 
   assert.deepEqual(refusals, [[1, true], [1, true], [1, true], [1, true], [1, true]]);
+});
+
+test('--recheck with any command but run prints the usage line', () => {
+  const commands = [['rerun', 'set', 'run-1'], ['resume', 'set', 'run-1'], ['regrade', 'set', 'run-1'], ['aggregate', 'set'], ['crosscheck', 'set'], ['stage', 'no-such-ref'], ['template', 'no-such-template']];
+  const accepted = commands.filter((args) => !errorLine(evalCli([...args, '--recheck'], {}).output).startsWith('Error: usage: eval.ts run <run set dir> '));
+
+  assert.deepEqual(accepted, []);
 });
 
 test('regrade refuses run folders the plan does not have, naming each, before it reads any run', () => {
