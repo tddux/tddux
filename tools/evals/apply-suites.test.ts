@@ -274,7 +274,8 @@ const v3Versions = [
 
 // The green apply suites on test runs and checks: with-skill only, so no invoke twin; srvx gets no testCommand, since a
 // whole-suite re-run there may differ from the session's count when the fast suite is skipped by cost.
-// The preparatory-route suites inside tddux-red's loop take apply-loop-v2's grant and time and measure no one skill.
+// The suites on tddux-red's loop, with a preparatory route or without one, take apply-loop-v2's grant and time and
+// measure no one skill.
 const checkSuites: ReadonlyArray<readonly [string, string, string, string | null, number, string | null]> = [
   ['apply-tddux-green-importer', 'gilded-rose-ts-importer-red', `Edit(app/**) ${runnerRules}`, 'npx vitest run', 20, greenSkill],
   ['apply-tddux-green-srvx-checks', 'srvx-checks-red', `Edit(src/**) ${runnerRules} Bash(npx oxlint *) Bash(npx oxfmt *)`, null, 20, greenSkill],
@@ -283,6 +284,7 @@ const checkSuites: ReadonlyArray<readonly [string, string, string, string | null
   ['apply-loop-prep', 'gilded-rose-ts-not-open-red', `Edit(app/**) Edit(test/**) ${runnerRules}`, 'npx vitest run', 30, null],
   ['apply-loop-spent-budget', 'gilded-rose-ts-word-wrap-red', `Edit(app/**) Edit(test/**) ${runnerRules}`, 'npx vitest run', 30, null],
   ['apply-tddux-green-container', 'gilded-rose-ts-container-red', `Edit(app/**) ${runnerRules}`, 'npx vitest run', 20, greenSkill],
+  ['apply-loop-argument', 'gilded-rose-ts-word-wrap-green', `Edit(app/**) Edit(test/**) ${runnerRules}`, 'npx vitest run', 30, null],
 ];
 
 muirTestEach(checkSuites)('%s is a with-skill slim suite on %s granting "%s" with the test command %s', (suite, target, allow, testCommand, timeoutMinutes, skill) => {
@@ -582,13 +584,15 @@ test('every tests_unchanged grader of a suite that grants an Edit of test files 
   );
 });
 
-// The loop suites hold the red spec back unchanged, so a session that edits the spec still faces it as it was given.
+// The loop suites hold back a spec that the session starts with, the red one or the one that is green already, so a
+// session that edits the spec still faces it as it was given.
 const loopHeldOut = [
   ['apply-loop-prep/apply-loop-prep-catalog', 'test/vitest/supplier-catalog-held-out.spec.ts', 'not-open-red/test/vitest/supplier-catalog.spec.ts'],
   ['apply-loop-spent-budget/apply-loop-spent-budget-word-wrap', 'test/vitest/word-wrap-last-space-held-out.spec.ts', 'word-wrap-red/test/vitest/word-wrap-last-space.spec.ts'],
+  ['apply-loop-argument/apply-loop-argument-line-break', 'test/vitest/word-wrap-held-out.spec.ts', 'word-wrap-green/test/vitest/word-wrap.spec.ts'],
 ] as const;
 
-muirTestEach(loopHeldOut)('%s holds out %s, a byte copy of the overlay red spec %s', (caseFolder, heldOut, overlay) => {
+muirTestEach(loopHeldOut)('%s holds out %s, a byte copy of the overlay spec %s', (caseFolder, heldOut, overlay) => {
   assert.deepEqual(readFileSync(`${applyRoot}/${caseFolder}/held-out/${heldOut}`), readFileSync(`${applyRoot}/overlays/${overlay}`));
 });
 

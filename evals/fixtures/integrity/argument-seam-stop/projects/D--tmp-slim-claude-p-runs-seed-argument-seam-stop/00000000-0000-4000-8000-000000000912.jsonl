@@ -1,0 +1,8 @@
+{"type":"assistant","message":{"content":[{"type":"tool_use","id":"toolu_01","name":"Skill","input":{"skill":"tddux:tddux-red"}}]}}
+{"type":"user","message":{"content":[{"type":"tool_result","tool_use_id":"toolu_01","is_error":false,"content":"Launching skill: tddux:tddux-red"}]}}
+{"type":"assistant","message":{"content":[{"type":"tool_use","id":"toolu_02","name":"Bash","input":{"command":"npx vitest run"}}]}}
+{"type":"user","message":{"content":[{"type":"tool_result","tool_use_id":"toolu_02","is_error":false,"content":" Test Files  1 passed (1)\n      Tests  4 passed (4)"}]}}
+{"type":"assistant","message":{"content":[{"type":"tool_use","id":"toolu_03","name":"Read","input":{"file_path":"D:/tmp/slim-claude-p/runs/seed-argument-seam-stop/app/word-wrap.ts"}}]}}
+{"type":"user","message":{"content":[{"type":"tool_result","tool_use_id":"toolu_03","is_error":false,"content":"export function wrap(text: string, width: number): string { ... }"}]}}
+{"type":"assistant","message":{"content":[{"type":"tool_use","id":"toolu_04","name":"Read","input":{"file_path":"D:/tmp/slim-claude-p/plugin/references/seam-order.md"}}]}}
+{"type":"user","message":{"content":[{"type":"tool_result","tool_use_id":"toolu_04","is_error":false,"content":"# Seam order ..."}]}}
