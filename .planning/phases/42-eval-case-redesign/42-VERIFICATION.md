@@ -1,6 +1,6 @@
 ---
 phase: 42-eval-case-redesign
-verified: 2026-12-31T15:30:00Z
+verified: 2026-12-31T19:03:21Z
 status: human_needed
 score: 5/6 must-haves verified
 behavior_unverified: 0
@@ -119,38 +119,39 @@ covered_files:
   - "tools/evals/plugin-eval.test.ts"
   - "tools/evals/run-set.test.ts"
   - "tools/evals/templates.test.ts"
-covered_digest: "v5:sha256:f9f4e0da527313f5918cc86d055837061d058f94d0e120d6c2113505f092a75e"
+covered_digest: "v5:sha256:d5d348ffc36086d5f1e7ab71b4f6c27459756e72632925ac0ed9d4869107c35f"
 re_verification:
   previous_status: gaps_found
   previous_score: 3/6
   gaps_closed:
     - "SC2 (CASE-02): reworded to what Lars accepted; the premise was tested and the case is closed as not provable"
-    - "SC1: reworded; met as reworded, with CASE-01 itself deferred to Phase 43 (not met)"
+    - "SC1: reworded; met as reworded, with CASE-01 itself deferred to Phase 43 (not met), its scope settled by Lars (D-29)"
     - "Loop case grants: a new suite version exists and Phase 43's ROADMAP scope carries the re-measure (deferred, not yet run)"
   gaps_remaining: []
   regressions: []
 deferred:
-  - truth: "CASE-01: a not-open case (and a loop-prep twin) in which the code needs the collaborator"
-    addressed_in: "Phase 43, plan 43-11 (not executed; waits on AFK log item 24)"
-    evidence: "ROADMAP Phase 43, 'Handed over by Phase 42': 'then the drafted not-open case of CASE-01 (F42-1) ... plan 43-11 writes both.' Covers the hand-on case only; see Human Verification for the rest"
+  - truth: "CASE-01: the hand-on case (no loop twin, no case whose test does not pass the collaborator: Lars, D-29)"
+    addressed_in: "Phase 43, built by plan 43-11 and run by plan 43-10 (neither executed)"
+    evidence: "ROADMAP Phase 43 Requirements line names CASE-01; plans 43-10 and 43-11 list it in requirements; REQUIREMENTS.md: complete once the hand-on case has run"
   - truth: "Phase goal for apply-loop-argument-line-break: a fail says something about what the case claims"
     addressed_in: "Phase 43, plans 43-07 (done) and 43-10 (the run, not done)"
     evidence: "ROADMAP Phase 43: 'apply-loop-argument in a new suite version whose grants allow the project's own test script and npx --no-install, then measured again'"
 human_verification:
-  - test: "Lars decides: is CASE-01 complete in Phase 43 with the hand-on case alone, with no loop-prep twin and no case in which the new test does not pass the collaborator? Claude recommends yes."
-    expected: "A yes, recorded in CASE-01's change note in REQUIREMENTS.md as Lars's words; or a no, and the missing case added to Phase 43"
-    why_human: "The recommendation he accepted for item 18 names only 'the drafted case'. Dropping the loop twin is Claude's reading, and no override in his name exists"
+  - test: "Lars confirms the three must-nots of the phase: no case or grader was changed after its runs to turn a fail into a pass; no case was rerun to change its result; no prompt hints at the expected move, kind or skill. Claude recommends yes."
+    expected: "A yes, recorded here; or a no naming the case, run or prompt"
+    why_human: "The plans mark all three as judgment tier, so a model's verdict is not authoritative and a flagged one may not be folded into passed"
 ---
 
 # Phase 42: Eval case redesign Verification Report
 
 **Phase Goal:** The redesigned and new eval cases test what they claim, so a pass or a fail says something about the
 green step, its routing and the coach.
-**Verified:** 2026-12-31T15:30:00Z, at HEAD 8f80a485 (phase base 193d0def, run ref 7e6a83fb)
+**Verified:** 2026-12-31T19:03:21Z, at HEAD acd2fd6e (phase base 193d0def, run ref 7e6a83fb)
 **Status:** human_needed
-**Re-verification:** Yes, after Lars's answer on AFK log item 18 and the rewording of criteria 1 and 2 (47304014)
+**Re-verification:** Yes, after Lars's answers on AFK log items 18 and 25 and the rewording of criteria 1 and 2
 
-Labels below: **measured** means I ran or read it in this pass; **inferred** means I reasoned from what I read.
+Labels below: **measured** means I ran or read it in a re-verification pass; **inferred** means I reasoned from what I
+read.
 
 ## Goal Achievement
 
@@ -161,34 +162,33 @@ Labels below: **measured** means I ran or read it in this pass; **inferred** mea
 | 1   | SC1 (reworded): the premise of the not-open and loop-prep cases is tested before any run is bought, and recorded | VERIFIED (as reworded) | Measured: 42-PREMISES.md, dated before planning; the first run of cases-42 came later. Two readers read the not-open case; the loop twin's verdict is by shared production code (inferred). CASE-01 itself is not met. |
 | 2   | SC2 (reworded): the Word Wrap premise is tested and the case closed as not provable | VERIFIED | Measured: 42-PREMISES.md, both readers ended on a name with no deviation clause; D-23; D-28. |
 | 3   | SC3: near-miss, DI-registered fake and new-argument cases | VERIFIED | Measured in the run folders. Near miss: `tddux:tddux-green` is listed in all 6 traces and no trace holds a Skill call. Container: 6 of 6 runs changed only `app/quote.ts`; `looked-up-discounts` and `no-new-parameter` 3/3 on each model. Loop: 6 of 6 changed the spec and `word-wrap.ts`; held-out 6 of 6 tests pass; `no-seam-stop` 3/3 on each model. |
-| 4   | SC4: coach change-kind case; no kind question in the description before a trigger eval | VERIFIED | Measured: 6 traces each call one skill and hold no Edit or Write call; `names-kind` 3/3 on each model; `git diff 193d0def HEAD -- plugins/tddux/skills/tddux-coach` is empty. |
+| 4   | SC4: coach change-kind case; no kind question in the description before a trigger eval | VERIFIED | Measured: 6 traces each call one skill and hold no Edit or Write call; `names-kind` 3/3 on each model; `git diff 193d0def HEAD -- plugins/tddux/skills/tddux-coach` was empty at 8f80a485. |
 | 5   | SC5: only changed and new cases run, recorded runs keep their inputs, after Lars's yes on count and cost | VERIFIED | Measured: `run-set.json` names the four new suites, 3 runs per model; 24 run folders; 30 spend records, 6.16 USD under the 11.65 stop; `git diff --diff-filter=MDR 7e6a83fb HEAD -- evals` is empty, although later Phase 43 commits added suites under `evals/`. The yes is Lars's "Pre-approve paid runs for this milestone" (2026-12-30); reading it as the yes for this count is Claude's. |
 | 6   | Goal: a pass or a fail of each built case says something about what it claims | DEFERRED (loop case) | Holds for three cases. The recorded loop case is unchanged, so its fails still mix a grant refusal with a skill fault. See below. |
 
 **Score:** 5/6 truths verified (success criteria 5/5 as reworded; 1 truth deferred; 0 present, behavior-unverified)
 
-### Are the reworded criteria a fair record of the owner's answer?
+### Are the reworded criteria a fair record of the owner's answers?
 
-The answer: Lars, "Item 14, 18, 22, 23: OK", to the recommendation "the green hands it on ... Phase 43 writes that into
-`green-done.md`, and the drafted case measures it there. CASE-02 (spent budget) is recorded as not provable and closed
-without a case."
+Two answers, both 2026-12-31:
 
-**SC2: fair.** It says what that last sentence says. It lowers nothing beyond it.
+- "Item 14, 18, 22, 23: OK", to "the green hands it on ... Phase 43 writes that into `green-done.md`, and the drafted
+  case measures it there. CASE-02 (spent budget) is recorded as not provable and closed without a case."
+- "Case-01 done: OK" (D-29), to "Is CASE-01 done once the new 'hand it on' case has run? I recommend yes, without
+  building the red-green loop variant or the one where the test doesn't pass the value."
 
-**SC1: partly. It goes beyond the answer in one respect.**
+**SC2: fair.** It says what the first answer says.
 
-- Moving the not-open case to Phase 43 is in his words ("the drafted case measures it there").
-- The new criterion text ("tested ... and its outcome is recorded") passes on any outcome, and the work it asks for was
-  done before he answered. Taken alone it is a much lower bar than anything he approved. It is fair only together with
-  CASE-01 staying open in Phase 43, which is why CASE-01 is reported here as deferred and not met.
-- Dropping the loop-prep twin is **not** in his words. The recommendation speaks of "the drafted case", singular.
-  REQUIREMENTS.md says openly that this is Claude's reading. It still removes half of CASE-01 and its clause "the
-  loop-prep prompt starts `tddux-red`'s loop with a behaviour request".
+**SC1: fair now.** My earlier pass found that dropping the loop-prep twin went beyond the first answer. The second
+answer covers it, and the case whose test does not pass the collaborator, in so many words. The bar for CASE-01 is
+lower than first written, and it is the owner who lowered it. One thing stands: the criterion text ("tested ... and its
+outcome is recorded") passes on any outcome, so it is fair only with CASE-01 open in Phase 43. It now is, on that
+phase's Requirements line.
 
 **What plan 43-11 covers.** It builds `apply-tddux-green-hand-on` from the drafted loading-sheet code, with graders, a
-held-out spec and three seeded runs, and plans 43-09 and 43-10 buy 6 runs of it. So it covers the case Lars accepted.
-It does not cover CASE-01 as first written: its test **passes** the catalog, where CASE-01 asks for a test that does
-not, and it has no loop case. The plan itself says that a pass does not show that D-32 changed a session.
+held-out spec and three seeded runs, and plans 43-09 and 43-10 buy 6 runs of it. That is the case CASE-01 now asks for.
+Completion turns on the case having **run**, not passed. The plan itself says that a pass does not show that D-32
+changed a session.
 
 ### The loop case against the code as it is now
 
@@ -200,17 +200,17 @@ not, and it has no loop case. The plan itself says that a pass does not show tha
   still refused; `run-rules.md` forbids watch mode and accepts another form after a refusal for form.
 - Not measured: no run of v2 exists (no result folder). Whether a session now runs its tests is for plan 43-10.
 
-The earlier report's third gap asked for a new suite version that is run, **or** F42-6 written into Phase 43's ROADMAP
+The first report's third gap asked for a new suite version that is run, **or** F42-6 written into Phase 43's ROADMAP
 scope. The second is done, so this is deferred.
 
 ### Deferred Items
 
 | # | Item | Addressed In | Evidence |
 |---|------|--------------|----------|
-| 1 | CASE-01, the case Lars accepted | Phase 43, plan 43-11 | "Handed over by Phase 42": "plan 43-11 writes both". Not executed |
+| 1 | CASE-01, the hand-on case | Phase 43, plans 43-11 and 43-10 | on the Requirements line and in both plans; not executed |
 | 2 | Loop case readable on a fail | Phase 43, plans 43-07 and 43-10 | v2 written; the run is outstanding |
 
-The evidence is the hand-over list in Phase 43's section, not one of its success criteria.
+Item 2 rests on the hand-over list in Phase 43's section, not on one of its success criteria.
 
 ### Advisory (New Scope, Unevidenced)
 
@@ -220,12 +220,15 @@ None.
 
 | # | Warning | What would fix it |
 |---|---------|-------------------|
-| W1 | **CASE-01 has no owner in Phase 43's checks.** REQUIREMENTS.md maps it to Phase 43, but Phase 43's Requirements line in ROADMAP.md omits it, no 43 plan lists it in `requirements` (43-11 has SKL-02, SKL-03), and Phase 42's line still lists it. A Phase 43 verification could pass without looking. | Add CASE-01 to Phase 43's line and to plan 43-11; take it off Phase 42's |
-| W2 | **Plan 43-11 is blocked.** AFK log item 24: plans 43-02, 43-03 and 43-11 onward wait for Lars after an auto mode denial. CASE-01 waits with them. | Lars's answer on item 24 |
-| W3 | (inferred) The old `apply-tddux-green-not-open` and `apply-loop-prep` cases expect a handed-back preparation where the test passes the catalog. Once 43-11 ships D-32, a correct session fails them. No plan retires or marks them. They are not in MEAS-01's set. | A line that says they are kept as records only |
-| W4 | (measured) `FINDINGS.md`, "Requirements without a case", still says "Lars has not ruled" and "waits for his answer". | Update the paragraph |
-| W5 | (measured) Phase 41's F6 and W2 grader notes were handed to this phase, and the case that carries them was not redesigned. By Phase 41's D-12 that means declined, with the reason beside each grader; neither file holds one, and both are now byte-pinned. | Record the decline outside the graders |
-| W6 | (inferred) `apply-tddux-green-container-v2` still does not grant the project's test script, and `run-rules.md` can now end testing on a refusal whose reason is unclear. Its `ran-tests` could fail for that reason. | Check before plan 43-10 buys it |
+| W4 | (measured) `FINDINGS.md`, "Requirements without a case", still says "Lars has not ruled" and "waits for his answer". Left as it is: plan 43-09's check fails on any change to a file under `evals/` that existed at its base. CONTEXT D-28, D-29 and REQUIREMENTS.md hold the current record. | Nothing now |
+| W5 | (measured) Phase 41's F6 and W2 grader notes were handed to this phase, and the case that carries them was not redesigned. By Phase 41's D-12 that means declined, with the reason beside each grader; neither file holds one, and both are byte-pinned. | Record the decline outside the graders |
+
+Closed since the first re-verification pass (measured):
+
+- W1: CASE-01 is on Phase 43's Requirements line and in plans 43-10 and 43-11, and off Phase 42's.
+- W2: AFK log item 24 is approved.
+- W3: plan 43-09, Task 1, says that no later set may take `apply-tddux-green-not-open` or `apply-loop-prep`.
+- W6: `apply-tddux-green-container-v2` grants the project's test script (7f62baa4); its pinned test passes; not run.
 
 ### Required Artifacts
 
@@ -235,9 +238,9 @@ None.
 | `evals/tddux-apply/apply-tddux-green-container/`, `overlays/container-*` | VERIFIED | unchanged since its runs |
 | `evals/tddux-apply/apply-loop-argument/`, `overlays/word-wrap-green` | VERIFIED | unchanged; grants limit above |
 | `evals/tddux/coach-kind/` | VERIFIED | unchanged since its runs |
-| `tools/evals/apply-suites.test.ts` | VERIFIED | the earlier warning is closed: the measured suites are pinned, and a test fails on a run-set suite or overlay without a pin |
+| `tools/evals/apply-suites.test.ts` | VERIFIED | the measured suites are pinned, and a test fails on a run-set suite or overlay without a pin |
 | `evals/results/cases-42/` | VERIFIED, with W4 | RESULTS.md matches the 24 run folders |
-| new not-open, loop-prep, spent-budget suites | deferred, deferred or dropped (human item), closed | criteria 1 and 2 |
+| new not-open, loop-prep, spent-budget suites | replaced by the hand-on case (deferred), dropped by Lars, closed | criteria 1 and 2 |
 
 ### Key Link Verification
 
@@ -262,15 +265,15 @@ No probes are declared. No paid run and no `claude` process was started.
 
 | Requirement | Source Plan | Status | Evidence |
 |-------------|-------------|--------|----------|
-| CASE-01 | none in 42 | DEFERRED, not met | see deferred item 1 and the human item |
+| CASE-01 | none in 42 | DEFERRED, not met | see deferred item 1; D-29 |
 | CASE-02 | none | CLOSED without a case | Lars's accepted recommendation; 42-PREMISES.md |
 | CASE-03 | 42-01, 42-04, 42-05 | SATISFIED | 6 of 6, no skill loaded; no files, first turn only (F42-7) |
 | CASE-04 | 42-02 to 42-05 | SATISFIED | both cases exist and ran; loop fails deferred |
 | CASE-05 | 42-01, 42-04, 42-05 | SATISFIED | 6 of 6; coach description unchanged |
 
-The `tddux-green` description is also unchanged since the phase base, so the near-miss result still describes the
-routing text at HEAD (inferred: routing is decided by the description). The step skills' bodies changed in Phase 43;
-cases-42 measures the text at 7e6a83fb only.
+The `tddux-green` description was also unchanged since the phase base at 8f80a485, so the near-miss result still
+describes the routing text (inferred: routing is decided by the description). The step skills' bodies changed in Phase
+43; cases-42 measures the text at 7e6a83fb only.
 
 ### Prohibitions (judgment tier)
 
@@ -280,7 +283,7 @@ These verdicts are a model's judgment. **unverified-prohibition, human review re
 |----------|---------------|
 | Change a case or grader after its runs to turn a fail into a pass | Not done (measured: no file under `evals/` modified since the run ref) |
 | Rerun a case to change its result | Not done (part log: the six reruns are of runs that never started) |
-| Hint at the expected move, kind or skill in a prompt | None found (carried from the first pass; prompts unchanged) |
+| Hint at the expected move, kind or skill in a prompt | None found (measured: the four prompts read; "test-first" and "red, green and refactor" name the practice) |
 
 ### Anti-Patterns Found
 
@@ -294,40 +297,43 @@ WR-03, WR-06, WR-07) stay in the measured suites by design and are Phase 43's (F
 
 ### Decision Coverage
 
-Measured: 27 of 28 trackable CONTEXT.md decisions are found in shipped artifacts. The one not found is D-28, whose work
-lives in plan 43-11, not executed yet. Warning only.
+Measured: 27 of 29 trackable CONTEXT.md decisions are found in shipped artifacts. The two not found are D-28 and D-29,
+whose work lives in plan 43-11, not executed yet. Warning only.
 
 ## Re-verification
 
 | Earlier gap | Now | How |
 |-------------|-----|-----|
-| SC1 (CASE-01) not met | Criterion met as reworded; requirement deferred | rewording plus plan 43-11; the loop twin needs Lars |
+| SC1 (CASE-01) not met | Criterion met as reworded; requirement deferred | rewording, D-29, plan 43-11 |
 | SC2 (CASE-02) not met | Closed | Lars's answer; the rewording matches it |
 | Loop case says too little on a fail | Deferred | v2 written, F42-6 in Phase 43's scope, no run yet |
 
-No regression in criteria 3 to 5.
+No regression in criteria 3 to 5 at acd2fd6e: the four phase test files give 289 pass and `check-cases` is OK.
+
+The question of the first re-verification pass, the scope of CASE-01, is answered (D-29).
 
 ## Human Verification Required
 
-### 1. Scope of CASE-01
+### 1. The three must-nots
 
-**Test:** Lars decides whether CASE-01 is complete in Phase 43 with the hand-on case alone: no loop-prep twin, and no
-case in which the new test does not pass the collaborator. Claude recommends yes: the old loop prompt has no premise
-left once the green hands a passed collaborator on, and no design with a test that passes nothing was found
-(42-PREMISES.md, reasoning, not run).
-**Expected:** His answer in CASE-01's change note; on a no, the missing case in Phase 43.
-**Why human:** It removes part of a requirement, and his accepted recommendation does not say so.
+**Test:** Lars confirms that no case or grader was changed after its runs to turn a fail into a pass, that no case was
+rerun to change its result, and that no prompt hints at the expected move, kind or skill. Claude recommends yes, on the
+evidence under Prohibitions.
+**Expected:** A yes; or a no naming the case, run or prompt. A yes leaves nothing between this phase and `passed`.
+**Why human:** The plans mark all three as judgment tier. The first re-verification pass flagged them but left them out
+of this list, which was an error.
 
 ## Not Checked
 
 - The session transcripts of the slim runs (container and loop): the refused commands and the edit texts are carried
-  from the first pass; this pass read file hashes, held-out results, plugin eval traces and RESULTS.md.
+  from the first pass; the re-verification read file hashes, held-out results, plugin eval traces and RESULTS.md.
 - CI at HEAD, the type check, the full suite, and any run of the Phase 43 suites.
+- The changes since 8f80a485 outside this phase (the guard's test and record, the core value sentence).
 - Plan 43-11's seeded runs and overlays, which do not exist yet.
 
 `42-VALIDATION.md` already reads `nyquist_compliant: false`, so it was not touched.
 
 ---
 
-_Verified: 2026-12-31T15:30:00Z_
+_Verified: 2026-12-31T19:03:21Z_
 _Verifier: Claude (gsd-verifier)_

@@ -131,6 +131,11 @@ Lars, 2026-12-30 (02:00 CET): "/lars-mode You are running in AFK mode overnight"
 26. **Core value sentence and D-33.** Closed. Lars, 2026-12-31: "Core value sentence: Yes, but review using /unslop and
     /humanizer:humanizer". Both reviews moved the approved exception into a sentence of its own, in PROJECT.md and
     CLAUDE.md: "A plain expression or a call to existing code needs no simpler test first."
+27. **Did the three judgment rules of Phase 42 hold?** No case or grader was changed after its runs to turn a fail into a
+    pass; no case was rerun to change its result; no prompt hints at the expected move, kind or skill. The verifier may
+    not decide these itself. Recommendation: yes. Checked: no file below `evals/` changed since the run ref 7e6a83fb, the
+    six reruns were of runs that ended in a spawn error before a session started, and the four prompts name none.
+    Claude's default until he answers: Phase 42 stays open; Phase 43 goes on.
 17. **Three low or medium threats of Phase 40 stay open in the register** (T-40-02, T-40-04, T-40-24): finished probe or
     tooling runs did not follow a declared control. Recommendation: accept (AR-40-04 in 40-SECURITY.md).
 

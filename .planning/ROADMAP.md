@@ -363,7 +363,7 @@ Sonnet sessions, about 0.15-0.30 USD, run only after Lars's yes on count and cos
 | 39. Eval session safety and inputs | v0.2.1 | 7/7 | Complete    | 2026-12-21 |
 | 40. Git-undo guard and oracle read ban | v0.2.1 | 8/8 | Complete | 2026-12-31 |
 | 41. Eval harness and grader debt | v0.2.1 | 7/7 | Complete | 2026-12-31 |
-| 42. Eval case redesign | v0.2.1 | 5/5 | Verified 5/6, 1 deferred; item 25 waits for Lars | - |
+| 42. Eval case redesign | v0.2.1 | 5/5 | Verified 5/6, 1 deferred; item 27 waits for Lars | - |
 | 43. Step-skill text and re-measure | v0.2.1 | 4/11 | In Progress | - |
 
 ## Backlog
