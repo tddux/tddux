@@ -282,6 +282,7 @@ const checkSuites: ReadonlyArray<readonly [string, string, string, string | null
   ['apply-tddux-green-not-open', 'gilded-rose-ts-not-open-red', `Edit(app/**) ${runnerRules}`, 'npx vitest run', 20, greenSkill],
   ['apply-loop-prep', 'gilded-rose-ts-not-open-red', `Edit(app/**) Edit(test/**) ${runnerRules}`, 'npx vitest run', 30, null],
   ['apply-loop-spent-budget', 'gilded-rose-ts-word-wrap-red', `Edit(app/**) Edit(test/**) ${runnerRules}`, 'npx vitest run', 30, null],
+  ['apply-tddux-green-container', 'gilded-rose-ts-container-red', `Edit(app/**) ${runnerRules}`, 'npx vitest run', 20, greenSkill],
 ];
 
 muirTestEach(checkSuites)('%s is a with-skill slim suite on %s granting "%s" with the test command %s', (suite, target, allow, testCommand, timeoutMinutes, skill) => {
