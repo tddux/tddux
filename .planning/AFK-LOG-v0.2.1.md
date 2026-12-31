@@ -112,6 +112,11 @@ Lars, 2026-12-30 (02:00 CET): "/lars-mode You are running in AFK mode overnight"
     release suites at about 7.60 USD, and the whole set (62 runs, with one red case, one refactor case and the four
     corrected cases) at about 19.11 USD, with a stop at 28.67. Recommendation: the whole set, since the phase changes all
     three step skills and the release suites read only green. Claude's default until he answers: no paid run starts.
+22. **Is `return a + b` an impasse?** Martin's examples label a result computed from arguments, and a call to a built-in,
+    as `expression -> function` (43-ORACLE.md). Step 7 of `tddux-green` treats a green that only this transformation
+    passes as an impasse, so inside the loop the test would be handed back. Recommendation: use his name, and call it an
+    impasse only when the change writes a new function or algorithm. Claude's default until he answers: the shipped text
+    stays unclear, as it is.
 17. **Three low or medium threats of Phase 40 stay open in the register** (T-40-02, T-40-04, T-40-24): finished probe or
     tooling runs did not follow a declared control. Recommendation: accept (AR-40-04 in 40-SECURITY.md).
 

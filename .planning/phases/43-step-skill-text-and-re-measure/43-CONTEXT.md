@@ -130,6 +130,11 @@ Every choice is Claude's under `--auto`, unless it quotes Lars.
 - **UNRESOLVED-3:** The price. The set of D-17 is 62 runs at about 19.11 USD, with a stop at 28.67; the two release
   suites alone are about 7.60. The figure he approved for MEAS-01 was about 5.5 USD (AFK log item 21). Plan 10 does not
   start its paid part before he answers.
+- **UNRESOLVED-4:** What step 7 does with a plain computed expression. The oracle settled the names of D-13: a computed
+  expression or a built-in call is `expression -> function` (43-ORACLE.md). With that name, step 7 would call
+  `return a + b` an impasse. Claude's recommendation: write the names, and let step 7's impasse apply only when the
+  change writes a new function or algorithm, which is the reason step 7 gives today. Until he answers (AFK log item
+  22), the sentences of D-13 are not written and step 7 keeps its meaning.
 
 ### Order of work
 
