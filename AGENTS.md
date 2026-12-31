@@ -146,7 +146,8 @@ How to work under it:
 
 The guard misses the following. Do not use any of it to reach the books:
 
-- a `!` command that a person types: it is not refused, so do not ask for one that names the folder
+- a `!` command that a person types: it is never refused, and its output passes when neither the command nor the output
+  names the folder. Do not ask for one that names or reads the folder
 - saved output files and background output that are read later
 - lines that a Monitor command streams
 - output that holds book text without the folder's name

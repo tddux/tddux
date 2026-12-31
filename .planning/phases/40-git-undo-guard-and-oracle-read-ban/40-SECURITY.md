@@ -86,7 +86,7 @@ folder.
 | AR-40-02 | reads that the ban cannot see | named in AGENTS.md:131-138; the rule holds whether or not the guard runs | plan 40-04 |
 | AR-40-03 | npm installs | the phase adds no package | every plan |
 | AR-40-04 | T-40-02, T-40-04, T-40-24: declared controls that finished runs did not follow | the runs are over, no harm is on record, and nothing is left to fix in code | Lars, 2026-12-31: "Item 10, 15, 16, 17, 19, 20, 21: OK" (AFK log item 17) |
-| AR-40-05 | a `!` command is neither refused nor withheld | books are added outside Claude Code | Claude, as a default; put to Lars, since his D-20 ("U5: OK") wanted it treated like any other call |
+| AR-40-05 | a `!` command is not refused. Since 2026-12-31 its output is withheld when the command or the output names the store (b91bab17, e3e2b9b4); an output without the name still passes when an earlier `!` command changed into the folder | books are added outside Claude Code; tried live by Lars on 2026-12-31 in 2.1.358 | Lars, 2026-12-31, "Item 14, 18, 22, 23: OK", for a hook that withholds while the command still runs; the rest is Claude's default |
 | AR-40-06 | the guard does not protect its own files | Lars, 2026-12-30: "2: No" to permission rules | Lars |
 | AR-40-07 | a worktree session uses the main checkout's copy of the mod | it is still guarded | Claude, as a default |
 

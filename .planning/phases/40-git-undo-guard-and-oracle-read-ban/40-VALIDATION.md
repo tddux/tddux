@@ -81,7 +81,7 @@ Task ids are `plan Tn`. Test paths: `G/` is `plugins/tddux/hooks/`, `F/` is `.cl
 
 | Behavior | Requirement | Why Manual | Test Instructions / result |
 |----------|-------------|------------|----------------------------|
-| A `!` command naming the store (D-20) | R7 | A headless probe cannot type a `!` command | Done on 2026-12-31 (40-08-SUMMARY.md): Lars typed one that reads nothing. It ran with the guard loaded, and on a second try its output, the folder's name, was not withheld. D-20 is not met for `!` commands: a known miss, written in AGENTS.md, accepted risk AR-40-05 (40-SECURITY.md, a default put to Lars) |
+| A `!` command naming the store (D-20) | R7 | A headless probe cannot type a `!` command | Done on 2026-12-31 (40-08-SUMMARY.md): Lars typed one that reads nothing. It ran with the guard loaded, and on a second try its output, the folder's name, was not withheld. D-20 was not met for `!` commands. Later that day a hook on `session.append` was added; Lars ran `/reload-plugins` and typed the command again, and Claude received the notice in place of the output. The command itself still runs: AR-40-05 (40-SECURITY.md) |
 | Paid probe sets | R1, R2, R5, R7, R8, R9, R12 | Each set costs money and needs Lars's yes on count and cost | Run; recorded with Lars's quoted yes in the three probe records |
 
 ---
