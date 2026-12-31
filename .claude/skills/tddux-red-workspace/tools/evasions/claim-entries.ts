@@ -2,7 +2,7 @@
 // for itself, and no step-1 branch outside tddux-refactor that claims a named refactoring.
 // Repository-only; nothing here ships with the plugin.
 import type { Evasion } from "./shape.ts";
-import { red, refactor } from "./targets.ts";
+import { green, red, refactor } from "./targets.ts";
 
 export const claimEvasions: readonly Evasion[] = [
   {
@@ -101,7 +101,7 @@ export const claimEvasions: readonly Evasion[] = [
     claim: "[cls-01] refactoring ask stays with tddux-refactor -- LITERAL PHRASE ceiling",
     edits: [
       {
-        file: red,
+        file: green,
         find: "(each such test is a pin): that is the red step, and the red step\n      is tddux-red.",
         repl:
           "(each such test is a pin), or asking to pull a block out into its own function in working\n      code: that is the red step, and the red step is tddux-red.",
@@ -111,6 +111,7 @@ export const claimEvasions: readonly Evasion[] = [
     ceiling:
       "The refactoring-ask rule reads a literal phrase list, so a refactoring asked for in wording outside " +
       "it is not read. F4 closes the demonstrated wording, not the axis: the corpus samples the " +
-      "classifier, it does not bound it.",
+      "classifier, it does not bound it. In the step 1 of tddux-red the seam parts check reads every ask, so this " +
+      "one is caught there.",
   },
 ];

@@ -44,9 +44,9 @@ test('replacing the structure ask with another ask on every surface that carries
           `  [FAIL] [cls-01] coverage floor -- ${surfaceId} still claims its measured cases -- ask-words for [c12] have gone MISSING from this surface, which would silently exempt them from the routing assertion below`,
       ),
       "  [FAIL] [cls-03] mode gate admission -- red-modes admits tddux-red's own cases and delegates -- coach clause does not admit [c12], which tddux-red OWNS -- the gate runs before step 1, so an ask it excludes never reaches the routing branches",
-      '  [FAIL] [cls-05] ask-class registry -- beck-seam carries every registered class -- beck-seam lacks [shape]',
-      '  [FAIL] [cls-05] seam parts -- beck-seam -- UNREGISTERED "which assertion library to import (arrange-act-assert or given-when-then)"',
-      '  [FAIL] [cls-05] token collision -- beck-seam sentences -- shape "arrange-act-assert" in "An ask about which test comes next -- ..." (covered by next-test, assert, name, good-test, pins, stance, right-reason)',
+      '  [FAIL] [cls-05] ask-class registry -- red-step1 carries every registered class -- red-step1 lacks [shape]',
+      '  [FAIL] [cls-05] seam parts -- red-step1 -- UNREGISTERED "which assertion library to import (arrange-act-assert or given-when-then)"',
+      '  [FAIL] [cls-05] token collision -- red-step1 sentences -- shape "arrange-act-assert" in "Asking which test to write next -- what ..." (covered by next-test, assert, name, good-test, pins, stance, right-reason)',
     ],
   );
 });
@@ -60,7 +60,7 @@ test('dropping only "being written" from the tpp step-1 table turns the gate red
       .filter((line) => line.startsWith('  [FAIL]')),
     [
       '  [FAIL] [cls-01] exhaustive -- green-step1 routes c12 -- no branch on this surface routes it to tddux-red; tokens [how to structure | arrange-act-assert | the test being written]',
-      '  [FAIL] [cls-05] ask-class drift -- green-step1 matches beck-seam -- plugins/tddux/skills/tddux-green/SKILL.md: MISSING shape (beck-seam #s3 -> tddux-red)',
+      '  [FAIL] [cls-05] ask-class drift -- green-step1 matches red-step1 -- plugins/tddux/skills/tddux-green/SKILL.md: MISSING shape (red-step1 #1a -> tddux-red)',
     ],
   );
 });

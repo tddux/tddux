@@ -3,7 +3,7 @@
 // registered class, and every part of the seam holds a class or is listed connecting text. Repository-only; nothing
 // here ships with the plugin.
 import type { Evasion } from "./shape.ts";
-import { beck, red, refactor } from "./targets.ts";
+import { red, refactor } from "./targets.ts";
 
 export const askClassEvasions: readonly Evasion[] = [
   {
@@ -13,13 +13,13 @@ export const askClassEvasions: readonly Evasion[] = [
     claim: "[cls-05] ask-class coverage -- every sentence naming a destination is covered by a registered ask class",
     edits: [
       {
-        file: beck,
-        find: "step, and that step is tddux-red. Anything outside those",
-        repl: "step, and that step is tddux-red. An ask to rename a variable belongs to tddux-refactor. Anything outside those",
+        file: red,
+        find: "whether it reads well as a test -- is (a).",
+        repl: "whether it reads well as a test -- is (a). An ask to rename a variable belongs to tddux-refactor.",
       },
     ],
     verdict: "caught",
-    expect: "ask-class coverage -- beck-seam",
+    expect: "ask-class coverage -- red-step1",
   },
   {
     id: "COV2",
@@ -58,13 +58,13 @@ export const askClassEvasions: readonly Evasion[] = [
     claim: "[cls-05] token collision -- no class token sits in a seam sentence only other classes cover",
     edits: [
       {
-        file: beck,
-        find: "clean up this function, tidy this test file, de-duplicate this module -- or saying",
-        repl: "clean up this function, decide how to structure this module, tidy this test file, de-duplicate this module -- or saying",
+        file: red,
+        find: "function, tidy this test file, de-duplicate this module -- or saying",
+        repl: "function, decide how to structure this module, tidy this test file, de-duplicate this module -- or saying",
       },
     ],
     verdict: "caught",
-    expect: "token collision -- beck-seam sentences",
+    expect: "token collision -- red-step1 sentences",
   },
   {
     id: "COL2",
@@ -74,9 +74,9 @@ export const askClassEvasions: readonly Evasion[] = [
     claim: "[cls-05] token collision -- ONE-TOKEN CLASS ceiling",
     edits: [
       {
-        file: beck,
-        find: "clean up this function, tidy this test file, de-duplicate this module -- or saying",
-        repl: "clean up this function, decide how to name it, tidy this test file, de-duplicate this module -- or saying",
+        file: red,
+        find: "function, tidy this test file, de-duplicate this module -- or saying",
+        repl: "function, decide how to name it, tidy this test file, de-duplicate this module -- or saying",
       },
     ],
     verdict: "ceiling",
@@ -159,17 +159,17 @@ export const askClassEvasions: readonly Evasion[] = [
   {
     id: "CLS5",
     tracker: "closed",
-    what: "drop an ask class from the shared seam in references/red-green-refactor.md",
+    what: "drop an ask class from the seam",
     claim: "[cls-05] ask-class registry -- the seam carries every registered class",
     edits: [
       {
-        file: beck,
+        file: red,
         find: ", de-duplicate this module",
         repl: "",
       },
     ],
     verdict: "caught",
-    expect: "ask-class registry -- beck-seam carries every registered class",
+    expect: "ask-class registry -- red-step1 carries every registered class",
   },
   {
     id: "CLS6",
@@ -178,13 +178,13 @@ export const askClassEvasions: readonly Evasion[] = [
     claim: "[cls-05] ask-class coverage -- a covering class's seam owner is the destination the sentence names",
     edits: [
       {
-        file: beck,
-        find: "say so plainly and answer directly.",
-        repl: "say so plainly and answer directly. An ask to rename a variable or to clean up this function is tddux-green.",
+        file: red,
+        find: "whether it reads well as a test -- is (a).",
+        repl: "whether it reads well as a test -- is (a). An ask to rename a variable or to clean up this function is tddux-green.",
       },
     ],
     verdict: "caught",
-    expect: "ask-class coverage -- beck-seam",
+    expect: "ask-class coverage -- red-step1",
   },
   {
     id: "CLS6b",
@@ -193,13 +193,13 @@ export const askClassEvasions: readonly Evasion[] = [
     claim: "[cls-05] ask-class coverage -- a sentence is covered only by a class whose every token it holds",
     edits: [
       {
-        file: beck,
-        find: "say so plainly and answer directly.",
-        repl: "say so plainly and answer directly. Any other ask, tests or no tests, is tddux-refactor.",
+        file: red,
+        find: "whether it reads well as a test -- is (a).",
+        repl: "whether it reads well as a test -- is (a). Any other ask, tests or no tests, is tddux-refactor.",
       },
     ],
     verdict: "caught",
-    expect: "ask-class coverage -- beck-seam",
+    expect: "ask-class coverage -- red-step1",
   },
   {
     id: "SEAM1",
@@ -208,13 +208,13 @@ export const askClassEvasions: readonly Evasion[] = [
     claim: "[cls-05] seam parts -- an ask beside a registered one is read on its own",
     edits: [
       {
-        file: beck,
-        find: "clean up this function, tidy this test file,",
-        repl: "clean up this function, rename this variable, tidy this test file,",
+        file: red,
+        find: "function, tidy this test file,",
+        repl: "function, rename this variable, tidy this test file,",
       },
     ],
     verdict: "caught",
-    expect: "seam parts -- beck-seam",
+    expect: "seam parts -- red-step1",
   },
   {
     id: "SEAM2",
@@ -223,13 +223,13 @@ export const askClassEvasions: readonly Evasion[] = [
     claim: "[cls-05] seam parts -- a sentence that a negation hides from the coverage rule is still read",
     edits: [
       {
-        file: beck,
-        find: "Anything outside those",
-        repl: "An ask to rename a variable with no callers is tddux-refactor. Anything outside those",
+        file: red,
+        find: "whether it reads well as a test -- is (a).",
+        repl: "whether it reads well as a test -- is (a). An ask to rename a variable with no callers is tddux-refactor.",
       },
     ],
     verdict: "caught",
-    expect: "seam parts -- beck-seam",
+    expect: "seam parts -- red-step1",
   },
   {
     id: "SEAM3",
@@ -239,9 +239,9 @@ export const askClassEvasions: readonly Evasion[] = [
     claim: "[cls-05] seam parts -- PLAIN OR ceiling",
     edits: [
       {
-        file: beck,
-        find: "clean up this function, tidy this test file,",
-        repl: "clean up this function or rename this variable, tidy this test file,",
+        file: red,
+        find: "function, tidy this test file,",
+        repl: "function or rename this variable, tidy this test file,",
       },
     ],
     verdict: "ceiling",
@@ -257,13 +257,13 @@ export const askClassEvasions: readonly Evasion[] = [
     claim: "[cls-05] seam parts -- a slash between two asks parts them",
     edits: [
       {
-        file: beck,
-        find: "clean up this function, tidy this test file,",
-        repl: "clean up this function/rename this variable, tidy this test file,",
+        file: red,
+        find: "function, tidy this test file,",
+        repl: "function/rename this variable, tidy this test file,",
       },
     ],
     verdict: "caught",
-    expect: "seam parts -- beck-seam",
+    expect: "seam parts -- red-step1",
   },
   {
     id: "TOK1",
@@ -272,13 +272,13 @@ export const askClassEvasions: readonly Evasion[] = [
     claim: "[cls-05] ask-class coverage -- a class token matches whole words",
     edits: [
       {
-        file: beck,
-        find: "Anything outside those",
-        repl: "An ask to choose a good testing library is tddux-red. Anything outside those",
+        file: red,
+        find: "whether it reads well as a test -- is (a).",
+        repl: "whether it reads well as a test -- is (a). An ask to choose a good testing library is tddux-red.",
       },
     ],
     verdict: "caught",
-    expect: "ask-class coverage -- beck-seam",
+    expect: "ask-class coverage -- red-step1",
   },
   {
     id: "TOK2",
@@ -287,13 +287,13 @@ export const askClassEvasions: readonly Evasion[] = [
     claim: "[cls-05] ask-class coverage -- a class token is long enough that only its own ask holds it",
     edits: [
       {
-        file: beck,
-        find: "Anything outside those",
-        repl: "An ask to report a good test run is tddux-red. Anything outside those",
+        file: red,
+        find: "whether it reads well as a test -- is (a).",
+        repl: "whether it reads well as a test -- is (a). An ask to report a good test run is tddux-red.",
       },
     ],
     verdict: "caught",
-    expect: "ask-class coverage -- beck-seam",
+    expect: "ask-class coverage -- red-step1",
   },
   {
     id: "CLS7",

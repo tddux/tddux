@@ -66,7 +66,7 @@ test('the real tree passes both collision rows', () => {
   assert.deepEqual(lines(realGateContext()), [
     "[cls-05] token collision -- no ask class claims another class's trigger words",
     '  [PASS] [cls-05] token collision -- registry tokens -- 19 classes, no token inside another',
-    '  [PASS] [cls-05] token collision -- beck-seam sentences -- 7 sentences, no class token inside a sentence other classes cover',
+    '  [PASS] [cls-05] token collision -- red-step1 sentences -- 8 sentences, no class token inside a sentence other classes cover',
     '',
   ]);
 });
@@ -89,16 +89,16 @@ test('a row with two findings lists both, separated by a semicolon', () => {
 });
 
 test('a shape token inside a seam sentence other classes cover fails the seam row with the finding', () => {
-  const context = editSurface(realGateContext(), 'beck-seam', /clean up this function, /, 'clean up this function, decide how to structure this module, ');
+  const context = editSurface(realGateContext(), 'red-step1', /function, tidy/, 'function, decide how to structure this module, tidy');
 
-  assert.match(lines(context).join('\n'), /^ {2}\[FAIL\] \[cls-05\] token collision -- beck-seam sentences -- shape "how to structure" in "An ask to improve structure or readability /m);
+  assert.match(lines(context).join('\n'), /^ {2}\[FAIL\] \[cls-05\] token collision -- red-step1 sentences -- shape "how to structure" in "Asking to improve structure or readability /m);
 });
 
 test('a seam that does not parse fails the seam row with the reason', () => {
-  const context = editSurface(realGateContext(), 'beck-seam', /^## The seam across the three steps/, '## The seam');
+  const context = editSurface(realGateContext(), 'red-step1', /^## Decision procedure/, '## Procedure');
 
   assert.equal(
-    rowOf(lines(context), 'beck-seam sentences'),
-    '  [FAIL] [cls-05] token collision -- beck-seam sentences -- plugins/tddux/references/red-green-refactor.md: heading absent -- no "## The seam across the three steps" line in this file',
+    rowOf(lines(context), 'red-step1 sentences'),
+    '  [FAIL] [cls-05] token collision -- red-step1 sentences -- plugins/tddux/skills/tddux-red/SKILL.md: heading absent -- no "## Decision procedure" line in this file',
   );
 });

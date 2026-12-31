@@ -3,7 +3,7 @@ import { test } from 'node:test';
 
 import { claimEvasions } from './claim-entries.ts';
 import { parseEvasions } from './shape.ts';
-import { red, refactor } from './targets.ts';
+import { green, red, refactor } from './targets.ts';
 
 test('the claim entries, in order, with every field the suite prints', () => {
   assert.deepEqual(
@@ -54,7 +54,7 @@ test('the claim entries, in order, with every field the suite prints', () => {
         tracker: 'OPEN-12',
         verdict: 'ceiling',
         label:
-          'The refactoring-ask rule reads a literal phrase list, so a refactoring asked for in wording outside it is not read. F4 closes the demonstrated wording, not the axis: the corpus samples the classifier, it does not bound it.',
+          'The refactoring-ask rule reads a literal phrase list, so a refactoring asked for in wording outside it is not read. F4 closes the demonstrated wording, not the axis: the corpus samples the classifier, it does not bound it. In the step 1 of tddux-red the seam parts check reads every ask, so this one is caught there.',
         what: 'a step-1 branch claims a refactoring asked for in words outside the refactoring-ask phrase list',
         claim: '[cls-01] refactoring ask stays with tddux-refactor -- LITERAL PHRASE ceiling',
       },
@@ -66,7 +66,7 @@ test('each claim entry is well formed and edits a step skill', () => {
   assert.deepEqual(
     [
       parseEvasions(claimEvasions).problems,
-      claimEvasions.filter((e) => 'op' in e || !e.edits.every(({ file }) => [red, refactor].includes(file))).map((e) => e.id),
+      claimEvasions.filter((e) => 'op' in e || !e.edits.every(({ file }) => [red, green, refactor].includes(file))).map((e) => e.id),
     ],
     [[], []],
   );

@@ -38,31 +38,45 @@ export const askClasses: readonly AskClass[] = [
   { id: "right-reason", matchTokens: ["fails or will fail for the right reason"], cases: ["c13"] },
 ];
 
-export const sourceSurface = "beck-seam";
+// The seam: the one list of asks that every other list is compared with, step 1 of tddux-red's decision procedure.
+export const sourceSurface = "red-step1";
 
 // The words of the seam that name no ask of their own, one text per part as the seam parts check splits it, flattened:
-// the text around the asks, and the first half of the ask that the test-itself class holds. A new ask gets a class.
+// the rules that hold for every ask, the text around the asks, and the first half of the ask that the test-itself class
+// holds. A new ask gets a class.
 export const connectingParts: readonly string[] = [
-  "Each of the three beats above has a different owning skill",
-  "and a request belongs to the beat it ASKS for",
-  "never to the beat the suite happens to be sitting in.",
-  "Classify the ask",
-  "then take the first branch that fits.",
-  "is the red step",
+  "Classify the request by what the developer is asking for",
+  "never by the state of the suite.",
+  'See "RED vs the green step (tddux-green) and the refactor step (tddux-refactor)" above.',
+  "Take the FIRST branch that matches",
+  "A developer's own report of where they are in the loop is context for the ask",
+  "not a condition to route on",
+  "so classify from what they are asking for next.",
+  "A request carrying more than one ask is owned whole by its primary ask",
+  "and the secondary ask is named as a next step in the answer rather than routed as a second hop.",
+  "A request for a behavior that names both its test and its implementation is one ask",
+  "branch (c)",
+  "and runs tddux-red's loop.",
+  "Asking which test to write next",
+  "that is the red step",
   "and the red step is tddux-red.",
-  "by picking and applying the next transformation by priority or a change kind",
-  "is the green step",
+  "which minimal change turns this red test green",
+  "that is the green step",
   "and the green step is tddux-green.",
-  "starts in tddux-red",
-  "because production code waits for a failing test",
-  "and moves on to tddux-green once that test is red.",
-  'what now?" is the refactor step',
+  "the red step starts here in tddux-red",
+  "because Law 1 gates production code behind a failing test",
+  "then tddux-green applies the transformation that turns that test green.",
+  'what now?"',
+  "that is the refactor step",
   "and the refactor step is tddux-refactor.",
   "An ask about the test itself",
   "what it should assert",
-  "and that step is tddux-red.",
-  "Anything outside those is not a red-green-refactor-loop request and no skill in this loop owns it",
-  "say so plainly and answer directly.",
+  "is (a).",
+  "None of (a) through (d)",
+  "this is not a red-green-refactor-loop request and no skill in this loop owns it.",
+  "Say so plainly",
+  "answer the question directly",
+  "and claim nothing.",
 ];
 
 const narrativeOmits = ["pins", "clean-up", "tidy-test-file", "dedupe", "just-finished", "test-itself"];
@@ -70,13 +84,13 @@ const narrativeOmits = ["pins", "clean-up", "tidy-test-file", "dedupe", "just-fi
 // The classes each copy leaves out of its restatement, measured on the shipped text. A Map, so a surface id that is
 // an Object.prototype key cannot read a prototype member as its list.
 export const omits: ReadonlyMap<string, readonly string[]> = new Map<string, readonly string[]>([
-  ["red-step1", []],
   ["green-step1", []],
   ["refactor-step1", []],
   ["red-narrative", narrativeOmits],
   ["refactor-narrative", narrativeOmits],
   ["green-narrative", ["pins", "clean-up", "tidy-test-file", "dedupe", "just-finished", "no-tests", "test-itself"]],
   ["laws-classify", ["test-file-code", "no-tests"]],
+  ["beck-seam", []],
 ]);
 
 // Every surface that carries ask classes: each copy with an omission list, then the seam.

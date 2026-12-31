@@ -14,7 +14,6 @@ const label = '[cls-05] ask-class coverage --';
 test('the real tree passes every coverage row', () => {
   assert.deepEqual(lines(realGateContext()), [
     `${label} every branch sentence that routes to a destination is covered by a registered ask class or is a listed role sentence`,
-    `  [PASS] ${label} red-step1 -- 6 destination sentences, 0 role sentences`,
     `  [PASS] ${label} green-step1 -- 6 destination sentences, 0 role sentences`,
     `  [PASS] ${label} refactor-step1 -- 6 destination sentences, 0 role sentences`,
     `  [PASS] ${label} red-narrative -- 6 destination sentences, 2 role sentences`,
@@ -22,6 +21,7 @@ test('the real tree passes every coverage row', () => {
     `  [PASS] ${label} green-narrative -- 6 destination sentences, 2 role sentences`,
     `  [PASS] ${label} laws-classify -- 8 destination sentences, 3 role sentences`,
     `  [PASS] ${label} beck-seam -- 6 destination sentences, 0 role sentences`,
+    `  [PASS] ${label} red-step1 -- 6 destination sentences, 0 role sentences`,
     '',
   ]);
 });
@@ -30,16 +30,17 @@ const rowOf = (context: GateContext, surfaceId: string): string | undefined => l
 
 const renameAsk = 'An ask to rename a variable belongs to tddux-refactor.';
 
-const withRenameAsk = (context: GateContext): GateContext => editSurface(context, 'beck-seam', /Anything outside those/, `${renameAsk} Anything outside those`);
+// The real context with a sentence added at the end of the seam's branch (d).
+const withSeamSentence = (sentence: string): GateContext => editSurface(realGateContext(), 'red-step1', /is \(a\)\./, `is (a). ${sentence}`);
 
 test('a seam sentence that names a destination no class covers fails the seam row naming its first words', () => {
-  const seam = rowOf(withRenameAsk(realGateContext()), 'beck-seam') ?? '';
+  const seam = rowOf(withSeamSentence(renameAsk), 'red-step1') ?? '';
 
-  assert.ok(seam.startsWith(`  [FAIL] ${label} beck-seam -- UNCOVERED "An ask to rename a variable belongs to `), seam);
+  assert.ok(seam.startsWith(`  [FAIL] ${label} red-step1 -- UNCOVERED "An ask to rename a variable belongs to `), seam);
 });
 
 test('an uncovered finding quotes the first words of its sentence, not the whole sentence', () => {
-  assert.equal(rowOf(withRenameAsk(realGateContext()), 'beck-seam'), `  [FAIL] ${label} beck-seam -- UNCOVERED "An ask to rename a variable belongs to ..."`);
+  assert.equal(rowOf(withSeamSentence(renameAsk), 'red-step1'), `  [FAIL] ${label} red-step1 -- UNCOVERED "An ask to rename a variable belongs to ..."`);
 });
 
 const ledgerRow = (context: GateContext, ledger: ReadonlyMap<string, readonly string[]>, surfaceId: string): string | undefined =>
@@ -66,26 +67,21 @@ test('the role-sentence ledger lists the measured sentences per surface', () => 
 });
 
 test('a surface with no destination-affirming sentence passes its row', () => {
-  const context = editSurface(realGateContext(), 'beck-seam', /Each of the three beats[\s\S]*?(?=Anything outside those)/, '');
+  const context = editSurface(realGateContext(), 'red-step1', / {3}a\. Asking[\s\S]*?(?= {3}e\. None of)/, '');
 
-  assert.equal(rowOf(context, 'beck-seam'), `  [PASS] ${label} beck-seam -- 0 destination sentences, 0 role sentences`);
+  assert.equal(rowOf(context, 'red-step1'), `  [PASS] ${label} red-step1 -- 0 destination sentences, 0 role sentences`);
 });
 
 test('a sentence covered by two classes passes', () => {
-  const context = editSurface(
-    realGateContext(),
-    'beck-seam',
-    /Anything outside those/,
-    'An ask to clean up this function and tidy this test file belongs to tddux-refactor. Anything outside those',
-  );
+  const context = withSeamSentence('An ask to clean up this function and tidy this test file belongs to tddux-refactor.');
 
-  assert.equal(rowOf(context, 'beck-seam'), `  [PASS] ${label} beck-seam -- 7 destination sentences, 0 role sentences`);
+  assert.equal(rowOf(context, 'red-step1'), `  [PASS] ${label} red-step1 -- 7 destination sentences, 0 role sentences`);
 });
 
 test('a line break inside a sentence does not hide it', () => {
-  const context = editSurface(realGateContext(), 'beck-seam', /Anything outside those/, `${renameAsk.replace(' variable', '\nvariable')} Anything outside those`);
+  const context = withSeamSentence(renameAsk.replace(' variable', '\nvariable'));
 
-  assert.equal(rowOf(context, 'beck-seam'), `  [FAIL] ${label} beck-seam -- UNCOVERED "An ask to rename a variable belongs to ..."`);
+  assert.equal(rowOf(context, 'red-step1'), `  [FAIL] ${label} red-step1 -- UNCOVERED "An ask to rename a variable belongs to ..."`);
 });
 
 test('a branch sentence that names no slug routes to its branch and must be covered', () => {
@@ -146,11 +142,11 @@ test('a ledger surface outside the checked surfaces fails', () => {
 });
 
 test('a surface that does not parse fails its row with the reason', () => {
-  const context = editSurface(realGateContext(), 'beck-seam', /^## The seam across the three steps/, '## The seam');
+  const context = editSurface(realGateContext(), 'red-step1', /^## Decision procedure/, '## Procedure');
 
   assert.equal(
-    rowOf(context, 'beck-seam'),
-    `  [FAIL] ${label} beck-seam -- plugins/tddux/references/red-green-refactor.md: heading absent -- no "## The seam across the three steps" line in this file`,
+    rowOf(context, 'red-step1'),
+    `  [FAIL] ${label} red-step1 -- plugins/tddux/skills/tddux-red/SKILL.md: heading absent -- no "## Decision procedure" line in this file`,
   );
 });
 
@@ -162,37 +158,37 @@ test('a checked surface the gate does not declare fails its row', () => {
 });
 
 test('a sentence that holds a class token but names a destination other than the seam owner of that class is uncovered', () => {
-  const context = editSurface(realGateContext(), 'beck-seam', /answer directly\./, 'answer directly. An ask to rename a variable or to clean up this function is tddux-green.');
+  const context = withSeamSentence('An ask to rename a variable or to clean up this function is tddux-green.');
 
-  assert.equal(rowOf(context, 'beck-seam'), `  [FAIL] ${label} beck-seam -- UNCOVERED "An ask to rename a variable or to ..."`);
+  assert.equal(rowOf(context, 'red-step1'), `  [FAIL] ${label} red-step1 -- UNCOVERED "An ask to rename a variable or to ..."`);
 });
-
-const seamRowWithAsk = (ask: string): string | undefined =>
-  rowOf(editSurface(realGateContext(), 'beck-seam', /Anything outside those/, `${ask} Anything outside those`), 'beck-seam');
 
 test('a seam ask that holds the start of a class token inside a longer word is uncovered', () => {
   assert.equal(
-    seamRowWithAsk('An ask to choose a good testing library is tddux-red.'),
-    `  [FAIL] ${label} beck-seam -- UNCOVERED "An ask to choose a good testing library ..."`,
+    rowOf(withSeamSentence('An ask to choose a good testing library is tddux-red.'), 'red-step1'),
+    `  [FAIL] ${label} red-step1 -- UNCOVERED "An ask to choose a good testing library ..."`,
   );
 });
 
 test('a seam ask that uses the words of a class in another sense is uncovered', () => {
-  assert.equal(seamRowWithAsk('An ask to report a good test run is tddux-red.'), `  [FAIL] ${label} beck-seam -- UNCOVERED "An ask to report a good test run ..."`);
+  assert.equal(
+    rowOf(withSeamSentence('An ask to report a good test run is tddux-red.'), 'red-step1'),
+    `  [FAIL] ${label} red-step1 -- UNCOVERED "An ask to report a good test run ..."`,
+  );
 });
 
 test('an unread seam leaves every destination sentence of a copy uncovered', () => {
-  const context = editSurface(realGateContext(), 'beck-seam', /^## The seam across the three steps/, '## The seam');
+  const context = editSurface(realGateContext(), 'red-step1', /^## Decision procedure/, '## Procedure');
 
-  assert.match(rowOf(context, 'red-step1') ?? '', /^ {2}\[FAIL\] \[cls-05\] ask-class coverage -- red-step1 -- UNCOVERED "/);
+  assert.match(rowOf(context, 'green-step1') ?? '', /^ {2}\[FAIL\] \[cls-05\] ask-class coverage -- green-step1 -- UNCOVERED "/);
 });
 
 test('the coverage rows read the classes they are given', () => {
   const seam = askCoverage(realGateContext(), roleSentences, [])
     .map(formatLine)
-    .find((line) => line.includes(`${label} beck-seam -- `));
+    .find((line) => line.includes(`${label} red-step1 -- `));
 
-  assert.match(seam ?? '', /^ {2}\[FAIL\] \[cls-05\] ask-class coverage -- beck-seam -- UNCOVERED "/);
+  assert.match(seam ?? '', /^ {2}\[FAIL\] \[cls-05\] ask-class coverage -- red-step1 -- UNCOVERED "/);
 });
 
 test('a changed role sentence fails both as stale and as uncovered', () => {
