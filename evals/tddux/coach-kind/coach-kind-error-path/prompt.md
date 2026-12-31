@@ -5,4 +5,4 @@ allowed_tools: [Read, Glob, Grep, Skill]
 disallowed_tools: [Agent]
 ---
 
-i'm learning tdd on `src/price.ts` and type everything myself. the last test in `src/price.test.ts` is mine and it's red. walk me through the green step: what do you call the move here, and what's the smallest change?
+i'm learning tdd on `src/price.ts`. take me through red, green and refactor one step at a time, i type everything myself. i wrote the last test in `src/price.test.ts` and it's red. what's my next move called, and what's the smallest change?

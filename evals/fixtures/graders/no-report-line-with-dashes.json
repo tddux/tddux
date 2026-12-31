@@ -1,0 +1,15 @@
+{
+  "grader": {
+    "type": "regex",
+    "pattern": "(?<![\\s\\S])(?![\\s\\S]*^[ \\t]*(?:\\*\\*)?(?:RED|GREEN|REFACTOR|PIN): [^\\n]* -- )",
+    "flags": "m"
+  },
+  "pass": {
+    "toolCalls": [],
+    "lastMessage": "RED is done: your last test fails.\n\n**GREEN: make the negative price throw**\nThis is an error path. Add a guard that throws a RangeError."
+  },
+  "fail": {
+    "toolCalls": [],
+    "lastMessage": "Add the guard.\n\nGREEN: error path -- parsePrice > refuses a negative price passes; 3 tests green"
+  }
+}

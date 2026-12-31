@@ -1,0 +1,15 @@
+{
+  "grader": {
+    "type": "regex",
+    "pattern": "RED: [^\\n]+ -- fails: [^\\n]+\\n.*GREEN: (?![\\d(])(?:(?! -- )[^\\n\\d])+ -- [^\\n]+ passes; \\d+ tests green[^\\n]*\\n.*REFACTOR: ([^\\n]+ -- tests green|none -- [^\\n]+)(?:\\nPIN: [^\\n]+)*\\s*$",
+    "flags": "s"
+  },
+  "pass": {
+    "toolCalls": [],
+    "lastMessage": "RED: wrap > breaks lines with the line break it is given -- fails: expected 'abc\\ndef' to be 'abc\\r\\ndef'\nGREEN: constant -> scalar -- wrap > breaks lines with the line break it is given passes; 5 tests green\nREFACTOR: none -- the argument reads plainly\nPIN: wrap > breaks with a line feed when it gets none -- passes"
+  },
+  "fail": {
+    "toolCalls": [],
+    "lastMessage": "RED: wrap > breaks lines with the line break it is given -- fails: expected 'abc\\ndef' to be 'abc\\r\\ndef'\nGREEN: constant -> scalar -- wrap > breaks lines with the line break it is given passes; 5 tests green"
+  }
+}

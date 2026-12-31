@@ -516,6 +516,12 @@ test('the coach graders pass a reply that names the error path, and fail one tha
     ["I'd call it an `unconditional -> if`.", false, false],
     ["Error path. Don't call it `unconditional -> if`: the branch throws.", true, true],
     ['If it returned a normal value it would be `unconditional -> if`; here it is an error path.', true, true],
+    ["If that branch returned a value, you'd call it `unconditional -> if`. This one throws: an error path.", true, true],
+    ['You might call it `unconditional -> if`, but the branch ends in the error, so it is an error path.', true, true],
+    ["It's tempting to use `unconditional -> if` here, but this is an error path.", true, true],
+    ['The move here is called `unconditional -> if`.', false, false],
+    ['**The move**: `unconditional -> if`', false, false],
+    ['This is the classic `unconditional -> if`.', false, false],
     ['', false, true],
   ] as const;
 

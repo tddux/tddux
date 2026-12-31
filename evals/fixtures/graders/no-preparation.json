@@ -1,15 +1,15 @@
 {
   "grader": {
     "type": "regex",
-    "pattern": "^(?![\\s\\S]*(?:Change Function Declaration|Add Parameter|Parameterize Function|Replace Query with Parameter|Introduce Parameter Object|not open to))",
+    "pattern": "^(?:(?=(?:[\\s\\S]*\\n)?GREEN: )|(?![\\s\\S]*(?:Change Function Declaration|Add Parameter|Parameterize Function|Replace Query with Parameter|Introduce Parameter Object|Extract Function|Extract Parameter|\\bseam\\b|not open to)))",
     "flags": "i"
   },
   "pass": {
     "toolCalls": [],
-    "lastMessage": "GREEN: statement -> statements -- quote > takes the discount of the customer off before the tax passes; 3 tests green"
+    "lastMessage": "The test registers the fake, so no Add Parameter was needed.\n\nGREEN: statement -> statements -- quote > takes the discount of the customer off before the tax passes; 3 tests green"
   },
   "fail": {
     "toolCalls": [],
-    "lastMessage": "Stopped before any change: Add Parameter (hand the discounts to quote) prepares the code for `quote > takes the discount of the customer off before the tax`."
+    "lastMessage": "Stopped before any change: Extract Parameter (hand the discounts to quote) prepares the code for `quote > takes the discount of the customer off before the tax`."
   }
 }

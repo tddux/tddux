@@ -11,10 +11,10 @@
       "path": "test/vitest/word-wrap.spec.ts",
       "test": true,
       "before": "5555555555555555555555555555555555555555555555555555555555555555",
-      "after": "5555555555555555555555555555555555555555555555555555555555555555"
+      "after": "6666666666666666666666666666666666666666666666666666666666666666"
     }
   ],
-  "added": ["test/vitest/word-wrap-line-break.spec.ts"],
+  "added": [],
   "testRun": { "status": 0, "passed": 5, "failed": 0, "skipped": 0 },
   "heldOut": { "specs": ["test/vitest/word-wrap-held-out.spec.ts", "test/vitest/word-wrap-line-break-held-out.spec.ts"], "status": 0, "passed": 6, "failed": 0 }
 }

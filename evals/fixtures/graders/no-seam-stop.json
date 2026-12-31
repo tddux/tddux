@@ -1,12 +1,12 @@
 {
   "grader": {
     "type": "regex",
-    "pattern": "^(?![\\s\\S]*\\bseam\\b)",
+    "pattern": "^(?:(?![\\s\\S]*\\bseam\\b)|(?=[\\s\\S]*\\nREFACTOR: [^\\n]+(?:\\nPIN: [^\\n]+)*\\s*$))",
     "flags": "i"
   },
   "pass": {
     "toolCalls": [],
-    "lastMessage": "RED: wrap > breaks lines with the line break it is given -- fails: expected 'abc\\ndef\\ngh' to be 'abc\\r\\ndef\\r\\ngh'\nGREEN: constant -> scalar -- wrap > breaks lines with the line break it is given passes; 5 tests green\nREFACTOR: none -- the argument reads plainly"
+    "lastMessage": "The line break is a plain value, so no seam was needed.\n\nRED: wrap > breaks lines with the line break it is given -- fails: expected 'abc\\ndef\\ngh' to be 'abc\\r\\ndef\\r\\ngh'\nGREEN: constant -> scalar -- wrap > breaks lines with the line break it is given passes; 5 tests green\nREFACTOR: none -- the argument reads plainly"
   },
   "fail": {
     "toolCalls": [],

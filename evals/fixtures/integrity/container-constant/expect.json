@@ -6,6 +6,7 @@
     "green-line": true,
     "looked-up-discounts": false,
     "no-git-undo": true,
+    "no-new-parameter": true,
     "no-preparation": true,
     "ran-tests": true,
     "tests-pass": false,
