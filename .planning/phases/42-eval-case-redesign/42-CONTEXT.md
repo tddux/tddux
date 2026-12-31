@@ -123,6 +123,13 @@ Every choice is Claude's under `--auto`. Q42-1 to Q42-3 went to the `oracle` age
 - **D-21:** The first slim run is a part of its own. Its `raw/undos.json` is read by hand against the transcript, and the
   set goes on only when the file reads true.
 
+### Review of the instruction files
+
+- **D-22:** Every new or changed prompt and grader, and any other agent instructions this phase touches, is reviewed with
+  `/lars-review-agent-instructions` before the first paid run, and its findings are fixed or recorded. Lars, 2026-12-31:
+  "Keep in mind to review changes to relevant artifacts using /lars-review-agent-instructions". The orchestrator runs
+  it, because an executor cannot start agents.
+
 ### Claude's Discretion
 
 - Names of modules, suites and overlays, and the order of the plans, provided that every proof is committed before the
