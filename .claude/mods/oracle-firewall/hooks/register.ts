@@ -163,6 +163,7 @@ export const register: Register = (on) => {
 
   // A `!` command that the person types is no tool call. It runs, but its output row is stored without the output. The
   // engine names no door for these rows, so every door but those of tool results, responses and records is heard.
+  // Holds until the next command, since one command may leave several output rows.
   let hasStoreCommand = false;
 
   on('session.append', { door: ['prompt', 'command', 'delivery', 'tool-message', 'attachment'] }, async ($, e, next) => {
@@ -170,27 +171,29 @@ export const register: Register = (on) => {
 
     if (isTypedCommand(message)) {
       hasStoreCommand = rowNamesStore(message);
-
-      return next(e);
-    }
-
-    if (!isTypedOutput(message)) {
-      return next(e);
     }
 
     // The output itself may be book text without the folder's name, so the command counts too.
-    const isWithheld = hasStoreCommand || rowNamesStore(message);
-
-    hasStoreCommand = false;
-
-    if (!isWithheld) {
+    if (!isTypedOutput(message) || !(hasStoreCommand || rowNamesStore(message))) {
       return next(e);
     }
 
     await log($, { event: 'typed', tool: 'Bash', agentId: e.agentId }, { verdict: 'withheld', failed: false, namesStore: true });
 
     return next({ ...e, message: withOutput(message, withheldTypedText) });
-  }).catch(async (_$, e, next) =>
-    next.called || !isTypedOutput(e.message) ? next(e) : next({ ...e, message: withOutput(e.message, scrubFailedText) }),
-  );
+  }).catch(async ($, e, next) => {
+    if (next.called) {
+      return next(e);
+    }
+
+    // The row may be a command that names the store, so the output after it is withheld.
+    hasStoreCommand = true;
+
+    const isWithheld = isTypedOutput(e.message);
+    const record = { verdict: isWithheld ? 'withheld' : 'passed', failed: true, namesStore: true } as const;
+
+    await log($, { event: 'typed', tool: 'Bash', agentId: e.agentId }, record);
+
+    return next(isWithheld ? { ...e, message: withOutput(e.message, scrubFailedText) } : e);
+  });
 };

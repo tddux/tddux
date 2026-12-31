@@ -12,6 +12,7 @@ const kindRows = [
   { name: 'a command after white space', text: '\n  <bash-input>ls</bash-input>', isCommand: true, isOutput: false },
   { name: 'an output', text: '<bash-stdout>a</bash-stdout>', isCommand: false, isOutput: true },
   { name: 'an error output after white space', text: '\n  <bash-stderr>a</bash-stderr>', isCommand: false, isOutput: true },
+  { name: 'a command with its output', text: ' <bash-input>a\nb</bash-input>\n<bash-stdout>', isCommand: true, isOutput: true },
   { name: 'a prompt that quotes both', text: 'x <bash-input>a</bash-input><bash-stdout>', isCommand: false, isOutput: false },
 ] as const;
 

@@ -570,6 +570,16 @@ const typedRows = [
     kept: [storeInput, withheldOutput, plainInput, plainOutput],
   },
   {
+    name: 'an error output in a row of its own is withheld after the output',
+    rows: [storeInput, plainOutput, '<bash-stderr>one line</bash-stderr>'],
+    kept: [storeInput, withheldOutput, withheldOutput],
+  },
+  {
+    name: 'an output in the same row as its command is withheld',
+    rows: [`${storeInput}\n${plainOutput}`],
+    kept: [withheldOutput],
+  },
+  {
     name: 'a prompt between a command and its output changes nothing',
     rows: [storeInput, 'go on', plainOutput],
     kept: [storeInput, 'go on', withheldOutput],
@@ -594,13 +604,35 @@ test('the rows of tool results and responses never reach the check of typed comm
   assert.deepEqual(matcher, { door: ['prompt', 'command', 'delivery', 'tool-message', 'attachment'] });
 });
 
-test('a check of typed commands that fails withholds an output and keeps any other row', async () => {
-  const failing = (text: string) => failingOnce(row(text), 'message', Reflect.get(row(text), 'message'));
+const failing = (text: string) => failingOnce(row(text), 'message', Reflect.get(row(text), 'message'));
 
+test('a check of typed commands that fails withholds an output and keeps any other row', async () => {
   assert.deepEqual(await keptTexts([failing(plainOutput), failing('hello')]), [
     `<bash-stdout>${scrubFailedText}</bash-stdout><bash-stderr></bash-stderr>`,
     'hello',
   ]);
+});
+
+test('a command whose check fails counts as one that names the store', async () => {
+  assert.deepEqual(await keptTexts([failing(storeInput), row(plainOutput)]), [storeInput, withheldOutput]);
+});
+
+test('the log says that a check of typed commands failed', async () => {
+  const written: string[] = [];
+
+  await keptTexts([failing(plainInput), failing(plainOutput)], (text) => written.push(text));
+
+  assert.deepEqual(
+    written.map((text) => {
+      const { event, verdict, failed }: Record<string, unknown> = JSON.parse(text);
+
+      return { event, verdict, failed };
+    }),
+    [
+      { event: 'typed', verdict: 'passed', failed: true },
+      { event: 'typed', verdict: 'withheld', failed: true },
+    ],
+  );
 });
 
 test('the log says that a typed command lost its output, and nothing of the text', async () => {

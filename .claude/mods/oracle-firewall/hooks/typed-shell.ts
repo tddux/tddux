@@ -22,7 +22,7 @@ export function isTypedCommand(row: Row): boolean {
 }
 
 export function isTypedOutput(row: Row): boolean {
-  return startsWith(row, /^\s*<bash-std(?:out|err)>/);
+  return startsWith(row, /^\s*(?:<bash-input>[\s\S]*<\/bash-input>\s*)?<bash-std(?:out|err)>/);
 }
 
 export function rowNamesStore({ content }: Row): boolean {
