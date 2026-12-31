@@ -87,6 +87,16 @@ Lars, 2026-12-30 (02:00 CET): "/lars-mode You are running in AFK mode overnight"
     the calls of subagents, and plans 40-01 and 40-02, which ran on the previous machine. Recommendation: sign off with
     this exception recorded, since no book was there and the ban now refuses such a command.
     Lars, 2026-12-31: "1: OK". Closed.
+14. **A `!` command is neither refused nor withheld by the read ban.** His D-20 ("U5: OK", 2026-12-21) wanted it treated
+    like any other call; the engine raises no event for it. Recommendation: accept the gap; the rule in AGENTS.md stays.
+15. **A checked-out outside branch can change the guard's code, which then runs in his trusted folder.** Recommendation:
+    one rule in AGENTS.md: before checking out a branch by someone else, read its changes to `.claude/mods/` and
+    `.claude/settings.json`. It would go through `/lars-review-agent-instructions`.
+16. **D9 of 40-04-REVIEW-GATE.md: exempt plain `git show`, `git log`, `git diff` and `git blame` from withholding?** About
+    13 % of `git show` outputs name the folder. Recommendation: no; Read and `-- <paths>` work, and the guard stays
+    simple.
+17. **Three low or medium threats of Phase 40 stay open in the register** (T-40-02, T-40-04, T-40-24): finished probe or
+    tooling runs did not follow a declared control. Recommendation: accept (AR-40-04 in 40-SECURITY.md).
 
 ## Decision log (append only; stamped with `date -u`)
 
@@ -150,3 +160,4 @@ Lars, 2026-12-30 (02:00 CET): "/lars-mode You are running in AFK mode overnight"
 | 2026-12-31, after 00:02Z | The probe (0.1186 USD) was refused: a worktree session is guarded by the main checkout's copy, and the registered path did not move. Lars: "Keep in mind to review changes to relevant artifacts using /lars-review-agent-instructions"; done for the new AGENTS.md line (one minor finding, fixed) and set for Phase 42 as D-22. Plan 40-08 is complete; Phase 40 goes to verification | 40-08-SUMMARY.md, 42-CONTEXT.md |
 | 2026-12-31, after 00:13Z | Phase 40 verification `passed`, 9/9, set by the verifier after Lars's "1: OK" (open item 13). The verifier reports a breach of its own: two scratch scripts built the store's name from a character code as test input; they opened no folder. The security audit runs next | 40-VERIFICATION.md |
 | 2026-12-31, after 00:13Z | Lars: "Lower cap to 2 agents". At most two agents run at once from now on | this log |
+| 2026-12-31, after 04:20Z | After the usage limit both agents were resumed. Security audit of Phase 40: SECURED, 14 of 14 high threats closed, 3 smaller ones open and not blocking. Claude's brief had said that Lars accepted the `!` gap; he had not, and items 14 to 17 now ask him. For the milestone review: the lexer is slow on odd input, and `check:guards` selects tests by a glob. The validation audit runs | 40-SECURITY.md |
