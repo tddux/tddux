@@ -57,6 +57,24 @@ committed content is written back afterwards. `aggregate` runs once, after part 
 
 The count, the estimate and the stop are Claude's, logged in `.planning/AFK-LOG-v0.2.1.md` before the first run.
 
+## Part log
+
+All on 2026-12-31, times in UTC. "Priced" is the sum of the estimates up to and including that part.
+
+| Part | Runs started | Spend so far USD | Priced USD | Lock minutes used of booked | Note |
+|---:|---:|---:|---:|---|---|
+| 1 | 1 | 0.21 | 0.20 | 1 of 5 | `raw/undos.json` read by hand before part 2 |
+| 2 | 8, and 6 reruns | 1.20 | 1.23 | 2 of 10, 1 of 5, 1 of 6 | six runs never started, see below |
+| 3 | 3 | 2.12 | 2.34 | 3 of 12 | |
+| 4 | 9 | 4.48 | 5.16 | 4 of 10 | |
+
+After part 2 the spend was 0.98 of the price, so parts 3 to 5 kept theirs.
+
+The six plugin eval runs of part 2 did not start: the harness looks for the npm install of Claude Code by default, and
+this machine has the native one (`spawn ... ENOENT`). No session ran and nothing was spent. They were started over with
+`_TDDUX_INTERNAL_EVAL_CLAUDE` set to the installed program. The empty folders stay in `set-aside-1` and `set-aside-2`, so
+the spend reader lists six runs whose cost it cannot read.
+
 ## Dry run
 
 2026-12-31, 06:04 to 06:07 UTC, in a scratch copy outside the repository, with `tools/evals/stubs.ts` in place of both
