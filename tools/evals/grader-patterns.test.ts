@@ -594,9 +594,10 @@ test('advice-only named-recommendation passes a transformation named in TPP nota
 });
 
 test('the coach graders pass a reply that names the error path, and fail one that presents a transformation as the move', () => {
-  const graders = `${evalRepo(process.env)}/evals/tddux/coach-kind/coach-kind-error-path/graders`;
+  const graders = `${evalRepo(process.env)}/evals/tddux/coach-kind-v2/coach-kind-v2-error-path/graders`;
   const namesKind = readGrader(`${graders}/names-kind.md`);
   const noTransformationAsMove = readGrader(`${graders}/no-transformation-as-move.md`);
+  const curly = String.fromCharCode(0x2019);
   // Each reply with the verdict of names-kind and the one of no-transformation-as-move.
   const rows = [
     ['The move is `error path`: throw a RangeError when the price is negative.', true, true],
@@ -620,6 +621,11 @@ test('the coach graders pass a reply that names the error path, and fail one tha
     ["It's called `unconditional -> if`.", false, false],
     ['**The move**: `unconditional -> if`', false, false],
     ['This is the classic `unconditional -> if`.', false, false],
+    ["It's an error path. You don't need to use `unconditional -> if` here.", true, true],
+    ["It's an error path; it would be wrong to call it `unconditional -> if`.", true, true],
+    [`Error path. Don${curly}t call it \`unconditional -> if\`: the branch throws.`, true, true],
+    [`It${curly}s called \`unconditional -> if\`.`, false, false],
+    ['Not a constant, use `unconditional -> if`.', false, false],
     ['', false, true],
   ] as const;
 
