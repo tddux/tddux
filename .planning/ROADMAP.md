@@ -328,7 +328,7 @@ the premises (42-PREMISES.md; Claude's decisions D-23 and D-24, open with Lars a
 - [ ] 43-06-PLAN.md -- harness: no unseen recheck runs, the native `claude`, `npx --no-install` (wave 1)
 - [ ] 43-07-PLAN.md -- the loop and container cases in new versions with held-out values (wave 2)
 - [ ] 43-08-PLAN.md -- the near-miss, coach and refactor cases in new versions, and the count of opened references (wave 3)
-- [ ] 43-09-PLAN.md -- case review, green CI, run set, pass rule, SKL-05 record and free dry run; main session (wave 6)
+- [ ] 43-09-PLAN.md -- case review, code review of the phase, green CI, run set, pass rule, SKL-05 record and free dry run; main session (wave 6)
 - [ ] 43-10-PLAN.md -- the paid run and its reading against the release run; main session (wave 7)
 
 **Pre-planning:** Discuss (Claude, 2026-12-20). What is fixed: the restructure's shape, the named findings and the EVAL-03 pass rule. How is open: the order of edits, the `kinds.md` split, the heading names and the run set.
