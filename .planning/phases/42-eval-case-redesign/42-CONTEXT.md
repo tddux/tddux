@@ -145,6 +145,13 @@ Every choice is Claude's under `--auto`. Q42-1 to Q42-3 went to the `oracle` age
   extending the `pinned` table of `apply-suites.test.ts`.
 - **D-27:** No recheck runs: `aggregate` runs once, after the last part, and no `run` follows it.
 
+### Lars's answer on item 18 (2026-12-31)
+
+- **D-28:** Lars, 2026-12-31: "Item 14, 18, 22, 23: OK". The recommendation he accepted for item 18: when the new test
+  passes a collaborator to a public function and an inner function needs it, the green hands it on in the same step
+  (D-32 of `43-CONTEXT.md`). So criterion 1 moves to Phase 43: plan 43-11 builds the drafted case with that expectation
+  and it joins the paid run there. Criterion 2 closes without a case, since its premise cannot be shown (D-23).
+
 ### Claude's Discretion
 
 - Names of modules, suites and overlays, and the order of the plans, provided that every proof is committed before the
