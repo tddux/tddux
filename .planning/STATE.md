@@ -2,19 +2,19 @@
 gsd_state_version: "1.0"
 milestone: v0.2.1
 milestone_name: Debt and hardening (Phases 38-43)
-current_phase: 42
-current_phase_name: Eval case redesign
+current_phase: 43
+current_phase_name: Step-skill text and re-measure
 status: executing
-stopped_at: Phase 43 executing, plans 06 to 08 merged, 01 in review fixes; Phase 42 can be re-verified (Lars answered item 18)
-last_updated: "2026-12-31T14:53:00.000Z"
+stopped_at: Phase 43 executing, plans 01, 06, 07 and 08 closed, 02 merged and in review; Phase 42 waits for Lars's yes on item 27
+last_updated: "2026-12-31T19:21:00.000Z"
 last_activity: 2026-12-31
-last_activity_desc: Phase 43 plans 06, 07 and 08 merged
-state_head: 193d0def
+last_activity_desc: Phase 43 plan 02 merged
+state_head: e820ddb4
 progress:
   total_phases: 6
   completed_phases: 4
-  total_plans: 31
-  completed_plans: 31
+  total_plans: 42
+  completed_plans: 35
   percent: 67
 ---
 
@@ -25,20 +25,21 @@ progress:
 See: .planning/PROJECT.md (updated 2026-12-20 -- started milestone v0.2.1)
 
 **Core value:** the green step makes the one failing test pass with the simplest sufficient production-code change and runs all the tests; the move follows confidence (Beck); `tddux-green` picks transformations that make code handle more cases by TPP's rough priority order, a simpler test first when one exists (Martin); no production code recognizing the test's inputs to fake a general rule; non-generalizing greens follow their own references; structure changes, including replacing a fake's constant on a green bar, are refactoring (blended Core Value, Lars 2026-12-13 "1: OK"; see PROJECT.md); explaining TPP lives in `tddux-coach`; `tddux-tpp` folds into `tddux-green` in v0.2.0 (Lars's full-fold ruling, 2026-12-13). tddux@0.1.0 shipped `tddux-red`, `tddux-tpp` and `tddux-refactor` as skills that do their step, plus `tddux-coach`.
-**Current focus:** Phase 42 -- Eval case redesign
+**Current focus:** Phase 43 -- Step-skill text and re-measure
 **Milestone:** v0.2.1 (Debt and hardening)
 
 ## Current Position
 
-Phase 43 (Step-skill text and re-measure) -- EXECUTING beside Phase 42's last gates: plans 06, 07 and 08 are merged, plan 01
-has its four reviews and is being fixed. Lars answered the open questions on 2026-12-31 (D-32 to D-34 in 43-CONTEXT.md).
-Phase: 42 (Eval case redesign) -- all 5 plans done, to be re-verified. Four cases are built, three were dropped after a
+Phase 43 (Step-skill text and re-measure) -- EXECUTING beside Phase 42's last gates: plans 01, 06, 07 and 08 are closed, plan 02
+is merged and in its instruction reviews. Next: 03, 11, 04, 05, 09, 10, in that order.
+Phase: 42 (Eval case redesign) -- all 5 plans done, verification `human_needed` 5/6: item 27 of the AFK log waits for
+Lars, and CASE-01 is completed in Phase 43 once its case has run (Lars, 2026-12-31). Four cases are built, three were dropped after a
 blind reading (42-PREMISES.md). The paid run: 20 of 24 pass, 6.16 USD (evals/results/cases-42/FINDINGS.md).
 Phase 40 is complete (2026-12-31): 8 of 8 plans, verification `passed` 9/9 with Lars's sign-off, code review with
 nothing open, security with no blocking threat open, validation done, learnings extracted. The read ban is live.
 Phase 41, which depends only on Phase 39, is complete (2026-12-31): 7 of 7 plans, verification `passed` 22/22 with three overrides by Lars, code review with nothing open, security and validation done, learnings extracted. The books are in place (Lars, 2026-12-31). The overnight run's contract, open items and decisions are in `.planning/AFK-LOG-v0.2.1.md`.
-Status: Executing Phase 42
-Last activity: 2026-12-31 -- Phase 42 planned; Phase 40 complete. On 2026-12-30 its execution had resumed on a new machine at plan 40-03, which restarts from the
+Status: Executing Phase 43
+Last activity: 2026-12-31 -- Phase 43 plan 02 merged; Phase 40 complete. On 2026-12-30 its execution had resumed on a new machine at plan 40-03, which restarts from the
 branch tip. The old machine's `D:/tmp/slim-claude-p/guard-40` and `guard-spike-38` folders are gone: read every
 `D:/tmp` path in plans 40-03 to 40-07 as `C:/tmp`, where `guard-40/types/claude-code.d.ts` is now the types file of
 Claude Code 2.1.358; plans 40-06 and 40-07 rebuild the probe harness first.
