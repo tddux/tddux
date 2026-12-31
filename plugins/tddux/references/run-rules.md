@@ -39,7 +39,11 @@ count, as `go test`'s does, make each run with the runner's own verbose flag fro
 script or target, through the variable or option it passes to the runner, such as `GOFLAGS=-v`), and when such a run's
 output is cut, split it into one run per package or module instead of using a quieter reporter.
 
-With no shell tool, still make the step's edit, and report the run as not run in the step's report line.
+With no shell tool, still make the step's edit, and report the run as not run in the step's report line. When the
+session refuses a test command, run the same tests in another form that this file allows, such as the runner's
+installed binary instead of a package script, or one plain command instead of a chained one. A refusal is final for
+the form it refused: never look for a way around it. When every form this file allows is refused, the green step
+keeps its change and its GREEN line says so; `green-done.md`, in the same folder as this file, gives that line.
 
 ## Installing nothing
 

@@ -44,6 +44,7 @@ const shippedMarkdown = scannedFiles(repo, ['plugins/tddux']).files.filter((file
 
 // Each done check's key phrase and the failed-check procedure, so a skill that restates either fails here.
 const doneCheckPhrases = [
+  'with no shell tool, or when the session refused every form of the test command that `run-rules.md` allows, the tests did not run: the first check has no count to read',
   'runs these checks after the runs that follow the change and before its green line',
   "undo the change by reversing the step's own edits and running the module tests again, try no other candidate, write no green line, and name the failed check by its bold name in the stop sentence",
   "is read from the runner's own summaries of the runs after the step's last edit, each test counted once",
@@ -110,6 +111,9 @@ const runRulePhrases = [
   'that changes the project beyond the step',
   'nothing is installed to run a check',
   "with no shell tool, still make the step's edit, and report the run as not run in the step's report line",
+  'when the session refuses a test command, run the same tests in another form that this file allows',
+  'a refusal is final for the form it refused: never look for a way around it',
+  'when every form this file allows is refused, the green step keeps its change and its green line says so',
   "undo by reversing the step's own edits with the editing tools",
   'when the edits to reverse are no longer in the conversation, as after a compaction, stop and report instead of reconstructing them',
 ];
@@ -267,6 +271,15 @@ muirTestEach(doneCheckPhrases)('%s lives only in the done checks of green-done.m
 
   assert.deepEqual(holders, [greenReference]);
   assert.ok(doneChecks.includes(phrase), `${phrase} is outside the done checks section`);
+});
+
+test('green-done.md alone gives the GREEN line of a step whose every test command was refused, and the deviation clause may follow it', () => {
+  const text = readFileSync(join(repo, greenReference), 'utf8');
+  const form = '`GREEN: <move> -- <test name> passes: not run (test command refused)`';
+
+  assert.deepEqual(shippedMarkdown.filter((file) => folded(file).includes('not run (test command refused)')), [greenReference]);
+  assert.ok(section(text, '## The GREEN line').includes(form), 'the GREEN line section lost the form');
+  assert.ok(fold(section(text, '## The deviation clause')).includes('after `(no shell tool)` or `(test command refused)` when the tests did not run'));
 });
 
 test('green-done.md lists the six done checks in order', () => {

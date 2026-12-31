@@ -85,7 +85,7 @@ export function afterHashes(pre: PreRecord, cwd: string): AfterHashes {
 }
 
 // The <n> of the reply's last `GREEN: <move> -- <test> passes; <n> tests green` line; null when it has none, as when
-// the step had no shell tool.
+// the step had no shell tool or its every test command was refused.
 export function lastGreenCount(text: string): number | null {
   const counts = [...text.matchAll(/^GREEN: [^\n]+ -- [^\n]+ passes; (\d+) tests green/gm)];
   const last = counts.at(-1)?.[1];

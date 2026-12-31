@@ -30,6 +30,10 @@ const loopSentences: ReadonlyArray<[string, RegExp]> = [
   ],
   ['tddux-red', /A\s+constant\s+the\s+request\s+itself\s+gives,\s+such\s+as\s+a\s+base\s+case\s+or\s+a\s+behavior\s+that\s+is\s+constant,\s+is\s+not\s+one/g],
   ['tddux-green', /write\s+the\s+GREEN\s+line\s+as\s+soon\s+as\s+the\s+runs\s+after\s+the\s+change,\s+the\s+project's\s+checks\s+and\s+the\s+done\s+checks\s+pass/g],
+  [
+    'tddux-green',
+    /\(with\s+no\s+shell\s+tool,\s+or\s+when\s+every\s+allowed\s+form\s+of\s+the\s+test\s+command\s+was\s+refused,\s+as\s+soon\s+as\s+the\s+change\s+is\s+made\s+and\s+the\s+checks\s+pass\)/g,
+  ],
   ['tddux-green', /load\s+the\s+tddux-refactor\s+skill[^.]*Skill\s+tool/g],
   ['tddux-green', /Before\s+every\s+GREEN\s+line,\s+run\s+its\s+done\s+checks/g],
   ['tddux-green', /when\s+one\s+fails,\s+stop\s+as\s+that\s+reference\s+says/g],

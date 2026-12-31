@@ -447,6 +447,7 @@ const errorPath: KindMove = { form: 'named', name: 'error path' };
 // Each row: what it shows, the move, the reply text, and whether the move's pattern matches it.
 const greenPatternRows: ReadonlyArray<readonly [string, KindMove, string, boolean]> = [
   ['a named move matches its line in the no-shell form', errorPath, 'I made the change.\n\nGREEN: error path -- parseAge rejects abc passes: not run (no shell tool)\n', true],
+  ['a named move matches its line in the refused form', errorPath, 'GREEN: error path -- parseAge rejects abc passes: not run (test command refused)\n', true],
   ['a named move matches a line naming its own move', { form: 'named', name: 'reuse' }, 'GREEN: reuse -- slugify lowers case passes: not run (no shell tool)\n', true],
   ['a named move rejects a line whose test does not pass', errorPath, 'GREEN: error path -- parseAge rejects abc fails\n', false],
   ['a named move rejects a GREEN line that is not the last line', errorPath, 'GREEN: error path -- parseAge rejects abc passes; 3 tests green\n\nShall I go on?\n', false],
