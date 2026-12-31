@@ -136,6 +136,10 @@ Leftover scratch folders: OK / /plugin-authoring Item 14: Could a Claude mod clo
   `session.append` is documented to see every row a conversation keeps, before it is stored, and the three `!` commands
   of this session were stored as user rows. A mod could so withhold the output from the model. Not tried.
 
+23. **Do the RED and REFACTOR lines get `(test command refused)` too?** Item 19 settled the GREEN line only. In the loop a
+    refused session meets the RED line first, and that line knows only `(no shell tool)`. Recommendation: yes, the same
+    words in all three lines, in plan 43-01. Claude's default until he answers: only the GREEN line changes.
+
 ## Decision log (append only; stamped with `date -u`)
 
 | UTC | Call (Claude's unless quoted) | Evidence |
