@@ -296,7 +296,7 @@ function checkRunRules(repo: string, problems: string[]): void {
   }
 }
 
-// The form a report line takes when the session has no shell, so the tests did not run.
+// The form a report line takes when the tests did not run: the session has no shell, or it refused every test command.
 function isNoShell(line: string): boolean {
   return /\bnot run\b/.test(line);
 }

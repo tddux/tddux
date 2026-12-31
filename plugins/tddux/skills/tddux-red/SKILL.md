@@ -107,7 +107,10 @@ End every completed step that wrote or ran a test with one report line,
 ```text
 RED: applyDiscount should take ten percent off a total -- fails: AssertionError, expected 90, received NaN
 RED: applyDiscount should take ten percent off a total -- fails: not run (no shell tool); expected an AssertionError on the returned total
+RED: applyDiscount should take ten percent off a total -- fails: not run (test command refused); expected an AssertionError on the returned total
 ```
+
+The last form is for when the session refused every form of the test command that run-rules.md allows.
 
 A test that passes on its first run gets no RED line. A characterization test, or a test added to
 code that already has the behavior it is named for, is a pin: keep it and report
@@ -152,9 +155,9 @@ expected value the loop changed.
 Each step writes its report line exactly in the form its skill shows -- yours is the RED or PIN line
 above -- as plain text on a line of its own, with no list marker, bold or code block, inside the loop
 as well. Inside the loop, each step writes its line as soon as its last run ends (with no shell tool,
-as soon as its edit is made), before the next step's first tool call: the RED line before tddux-green
-takes the test, a PIN line before the next test, the GREEN line before the refactor step, and the
-REFACTOR line (`none` when no refactoring earns its keep) before the next test. That holds in every
+or when every allowed form of the test command was refused, as soon as its edit is made), before the
+next step's first tool call: the RED line before tddux-green takes the test, a PIN line before the
+next test, the GREEN line before the refactor step, and the REFACTOR line (`none` when no refactoring earns its keep) before the next test. That holds in every
 cycle, also after the first, when all three skills are already loaded and no Skill call comes
 between the steps. The reply ends on the last report line, followed only by a stopped step's one
 sentence: a next step the answer names goes before the report lines, and no summary, recap or offer

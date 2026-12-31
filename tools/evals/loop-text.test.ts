@@ -16,6 +16,10 @@ const loopSentences: ReadonlyArray<[string, RegExp]> = [
   ['tddux-red', /before\s+the\s+next\s+step's\s+first\s+tool\s+call/g],
   ['tddux-red', /no\s+Skill\s+call\s+comes\s+between/g],
   ['tddux-red', /every\s+report\s+line\s+the\s+loop\s+wrote/g],
+  [
+    'tddux-red',
+    /\(with\s+no\s+shell\s+tool,\s+or\s+when\s+every\s+allowed\s+form\s+of\s+the\s+test\s+command\s+was\s+refused,\s+as\s+soon\s+as\s+its\s+edit\s+is\s+made\)/g,
+  ],
   ['tddux-red', /a\s+GREEN\s+line\s+that\s+a\s+later\s+step\s+undid\s+is\s+left\s+out\s+of\s+the\s+list,\s+and\s+the\s+stop\s+sentence\s+names\s+it/g],
   ['tddux-red', /The\s+done\s+checks\s+and\s+the\s+GREEN\s+line\s+tddux-green\s+ends\s+its\s+step\s+with,\s+its\s+move\s+and\s+its\s+count/g],
   ['tddux-red', /no\s+hard-coded\s+result\s+still\s+standing/g],

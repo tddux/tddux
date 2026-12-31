@@ -116,7 +116,9 @@ each earlier test whose expected value the loop changed.
 
 End every completed refactor step with one REFACTOR line, `REFACTOR: <refactoring names> -- tests green`,
 using the catalog names, once the run after the last refactoring passes;
-`REFACTOR: <refactoring names> -- tests not run (no shell tool)` when no shell tool can run them; or
+`REFACTOR: <refactoring names> -- tests not run (no shell tool)` when no shell tool can run them, with
+`(test command refused)` as the reason instead when the session refused every form of the test command
+that run-rules.md allows; or
 `REFACTOR: none -- <why>` when no refactoring earns its keep in scope (step 4 declined it, or nothing
 warranted is left):
 
@@ -124,6 +126,7 @@ warranted is left):
 REFACTOR: Extract Function (x2) -- tests green
 REFACTOR: none -- the switch has two cases and no duplication to remove
 REFACTOR: Extract Function -- tests not run (no shell tool)
+REFACTOR: Extract Function -- tests not run (test command refused)
 ```
 
 When step 5 wrote characterization tests for an untested target, put one line per pinning test before
