@@ -252,7 +252,7 @@ test('planRuns refuses a plan in which two entries resolve to one run folder, na
     }),
   );
 
-  assert.throws(() => plan(repo, setDir), (error: Error) => /head\/claude-opus-5-5\/demo-02\/run-1/.test(error.message) && /demo.*demo/.test(error.message));
+  assert.throws(() => plan(repo, setDir), (error: Error) => /head\/claude-opus-5-6\/demo-02\/run-1/.test(error.message) && /demo.*demo/.test(error.message));
 });
 
 function deadPid(): number {
