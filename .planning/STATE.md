@@ -5,16 +5,16 @@ milestone_name: Debt and hardening (Phases 38-43)
 current_phase: 40
 current_phase_name: Git-undo guard and oracle read ban
 status: executing
-stopped_at: Phase 40 executing, plan 40-03 next
-last_updated: "2026-12-30T00:54:23.049Z"
-last_activity: 2026-12-30
-last_activity_desc: Phase 40 execution started
-state_head: ab92fad74f92b0182932d9bd10e972847bd1f5eb
+stopped_at: Phase 40 plans done, verification next; Phase 42 being planned
+last_updated: "2026-12-31T00:06:00.000Z"
+last_activity: 2026-12-31
+last_activity_desc: Plan 40-08 done, the oracle read ban is live
+state_head: 28cb43ce
 progress:
   total_phases: 6
   completed_phases: 3
   total_plans: 26
-  completed_plans: 25
+  completed_plans: 26
   percent: 50
 ---
 
@@ -31,8 +31,9 @@ See: .planning/PROJECT.md (updated 2026-12-20 -- started milestone v0.2.1)
 ## Current Position
 
 Phase: 40 (Git-undo guard and oracle read ban) -- EXECUTING
-Plan: 7 of 8 (40-01 to 40-07 done: the guards' modules score 100.00 in CI and every probe passed; 40-08 Task 1 done and
-reviewed, Tasks 2 and 3 wait for Lars and the books).
+Plan: 8 of 8 (the guards' modules score 100.00 in CI, every probe passed, and the read ban is live since 2026-12-31);
+verification, security, validation and learnings are next.
+Phase 42 (Eval case redesign) is being planned at the same time: its context is written and its research is running.
 Phase 41, which depends only on Phase 39, is complete (2026-12-31): 7 of 7 plans, verification `passed` 22/22 with three overrides by Lars, code review with nothing open, security and validation done, learnings extracted. The books are in place (Lars, 2026-12-31). The overnight run's contract, open items and decisions are in `.planning/AFK-LOG-v0.2.1.md`.
 Status: Executing Phase 40
 Last activity: 2026-12-30 -- Phase 40 execution resumed on a new machine at plan 40-03, which restarts from the

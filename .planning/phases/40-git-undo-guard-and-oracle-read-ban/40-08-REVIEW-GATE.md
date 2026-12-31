@@ -48,5 +48,11 @@ D and Q in 3652e338, W and B in da7ca1df, S in the commit after 4af2f496.
 - **S5, a shell exclusion that names the folder is refused.** Declined: the refusal's own text says to leave it out.
 - **S8, S9, one paragraph for the gaps, and the repair steps in a file of their own.** Declined: W6 asked for the lists,
   and an agent that meets a broken guard passes the steps on to Lars.
-- **S7 and B5, a worktree or second clone may load the first checkout's copy of the mod.** Task 3 checks it after the reload:
-  read which path Claude Code keeps for `tddux-dev`, then again from a session in a worktree.
+- **S7 and B5, a worktree or second clone may load the first checkout's copy of the mod.** Confirmed on 2026-12-31 for a
+  worktree: its session loads the main checkout's copy and is guarded, and the registered path does not move. A change to
+  the mod on a worktree branch is therefore not what guards that worktree. Accepted. A second clone was not tried.
+
+## After the live check
+
+The line on `!` commands in AGENTS.md, 2026-12-31, went through `/lars-review-agent-instructions`: behavior 0 findings,
+writing 1 minor (W1: the item gave an agent nothing to do). W1 is fixed with the reviewer's own wording.
