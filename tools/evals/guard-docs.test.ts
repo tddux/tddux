@@ -1,6 +1,7 @@
 // README.md tells users what the git-undo guard gets wrong, so each phrase of the guard's own lists must be in there.
+// The guards' own tests run by glob, and a glob that matches no file passes, so each glob is checked here too.
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
 import { z } from 'zod';
@@ -17,6 +18,40 @@ const [, afterHeading = ''] = readme.split(/^## The git-undo guard$/m);
 const [section = ''] = afterHeading.split(/^## /m);
 // A phrase may run over the end of a line.
 const text = section.replace(/\s+/g, ' ');
+
+const { scripts } = z
+  .object({ scripts: z.object({ 'check:guards': z.string() }) })
+  .parse(JSON.parse(readFileSync(new URL('package.json', import.meta.url), 'utf8')));
+
+['../../plugins/tddux/hooks/', '../../.claude/mods/oracle-firewall/hooks/'].forEach((folder) => {
+  test(`check:guards runs the tests of ${folder}, and there are some`, () => {
+    assert.ok(scripts['check:guards'].includes(`"${folder}*.test.ts"`));
+    assert.ok(readdirSync(new URL(folder, import.meta.url)).some((file) => file.endsWith('.test.ts')));
+  });
+});
+
+test("this repository's settings turn the read ban on", () => {
+  const settings = z
+    .object({
+      extraKnownMarketplaces: z.object({ 'tddux-dev': z.object({ source: z.object({ path: z.string() }) }) }),
+      enabledPlugins: z.object({ 'oracle-firewall@tddux-dev': z.literal(true) }),
+    })
+    .parse(JSON.parse(readFileSync(new URL('../../.claude/settings.json', import.meta.url), 'utf8')));
+  const { path } = settings.extraKnownMarketplaces['tddux-dev'].source;
+  const { plugins } = z
+    .object({ plugins: z.array(z.object({ name: z.string(), source: z.string() })) })
+    .parse(
+      JSON.parse(readFileSync(new URL(`../../${path}/.claude-plugin/marketplace.json`, import.meta.url), 'utf8')),
+    );
+  const source = plugins.find(({ name }) => name === 'oracle-firewall')?.source;
+
+  assert.ok(source);
+  assert.ok(readdirSync(new URL(`../../${path}/${source}/hooks/`, import.meta.url)).includes('register.ts'));
+});
+
+test('README.md no longer says the plugin does not enforce the undo rule', () => {
+  assert.doesNotMatch(readme.replace(/\s+/g, ' '), /not a guard the plugin enforces/);
+});
 
 [
   { list: 'known miss', phrases: missRows },
