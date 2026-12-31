@@ -58,6 +58,7 @@ function plannedRun(ablation: Ablation): PlannedRun {
     caseInfo: { name: 'demo-01', dir: 'W:/repo/evals/tddux/demo/demo-01', tags: [], body: 'Say hello.\n' },
     recorded: { suite: 'demo', case: 'demo-01' },
     k: 1,
+    recheck: false,
   };
 }
 

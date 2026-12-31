@@ -61,6 +61,7 @@ export function runSet(name: string, specs: readonly RunSpec[]): { setDir: strin
       caseInfo: { name: spec.caseName, dir: `${spec.repo ?? 'W:/repo'}/evals/tddux/trigger-x/${spec.caseName}`, tags: spec.tags ?? [], body: '' },
       recorded: { suite: 'trigger-x', case: spec.caseName },
       k,
+      recheck: false,
     };
 
     if (spec.written !== false) {
@@ -204,6 +205,7 @@ export function sideRunSet(name: string, specs: readonly SideRun[]): { setDir: s
       caseInfo: { name: spec.caseName, dir: caseDir, tags: [], body: '' },
       recorded: { suite: spec.suite.name, case: spec.caseName },
       k,
+      recheck: false,
     };
   });
 

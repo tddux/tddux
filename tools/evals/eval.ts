@@ -1,6 +1,7 @@
 // The tddux eval harness command line. Repository-only; nothing here ships with the plugin.
 //
-//   node tools/evals/eval.ts run <run set dir> [--concurrency 3]            start every run that has no folder yet
+//   node tools/evals/eval.ts run <run set dir> [--concurrency 3] [--recheck]   start every run that has no folder yet
+//   run leaves out the runs that only recheck.json asks for and prints how many; --recheck starts them too
 //   node tools/evals/eval.ts rerun <run set dir> <run dir>... [--concurrency 3]
 //   node tools/evals/eval.ts resume <run set dir> <run dir>...              continue stopped slim sessions
 //   run, rerun and resume take [--heavy-lock <path>]: the heavy-lock.ts script, and [--lock-owner <name>]: the slot's
@@ -89,7 +90,7 @@ import { casesTree, git, resolveCommit, stageRef } from './stage.ts';
 import { buildTemplate, kataToolchain } from './templates.ts';
 
 const usage =
-  'usage: eval.ts run <run set dir> [--concurrency 3] | rerun <run set dir> <run dir>... [--concurrency 3] | resume <run set dir> <run dir>... | regrade <run set dir> <run dir>... | aggregate <run set dir> [--allow-stub] | crosscheck <run set dir> | stage <ref> | template <name>; run, rerun and resume also take [--heavy-lock <path>] [--lock-owner <name>] [--lock-minutes <1-1440>] [--lock-note <text>]';
+  'usage: eval.ts run <run set dir> [--concurrency 3] [--recheck] | rerun <run set dir> <run dir>... [--concurrency 3] | resume <run set dir> <run dir>... | regrade <run set dir> <run dir>... | aggregate <run set dir> [--allow-stub] | crosscheck <run set dir> | stage <ref> | template <name>; run, rerun and resume also take [--heavy-lock <path>] [--lock-owner <name>] [--lock-minutes <1-1440>] [--lock-note <text>]';
 
 // planRuns puts every run folder below the run set's own folder, so its name there is what follows that prefix.
 function shortName(runSet: RunSet, runDir: string): string {
@@ -332,6 +333,7 @@ if (isMain(import.meta.main, import.meta.filename)) {
       'lock-minutes': { type: 'string' },
       'lock-note': { type: 'string' },
       'allow-stub': { type: 'boolean', default: false },
+      recheck: { type: 'boolean', default: false },
     },
   });
   const [command, runSetDir, ...runDirs] = positionals;
@@ -341,6 +343,7 @@ if (isMain(import.meta.main, import.meta.filename)) {
     runSetDir === undefined ||
     (takesRuns && runDirs.length === 0) ||
     (!takesRuns && runDirs.length > 0) ||
+    (values.recheck && command !== 'run') ||
     !['run', 'rerun', 'resume', 'regrade', 'aggregate', 'stage', 'crosscheck', 'template'].includes(String(command))
   ) {
     throw new Error(usage);
@@ -390,7 +393,8 @@ if (isMain(import.meta.main, import.meta.filename)) {
     }
   } else if (command === 'aggregate') {
     const runSet = readRunSet(runSetDir);
-    const plan = planRuns(runSet, evalsRoots(repo));
+    // A recheck run without a folder was never bought, so no result of it is missing.
+    const plan = planRuns(runSet, evalsRoots(repo)).filter((run) => !run.recheck || existsSync(run.runDir));
     const summary = aggregate(runSet.dir, plan, { allowStub: values['allow-stub'], record: runSet.record });
     writeFileSync(`${runSet.dir}/RESULTS.md`, renderResults(summary));
     writeRecheck(runSet, recheckCases(summary));
@@ -418,7 +422,15 @@ if (isMain(import.meta.main, import.meta.filename)) {
     const runSet = readRunSet(runSetDir);
     // Taken before anything reads the run folders; the exit event also fires after an uncaught error.
     process.on('exit', acquireRunSetLock(runSet.dir));
-    const plan = planRuns(runSet, evalsRoots(repo));
+    const planned = planRuns(runSet, evalsRoots(repo));
+    // `aggregate` writes recheck.json by itself, so a run it alone asks for is never bought unasked.
+    const leftOut = command === 'run' && !values.recheck ? planned.filter((run) => run.recheck && runState(run.runDir) !== 'done') : [];
+    const plan = planned.filter((run) => !leftOut.includes(run));
+
+    if (leftOut.length > 0) {
+      console.log(`recheck runs left out: ${String(leftOut.length)}; run --recheck starts them`);
+    }
+
     const died = command === 'run' ? diedRuns(plan) : [];
     const todo = command === 'run' ? newRuns(plan) : namedRuns(runSet, plan, runDirs);
     const done = todo.filter((run) => runState(run.runDir) === 'done');

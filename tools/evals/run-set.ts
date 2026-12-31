@@ -80,9 +80,11 @@ export interface PlannedRun {
   // set recorded before the rename spells them the old way, while suite and caseInfo name the current folders.
   readonly recorded: { readonly suite: string; readonly case: string };
   readonly k: number;
+  // Only recheck.json asks for this run: its number is above the run set's own count for the model.
+  readonly recheck: boolean;
 }
 
-export type RunOutcome = 'done' | 'failed' | 'limit';
+export type RunOutcome ='done' | 'failed' | 'limit';
 
 // A verdict without `scored` counts as scored.
 const graderVerdictSchema = z.object({ name: z.string(), passed: z.boolean(), scored: z.boolean().default(true) }).readonly();
@@ -210,7 +212,7 @@ export function recordedGeneration(runSet: RunSet): number {
 }
 
 // Every cell x model x selected case x k = 1..runs; a case recheck.json lists gets its recheck count when that is more
-// (a case that passes on Sonnet and fails on Opus reruns on Opus at n=5 before it counts).
+// (a case that passes on Sonnet and fails on Opus reruns on Opus at n=5 before it counts), and the added runs are marked.
 // A run set recorded under an earlier generation names every suite and case as that generation spelled them: its
 // suites are found under their current names, and each planned run keeps its case's spelling at that generation in
 // `recorded`.
@@ -245,6 +247,7 @@ export function planRuns(runSet: RunSet, roots: readonly string[]): PlannedRun[]
             caseInfo,
             recorded,
             k: index + 1,
+            recheck: index >= runs,
           })),
         ),
       );
