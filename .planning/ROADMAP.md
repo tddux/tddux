@@ -331,6 +331,8 @@ the premises (42-PREMISES.md; Claude's decisions D-23 and D-24, open with Lars a
   - The unclear places in the shipped text F42-2 to F42-4, the near-miss case with its file present (F42-7), and the
     default path of `claude` in the harness (F42-8).
   - The grader and held-out fixes of 42-REVIEW.md in new suite versions of the container, loop and coach cases (F42-9).
+  - The recheck list that an aggregate writes, and the npm grant of F42-6, each with a threat row (42-SECURITY.md,
+    "Threats the plans missed" 1 and 2; D-22 and D-23 in 43-CONTEXT.md).
   - The first recorded run that undoes an edit: read its `raw/undos.json` by hand against the transcript.
   - Before MEAS-01, check whether its suites ran in auto mode at the release run: grants that refuse a test command bite
     harder when nothing else can allow it (42-VERIFICATION.md, inferred).

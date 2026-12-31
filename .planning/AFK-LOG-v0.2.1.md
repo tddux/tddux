@@ -105,6 +105,9 @@ Lars, 2026-12-30 (02:00 CET): "/lars-mode You are running in AFK mode overnight"
     The line's form is public vocabulary. Recommendation: the step may try another form that the run rules already
     allow, never a way around the refusal; then it keeps the change and writes `passes: not run (test command refused)`.
     Claude's default until he answers: the shipped text stays as it is.
+20. **Threat T-42-22 (medium) stays open:** the plugin eval sessions work in the temp folder, inside the home folder,
+    though the plan said outside. Recommendation: accept (AR-42-04 in 42-SECURITY.md), since those sessions have no shell
+    tool and a config folder of their own. It does not block.
 17. **Three low or medium threats of Phase 40 stay open in the register** (T-40-02, T-40-04, T-40-24): finished probe or
     tooling runs did not follow a declared control. Recommendation: accept (AR-40-04 in 40-SECURITY.md).
 

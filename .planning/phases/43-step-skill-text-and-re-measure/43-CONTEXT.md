@@ -99,6 +99,14 @@ Every choice is Claude's under `--auto`, unless it quotes Lars.
 - **D-20:** Before the run, the permission mode and grants of the release run are read from its records, so that a
   refused test command is not read as a fault of the text.
 
+### From the security audit of Phase 42
+
+- **D-22:** An aggregate must not enlarge a paid set unseen. After an aggregate, `run` starts no recheck run unless its
+  command asks for rechecks. Test-first, before MEAS-01, with a threat row.
+- **D-23:** The wider grant of the new loop case names one script exactly (`npm run test:vitest`), with no wildcard, and
+  the suite gives no edit right on `package.json`. The session can already run any code through its test files, so the
+  exact script adds no reach. The check that refuses npm rules keeps refusing every other form. It gets a threat row.
+
 ### Order of work
 
 - **D-21:** Research and the situation table first; then the shared reference and the homes; then the restructure of the
