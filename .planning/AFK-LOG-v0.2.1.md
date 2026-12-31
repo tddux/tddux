@@ -78,6 +78,14 @@ Lars, 2026-12-30 (02:00 CET): "/lars-mode You are running in AFK mode overnight"
     no suite with 5.5 results runs again. Recommendation: allow this one run, about 5.5 USD, since Phase 43 restructures
     `tddux-green/SKILL.md` and nothing else would show whether it still works. Needed before Phase 43's paid run.
     Lars, 2026-12-31: "1-2: OK" (item 2 was this recommendation). Closed: one run on the 5.6 pair in Phase 43.
+13. **Sign-off for Phase 40's prohibitions, chiefly that no build or probe step read, listed or searched the real book
+    store from a non-oracle caller.** The verifier found no gap (9/9) and leaves this to a person. Claude's check of its
+    own main-loop calls in this session (since 2026-12-30T00:45Z) found one breach: two setup commands, at 00:47Z and
+    00:52Z that day, before any plan ran in this session, tried to list the folder. Neither read a file. The second threw
+    its output away; the first returned one line about the folder that was no "not found" error. Lars said later that the
+    books were not on this machine yet. Every later call only named the folder or used a fixture store. Not checked:
+    the calls of subagents, and plans 40-01 and 40-02, which ran on the previous machine. Recommendation: sign off with
+    this exception recorded, since no book was there and the ban now refuses such a command.
 
 ## Decision log (append only; stamped with `date -u`)
 
