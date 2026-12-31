@@ -288,14 +288,14 @@ Sonnet sessions, about 0.15-0.30 USD, run only after Lars's yes on count and cos
 **Requirements**: CASE-01, CASE-02, CASE-03, CASE-04, CASE-05
 **Success Criteria** (what must be TRUE):
 
-  1. In the not-open and loop-prep catalog cases the code needs the collaborator while the new test does not pass it, and the loop-prep prompt starts `tddux-red`'s loop with a behaviour request.
-  2. The Word Wrap spent-budget case's premise holds under the kept reuse rule (Lars, 2026-12-19, "1-6: OK" item 6).
+  1. The premise of the not-open and loop-prep catalog cases is tested before any run is bought, and its outcome is recorded. (Changed 2026-12-31 after Lars, "Item 14, 18, 22, 23: OK": the premise was rejected, and the case for the rule he chose, CASE-01, moves to plan 43-11.)
+  2. The premise of the Word Wrap spent-budget case is tested, and the case is closed as not provable. (Changed 2026-12-31, same answer; CASE-02.)
   3. A near-miss routing case shows that a request near the green step but outside it does not load `tddux-green`, and cases cover a DI-registered fake and a red test that passes a new argument.
   4. A coach case covers a next green that is a change kind, and no kind question enters the `tddux-coach` description before a trigger eval has run.
   5. Only the changed and new cases run, with recorded runs keeping their inputs, after Lars says yes to their count and cost.
 
-**Plans**: 5 plans in 5 waves, one after another. Criteria 1 and 2 are not delivered by them: two blind readers rejected
-the premises (42-PREMISES.md; Claude's decisions D-23 and D-24, open with Lars as AFK log item 18).
+**Plans**: 5 plans in 5 waves, one after another. Two blind readers rejected the premises of criteria 1 and 2
+(42-PREMISES.md, D-23 and D-24); Lars settled both on 2026-12-31 (AFK log item 18, D-28 in 42-CONTEXT.md).
 
 - [x] 42-01-PLAN.md -- hash guard over every suite and overlay, the 5.6 model pins, the near-miss and coach cases (wave 1)
 - [x] 42-02-PLAN.md -- the container case (wave 2)

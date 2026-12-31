@@ -29,8 +29,12 @@ research skipped) and "3: Include" (IR-13). Sources: backlog 999.6-999.10 in ROA
 
 - [ ] **CASE-01**: The not-open and loop-prep catalog cases make the code need the collaborator while the new test
   does not pass it, and the loop-prep prompt starts `tddux-red`'s loop with a behaviour request.
+  Changed 2026-12-31 (Lars, "Item 14, 18, 22, 23: OK"; D-32 in 43-CONTEXT.md): two blind readers rejected the premise,
+  and the green now hands a passed collaborator on. A case measures that in Phase 43 (plan 43-11). The loop twin has
+  no case of its own (Claude's reading of his answer).
 - [ ] **CASE-02**: The Word Wrap spent-budget case is redesigned so its premise holds under the kept reuse rule
-  (Lars, 2026-12-19, "1-6: OK" item 6).
+  (Lars, 2026-12-19, "1-6: OK" item 6). Changed 2026-12-31 (Lars, same answer): recorded as not provable and closed
+  without a case (42-PREMISES.md).
 - [ ] **CASE-03**: A near-miss routing case checks that a request near the green step but outside it does not load
   `tddux-green`.
 - [ ] **CASE-04**: A case covers a DI-registered fake, and a case covers a red test that passes a new argument
@@ -128,7 +132,7 @@ research skipped) and "3: Include" (IR-13). Sources: backlog 999.6-999.10 in ROA
 | MEAS-01 | Phase 43 | Pending |
 | UNDO-01 | Phase 41 | Complete |
 | UNDO-02 | Phase 41 | Complete |
-| CASE-01 | Phase 42 | Pending |
+| CASE-01 | Phase 43 (moved from 42) | Pending |
 | CASE-02 | Phase 42 | Pending |
 | CASE-03 | Phase 42 | Pending |
 | CASE-04 | Phase 42 | Pending |
