@@ -84,7 +84,7 @@ export interface PlannedRun {
   readonly recheck: boolean;
 }
 
-export type RunOutcome ='done' | 'failed' | 'limit';
+export type RunOutcome = 'done' | 'failed' | 'limit';
 
 // A verdict without `scored` counts as scored.
 const graderVerdictSchema = z.object({ name: z.string(), passed: z.boolean(), scored: z.boolean().default(true) }).readonly();
