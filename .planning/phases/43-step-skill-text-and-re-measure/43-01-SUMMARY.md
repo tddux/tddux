@@ -11,15 +11,16 @@ requires:
     provides: the table of refused forms in plugins/tddux/hooks/git-undo-rules.ts
 provides:
   - plugins/tddux/references/run-rules.md, the one home of the run, install and undo rules
-  - the GREEN line for a step whose every test command was refused
+  - the RED, GREEN and REFACTOR lines for a step whose every test command was refused
   - undoSubcommands, exported by git-undo-rules.ts
 affects: [43-02, 43-03, 43-04, 43-05, 43-08, 43-10]
 
 actuals:
   tasks: 2
-  commits: 3
+  # The count of the range below, which holds two merges and the commits of plan 43-06; four feat commits are this plan's.
+  commits: 11
 plan_head_before: 0971677ed6167763632b500c1142b242c7221698
-plan_head_after: ee1cd0efc43891e263daf8e9e0b8a287abdb7c21
+plan_head_after: 993ead2d449cfd0d9dcb7828bf1a98c7cf954adf
 
 tech-stack:
   added: []
@@ -80,10 +81,13 @@ coverage:
         status: pass
     human_judgment: false
   - id: D3
-    description: "A step whose test command is refused has its words, and the GREEN line gives the reason"
+    description: "A step whose test command is refused has its words, and its RED, GREEN or REFACTOR line gives the reason"
     verification:
       - kind: unit
-        ref: "tools/evals/shipped-contract.test.ts#green-done.md alone gives the GREEN line of a step whose every test command was refused, and the deviation clause may follow it"
+        ref: "tools/evals/shipped-contract.test.ts#green-done.md gives the GREEN line of a step whose every test command was refused, and the deviation clause may follow it"
+        status: pass
+      - kind: unit
+        ref: "tools/evals/shipped-contract.test.ts#$skill shows its report line of a refused test command and says when it holds"
         status: pass
     human_judgment: true
     rationale: "Whether a session could read the sentence as leave to get around a refusal is a question for the reviewers of Task 3"
@@ -92,7 +96,7 @@ coverage:
 # Phase 43 Plan 01: One home for the run rules Summary
 
 **The rules on finding, limiting and running the project's tests, on installs and on undoing stand once, in
-`run-rules.md`, which all three step skills open; a refused test command now has its own words and its own GREEN line.**
+`run-rules.md`, which all three step skills open; a refused test command now has its own words and its own report line.**
 
 Tasks 1 and 2 are done. Task 3, the four instruction reviews, is the orchestrator's and is still to do.
 
@@ -105,8 +109,9 @@ Tasks 1 and 2 are done. Task 3, the four instruction reviews, is the orchestrato
 - The undo section names the eight subcommands the guard refuses; the skills named four. A test compares the list with
   the guard's table in both directions.
 - A step whose test command is refused tries another form the file allows and never looks for a way around the refusal.
-  When every form is refused, the GREEN line ends in `passes: not run (test command refused)`. The RED and REFACTOR
-  lines are unchanged, since item 23 of the AFK log is open.
+  When every form is refused, the step keeps its edit, as it does without a shell tool, and its RED, GREEN or REFACTOR
+  line gives `(test command refused)` as the reason. The GREEN line came with item 19 of the AFK log, the other two with
+  item 23. Lars: "Item 14, 18, 22, 23: OK", to the recommendation "yes, the same words in all three lines, in plan 43-01".
 
 ## Task commits
 
@@ -115,15 +120,16 @@ Tasks 1 and 2 are done. Task 3, the four instruction reviews, is the orchestrato
 | 1 | 847c0b0d | feat(43-01): give the run rules one home that each step skill opens |
 | 2, steps 1 to 5 | 7ed55c0e | feat(43-01): name every undo through git that the guard refuses |
 | 2, step 6 | ee1cd0ef | feat(43-01): say what a step does when its test command is refused |
+| 2, item 23 | 993ead2d | feat(43-01): give the RED and REFACTOR lines the refused test command too |
 
 ## Sizes
 
 | File | Lines before | Lines after | Characters before | Characters after |
 |---|---:|---:|---:|---:|
-| tddux-red/SKILL.md | 413 | 388 | 32365 | 30108 |
+| tddux-red/SKILL.md | 413 | 391 | 32365 | 30418 |
 | tddux-green/SKILL.md | 466 | 436 | 39172 | 36562 |
-| tddux-refactor/SKILL.md | 371 | 348 | 28969 | 26718 |
-| run-rules.md | - | 68 | - | 4695 |
+| tddux-refactor/SKILL.md | 371 | 351 | 28969 | 26919 |
+| run-rules.md | - | 70 | - | 4828 |
 
 ## Red lines
 
@@ -144,6 +150,11 @@ Each was seen before the change that turned it green.
 | the three phrases on a refused command in run-rules.md | `actual: []`, `expected: [ 'plugins/tddux/references/run-rules.md' ]` |
 | the refused case among the done checks, and the GREEN line of a refused step | `actual: []`, `expected: [ 'plugins/tddux/references/green-done.md' ]` |
 | `tddux-green keeps the loop sentence` on when the GREEN line is written | `0 !== 1` |
+| item 23: the two phrases in run-rules.md on what every step does when all forms are refused, and where each line stands | `actual: []`, `expected: [ 'plugins/tddux/references/run-rules.md' ]` |
+| item 23: `each step gives the report line of a refused test command in one place` | `actual: [ 'plugins/tddux/references/green-done.md' ]`, expected that file and the SKILL.md of tddux-red and tddux-refactor |
+| item 23: `tddux-red shows its report line of a refused test command and says when it holds` | `the examples lack: RED: applyDiscount should take ten percent off a total -- fails: not run (test command refused); expected an AssertionError on the returned total` |
+| item 23: the same for tddux-refactor | `the examples lack: REFACTOR: Extract Function -- tests not run (test command refused)` |
+| item 23: `tddux-red keeps the loop sentence` on when each step writes its line | `0 !== 1` |
 
 Removing the run-output clause from the fixture skills also turned most other tests of `check-skills.test.ts` red until
 the check read the reference.
@@ -157,6 +168,11 @@ the check read the reference.
 | `Undo as run-rules.md says` in tddux-red | the sentence replaced by "Undo by hand." | `0 !== 1` |
 | `lastGreenCount` on the refused form | a pattern that also matches the refused form | `+ NaN`, `- null` |
 | `kindGreenPattern` on the refused form | a pattern that excludes it | `false !== true` |
+| item 23: the condition for the refused form in tddux-red and tddux-refactor, the second assertion of its test | "refused a test command" instead of "every form of the test command that run-rules.md allows" | `the condition is missing`, twice |
+
+The harness needed no change for item 23: `undos.ts` reads a RED or REFACTOR line by its start, and `check-skills.ts`
+treats every line that says "not run" alike. It grades the two new example lines, 11 in all: the RED one passes the
+red-line graders, and the REFACTOR one fails the refactor-line graders, as its no-shell form does by design.
 
 ## Pins that changed
 
@@ -197,12 +213,14 @@ the check read the reference.
 5. **`leaf-read-text.test.ts` did not change.** None of its pins reads a moved sentence.
 6. **The clause "never a form that can download it" stays in tddux-green's checks paragraph.** It speaks of lint and
    the formatter run as an installed binary, which only that step does.
+7. **Item 23 changed neither README.md, `plugins/tddux/README.md` nor tddux-coach.** None of them gives the
+   `(no shell tool)` form of the RED or the REFACTOR line.
 
-## Verification at the last commit
+## Verification at 993ead2d
 
 | Command | Exit |
 |---|---:|
-| `node --test` on shipped-contract, loop-text, leaf-read-text, green-kinds, check-skills, guard-docs and post-session (741 tests) | 0 |
+| `node --test` on shipped-contract, loop-text, leaf-read-text, green-kinds, check-skills, guard-docs and post-session (746 tests) | 0 |
 | `git grep -lF 'pnpm dlx'` gives run-rules.md alone | 0 |
 | `git grep -lF 'read-tree'` gives run-rules.md alone | 0 |
 | `node tools/evals/check-skills.ts`, `check-hygiene.ts` (215 and 212 files), `check-rgr-routing.ts` | 0 |
@@ -215,7 +233,5 @@ The whole `check` scripts, Stryker and evals were not run; CI runs the first aft
 ## Open
 
 - Task 3, with its question on the sentence about a refused command.
-- Item 23 of the AFK log: whether the RED and REFACTOR lines take the reason `(test command refused)` too. Until then,
-  run-rules.md says only what the green step writes when every form is refused.
 - `actuals.tokens` is left out, since the tokens of this run were not measured on the scale of the estimate.
 - CHANGELOG.md has no entry for this change; no task of this plan asks for one.
