@@ -1,7 +1,7 @@
 # Phase 43: Step-skill text and re-measure - Context
 
 **Gathered:** 2026-12-31 (`/gsd-discuss-phase 43 --analyze --auto`, Claude; AFK, no human in the loop)
-**Status:** Ready for planning, with two questions open for Lars (UNRESOLVED-1 and UNRESOLVED-4)
+**Status:** Planned; Lars answered the open questions on 2026-12-31 (D-32 to D-34)
 
 <domain>
 ## Phase Boundary
@@ -135,6 +135,17 @@ Every choice is Claude's under `--auto`, unless it quotes Lars.
   hand the test back only when the change writes a new function or algorithm and a simpler test is left that a higher
   transformation passes. The first condition is Claude's proposal; the second is Martin's own practice. Until he answers (AFK log item
   22), the sentences of D-13 are not written and step 7 keeps its meaning.
+
+### Lars's answers of 2026-12-31 ("Item 14, 18, 22, 23: OK")
+
+These win over the older lines on UNRESOLVED-1 and UNRESOLVED-4 in this file, the research and the plans.
+
+- **D-32:** (Was UNRESOLVED-1.) When the new test passes a collaborator to a public function and an inner function needs
+  it, the green hands it on in the same step. `green-done.md` check 5 says so (plan 43-03). CASE-02 closes without a case.
+- **D-33:** (Was UNRESOLVED-4.) The names of D-13 are written: a computed expression or a built-in call is
+  `expression -> function`. Step 7 hands the test back only when the change writes a new function or algorithm and a
+  simpler test is left that a higher transformation passes (plan 43-03).
+- **D-34:** The RED and REFACTOR lines take the reason `(test command refused)` too (plan 43-01).
 
 ### Order of work
 

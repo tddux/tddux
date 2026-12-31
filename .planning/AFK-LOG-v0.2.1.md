@@ -140,6 +140,14 @@ Leftover scratch folders: OK / /plugin-authoring Item 14: Could a Claude mod clo
     refused session meets the RED line first, and that line knows only `(no shell tool)`. Recommendation: yes, the same
     words in all three lines, in plan 43-01. Claude's default until he answers: only the GREEN line changes.
 
+**Answers of 2026-12-31, 15:20 local.** Lars: "Item 14, 18, 22, 23: OK". Each closes as last recommended to him:
+
+- Item 14: a hook in `oracle-firewall` withholds from Claude the output of `!` commands that name the book folder. The
+  command still runs. AGENTS.md and AR-40-05 change once a real `!` command has shown that it works.
+- Item 18: the green hands the collaborator on in the same step; CASE-02 closes without a case (D-32 in 43-CONTEXT.md).
+- Item 22: hand the test back only when the change writes a new function or algorithm and a simpler test is left (D-33).
+- Item 23: `(test command refused)` in all three report lines (D-34).
+
 ## Decision log (append only; stamped with `date -u`)
 
 | UTC | Call (Claude's unless quoted) | Evidence |
