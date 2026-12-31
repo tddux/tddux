@@ -294,7 +294,15 @@ Sonnet sessions, about 0.15-0.30 USD, run only after Lars's yes on count and cos
   4. A coach case covers a next green that is a change kind, and no kind question enters the `tddux-coach` description before a trigger eval has run.
   5. Only the changed and new cases run, with recorded runs keeping their inputs, after Lars says yes to their count and cost.
 
-**Plans**: TBD
+**Plans**: 5 plans in 5 waves, one after another. Criteria 1 and 2 are not delivered by them: two blind readers rejected
+the premises (42-PREMISES.md; Claude's decisions D-23 and D-24, open with Lars as AFK log item 18).
+
+- [ ] 42-01-PLAN.md -- hash guard over every suite and overlay, the 5.6 model pins, the near-miss and coach cases (wave 1)
+- [ ] 42-02-PLAN.md -- the container case (wave 2)
+- [ ] 42-03-PLAN.md -- the new-argument loop case (wave 3)
+- [ ] 42-04-PLAN.md -- instruction review, green CI, run set and free dry run; main session (wave 4)
+- [ ] 42-05-PLAN.md -- the paid run and the findings; main session (wave 5)
+
 **Pre-planning:** Both, spec first (Claude, 2026-12-20). What is open: what each case's graders must show for its premise to hold -- the Word Wrap case under the kept reuse rule, the DI-registered fake, the new argument -- has no acceptance yet. How is open: fixtures, suite versions and which runs to buy.
 **Sources**: `evals/results/green-36/FINDINGS.md` (Case-redesign list), 36-13-SUMMARY.md, 36-13-INSTRUCTION-REVIEW.md (V5, V6), 37-04-REVIEW-LOG.md (F2, W1). Handed over by Phase 41 (its D-12) for the redesign of `apply-loop-prep-catalog`: grader notes F6 (`set-aside-for-preparation.md`) and W2 (`preparation-line.md`), and keeping the grader `snapshot-unchanged.md` that plan 41-02 adds. One open question from its review (B2 in 41-02-SUMMARY.md): in the two loop cases an older test that was weakened fails only `tests-unchanged`, which is not a substance grader; a `tests_unchanged` grader narrowed by `path` could count it, at the price of failing a correct tidy of those files. Also owed from Phase 41: read the first slim run's `raw/undos.json` by hand against its transcript, since the undo rule has only been proved on made-up sessions.
 

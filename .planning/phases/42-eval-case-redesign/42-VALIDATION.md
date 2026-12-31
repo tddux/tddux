@@ -39,7 +39,9 @@ created: "2026-12-31"
 
 ## Per-Task Verification Map
 
-Task ids are filled in by the plans and confirmed by `/gsd-validate-phase`. Requirement-level map:
+Tasks: guard and near miss 42-01 T1; pins 42-01 T2; coach 42-01 T3; container 42-02; argument 42-03; review, CI, templates
+and dry run 42-04 T1 to T3; paid run and findings 42-05 T1 to T3. `/gsd-validate-phase` confirms them. Requirement-level
+map:
 
 | Requirement | Behavior | Test Type | Automated Command | File Exists | Status |
 |-------------|----------|-----------|-------------------|-------------|--------|

@@ -4,16 +4,16 @@ milestone: v0.2.1
 milestone_name: Debt and hardening (Phases 38-43)
 current_phase: 42
 current_phase_name: Eval case redesign
-status: planning
-stopped_at: Phase 40 complete; Phase 42 researched, its doubtful premises are being read by fresh readers
-last_updated: "2026-12-31T04:45:00.000Z"
+status: executing
+stopped_at: Phase 42 planned (5 plans); plan 42-01 is next
+last_updated: "2026-12-31T05:04:46.000Z"
 last_activity: 2026-12-31
-last_activity_desc: Phase 40 complete
-state_head: cfb19894
+last_activity_desc: Phase 42 planned
+state_head: 193d0def
 progress:
   total_phases: 6
   completed_phases: 4
-  total_plans: 26
+  total_plans: 31
   completed_plans: 26
   percent: 67
 ---
@@ -30,12 +30,13 @@ See: .planning/PROJECT.md (updated 2026-12-20 -- started milestone v0.2.1)
 
 ## Current Position
 
-Phase: 42 (Eval case redesign) -- PLANNING. Its spec, context, research and validation strategy are written.
+Phase: 42 (Eval case redesign) -- EXECUTING. 5 plans in 5 waves, checked; four cases are built, three were dropped after a
+blind reading (42-PREMISES.md).
 Phase 40 is complete (2026-12-31): 8 of 8 plans, verification `passed` 9/9 with Lars's sign-off, code review with
 nothing open, security with no blocking threat open, validation done, learnings extracted. The read ban is live.
 Phase 41, which depends only on Phase 39, is complete (2026-12-31): 7 of 7 plans, verification `passed` 22/22 with three overrides by Lars, code review with nothing open, security and validation done, learnings extracted. The books are in place (Lars, 2026-12-31). The overnight run's contract, open items and decisions are in `.planning/AFK-LOG-v0.2.1.md`.
-Status: Planning Phase 42
-Last activity: 2026-12-31 -- Phase 40 complete. On 2026-12-30 its execution had resumed on a new machine at plan 40-03, which restarts from the
+Status: Executing Phase 42
+Last activity: 2026-12-31 -- Phase 42 planned; Phase 40 complete. On 2026-12-30 its execution had resumed on a new machine at plan 40-03, which restarts from the
 branch tip. The old machine's `D:/tmp/slim-claude-p/guard-40` and `guard-spike-38` folders are gone: read every
 `D:/tmp` path in plans 40-03 to 40-07 as `C:/tmp`, where `guard-40/types/claude-code.d.ts` is now the types file of
 Claude Code 2.1.358; plans 40-06 and 40-07 rebuild the probe harness first.

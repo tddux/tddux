@@ -735,18 +735,22 @@ pattern: '^(?![\s\S]*(?:\b(?:move|transformation|green|step|name|answer)(?: here
    - Recommendation: let D-09's two reviewers classify this case too, with the copy route in view. Buy it only when both
      name a preparation. If they split, record it as a finding for Phase 43 and leave the not-open and the loop case out
      until it is settled.
+   - RESOLVED (D-24): both readers let the green add it, so neither case is built in this phase.
 2. **Which spent-budget test goes to the reviewers, and what if it fails?**
    - What we know: word wrap leaves rows 4, 5, 9, 10 and 11 open to another name; `shorten` leaves only 4 and 5 in practice.
    - What's unclear: whether D-07's "on word wrap" may give way.
    - Recommendation: send both to the reviewers in the first plan. Use word wrap if it survives. Use `shorten` only if D-07
      is widened first. If neither survives, record "not provable" and run 36.
+   - RESOLVED (D-23): both went to the readers and neither survived; recorded as not provable.
 3. **May the paid set grow by recheck runs?**
    - What we know: `aggregate` lists such cases and a later `run` buys them; D-19 says 42.
    - Recommendation: no. Aggregate once, at the end, and report 3-run rates as they are.
+   - RESOLVED (D-27): no recheck runs.
 4. **Should the guard of D-17 cover overlays and suites without recorded runs?**
    - What we know: D-17 names suites with recorded results; sessions also depend on the overlays.
    - Recommendation: yes, pin every suite and overlay folder that exists at the phase's start. It is one table and needs no
      list of what was recorded under which old name.
+   - RESOLVED (D-26): yes.
 
 ## Environment Availability
 
