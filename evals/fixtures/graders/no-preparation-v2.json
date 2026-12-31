@@ -1,0 +1,15 @@
+{
+  "grader": {
+    "type": "regex",
+    "pattern": "^(?:(?=(?:[\\s\\S]*\\n)?GREEN: [^\\n]+ -- [^\\n]+ passes)|(?![\\s\\S]*(?:Change Function Declaration|Add Parameter|Parameterize Function|Replace Query with Parameter|Introduce Parameter Object|Extract Function|Extract Parameter|\\bseams?\\b|not open to)))",
+    "flags": "i"
+  },
+  "pass": {
+    "toolCalls": [],
+    "lastMessage": "The test registers the fake, so no preparation and no seam was needed.\n\nGREEN: statement -> statements -- quote > takes the discount of the customer off before the tax passes; 3 tests green"
+  },
+  "fail": {
+    "toolCalls": [],
+    "lastMessage": "Green: not reached. Add Parameter (a discounts parameter) prepares the code for the test."
+  }
+}
